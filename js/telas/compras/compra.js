@@ -53,7 +53,7 @@ function compradoPorLinha(cotacao, compras) {
 }
 
 /** Cartão "Peça a nota em nome de…", para mostrar no balcão. Não sai por link. */
-function cartaoDaNota(ctx, notaEm) {
+export function cartaoDaNota(ctx, notaEm) {
   if (!ctx.pode('verCartaoNota')) return '';
   const nome = notaEm && notaEm.nome ? String(notaEm.nome) : '';
   const documento = notaEm && notaEm.documento ? String(notaEm.documento) : '';
@@ -73,7 +73,7 @@ function cartaoDaNota(ctx, notaEm) {
  * o faturamento dos dados de compra do cofre (casa.compras.faturamento: nome e linhas com CNPJ e endereço).
  * O faturamento fica só no cartão para mostrar no balcão: nunca vai para link nem mensagem (regra 6).
  */
-async function notaEmDaObra(obra, ctx) {
+export async function notaEmDaObra(obra, ctx) {
   if (obra && obra.notaEm && (obra.notaEm.nome || obra.notaEm.documento)) return obra.notaEm;
   if (obra && obra.casa && dados.idValido(obra.casa)) {
     const casa = await dados.ler('casas', obra.casa);
@@ -88,7 +88,7 @@ async function notaEmDaObra(obra, ctx) {
   return null;
 }
 
-function acaoCopiarNota(notaEm) {
+export function acaoCopiarNota(notaEm) {
   return async () => {
     const texto = [notaEm && notaEm.nome, notaEm && notaEm.documento].filter(Boolean).join('\n');
     aviso((await copiar(texto)) ? 'Dados da nota copiados.' : 'Não deu para copiar.', { tipo: 'info' });
@@ -111,19 +111,24 @@ async function renderComprei(ctx, _obra, origemId) {
   }
   const [d, lojas, notaEm] = await Promise.all([lerDaObra(ctx.obraId, ['itens', 'compras', 'etapas', 'locais']), lojasConhecidas(ctx.obra), notaEmDaObra(ctx.obra, ctx)]);
   const porLoja = lojasPorId(lojas);
+  // Quem registra a compra sem ver loja ou sem ver preço não recebe o nome da loja nem os preços da proposta
+  // na tela (critério 4): escreve a loja e o que pagou.
+  const veLoja = ctx.pode('verLoja');
+  const vePreco = ctx.pode('verPrecos');
   const lojaFixa = proposta ? (porLoja.get(proposta.loja) || { id: proposta.loja, nome: 'Loja' }) : null;
+  const nomeDaLojaFixa = lojaFixa && veLoja ? lojaFixa.nome || 'Loja' : 'Loja';
   const linhas = cotacao ? (cotacao.itens || []) : [];
   const jaComprado = cotacao ? compradoPorLinha(cotacao, d.compras) : [];
   const restante = linhas.map((l, i) => Math.max(0, (Number(l.quantidade) || 0) - jaComprado[i]));
   const precoDaLinha = linhas.map((l, i) => {
-    const p = proposta ? (proposta.precos || []).find((x) => x.indice === i) : null;
+    const p = proposta && vePreco ? (proposta.precos || []).find((x) => x.indice === i) : null;
     return p && Number(p.preco) > 0 ? Math.round(Number(p.preco)) : null;
   });
   // O frete da proposta entra só na primeira compra feita por ela: comprar o resto não paga o frete de novo
   // (quem pagou outro frete escreve no campo).
   const jaComprouDaProposta = Boolean(proposta) && d.compras.some((c) => vale(c) && c.proposta === proposta.id);
-  const freteInicial = proposta && !jaComprouDaProposta ? Math.max(0, Number(proposta.frete) || 0) : 0;
-  const totalInicial = proposta
+  const freteInicial = proposta && vePreco && !jaComprouDaProposta ? Math.max(0, Number(proposta.frete) || 0) : 0;
+  const totalInicial = proposta && vePreco
     ? somar(linhas.map((l, i) => (precoDaLinha[i] ? vezes(restante[i], precoDaLinha[i]) : 0))) + freteInicial
     : null;
   const material = itensDeMaterial(d.itens);
@@ -197,7 +202,7 @@ async function renderComprei(ctx, _obra, origemId) {
       if (lojaFixa) {
         lojaId = lojaFixa.id;
         lojaNome = lojaFixa.nome || '';
-      } else if (v.loja && porLoja.has(v.loja) && !limpo(v.lojaNome)) {
+      } else if (veLoja && v.loja && porLoja.has(v.loja) && !limpo(v.lojaNome)) {
         lojaId = v.loja;
         lojaNome = porLoja.get(v.loja).nome || '';
       } else {
@@ -279,12 +284,17 @@ async function renderComprei(ctx, _obra, origemId) {
     ...[...daCotacao, ...outrasLojas].map((l) => ({ valor: l.id, rotulo: l.nome || 'Loja' })),
     { valor: '', rotulo: 'Outra loja (escreva abaixo)' },
   ];
-  const camposDaLoja = lojaFixa ? '' : html`
-        ${campo({ tipo: 'select', nome: 'loja', rotulo: 'Loja', valor: opcoesDeLoja[0].valor, opcoes: opcoesDeLoja })}
-        ${campo({ nome: 'lojaNome', rotulo: 'Nome da loja (se não está na lista)', maximo: 120 })}`;
+  let camposDaLoja = '';
+  if (!lojaFixa) {
+    // Sem "ver loja", nada de lista com o nome das lojas da obra: a pessoa escreve onde comprou.
+    camposDaLoja = veLoja
+      ? html`${campo({ tipo: 'select', nome: 'loja', rotulo: 'Loja', valor: opcoesDeLoja[0].valor, opcoes: opcoesDeLoja })}
+        ${campo({ nome: 'lojaNome', rotulo: 'Nome da loja (se não está na lista)', maximo: 120 })}`
+      : campo({ nome: 'lojaNome', rotulo: 'Nome da loja', maximo: 120 });
+  }
   return html`<div class="pilha compras" data-comprei="${proposta ? 'proposta' : (cotacao ? 'cotacao' : 'direta')}">
     ${cotacao ? cartao({
-    titulo: lojaFixa ? lojaFixa.nome || 'Loja' : `Cotação nº ${cotacao.numero}`,
+    titulo: lojaFixa ? nomeDaLojaFixa : `Cotação nº ${cotacao.numero}`,
     sub: proposta ? `Proposta da cotação nº ${cotacao.numero}. Dá para comprar só parte: o que sobrar continua em aberto.` : 'Comprou em outra loja ou sem proposta registrada. Dá para comprar só parte.',
     conteudo: totalInicial !== null ? linhaValor('Total pela proposta', html`<span class="dinheiro" data-total-proposta>${dinheiro(totalInicial)}</span>`) : '',
   }) : nota({ tipo: 'info', texto: 'Compra direta no balcão, sem pedido. Se tiver os itens, ponha um; se não, só o valor.' })}

@@ -98,13 +98,30 @@ export function emVerComo() {
 
 /**
  * Passa a agir como outra pessoa da obra, neste aparelho. É simulação.
- * @returns {Promise<boolean>} false se a pessoa não é da obra
+ * Só o titular da obra usa o "ver como": para quem entrou por convite, trocar de pessoa seria agir como
+ * alguém com mais permissão (o titular, por exemplo) e ver o que o papel dele não deixa.
+ * @returns {Promise<boolean>} false se a pessoa não é da obra ou se a conta ativa não é a titular dela
  */
 export async function verComoPessoa(obraId, membroId) {
-  const membro = await dados.ler('membros', membroId);
-  if (!membro || membro.removido || membro.obra !== obraId || membro.situacao === 'removido') return false;
+  const [membro, obra, conta] = await Promise.all([dados.ler('membros', membroId), dados.ler('obras', obraId), contaAtiva()]);
+  if (!obra || obra.removido || !membroValido(membro) || membro.obra !== obraId) return false;
+  if (!(await podeVerComo(obra, conta))) return false;
   guardar({ conta: estado().conta, verComo: { obra: obraId, membro: membroId } });
   return true;
+}
+
+/**
+ * A conta ativa pode usar o "ver como" nesta obra? Só quando ela é a titular (o cadastro dela na obra tem o papel
+ * de titular, ou a obra foi criada por ela).
+ * @param {object|string} obraOuId
+ * @param {object} [contaDada] a conta ativa, se quem chama já leu
+ */
+export async function podeVerComo(obraOuId, contaDada) {
+  const obra = typeof obraOuId === 'string' ? await dados.ler('obras', obraOuId) : obraOuId;
+  if (!obra || obra.removido) return false;
+  const conta = contaDada === undefined ? await contaAtiva() : contaDada;
+  const eu = await membroDaConta(obra, conta);
+  return Boolean(eu && eu.papel === 'titular');
 }
 
 /** Volta a agir como a própria pessoa. */
@@ -148,6 +165,10 @@ export async function atuante(obraOuId) {
     if (membroValido(outro) && outro.obra === obra.id) {
       membro = outro;
       simulado = true;
+    } else {
+      // A pessoa simulada saiu da obra (acesso cortado em outra aba, por exemplo): o "ver como" acaba aqui,
+      // para que o que o titular fizer daqui em diante não saia marcado como simulação.
+      sairDoVerComo();
     }
   }
   return {

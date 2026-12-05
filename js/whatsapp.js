@@ -14,10 +14,24 @@ function soDigitos(texto) {
 }
 
 /**
+ * O que foi digitado tem jeito de celular? Só dígitos, espaços, parênteses, ponto, hífen e um "+" no começo.
+ * Recusa letras, "+" de outro país (só +55) e o formato de CPF (000.000.000-00) ou de CNPJ.
+ * @param {unknown} numero
+ * @returns {boolean}
+ */
+export function temJeitoDeCelular(numero) {
+  const t = String(numero ?? '').trim();
+  if (!/^\+?[\d\s().-]*$/.test(t)) return false;
+  if (t.startsWith('+') && !/^\+\s*\(?\s*55/.test(t)) return false;
+  return !CPF_FORMATADO.test(t) && !CNPJ_FORMATADO.test(t);
+}
+
+/**
  * Número no formato do link: 55 + DDD + número, só dígitos.
  * @returns {string|null} null se o número não tem DDD e número válidos
  */
 export function numeroDoLink(numero) {
+  if (!temJeitoDeCelular(numero)) return null;
   let d = soDigitos(numero);
   if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
   else if (d.length === 12 && d.startsWith('0')) d = d.slice(1); // zero de discagem antes do DDD
@@ -29,10 +43,23 @@ function escaparParaRegex(texto) {
   return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/** Texto para comparar: sem acento, sem pontuação, minúsculo e com um espaço só entre as palavras. */
+function normalizado(texto) {
+  return String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// Sequência solta de 11 ou 14 dígitos: tem jeito de CPF ou CNPJ sem pontos (como em privacidade.semDocumentos).
+const DOCUMENTO_SEM_PONTOS = /(?<!\d)(?:\d{11}|\d{14})(?!\d)/;
+const ENDERECO_WEB = /https?:\/\/\S+/g;
+
 /**
  * Procura dado sensível dentro de um texto.
- * Confere o texto exato (sem ligar para maiúsculas) e, para valores com 5 dígitos ou mais,
- * os mesmos dígitos com ou sem pontuação no meio (um CPF com ou sem pontos, por exemplo).
+ * - CPF ou CNPJ com pontos, e sequência solta de 11 ou 14 dígitos (fora de endereço web): sempre é documento.
+ * - Cada valor da lista: o texto exato e o texto normalizado (sem acento, pontuação nem maiúsculas, com os espaços
+ *   juntados: "rua exemplo 100" acha "Rua Exemplo, 100").
+ * - Valores com 5 dígitos ou mais: os mesmos dígitos com ou sem pontuação no meio (um CPF com ou sem pontos);
+ *   celular com o 55 do país ou sem ele (a chave Pix "+55 00 00000-0000" acha "00 00000-0000" e o contrário).
  * @param {string} texto
  * @param {string[]} sensiveis valores que não podem aparecer
  * @returns {boolean}
@@ -41,13 +68,20 @@ export function temDadoSensivel(texto, sensiveis = []) {
   const alvo = String(texto ?? '');
   const baixo = alvo.toLowerCase();
   if (CPF_FORMATADO.test(alvo) || CNPJ_FORMATADO.test(alvo)) return true;
+  if (DOCUMENTO_SEM_PONTOS.test(alvo.replace(ENDERECO_WEB, ' '))) return true;
+  const alvoNormalizado = ` ${normalizado(alvo)} `;
   for (const bruto of sensiveis || []) {
     const valor = String(bruto ?? '').trim();
     if (valor.length < 3) continue;
     if (baixo.includes(valor.toLowerCase())) return true;
-    const d = soDigitos(valor);
-    if (d.length >= 5 && d.length >= valor.replace(/[\s.\-/()]/g, '').length) {
-      const solto = new RegExp(`(?<!\\d)${d.split('').map(escaparParaRegex).join('[\\s.\\-/()]*')}(?!\\d)`);
+    const valorNormalizado = normalizado(valor);
+    if (valorNormalizado.length >= 3 && alvoNormalizado.includes(` ${valorNormalizado} `)) return true;
+    let d = soDigitos(valor);
+    if (d.length >= 5 && d.length >= valor.replace(/[\s.\-/()+]/g, '').length) {
+      // Celular com o 55 do país (12 ou 13 dígitos): procura com ou sem o 55.
+      if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+      const pais = d.length === 10 || d.length === 11 ? '(?:\\+?55[\\s.\\-/()]*)?' : '';
+      const solto = new RegExp(`(?<!\\d)${pais}${d.split('').map(escaparParaRegex).join('[\\s.\\-/()]*')}(?!\\d)`);
       if (solto.test(alvo)) return true;
     }
   }

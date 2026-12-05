@@ -1,1 +1,217 @@
-/* Estilos da área "equipe". O kit comum fica em base.css. */
+/* Estilos da área "equipe". O kit comum fica em base.css.
+   Celular primeiro (360 px): nada corta texto, nada passa da largura, alvos de toque de 48 px. */
+
+/* Valor grande (a receber, a pagar, total). */
+.equipe-valor-grande {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.equipe-valor {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lista de presença do dia: nome em cima, os três botões embaixo. */
+.equipe-presencas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.equipe-linha-presenca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  min-width: 0;
+}
+.equipe-linha-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e1) var(--e2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.equipe-nome {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.equipe-presenca-fixa {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+}
+
+/* Três opções lado a lado: "Não veio", "Meio dia", "Dia inteiro". */
+.equipe-presenca {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.equipe-cheguei {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e2);
+}
+.equipe-opcao {
+  min-height: var(--alvo);
+  min-width: 0;
+  padding: var(--e2) var(--e1);
+  border: 1.5px solid var(--borda);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.equipe-opcao-grande {
+  min-height: 56px;
+  font-size: 1.05rem;
+}
+.equipe-opcao[aria-pressed='true'] {
+  background: var(--degrade-botao);
+  border-color: transparent;
+  color: var(--sobre-marca);
+}
+.equipe-opcao:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+.equipe-opcao[aria-busy='true'] { opacity: 0.7; }
+
+/* Remessa: um cartão por pessoa. */
+.equipe-lista-remessa {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.equipe-remessa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  min-width: 0;
+}
+.equipe-remessa-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e1) var(--e3);
+}
+.equipe-remessa-nome {
+  min-width: 0;
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+}
+.equipe-remessa-nome h3,
+.equipe-remessa-nome p { margin: 0; }
+.equipe-remessa .equipe-valor {
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.equipe-calculo {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  color: var(--texto-2);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.equipe-pix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-m);
+  min-width: 0;
+}
+.equipe-chave {
+  font-family: var(--fonte-rotulo);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.equipe-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e2);
+  font-size: 1.1rem;
+}
+.equipe-total strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grupos de campos (nota de serviço, etapas do combinado). */
+.equipe-grupo {
+  margin: 0;
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.equipe-grupo > legend {
+  padding: 0 var(--e1);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Etapas por local, que abrem e fecham; históricos e encerrados. */
+.equipe-local,
+.equipe-correcoes,
+.equipe-encerrados {
+  border-bottom: 1px solid var(--linha);
+  min-width: 0;
+}
+.equipe-local:last-child { border-bottom: 0; }
+.equipe-local > summary,
+.equipe-correcoes > summary,
+.equipe-encerrados > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  font-weight: 700;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.equipe-local > .pilha-p { padding-bottom: var(--e2); }
+
+/* Anexo em foto (comprovante do banco, nota). */
+.equipe-anexo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--raio-m);
+  border: 1px solid var(--linha);
+}

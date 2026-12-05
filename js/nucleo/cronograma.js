@@ -132,16 +132,47 @@ export function efeitoDaFoto(etapa, tipo, percentualInformado) {
   }
 }
 
+/** As duas instalações que ficam escondidas: cada uma pede a sua foto de embutidos. */
+export const INSTALACOES_EMBUTIDAS = Object.freeze(['eletrica', 'hidraulica']);
+
+// Serviços que escondem canos e fios (seção 5.7): reboco (e emboço), contrapiso, forro, gesso e drywall.
+const COBRE_INSTALACOES = /\b(reboco|emboco|contrapiso|contra-piso|forro|gesso|drywall)\b/;
+
+/**
+ * A etapa, pelo nome, esconde canos e fios (reboco, contrapiso, forro, gesso…)? É assim que a carga do pacote
+ * marca `cobreInstalacoes` (o pacote não traz esse campo).
+ * @param {string} nome
+ * @returns {boolean}
+ */
+export function etapaCobreInstalacoes(nome) {
+  const texto = String(nome ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return COBRE_INSTALACOES.test(texto);
+}
+
+/**
+ * Instalações que ainda não têm foto de embutidos nesta etapa: ['eletrica', 'hidraulica'], só uma, ou nenhuma.
+ * Foto de embutidos antiga, sem a instalação escrita, vale para as duas.
+ * @param {Etapa} etapa
+ * @param {Foto[]} fotos
+ * @returns {string[]}
+ */
+export function embutidosQueFaltam(etapa, fotos) {
+  if (!etapa) return [];
+  const daEtapa = (fotos || []).filter((f) => vale(f) && f.etapa === etapa.id && f.tipo === 'embutidos');
+  if (daEtapa.some((f) => !INSTALACOES_EMBUTIDAS.includes(f.instalacao))) return [];
+  return INSTALACOES_EMBUTIDAS.filter((i) => !daEtapa.some((f) => f.instalacao === i));
+}
+
 /**
  * Diz se, antes desta etapa, o app deve pedir as fotos da elétrica e da hidráulica embutidas:
- * a etapa cobre instalações e ainda não tem foto de embutidos.
+ * a etapa cobre instalações e ainda falta a foto de alguma das duas.
  * @param {Etapa} etapa
  * @param {Foto[]} fotos
  * @returns {boolean}
  */
 export function pedeFotosDeEmbutidos(etapa, fotos) {
   if (!etapa || etapa.cobreInstalacoes !== true) return false;
-  return !(fotos || []).some((f) => vale(f) && f.etapa === etapa.id && f.tipo === 'embutidos');
+  return embutidosQueFaltam(etapa, fotos).length > 0;
 }
 
 /**

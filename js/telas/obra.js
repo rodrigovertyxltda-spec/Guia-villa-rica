@@ -3,14 +3,17 @@
 // As contas ficam em js/obras.js e em js/nucleo: aqui é só tela.
 
 import * as obras from '../obras.js';
+import * as dados from '../dados.js';
+import * as tempo from '../tempo.js';
 import * as permissoes from '../permissoes.js';
-import { UFS, ROTULOS, SELO_REFERENCIA } from '../nucleo/modelo.js';
+import { UFS, ROTULOS, SELO_REFERENCIA, vale } from '../nucleo/modelo.js';
+import { medicoesParaConfirmar } from '../nucleo/medicoes.js';
 import { AVISO_ESTRUTURAL } from '../nucleo/estimador.js';
 import { previstoDaObra, enderecoDaImagem } from '../nucleo/conteudo.js';
 import { tijolosDoApp } from '../nucleo/tijolos.js';
 import {
   html, botao, campo, cartao, secao, lista, linhaValor, nota, progresso, selo, etiqueta, vazio, aviso,
-  dinheiro, percentual, data, mes, cru, tijolosComIcone,
+  dinheiro, data, mes, cru, tijolosComIcone,
 } from '../ui.js';
 import { rotaDaObra } from './obra/comum.js';
 import { imagensDaObra, topicosDaObra, atributoDaImagem, ligarImagensDoPacote } from './conteudo/comum.js';
@@ -20,6 +23,8 @@ import { renderCronograma } from './obra/cronograma.js';
 import { renderOrcamento } from './obra/orcamento.js';
 import { renderPlanilha, documentos as documentosDaPlanilha } from './obra/planilha.js';
 import { renderNovaObraLivre } from './obra/livre.js';
+import { cartaoEstimadoConfirmado, rotaDaRevisao, tituloDaRevisao } from './revisoes/comum.js';
+import { lerEquipe, folhaDaObra, fimDoPeriodo, rotaDaRemessa } from './equipe/comum.js';
 
 export const FRASE_DE_EXEMPLO = 'casa térrea de 80 m², 2 quartos, padrão médio';
 
@@ -268,10 +273,67 @@ function cartaoSobreAObra(obra) {
   })}</div>`;
 }
 
+/**
+ * "Para fazer" do Resumo: só o que quem está agindo pode resolver (ninguém vê aviso de coisa que não pode fazer).
+ * - medições para confirmar (seção 5.7): quem confirma medição (titular e consultor);
+ * - revisão publicada esperando aprovação (seção 5.3): quem aprova (o titular);
+ * - remessa do dia (seção 5.6, "no dia do pagamento, quem paga vê a remessa"): quem paga a equipe e vê a folha,
+ *   no dia de fechamento da obra, quando alguém tem valor a receber.
+ */
+async function avisosDoResumo(ctx, r) {
+  const { obra } = ctx;
+  const itens = [];
+  if (ctx.pode('confirmarMedicao')) {
+    const etapas = new Set(r.etapas.filter(vale).map((e) => e.id));
+    const n = medicoesParaConfirmar(await dados.listar('medicoes', { obra: obra.id })).filter((m) => etapas.has(m.etapa)).length;
+    if (n) {
+      itens.push({
+        titulo: n === 1 ? '1 medição para confirmar' : `${n} medições para confirmar`,
+        sub: 'A folha só usa a medição confirmada',
+        icone: 'camera',
+        href: `#obra-${obra.id}-medicoes`,
+        dados: { aviso: 'medicoes', quantos: n },
+      });
+    }
+  }
+  if (ctx.pode('aprovarRevisao')) {
+    const publicadas = r.revisoes.filter((rv) => vale(rv) && rv.situacao === 'publicada');
+    if (publicadas.length) {
+      const uma = publicadas.length === 1 ? publicadas[0] : null;
+      itens.push({
+        titulo: uma ? 'Revisão publicada espera a sua aprovação' : `${publicadas.length} revisões publicadas esperam a sua aprovação`,
+        sub: uma ? [tituloDaRevisao(uma), uma.autorNome].filter(Boolean).join(' · ') : 'O orçamento só muda quando você aprova',
+        icone: 'lapis',
+        href: uma ? `#${rotaDaRevisao(obra.id, uma.id)}` : `#${rotaDaObra(obra.id, 'revisoes')}`,
+        dados: { aviso: 'revisoes', quantos: publicadas.length },
+      });
+    }
+  }
+  if (ctx.pode('pagarEquipe') && ctx.pode('verFolha')) {
+    const hoje = tempo.diaLocal();
+    if (fimDoPeriodo(obra, hoje) === hoje) {
+      const folha = folhaDaObra(await lerEquipe(obra.id), obra, hoje);
+      const aReceber = folha.pessoas.filter((p) => p.calculada && p.valor > 0);
+      if (aReceber.length) {
+        itens.push({
+          titulo: 'Hoje é dia de pagar a equipe',
+          sub: `${aReceber.length} ${aReceber.length === 1 ? 'pessoa' : 'pessoas'} · ${dinheiro(folha.total)}`,
+          icone: 'equipe',
+          href: `#${rotaDaRemessa(obra.id)}`,
+          dados: { aviso: 'remessa', quantos: aReceber.length },
+        });
+      }
+    }
+  }
+  return itens.length ? html`<div data-avisos-do-resumo>${secao('Para fazer', lista(itens))}</div>` : '';
+}
+
 async function renderResumo(ctx) {
-  ctx.observar(['obras', 'itens', 'etapas', 'locais', 'revisoes', 'historico', 'tijolos']);
+  // Além da obra, o Resumo ouve o que muda os avisos (medições, revisões, folha) e o estimado × confirmado.
+  ctx.observar(['obras', 'itens', 'etapas', 'locais', 'revisoes', 'historico', 'tijolos', 'medicoes', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos']);
   const { obra } = ctx;
   const [r, aguardando] = await Promise.all([obras.resumoDaObra(obra), blocoAguardando(ctx)]);
+  const avisos = await avisosDoResumo(ctx, r);
   const o = r.orcamento;
   const seloDePreco = r.exemplo ? selo('exemplo') : '';
   const lugar = [obra.cidade, obra.uf].filter(Boolean).join('/');
@@ -301,12 +363,22 @@ async function renderResumo(ctx) {
         <div data-material><p class="mudo">Material</p><p class="forte dinheiro">${valor(o.material)}</p>${seloDePreco}</div>
         <div data-mao-de-obra><p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p>${seloDePreco}</div>
       </div>`}
-      ${progresso({ valor: o.percentualConfirmado, rotulo: doPacote ? 'Confirmado por projeto' : 'Confirmado por profissional', detalhe: percentual(o.percentualConfirmado) })}
       ${semNenhumPreco
     // Nenhum preço: uma frase só, sem repetir "sem preço de referência" em cada número (achado da conferência).
     ? nota({ tipo: 'alerta', texto: 'Nenhum item tem preço ainda. Informe o preço de um item na lista e ele entra no total.' })
     : (o.semPreco > 0 ? nota({ tipo: 'alerta', texto: `${o.semPreco} ${o.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ${o.semPreco === 1 ? 'ficou' : 'ficaram'} fora do total.` }) : '')}`,
     rodape: doPacote ? '' : html`<p class="mudo" data-referencia>${SELO_REFERENCIA}</p>`,
+  });
+
+  // Estimado × confirmado (seção 5.3), o mesmo cartão da tela de revisões: quem vê preço vê o percentual pelo valor;
+  // quem não vê, só a contagem de itens. Quem aprova revisão vê o aviso em "Para fazer"; os outros, no cartão.
+  const estimadoConfirmado = cartaoEstimadoConfirmado({
+    obra,
+    itens: r.listaDeItens,
+    contexto: r.contexto,
+    vePrecos,
+    publicadas: ctx.pode('aprovarRevisao') ? 0 : r.revisoes.filter((rv) => vale(rv) && rv.situacao === 'publicada').length,
+    comLink: ctx.papel !== 'contador',
   });
 
   const numeros = cartao({
@@ -326,7 +398,8 @@ async function renderResumo(ctx) {
       ${doPacote && !r.inicioPrevisto ? '' : html`${linhaValor('Início', r.inicioPrevisto ? data(r.inicioPrevisto) : 'a definir')}
       ${linhaValor('Fim', r.fimPrevisto ? data(r.fimPrevisto) : 'a definir')}`}
       ${progresso({ valor: r.avanco, rotulo: 'Avanço da obra' })}`,
-    rodape: botao({ rotulo: 'Ver o cronograma', href: `#${rotaDaObra(obra.id, 'cronograma')}`, tipo: 'texto', icone: 'calendario' }),
+    rodape: html`${botao({ rotulo: 'Ver o cronograma', href: `#${rotaDaObra(obra.id, 'cronograma')}`, tipo: 'texto', icone: 'calendario' })}
+      ${ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rotaDaObra(obra.id, 'fotos')}`, tipo: 'texto', icone: 'camera', dados: { caminho: 'fotos' } }) : ''}`,
   });
 
   // As telas da obra. Orçamento e planilha só para quem pode ver preços: para os outros nem o link existe.
@@ -355,8 +428,10 @@ async function renderResumo(ctx) {
       <div class="selos">${obra.exemplo ? selo('exemplo', 'obra de exemplo') : ''}${obra.situacao === 'fechada' ? etiqueta('fechada') : ''}</div>
     </header>
     ${aguardando}
+    ${avisos}
     ${semItens ? vazio({ icone: 'obra', titulo: 'Esta obra ainda não tem lista', texto: 'A lista de material e as etapas aparecem aqui.' }) : html`
       ${orcamento}
+      ${estimadoConfirmado}
       ${r.temEstrutural && !doPacote ? nota({ tipo: 'alerta', titulo: 'Fundação e estrutura:', texto: `${AVISO_ESTRUTURAL}. Aqui o app dá só quantidade global para orçamento.` }) : ''}
       ${daObra}
       ${doConteudo}

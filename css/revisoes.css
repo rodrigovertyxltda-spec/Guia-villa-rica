@@ -1,1 +1,52 @@
-/* Estilos da área "revisoes". O kit comum fica em base.css. */
+/* Estilos da área "revisoes". O kit comum fica em base.css (o visor de zoom do projeto, em projetos.css). */
+
+/* Topo de uma revisão: título, quem fez e a situação. */
+.revisoes-topo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.revisoes-topo h2 { margin: 0; overflow-wrap: anywhere; }
+.revisoes-topo p { margin: 0; overflow-wrap: anywhere; }
+
+/* Histórico: uma disciplina por bloco que abre e fecha. */
+.revisoes-disciplina > summary { flex-wrap: wrap; row-gap: 2px; padding-top: var(--e2); padding-bottom: var(--e2); }
+.revisoes-disciplina-nome { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.revisoes-disciplina-lado {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px var(--e2);
+  font-family: var(--fonte-texto);
+  font-stretch: normal;
+  font-weight: 400;
+}
+.revisoes-disciplina .recolhe-corpo { padding-left: var(--e2); padding-right: var(--e2); }
+
+/* Estimado × confirmado: os dois valores lado a lado, um embaixo do outro quando não cabem. */
+.revisoes-par { margin-top: var(--e3); }
+
+/* Arquivo do projeto: nome comprido (texto de fora) quebra em vez de empurrar a tela. */
+.revisoes-arquivo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.revisoes-arquivo-nome { overflow-wrap: anywhere; word-break: break-word; }
+
+/* Busca dos itens da disciplina: o campo ocupa o espaço e o botão fica embaixo dele em tela estreita. */
+.revisoes-busca { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e2); }
+.revisoes-busca > .campo { flex: 1 1 12rem; min-width: 0; }
+.revisoes-busca > .botao { flex: 1 1 auto; }
+
+/* Quantidade e unidade lado a lado na folha de incluir item. */
+.revisoes-dupla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 7rem);
+  gap: var(--e3);
+  align-items: start;
+}
+
+/* "Trocar o produto" dentro da folha do item. */
+.revisoes-produto { background: transparent; }
+.revisoes-produto > summary { min-height: var(--alvo); padding: 0 var(--e3); font-size: 0.98rem; }
+.revisoes-produto .recolhe-corpo { padding: 0 var(--e3) var(--e3); }
+
+.revisoes-acoes { margin-top: var(--e2); }
+.revisoes-decisao { margin-top: var(--e2); }
+
+/* Valor da linha (impacto de cada mudança) não estoura a tela. */
+.revisoes .lista-lado { overflow-wrap: anywhere; }

@@ -1,1 +1,88 @@
-/* Estilos da área "pessoas". O kit comum fica em base.css. */
+/* Estilos da área "pessoas". O kit comum fica em base.css.
+   Celular primeiro (360 px): nada corta texto, nada passa da largura, alvos de toque de 48 px. */
+
+/* Nome, link e mensagem vêm de fora: quebram em qualquer ponto para não passar da largura. */
+.pessoas .lista-titulo,
+.pessoas .lista-sub,
+.pessoas .cartao-titulos h3,
+.pessoas [data-convite-para] {
+  overflow-wrap: anywhere;
+}
+
+/* Mensagem do convite: mostra as quebras de linha como vão no WhatsApp. */
+.pessoas-mensagem {
+  margin: 0;
+  padding: var(--e3) var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  color: var(--texto);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Link do convite: texto em fonte de rótulo, quebrando em qualquer ponto. */
+.pessoas-link {
+  margin: 0;
+  padding: var(--e3);
+  border: 1.5px dashed var(--borda);
+  border-radius: var(--raio-m);
+  font-family: var(--fonte-rotulo);
+  font-size: 0.88rem;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* Frase do convite de demonstração. */
+.pessoas-demonstracao {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+/* Grupo de caixas (disciplinas no convite). */
+.pessoas-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  margin: 0;
+  padding: var(--e3) var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  min-width: 0;
+}
+.pessoas-grupo > legend {
+  padding: 0 var(--e1);
+}
+
+/* Chaves de permissão: uma por linha, com a dica do que vem junto embaixo. */
+.pessoas-chaves {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.pessoas-chave {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--e1) 0;
+  border-bottom: 1px solid var(--linha);
+  min-width: 0;
+}
+.pessoas-chave:last-child { border-bottom: 0; }
+.pessoas-chave .campo-marca span { overflow-wrap: anywhere; }
+.pessoas-chave .campo-marca input:disabled { opacity: 1; }
+.pessoas-chave .campo-dica { padding-left: calc(26px + var(--e3)); }
+
+/* Lista simples do que a pessoa pode. */
+.pessoas-pode {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}

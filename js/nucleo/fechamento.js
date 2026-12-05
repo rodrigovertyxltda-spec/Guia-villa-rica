@@ -184,27 +184,21 @@ function pendenciasDeMedicao(dados, nomeDaEtapa) {
 }
 
 /**
- * 2. Pagamentos da equipe: o que ficou a pagar de outras semanas e a folha de agora.
+ * 2. Pagamentos da equipe: a folha de agora, uma pendência por pessoa com valor em aberto.
  * A folha de agora usa o período de cada pessoa (desde o último pagamento PAGO dela), até o dia de
- * fechamento mais recente: fechar a semana sem pagar não tira ninguém desta lista.
+ * fechamento mais recente: fechar a semana sem pagar não tira ninguém desta lista. Um "a pagar" de uma
+ * semana que ficou para trás não reserva nada: o que ele trazia já está no valor de agora (uma vez só); a
+ * pendência aponta para o "a pagar" mais novo da pessoa, quando há.
  */
-function pendenciasDePagamento(dados, ateDaFolha) {
+function pendenciasDePagamento(dados, ateDaFolha, hoje) {
   const periodo = { ate: ateDaFolha };
-  const equipe = porId(dados.equipe);
-  const aPagar = (dados.pagamentos || []).filter((p) => vale(p) && p.situacao === 'a-pagar');
-  const lista = aPagar.filter((p) => p.periodo?.ate !== periodo.ate).map((pagamento) => {
-    const nome = equipe.get(pagamento.pessoa)?.nome ?? 'pessoa da equipe';
-    return pendencia(
-      'pagamento',
-      `Pagar ${nome}: ${formatarReais(Number(pagamento.valor) || 0)} (de ${formatarDia(pagamento.periodo?.ate)})`,
-      pagamento.id,
-      { textoSimples: `Pagamento de ${nome} a fazer`, pessoa: pagamento.pessoa },
-    );
-  });
-  if (!dados.equipe || dados.equipe.length === 0) return lista;
-  for (const pessoa of calcularFolha(dados, periodo, { diaFechamento: dados.obra?.diaFechamento }).pessoas) {
+  if (!dados.equipe || dados.equipe.length === 0) return [];
+  const aPagar = (dados.pagamentos || []).filter((p) => vale(p) && p.situacao === 'a-pagar')
+    .sort((a, b) => String(b.periodo?.ate ?? '').localeCompare(String(a.periodo?.ate ?? '')));
+  const lista = [];
+  for (const pessoa of calcularFolha(dados, periodo, { diaFechamento: dados.obra?.diaFechamento, hoje }).pessoas) {
     if (!pessoa.calculada || pessoa.bruto <= 0) continue;
-    const rascunho = aPagar.find((p) => p.pessoa === pessoa.pessoa && p.periodo?.ate === periodo.ate);
+    const rascunho = aPagar.find((p) => p.pessoa === pessoa.pessoa);
     lista.push(pendencia('pagamento', `Pagar ${pessoa.nome}: ${formatarReais(pessoa.valor)}`, rascunho?.id ?? pessoa.pessoa, {
       textoSimples: `Pagamento de ${pessoa.nome} a fazer`, pessoa: pessoa.pessoa,
     }));
@@ -313,7 +307,7 @@ export function pendenciasDaSemana(dados, opcoes) {
   const comSelo = contexto?.exemplo !== false ? ` (${SELO_PRECO_DE_EXEMPLO})` : '';
   return [
     ...pendenciasDeMedicao(dados, nomeDaEtapa),
-    ...pendenciasDePagamento(dados, ateDaFolha),
+    ...pendenciasDePagamento(dados, ateDaFolha, ehDia(opcoes.hoje) ? opcoes.hoje : undefined),
     ...pendenciasDeCompraSemNota(dados),
     ...pendenciasDeCotacao(dados, opcoes.agora),
     ...pendenciasDeRevisao(dados, contexto, comSelo),

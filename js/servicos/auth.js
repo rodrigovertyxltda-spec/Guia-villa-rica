@@ -8,6 +8,8 @@ import * as dados from '../dados.js';
 import * as sessao from '../sessao.js';
 import { darBoasVindas } from '../permissoes.js';
 import * as tempo from '../tempo.js';
+import { PAPEIS, nomeDoPapel } from '../nucleo/papeis.js';
+import { rotulo } from '../nucleo/modelo.js';
 
 export const simulado = true;
 
@@ -136,4 +138,123 @@ export function entrarSoComNome(nome) {
 /** Sai da conta neste aparelho. Os dados continuam guardados. */
 export function sair() {
   sessao.sair();
+}
+
+// ───────────────────────── convite ─────────────────────────
+// NESTA ENTREGA É SIMULAÇÃO. A mensagem do convite é de verdade (sai pelo link wa.me, para o número digitado), mas
+// quem abre o link vê "Convite de demonstração: a obra compartilhada chega com o login real.".
+// O link do convite é o endereço do app, um identificador aleatório e o papel. Nada mais: sem nome, sem número,
+// sem obra e sem código de acesso. O identificador é o mesmo guardado em membros.convite.
+// Ponto de troca para o real: as mesmas funções, com o convite conferido no servidor e a obra chegando pelo Sync.
+
+/** Papéis que podem chegar por convite (o titular cria a obra; não é convidado). */
+export const PAPEIS_DO_CONVITE = Object.freeze(PAPEIS.filter((p) => p !== 'titular'));
+
+/** Tamanho do identificador aleatório do convite. */
+export const TAMANHO_DO_CONVITE = 16;
+
+/** Frase que a tela do convite mostra ao abrir o link. */
+export const TEXTO_DA_DEMONSTRACAO = 'Convite de demonstração: a obra compartilhada chega com o login real.';
+
+const ID_DO_CONVITE = new RegExp(`^[a-z0-9]{${TAMANHO_DO_CONVITE}}$`);
+const ROTA_DO_CONVITE = /(?:^|#)convite-([a-z0-9]+)-([a-z]+)$/;
+
+/** Identificador novo de convite: 16 letras e dígitos sorteados (crypto.getRandomValues), sem dado de ninguém. */
+export function novoConvite() {
+  return dados.idAleatorio(TAMANHO_DO_CONVITE);
+}
+
+/** O texto é um identificador de convite feito pelo app (16 letras minúsculas e dígitos)? */
+export function conviteValido(convite) {
+  return typeof convite === 'string' && ID_DO_CONVITE.test(convite);
+}
+
+/**
+ * Endereço do app, sem a tela (#…) e sem parâmetros: "https://exemplo/app/".
+ * @param {string} [endereco] endereço de onde o app está aberto (padrão: o da página)
+ */
+export function enderecoDoApp(endereco = globalThis.location && globalThis.location.href) {
+  const u = new URL('./', String(endereco || ''));
+  return `${u.origin}${u.pathname}`;
+}
+
+/**
+ * Link do convite: endereço do app + "#convite-" + identificador aleatório + "-" + papel.
+ * @param {string} convite identificador feito por novoConvite()
+ * @param {string} papel um dos PAPEIS_DO_CONVITE
+ * @param {string} [base] endereço do app (padrão: enderecoDoApp())
+ * @returns {string}
+ */
+export function linkDoConvite(convite, papel, base = enderecoDoApp()) {
+  if (!conviteValido(convite)) throw new TypeError('convite inválido');
+  if (!PAPEIS_DO_CONVITE.includes(papel)) throw new TypeError('papel inválido para convite');
+  return `${enderecoDoApp(base)}#convite-${convite}-${papel}`;
+}
+
+/**
+ * Lê um link (ou a rota) de convite.
+ * @param {string} texto "convite-<id>-<papel>" ou o link inteiro
+ * @returns {{convite: string, papel: string} | null} null se não é convite ou o papel não existe
+ */
+export function lerConvite(texto) {
+  const m = ROTA_DO_CONVITE.exec(String(texto ?? '').trim());
+  if (!m || !PAPEIS_DO_CONVITE.includes(m[2])) return null;
+  return { convite: m[1], papel: m[2] };
+}
+
+function limparTexto(texto, maximo = 80) {
+  return String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, maximo);
+}
+
+/**
+ * Texto da mensagem do convite (vai pelo WhatsApp). Só nome, quem convida, nome da obra, cidade/UF, papel e o link.
+ * Nunca leva CPF, Pix, endereço, número de celular nem código de acesso: quem monta o link wa.me ainda confere
+ * (whatsapp.montarLink com os dados sensíveis da obra).
+ * @param {{nome?: string, quemConvida?: string, obraNome?: string, cidade?: string, uf?: string, papel: string,
+ *   disciplinas?: string[], link: string}} o
+ * @returns {string}
+ */
+export function textoDoConvite(o) {
+  const primeiroNome = limparTexto(o.nome).split(' ')[0] || '';
+  const quem = limparTexto(o.quemConvida) || 'O titular da obra';
+  const obra = limparTexto(o.obraNome);
+  const lugar = [limparTexto(o.cidade, 60), limparTexto(o.uf, 2)].filter(Boolean).join('/');
+  const disciplinas = (Array.isArray(o.disciplinas) ? o.disciplinas : []).map((d) => limparTexto(rotulo('disciplina', d), 40)).filter(Boolean);
+  const papel = nomeDoPapel(o.papel).toLowerCase();
+  const como = disciplinas.length ? `${papel} (${disciplinas.join(', ')})` : papel;
+  const paraObra = obra ? `a obra "${obra}"${lugar ? ` (${lugar})` : ''}` : `uma obra${lugar ? ` em ${lugar}` : ''}`;
+  return [
+    `${primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!'} ${quem} convidou você para ${paraObra} no Guia de Obra Inteligente, como ${como}.`,
+    `Abra o convite: ${o.link}`,
+    'É uma versão de teste do app: o convite mostra como ele funciona, e a obra compartilhada chega com o login real.',
+  ].join('\n\n');
+}
+
+/**
+ * O que um link de convite encontra neste aparelho. Nesta entrega o convite NÃO dá acesso à obra: quem abre o link
+ * vê o convite de demonstração; a obra compartilhada chega com o login real (Sync), no aparelho de quem foi convidado.
+ * @param {string} convite identificador do link
+ * @param {string} papel papel do link
+ * @returns {Promise<{estado: 'incompleto'|'desconhecido'|'nao-confere'|'cancelado'|'obra-sua'|'ja-participa'|'demonstracao',
+ *   membro: object|null, obra: object|null}>}
+ *   incompleto: papel ou identificador fora do formato; desconhecido: nenhuma obra deste aparelho tem esse convite;
+ *   nao-confere: o papel do link não é o do convite; cancelado: o convite foi cancelado ou o acesso foi cortado;
+ *   obra-sua: a conta que está no aparelho é a titular da obra; ja-participa: a conta já participa da obra;
+ *   demonstracao: o convite existe, mas a conta deste aparelho não participa da obra.
+ *   membro e obra só vêm em obra-sua e ja-participa (quem não participa da obra não vê dado dela).
+ */
+export async function situacaoDoConvite(convite, papel) {
+  const nada = (estado) => ({ estado, membro: null, obra: null });
+  if (!/^[a-z0-9]+$/.test(String(convite || '')) || !PAPEIS_DO_CONVITE.includes(papel)) return nada('incompleto');
+  const membro = conviteValido(convite) ? await dados.primeiro('membros', { onde: (m) => m.convite === convite, removidos: true }) : null;
+  const obra = membro && dados.idValido(membro.obra) ? await dados.ler('obras', membro.obra) : null;
+  if (!membro || !obra || obra.removido) return nada('desconhecido');
+  if (membro.papel !== papel) return nada('nao-confere');
+  if (membro.removido || membro.situacao === 'removido') return nada('cancelado');
+  const conta = await sessao.contaAtiva();
+  if (!conta) return nada('demonstracao');
+  if (obra.titular === conta.id) return { estado: 'obra-sua', membro, obra };
+  const participa = await dados.primeiro('membros', { obra: obra.id, onde: (m) => m.conta === conta.id && m.situacao !== 'removido' });
+  if (participa) return { estado: 'ja-participa', membro, obra };
+  return nada('demonstracao');
 }

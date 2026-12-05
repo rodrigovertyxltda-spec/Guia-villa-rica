@@ -311,8 +311,8 @@ export async function carregarObraDeExemplo(conta) {
 /**
  * Números do resumo da obra: orçamento, faixa, quanto está confirmado, avanço e contagens.
  * @param {object} obra documento da obra
- * @returns {Promise<{orcamento: object, exemplo: boolean, mes: string|null, locais: object[], etapas: object[],
- *   itens: number, materiais: number, maoDeObra: number, estimados: number, revisoes: object[], avanco: number,
+ * @returns {Promise<{orcamento: object, exemplo: boolean, mes: string|null, contexto: object, locais: object[], etapas: object[],
+ *   listaDeItens: object[], itens: number, materiais: number, maoDeObra: number, estimados: number, revisoes: object[], avanco: number,
  *   inicioPrevisto: string|null, fimPrevisto: string|null, temEstrutural: boolean}>}
  */
 export async function resumoDaObra(obra) {
@@ -329,8 +329,11 @@ export async function resumoDaObra(obra) {
     orcamento,
     exemplo: obraUsaExemplo(obra),
     mes: contexto.mes,
+    contexto,
     locais,
     etapas,
+    // A lista inteira (com os retirados): o cartão "Estimado × confirmado" do Resumo faz a conta com ela.
+    listaDeItens: itens,
     itens: ativos.length,
     materiais: ativos.filter((i) => i.categoria === 'material').length,
     maoDeObra: ativos.filter((i) => i.categoria === 'mao-de-obra').length,

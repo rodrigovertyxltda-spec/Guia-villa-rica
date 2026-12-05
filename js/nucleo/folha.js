@@ -125,13 +125,13 @@ function combinadoAtivo(combinado) {
 }
 
 /**
- * Pagamentos que já "ocuparam" dias, percentuais e vales de uma pessoa: os pagos e os que
- * estão a pagar de outro fechamento. O que está a pagar com o mesmo fim de período é o
- * próprio cálculo de agora, e será refeito.
+ * Pagamentos que já "ocuparam" dias, percentuais e vales de uma pessoa: só os PAGOS.
+ * Um "a pagar" (de qualquer fechamento) não reserva nada: o que ele trazia continua na folha até alguém
+ * marcar "pago", e quem paga substitui o "a pagar" antigo (aPagarSubstituidos). Antes, um "a pagar" de uma
+ * semana que ficou para trás escondia os dias e os vales dele, e os dias se perdiam depois do pago seguinte.
  */
-function pagamentosLancados(pagamentos, pessoaId, periodo) {
-  return (pagamentos || []).filter((p) => vale(p) && p.pessoa === pessoaId
-    && (p.situacao === 'pago' || p.periodo?.ate !== periodo.ate));
+function pagamentosLancados(pagamentos, pessoaId) {
+  return (pagamentos || []).filter((p) => vale(p) && p.pessoa === pessoaId && p.situacao === 'pago');
 }
 
 function linhasLancadas(lancados, combinadoId) {
@@ -144,16 +144,46 @@ function fracaoValida(fracao) {
   return Math.min(1, numero);
 }
 
+function dentroDoPeriodoDoPagamento(dia, pagamento) {
+  const ate = pagamento?.periodo?.ate;
+  const de = pagamento?.periodo?.de;
+  return ehDia(ate) && dia <= ate && (!ehDia(de) || dia >= de);
+}
+
+/**
+ * O dia já foi pago para esta pessoa? Conta como pago:
+ * - o dia que está numa linha de diária de um pagamento PAGO dela (a lista `dias` da linha);
+ * - o dia dentro do período de um pagamento pago que não teve diária (a pessoa não recebia por dia), ou cuja
+ *   linha de diária não guarda os dias (registro antigo).
+ * Dia sem presença paga, mesmo dentro do período de um pagamento pago, continua aberto: o "cheguei" marcado
+ * às 22h de sexta, depois do "pago" das 16h, entra no pagamento seguinte. Pagamento "a pagar" não conta.
+ * @param {Pagamento[]} pagamentos
+ * @param {string} pessoaId
+ * @param {string} dia 'AAAA-MM-DD'
+ * @returns {boolean}
+ */
+export function diaJaPago(pagamentos, pessoaId, dia) {
+  if (!ehDia(dia)) return false;
+  for (const pagamento of pagamentosLancados(pagamentos, pessoaId)) {
+    const diarias = (pagamento.linhas || []).filter((l) => l && l.forma === 'diaria');
+    const noPeriodoDele = dentroDoPeriodoDoPagamento(dia, pagamento);
+    if (diarias.length === 0 && noPeriodoDele) return true;
+    if (diarias.some((l) => (Array.isArray(l.dias) ? l.dias.includes(dia) : noPeriodoDele))) return true;
+  }
+  return false;
+}
+
 /**
  * Diária: soma das frações de presença no período × valor do dia. Meio dia vale 0,5.
- * Cada dia conta no máximo um dia inteiro, e dia já pago não entra de novo.
+ * Cada dia conta no máximo um dia inteiro, e dia já pago (diaJaPago) não entra de novo.
+ * Na folha de cada pessoa (desde = null), entra todo dia com presença até o fim do período que ainda não foi
+ * pago, também os de antes do último pagamento.
  */
-function linhaDeDiaria(combinado, dados, periodo, lancadas) {
-  const jaLancados = new Set(lancadas.flatMap((l) => l.dias || []));
+function linhaDeDiaria(combinado, dados, periodo, lancados) {
   const porDia = new Map();
   for (const presenca of dados.presencas || []) {
     if (!vale(presenca) || presenca.pessoa !== combinado.pessoa) continue;
-    if (!noPeriodo(presenca.dia, periodo) || jaLancados.has(presenca.dia)) continue;
+    if (!noPeriodo(presenca.dia, periodo) || diaJaPago(lancados, combinado.pessoa, presenca.dia)) continue;
     porDia.set(presenca.dia, Math.min(1, (porDia.get(presenca.dia) ?? 0) + fracaoValida(presenca.fracao)));
   }
   const dias = [...porDia.keys()].filter((dia) => porDia.get(dia) > 0).sort();
@@ -193,32 +223,79 @@ export function valorCombinado(combinado) {
   return arredondar(Number(combinado.valor) || 0);
 }
 
+/** Área (m²) de um percentual da área total, com duas casas: é a área que aparece na tela. */
+function areaDoPercentual(areaTotal, percentual) {
+  return duasCasas((areaTotal * percentual) / 100);
+}
+
 /**
- * Empreitada e m²: a pagar = (percentual medido − percentual já pago) × valor combinado,
- * nunca menor que zero. Percentual que diminui paga zero.
+ * Quanto já foi pago (centavos) num combinado por empreitada ou por m². É o valor guardado no combinado
+ * (`valorPago`, somado a cada "pago"). Combinado sem esse campo (gravado antes dele, ou que herdou o percentual
+ * de um combinado encerrado nas mesmas etapas): o percentual já pago sobre o valor combinado de hoje.
+ * @param {Combinado} combinado
+ * @param {number} [percentualAntes] percentual já pago (o maior entre o do combinado e o das linhas pagas)
+ * @returns {number}
+ */
+export function valorJaPago(combinado, percentualAntes) {
+  if (Number.isSafeInteger(combinado?.valorPago) && combinado.valorPago >= 0) return combinado.valorPago;
+  const antes = limitarPercentual(percentualAntes ?? combinado?.percentualPago ?? 0);
+  if (combinado?.forma === 'm2') {
+    return vezes(areaDoPercentual(Number(combinado.areaTotal) || 0, antes), arredondar(Number(combinado.valor) || 0));
+  }
+  return porcento(valorCombinado(combinado), antes);
+}
+
+/** Uma quantidade com até duas casas, sem resto de conta de ponto flutuante (6,67 − 3,33 = 3,34). */
+function semResto(n) {
+  return Math.round(n * 100) / 100;
+}
+
+/**
+ * Empreitada e m²: a pagar = o que a medição confirmada vale hoje − o que já foi pago, nunca menor que zero.
+ * - Empreitada: o que a medição vale = percentual medido × valor combinado.
+ * - Por m²: o que a medição vale = m² medidos (com duas casas, como aparecem na tela) × preço por m².
+ * O já pago é guardado em reais (valorJaPago): se a área ou o valor combinado mudarem depois de um "pago", o que
+ * já foi pago continua descontado pelo que de fato saiu, e o total pago nunca passa do combinado de agora.
+ * Medição que diminui paga zero; o texto diz "nada a pagar" e a linha aparece com valor zero.
+ * O texto do cálculo sempre bate com o valor (quem confere a conta chega no mesmo centavo).
  */
 function linhaPorMedicao(combinado, dados, lancadas, opcoes) {
   const total = valorCombinado(combinado);
   const areaTotal = Number(combinado.areaTotal) || 0;
+  const precoM2 = arredondar(Number(combinado.valor) || 0);
   let medido = percentualMedido(combinado, dados.medicoes);
+  let areaMedida = combinado.forma === 'm2' ? areaDoPercentual(areaTotal, medido) : null;
   const areaCorrigida = combinado.forma === 'm2' ? opcoes?.areasMedidas?.[combinado.id] : undefined;
   if (areaCorrigida !== undefined && areaCorrigida !== null && Number.isFinite(Number(areaCorrigida)) && areaTotal > 0) {
     medido = duasCasas(limitarPercentual((Number(areaCorrigida) / areaTotal) * 100));
+    areaMedida = duasCasas(Math.min(areaTotal, Math.max(0, Number(areaCorrigida))));
   }
   const antes = Math.max(
     limitarPercentual(combinado.percentualPago ?? 0),
     ...lancadas.map((l) => limitarPercentual(l.percentualMedido ?? 0)),
   );
-  const valor = Math.max(0, porcento(total, medido) - porcento(total, antes));
+  const jaPago = valorJaPago(combinado, antes);
+  const devido = combinado.forma === 'm2' ? vezes(areaMedida, precoM2) : porcento(total, medido);
+  const valor = Math.max(0, devido - jaPago);
+  const abaixoDoPago = devido < jaPago;
   let base;
-  if (medido < antes) {
+  if (abaixoDoPago && medido < antes) {
     base = `medição em ${pontos(medido)}, abaixo dos ${pontos(antes)} já pagos: nada a pagar`;
+  } else if (abaixoDoPago) {
+    base = `medição vale ${formatarReais(devido)}, abaixo dos ${formatarReais(jaPago)} já pagos: nada a pagar`;
   } else if (combinado.forma === 'm2') {
-    const preco = formatarReais(arredondar(Number(combinado.valor) || 0));
-    base = `${formatarQuantidade((areaTotal * medido) / 100)} m² medidos − ${formatarQuantidade((areaTotal * antes) / 100)} m² já pagos = `
-      + `${formatarQuantidade((areaTotal * (medido - antes)) / 100)} m² × ${preco}`;
-  } else {
+    const areaPaga = precoM2 > 0 ? jaPago / precoM2 : NaN;
+    const areaPagaRedonda = semResto(areaPaga);
+    const exata = Number.isFinite(areaPaga) && Math.abs(areaPaga - areaPagaRedonda) < 1e-9
+      && vezes(semResto(areaMedida - areaPagaRedonda), precoM2) === valor;
+    base = exata
+      ? `${formatarQuantidade(areaMedida)} m² medidos − ${formatarQuantidade(areaPagaRedonda)} m² já pagos = `
+        + `${formatarQuantidade(semResto(areaMedida - areaPagaRedonda))} m² × ${formatarReais(precoM2)}`
+      : `${formatarQuantidade(areaMedida)} m² medidos × ${formatarReais(precoM2)} (${formatarReais(devido)}) − ${formatarReais(jaPago)} já pagos`;
+  } else if (jaPago === porcento(total, antes) && porcento(total, duasCasas(medido - antes)) === valor) {
     base = `${pontos(medido)} medido − ${pontos(antes)} já pago = ${pontos(duasCasas(medido - antes))} de ${formatarReais(total)}`;
+  } else {
+    base = `${pontos(medido)} medido de ${formatarReais(total)} (${formatarReais(devido)}) − ${formatarReais(jaPago)} já pagos`;
   }
   const linha = {
     combinado: combinado.id,
@@ -228,8 +305,11 @@ function linhaPorMedicao(combinado, dados, lancadas, opcoes) {
     percentualMedido: medido,
     percentualAntes: antes,
     valorCombinado: total,
+    devido,
+    jaPago,
+    abaixoDoPago,
   };
-  if (combinado.forma === 'm2') linha.areaMedida = duasCasas((areaTotal * medido) / 100);
+  if (combinado.forma === 'm2') linha.areaMedida = areaMedida;
   return linha;
 }
 
@@ -342,15 +422,38 @@ function diaDaRemocao(pessoa) {
   return diaDoInstante(pessoa.removidoEm) || diaDoInstante(pessoa.atualizadoEm);
 }
 
+function instante(texto) {
+  const t = typeof texto === 'string' && texto ? Date.parse(texto) : NaN;
+  return Number.isNaN(t) ? null : t;
+}
+
+/**
+ * Medições que valem para quem saiu da obra: só as tiradas até a saída (a foto é de antes; a confirmação pode
+ * vir depois). Medição tirada depois da saída é trabalho de outra pessoa e não entra na conta de quem saiu.
+ */
+function medicoesAteASaida(medicoes, pessoa) {
+  const saida = instante(pessoa.removidoEm) ?? instante(pessoa.atualizadoEm);
+  if (saida === null) return medicoes || [];
+  return (medicoes || []).filter((m) => {
+    const quando = instante(m?.criadoEm) ?? instante(m?.confirmadaEm);
+    return quando !== null && quando <= saida;
+  });
+}
+
 /**
  * Cálculo de uma pessoa no período: uma linha por combinado ativo, menos os vales ainda não descontados.
  * Pessoa removida da obra: o cálculo é o mesmo (o que ficou em aberto continua devido) e sai com o aviso
- * "pessoa removida"; o combinado fixo dela só conta os dias de pagamento até o dia em que ela foi removida.
+ * "pessoa removida"; o combinado fixo dela só conta os dias de pagamento até o dia em que ela foi removida, e
+ * a empreitada e o m² só contam as medições tiradas até a saída.
+ * Na folha de cada pessoa (calcularFolha só com { ate }, opção porPessoa):
+ * - a diária entra com todo dia ainda não pago até o fim do período (também os de antes do último pagamento);
+ * - o fixo entra no dia marcado: os dias de pagamento vão até hoje (opcoes.hoje), não só até o fechamento;
+ * - o período vai até hoje quando a pessoa já foi paga neste fechamento ou quando entra um fixo depois dele.
  * @param {PessoaDaEquipe} pessoa
  * @param {DadosDaFolha} dados
  * @param {{de: string|null, ate: string}} periodo o período DESTA pessoa (periodoDaPessoa): de = dia seguinte ao
  *   último dia pago dela (ou null, desde o começo); ate = dia de fechamento mais recente
- * @param {OpcoesDaFolha} [opcoes]
+ * @param {OpcoesDaFolha & {porPessoa?: boolean, hoje?: string}} [opcoes]
  * @returns {CalculoDaPessoa}
  */
 export function calcularPessoa(pessoa, dados, periodo, opcoes = {}) {
@@ -372,11 +475,17 @@ export function calcularPessoa(pessoa, dados, periodo, opcoes = {}) {
   };
   if (!base.calculada) return base;
 
-  const lancados = pagamentosLancados(dados.pagamentos, pessoa.id, periodo);
+  const porPessoa = opcoes.porPessoa === true;
+  const hoje = porPessoa && ehDia(opcoes.hoje) && opcoes.hoje > periodo.ate ? opcoes.hoje : null;
+  const lancados = pagamentosLancados(dados.pagamentos, pessoa.id);
   const combinados = (dados.combinados || []).filter((c) => combinadoAtivo(c) && c.pessoa === pessoa.id);
-  // Quem saiu da obra não ganha dia de pagamento fixo depois da saída.
+  // Quem saiu da obra não ganha dia de pagamento fixo depois da saída, nem medição tirada depois dela.
   const saiuEm = base.removida ? diaDaRemocao(pessoa) : null;
-  const periodoDoFixo = saiuEm && saiuEm < periodo.ate ? { ...periodo, ate: saiuEm } : periodo;
+  const dadosDaPessoa = base.removida ? { ...dados, medicoes: medicoesAteASaida(dados.medicoes, pessoa) } : dados;
+  const ateDoFixo = hoje ?? periodo.ate;
+  const periodoDoFixo = { de: base.periodo.de, ate: saiuEm && saiuEm < ateDoFixo ? saiuEm : ateDoFixo };
+  // A diária da folha de cada pessoa não para no último pagamento: dia sem presença paga continua aberto.
+  const periodoDaDiaria = porPessoa ? { de: null, ate: periodo.ate } : base.periodo;
   let diariaContada = false;
   for (const combinado of combinados) {
     const lancadas = linhasLancadas(lancados, combinado.id);
@@ -384,22 +493,29 @@ export function calcularPessoa(pessoa, dados, periodo, opcoes = {}) {
       // As presenças são da pessoa, não do combinado: só a primeira diária ativa conta os dias.
       if (diariaContada) continue;
       diariaContada = true;
-      base.linhas.push(linhaDeDiaria(combinado, dados, periodo, lancadas));
+      base.linhas.push(linhaDeDiaria(combinado, dadosDaPessoa, periodoDaDiaria, lancados));
     } else if (combinado.forma === 'empreitada' || combinado.forma === 'm2') {
-      base.linhas.push(linhaPorMedicao(combinado, dados, lancadas, opcoes));
+      base.linhas.push(linhaPorMedicao(combinado, dadosDaPessoa, lancadas, opcoes));
     } else if (combinado.forma === 'fixo') {
-      base.linhas.push(linhaDeFixo(combinado, dados, periodoDoFixo, lancadas, opcoes));
+      base.linhas.push(linhaDeFixo(combinado, dadosDaPessoa, periodoDoFixo, lancadas, opcoes));
     }
   }
   base.bruto = base.linhas.reduce((soma, linha) => soma + linha.valor, 0);
 
+  if (porPessoa) {
+    // Começo mostrado: o dia mais antigo que entrou (um dia de diária de antes do último pagamento, se houver).
+    const diasDeDiaria = base.linhas.filter((l) => l.forma === 'diaria').flatMap((l) => l.dias || []);
+    if (base.periodo.de && diasDeDiaria.length && diasDeDiaria[0] < base.periodo.de) base.periodo.de = diasDeDiaria[0];
+    // Já pago neste fechamento (o começo passou do fim), ou fixo com dia depois do fechamento: o período vai até hoje.
+    const fixoDepois = base.linhas.some((l) => l.forma === 'fixo' && (l.dias || []).some((d) => d > periodo.ate));
+    if (hoje && ((base.periodo.de && base.periodo.de > periodo.ate) || fixoDepois)) base.periodo.ate = hoje;
+    if (base.periodo.de && base.periodo.de > base.periodo.ate) base.periodo.de = base.periodo.ate;
+  }
+
   const saldoDosVales = (dados.vales || [])
-    .filter((v) => vale(v) && v.pessoa === pessoa.id && (!ehDia(v.dia) || v.dia <= periodo.ate))
+    .filter((v) => vale(v) && v.pessoa === pessoa.id && (!ehDia(v.dia) || v.dia <= base.periodo.ate))
     .reduce((soma, v) => soma + saldoDoVale(v), 0);
-  const reservado = lancados
-    .filter((p) => p.situacao !== 'pago')
-    .reduce((soma, p) => soma + (arredondar(Number(p.vales) || 0)), 0);
-  base.valesPendentes = Math.max(0, saldoDosVales - reservado);
+  base.valesPendentes = Math.max(0, saldoDosVales);
   base.vales = Math.min(base.bruto, base.valesPendentes);
   base.valesQueSobram = base.valesPendentes - base.vales;
   base.valor = Math.max(0, base.bruto - base.vales);
@@ -423,9 +539,10 @@ export function calcularFolha(dados, periodo, opcoes = {}) {
   if (!periodo || !ehDia(periodo.ate)) throw new Error('a folha precisa do dia final do período');
   const porPessoa = periodo.de === undefined;
   const limpo = { de: ehDia(periodo.de) ? periodo.de : null, ate: periodo.ate };
+  const opcoesDaPessoa = { ...opcoes, porPessoa };
   const pessoas = (dados.equipe || [])
     .filter((p) => p && p.id)
-    .map((pessoa) => calcularPessoa(pessoa, dados, porPessoa ? periodoDaPessoa(pessoa.id, dados.pagamentos, periodo.ate) : limpo, opcoes))
+    .map((pessoa) => calcularPessoa(pessoa, dados, porPessoa ? periodoDaPessoa(pessoa.id, dados.pagamentos, periodo.ate) : limpo, opcoesDaPessoa))
     .filter((calculo) => !calculo.removida || (calculo.calculada && calculo.bruto > 0))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR') || a.pessoa.localeCompare(b.pessoa));
   return {
@@ -439,14 +556,66 @@ export function calcularFolha(dados, periodo, opcoes = {}) {
 
 /**
  * Folha de hoje, como a seção da equipe e a remessa precisam: até o dia de fechamento mais recente pelo
- * calendário (hoje, se hoje é o dia de fechamento da obra) e com o período de cada pessoa.
+ * calendário (hoje, se hoje é o dia de fechamento da obra) e com o período de cada pessoa. O fixo entra no dia
+ * marcado (os dias de pagamento do fixo vão até hoje), e quem já foi paga neste fechamento e tem algo novo
+ * (uma medição confirmada depois do "pago") pode ser paga de novo, com o período até hoje.
  * @param {DadosDaFolha & {obra?: {diaFechamento?: number}}} dados
  * @param {string} hoje
  * @param {OpcoesDaFolha} [opcoes]
  */
 export function folhaDeHoje(dados, hoje, opcoes = {}) {
   const diaFechamento = Number.isInteger(opcoes.diaFechamento) ? opcoes.diaFechamento : dados?.obra?.diaFechamento;
-  return calcularFolha(dados, { ate: ultimoDiaDeFechamento(hoje, diaFechamento) }, { ...opcoes, diaFechamento });
+  return calcularFolha(dados, { ate: ultimoDiaDeFechamento(hoje, diaFechamento) }, { ...opcoes, diaFechamento, hoje });
+}
+
+/**
+ * Pagamentos "a pagar" de uma pessoa que o pagamento novo substitui: os outros "a pagar" dela com fim de
+ * período até o fim do novo. O "a pagar" não reserva nada na folha (o que ele trazia está no cálculo de
+ * agora), então quem marca "pago" grava esses registros como removidos, na mesma transação.
+ * @param {Pagamento[]} pagamentos
+ * @param {Pagamento} pagamento o pagamento que está sendo marcado "pago"
+ * @returns {Pagamento[]}
+ */
+export function aPagarSubstituidos(pagamentos, pagamento) {
+  const ate = pagamento?.periodo?.ate;
+  return (pagamentos || []).filter((p) => vale(p) && p.pessoa === pagamento.pessoa && p.situacao === 'a-pagar'
+    && p.id !== pagamento.id && (!ehDia(p.periodo?.ate) || !ehDia(ate) || p.periodo.ate <= ate));
+}
+
+/**
+ * Confere as etapas de um combinado por empreitada ou por m² antes de gravar (combinado novo ou mudado):
+ * - etapa que já está em outro combinado ATIVO por medição (empreitada ou m²) da mesma pessoa: recusa
+ *   (as duas linhas pagariam a mesma medição);
+ * - etapa de um combinado ENCERRADO da mesma pessoa que já pagou parte da medição: só com as mesmas etapas
+ *   dele, e o combinado novo começa com o percentual já pago (o trecho medido e pago não é pago de novo).
+ * Diária e fixo não têm etapas: sempre ok.
+ * @param {{forma: string, etapas?: string[], pessoa: string}} combinado o que vai ser gravado
+ * @param {Combinado[]} combinados todos os combinados da obra
+ * @param {{exceto?: string}} [opcoes] exceto: id do combinado que está sendo mudado
+ * @returns {{ok: true, percentualPago: number} | {ok: false, motivo: 'etapa-em-outro-combinado'|'etapa-ja-paga', etapas: string[]}}
+ */
+export function conferirEtapasDoCombinado(combinado, combinados, opcoes = {}) {
+  if (combinado.forma !== 'empreitada' && combinado.forma !== 'm2') return { ok: true, percentualPago: 0 };
+  const etapas = new Set((combinado.etapas || []).filter(Boolean));
+  const outros = (combinados || []).filter((c) => vale(c) && c.pessoa === combinado.pessoa && c.id !== opcoes.exceto
+    && (c.forma === 'empreitada' || c.forma === 'm2'));
+  const emComum = (c) => (c.etapas || []).filter((e) => etapas.has(e));
+  const ativos = outros.filter((c) => c.ativo !== false).flatMap(emComum);
+  if (ativos.length) return { ok: false, motivo: 'etapa-em-outro-combinado', etapas: [...new Set(ativos)] };
+  let percentualPago = 0;
+  const parciais = [];
+  for (const c of outros.filter((o) => o.ativo === false && limitarPercentual(o.percentualPago ?? 0) > 0)) {
+    const comum = emComum(c);
+    if (!comum.length) continue;
+    const mesmas = new Set(c.etapas || []);
+    if (mesmas.size === etapas.size && [...etapas].every((e) => mesmas.has(e))) {
+      percentualPago = Math.max(percentualPago, limitarPercentual(c.percentualPago));
+    } else {
+      parciais.push(...comum);
+    }
+  }
+  if (parciais.length) return { ok: false, motivo: 'etapa-ja-paga', etapas: [...new Set(parciais)] };
+  return { ok: true, percentualPago };
 }
 
 /**
@@ -508,7 +677,12 @@ export function marcarPago(dados, opcoes) {
     const combinado = (dados.combinados || []).find((c) => c.id === linha.combinado);
     if (!combinado) continue;
     const novo = Math.max(limitarPercentual(combinado.percentualPago ?? 0), limitarPercentual(linha.percentualMedido ?? 0));
-    if (novo !== combinado.percentualPago) combinados.push({ ...combinado, percentualPago: novo, atualizadoEm: opcoes.agora });
+    const valorDaLinha = arredondar(Number(linha.valor) || 0);
+    if (novo === combinado.percentualPago && valorDaLinha <= 0) continue;
+    // O já pago em reais: o que estava pago quando a linha foi calculada mais o que esta linha paga (nunca recua).
+    const pagoAntes = Number.isSafeInteger(linha.jaPago) ? linha.jaPago : valorJaPago(combinado);
+    const valorPago = Math.max(valorJaPago(combinado), pagoAntes + valorDaLinha);
+    combinados.push({ ...combinado, percentualPago: novo, valorPago, atualizadoEm: opcoes.agora });
   }
 
   const vales = [];
@@ -589,6 +763,18 @@ export function situacaoDoRecibo(pagamento) {
 }
 
 /**
+ * Textos do cálculo de uma pessoa, um por linha que conta: as linhas com valor ("base = R$ X") e as de medição
+ * abaixo do que já foi pago, que valem zero e dizem "nada a pagar" (sem isso a queda sumia calada).
+ * @param {CalculoDaPessoa} calculo
+ * @returns {string[]}
+ */
+export function linhasDoCalculo(calculo) {
+  return (calculo?.linhas || [])
+    .filter((l) => l.valor > 0 || l.abaixoDoPago === true)
+    .map((l) => (l.valor > 0 ? `${l.base} = ${formatarReais(l.valor)}` : l.base));
+}
+
+/**
  * Linhas da remessa: quem recebe, quanto, o cálculo e a chave Pix de cada um.
  * A chave Pix só pode ir para a tela de remessa, e só para quem tem essa permissão.
  * @param {ReturnType<typeof calcularFolha>} folha
@@ -609,7 +795,7 @@ export function linhasDaRemessa(folha, equipe) {
       bruto: p.bruto,
       vales: p.vales,
       calculo: [
-        ...p.linhas.filter((l) => l.valor > 0).map((l) => `${l.base} = ${formatarReais(l.valor)}`),
+        ...linhasDoCalculo(p),
         ...(p.vales > 0 ? [`vale descontado: -${formatarReais(p.vales)}`] : []),
         ...(p.valesQueSobram > 0 ? [`vale que fica para o próximo pagamento: ${formatarReais(p.valesQueSobram)}`] : []),
       ],

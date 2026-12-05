@@ -6,7 +6,7 @@ import { avancoDaObra, fimPrevistoDaObra, percentualDaEtapa } from '../../nucleo
 import { orcadoPorEtapa } from '../../nucleo/orcamento.js';
 import { previstoDaObra, comparativoDoMes } from '../../nucleo/conteudo.js';
 import { somarDias, noPeriodo, ehDia } from '../../nucleo/datas.js';
-import { html, cartao, lista, secao, progresso, linhaValor, nota, vazio, data, dataCurta, mes, etiqueta, selo } from '../../ui.js';
+import { html, cartao, lista, secao, progresso, linhaValor, nota, vazio, data, dataCurta, mes, etiqueta, selo, botao } from '../../ui.js';
 import { lerDaObra, nomeDaEtapa, situacaoDaEtapa, definirFiltrosDaLista, rotaDaObra } from './comum.js';
 
 const SITUACAO_DO_PRAZO = { adiantada: 'adiantada', 'no-prazo': 'no prazo', atrasada: 'atrasada' };
@@ -78,6 +78,8 @@ export async function renderCronograma(ctx, obraId) {
       </div>
       ${comDatas ? html`${linhaValor('Início previsto', inicio ? data(inicio) : 'a definir')}${linhaValor('Fim previsto', fim ? data(fim) : 'a definir')}` : ''}
       <p class="mudo pequeno">O avanço é a média do andamento das etapas, com peso pelo valor de cada uma. O andamento muda pelas fotos da obra.</p>`,
+    // O andamento muda pelas fotos (seção 5.7): quem pode mandar foto vai direto para "Fotos da obra".
+    rodape: ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rotaDaObra(obraId, 'fotos')}`, tipo: 'texto', icone: 'camera', dados: { caminho: 'fotos' } }) : undefined,
   });
 
   let lista_;

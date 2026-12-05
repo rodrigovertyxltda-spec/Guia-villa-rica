@@ -83,9 +83,9 @@ async function avisoDoPlano() {
   })}</div>`;
 }
 
-function blocoDeObras(titulo, linhas) {
+function blocoDeObras(titulo, linhas, rodape = '') {
   if (!linhas.length) return '';
-  return html`<div data-lista-de-obras>${secao(titulo, lista(linhas), html`<span class="mudo" data-quantas>${linhas.length}</span>`)}</div>`;
+  return html`<div data-lista-de-obras>${secao(titulo, html`${lista(linhas)}${rodape}`, html`<span class="mudo" data-quantas>${linhas.length}</span>`)}</div>`;
 }
 
 async function render(ctx) {
@@ -142,7 +142,9 @@ async function render(ctx) {
 
   ctx.mostrar(html`${faixa}${ola}${cartaoDoPlano}${carregandoConteudo}${chamada}${conteudoNovo}${campoDaBusca}
     ${blocoDeObras('Minhas obras', ativas.map((o) => linhaDaObra(o)))}
-    ${blocoDeObras('Obras em que trabalho', trabalho.map((t) => linhaDaObra(t.obra, t.papel)))}
+    ${blocoDeObras('Obras em que trabalho', trabalho.map((t) => linhaDaObra(t.obra, t.papel)),
+    // A lista de todas as obras de outras pessoas, com o nome do cliente de cada uma (js/telas/pessoas/trabalho.js).
+    botao({ rotulo: 'Ver com o cliente de cada obra', href: '#obras-em-que-trabalho', tipo: 'texto', largo: true, icone: 'equipe', dados: { caminho: 'obras-em-que-trabalho' } }))}
     ${blocoDeObras('Arquivo', fechadas.map((o) => linhaDaObra(o)))}
     <div data-nova-obra>${secao(semObras && !chegando ? 'Vamos começar a sua obra' : 'Nova obra', html`${formularioDaFrase(rascunho ? rascunho.frase : '')}${chegando ? '' : exemplo}`)}</div>`);
 

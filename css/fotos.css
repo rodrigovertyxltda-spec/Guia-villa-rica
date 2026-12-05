@@ -1,1 +1,191 @@
-/* Estilos da área "fotos". O kit comum fica em base.css. */
+/* Estilos da área "fotos": "Fotos da obra" (sequência), galeria, foto aberta com zoom, medições e canos e fios.
+   O kit comum fica em base.css. Pensado para 360 px: nada aqui tem largura fixa maior que a tela. */
+
+/* ───────── sequência ("Fotos da obra") ───────── */
+.fotos-seq { min-width: 0; }
+.fotos-seq-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  min-width: 0;
+}
+.fotos-seq-topo .botao { flex: none; }
+.fotos-passo {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--fonte-rotulo);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.fotos-alvo {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.fotos-alvo:focus { outline: none; }
+.fotos-alvo:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.fotos-agora { margin: 0; overflow-wrap: anywhere; }
+.fotos-agora strong { font-variant-numeric: tabular-nums; }
+.fotos-botoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.fotos-captura .fotos-botoes .botao-primario { min-height: 56px; font-size: 1.05rem; }
+.cartao-rodape > .fotos-botoes { flex: 1 1 100%; min-width: 0; }
+
+.fotos-previa {
+  margin: 0;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--painel-2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+}
+.fotos-previa-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 22vh;
+  object-fit: contain;
+}
+
+.fotos-embutido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e3);
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.fotos-embutido p { margin: 2px 0 0; }
+.fotos-embutido .botao { flex: 1 1 160px; }
+
+/* ───────── miniaturas (galeria, recentes, canos e fios) ───────── */
+.fotos-grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--e3);
+}
+@media (max-width: 380px) {
+  .fotos-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e2); }
+}
+.fotos-grade > li { min-width: 0; }
+.fotos-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--texto);
+  text-decoration: none;
+  border-radius: var(--raio-m);
+}
+a.fotos-mini:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.fotos-mini-quadro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  overflow: hidden;
+}
+.fotos-mini-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fotos-mini-falta {
+  padding: var(--e2);
+  font-size: 0.82rem;
+  color: var(--texto-2);
+  text-align: center;
+}
+.fotos-mini-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fotos-mini-legenda { font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
+.fotos-mini-sub { color: var(--texto-2); font-size: 0.82rem; overflow-wrap: anywhere; }
+
+.fotos-grupo { min-width: 0; }
+.fotos-grupo-titulo {
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* ───────── foto aberta, com zoom (o visor é o mesmo dos projetos: js/telas/conteudo/visor.js) ───────── */
+.fotos-visor {
+  position: relative;
+  height: min(62vh, 560px);
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--painel-2);
+  /* Na página inteira, um dedo na vertical ainda rola a tela; os gestos de zoom são do visor. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.fotos-visor.visor-aproximado { touch-action: none; }
+.fotos-visor:active { cursor: grabbing; }
+.fotos-visor:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.fotos-visor-imagem {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  max-height: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+/* Antes de carregar, a foto não aparece no tamanho natural (o visor ajusta ao carregar). */
+.fotos-visor:not([data-carregada]) .fotos-visor-imagem { visibility: hidden; }
+.fotos-visor-controles {
+  justify-content: center;
+  gap: var(--e2);
+}
+.fotos-visor-controles .botao-icone {
+  border: 1px solid var(--borda);
+  background: var(--painel);
+}
+.fotos-visor-controles .botao-icone:hover { background: var(--painel-2); }
+.fotos-visor-escala {
+  min-width: 4.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* ───────── medições ───────── */
+.fotos-medicao-foto {
+  display: block;
+  width: min(100%, 240px);
+  border-radius: var(--raio-m);
+}
+a.fotos-medicao-foto:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.fotos-medicao-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+}

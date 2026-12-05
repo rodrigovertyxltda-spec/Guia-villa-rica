@@ -211,6 +211,73 @@ export function comMudanca(revisao, mudanca) {
   return { ...revisao, mudancas: [...outras, mudanca] };
 }
 
+const CAMPOS_DA_ALTERACAO = Object.freeze(['quantidade', 'codigo', 'descricao', 'unidade']);
+
+/**
+ * Campos que uma mudança "altera" de fato muda: só os que estão diferentes entre `de` (o item quando a revisão
+ * foi montada) e `para`. Assim, aprovar uma revisão mais velha depois de uma mais nova não desfaz o que a nova
+ * mudou num campo que a velha não pediu para mudar. Mudança sem `de` (registro antigo) aplica o que vier em `para`.
+ * @param {Mudanca} mudanca
+ * @returns {Partial<Record<'quantidade'|'codigo'|'descricao'|'unidade', any>>}
+ */
+export function camposQueMudam(mudanca) {
+  const para = mudanca?.para || {};
+  const de = mudanca?.de || null;
+  const campos = {};
+  for (const campo of CAMPOS_DA_ALTERACAO) {
+    if (para[campo] === undefined || para[campo] === null) continue;
+    if (de && de[campo] === para[campo]) continue;
+    campos[campo] = para[campo];
+  }
+  return campos;
+}
+
+/**
+ * Origem que o item tinha na R00 (a lista do pacote, ou a estimativa): guardada no próprio item na primeira vez
+ * que uma revisão aprovada (ou um ajuste à mão) mexe nele, para a tela da R00 continuar mostrando a origem de
+ * partida ao lado da de hoje. Item que nenhuma revisão tocou ainda tem a origem de partida em `origem`.
+ * @param {Item} item muda no lugar
+ */
+function guardarOrigemDaR00(item) {
+  if (item.origemNaR00 && typeof item.origemNaR00 === 'object') return;
+  item.origemNaR00 = { origem: item.origem === 'confirmado' ? 'confirmado' : 'estimado', confirmadoPor: item.confirmadoPor ?? null };
+}
+
+/**
+ * Origem de um item na R00: { origem, confirmadoPor } de quando a lista começou.
+ * @param {Item} item
+ * @returns {{origem: 'estimado'|'confirmado', confirmadoPor: string|null}}
+ */
+export function origemNaR00(item) {
+  const guardada = item?.origemNaR00;
+  if (guardada && typeof guardada === 'object') {
+    return { origem: guardada.origem === 'confirmado' ? 'confirmado' : 'estimado', confirmadoPor: guardada.confirmadoPor ?? null };
+  }
+  return { origem: item?.origem === 'confirmado' ? 'confirmado' : 'estimado', confirmadoPor: item?.confirmadoPor ?? null };
+}
+
+/**
+ * Ids dos itens que entraram por revisão aprovada (mudança "inclui" de projeto ou ajuste): não são da R00.
+ * @param {Revisao[]} revisoes
+ * @param {string} [disciplina]
+ * @returns {Set<string>}
+ */
+export function itensIncluidosPorRevisao(revisoes, disciplina) {
+  const ids = new Set();
+  for (const r of revisoes || []) {
+    if (!vale(r) || r.situacao !== 'aprovada' || r.tipo === 'estimativa') continue;
+    if (disciplina !== undefined && (r.disciplina || 'outras') !== disciplina) continue;
+    for (const m of r.mudancas || []) if (m && m.tipo === 'inclui' && m.item) ids.add(m.item);
+  }
+  return ids;
+}
+
+/** A mudança troca o produto (código ou descrição)? */
+export function produtoTrocado(mudanca) {
+  const campos = camposQueMudam(mudanca);
+  return 'codigo' in campos || 'descricao' in campos;
+}
+
 /**
  * Aplica as mudanças de uma revisão a uma lista de itens, sem olhar a situação dela.
  * Devolve lista nova; a de entrada não é alterada.
@@ -260,13 +327,15 @@ export function aplicarMudancas(itens, revisao, opcoes = {}) {
       return;
     }
     const i = indice.get(mudanca.item);
-    if (i === undefined || !vale(lista[i])) { ignoradas.push(posicao); return; }
+    // Item que já saiu da lista (outra revisão aprovada o retirou) não muda mais: a mudança fica ignorada.
+    if (i === undefined || !itemAtivo(lista[i])) { ignoradas.push(posicao); return; }
     const item = lista[i];
+    if (['altera', 'retira', 'confirma'].includes(mudanca.tipo)) guardarOrigemDaR00(item);
     if (mudanca.tipo === 'altera') {
-      const para = mudanca.para || {};
-      for (const campo of ['quantidade', 'codigo', 'descricao', 'unidade']) {
-        if (para[campo] !== undefined && para[campo] !== null) item[campo] = para[campo];
-      }
+      for (const [campo, valor] of Object.entries(camposQueMudam(mudanca))) item[campo] = valor;
+      // Produto trocado não herda o preço informado do produto anterior: fica sem preço de referência
+      // até alguém informar o preço do produto novo.
+      if (produtoTrocado(mudanca)) item.precoInformado = null;
       Object.assign(item, marca);
     } else if (mudanca.tipo === 'retira') {
       item.ativo = false;
@@ -493,7 +562,7 @@ export function avisosDeItemComprado(revisao, compras, itens, pedidos) {
  * @returns {{
  *   entrou: Array<{descricao: string, unidade: string, quantidade: number, valor: number|null}>,
  *   saiu: Array<{item: string, descricao: string, unidade: string, quantidade: number, valor: number|null}>,
- *   mudou: Array<{item: string, descricao: string, unidade: string, de: object, para: object, valor: number|null}>,
+ *   mudou: Array<{item: string, descricao: string, unidade: string, de: object, para: object, valor: number|null, semPreco: boolean}>,
  *   confirmou: Array<{item: string, descricao: string, unidade: string, quantidade: number}>,
  *   orcamentoAntes: number, orcamentoDepois: number, impacto: number,
  *   avisos: ReturnType<typeof avisosDeItemComprado>, exemplo: boolean
@@ -514,7 +583,8 @@ export function resumoDaRevisao(revisao, itens, contexto, compras, pedidos) {
       const para = mudanca.para || {};
       const provisorio = { ...para, id: 'novo', ativo: true, precoInformado: null, categoria: para.categoria ?? 'material' };
       entrou.push({ descricao: para.descricao ?? '', unidade: para.unidade ?? '', quantidade: Number(para.quantidade) || 0, valor: valorDe(provisorio) });
-    } else if (!atual) {
+    } else if (!atual || !itemAtivo(atual)) {
+      // Item que já saiu da lista não muda (a tela conta essas mudanças como ignoradas).
       continue;
     } else if (mudanca.tipo === 'retira') {
       const valor = valorDe(atual);
@@ -523,13 +593,17 @@ export function resumoDaRevisao(revisao, itens, contexto, compras, pedidos) {
       const novo = depois.get(mudanca.item);
       const valorAntes = valorDe(atual);
       const valorDepois = valorDe(novo);
+      // Depois da mudança o item fica sem preço de referência (produto novo fora da tabela): a linha não tem
+      // valor ("sem preço de referência"), nunca "− R$ valor inteiro do item".
+      const semPreco = valorDepois === null;
       mudou.push({
         item: atual.id,
         descricao: novo.descricao,
         unidade: novo.unidade,
         de: retrato(atual),
         para: retrato(novo),
-        valor: valorAntes === null && valorDepois === null ? null : (valorDepois ?? 0) - (valorAntes ?? 0),
+        valor: semPreco ? null : valorDepois - (valorAntes ?? 0),
+        semPreco,
       });
     } else if (mudanca.tipo === 'confirma') {
       confirmou.push({ item: atual.id, descricao: atual.descricao, unidade: atual.unidade, quantidade: atual.quantidade });

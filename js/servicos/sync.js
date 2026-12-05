@@ -9,8 +9,11 @@ import * as dados from '../dados.js';
 /** false enquanto a implementação real não entra. A tela de Configurações usa para travar o bloco Avançado. */
 export const implementada = false;
 
-/** Coleções com dados de pessoas: nunca são enviadas nesta entrega. */
-export const COLECOES_QUE_NAO_SAEM = Object.freeze(['contas', 'membros', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fiscal']);
+/**
+ * Coleções com dados de pessoas: nunca são enviadas nesta entrega. A regra mora na camada de dados
+ * (dados.pendentes() já não traz estas coleções, e dados.receber() recusa); aqui fica o mesmo nome de antes.
+ */
+export const COLECOES_QUE_NAO_SAEM = dados.COLECOES_DE_PESSOAS;
 
 const CHAVE = 'sync';
 const ouvintes = new Set();

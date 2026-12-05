@@ -505,9 +505,28 @@ function novaRaiz() {
 
 function trocarRaiz(raiz, rolagem) {
   const tela = elTela();
-  if (raiz.parentNode === tela && tela.children.length === 1) return;
-  tela.replaceChildren(raiz);
-  window.scrollTo(0, rolagem || 0);
+  if (!(raiz.parentNode === tela && tela.children.length === 1)) {
+    tela.replaceChildren(raiz);
+    window.scrollTo(0, rolagem || 0);
+  }
+  // A tela velha saiu da página: os endereços de arquivo dela podem ser soltos agora (veja encerrarTela).
+  soltarEnderecosDaTelaQueSaiu();
+}
+
+// Endereços (blob:) das telas que já saíram, esperando a tela nova entrar para serem soltos.
+let enderecosParaSoltar = [];
+
+function soltarEnderecosDaTelaQueSaiu() {
+  for (const soltar of enderecosParaSoltar.splice(0)) soltar();
+}
+
+// Documento sem janela: imagem posta nele não é pedida. Uma tela que terminou de desenhar depois que a pessoa já
+// saiu dela escreve aqui, e não pede arquivo com endereço já solto.
+let documentoInerte = null;
+
+function inerte(raiz) {
+  if (!documentoInerte) documentoInerte = document.implementation.createHTMLDocument('');
+  if (raiz.ownerDocument !== documentoInerte) documentoInerte.adoptNode(raiz);
 }
 
 function rodarAoSair(fn) {
@@ -525,7 +544,8 @@ function encerrarTela() {
     atual.encerrada = true;
     for (const fn of atual.aoSair.splice(0)) rodarAoSair(fn);
   }
-  dados.soltarEnderecos();
+  // A tela que sai continua à mostra até a nova entrar (trocarRaiz): os endereços dela só são soltos lá.
+  enderecosParaSoltar.push(dados.separarEnderecos());
 }
 
 function montarContexto({ rota, def, grupos, raiz, perm, obraId, minhaVez, rolagem }) {
@@ -554,6 +574,8 @@ function montarContexto({ rota, def, grupos, raiz, perm, obraId, minhaVez, rolag
     permissao: (acao) => (perm ? perm.detalhe(acao) : { ok: false, motivo: 'sem-conta', texto: '', custo: 0, falta: 0, saldo: 0 }),
     /** põe o conteúdo na tela: html`…`, um elemento ou um texto */
     mostrar(conteudo) {
+      // A pessoa já saiu desta tela e ela não está mais à mostra: desenha fora da página (sem pedir imagem).
+      if (minhaVez !== vez && raiz.parentNode !== elTela()) inerte(raiz);
       if (conteudo instanceof Node) raiz.replaceChildren(conteudo);
       else raiz.innerHTML = conteudo instanceof ui.Trecho ? conteudo.toString() : ui.esc(conteudo);
       if (minhaVez === vez) trocarRaiz(raiz, rolagem);
@@ -618,6 +640,8 @@ async function desenharCasca() {
   }
   const { rota, def, obraId, perm } = atual;
   const naObra = Boolean(obraId && perm.obra && perm.atuante);
+  // "Ver como" é do titular de verdade (o cadastro real da conta na obra): quem entrou por convite não troca de pessoa.
+  const podeVerComo = naObra && Boolean(perm.atuante.eu && perm.atuante.eu.papel === 'titular');
   const noInicio = rota === 'inicio';
   const semCasca = Boolean(def && def.semCabecalho);
   const titulo = atual.tituloProprio || (def ? def.titulo : 'Guia de Obra Inteligente');
@@ -661,7 +685,7 @@ async function desenharCasca() {
       </div>
       ${selos.length || naObra ? html`<div class="topo-faixa">
         <div class="selos" data-selos-da-rota>${selos}</div>
-        ${naObra ? html`<button class="chip chip-ver-como" type="button" data-acao="ver-como">${ui.icone('olho')}<span>ver como</span></button>` : ''}
+        ${podeVerComo ? html`<button class="chip chip-ver-como" type="button" data-acao="ver-como">${ui.icone('olho')}<span>ver como</span></button>` : ''}
       </div>` : ''}
       ${persona}
       ${modoMemoria}`.toString();
@@ -683,6 +707,7 @@ async function desenharCasca() {
 async function abrirVerComo() {
   if (!atual || !atual.obraId) return;
   const obraId = atual.obraId;
+  if (!(await sessao.podeVerComo(obraId))) return;
   const pessoas = await sessao.pessoasDaObra(obraId);
   const ligado = sessao.emVerComo();
   const f = ui.folha({

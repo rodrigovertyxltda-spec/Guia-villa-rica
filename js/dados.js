@@ -44,6 +44,38 @@ function semCamposDoAparelho(colecao, doc) {
   return copia;
 }
 
+/**
+ * Coleções com dados de pessoas (seção 7 da especificação): não são enviadas nesta entrega. Continuam no aparelho
+ * e no backup; só não entram na fila de envio nem são aceitas de fora pela sincronização.
+ */
+export const COLECOES_DE_PESSOAS = Object.freeze(['contas', 'membros', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fiscal']);
+
+/** Campos que saem vazios na cópia enviada: em nome de quem saem as notas (nome e CPF ou CNPJ). */
+export const CAMPOS_QUE_SAEM_VAZIOS = Object.freeze({
+  obras: Object.freeze({ notaEm: Object.freeze({ nome: '', documento: '' }) }),
+  casas: Object.freeze({ notaEm: Object.freeze({ nome: '', documento: '' }) }),
+});
+
+/**
+ * true para o documento que a sincronização não envia nem recebe: o que é só deste aparelho (ficaNoAparelho)
+ * e as coleções com dados de pessoas.
+ */
+export function naoSincroniza(colecao, doc) {
+  return ficaNoAparelho(colecao, doc) || COLECOES_DE_PESSOAS.includes(colecao);
+}
+
+/** Cópia que vai para a fila de envio: sem os campos só do aparelho e com os campos pessoais vazios. */
+function copiaParaEnviar(colecao, doc) {
+  const limpo = semCamposDoAparelho(colecao, doc);
+  const vazios = CAMPOS_QUE_SAEM_VAZIOS[colecao];
+  if (!vazios) return limpo;
+  const copia = { ...limpo };
+  for (const [campo, valor] of Object.entries(vazios)) {
+    if (Object.hasOwn(copia, campo)) copia[campo] = structuredClone(valor);
+  }
+  return copia;
+}
+
 /** Campos pessoais que remover(…, { pessoais: true }) esvazia, por coleção. */
 export const CAMPOS_PESSOAIS = Object.freeze({
   contas: ['celular'],
@@ -965,9 +997,27 @@ function soltarEndereco(id) {
   }
 }
 
-/** Solta todos os endereços criados por enderecoDoArquivo(). O roteador chama ao trocar de tela. */
+/** Solta todos os endereços criados por enderecoDoArquivo() (apagar os dados, limpar os arquivos). */
 export function soltarEnderecos() {
   for (const id of [...enderecos.keys()]) soltarEndereco(id);
+}
+
+/**
+ * Tira do cache os endereços criados até aqui (a tela nova pede os dela) e devolve a função que os solta.
+ * O roteador chama ao começar a trocar de tela e só solta depois que a tela nova entrou na página: até lá a tela
+ * velha continua à mostra, e a foto com loading="lazy" ainda pode pedir o arquivo (endereço solto antes da hora
+ * dá "Failed to load resource" no console).
+ * @returns {() => void}
+ */
+export function separarEnderecos() {
+  const velhos = [...enderecos.values()];
+  enderecos.clear();
+  let soltos = false;
+  return () => {
+    if (soltos) return;
+    soltos = true;
+    for (const endereco of velhos) URL.revokeObjectURL(endereco);
+  };
 }
 
 // ───────────────────────── espaço ─────────────────────────
@@ -1013,11 +1063,12 @@ export async function espaco() {
 /**
  * Documentos que ainda não foram enviados: [{ colecao, doc }].
  * Nunca traz o que é só deste aparelho (controle de carga e o que veio do cofre), mesmo que a marca de
- * envio tenha chegado ligada por um backup antigo.
+ * envio tenha chegado ligada por um backup antigo, nem as coleções com dados de pessoas (COLECOES_DE_PESSOAS).
+ * Em obras e casas, `notaEm` vai vazio.
  */
 export async function pendentes() {
   const registros = await (await abrir()).pendentes();
-  return registros.filter((r) => !ficaNoAparelho(r.c, r.d)).map((r) => ({ colecao: r.c, doc: semCamposDoAparelho(r.c, r.d) }));
+  return registros.filter((r) => !naoSincroniza(r.c, r.d)).map((r) => ({ colecao: r.c, doc: copiaParaEnviar(r.c, r.d) }));
 }
 
 /**
@@ -1043,14 +1094,16 @@ export async function receber(colecao, doc) {
   conferirColecao(colecao);
   if (!doc || !idValido(doc.id)) return false;
   // O que é só deste aparelho também não entra por aqui: servidor nenhum grava controle de carga nem dado do cofre.
-  if (ficaNoAparelho(colecao, doc)) return false;
+  // Nem dados de pessoas: nesta entrega eles não sincronizam em nenhum sentido.
+  if (naoSincroniza(colecao, doc)) return false;
   const limpo = { ...semCamposDoAparelho(colecao, structuredClone(doc)), _pend: false, removido: doc.removido === true, simulado: doc.simulado === true };
   let gravou = false;
   await (await abrir()).transformar(`${colecao}/${doc.id}`, (atual) => {
     if (atual && atual.d._pend) return null;
     gravou = true;
-    // O que é só deste aparelho dentro do documento (dados de compra da casa) continua como está aqui.
-    for (const campo of CAMPOS_SO_DO_APARELHO[colecao] || []) {
+    // O que é só deste aparelho dentro do documento (dados de compra da casa) continua como está aqui; o campo que
+    // sai vazio (notaEm) também: o vazio que vem de fora não apaga o que a pessoa escreveu aqui.
+    for (const campo of [...(CAMPOS_SO_DO_APARELHO[colecao] || []), ...Object.keys(CAMPOS_QUE_SAEM_VAZIOS[colecao] || {})]) {
       if (atual && Object.hasOwn(atual.d, campo)) limpo[campo] = atual.d[campo];
     }
     return registroDe(colecao, limpo);

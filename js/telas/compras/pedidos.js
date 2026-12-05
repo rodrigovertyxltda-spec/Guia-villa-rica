@@ -22,6 +22,7 @@ import {
 } from './comum.js';
 import { lerPedidoEscrito } from './texto.js';
 import { devolverCotacoesSemResposta, numeroInicialDaCotacao } from './envio.js';
+import { cartaoDaNota, notaEmDaObra, acaoCopiarNota } from './compra.js';
 
 // ───────────────────────── aba Compras: os pedidos ─────────────────────────
 
@@ -47,13 +48,17 @@ async function renderCompras(ctx) {
   ctx.observar(['pedidos', 'cotacoes', 'propostas', 'compras']);
   const gestor = podeCotar(ctx);
   const pede = ctx.pode('pedirMaterial');
+  // Quem tem "ver o cartão da nota" (do papel ou liberado) vê o cartão aqui, ao alcance de todo papel que abre Compras.
+  const notaEm = ctx.pode('verCartaoNota') ? await notaEmDaObra(ctx.obra, ctx) : null;
+  if (notaEm) ctx.acoes({ 'copiar-nota': acaoCopiarNota(notaEm) });
+  const cartao = notaEm ? html`<div data-nota-em-compras>${cartaoDaNota(ctx, notaEm)}</div>` : '';
   if (!pede && !gestor && !veListaDeCompras(ctx)) {
-    return vazio({
+    return html`<div class="pilha compras" data-compras-sem-lista>${vazio({
       icone: 'documento',
       titulo: 'As compras chegam pela parte fiscal',
       texto: 'Para você, as notas e as compras do mês estão na parte fiscal da obra.',
       acoes: ctx.pode('verFiscal') ? botao({ rotulo: 'Abrir a parte fiscal', href: `#${rota(ctx, 'fiscal')}`, tipo: 'secundario' }) : '',
-    });
+    })}${cartao}</div>`;
   }
   if (gestor) await devolverCotacoesSemResposta(ctx.obraId);
   const d = await lerDaObra(ctx.obraId, ['pedidos', 'cotacoes', 'propostas', 'compras']);
@@ -115,6 +120,7 @@ async function renderCompras(ctx) {
     ${abasDeCompras(ctx, 'pedidos')}
     ${botoes.length ? html`<div class="acoes-lado">${botoes}</div>` : ''}
     ${avisos}
+    ${cartao}
     ${secao('Pedidos em aberto', abertos.length
     ? lista(abertos.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes)))
     : html`<p class="mudo">Nenhum pedido em aberto.</p>`)}

@@ -22,6 +22,8 @@ export const PESO_NA_BUSCA = Object.freeze({ guia: 3, fato: 2, projeto: 1, item:
  */
 export const PASTA_DO_CONTEUDO = 'conteudo/';
 
+import { etapaCobreInstalacoes } from './cronograma.js';
+
 const MAXIMO_DE_ERROS = 30;
 const ORIGENS = ['estimado', 'confirmado'];
 const MES = /^\d{4}-(?:0[1-9]|1[0-2])$/;
@@ -473,7 +475,8 @@ export function registrosDoPacote(pacote, opcoes) {
         duracaoDias: null,
         situacao: 'nao-iniciada',
         percentual: 0,
-        cobreInstalacoes: false,
+        // O pacote não diz quais etapas escondem canos e fios: vale o nome (reboco, contrapiso, forro, gesso…).
+        cobreInstalacoes: etapaCobreInstalacoes(etapa.nome),
         estrutural: false,
         quantitativos: etapa.quantitativos.map((linha) => ({ ...linha })),
         chave: etapa.chave,

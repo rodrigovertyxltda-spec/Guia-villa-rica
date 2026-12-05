@@ -1,0 +1,271 @@
+// Convidar pessoa: nome, celular digitado, papel e, para engenheiro, arquiteto e paisagista, as disciplinas.
+// Titular e consultor convidam qualquer papel (menos titular). O construtor convida só com a permissão ligada pelo
+// titular, e só a própria equipe: papel executor, ligado a uma pessoa já cadastrada na equipe da obra.
+// Convite não gasta Tijolos do app.
+
+import * as dados from '../../dados.js';
+import * as permissoes from '../../permissoes.js';
+import * as tempo from '../../tempo.js';
+import { novoConvite } from '../../servicos/auth.js';
+import * as rede from '../../servicos/rede.js';
+import { html, botao, campo, lista, nota, secao, selo, vazio, aviso } from '../../ui.js';
+import { nomeDoPapel } from '../../nucleo/papeis.js';
+import { rotulo, vale } from '../../nucleo/modelo.js';
+import { disciplinasDaObra } from '../../nucleo/revisoes.js';
+import {
+  DESCRICAO_DO_PAPEL, PAPEIS_COM_DISCIPLINA, PAPEIS_DA_EQUIPE, conferirConvite, disciplinaSugerida, papeisParaConvidar,
+  participa, soAPropriaEquipe,
+} from './regras.js';
+import {
+  exigir, nomeDe, quemAge, registroDoHistorico, rotaDaPessoa, rotaDasPessoas, rotaDoConvite, semAcesso,
+} from './comum.js';
+
+/** Pessoas da equipe da obra que ainda não estão ligadas a ninguém da obra no app. */
+function equipeLivre(equipe, membros) {
+  const ligadas = new Set(membros.filter(participa).map((m) => m.equipe).filter(Boolean));
+  return equipe.filter((p) => vale(p) && p.situacao !== 'removido' && !ligadas.has(p.id));
+}
+
+async function lerBase(obraId) {
+  const [membros, equipe, itens, revisoes] = await Promise.all([
+    dados.listar('membros', { obra: obraId }),
+    dados.listar('equipe', { obra: obraId }),
+    dados.listar('itens', { obra: obraId }),
+    dados.listar('revisoes', { obra: obraId }),
+  ]);
+  return { membros, equipe, disciplinas: disciplinasDaObra(itens, revisoes, membros) };
+}
+
+function caixaDeDisciplina(valor, marcada) {
+  return html`<label class="campo campo-marca"><input type="checkbox" name="disciplina" value="${valor}"${marcada ? html` checked` : ''}><span>${rotulo('disciplina', valor)}</span></label>`;
+}
+
+function erroDe(nome) {
+  return html`<p class="campo-erro" data-erro-de="${nome}" role="alert" hidden></p>`;
+}
+
+function limparErros(form) {
+  for (const el of form.querySelectorAll('[data-erro-de]')) {
+    el.hidden = true;
+    el.textContent = '';
+  }
+  for (const el of form.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
+}
+
+function mostrarErros(form, erros) {
+  let primeiro = null;
+  for (const [nome, texto] of Object.entries(erros)) {
+    const alvo = form.querySelector(`[data-erro-de="${nome}"]`) || form.querySelector('[data-erro-de="geral"]');
+    if (alvo) {
+      alvo.textContent = texto;
+      alvo.hidden = false;
+    }
+    const campoDoErro = nome === 'disciplinas' ? form.querySelector('input[name="disciplina"]') : form.elements[nome];
+    if (campoDoErro && campoDoErro.setAttribute) {
+      if (nome !== 'disciplinas') campoDoErro.setAttribute('aria-invalid', 'true');
+      if (!primeiro) primeiro = campoDoErro;
+    }
+  }
+  if (primeiro && typeof primeiro.focus === 'function') primeiro.focus();
+}
+
+/** Mostra ou esconde as disciplinas e a pessoa da equipe conforme o papel escolhido. */
+function ajustarAoPapel(form) {
+  const papel = form.elements.papel ? form.elements.papel.value : '';
+  const grupo = form.querySelector('[data-disciplinas]');
+  if (grupo) {
+    const comDisciplina = PAPEIS_COM_DISCIPLINA.includes(papel);
+    grupo.hidden = !comDisciplina;
+    const caixas = [...grupo.querySelectorAll('input[name="disciplina"]')];
+    const sugerida = disciplinaSugerida(papel);
+    if (comDisciplina && sugerida && !caixas.some((c) => c.checked)) {
+      const caixa = caixas.find((c) => c.value === sugerida);
+      if (caixa) caixa.checked = true;
+    }
+  }
+  const daEquipe = form.querySelector('[data-campo-equipe]');
+  if (daEquipe) daEquipe.hidden = !PAPEIS_DA_EQUIPE.includes(papel);
+  const descricao = form.querySelector('[data-descricao-papel]');
+  if (descricao) descricao.textContent = DESCRICAO_DO_PAPEL[papel] || 'O papel define o que a pessoa vê e faz na obra.';
+}
+
+export async function renderConvidar(ctx, obraId, equipeId = null) {
+  if (!ctx.pode('convidar')) {
+    const p = ctx.permissao('convidar');
+    let texto = 'Convidar pessoas é do titular e do consultor.';
+    if (p.motivo === 'obra-fechada') texto = p.texto;
+    else if (ctx.papel === 'construtor') texto = 'O construtor convida a própria equipe quando o titular liga "Convidar pessoas" para ele.';
+    return semAcesso(ctx, texto);
+  }
+  const papeis = papeisParaConvidar(ctx.papel, true);
+  const soEquipe = soAPropriaEquipe(ctx.papel);
+  const base = await lerBase(obraId);
+  const livres = equipeLivre(base.equipe, base.membros);
+  const pedida = equipeId ? base.equipe.find((p) => p.id === equipeId && vale(p)) || null : null;
+  const jaNaObra = pedida ? base.membros.find((m) => participa(m) && m.equipe === pedida.id) || null : null;
+  if (jaNaObra) {
+    return vazio({
+      icone: 'pessoa',
+      titulo: 'Esta pessoa já está na obra',
+      texto: `${nomeDe(jaNaObra)} já tem convite para esta obra.`,
+      acoes: botao({ rotulo: 'Ver o convite', href: `#${rotaDaPessoa(obraId, jaNaObra.id)}`, tipo: 'secundario' }),
+    });
+  }
+  if (soEquipe && !livres.length) {
+    return vazio({
+      icone: 'equipe',
+      titulo: 'Cadastre a pessoa na equipe primeiro',
+      texto: 'Você convida só pessoas da sua equipe. Todas as pessoas cadastradas já estão no app, ou a equipe ainda está vazia.',
+      acoes: botao({ rotulo: 'Ir para a equipe', href: `#obra-${obraId}-equipe`, tipo: 'secundario' }),
+    });
+  }
+
+  // Profissionais da rede (cadastros de exemplo, sem telefone): só para quem convida qualquer papel.
+  const daRede = soEquipe ? [] : (await rede.profissionais()).filter((p) => papeis.includes(p.papel));
+  const papelInicial = papeis.length === 1 ? papeis[0] : (pedida ? 'executor' : '');
+  const comDisciplina = PAPEIS_COM_DISCIPLINA.includes(papelInicial);
+  const sugerida = disciplinaSugerida(papelInicial);
+  const opcoesDeEquipe = [
+    { valor: '', rotulo: soEquipe ? 'Escolha a pessoa' : 'Não está na equipe' },
+    ...livres.map((p) => ({ valor: p.id, rotulo: [p.nome || 'Sem nome', p.funcao].filter(Boolean).join(' · ') })),
+  ];
+
+  ctx.mostrar(html`<div class="pilha pessoas">
+    ${equipeId && !pedida ? nota({ tipo: 'info', texto: 'A pessoa da equipe não foi encontrada. Preencha o convite abaixo.' }) : ''}
+    ${soEquipe ? nota({ tipo: 'info', texto: 'Você convida só pessoas da sua equipe, como executor.' }) : ''}
+    <form data-acao="convidar" class="pilha" novalidate data-form-convite>
+      ${erroDe('geral')}
+      <div>${campo({ rotulo: 'Nome', nome: 'nome', valor: pedida ? pedida.nome : '', maximo: 80, completar: 'off' })}${erroDe('nome')}</div>
+      <div>${campo({ rotulo: 'Celular (WhatsApp)', nome: 'celular', tipo: 'tel', modo: 'tel', exemplo: '(00) 00000-0000', dica: 'Com DDD. O convite sai pelo WhatsApp para este número.', completar: 'off' })}${erroDe('celular')}</div>
+      <div data-mudou="papel">
+        ${campo({ rotulo: 'Papel', nome: 'papel', tipo: 'select', valor: papelInicial, opcoes: [...(papeis.length > 1 ? [{ valor: '', rotulo: 'Escolha o papel' }] : []), ...papeis.map((p) => ({ valor: p, rotulo: nomeDoPapel(p) }))] })}
+        <p class="campo-dica" data-descricao-papel>${DESCRICAO_DO_PAPEL[papelInicial] || 'O papel define o que a pessoa vê e faz na obra.'}</p>
+        ${erroDe('papel')}
+      </div>
+      <fieldset class="pessoas-grupo" data-disciplinas${comDisciplina ? '' : html` hidden`}>
+        <legend class="campo-rotulo">Disciplinas</legend>
+        <p class="campo-dica">O profissional monta e publica revisão só das disciplinas marcadas.</p>
+        ${base.disciplinas.map((d) => caixaDeDisciplina(d, d === sugerida))}
+        ${erroDe('disciplinas')}
+      </fieldset>
+      <div data-campo-equipe${PAPEIS_DA_EQUIPE.includes(papelInicial) ? '' : html` hidden`}>
+        ${campo({ rotulo: 'Pessoa da equipe', nome: 'equipe', tipo: 'select', valor: pedida ? pedida.id : '', opcoes: opcoesDeEquipe, dica: soEquipe ? 'Quem não está na lista precisa ser cadastrado na equipe antes.' : 'Ligar à equipe faz o "cheguei" e o pagamento aparecerem para a pessoa.' })}
+        ${erroDe('equipe')}
+      </div>
+      ${botao({ rotulo: 'Criar o convite', envia: true, largo: true, icone: 'enviar' })}
+      <p class="mudo pequeno">Convidar não gasta Tijolos do app. Depois de criar, você confere a mensagem e abre o WhatsApp.</p>
+    </form>
+    ${daRede.length ? html`<div data-rede>${secao('Ou escolha um profissional da rede', html`<div class="pilha-p">
+      <div class="selos">${selo('simulacao')}${selo('exemplo', 'cadastros de exemplo')}</div>
+      <p class="mudo">A rede desta versão de teste tem só cadastros de exemplo, sem telefone: o convite não sai pelo WhatsApp, e a resposta do profissional é simulada.</p>
+      ${lista(daRede.map((p) => ({
+        titulo: p.nome || 'Profissional de exemplo',
+        sub: [nomeDoPapel(p.papel), p.especialidade, Number.isFinite(p.distanciaKm) ? `${p.distanciaKm} km` : ''].filter(Boolean).join(' · '),
+        icone: 'pessoa',
+        acao: 'da-rede',
+        dados: { id: p.id },
+      })))}
+    </div>`)}</div>` : ''}
+    ${botao({ rotulo: 'Voltar para as pessoas', href: `#${rotaDasPessoas(obraId)}`, tipo: 'secundario', largo: true })}
+  </div>`);
+
+  ctx.acoes({
+    'da-rede': async (el) => {
+      const escolhido = daRede.find((p) => p.id === el.dataset.id);
+      if (!escolhido) return;
+      const agora = await permissoes.contexto(obraId);
+      const porta = agora.detalhe('convidar');
+      if (!porta.ok || !papeisParaConvidar(agora.papel, true).includes(escolhido.papel) || soAPropriaEquipe(agora.papel)) {
+        aviso(porta.texto && !porta.ok ? porta.texto : 'O seu papel nesta obra não permite convidar este profissional.', { tipo: 'erro' });
+        return;
+      }
+      const atual = await lerBase(obraId);
+      const jaConvidado = atual.membros.find((m) => participa(m) && m.rede === escolhido.id);
+      if (jaConvidado) {
+        ctx.ir(rotaDaPessoa(obraId, jaConvidado.id));
+        return;
+      }
+      if (!(await exigir(ctx, 'convidar'))) return;
+      const quem = quemAge(ctx);
+      const sugerida = disciplinaSugerida(escolhido.papel);
+      const membro = {
+        id: dados.novoId(),
+        obra: obraId,
+        conta: null,
+        nome: String(escolhido.nome || 'Profissional de exemplo').slice(0, 80),
+        celular: '',
+        papel: escolhido.papel,
+        disciplinas: PAPEIS_COM_DISCIPLINA.includes(escolhido.papel) && sugerida ? [sugerida] : [],
+        permissoes: [],
+        situacao: 'convidado',
+        convite: novoConvite(),
+        equipe: null,
+        rede: escolhido.id,
+        convidadoPor: quem.id,
+        convidadoPorNome: quem.nome,
+        convidadoEm: tempo.agora(),
+      };
+      await dados.gravarVarios([
+        { colecao: 'membros', doc: membro },
+        registroDoHistorico(ctx, `convidou ${membro.nome}, da rede de exemplo, como ${nomeDoPapel(membro.papel).toLowerCase()}`, `membros/${membro.id}`),
+      ]);
+      aviso('Convite criado. A resposta deste profissional é simulada.', { tipo: 'ok' });
+      ctx.ir(rotaDoConvite(obraId, membro.id));
+    },
+    papel: (el) => {
+      const form = el.closest('form');
+      if (form) ajustarAoPapel(form);
+    },
+    convidar: async (form, _evento, valores) => {
+      limparErros(form);
+      // Tudo de novo na hora do toque: o papel de quem convida, a permissão ligada e a equipe livre.
+      const agora = await permissoes.contexto(obraId);
+      const porta = agora.detalhe('convidar');
+      if (!porta.ok) {
+        mostrarErros(form, { geral: porta.texto || 'Você não pode convidar pessoas nesta obra.' });
+        return;
+      }
+      const atual = await lerBase(obraId);
+      const grupo = form.querySelector('[data-disciplinas]');
+      const disciplinas = grupo && !grupo.hidden ? [...grupo.querySelectorAll('input[name="disciplina"]:checked')].map((c) => c.value) : [];
+      const r = conferirConvite({ ...valores, disciplinas }, {
+        papelDeQuem: agora.papel, podeConvidar: true, disciplinasDaObra: atual.disciplinas, equipeLivre: equipeLivre(atual.equipe, atual.membros),
+      });
+      if (!r.ok) {
+        mostrarErros(form, r.erros);
+        return;
+      }
+      if (!(await exigir(ctx, 'convidar'))) return;
+      const quem = quemAge(ctx);
+      const c = r.convite;
+      const membro = {
+        id: dados.novoId(),
+        obra: obraId,
+        conta: null,
+        nome: c.nome,
+        celular: c.celular,
+        papel: c.papel,
+        disciplinas: c.disciplinas,
+        permissoes: [],
+        situacao: 'convidado',
+        convite: novoConvite(),
+        equipe: c.equipe,
+        convidadoPor: quem.id,
+        convidadoPorNome: quem.nome,
+        convidadoEm: tempo.agora(),
+      };
+      // A pessoa da equipe não pode ficar ligada a dois convites (duas abas, dois toques): confere na mesma transação.
+      const gravado = await dados.gravarSeConferir(
+        { colecao: 'membros', onde: (m) => m.obra === obraId },
+        (docs) => !c.equipe || !docs.some((m) => participa(m) && m.equipe === c.equipe),
+        [{ colecao: 'membros', doc: membro }, registroDoHistorico(ctx, `convidou ${c.nome} como ${nomeDoPapel(c.papel).toLowerCase()}`, `membros/${membro.id}`)],
+      );
+      if (!gravado.gravou) {
+        mostrarErros(form, { equipe: 'Esta pessoa da equipe acabou de receber outro convite.' });
+        return;
+      }
+      aviso('Convite criado. Confira a mensagem e abra o WhatsApp.', { tipo: 'ok' });
+      ctx.ir(rotaDoConvite(obraId, membro.id));
+    },
+  });
+}
