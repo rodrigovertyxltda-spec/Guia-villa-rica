@@ -4,6 +4,7 @@
 // As funções de texto e de formato não tocam na tela e podem ser usadas em qualquer lugar.
 
 import * as tempo from './tempo.js';
+import { paraCentavos } from './nucleo/dinheiro.js';
 
 // ───────────────────────── texto seguro ─────────────────────────
 
@@ -65,10 +66,14 @@ export function dinheiro(centavos) {
   return valor < 0 ? `-${texto}` : texto;
 }
 
-/** Texto digitado ("1.234,56", "R$ 150", "12,5") para centavos inteiros. Devolve null se não der para ler. */
+/**
+ * Texto digitado ("1.234,56", "R$ 150", "12,5") para centavos inteiros, pela mesma regra de nucleo/dinheiro.js
+ * (paraCentavos). Devolve null se não der para ler: letra no meio, valor negativo ou grande demais nunca viram
+ * outro número (achado da conferência do Marco 1: "1.000.5" e "12abc" eram lidos como outro valor).
+ */
 export function lerDinheiro(texto) {
-  const numero = lerNumero(texto);
-  return numero === null ? null : Math.round(numero * 100);
+  const centavos = paraCentavos(typeof texto === 'string' ? texto.trim() : texto);
+  return centavos === null || centavos < 0 || !Number.isSafeInteger(centavos) ? null : centavos;
 }
 
 /** Pontos inteiros para "40%". */

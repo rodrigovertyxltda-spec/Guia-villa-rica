@@ -1,1 +1,33 @@
 /* Estilos da área "mensagens". O kit comum fica em base.css. */
+
+.mensagens-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mensagens-conversa {
+  padding-bottom: var(--e3);
+  border-bottom: 1px solid var(--linha);
+  overflow-wrap: anywhere;
+}
+.mensagens-conversa:last-child { border-bottom: 0; padding-bottom: 0; }
+.mensagens-conversa p { margin: 0; }
+
+/* Balão da mensagem: quebra de linha como foi escrita, sem passar da largura. */
+.mensagens-balao {
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  color: var(--texto);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.92rem;
+}
+.mensagens-saida {
+  margin-left: var(--e5);
+  border: 1px solid var(--borda);
+}
+.mensagens-entrada .mensagens-balao {
+  margin-right: var(--e5);
+}
+.mensagens .cartao { overflow-wrap: anywhere; }

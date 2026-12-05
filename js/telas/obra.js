@@ -1,17 +1,25 @@
-// Obra: criar (frase e tela de confirmação) e resumo.
-// CAMINHO MÍNIMO: prova o encaixe entre a casca, o estimador, o orçamento e os Tijolos do app.
-// A etapa da obra refaz estas duas telas com capricho e acrescenta locais, etapas, lista de
-// material, cronograma e planilha. As contas ficam em js/obras.js e em js/nucleo: aqui é só tela.
+// Obra: criar pela frase (tela de confirmação), resumo, e o registro das telas da obra:
+// locais, etapas, lista de material com o detalhe do item, cronograma, orçamento e planilha (js/telas/obra/).
+// As contas ficam em js/obras.js e em js/nucleo: aqui é só tela.
 
 import * as obras from '../obras.js';
 import * as permissoes from '../permissoes.js';
 import { UFS, ROTULOS, SELO_REFERENCIA } from '../nucleo/modelo.js';
 import { AVISO_ESTRUTURAL } from '../nucleo/estimador.js';
+import { previstoDaObra, enderecoDaImagem } from '../nucleo/conteudo.js';
 import { tijolosDoApp } from '../nucleo/tijolos.js';
 import {
   html, botao, campo, cartao, secao, lista, linhaValor, nota, progresso, selo, etiqueta, vazio, aviso,
   dinheiro, percentual, data, mes, cru, tijolosComIcone,
 } from '../ui.js';
+import { rotaDaObra } from './obra/comum.js';
+import { imagensDaObra, topicosDaObra, atributoDaImagem, ligarImagensDoPacote } from './conteudo/comum.js';
+import { renderLista, renderItem } from './obra/lista.js';
+import { renderLocais, renderEtapas } from './obra/locais.js';
+import { renderCronograma } from './obra/cronograma.js';
+import { renderOrcamento } from './obra/orcamento.js';
+import { renderPlanilha, documentos as documentosDaPlanilha } from './obra/planilha.js';
+import { renderNovaObraLivre } from './obra/livre.js';
 
 export const FRASE_DE_EXEMPLO = 'casa térrea de 80 m², 2 quartos, padrão médio';
 
@@ -61,8 +69,12 @@ function campoDoModelo(def, leitura) {
   const pergunta = leitura.lido.perguntas.find((p) => p.campo === def.campo);
   const faltou = leitura.faltou.includes(def.campo);
   const veioDaFrase = Object.hasOwn(leitura.lido.entendido, def.campo) && !leitura.presumido.includes(def.campo);
+  // Número da frase fora da faixa do modelo: a tela diz o que a frase dizia e a faixa, nunca "Lido da sua frase."
+  const ajustado = veioDaFrase && (leitura.ajustado || []).includes(def.campo);
+  const unidade = def.unidade ? ` ${def.unidade}` : '';
   const dica = faltou ? 'O app não achou na frase. Informe para continuar.'
-    : (veioDaFrase ? 'Lido da sua frase.' : 'Valor inicial do app. Confira.');
+    : ajustado ? `Sua frase dizia ${numeroDeTela(leitura.lido.entendido[def.campo])}${unidade}, mas ${obras.faixaDoCampo(def)}. Confira.`
+      : (veioDaFrase ? 'Lido da sua frase.' : 'Valor inicial do app. Confira.');
   if (def.tipo === 'sim-nao') return campo({ rotulo: def.rotulo, nome, tipo: 'checkbox', marcado: valor === true });
   if (def.tipo === 'opcao') {
     return campo({
@@ -100,18 +112,20 @@ async function renderNovaObra(ctx) {
   const opcoesDeTipo = [
     ...(leitura.tipo ? [] : [{ valor: '', rotulo: 'Escolha o tipo de obra' }]),
     ...leitura.modelos.map((m) => ({ valor: m.tipo, rotulo: m.nome })),
+    { valor: 'livre', rotulo: 'Outro tipo (montar por serviços)' },
   ];
   const semModelo = !leitura.tipo && leitura.lido.modoLivre;
   const citado = leitura.lido.citado || '';
 
   const recadoDoTipo = leitura.tipo ? ''
-    : nota({
+    : html`<div class="pilha-p" data-sem-modelo>${nota({
       tipo: 'alerta',
       titulo: semModelo ? `Ainda não há modelo pronto para ${citado || 'esse tipo de obra'}.` : 'O app não entendeu o tipo de obra.',
       texto: semModelo
-        ? 'Escolha abaixo o tipo mais parecido. Montar a obra serviço por serviço chega na próxima etapa do app.'
-        : 'Escolha o tipo abaixo ou troque a frase.',
-    });
+        ? 'Monte a obra escolhendo os serviços e as medidas, ou escolha abaixo o tipo mais parecido.'
+        : 'Escolha o tipo abaixo, troque a frase ou monte a obra escolhendo os serviços.',
+    })}
+    ${botao({ rotulo: 'Montar por serviços', href: '#nova-obra-livre', icone: 'lista', tipo: semModelo ? 'primario' : 'secundario', largo: true })}</div>`;
 
   // O que a frase disse e não entrou na estimativa. Só vale quando o tipo é o que o app leu na frase.
   const sobrou = leitura.tipo && leitura.lido.tipo === leitura.tipo ? leitura.lido.naoEntendido : [];
@@ -165,6 +179,10 @@ async function renderNovaObra(ctx) {
       ctx.atualizar();
     },
     tipo: (el) => {
+      if (el.value === 'livre') {
+        ctx.ir('nova-obra-livre');
+        return;
+      }
       obras.guardarRascunho({ frase: rascunho.frase, tipo: el.value });
       ctx.atualizar();
     },
@@ -182,6 +200,10 @@ async function renderNovaObra(ctx) {
       if (!feito.ok) {
         // Sem Tijolos do app a folha de trava já abriu (permissoes.fazerComCusto): a obra não nasce e nada foi gasto.
         if (!feito.avisado) aviso(feito.texto, { tipo: 'erro' });
+        // Número ilegível ou fora da faixa: o cursor vai para o campo a corrigir.
+        const corrigir = (feito.campos || feito.faltou || [])[0];
+        const entrada = corrigir ? form.querySelector(`[name="p-${corrigir}"]`) : null;
+        if (entrada) entrada.focus();
         return;
       }
       obras.esquecerRascunho();
@@ -224,6 +246,28 @@ async function blocoAguardando(ctx) {
     <div class="acoes">${botao({ rotulo: 'Comprar Tijolos do app', href: '#tijolos-comprar', icone: 'tijolo', tipo: 'secundario', largo: true })}</div>`)}</div>`;
 }
 
+/**
+ * "Sobre a obra" (obra do pacote): a descrição, o resumo em tópicos e as imagens (3D e fotos) que o pacote traz.
+ * Toque na imagem abre no visor, com zoom. As imagens carregam só quando aparecem na tela.
+ */
+function cartaoSobreAObra(obra) {
+  const topicos = topicosDaObra(obra);
+  const imagens = imagensDaObra(obra);
+  const descricao = typeof obra.descricao === 'string' ? obra.descricao.trim() : '';
+  if (!topicos.length && !imagens.length && !descricao) return '';
+  return html`<div data-sobre-a-obra>${cartao({
+    titulo: 'Sobre a obra',
+    conteudo: html`
+      ${descricao ? html`<p data-descricao>${descricao}</p>` : ''}
+      ${topicos.length ? html`<ul class="sobre-topicos" data-topicos>${topicos.map((t) => html`<li>${t}</li>`)}</ul>` : ''}
+      ${imagens.length ? html`<ul class="sobre-imagens" data-imagens-da-obra>${imagens.map((imagem, i) => html`<li>
+        <a class="sobre-imagem" href="#${rotaDaObra(obra.id, `imagem-${i + 1}`)}" data-imagem="${i + 1}">
+          <span class="sobre-imagem-quadro"><img${atributoDaImagem(enderecoDaImagem(imagem.url))} alt="" width="160" height="110" loading="lazy" decoding="async" data-imagem-da-obra-mini></span>
+          <span class="sobre-legenda">${imagem.legenda || `Imagem ${i + 1}`}</span>
+        </a></li>`)}</ul>` : ''}`,
+  })}</div>`;
+}
+
 async function renderResumo(ctx) {
   ctx.observar(['obras', 'itens', 'etapas', 'locais', 'revisoes', 'historico', 'tijolos']);
   const { obra } = ctx;
@@ -253,12 +297,15 @@ async function renderResumo(ctx) {
         <p class="faixa-de-custo-topo"><span class="mudo">Faixa de custo</span>${seloDePreco}</p>
         <p class="faixa-de-custo-valores">${semNenhumPreco ? html`<span class="mudo">sem preço de referência</span>` : html`<strong>${dinheiro(o.minimo)}</strong> <span class="mudo">a</span> <strong>${dinheiro(o.maximo)}</strong>`}</p>
       </div>
-      <div class="par-de-valores">
+      ${semNenhumPreco ? '' : html`<div class="par-de-valores">
         <div data-material><p class="mudo">Material</p><p class="forte dinheiro">${valor(o.material)}</p>${seloDePreco}</div>
         <div data-mao-de-obra><p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p>${seloDePreco}</div>
-      </div>
+      </div>`}
       ${progresso({ valor: o.percentualConfirmado, rotulo: doPacote ? 'Confirmado por projeto' : 'Confirmado por profissional', detalhe: percentual(o.percentualConfirmado) })}
-      ${o.semPreco > 0 ? nota({ tipo: 'alerta', texto: `${o.semPreco} ${o.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ${o.semPreco === 1 ? 'ficou' : 'ficaram'} fora do total.` }) : ''}`,
+      ${semNenhumPreco
+    // Nenhum preço: uma frase só, sem repetir "sem preço de referência" em cada número (achado da conferência).
+    ? nota({ tipo: 'alerta', texto: 'Nenhum item tem preço ainda. Informe o preço de um item na lista e ele entra no total.' })
+    : (o.semPreco > 0 ? nota({ tipo: 'alerta', texto: `${o.semPreco} ${o.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ${o.semPreco === 1 ? 'ficou' : 'ficaram'} fora do total.` }) : '')}`,
     rodape: doPacote ? '' : html`<p class="mudo" data-referencia>${SELO_REFERENCIA}</p>`,
   });
 
@@ -276,10 +323,30 @@ async function renderResumo(ctx) {
   const prazo = cartao({
     titulo: 'Cronograma previsto',
     conteudo: html`
-      ${linhaValor('Início', r.inicioPrevisto ? data(r.inicioPrevisto) : 'a definir')}
-      ${linhaValor('Fim', r.fimPrevisto ? data(r.fimPrevisto) : 'a definir')}
+      ${doPacote && !r.inicioPrevisto ? '' : html`${linhaValor('Início', r.inicioPrevisto ? data(r.inicioPrevisto) : 'a definir')}
+      ${linhaValor('Fim', r.fimPrevisto ? data(r.fimPrevisto) : 'a definir')}`}
       ${progresso({ valor: r.avanco, rotulo: 'Avanço da obra' })}`,
+    rodape: botao({ rotulo: 'Ver o cronograma', href: `#${rotaDaObra(obra.id, 'cronograma')}`, tipo: 'texto', icone: 'calendario' }),
   });
+
+  // As telas da obra. Orçamento e planilha só para quem pode ver preços: para os outros nem o link existe.
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const daObra = html`<div data-telas-da-obra>${secao('Da obra', lista([
+    { titulo: 'Lista de material', sub: `${plural(r.itens, 'item', 'itens')} · ${r.estimados} estimados`, icone: 'lista', href: `#${rotaDaObra(obra.id, 'lista')}`, dados: { tela: 'lista' } },
+    { titulo: 'Locais', sub: plural(r.locais.length, 'local', 'locais'), icone: 'casa', href: `#${rotaDaObra(obra.id, 'locais')}`, dados: { tela: 'locais' } },
+    { titulo: 'Etapas', sub: plural(r.etapas.length, 'etapa', 'etapas'), icone: 'obra', href: `#${rotaDaObra(obra.id, 'etapas')}`, dados: { tela: 'etapas' } },
+    { titulo: 'Cronograma', sub: r.fimPrevisto ? `até ${data(r.fimPrevisto)}` : 'andamento das etapas', icone: 'calendario', href: `#${rotaDaObra(obra.id, 'cronograma')}`, dados: { tela: 'cronograma' } },
+    vePrecos ? { titulo: 'Orçamento', sub: 'Por etapa, por local e revisões', icone: 'moeda', href: `#${rotaDaObra(obra.id, 'orcamento')}`, dados: { tela: 'orcamento' } } : null,
+    vePrecos ? { titulo: 'Planilha', sub: 'Orçado × realizado, em CSV e PDF', icone: 'documento', href: `#${rotaDaObra(obra.id, 'planilha')}`, dados: { tela: 'planilha' } } : null,
+  ].filter(Boolean)))}</div>`;
+
+  // Caminhos para o conteúdo da obra (projeto, guias, curva prevista) e para a consulta por palavra.
+  const doConteudo = html`<div data-caminhos-da-obra>${secao('Projeto e consulta', lista([
+    doPacote ? { titulo: 'Projetos', sub: 'Pranchas por disciplina, com zoom', icone: 'documento', href: `#${rotaDaObra(obra.id, 'projetos')}`, dados: { caminho: 'projetos' } } : null,
+    doPacote ? { titulo: 'Guias', sub: 'Guias de execução do projeto', icone: 'lista', href: `#${rotaDaObra(obra.id, 'guias')}`, dados: { caminho: 'guias' } } : null,
+    previstoDaObra(obra).length ? { titulo: 'Cronograma previsto', sub: 'Previsto × realizado, mês a mês', icone: 'grafico', href: `#${rotaDaObra(obra.id, 'previsto')}`, dados: { caminho: 'previsto' } } : null,
+    { titulo: 'Consultar a obra', sub: 'Busca por palavra no projeto, nos guias e na lista', icone: 'info', href: `#${rotaDaObra(obra.id, 'consulta')}`, dados: { caminho: 'consulta' } },
+  ].filter(Boolean)))}</div>`;
 
   ctx.mostrar(html`
     <header class="resumo-topo">
@@ -290,13 +357,61 @@ async function renderResumo(ctx) {
     ${aguardando}
     ${semItens ? vazio({ icone: 'obra', titulo: 'Esta obra ainda não tem lista', texto: 'A lista de material e as etapas aparecem aqui.' }) : html`
       ${orcamento}
-      ${r.temEstrutural ? nota({ tipo: 'alerta', titulo: 'Fundação e estrutura:', texto: `${AVISO_ESTRUTURAL}. Aqui o app dá só quantidade global para orçamento.` }) : ''}
+      ${r.temEstrutural && !doPacote ? nota({ tipo: 'alerta', titulo: 'Fundação e estrutura:', texto: `${AVISO_ESTRUTURAL}. Aqui o app dá só quantidade global para orçamento.` }) : ''}
+      ${daObra}
+      ${doConteudo}
+      ${doPacote ? cartaoSobreAObra(obra) : ''}
       ${numeros}
-      ${prazo}
-      ${secao('Locais', lista(r.locais.map((l) => ({ titulo: l.nome, icone: 'obra' }))))}`}`);
+      ${prazo}`}`);
+  // Imagem da obra que não veio (sem internet e nunca vista): fica o quadro vazio, sem pedido e sem erro no console.
+  const semImagem = (el) => {
+    el.hidden = true;
+    if (el.parentElement) el.parentElement.classList.add('sem-imagem');
+  };
+  const aoFalhar = (evento) => {
+    if (evento.target instanceof HTMLImageElement && evento.target.matches('img[data-imagem-da-obra-mini]')) semImagem(evento.target);
+  };
+  ctx.raiz.addEventListener('error', aoFalhar, true);
+  ctx.aoSair(() => ctx.raiz.removeEventListener('error', aoFalhar, true));
+  ligarImagensDoPacote(ctx.raiz, semImagem);
 }
 
+// Quem pode ver preços vê orçamento e planilha no "Mais"; para os outros as entradas nem aparecem.
+const podeVerPrecos = (ctx) => ctx.pode('verPrecos');
+
+// exemplo: 'obra' → a marca "preço de exemplo" depende da obra aberta (obraUsaExemplo): quantidades, datas e
+// valores da estimativa vêm de índices e preços de exemplo; a obra do pacote sem tabela não leva a marca.
 export const rotas = [
   { padrao: /^nova-obra$/, titulo: 'Criar obra', simulado: false, exemplo: false, render: renderNovaObra },
+  // Modo livre: tipo sem modelo pronto, montado pelos serviços escolhidos (js/telas/obra/livre.js).
+  { padrao: /^nova-obra-livre$/, titulo: 'Por serviços', simulado: false, exemplo: false, render: renderNovaObraLivre },
   { padrao: /^obra-([a-z0-9]+)$/, titulo: 'Resumo', simulado: false, exemplo: 'obra', render: renderResumo },
+  {
+    padrao: /^obra-([a-z0-9]+)-lista$/, titulo: 'Lista de material', simulado: false, exemplo: 'obra', render: renderLista,
+    menu: { rotulo: 'Lista de material', sub: 'Itens por etapa, com busca e filtros', icone: 'lista', ordem: 2 },
+  },
+  { padrao: /^obra-([a-z0-9]+)-item-([a-z0-9]+)$/, titulo: 'Item da lista', simulado: false, exemplo: 'obra', render: renderItem },
+  {
+    padrao: /^obra-([a-z0-9]+)-locais$/, titulo: 'Locais', simulado: false, exemplo: false, render: renderLocais,
+    menu: { rotulo: 'Locais', sub: 'Cômodos, lados e partes da obra', icone: 'casa', ordem: 3 },
+  },
+  {
+    padrao: /^obra-([a-z0-9]+)-etapas$/, titulo: 'Etapas', simulado: false, exemplo: 'obra', render: renderEtapas,
+    menu: { rotulo: 'Etapas', sub: 'Por local e por serviço', icone: 'obra', ordem: 4 },
+  },
+  {
+    padrao: /^obra-([a-z0-9]+)-cronograma$/, titulo: 'Cronograma', simulado: false, exemplo: 'obra', render: renderCronograma,
+    menu: { rotulo: 'Cronograma', sub: 'Datas, avanço e o que começa na semana', icone: 'calendario', ordem: 5 },
+  },
+  {
+    padrao: /^obra-([a-z0-9]+)-orcamento$/, titulo: 'Orçamento', simulado: false, exemplo: 'obra', render: renderOrcamento,
+    menu: { rotulo: 'Orçamento', sub: 'Por etapa, por local e revisões', icone: 'moeda', ordem: 6, se: podeVerPrecos },
+  },
+  {
+    padrao: /^obra-([a-z0-9]+)-planilha$/, titulo: 'Planilha', simulado: false, exemplo: 'obra', render: renderPlanilha,
+    menu: { rotulo: 'Planilha', sub: 'Orçado × realizado, em CSV e PDF', icone: 'documento', ordem: 7, se: podeVerPrecos },
+  },
 ];
+
+/** Geradores de documento da área (entram na lista única de simulados e de exemplo de js/app.js). */
+export const documentos = [...documentosDaPlanilha];

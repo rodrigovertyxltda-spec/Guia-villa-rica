@@ -127,7 +127,8 @@ async function render(ctx) {
     titulo: 'Tem conteúdo novo da obra',
     texto: 'O projeto publicado mudou. Atualizar só acrescenta o que é novo: nada do que você já lançou muda ou some.',
   })}
-    <div class="acoes">${botao({ rotulo: 'Atualizar o conteúdo da obra', acao: 'atualizar-conteudo', tipo: 'secundario', largo: true })}</div></div>` : '';
+    <div class="acoes">${botao({ rotulo: 'Atualizar o conteúdo da obra', acao: 'atualizar-conteudo', tipo: 'secundario', largo: true })}
+      ${botao({ rotulo: 'Ver antes o que entra', href: '#conteudo-atualizar', tipo: 'texto', largo: true, dados: { previa: 'sim' } })}</div></div>` : '';
   const campoDaBusca = comBusca ? html`<div class="campo" data-mudou="buscar">
       <label class="campo-rotulo" for="busca-de-obra">Buscar obra pelo nome</label>
       <input class="entrada" id="busca-de-obra" name="busca" type="search" value="${busca}" autocomplete="off" enterkeyhint="search" placeholder="Digite parte do nome">

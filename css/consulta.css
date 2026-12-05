@@ -1,1 +1,61 @@
-/* Estilos da área "consulta". O kit comum fica em base.css. */
+/* Estilos da área "consulta": busca na obra e quantitativos. O kit comum fica em base.css. */
+
+.consulta-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.consulta-linha {
+  display: flex;
+  gap: var(--e2);
+  align-items: stretch;
+}
+.consulta-linha .entrada { flex: 1 1 0; min-width: 0; }
+.consulta-linha .botao { flex: none; }
+.consulta-form p { margin: 0; }
+
+.resultados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.resultado {
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+.resultado-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-height: var(--alvo);
+  padding: var(--e3) var(--e4);
+  color: var(--texto);
+  text-decoration: none;
+}
+.resultado-toque:hover { background: var(--painel-2); }
+.resultado-toque:focus-visible { outline-offset: -3px; }
+.resultado-topo { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.resultado-titulo { font-weight: 700; overflow-wrap: break-word; }
+.resultado-trecho { color: var(--texto); overflow-wrap: break-word; line-height: 1.45; }
+.resultado-caminho {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  color: var(--texto-2);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.resultado-caminho .icone { width: 16px; height: 16px; flex: none; }
+.resultado-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--e2);
+  padding: 0 var(--e2) var(--e1);
+  border-top: 1px solid var(--linha);
+}
+.resultado-extras .botao { min-height: var(--alvo); }

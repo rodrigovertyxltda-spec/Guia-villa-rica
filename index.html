@@ -35,12 +35,21 @@
   <link rel="stylesheet" href="css/projetos.css">
   <link rel="stylesheet" href="css/guias.css">
   <link rel="stylesheet" href="css/consulta.css">
+  <link rel="stylesheet" href="css/cofre.css">
+  <!-- Os módulos que a primeira tela usa já vêm junto com a página (rede lenta: menos idas e voltas). -->
+  <link rel="modulepreload" href="js/app.js">
+  <link rel="modulepreload" href="js/dados.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/tempo.js">
+  <link rel="modulepreload" href="js/sessao.js">
+  <link rel="modulepreload" href="js/permissoes.js">
+  <link rel="modulepreload" href="js/conteudo.js">
   <script src="lib/goi-tema.js"></script>
 </head>
 <body>
   <div id="app" class="app">
     <header id="topo" class="topo"></header>
-    <main id="tela" class="tela" tabindex="-1"></main>
+    <main id="tela" class="tela" tabindex="-1"><p class="mudo" data-abrindo>Abrindo o Guia de Obra…</p></main>
     <nav id="barra" class="barra" aria-label="Áreas da obra" hidden></nav>
   </div>
   <noscript>

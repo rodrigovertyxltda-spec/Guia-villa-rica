@@ -1,0 +1,104 @@
+/* Estilos da área "cofre" (área trancada): senha, orçamento do projeto, linhas de serviço, dados de compra e
+   arquivos para baixar. O kit comum fica em base.css. Só usa as cores do tema (claro e escuro já conferidos). */
+
+.cofre { min-width: 0; }
+.cofre p { margin: 0; overflow-wrap: break-word; }
+.cofre-miudo { font-size: 0.9rem; }
+
+.cofre-subtitulo {
+  margin: var(--e2) 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--texto);
+  overflow-wrap: break-word;
+}
+
+/* "dividida com …" e "só no empreendimento": uma linha própria embaixo dos valores da frente. */
+.cofre-dividida {
+  display: block;
+  margin-top: 2px;
+  color: var(--texto);
+  font-weight: 600;
+}
+
+/* Mês do previsto × realizado, com os botões de mês anterior e seguinte (alvos de 48 px do kit). */
+.cofre-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+.cofre-mes-nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.cofre-diferenca {
+  font-weight: 700;
+  color: var(--texto);
+}
+.cofre-diferenca[data-tom='acima']::before { content: '▲ '; color: var(--alerta); }
+.cofre-diferenca[data-tom='abaixo']::before { content: '▼ '; color: var(--ok); }
+
+/* Textos dos dados de compra. */
+.cofre-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  min-width: 0;
+}
+.cofre-bloco-titulo { font-weight: 700; }
+
+/* Linhas de serviço e riscos: um cartão por linha, com os valores em grade de duas colunas
+   (uma coluna só em tela muito estreita). */
+.cofre-linhas,
+.cofre-riscos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.cofre-linha,
+.cofre-risco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding: var(--e3) var(--e4);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  min-width: 0;
+}
+.cofre-linha-servico { font-weight: 700; }
+.cofre-valores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e2) var(--e3);
+  margin: var(--e1) 0 0;
+}
+.cofre-valores > div { min-width: 0; }
+.cofre-valores dt {
+  font-size: 0.82rem;
+  color: var(--texto-2);
+  overflow-wrap: break-word;
+}
+.cofre-valores dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 340px) {
+  .cofre-valores { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Arquivos: o botão "Baixar" fica ao lado do título e desce para baixo quando não cabe. */
+.cofre-arquivos .lista-lado { font-weight: 400; }
+.cofre-arquivos .lista-lado .botao { min-height: var(--alvo); }

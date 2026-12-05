@@ -483,8 +483,13 @@ export function planilha(dados, contexto) {
   }
 
   const realizado = real.total;
+  const doPacote = dados?.obra?.pacote === true;
   return {
     obra: { id: dados?.obra?.id ?? null, nome: dados?.obra?.nome ?? '' },
+    // Obra do pacote: as quantidades são do projeto (não estimadas). Sem tabela de preços, nenhum item tem preço:
+    // os valores orçados saem como "sem preço de referência", nunca como R$ 0,00.
+    doPacote,
+    semReferencia: doPacote && orcamento.total === 0 && orcamento.semPreco > 0,
     exemplo: orcamento.exemplo,
     selo: SELO_PRECO_DE_EXEMPLO,
     referencia: SELO_REFERENCIA,
@@ -512,6 +517,21 @@ export function planilha(dados, contexto) {
   };
 }
 
+/** Texto no lugar de valor orçado quando a obra do pacote não tem preço de referência. */
+export const SEM_PRECO_DE_REFERENCIA = 'sem preço de referência';
+
+/**
+ * O aviso da planilha (CSV e PDF). Obra do pacote: as quantidades vêm do projeto, então o aviso de "quantidades
+ * estimadas" não vale para ela.
+ * @param {ReturnType<typeof planilha>} p
+ * @returns {string}
+ */
+export function avisoDaPlanilha(p) {
+  const precos = p.exemplo ? `Valores orçados com ${p.selo}${p.mesDaTabela ? `, tabela de ${p.mesDaTabela}` : ''}.` : '';
+  if (p.doPacote) return [precos, 'Quantidades do projeto da obra.', p.semReferencia ? 'Sem tabela de preços: os itens estão sem preço de referência.' : ''].filter(Boolean).join(' ');
+  return [precos, `Quantidades estimadas são ${p.referencia}.`].filter(Boolean).join(' ');
+}
+
 /**
  * Exporta a planilha em CSV: ponto e vírgula, números em pt-BR, campos escapados.
  * Todo valor calculado com preço de exemplo leva o selo no título da coluna.
@@ -523,22 +543,21 @@ export function planilhaCsv(dadosDaPlanilha, opcoes = {}) {
   const p = dadosDaPlanilha;
   const selo = p.exemplo ? ` (${p.selo})` : '';
   const r = p.resumo;
+  const orcado = (valor) => (p.semReferencia ? SEM_PRECO_DE_REFERENCIA : dinheiro(valor));
   const linhas = [
     ['Orçado × realizado', p.obra.nome],
-    ['Aviso', p.exemplo
-      ? `Valores orçados com ${p.selo}${p.mesDaTabela ? `, tabela de ${p.mesDaTabela}` : ''}. Quantidades estimadas são ${p.referencia}.`
-      : `Quantidades estimadas são ${p.referencia}.`],
+    ['Aviso', avisoDaPlanilha(p)],
     [],
     ['Resumo', 'Valor'],
-    [`Orçamento da obra${selo}`, dinheiro(r.orcado)],
-    [`Parte confirmada${selo}`, dinheiro(r.confirmado)],
-    [`Parte estimada${selo}`, dinheiro(r.estimado)],
-    [`Faixa de custo: mínimo${selo}`, dinheiro(r.minimo)],
-    [`Faixa de custo: máximo${selo}`, dinheiro(r.maximo)],
+    [`Orçamento da obra${selo}`, orcado(r.orcado)],
+    [`Parte confirmada${selo}`, orcado(r.confirmado)],
+    [`Parte estimada${selo}`, orcado(r.estimado)],
+    [`Faixa de custo: mínimo${selo}`, orcado(r.minimo)],
+    [`Faixa de custo: máximo${selo}`, orcado(r.maximo)],
     ['Confirmado (%)', numero(r.percentualConfirmado)],
     ['Itens sem preço de referência (fora do total)', numero(r.semPreco)],
     ['Realizado', dinheiro(r.realizado)],
-    [`Saldo (orçado − realizado)${selo}`, dinheiro(r.saldo)],
+    [`Saldo (orçado − realizado)${selo}`, orcado(r.saldo)],
     ['Avanço da obra (%)', numero(r.avanco)],
     [],
     ['Local', 'Etapa', 'Situação', 'Andamento (%)', 'Código', 'Item', 'Unidade', 'Quantidade', 'Origem',
@@ -557,7 +576,7 @@ export function planilhaCsv(dadosDaPlanilha, opcoes = {}) {
   for (const etapa of p.etapas) {
     linhas.push([
       etapa.localNome, etapa.nome, rotulo('situacaoDaEtapa', etapa.situacao), numero(etapa.percentual),
-      '', 'Total da etapa', '', '', '', '', dinheiro(etapa.orcado), dinheiro(etapa.realizado), dinheiro(etapa.saldo),
+      '', 'Total da etapa', '', '', '', '', orcado(etapa.orcado), dinheiro(etapa.realizado), orcado(etapa.saldo),
     ]);
     for (const item of etapa.itens) linhas.push(linhaDoItem(etapa.localNome, etapa.nome, item));
     if (etapa.maoDeObraPaga > 0) {
@@ -567,12 +586,12 @@ export function planilhaCsv(dadosDaPlanilha, opcoes = {}) {
   }
   if (p.semEtapa.itens.length > 0 || p.semEtapa.realizado > 0) {
     linhas.push(['', 'Sem etapa', '', '', '', 'Total sem etapa', '', '', '', '',
-      dinheiro(p.semEtapa.orcado), dinheiro(p.semEtapa.realizado), dinheiro(p.semEtapa.orcado - p.semEtapa.realizado)]);
+      orcado(p.semEtapa.orcado), dinheiro(p.semEtapa.realizado), orcado(p.semEtapa.orcado - p.semEtapa.realizado)]);
     for (const item of p.semEtapa.itens) linhas.push(linhaDoItem('', 'Sem etapa', item));
   }
   linhas.push(['', '', '', '', '', 'Compras não distribuídas', '', '', '', '', '', dinheiro(p.comprasNaoDistribuidas), '']);
   linhas.push(['', '', '', '', '', 'Mão de obra sem etapa (diária, fixo e adiantamentos)', '', '', '', '', '',
     dinheiro(p.maoDeObraSemEtapa), '']);
-  linhas.push(['', '', '', '', '', 'Total da obra', '', '', '', '', dinheiro(r.orcado), dinheiro(r.realizado), dinheiro(r.saldo)]);
+  linhas.push(['', '', '', '', '', 'Total da obra', '', '', '', '', orcado(r.orcado), dinheiro(r.realizado), orcado(r.saldo)]);
   return montarCsv(linhas, opcoes);
 }

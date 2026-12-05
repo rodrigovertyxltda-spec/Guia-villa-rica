@@ -1,1 +1,115 @@
-/* Estilos da área "casa". O kit comum fica em base.css. */
+/* Estilos da área "casa": tela da casa, cronograma previsto (gráfico e tabela) e atualização do conteúdo.
+   O kit comum fica em base.css. */
+
+.conteudo-casa h2 { margin: 0; overflow-wrap: break-word; }
+.conteudo-casa header p { margin: var(--e1) 0 0; }
+
+/* ───────── gráfico (desenhado à mão em SVG) ─────────
+   Cores das séries validadas para os dois fundos (pontos de luz, croma e daltonismo):
+   escuro: previsto #5B8CFF, realizado #2DB87E; claro: previsto #2F6BFF, realizado #0E8A5A.
+   O texto nunca usa a cor da série. */
+.grafico {
+  --g-previsto: #5B8CFF;
+  --g-realizado: #2DB87E;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  min-width: 0;
+}
+[data-tema='claro'] .grafico {
+  --g-previsto: #2F6BFF;
+  --g-realizado: #0E8A5A;
+}
+.grafico-legenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e4);
+  font-size: 0.9rem;
+  color: var(--texto);
+}
+.grafico-legenda li { display: inline-flex; align-items: center; gap: var(--e2); }
+.grafico-amostra {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px 4px 0 0;
+  flex: none;
+}
+.grafico-amostra-previsto { background: var(--g-previsto); }
+.grafico-amostra-realizado { background: var(--g-realizado); }
+/* O desenho usa a largura toda do cartão (até a borda): em 360 px cabem 6 meses sem rolar de lado. */
+.grafico-rolagem {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0 calc(-1 * var(--e4));
+  -webkit-overflow-scrolling: touch;
+}
+.grafico-svg {
+  display: block;
+  max-width: none;
+  color: var(--texto-2);
+  font-family: var(--fonte-texto);
+}
+.grafico-grade { stroke: var(--linha); stroke-width: 1; }
+.grafico-base { stroke: var(--borda); stroke-width: 1; }
+.grafico-eixo,
+.grafico-mes {
+  color: var(--texto-2);
+  fill: currentColor;
+  font-size: 11px;
+}
+.grafico-mes-hoje { color: var(--texto); font-weight: 700; }
+.grafico-valor {
+  color: var(--texto);
+  fill: currentColor;
+  font-size: 11px;
+  font-weight: 700;
+}
+.grafico-previsto { fill: var(--g-previsto); }
+.grafico-realizado { fill: var(--g-realizado); }
+.grafico-coluna { cursor: pointer; }
+/* O alvo de toque é a coluna inteira; fica atrás das barras e acende de leve na coluna escolhida. */
+.grafico-alvo { fill: transparent; }
+.grafico-coluna:hover .grafico-alvo,
+.grafico-escolhida .grafico-alvo { fill: var(--painel-2); }
+.grafico-leitura {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 0.92rem;
+  color: var(--texto);
+}
+
+.tabela-rolagem { overflow-x: auto; width: 100%; }
+.tabela-grafico {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.tabela-grafico th,
+.tabela-grafico td {
+  padding: var(--e2) 6px;
+  border-bottom: 1px solid var(--linha);
+  text-align: right;
+  white-space: nowrap;
+}
+.tabela-grafico thead th {
+  color: var(--texto-2);
+  font-weight: 600;
+  font-size: 0.82rem;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  vertical-align: bottom;
+}
+.tabela-grafico th:first-child,
+.tabela-grafico td:first-child { text-align: left; }
+.tabela-grafico tbody th { font-weight: 600; }
+.tabela-hoje th,
+.tabela-hoje td { font-weight: 700; background: var(--painel-2); }
+
+/* ───────── atualização do conteúdo ───────── */
+.conteudo-atualizar .linha-valor + .linha-valor { margin-top: var(--e1); }

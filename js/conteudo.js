@@ -14,7 +14,10 @@
 import * as dados from './dados.js';
 import * as sessao from './sessao.js';
 import * as tempo from './tempo.js';
-import { validarPacote, pacoteVazio, registrosDoPacote, resumoDoPacote } from './nucleo/conteudo.js';
+import { validarPacote, pacoteVazio, registrosDoPacote, resumoDoPacote, novidadesDoPacote, completarVazios } from './nucleo/conteudo.js';
+
+// A regra da atualização é pura e mora no núcleo; continua exportada daqui para quem já importava deste módulo.
+export { novidadesDoPacote };
 
 /** Coleção do registro de controle da carga. É só deste aparelho: não entra na sincronização. */
 export const COLECAO_DO_CONTROLE = 'controle';
@@ -281,121 +284,55 @@ async function conferirNovidade(contaId, controle) {
   }
 }
 
-function nomeSimples(texto) {
-  return String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+/**
+ * Lê o pacote publicado e calcula o que é novo para a conta, sem gravar nada. É a leitura comum da prévia
+ * (previaDaAtualizacao) e da atualização (atualizarConteudo): as duas veem as mesmas novidades.
+ * @returns {Promise<{situacao: 'novidades'|'em-dia'|'sem-pacote'|'sem-rede'|'invalido', controle?: object,
+ *   lido?: object, registros?: object, novos?: object, casa?: object|null, obras?: object[], agora?: string}>}
+ */
+async function novidadesAgora(contaId) {
+  const controle = await controleDoPacote(contaId);
+  if (!controle) return { situacao: 'sem-pacote' };
+  if (semRedeAgora()) return { situacao: 'sem-rede' };
+  const lido = await pacotePublicado();
+  if (!lido.ok) {
+    if (lido.motivo === 'invalido') console.error(`O pacote de conteúdo publicado tem problema e não foi usado: ${lido.erros.slice(0, 3).join(' | ')}`);
+    return { situacao: lido.motivo };
+  }
+  if (lido.vazio || lido.resumo === controle.resumo) return { situacao: 'em-dia', controle, lido };
+  const conta = await dados.ler('contas', contaId);
+  const agora = tempo.agora();
+  const registros = registrosDoPacote(lido.pacote, { conta: contaId, contaNome: (conta && conta.nome) || '', novoId: geradorDeIds(), agora });
+  const obras = await dados.listar('obras', { removidos: true, onde: (o) => o.pacote === true && o.titular === contaId });
+  const obrasDoPacote = new Set(obras.map((o) => o.id));
+  const dasObras = (doc) => obrasDoPacote.has(doc.obra);
+  const existentes = { obras };
+  for (const nome of ['locais', 'etapas', 'itens', 'revisoes', 'projetos', 'guias']) {
+    existentes[nome] = await dados.listar(nome, { removidos: true, onde: dasObras });
+  }
+  existentes.fatos = await dados.listar('fatos', { removidos: true });
+  const casa = controle.casa && dados.idValido(controle.casa) ? await dados.ler('casas', controle.casa) : null;
+  const novos = novidadesDoPacote(registros, existentes, casa ? casa.id : null);
+  return { situacao: 'novidades', controle, lido, registros, novos, casa, obras, agora };
 }
 
 /**
- * O que um pacote novo acrescenta ao que a conta já tem. Só acrescenta: nada do que existe muda ou some.
- * Chave de cada tipo: obra = codigo; item = obra + codigo; projeto = obra + codigo; guia = obra + titulo;
- * fato = texto. Local e etapa que faltarem para um item novo são criados (o local é achado pelo nome;
- * a etapa, pelo nome dentro do local). Obra que a pessoa apagou não volta, nem recebe nada.
- * Função pura: não lê nem grava nada.
- * @param {ReturnType<typeof registrosDoPacote>} registros os registros do pacote novo, com ids novos
- * @param {{obras?: object[], locais?: object[], etapas?: object[], itens?: object[], revisoes?: object[],
- *   projetos?: object[], guias?: object[], fatos?: object[]}} existentes o que a conta já tem (com os removidos)
- * @param {string|null} casaId casa do pacote que já existe: as obras novas entram nela
- * @returns {{casas: object[], obras: object[], membros: object[], locais: object[], etapas: object[], itens: object[],
- *   revisoes: object[], projetos: object[], guias: object[], fatos: object[]}}
+ * O que a atualização acrescentaria agora para a conta ativa, sem gravar nada (a tela "Conteúdo novo" mostra antes
+ * de a pessoa confirmar).
+ * @returns {Promise<{situacao: 'novidades'|'em-dia'|'sem-pacote'|'sem-rede'|'invalido'|'erro',
+ *   novos?: Record<string, object[]>, obras?: object[]}>}
+ *   `novos`: os registros novos por coleção (novidadesDoPacote); `obras`: as obras do pacote que a conta já tem.
+ *   'novidades' pode vir com listas vazias (pacote mudou só no que não entra): quem mostra conta o que importa.
  */
-export function novidadesDoPacote(registros, existentes, casaId) {
-  const tem = (nome) => (Array.isArray(existentes && existentes[nome]) ? existentes[nome] : []);
-  const saida = { casas: [], obras: [], membros: [], locais: [], etapas: [], itens: [], revisoes: [], projetos: [], guias: [], fatos: [] };
-
-  // Obras: a chave é o código. A obra que já existe fica como está; a nova entra inteira.
-  const obraDoCodigo = new Map();
-  for (const obra of tem('obras')) if (obra.pacote === true && !obraDoCodigo.has(obra.codigo)) obraDoCodigo.set(obra.codigo, obra);
-  const destino = new Map(); // id da obra no pacote novo → id da obra que já existe
-  const novas = new Set(); // ids das obras que entram agora
-  const apagadas = new Set(); // ids (no pacote novo) das obras que a pessoa apagou
-  for (const obra of registros.obras) {
-    const ja = obraDoCodigo.get(obra.codigo);
-    if (!ja) {
-      novas.add(obra.id);
-      saida.obras.push(casaId ? { ...obra, casa: casaId } : obra);
-    } else if (ja.removido === true) apagadas.add(obra.id);
-    else destino.set(obra.id, ja.id);
+export async function previaDaAtualizacao() {
+  try {
+    const r = await novidadesAgora(sessao.contaAtivaId());
+    if (r.situacao !== 'novidades') return { situacao: r.situacao };
+    return { situacao: 'novidades', novos: r.novos, obras: r.obras.filter((o) => !o.removido) };
+  } catch (erro) {
+    console.error('Não foi possível ler o conteúdo novo da obra:', erro);
+    return { situacao: 'erro' };
   }
-  // Sem a casa do pacote (não deveria acontecer), a casa nova entra junto com as obras novas.
-  if (!casaId && saida.obras.length) saida.casas.push(...registros.casas);
-
-  for (const nome of ['membros', 'locais', 'etapas', 'itens', 'revisoes', 'projetos', 'guias']) {
-    saida[nome].push(...registros[nome].filter((doc) => novas.has(doc.obra)));
-  }
-
-  // Obras que já existem: só o que tem chave nova.
-  const localDoNome = new Map(); // "obra|nome" → id do local
-  for (const local of tem('locais')) {
-    const chave = `${local.obra}|${nomeSimples(local.nome)}`;
-    if (local.removido !== true && !localDoNome.has(chave)) localDoNome.set(chave, local.id);
-  }
-  const etapaDoNome = new Map(); // "local|nome" → id da etapa
-  for (const etapa of tem('etapas')) {
-    const chave = `${etapa.local}|${nomeSimples(etapa.nome)}`;
-    if (etapa.removido !== true && !etapaDoNome.has(chave)) etapaDoNome.set(chave, etapa.id);
-  }
-  const itens = new Set(tem('itens').map((item) => `${item.obra}|${item.codigo}`));
-  const projetos = new Set(tem('projetos').map((projeto) => `${projeto.obra}|${projeto.codigo}`));
-  const guias = new Set(tem('guias').map((guia) => `${guia.obra}|${guia.titulo}`));
-  const revisoes = new Set(tem('revisoes').map((revisao) => `${revisao.obra}|${revisao.disciplina}`));
-  const localNovo = new Map(registros.locais.map((local) => [local.id, local]));
-  const etapaNova = new Map(registros.etapas.map((etapa) => [etapa.id, etapa]));
-  const revisaoNova = new Map(registros.revisoes.map((revisao) => [`${revisao.obra}|${revisao.disciplina}`, revisao]));
-
-  for (const item of registros.itens) {
-    const obra = destino.get(item.obra);
-    if (!obra || itens.has(`${obra}|${item.codigo}`)) continue;
-    itens.add(`${obra}|${item.codigo}`);
-    // O local do item: o que já existe com o mesmo nome, ou um novo.
-    const doLocal = localNovo.get(item.local);
-    const chaveDoLocal = `${obra}|${nomeSimples(doLocal ? doLocal.nome : '')}`;
-    let local = localDoNome.get(chaveDoLocal);
-    if (!local && doLocal) {
-      local = doLocal.id;
-      localDoNome.set(chaveDoLocal, local);
-      saida.locais.push({ ...doLocal, obra });
-    }
-    // A etapa do item: a que já existe com o mesmo nome dentro do local, ou uma nova.
-    const daEtapa = etapaNova.get(item.etapa);
-    const chaveDaEtapa = `${local}|${nomeSimples(daEtapa ? daEtapa.nome : '')}`;
-    let etapa = etapaDoNome.get(chaveDaEtapa);
-    if (!etapa && daEtapa) {
-      etapa = daEtapa.id;
-      etapaDoNome.set(chaveDaEtapa, etapa);
-      saida.etapas.push({ ...daEtapa, obra, local });
-      // Frente de serviço que a obra ainda não tinha: entra a R00 dela.
-      const daRevisao = revisaoNova.get(`${item.obra}|${daEtapa.disciplina}`);
-      if (daRevisao && !revisoes.has(`${obra}|${daEtapa.disciplina}`)) {
-        revisoes.add(`${obra}|${daEtapa.disciplina}`);
-        saida.revisoes.push({ ...daRevisao, obra });
-      }
-    }
-    saida.itens.push({ ...item, obra, local: local || null, etapa: etapa || null });
-  }
-  for (const projeto of registros.projetos) {
-    const obra = destino.get(projeto.obra);
-    if (!obra || projetos.has(`${obra}|${projeto.codigo}`)) continue;
-    projetos.add(`${obra}|${projeto.codigo}`);
-    saida.projetos.push({ ...projeto, obra });
-  }
-  for (const guia of registros.guias) {
-    const obra = destino.get(guia.obra);
-    if (!obra || guias.has(`${obra}|${guia.titulo}`)) continue;
-    guias.add(`${obra}|${guia.titulo}`);
-    saida.guias.push({ ...guia, obra });
-  }
-
-  // Fatos: a chave é o texto. As obras citadas passam a apontar para as obras que já existem.
-  const fatos = new Set(tem('fatos').map((fato) => fato.texto));
-  for (const fato of registros.fatos) {
-    if (fatos.has(fato.texto)) continue;
-    fatos.add(fato.texto);
-    const citadas = (fato.obras || []).filter((id) => !apagadas.has(id)).map((id) => destino.get(id) || id);
-    // Fato só de obra apagada não entra (lista vazia quer dizer "todas as obras", o que não é o caso).
-    if ((fato.obras || []).length && !citadas.length) continue;
-    saida.fatos.push({ ...fato, obras: [...new Set(citadas)] });
-  }
-  return saida;
 }
 
 /**
@@ -407,31 +344,13 @@ export function novidadesDoPacote(registros, existentes, casaId) {
 export async function atualizarConteudo() {
   const contaId = sessao.contaAtivaId();
   try {
-    const controle = await controleDoPacote(contaId);
-    if (!controle) return { situacao: 'sem-pacote' };
-    if (semRedeAgora()) return { situacao: 'sem-rede' };
-    const lido = await pacotePublicado();
-    if (!lido.ok) {
-      if (lido.motivo === 'invalido') console.error(`O pacote de conteúdo publicado tem problema e não foi usado: ${lido.erros.slice(0, 3).join(' | ')}`);
-      return { situacao: lido.motivo };
-    }
-    if (lido.vazio || lido.resumo === controle.resumo) {
+    const r = await novidadesAgora(contaId);
+    if (r.situacao === 'em-dia') {
       marcarNovidade(null);
       return { situacao: 'atualizado', novos: 0, porColecao: {} };
     }
-    const conta = await dados.ler('contas', contaId);
-    const agora = tempo.agora();
-    const registros = registrosDoPacote(lido.pacote, { conta: contaId, contaNome: (conta && conta.nome) || '', novoId: geradorDeIds(), agora });
-    const obras = await dados.listar('obras', { removidos: true, onde: (o) => o.pacote === true && o.titular === contaId });
-    const obrasDoPacote = new Set(obras.map((o) => o.id));
-    const dasObras = (doc) => obrasDoPacote.has(doc.obra);
-    const existentes = { obras };
-    for (const nome of ['locais', 'etapas', 'itens', 'revisoes', 'projetos', 'guias']) {
-      existentes[nome] = await dados.listar(nome, { removidos: true, onde: dasObras });
-    }
-    existentes.fatos = await dados.listar('fatos', { removidos: true });
-    const casa = controle.casa ? await dados.ler('casas', controle.casa) : null;
-    const novos = novidadesDoPacote(registros, existentes, casa ? casa.id : null);
+    if (r.situacao !== 'novidades') return { situacao: r.situacao };
+    const { controle, lido, registros, novos, casa, agora } = r;
 
     const pares = [];
     const porColecao = {};
@@ -439,6 +358,11 @@ export async function atualizarConteudo() {
       for (const doc of novos[colecao] || []) pares.push({ colecao, doc });
       if ((novos[colecao] || []).length) porColecao[colecao] = novos[colecao].length;
     }
+    // O que falta nos registros que já existem (páginas, miniatura, imagens e resumo): preenche só o que ainda está
+    // vazio na hora de gravar, lido na mesma transação.
+    const completar = novos.completar || { obras: [], projetos: [] };
+    for (const { id, campos } of completar.obras) pares.push({ colecao: 'obras', doc: { id }, mudar: (atual) => completarVazios(atual, campos) });
+    for (const { id, campos } of completar.projetos) pares.push({ colecao: 'projetos', doc: { id }, mudar: (atual) => completarVazios(atual, campos) });
     const marca = {
       ...controle,
       versao: registros.controle.versao,
@@ -447,6 +371,8 @@ export async function atualizarConteudo() {
       casa: casa ? casa.id : registros.controle.casa,
       atualizadoPeloPacoteEm: agora,
     };
+    if (completar.obras.length) porColecao.obrasCompletadas = completar.obras.length;
+    if (completar.projetos.length) porColecao.projetosCompletados = completar.projetos.length;
     const gravado = await dados.gravarComMarca({ colecao: COLECAO_DO_CONTROLE, doc: marca }, pares,
       (atual) => Boolean(atual) && atual.removido !== true && atual.resumo === controle.resumo);
     marcarNovidade(null);

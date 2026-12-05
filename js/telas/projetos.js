@@ -1,8 +1,8 @@
 // Projetos: pranchas da obra (do pacote de conteúdo e das revisões), abertas na tela com zoom.
-// ESQUELETO: esta área ainda não foi construída. A etapa dela troca este arquivo inteiro,
-// mantendo o formato de "rotas" descrito no README ("Como criar uma tela").
+// As telas ficam em js/telas/conteudo/pranchas.js (lista, projeto aberto e "baixar as pranchas") e o zoom em
+// js/telas/conteudo/visor.js.
 
-import { emConstrucao } from '../ui.js';
+import { renderProjetos, renderProjeto, renderImagemDaObra } from './conteudo/pranchas.js';
 
 export const rotas = [
   {
@@ -10,7 +10,10 @@ export const rotas = [
     titulo: 'Projetos',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Projetos', icone: 'documento', ordem: 34 },
-    render: () => emConstrucao('Projetos'),
+    menu: { rotulo: 'Projetos', sub: 'Pranchas por disciplina, com zoom', icone: 'documento', ordem: 34 },
+    render: renderProjetos,
   },
+  { padrao: /^obra-([a-z0-9]+)-projeto-([a-z0-9]+)$/, titulo: 'Projeto', simulado: false, exemplo: false, render: renderProjeto },
+  // Imagem da obra do pacote (3D ou foto do resumo), aberta no mesmo visor das pranchas. O número começa em 1.
+  { padrao: /^obra-([a-z0-9]+)-imagem-([a-z0-9]+)$/, titulo: 'Imagem da obra', simulado: false, exemplo: false, render: renderImagemDaObra },
 ];

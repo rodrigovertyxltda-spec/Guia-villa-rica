@@ -5,7 +5,7 @@
   "moeda": "BRL",
   "valorDoTijolo": 10,
   "boasVindas": 100,
-  "mensagemBoasVindas": "Seus 100 Tijolos do app dão para o orçamento da sua obra e, quando chegarem ao app (em breve), para 10 cotações pelo seu WhatsApp, o material do mês e 4 fechamentos de sexta.",
+  "mensagemBoasVindas": "Seus 100 Tijolos do app dão para o orçamento da sua obra, para 10 cotações pelo seu WhatsApp e, quando chegarem ao app (em breve), para o material do mês e 4 fechamentos de sexta.",
   "acoes": {
     "estimativa": {
       "custo": 20,
@@ -110,8 +110,8 @@
       "logoNoRelatorio": false,
       "incluso": [
         "Para quem toca 1 obra",
-        "Cotação pelo seu WhatsApp, fechamento de toda sexta, material do mês e vídeo com as fotos, sem gastar Tijolos do app (em breve)",
-        "5 cotações enviadas pelo app por ciclo, até 3 lojas cada (em breve)",
+        "Cotação pelo seu WhatsApp sem gastar Tijolos do app; fechamento de toda sexta, material do mês e vídeo com as fotos também sem gastar (em breve)",
+        "5 cotações enviadas pelo app por ciclo, até 3 lojas cada",
         "3 orçamentos de obra nova (estimativas) por ciclo",
         "1 leitura de projeto por ciclo, até 10 páginas cada (em breve)",
         "50 Tijolos do app a cada ciclo (no anual, 12 ciclos)",
@@ -142,8 +142,8 @@
       "logoNoRelatorio": true,
       "incluso": [
         "Para quem toca várias obras",
-        "Cotação pelo seu WhatsApp, fechamento de toda sexta, material do mês e vídeo com as fotos, sem gastar Tijolos do app (em breve)",
-        "15 cotações enviadas pelo app por ciclo, até 3 lojas cada (em breve)",
+        "Cotação pelo seu WhatsApp sem gastar Tijolos do app; fechamento de toda sexta, material do mês e vídeo com as fotos também sem gastar (em breve)",
+        "15 cotações enviadas pelo app por ciclo, até 3 lojas cada",
         "10 orçamentos de obra nova (estimativas) por ciclo",
         "2 leituras de projeto por ciclo, até 10 páginas cada (em breve)",
         "200 Tijolos do app a cada ciclo (no anual, 12 ciclos)",
@@ -185,7 +185,7 @@
     "Os Tijolos do app do plano entram no começo de cada ciclo, também no plano anual.",
     "Passou do uso justo (em breve): as perguntas voltam no começo do ciclo seguinte, a nota por foto passa a ser preenchida por você e a sugestão de avanço por foto fica simples: mais 10% de avanço, para você conferir.",
     "Quem ainda não comprou: perguntas, notas e fotos com IA e 1 leitura de projeto nos primeiros 30 dias depois de entrar no app; depois, 5 perguntas por ciclo (em breve). Cotação pelo app, vídeo por IA e leitura de projeto paga só depois da primeira compra. Os avisos aparecem só dentro do app.",
-    "Cotação pelo app (em breve): vai para até 3 lojas. Mandar para mais uma loja pelo app conta como cotação nova; pelo seu WhatsApp, não gasta de novo. O lembrete de 2 horas (em breve) aparece só na sua tela.",
+    "Cotação pelo app: vai para até 3 lojas. Mandar para mais uma loja pelo app conta como cotação nova; pelo seu WhatsApp, não gasta de novo. O lembrete de 2 horas aparece só na sua tela.",
     "Convites e o envio ao contador saem pelo WhatsApp do titular, com um link. O PDF da semana também vai como link.",
     "Os Tijolos do app de boas-vindas entram uma vez, quando a conta é criada.",
     "Quando uma ação vai gastar metade do seu saldo ou mais, o app pergunta antes, por exemplo: \"Vai usar 50 dos seus 80 Tijolos do app\". Passou do limite do plano, o app também pergunta antes de gastar.",

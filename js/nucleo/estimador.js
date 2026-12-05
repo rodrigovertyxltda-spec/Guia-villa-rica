@@ -22,6 +22,7 @@ import { ehDia, somarDias } from './datas.js';
 import { datasDasEtapas, fimPrevistoDaObra } from './cronograma.js';
 import { revisoesIniciais } from './revisoes.js';
 import { idDaPresenca } from './folha.js';
+import { lerQuantidade } from './dinheiro.js';
 
 /** @typedef {import('./modelo.js').Local} Local */
 /** @typedef {import('./modelo.js').Etapa} Etapa */
@@ -1012,13 +1013,10 @@ export function interpretar(frase, modelos, composicoes) {
 
 // ───────────────────────── parâmetros ─────────────────────────
 
+// Mesma leitura dos outros campos de quantidade do app: "1.200" é mil e duzentos, "1.000,5" é mil e meio,
+// "2.8" e "2,8" são dois e oito décimos. Texto que não é número devolve null (nunca vira outro número).
 function lerNumero(valor) {
-  if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
-  if (typeof valor === 'string' && valor.trim() !== '') {
-    const lido = Number(valor.trim().replace(/\./g, (ponto, i, tudo) => (tudo.includes(',') ? '' : ponto)).replace(',', '.'));
-    return Number.isFinite(lido) ? lido : null;
-  }
-  return null;
+  return lerQuantidade(typeof valor === 'string' ? valor.trim() : valor);
 }
 
 function lerSimNao(valor) {
@@ -1047,10 +1045,13 @@ export function camposDoModelo(modelo) {
  * - número fora da faixa do campo é trazido para a faixa; contagem vira número inteiro;
  * - com largura e comprimento, a área é o produto dos dois;
  * - `faltou` lista os campos sem os quais não dá para estimar;
- * - `presumido` lista os campos que ficaram com o valor inicial.
+ * - `presumido` lista os campos que ficaram com o valor inicial;
+ * - `ajustado` lista os campos que vieram fora da faixa e foram trazidos para ela;
+ * - `naoLido` lista os campos que vieram preenchidos com algo que não é número (ficam como se não tivessem vindo).
  * @param {Record<string, unknown>} parametros
  * @param {Modelo} modelo
- * @returns {{parametros: Record<string, number|string|boolean>, faltou: string[], presumido: string[], ajustado: string[]}}
+ * @returns {{parametros: Record<string, number|string|boolean>, faltou: string[], presumido: string[], ajustado: string[],
+ *   naoLido: string[]}}
  */
 export function completar(parametros, modelo) {
   const entrada = parametros || {};
@@ -1058,6 +1059,7 @@ export function completar(parametros, modelo) {
   const faltou = [];
   const presumido = [];
   const ajustado = [];
+  const naoLido = [];
   const campos = modelo.campos || [];
   const temCampo = (nome) => campos.some((c) => c.campo === nome);
 
@@ -1069,6 +1071,7 @@ export function completar(parametros, modelo) {
     else {
       const lido = lerNumero(bruto);
       if (lido !== null && lido >= 0) informado[campo.campo] = campo.tipo === 'inteiro' ? Math.round(lido) : lido;
+      else naoLido.push(campo.campo);
     }
   }
   if (temCampo('area') && temCampo('largura') && temCampo('comprimento') && informado.largura > 0 && informado.comprimento > 0) {
@@ -1106,7 +1109,7 @@ export function completar(parametros, modelo) {
   }
   if (typeof entrada.material === 'string' && entrada.material) saida.material = entrada.material;
   if (ehDia(entrada.inicioPrevisto)) saida.inicioPrevisto = entrada.inicioPrevisto;
-  return { parametros: saida, faltou, presumido, ajustado };
+  return { parametros: saida, faltou, presumido, ajustado, naoLido };
 }
 
 // ───────────────────────── do modelo ao plano ─────────────────────────

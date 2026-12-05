@@ -23,7 +23,7 @@ export const EXEMPLO_PELA_OBRA = 'obra';
 /** Arquivos de js/telas/ que o app carrega, nesta ordem. Um arquivo com erro não derruba os outros. */
 export const AREAS = Object.freeze([
   'inicio', 'entrar', 'obra', 'compras', 'mensagens', 'fotos', 'equipe', 'revisoes', 'pessoas',
-  'fechamento', 'fiscal', 'documentos', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'mais', 'kit',
+  'fechamento', 'fiscal', 'documentos', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
 ]);
 
 /** Abas da barra de baixo da obra. `areas`: arquivos de js/telas/ cujas rotas acendem a aba. */
@@ -39,7 +39,8 @@ const FORMATO_ROTA = /^[a-z0-9-]*$/;
 const ROTA_DE_OBRA = /^obra-([a-z0-9]+)(?:-|$)/;
 const ROTA_DE_CONVITE = /^convite-[a-z0-9]+-[a-z]+$/;
 
-const registro = { rotas: [], documentos: [] };
+// aoAbrir: funções que as áreas pedem para rodar uma vez quando o app abre (depois da primeira tela).
+const registro = { rotas: [], documentos: [], aoAbrir: [] };
 let carregado = null;
 
 const elTopo = () => document.getElementById('topo');
@@ -48,6 +49,12 @@ const elBarra = () => document.getElementById('barra');
 const elApp = () => document.getElementById('app');
 
 // ───────────────────────── registro de telas ─────────────────────────
+
+/** `exemplo` de uma rota ou de um documento: true, um texto não vazio (o selo, ou 'obra') ou false. */
+function marcaDeExemplo(valor) {
+  if (valor === true) return true;
+  return typeof valor === 'string' && valor ? valor : false;
+}
 
 function registrarRota(area, def) {
   const ok = def && def.padrao instanceof RegExp && def.padrao.source.startsWith('^') && def.padrao.source.endsWith('$')
@@ -62,7 +69,7 @@ function registrarRota(area, def) {
     console.error(`Rota repetida: o padrão ${def.padrao.source} de js/telas/${area}.js já foi registrado por js/telas/${repetida.area}.js. A segunda foi recusada.`);
     return;
   }
-  const rota = { ...def, area, simulado: def.simulado === true, exemplo: def.exemplo === true || (typeof def.exemplo === 'string' && def.exemplo ? def.exemplo : false) };
+  const rota = { ...def, area, simulado: def.simulado === true, exemplo: marcaDeExemplo(def.exemplo) };
   if (def.aba !== undefined && !ABAS_DA_OBRA.some((a) => a.id === def.aba)) {
     console.error(`Rota ${def.padrao.source} de js/telas/${area}.js: a aba "${String(def.aba)}" não existe (use ${ABAS_DA_OBRA.map((a) => a.id).join(', ')}).`);
     delete rota.aba;
@@ -104,7 +111,9 @@ function registrarDocumento(area, def) {
     console.error(`Documento inválido em js/telas/${area}.js: precisa de id, titulo e gerar.`, def);
     return;
   }
-  registro.documentos.push({ ...def, area, simulado: def.simulado === true, exemplo: def.exemplo === true });
+  // `exemplo`: true, um texto para o selo, ou 'obra' (EXEMPLO_PELA_OBRA): a marca depende da obra do documento,
+  // como nas rotas de obra (o resultado de gerar() traz `exemplo` da obra).
+  registro.documentos.push({ ...def, area, simulado: def.simulado === true, exemplo: marcaDeExemplo(def.exemplo) });
 }
 
 function carregarTelas() {
@@ -119,6 +128,7 @@ function carregarTelas() {
         }
         for (const def of r.value.rotas || []) registrarRota(area, def);
         for (const def of r.value.documentos || []) registrarDocumento(area, def);
+        if (typeof r.value.aoAbrir === 'function') registro.aoAbrir.push({ area, fn: r.value.aoAbrir });
       });
     });
   }
@@ -891,6 +901,19 @@ export async function iniciar() {
   ligarServiceWorker();
   dados.pedirPersistencia();
   await primeiraTela;
+  rodarAoAbrir();
+}
+
+/** Roda, uma de cada vez e sem segurar a tela, o que as áreas pediram para fazer quando o app abre. */
+async function rodarAoAbrir() {
+  await carregarTelas();
+  for (const { area, fn } of registro.aoAbrir) {
+    try {
+      await fn();
+    } catch (erro) {
+      console.warn(`A área "${area}" não conseguiu terminar o que faz ao abrir o app:`, erro);
+    }
+  }
 }
 
 if (typeof document !== 'undefined') {

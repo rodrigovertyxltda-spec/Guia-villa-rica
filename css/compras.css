@@ -1,1 +1,206 @@
-/* Estilos da área "compras". O kit comum fica em base.css. */
+/* Estilos da área "compras". O kit comum fica em base.css.
+   Celular primeiro (360 px): nada corta texto, nada passa da largura, alvos de toque de 48 px. */
+
+/* Abas da área: são links (cada parte tem a sua rota). */
+.compras-abas .aba {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.compras-abas .aba[aria-current='page'] {
+  background: var(--degrade-botao);
+  border-color: transparent;
+  color: var(--sobre-marca);
+}
+
+/* Linhas de item (pedido, cotação, proposta, compra). */
+.compras-linhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.compras-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e1) var(--e3);
+  padding: var(--e1) 0;
+  border-bottom: 1px solid var(--linha);
+  overflow-wrap: anywhere;
+}
+.compras-linha:last-child { border-bottom: 0; }
+.compras-linha > * { min-width: 0; }
+.compras-linha .botao { flex: none; }
+
+/* Grupo de campos de uma linha (Comprei, cadastro de loja). */
+.compras-linha-form,
+.compras-categorias {
+  margin: 0;
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.compras-linha-form > legend,
+.compras-categorias > legend {
+  padding: 0 var(--e1);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Andamento do pedido: pedido → cotando → comprado → chegou. */
+.compras-andamento {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--e1);
+}
+.compras-andamento > li {
+  min-height: var(--alvo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--e1);
+  border-radius: var(--raio-p);
+  border: 1.5px solid var(--borda);
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--texto-2);
+}
+.compras-andamento > li[data-feito='sim'] {
+  border-color: var(--ok);
+  color: var(--texto);
+  background: var(--nota-ok-fundo);
+}
+
+/* Lojas dentro da cotação. */
+.compras-lojas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.compras-loja {
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  overflow-wrap: anywhere;
+}
+.compras-mensagem-loja > summary {
+  min-height: var(--alvo);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--acento);
+  font-weight: 600;
+}
+
+/* Texto da mensagem pronta: quebra de linha como foi escrita, sem passar da largura. */
+.compras-mensagem {
+  margin: 0;
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  color: var(--texto);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.92rem;
+}
+
+/* Custo de cada botão de envio. */
+.compras-custos {
+  padding: var(--e3);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-m);
+}
+.compras-custo {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+  overflow-wrap: anywhere;
+}
+
+.compras-menor {
+  margin: 0;
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--nota-ok-fundo);
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
+/* Cartão "Peça a nota em nome de": letra grande, para mostrar no balcão. */
+.compras-cartao-nota {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e4);
+  border: 2px solid var(--acento);
+  border-radius: var(--raio);
+  background: var(--painel);
+  overflow-wrap: anywhere;
+}
+.compras-cartao-nota p { margin: 0; }
+.compras-cartao-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.compras-cartao-doc {
+  font-family: var(--fonte-rotulo);
+  font-size: 1.1rem;
+}
+
+/* Foto da nota, da chegada e da devolução. */
+.compras-foto {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--raio-m);
+  border: 1px solid var(--linha);
+}
+
+/* Lojas credenciadas da rede ("Buscar fornecedor"). */
+.compras-lista-rede {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.compras-rede {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  overflow-wrap: anywhere;
+}
+.compras-rede p { margin: 0; }
+
+.compras-filtros { align-items: end; }
+.compras-filtros > * { min-width: 0; }
+
+/* Texto de fora (nome de loja, de item) nunca empurra a tela para o lado. */
+.compras .cartao,
+.compras .lista-titulo,
+.compras .lista-sub,
+.compras .nota {
+  overflow-wrap: anywhere;
+}

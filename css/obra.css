@@ -35,15 +35,128 @@
 .faixa-de-custo-valores strong { white-space: nowrap; }
 
 /* Dois valores lado a lado, cada um com o selo embaixo (material e mão de obra). */
+/* Material e mão de obra lado a lado; quando o valor não cabe (obra grande em 360 px), um embaixo do outro. */
 .par-de-valores {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--e3);
   padding: var(--e3) 0;
   border-top: 1px solid var(--linha);
   border-bottom: 1px solid var(--linha);
 }
-.par-de-valores > div { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.par-de-valores > div { flex: 1 1 8rem; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .par-de-valores .mudo { font-size: 0.92rem; }
 .cartao-corpo > .progresso { margin-top: var(--e3); }
 .cartao-corpo > .nota { margin-top: var(--e3); }
+
+/* ───────── telas da obra: lista, item, locais, etapas, cronograma, orçamento e planilha ───────── */
+
+.obra-topo-da-tela { display: flex; flex-direction: column; gap: 6px; }
+.obra-nome-do-item { overflow-wrap: anywhere; }
+
+/* Filtros da lista: a busca em cima, os três filtros embaixo (dois por linha em 360 px). */
+.obra-filtros { display: flex; flex-direction: column; gap: var(--e3); }
+.obra-filtros-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+}
+.obra-filtros-grade > .campo:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.obra-filtros select.entrada { width: 100%; min-width: 0; }
+.obra-filtros > .botao { align-self: flex-start; }
+
+/* Grupo de uma etapa (fechado até a pessoa abrir): título e contagem um embaixo do outro. */
+.obra-grupo > summary { padding-top: var(--e2); padding-bottom: var(--e2); }
+.obra-grupo-titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.obra-grupo .recolhe-corpo > .lista { margin: 0 calc(var(--e4) * -1); }
+.obra-mais-linhas { padding-top: var(--e2); }
+.obra-total-da-selecao { display: flex; flex-direction: column; gap: 2px; }
+.obra-nada { padding: var(--e3) 0; }
+
+/* Detalhe do item: as três camadas de preço, uma embaixo da outra. */
+.obra-camadas { display: flex; flex-direction: column; gap: var(--e3); }
+.obra-camada {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: var(--e3);
+  border-top: 1px solid var(--linha);
+}
+.obra-camada:first-child { padding-top: 0; border-top: 0; }
+.obra-observacao { overflow-wrap: anywhere; padding: var(--e2) 0; }
+
+/* Cronograma: as três contagens lado a lado. */
+.obra-contagens {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+  margin: var(--e3) 0;
+  text-align: center;
+}
+.obra-contagens > p { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.obra-contagens strong { font-size: 1.3rem; }
+.obra-meses { margin-top: var(--e3); }
+
+/* Modo livre: cada serviço escolhido é um cartão (fieldset sem a largura mínima do conteúdo). */
+.obra-livre-linha {
+  min-width: 0;
+  margin: 0;
+}
+.obra-livre-linha legend {
+  padding: 0;
+  float: left;
+  width: 100%;
+}
+.obra-livre-linha legend + * { clear: both; }
+.obra-livre-linha select.entrada { width: 100%; min-width: 0; }
+
+/* Resumo da obra do pacote: "Sobre a obra" com os tópicos e as imagens (toque abre no visor). */
+.sobre-topicos {
+  margin: var(--e2) 0 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  overflow-wrap: break-word;
+}
+.sobre-imagens {
+  list-style: none;
+  margin: var(--e3) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--e2);
+}
+.sobre-imagem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-height: var(--alvo);
+  color: var(--texto);
+  text-decoration: none;
+}
+.sobre-imagem-quadro {
+  display: block;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border-radius: var(--raio-p);
+  border: 1px solid var(--linha);
+  background: var(--painel-2);
+}
+.sobre-imagem-quadro img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sobre-legenda {
+  font-size: 0.9rem;
+  color: var(--texto-2);
+  overflow-wrap: break-word;
+}

@@ -307,16 +307,27 @@ svg {
   flex: 1 1 0;
   min-width: 0;
 }
+/* Nome da obra no topo: até duas linhas (em 360 px um nome de 30 letras não cabe em uma). */
 .topo-obra {
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
+/* Título da tela: até duas linhas (em 360 px sobram uns 210 px ao lado dos botões); o que passar disso some. */
 .topo-titulo {
   font-size: 1.22rem;
-  white-space: nowrap;
+  line-height: 1.2;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .topo-titulo-marca {
   font-size: 0.9rem;
@@ -366,7 +377,7 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--e3);
   border: 1.5px solid var(--borda);
   border-radius: 999px;
@@ -950,6 +961,9 @@ select.entrada {
   min-height: 32px;
 }
 .secao-topo .botao { min-height: var(--alvo); }
+/* A contagem ao lado do título ("1 projeto") não quebra no meio da palavra: quem encolhe é o título. */
+.secao-topo > span, .secao-topo > p { flex-shrink: 0; white-space: nowrap; }
+.secao-topo > h2 { min-width: 0; overflow-wrap: anywhere; }
 
 /* ───────── folha que sobe de baixo ───────── */
 .folha {

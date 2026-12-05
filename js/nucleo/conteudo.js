@@ -744,6 +744,36 @@ function numeroBr(numero) {
 }
 
 /** Pedaço do texto em volta da primeira palavra achada, com reticências onde cortou. */
+// ───────────────────────── texto dos fatos ─────────────────────────
+
+// Mesmas regras do conversor (ferramentas/converter-conteudo.cjs, PARECE_CORTADO e CAMINHO_DE_ARQUIVO): lá elas
+// contam os fatos para o aviso da publicação; aqui elas acertam o texto na tela.
+const PARECE_CORTADO = /[\p{L}·,(+=/–-]$/u;
+const CAMINHO_DE_ARQUIVO = /(^|[\s(])(?:\/[\w.-]+){2,}\.[A-Za-z0-9]{2,5}\b|(^|[\s(])[A-Za-z]:\\[^\s]+\.[A-Za-z0-9]{2,5}\b/g;
+
+/**
+ * O fato termina como frase cortada no meio (letra, vírgula, parêntese aberto, sinal de conta)?
+ * @param {unknown} texto
+ * @returns {boolean}
+ */
+export function pareceCortado(texto) {
+  return PARECE_CORTADO.test(String(texto ?? '').trim());
+}
+
+/**
+ * Texto de um fato pronto para a tela: sem caminho de arquivo do computador de quem montou o pacote
+ * ("/pasta/planilha.xlsx") e com "…" no fim quando a frase veio cortada no meio. Só texto (a tela escapa).
+ * @param {unknown} texto
+ * @returns {string}
+ */
+export function textoDoFato(texto) {
+  let limpo = String(texto ?? '').replace(CAMINHO_DE_ARQUIVO, (_, antes1, antes2) => antes1 || antes2 || '');
+  limpo = limpo.replace(/\(\s*(?:ver|veja|em|na|no)?\s*\)/giu, '').replace(/\s+([,.;:])/g, '$1').replace(/\s+/g, ' ').trim();
+  limpo = limpo.replace(/\s*[:;,(]+$/u, '').trim();
+  if (!limpo) return '';
+  return pareceCortado(limpo) ? `${limpo}…` : limpo;
+}
+
 function trechoDe(texto, procuradas, tamanho = 180) {
   const inteiro = String(texto ?? '').replace(/\s+/g, ' ').trim();
   if (inteiro.length <= tamanho) return inteiro;
@@ -900,7 +930,7 @@ export function buscarNoConteudo(conteudo, texto, opcoes = {}) {
       const codigos = Array.isArray(fato.projetos) ? fato.projetos.filter(ehTexto) : [];
       entra('fato', fato.id, [[codigos.join(' '), 8], [fato.texto, 6]], () => ({
         titulo: codigos.length ? codigos.join(', ') : 'Informação do projeto',
-        trecho: trechoDe(fato.texto, procuradas),
+        trecho: trechoDe(textoDoFato(fato.texto), procuradas),
         referencias: [...codigos],
       }));
     }
@@ -1011,12 +1041,13 @@ export function realizadoDaObra(etapas) {
 /**
  * Previsto contra realizado até um mês. O previsto é o acumulado do mês pedido
  * (antes do primeiro mês do cronograma vale 0; depois do último, vale o último).
- * No prazo: diferença de até 5 pontos, para mais ou para menos.
+ * No prazo: diferença de até 5 pontos, para mais ou para menos. Antes do primeiro mês do cronograma, dentro dessa
+ * diferença, a obra "ainda não começou" (não "no prazo"); adiantada, continua adiantada.
  * @param {object} obra registro da obra (com `meses` e `curvas`)
  * @param {object[]} etapas etapas da obra
  * @param {string} mes 'AAAA-MM'
  * @returns {{previsto: number|null, realizado: number, diferenca: number|null,
- *   situacao: 'adiantada'|'no-prazo'|'atrasada'|'sem-previsao'}}
+ *   situacao: 'adiantada'|'no-prazo'|'atrasada'|'antes-do-inicio'|'sem-previsao'}}
  */
 export function comparativoDoMes(obra, etapas, mes) {
   const realizado = realizadoDaObra(etapas);
@@ -1032,8 +1063,187 @@ export function comparativoDoMes(obra, etapas, mes) {
   let situacao = 'no-prazo';
   if (diferenca > TOLERANCIA_DO_PRAZO) situacao = 'adiantada';
   else if (diferenca < -TOLERANCIA_DO_PRAZO) situacao = 'atrasada';
+  else if (mes < previstoPorMes[0].mes) situacao = 'antes-do-inicio';
   return { previsto, realizado, diferenca, situacao };
 }
+
+
+// ───────────────────────── atualização do pacote ─────────────────────────
+
+function nomeSimples(texto) {
+  return String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/** Campo sem valor: lista vazia, texto vazio, null ou ausente. */
+function campoVazio(valor) {
+  if (Array.isArray(valor)) return valor.length === 0;
+  if (typeof valor === 'string') return valor.trim() === '';
+  return valor === null || valor === undefined;
+}
+
+/** Os campos que estão vazios em `atual` e têm valor em `novo` (cópias), ou null quando não falta nada. */
+function camposQueFaltam(atual, novo, nomes) {
+  const campos = {};
+  for (const nome of nomes) {
+    if (campoVazio(atual[nome]) && !campoVazio(novo[nome])) campos[nome] = structuredClone(novo[nome]);
+  }
+  return Object.keys(campos).length ? campos : null;
+}
+
+/**
+ * Preenche no registro só os campos que ainda estão vazios. Serve para aplicar `completar` (de novidadesDoPacote)
+ * na hora de gravar, com o registro lido na mesma transação: se a pessoa ou outra aba já preencheu, nada muda.
+ * @param {object|null} atual registro como está agora
+ * @param {object} campos campos a preencher
+ * @returns {object|null} o registro novo, ou null quando não há o que preencher (ou o registro sumiu)
+ */
+export function completarVazios(atual, campos) {
+  if (!ehObjeto(atual) || atual.removido === true || !ehObjeto(campos)) return null;
+  const faltam = camposQueFaltam(atual, campos, Object.keys(campos));
+  return faltam ? { ...atual, ...faltam } : null;
+}
+
+/**
+ * O que um pacote novo acrescenta ao que a conta já tem. Só acrescenta: nada do que existe muda ou some.
+ * Chave de cada tipo: obra = codigo; item = obra + codigo; projeto = obra + codigo; guia = obra + titulo;
+ * fato = texto. Local e etapa que faltarem para um item novo são criados (o local é achado pelo nome;
+ * a etapa, pelo nome dentro do local). Obra que a pessoa apagou não volta, nem recebe nada.
+ * Completar não é mudar: o projeto do pacote que ficou sem páginas (ou sem miniatura) recebe as do pacote novo, e a
+ * obra do pacote sem imagens (ou sem resumo) recebe as do pacote novo (`completar`). Só campo vazio é preenchido;
+ * o que tem valor fica como está. Isso conserta a conta que carregou um pacote publicado sem as imagens.
+ * Função pura: não lê nem grava nada.
+ * @param {ReturnType<typeof registrosDoPacote>} registros os registros do pacote novo, com ids novos
+ * @param {{obras?: object[], locais?: object[], etapas?: object[], itens?: object[], revisoes?: object[],
+ *   projetos?: object[], guias?: object[], fatos?: object[]}} existentes o que a conta já tem (com os removidos)
+ * @param {string|null} casaId casa do pacote que já existe: as obras novas entram nela
+ * @returns {{casas: object[], obras: object[], membros: object[], locais: object[], etapas: object[], itens: object[],
+ *   revisoes: object[], projetos: object[], guias: object[], fatos: object[],
+ *   completar: {obras: {id: string, campos: object}[], projetos: {id: string, obra: string, codigo: string, campos: object}[]}}}
+ *   completar: o que preencher nos registros que já existem (aplicar com `completarVazios`, de novo na hora de gravar)
+ */
+export function novidadesDoPacote(registros, existentes, casaId) {
+  const tem = (nome) => (Array.isArray(existentes && existentes[nome]) ? existentes[nome] : []);
+  const saida = {
+    casas: [], obras: [], membros: [], locais: [], etapas: [], itens: [], revisoes: [], projetos: [], guias: [], fatos: [],
+    completar: { obras: [], projetos: [] },
+  };
+
+  // Obras: a chave é o código. A obra que já existe fica como está; a nova entra inteira.
+  const obraDoCodigo = new Map();
+  for (const obra of tem('obras')) if (obra.pacote === true && !obraDoCodigo.has(obra.codigo)) obraDoCodigo.set(obra.codigo, obra);
+  const destino = new Map(); // id da obra no pacote novo → id da obra que já existe
+  const novas = new Set(); // ids das obras que entram agora
+  const apagadas = new Set(); // ids (no pacote novo) das obras que a pessoa apagou
+  for (const obra of registros.obras) {
+    const ja = obraDoCodigo.get(obra.codigo);
+    if (!ja) {
+      novas.add(obra.id);
+      saida.obras.push(casaId ? { ...obra, casa: casaId } : obra);
+    } else if (ja.removido === true) apagadas.add(obra.id);
+    else {
+      destino.set(obra.id, ja.id);
+      const campos = camposQueFaltam(ja, obra, ['imagens', 'resumo']);
+      if (campos) saida.completar.obras.push({ id: ja.id, campos });
+    }
+  }
+  // Sem a casa do pacote (não deveria acontecer), a casa nova entra junto com as obras novas.
+  if (!casaId && saida.obras.length) saida.casas.push(...registros.casas);
+
+  for (const nome of ['membros', 'locais', 'etapas', 'itens', 'revisoes', 'projetos', 'guias']) {
+    saida[nome].push(...registros[nome].filter((doc) => novas.has(doc.obra)));
+  }
+
+  // Obras que já existem: só o que tem chave nova.
+  const localDoNome = new Map(); // "obra|nome" → id do local
+  for (const local of tem('locais')) {
+    const chave = `${local.obra}|${nomeSimples(local.nome)}`;
+    if (local.removido !== true && !localDoNome.has(chave)) localDoNome.set(chave, local.id);
+  }
+  const etapaDoNome = new Map(); // "local|nome" → id da etapa
+  for (const etapa of tem('etapas')) {
+    const chave = `${etapa.local}|${nomeSimples(etapa.nome)}`;
+    if (etapa.removido !== true && !etapaDoNome.has(chave)) etapaDoNome.set(chave, etapa.id);
+  }
+  const itens = new Set(tem('itens').map((item) => `${item.obra}|${item.codigo}`));
+  const projetos = new Set(tem('projetos').map((projeto) => `${projeto.obra}|${projeto.codigo}`));
+  // Projeto do pacote que já existe, pela chave (vale o primeiro, como na atualização): pode receber o que falta.
+  const projetoDaChave = new Map();
+  for (const projeto of tem('projetos')) {
+    const chave = `${projeto.obra}|${projeto.codigo}`;
+    if (!projetoDaChave.has(chave)) projetoDaChave.set(chave, projeto);
+  }
+  const completados = new Set();
+  const guias = new Set(tem('guias').map((guia) => `${guia.obra}|${guia.titulo}`));
+  const revisoes = new Set(tem('revisoes').map((revisao) => `${revisao.obra}|${revisao.disciplina}`));
+  const localNovo = new Map(registros.locais.map((local) => [local.id, local]));
+  const etapaNova = new Map(registros.etapas.map((etapa) => [etapa.id, etapa]));
+  const revisaoNova = new Map(registros.revisoes.map((revisao) => [`${revisao.obra}|${revisao.disciplina}`, revisao]));
+
+  for (const item of registros.itens) {
+    const obra = destino.get(item.obra);
+    if (!obra || itens.has(`${obra}|${item.codigo}`)) continue;
+    itens.add(`${obra}|${item.codigo}`);
+    // O local do item: o que já existe com o mesmo nome, ou um novo.
+    const doLocal = localNovo.get(item.local);
+    const chaveDoLocal = `${obra}|${nomeSimples(doLocal ? doLocal.nome : '')}`;
+    let local = localDoNome.get(chaveDoLocal);
+    if (!local && doLocal) {
+      local = doLocal.id;
+      localDoNome.set(chaveDoLocal, local);
+      saida.locais.push({ ...doLocal, obra });
+    }
+    // A etapa do item: a que já existe com o mesmo nome dentro do local, ou uma nova.
+    const daEtapa = etapaNova.get(item.etapa);
+    const chaveDaEtapa = `${local}|${nomeSimples(daEtapa ? daEtapa.nome : '')}`;
+    let etapa = etapaDoNome.get(chaveDaEtapa);
+    if (!etapa && daEtapa) {
+      etapa = daEtapa.id;
+      etapaDoNome.set(chaveDaEtapa, etapa);
+      saida.etapas.push({ ...daEtapa, obra, local });
+      // Frente de serviço que a obra ainda não tinha: entra a R00 dela.
+      const daRevisao = revisaoNova.get(`${item.obra}|${daEtapa.disciplina}`);
+      if (daRevisao && !revisoes.has(`${obra}|${daEtapa.disciplina}`)) {
+        revisoes.add(`${obra}|${daEtapa.disciplina}`);
+        saida.revisoes.push({ ...daRevisao, obra });
+      }
+    }
+    saida.itens.push({ ...item, obra, local: local || null, etapa: etapa || null });
+  }
+  for (const projeto of registros.projetos) {
+    const obra = destino.get(projeto.obra);
+    if (!obra) continue;
+    const ja = projetoDaChave.get(`${obra}|${projeto.codigo}`);
+    if (ja && ja.removido !== true && ja.origem === 'pacote' && !completados.has(ja.id)) {
+      const campos = camposQueFaltam(ja, projeto, ['paginas', 'miniatura']);
+      if (campos) {
+        completados.add(ja.id);
+        saida.completar.projetos.push({ id: ja.id, obra, codigo: ja.codigo, campos });
+      }
+    }
+    if (projetos.has(`${obra}|${projeto.codigo}`)) continue;
+    projetos.add(`${obra}|${projeto.codigo}`);
+    saida.projetos.push({ ...projeto, obra });
+  }
+  for (const guia of registros.guias) {
+    const obra = destino.get(guia.obra);
+    if (!obra || guias.has(`${obra}|${guia.titulo}`)) continue;
+    guias.add(`${obra}|${guia.titulo}`);
+    saida.guias.push({ ...guia, obra });
+  }
+
+  // Fatos: a chave é o texto. As obras citadas passam a apontar para as obras que já existem.
+  const fatos = new Set(tem('fatos').map((fato) => fato.texto));
+  for (const fato of registros.fatos) {
+    if (fatos.has(fato.texto)) continue;
+    fatos.add(fato.texto);
+    const citadas = (fato.obras || []).filter((id) => !apagadas.has(id)).map((id) => destino.get(id) || id);
+    // Fato só de obra apagada não entra (lista vazia quer dizer "todas as obras", o que não é o caso).
+    if ((fato.obras || []).length && !citadas.length) continue;
+    saida.fatos.push({ ...fato, obras: [...new Set(citadas)] });
+  }
+  return saida;
+}
+
 
 // ───────────────────────── desenho de chapa ─────────────────────────
 

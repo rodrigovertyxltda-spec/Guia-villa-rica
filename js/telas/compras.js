@@ -1,9 +1,25 @@
-// Compras: pedido de material, cotação, respostas das lojas, "Comprei", nota e chegada.
-// ESQUELETO: esta área ainda não foi construída. A etapa dela troca este arquivo inteiro,
-// mantendo o formato de "rotas" descrito no README ("Como criar uma tela").
+// Compras: pedido de material, cotação, respostas das lojas (propostas), "Comprei", nota, chegada,
+// lista de compras e lojas da obra. As telas ficam em js/telas/compras/; este arquivo junta as rotas,
+// para todas acenderem a aba "Compras" da obra.
 
-import { emConstrucao } from '../ui.js';
+import { rotas as rotasDePedidos } from './compras/pedidos.js';
+import { rotas as rotasDeCotacao } from './compras/cotacao.js';
+import { rotas as rotasDeCompra } from './compras/compra.js';
+import { rotas as rotasDeLojas } from './compras/lojas.js';
+import { devolverCotacoesSemResposta } from './compras/envio.js';
+import * as sessao from '../sessao.js';
 
-export const rotas = [
-  { padrao: /^obra-([a-z0-9]+)-compras$/, titulo: 'Compras', simulado: false, exemplo: false, render: () => emConstrucao('Compras') },
-];
+export const rotas = [...rotasDePedidos, ...rotasDeCotacao, ...rotasDeCompra, ...rotasDeLojas];
+
+/**
+ * Ao abrir o app (js/app.js): devolve os Tijolos do app das cotações pelo app que ficaram 24 horas sem proposta,
+ * em todas as obras da conta, sem esperar alguém abrir as telas de compras. As telas continuam conferindo também.
+ */
+export async function aoAbrir() {
+  if (sessao.emVerComo()) return;
+  const { minhas, trabalho } = await sessao.obrasDaConta();
+  for (const obra of [...minhas, ...trabalho.map((t) => t.obra)]) {
+    if (!obra || obra.removido) continue;
+    await devolverCotacoesSemResposta(obra.id);
+  }
+}

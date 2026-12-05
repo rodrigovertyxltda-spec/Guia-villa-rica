@@ -213,16 +213,19 @@ export function novoPedido(dados, contexto) {
 }
 
 /**
- * Número da próxima cotação da obra (o app numera sozinho: 1, 2, 3…).
+ * Número da próxima cotação da obra (o app numera sozinho: 1, 2, 3…). Com número inicial (o que a casa já usava,
+ * vindo dos dados de compra do cofre), a primeira cotação começa nele.
  * @param {Cotacao[]} cotacoes cotações da obra
+ * @param {number} [inicial] primeiro número (1 quando não há)
  * @returns {number}
  */
-export function proximoNumeroDeCotacao(cotacoes) {
+export function proximoNumeroDeCotacao(cotacoes, inicial = 1) {
   let maior = 0;
   for (const cotacao of cotacoes || []) {
     if (Number.isFinite(Number(cotacao?.numero))) maior = Math.max(maior, Number(cotacao.numero));
   }
-  return maior + 1;
+  const base = Number.isSafeInteger(Number(inicial)) && Number(inicial) > 1 ? Number(inicial) : 1;
+  return Math.max(maior + 1, base);
 }
 
 /**
@@ -284,8 +287,9 @@ export function lojasParaCotacao(fornecedores, obra, opcoes = {}) {
  * com o mesmo item, o pedido é juntado nela; senão nasce uma cotação nova, 'pronta', com o número
  * seguinte da obra. O pedido continua 'pedido' até a cotação ser enviada (enviarCotacao).
  * @param {Pedido} pedido
- * @param {{cotacoes: Cotacao[], lojas?: string[], novoId: () => string, agora: string}} contexto
- *   cotacoes: as da obra; lojas: ids dos fornecedores que vão receber (para cotação nova)
+ * @param {{cotacoes: Cotacao[], lojas?: string[], novoId: () => string, agora: string, numeroInicial?: number}} contexto
+ *   cotacoes: as da obra; lojas: ids dos fornecedores que vão receber (para cotação nova);
+ *   numeroInicial: primeiro número de cotação da casa (dados de compra do cofre), quando houver
  * @returns {{pedido: Pedido, cotacao: Cotacao, juntou: boolean}}
  */
 export function encaminharPedido(pedido, contexto) {
@@ -297,7 +301,7 @@ export function encaminharPedido(pedido, contexto) {
   const cotacao = {
     id: contexto.novoId(),
     obra: pedido.obra,
-    numero: proximoNumeroDeCotacao((contexto.cotacoes || []).filter((c) => c.obra === pedido.obra)),
+    numero: proximoNumeroDeCotacao((contexto.cotacoes || []).filter((c) => c.obra === pedido.obra), contexto.numeroInicial),
     pedidos: [pedido.id],
     itens: juntarLinhas(pedido.itens),
     lojas: [...new Set(contexto.lojas || [])],
@@ -331,11 +335,17 @@ export function enviarCotacao(cotacao, pedidos, opcoes) {
   };
 }
 
+function linhasDoComplemento(linhas) {
+  return (Array.isArray(linhas) ? linhas : []).map((l) => String(l ?? '').trim()).filter(Boolean).slice(0, 10);
+}
+
 /**
  * Texto da mensagem de cotação para a loja: o que é, para quando, a cidade e que a compra
  * precisa de nota fiscal. Nunca leva CPF, CNPJ nem endereço completo: os dados da nota vão
  * só para a loja escolhida, na hora da compra.
- * @param {{cotacao: Cotacao, obra: Obra, pedidos?: Pedido[]}} dados pedidos: os da cotação, para o prazo
+ * @param {{cotacao: Cotacao, obra: Obra, pedidos?: Pedido[], complemento?: {instrucoes?: string[], assinatura?: string[]}}} dados
+ *   pedidos: os da cotação, para o prazo; complemento: instruções de cotação e assinatura da casa (até 10 linhas
+ *   cada), que quem chama já limpou de endereço e de dado que não sai por link
  * @returns {string}
  */
 export function mensagemDeCotacao(dados) {
@@ -360,8 +370,14 @@ export function mensagemDeCotacao(dados) {
     `Cidade da obra: ${cidade || 'a informar'}`,
     'A compra precisa de nota fiscal.',
     'Pode responder com o preço de cada item, o prazo de entrega e o frete?',
-  ].join('\n');
-  return semDocumentos(texto);
+  ];
+  // Instruções de cotação e assinatura da casa (dados de compra do cofre), já sem endereço, CPF nem Pix.
+  const complemento = dados.complemento || {};
+  const instrucoes = linhasDoComplemento(complemento.instrucoes);
+  const assinatura = linhasDoComplemento(complemento.assinatura);
+  if (instrucoes.length) texto.push(...instrucoes);
+  if (assinatura.length) texto.push('', ...assinatura);
+  return semDocumentos(texto.join('\n'));
 }
 
 /**

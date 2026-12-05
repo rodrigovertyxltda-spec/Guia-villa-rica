@@ -581,7 +581,8 @@ async function guardarAguardando(acao, onde, gasto) {
  * Ações de convidados desta obra que estão esperando o titular (os Tijolos do app dele não bastaram, ou ele ainda
  * não fez a primeira compra). Deixa de esperar
  * quando o gasto dessa ação com o mesmo alvo (ou, sem alvo, qualquer gasto dessa ação) aparece no extrato do
- * titular depois do pedido: alguém fez a ação.
+ * titular depois do pedido: alguém fez a ação. Deixa também quando o alvo não espera mais: foi apagado, ou é uma
+ * cotação que já saiu de "pronta" (enviada pelo plano, sem gasto, ou cancelada).
  * @param {string} obraId
  * @returns {Promise<object[]>} registros do histórico com `aguardandoTitular`, do mais novo para o mais antigo
  */
@@ -592,7 +593,7 @@ export async function aguardandoTitular(obraId) {
   const registros = await dados.listar('historico', { obra: obraId, onde: (h) => Boolean(h.aguardandoTitular && h.aguardandoTitular.acao), ordem: '-quando' });
   if (!registros.length) return [];
   const movimentos = await extrato(obra.titular);
-  return registros.filter((h) => {
+  const esperando = registros.filter((h) => {
     const acao = h.aguardandoTitular.acao;
     // Com alvo: o gasto dessa ação para esse alvo. Sem alvo: qualquer gasto dessa ação feito depois do pedido.
     const feito = h.alvo
@@ -600,4 +601,27 @@ export async function aguardandoTitular(obraId) {
       : movimentos.find((m) => m.tipo === 'gasto' && m.acao === acao && String(m.criadoEm) >= String(h.quando)) || null;
     return !(feito && String(feito.criadoEm) >= String(h.quando));
   });
+  // A ação pode ter sido feita sem gasto (pelo plano) ou ter deixado de fazer sentido (pedido cancelado, cotação
+  // apagada): então o alvo já não está esperando e o registro sai da lista (achado da conferência do Marco 1).
+  const ainda = await Promise.all(esperando.map((h) => alvoAindaEspera(h.alvo)));
+  return esperando.filter((h, i) => ainda[i]);
+}
+
+/**
+ * O alvo ("colecao/id") ainda espera a ação? Registro apagado não espera; cotação só espera enquanto está pronta.
+ * Alvo que não se acha neste aparelho (ou que não é registro) continua esperando: na dúvida, o titular vê.
+ */
+async function alvoAindaEspera(alvo) {
+  const [, colecao, id] = /^([a-zA-Z]+)\/([a-z0-9]+)$/.exec(typeof alvo === 'string' ? alvo : '') || [];
+  if (!colecao) return true;
+  let doc;
+  try {
+    doc = await dados.ler(colecao, id);
+  } catch {
+    return true;
+  }
+  if (!doc) return true;
+  if (doc.removido === true) return false;
+  if (colecao === 'cotacoes') return doc.situacao === 'pronta';
+  return true;
 }

@@ -742,12 +742,14 @@ export async function gravarVarios(colecaoOuLista, talvezDocs) {
 async function gravarNaMesmaTransacao(pares, opcoes = {}) {
   const agora = tempo.agora();
   // O id nasce aqui, para a leitura do que já existe e a gravação caberem na mesma transação.
-  const comId = pares.map(({ colecao, doc }) => {
+  const comId = pares.map(({ colecao, doc, mudar }) => {
     conferirColecao(colecao);
     if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw new TypeError('o documento precisa ser um objeto');
+    if (mudar !== undefined && typeof mudar !== 'function') throw new TypeError('mudar precisa ser uma função');
+    if (mudar && !idValido(doc.id)) throw new TypeError('mudar precisa do id do documento que já existe');
     const id = doc.id === undefined || doc.id === null || doc.id === '' ? novoId() : doc.id;
     conferirId(id);
-    return { colecao, doc: { ...doc, id } };
+    return { colecao, doc: { ...doc, id }, mudar };
   });
   let prontos = [];
   let gravou = true;
@@ -771,12 +773,22 @@ async function gravarNaMesmaTransacao(pares, opcoes = {}) {
     }
     // O mesmo documento duas vezes na lista: o segundo já vê o primeiro como o que existia.
     const jaVistos = new Map();
-    prontos = comId.map(({ colecao, doc }, i) => {
+    prontos = [];
+    comId.forEach(({ colecao, doc, mudar }, i) => {
       const chave = `${colecao}/${doc.id}`;
       const anterior = jaVistos.has(chave) ? jaVistos.get(chave) : (atuais[i] ? atuais[i].d : null);
-      const pronto = preparar(colecao, doc, agora, anterior, opcoes.real === true);
+      let base = doc;
+      if (mudar) {
+        // Par com `mudar`: o documento novo sai do que está no banco AGORA (lido nesta transação). Sem documento,
+        // ou com `mudar` devolvendo null, esse par não grava nada (os outros seguem).
+        if (!anterior) return;
+        base = mudar(structuredClone(anterior));
+        if (!base) return;
+        base = { ...base, id: doc.id, criadoEm: anterior.criadoEm };
+      }
+      const pronto = preparar(colecao, base, agora, anterior, opcoes.real === true && !mudar);
       jaVistos.set(chave, pronto);
-      return { colecao, doc: pronto };
+      prontos.push({ colecao, doc: pronto });
     });
     return prontos.map(({ colecao, doc }) => registroDe(colecao, doc));
   };
@@ -826,6 +838,8 @@ export async function gravarUmaVez(marca, pares) {
  * @param {(marcaAtual: object|null) => boolean} seAMarca true para gravar
  * @returns {Promise<{gravou: boolean, quantos: number}>}
  */
+// Um par pode trazer `mudar: (atual) => novo|null` (com `doc: { id }` do documento que já existe): o documento
+// gravado sai do que está no banco na mesma transação; null não grava esse par.
 export async function gravarComMarca(marca, pares, seAMarca) {
   if (!marca || !marca.doc || !idValido(marca.doc.id)) throw new TypeError('a gravação com marca precisa de uma marca com id');
   if (typeof seAMarca !== 'function') throw new TypeError('a gravação com marca precisa da função que confere a marca');
@@ -1104,10 +1118,12 @@ export function emOrdemNoAparelho(nome, fn) {
 
 /**
  * Chaves locais que "apagar os dados" e "importar backup" não tocam: o aparelho continua liberado, com o mesmo
- * tema, a contagem de senhas de liberação erradas continua (senão apagar ou importar zeraria a espera) e a data
- * do último backup feito neste aparelho também.
+ * tema, as contagens de senhas erradas (da liberação e do cofre) continuam (senão apagar ou importar zeraria a
+ * espera) e a data do último backup feito neste aparelho também.
  */
-export const CHAVES_QUE_FICAM = Object.freeze([`${PREFIXO}acesso`, `${PREFIXO}tema`, `${PREFIXO}liberacao-tentativas`, `${PREFIXO}ultimo-backup`]);
+export const CHAVES_QUE_FICAM = Object.freeze([
+  `${PREFIXO}acesso`, `${PREFIXO}tema`, `${PREFIXO}liberacao-tentativas`, `${PREFIXO}cofre-tentativas`, `${PREFIXO}ultimo-backup`,
+]);
 
 /**
  * Apaga os dados do usuário neste aparelho: documentos, arquivos e chaves "goi-*" (uma a uma).

@@ -1,1 +1,148 @@
-/* Estilos da área "projetos". O kit comum fica em base.css. */
+/* Estilos da área "projetos": lista de pranchas por disciplina e o visor com zoom. O kit comum fica em base.css. */
+
+/* ───────── lista ───────── */
+.projetos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+.projetos-lista > li + li { border-top: 1px solid var(--linha); }
+.projeto-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 80px;
+  padding: var(--e2) var(--e4) var(--e2) var(--e2);
+  color: var(--texto);
+  text-decoration: none;
+}
+.projeto-linha:hover { background: var(--painel-2); }
+.projeto-linha:focus-visible { outline-offset: -3px; }
+.projeto-miniatura {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--raio-p);
+  border: 1px solid var(--linha);
+  background: var(--painel-2);
+  color: var(--acento);
+}
+.projeto-miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Prancha clara sobre o painel escuro: a miniatura é desenho, fica como veio. */
+  background: #FFFFFF;
+}
+.projeto-miniatura-icone { display: none; }
+.projeto-miniatura.sem-miniatura .projeto-miniatura-icone { display: inline-flex; }
+.projeto-miniatura-icone .icone { width: 28px; height: 28px; }
+.projeto-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.projeto-codigo {
+  font-family: var(--fonte-rotulo);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.projeto-titulo { font-weight: 600; overflow-wrap: break-word; }
+.projeto-sub { color: var(--texto-2); font-size: 0.9rem; }
+
+/* ───────── projeto aberto ───────── */
+.projeto-topo h2 { margin: 0; overflow-wrap: break-word; }
+.projeto-topo p { margin: var(--e1) 0 0; }
+
+.visor {
+  position: relative;
+  height: min(62vh, 560px);
+  min-height: 260px;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--painel-2);
+  /* Na página inteira, um dedo na vertical ainda rola a tela; os gestos de zoom são do visor. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.visor.visor-aproximado { touch-action: none; }
+.visor:active { cursor: grabbing; }
+.visor:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.visor-imagem {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  max-height: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  background: #FFFFFF;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.visor-espera {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--e4);
+  text-align: center;
+}
+.visor-falta {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: var(--e4);
+}
+.visor-falta[hidden] { display: none; }
+.visor-falta .nota { width: 100%; }
+
+.visor-controles,
+.visor-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.visor-controles .botao-icone,
+.visor-paginas .botao-icone {
+  border: 1px solid var(--borda);
+  background: var(--painel);
+}
+.visor-controles .botao-icone:hover,
+.visor-paginas .botao-icone:hover { background: var(--painel-2); }
+.visor-controles .botao { min-height: var(--alvo); }
+.visor-escala {
+  min-width: 4.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.visor-pagina {
+  min-width: 8em;
+  text-align: center;
+  font-weight: 600;
+}
+.visor-ir { display: flex; justify-content: center; }
+.visor-escolha { max-width: 220px; }

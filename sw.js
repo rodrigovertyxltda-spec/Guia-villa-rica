@@ -19,7 +19,7 @@
 // - Não guarda dado do usuário no cache: só os arquivos do app listados em precache.json e o conteúdo estático.
 // A linha VERSAO e o arquivo precache.json são gerados por ferramentas/gerar-precache.mjs.
 
-const VERSAO = '63740e4df2e5';
+const VERSAO = 'b680c2eefee8';
 const PREFIXO = 'goi-app-';
 const CACHE = PREFIXO + VERSAO;
 const CACHE_DO_CONTEUDO = 'goi-conteudo';
@@ -425,11 +425,36 @@ async function estado() {
   return { versao: VERSAO, total, noCache, naCopia };
 }
 
+// Quais destas imagens do pacote (endereços completos) já estão no cache do conteúdo: a página pergunta antes de
+// pôr o src sem rede (js/telas/conteudo/comum.js), e só o service worker abre o cache pelo nome.
+const MAXIMO_DE_ENDERECOS = 1000;
+async function guardadosNoConteudo(enderecos) {
+  const lista = (Array.isArray(enderecos) ? enderecos : []).slice(0, MAXIMO_DE_ENDERECOS);
+  const nao = lista.map(() => false);
+  try {
+    if (!(await caches.has(CACHE_DO_CONTEUDO))) return nao;
+    const cache = await caches.open(CACHE_DO_CONTEUDO);
+    return await Promise.all(lista.map(async (endereco) => {
+      try {
+        const url = new URL(String(endereco), self.location.href);
+        if (url.origin !== self.location.origin || !url.pathname.startsWith(ESCOPO.pathname + PASTA_DO_CONTEUDO)) return false;
+        return Boolean(await cache.match(url.href));
+      } catch {
+        return false;
+      }
+    }));
+  } catch {
+    return nao;
+  }
+}
+
 self.addEventListener('message', (evento) => {
   const m = evento.data || {};
   if (m.tipo === 'ativar') {
     self.skipWaiting();
   } else if (m.tipo === 'estado' && evento.ports && evento.ports[0]) {
     evento.waitUntil(estado().then((e) => evento.ports[0].postMessage(e)).catch(() => evento.ports[0].postMessage({ versao: VERSAO, total: 0, noCache: 0, naCopia: 0 })));
+  } else if (m.tipo === 'guardados' && evento.ports && evento.ports[0]) {
+    evento.waitUntil(guardadosNoConteudo(m.enderecos).then((r) => evento.ports[0].postMessage(r)));
   }
 });

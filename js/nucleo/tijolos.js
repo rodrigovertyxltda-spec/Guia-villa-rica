@@ -158,7 +158,7 @@ export function emBreve(acao, tabela) {
  * outras, mesmo que a tabela não marque). Quando a etapa que constrói uma função entrar, a ação entra aqui e a marca
  * "em breve" sai sozinha da loja, dos limites e do uso do plano.
  */
-export const ACOES_COM_BOTAO = Object.freeze(['estimativa']);
+export const ACOES_COM_BOTAO = Object.freeze(['estimativa', 'cotacao', 'cotacaoWhatsApp']);
 
 /** A tela mostra a ação como "em breve"? A tabela marca, ou o app ainda não tem o botão dela (ACOES_COM_BOTAO). */
 export function emBreveNaTela(acao, tabela) {
