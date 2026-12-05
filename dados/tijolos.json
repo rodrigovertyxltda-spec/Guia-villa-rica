@@ -1,43 +1,203 @@
 {
+  "exemplo": false,
   "sugerido": true,
-  "exemplo": true,
-  "observacao": "Valores sugeridos, para o dono ajustar. Tijolos são créditos de uso do app. Preços em reais e limites por mês de cada plano: a definir pelo estudo de custos. Condições: a definir.",
+  "observacao": "Valores sugeridos. Tijolos do app são créditos de uso do app.",
   "moeda": "BRL",
+  "valorDoTijolo": 10,
   "boasVindas": 100,
-  "valorDoTijolo": null,
+  "mensagemBoasVindas": "Seus 100 Tijolos do app dão para o orçamento da sua obra e, quando chegarem ao app (em breve), para 10 cotações pelo seu WhatsApp, o material do mês e 4 fechamentos de sexta.",
   "acoes": {
-    "estimativa": { "custo": 20, "custoAssinante": 0 },
-    "cotacao": { "custo": 5, "custoAssinante": 0 },
-    "fecharSemana": { "custo": 5, "custoAssinante": 0 },
-    "materialMes": { "custo": 10, "custoAssinante": 0 },
-    "planta3d": { "custo": 50, "custoAssinante": 50 },
-    "video": { "custo": 100, "custoAssinante": 100 }
+    "estimativa": {
+      "custo": 20,
+      "custoAssinante": 0,
+      "nome": "Orçamento de obra nova (estimativa)",
+      "descricao": "Orçamento de obra nova pela frase. Gerar de novo conta como novo."
+    },
+    "cotacao": {
+      "custo": 30,
+      "custoAssinante": 0,
+      "nome": "Cotação enviada pelo app (até 3 lojas)",
+      "descricao": "O app manda para até 3 lojas e junta as respostas. Sem resposta em 24 horas, os Tijolos do app voltam (até 2 vezes por ciclo).",
+      "soDepoisDaPrimeiraCompra": true
+    },
+    "cotacaoWhatsApp": {
+      "custo": 5,
+      "custoAssinante": 0,
+      "nome": "Cotação pelo seu WhatsApp",
+      "descricao": "O app monta a mensagem; você manda pelo seu WhatsApp e anota as respostas."
+    },
+    "fecharSemana": {
+      "custo": 5,
+      "custoAssinante": 0,
+      "nome": "Fechar a semana",
+      "descricao": "Uma vez por semana em cada obra."
+    },
+    "materialMes": {
+      "custo": 10,
+      "custoAssinante": 0,
+      "nome": "Material do mês",
+      "descricao": "Gerar de novo o mesmo mês não gasta."
+    },
+    "planta3d": {
+      "custo": 50,
+      "custoAssinante": 50,
+      "nome": "Planta 3D",
+      "descricao": "Planta 3D ilustrativa, até 3 tentativas."
+    },
+    "video": {
+      "custo": 200,
+      "custoAssinante": 200,
+      "nome": "Vídeo por IA, 8 s",
+      "descricao": "Vídeo de 8 segundos feito por IA, até 3 tentativas.",
+      "soDepoisDaPrimeiraCompra": true
+    },
+    "videoFotos": {
+      "custo": 10,
+      "custoAssinante": 0,
+      "nome": "Vídeo com as fotos da obra",
+      "descricao": "Vídeo da obra montado com as suas fotos.",
+      "emBreve": true
+    },
+    "projeto": {
+      "custo": 30,
+      "custoAssinante": 0,
+      "nome": "Leitura de projeto (10 páginas)",
+      "descricao": "Leitura de projeto em PDF com texto, a cada 10 páginas; fica pronta em até 24 horas. PDF escaneado não é lido.",
+      "soDepoisDaPrimeiraCompra": true,
+      "emBreve": true
+    }
   },
   "pacotes": [
-    { "id": "avulso-50", "tijolos": 50, "preco": null, "rotulo": "50 Tijolos avulsos" },
-    { "id": "avulso-100", "tijolos": 100, "preco": null, "rotulo": "100 Tijolos avulsos" },
-    { "id": "avulso-300", "tijolos": 300, "preco": null, "rotulo": "300 Tijolos avulsos" }
+    {
+      "id": "avulso-100",
+      "tijolos": 100,
+      "preco": 1000,
+      "rotulo": "100 Tijolos do app · dá 3 cotações pelo app",
+      "pagamento": [
+        "pix"
+      ]
+    },
+    {
+      "id": "avulso-300",
+      "tijolos": 300,
+      "preco": 3000,
+      "rotulo": "300 Tijolos do app · dá 10 cotações pelo app",
+      "pagamento": [
+        "pix",
+        "cartao"
+      ]
+    },
+    {
+      "id": "avulso-500",
+      "tijolos": 550,
+      "preco": 5000,
+      "rotulo": "500 + 50 de bônus · dá 18 cotações pelo app",
+      "pagamento": [
+        "pix",
+        "cartao"
+      ]
+    }
   ],
   "planos": [
     {
       "id": "inicial",
-      "nome": "Assinatura inicial",
-      "preco": null,
-      "precoAnual": null,
+      "nome": "Plano Básico",
+      "preco": 2990,
+      "precoAnual": 29900,
+      "textoAnual": "Para quem trabalha com obra o ano todo: 2 meses grátis",
       "tijolosPorMes": 50,
       "plantas3d": 0,
-      "incluso": ["50 Tijolos por mês", "Estimativa, cotação, fechamento da semana e material do mês sem gastar Tijolos"],
-      "limites": {}
+      "logoNoRelatorio": false,
+      "incluso": [
+        "Para quem toca 1 obra",
+        "Cotação pelo seu WhatsApp, fechamento de toda sexta, material do mês e vídeo com as fotos, sem gastar Tijolos do app (em breve)",
+        "5 cotações enviadas pelo app por ciclo, até 3 lojas cada (em breve)",
+        "3 orçamentos de obra nova (estimativas) por ciclo",
+        "1 leitura de projeto por ciclo, até 10 páginas cada (em breve)",
+        "50 Tijolos do app a cada ciclo (no anual, 12 ciclos)",
+        "Planta 3D: 50 Tijolos do app (em breve)",
+        "Passou do limite: como quem não tem plano (cotação pelo app: 30 Tijolos do app)",
+        "Uso justo por ciclo: 60 perguntas, 40 notas por foto, 150 fotos com sugestão de avanço (em breve)",
+        "Limites e uso justo renovam a cada 30 dias desde a liberação do plano"
+      ],
+      "limites": {
+        "cotacao": 5,
+        "estimativa": 3,
+        "projeto": 1
+      },
+      "usoJusto": {
+        "pergunta": 60,
+        "nota": 40,
+        "foto": 150
+      }
     },
     {
       "id": "maior",
-      "nome": "Plano maior",
-      "preco": null,
-      "precoAnual": null,
-      "tijolosPorMes": 300,
+      "nome": "Plano Construtor",
+      "preco": 7990,
+      "precoAnual": 79900,
+      "textoAnual": "Para quem trabalha com obra o ano todo: 2 meses grátis",
+      "tijolosPorMes": 200,
       "plantas3d": 2,
-      "incluso": ["300 Tijolos por mês", "Estimativa, cotação, fechamento da semana e material do mês sem gastar Tijolos", "2 plantas 3D por mês"],
-      "limites": {}
+      "logoNoRelatorio": true,
+      "incluso": [
+        "Para quem toca várias obras",
+        "Cotação pelo seu WhatsApp, fechamento de toda sexta, material do mês e vídeo com as fotos, sem gastar Tijolos do app (em breve)",
+        "15 cotações enviadas pelo app por ciclo, até 3 lojas cada (em breve)",
+        "10 orçamentos de obra nova (estimativas) por ciclo",
+        "2 leituras de projeto por ciclo, até 10 páginas cada (em breve)",
+        "200 Tijolos do app a cada ciclo (no anual, 12 ciclos)",
+        "2 plantas 3D por ciclo (em breve)",
+        "Relatório da semana com a sua logo, para mandar ao cliente (em breve)",
+        "Passou do limite: como quem não tem plano (cotação pelo app: 30 Tijolos do app)",
+        "Uso justo por ciclo: 120 perguntas, 80 notas por foto, 250 fotos com sugestão de avanço (em breve)",
+        "Limites e uso justo renovam a cada 30 dias desde a liberação do plano"
+      ],
+      "limites": {
+        "cotacao": 15,
+        "estimativa": 10,
+        "projeto": 2
+      },
+      "usoJusto": {
+        "pergunta": 120,
+        "nota": 80,
+        "foto": 250
+      }
     }
+  ],
+  "usoJustoSemPlano": {
+    "primeiros30dias": {
+      "pergunta": 30,
+      "nota": 20,
+      "foto": 60,
+      "projeto": 1
+    },
+    "depois": {
+      "pergunta": 5,
+      "nota": 0,
+      "foto": 0,
+      "projeto": 0
+    }
+  },
+  "regras": [
+    "Limites, plantas 3D incluídas e uso justo contam por ciclo de 30 dias, desde o dia da liberação do plano. O plano anual tem 12 ciclos. Na tela de Tijolos do app você vê quanto já usou, por exemplo \"3 de 5 usadas · renova em 24/01\".",
+    "Limites e uso justo são do titular da obra: somam todas as obras dele e tudo o que as pessoas convidadas fazem.",
+    "Os Tijolos do app do plano entram no começo de cada ciclo, também no plano anual.",
+    "Passou do uso justo (em breve): as perguntas voltam no começo do ciclo seguinte, a nota por foto passa a ser preenchida por você e a sugestão de avanço por foto fica simples: mais 10% de avanço, para você conferir.",
+    "Quem ainda não comprou: perguntas, notas e fotos com IA e 1 leitura de projeto nos primeiros 30 dias depois de entrar no app; depois, 5 perguntas por ciclo (em breve). Cotação pelo app, vídeo por IA e leitura de projeto paga só depois da primeira compra. Os avisos aparecem só dentro do app.",
+    "Cotação pelo app (em breve): vai para até 3 lojas. Mandar para mais uma loja pelo app conta como cotação nova; pelo seu WhatsApp, não gasta de novo. O lembrete de 2 horas (em breve) aparece só na sua tela.",
+    "Convites e o envio ao contador saem pelo WhatsApp do titular, com um link. O PDF da semana também vai como link.",
+    "Os Tijolos do app de boas-vindas entram uma vez, quando a conta é criada.",
+    "Quando uma ação vai gastar metade do seu saldo ou mais, o app pergunta antes, por exemplo: \"Vai usar 50 dos seus 80 Tijolos do app\". Passou do limite do plano, o app também pergunta antes de gastar.",
+    "Quando você pede material por texto ou por voz, 'tijolo' é sempre material, nunca os Tijolos do app."
+  ],
+  "condicoes": [
+    "Tijolos do app comprados não vencem.",
+    "Tijolos do app do plano que sobram passam para o ciclo seguinte enquanto o plano estiver ativo.",
+    "Cancelar o plano pelo app: em breve. Desistência em até 7 dias da compra: devolve o valor menos o que foi usado, pelo preço avulso. Tijolos do app do plano já usados não voltam.",
+    "Plano anual: ao cancelar, devolve o valor pago menos os ciclos já começados, pelo preço do plano mensal.",
+    "Pix e cartão: em breve. O pacote de 100 Tijolos do app é só por Pix. Cartão a partir do pacote de 300 e nos planos, com a confirmação de segurança do seu banco.",
+    "Se você contestar a compra com o banco do cartão, o saldo e o plano ficam parados até a resposta.",
+    "Mudança de preço é avisada com 30 dias de antecedência; quem já pagou mantém o preço até o fim do período pago."
   ]
 }

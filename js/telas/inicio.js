@@ -78,7 +78,7 @@ async function avisoDoPlano() {
   const quando = fim.dias === 0 ? 'acaba hoje' : `acaba em ${fim.dias === 1 ? '1 dia' : `${fim.dias} dias`}`;
   return html`<div class="aviso-do-plano" data-aviso-do-plano="${fim.dias}">${cartao({
     titulo: `Seu plano ${quando}`,
-    sub: `${situacao.nome || 'Plano'} · vale até ${data(fim.ate)}. Depois disso as ações voltam a custar Tijolos; o que você registrou continua aberto.`,
+    sub: `${situacao.nome || 'Plano'} · vale até ${data(fim.ate)}. Depois disso as ações voltam a custar Tijolos do app; o que você registrou continua aberto.`,
     rodape: botao({ rotulo: 'Renovar o plano', acao: 'renovar-plano', icone: 'tijolo', largo: true, dados: { plano: fim.plano, periodo: situacao.periodo || 'mensal' } }),
   })}</div>`;
 }
@@ -136,7 +136,7 @@ async function render(ctx) {
     <p class="mudo" data-busca-vazia hidden>Nenhuma obra com esse nome.</p>` : '';
   const exemplo = temExemplo ? '' : html`<div class="acoes">
       ${botao({ rotulo: 'Carregar obra de exemplo', acao: 'exemplo', tipo: 'secundario', largo: true })}
-      <p class="mudo centro">Uma casa inventada, já com pessoas e registros, para conhecer o app. Não gasta Tijolos.</p>
+      <p class="mudo centro">Uma casa inventada, já com pessoas e registros, para conhecer o app. Não gasta Tijolos do app.</p>
     </div>`;
 
   ctx.mostrar(html`${faixa}${ola}${cartaoDoPlano}${carregandoConteudo}${chamada}${conteudoNovo}${campoDaBusca}
@@ -190,7 +190,7 @@ async function render(ctx) {
     'renovar-plano': async (el) => {
       const r = await comecarPedido({ tipo: 'plano', item: el.dataset.plano, periodo: el.dataset.periodo });
       if (!r.ok) {
-        aviso('Não deu para começar a renovação agora. Abra Tijolos e escolha o plano.', { tipo: 'erro' });
+        aviso('Não deu para começar a renovação agora. Abra Tijolos do app e escolha o plano.', { tipo: 'erro' });
         return;
       }
       ctx.ir('tijolos-pedido');

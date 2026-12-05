@@ -233,6 +233,21 @@ function telaDeRecado(o) {
   });
 }
 
+// Última conferência dos ciclos do plano: "<conta>|<dia>".
+let ciclosConferidos = '';
+
+async function creditarCiclosDoDia(contaId) {
+  const chave = `${contaId}|${tempo.diaLocal()}`;
+  if (!contaId || chave === ciclosConferidos) return;
+  ciclosConferidos = chave;
+  try {
+    await permissoes.creditarCiclosPendentes(contaId);
+  } catch (erro) {
+    ciclosConferidos = '';
+    console.error('Não deu para creditar os Tijolos do app do plano agora:', erro);
+  }
+}
+
 async function navegar(opcoes = {}) {
   vez += 1;
   const minhaVez = vez;
@@ -296,6 +311,11 @@ async function navegar(opcoes = {}) {
       clearTimeout(relogio);
       if (minhaVez !== vez) return;
     }
+    // 3b. Plano anual: os Tijolos do app dos ciclos que já começaram e ainda não entraram entram agora, em UMA
+    //     transação e sem repetir (duas abas, abrir duas vezes ou o relógio voltar não creditam de novo).
+    //     Uma conferência por conta e por dia; a porta das ações com custo confere de novo antes de gastar.
+    await creditarCiclosDoDia(sessao.contaAtivaId());
+    if (minhaVez !== vez) return;
   }
 
   const achada = acharRota(rota);
@@ -625,7 +645,7 @@ async function desenharCasca() {
           <h1 class="topo-titulo${noInicio ? ' topo-titulo-marca' : ''}">${titulo}</h1>
         </div>
         <div class="topo-lado">
-          ${perm.conta && perm.pagaTijolos ? html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos: ${perm.saldo}" title="Tijolos: créditos de uso do app">${ui.icone('tijolo')}<span data-saldo>${perm.saldo}</span></a>` : ''}
+          ${perm.conta && perm.pagaTijolos ? html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: ${perm.saldo}" title="Tijolos do app: créditos de uso do app">${ui.icone('tijolo')}<span data-saldo>${perm.saldo}</span></a>` : ''}
           ${noInicio && perm.conta ? html`<a class="botao-icone" href="#config" aria-label="Configurações" title="Configurações">${ui.icone('ajustes')}</a>` : ''}
         </div>
       </div>

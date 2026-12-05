@@ -1,5 +1,5 @@
 // Obra: criar (frase e tela de confirmação) e resumo.
-// CAMINHO MÍNIMO: prova o encaixe entre a casca, o estimador, o orçamento e os Tijolos.
+// CAMINHO MÍNIMO: prova o encaixe entre a casca, o estimador, o orçamento e os Tijolos do app.
 // A etapa da obra refaz estas duas telas com capricho e acrescenta locais, etapas, lista de
 // material, cronograma e planilha. As contas ficam em js/obras.js e em js/nucleo: aqui é só tela.
 
@@ -7,9 +7,10 @@ import * as obras from '../obras.js';
 import * as permissoes from '../permissoes.js';
 import { UFS, ROTULOS, SELO_REFERENCIA } from '../nucleo/modelo.js';
 import { AVISO_ESTRUTURAL } from '../nucleo/estimador.js';
+import { tijolosDoApp } from '../nucleo/tijolos.js';
 import {
   html, botao, campo, cartao, secao, lista, linhaValor, nota, progresso, selo, etiqueta, vazio, aviso,
-  dinheiro, percentual, data, mes, cru,
+  dinheiro, percentual, data, mes, cru, tijolosComIcone,
 } from '../ui.js';
 
 export const FRASE_DE_EXEMPLO = 'casa térrea de 80 m², 2 quartos, padrão médio';
@@ -130,10 +131,12 @@ async function renderNovaObra(ctx) {
       <p class="campo-dica">Toda cidade usa a mesma tabela de preços nesta versão. ${selo('exemplo')}</p>
       ${cartao({
         conteudo: html`
-          ${linhaValor('Montar a estimativa', custo.custo > 0 ? `${custo.custo} Tijolos` : 'sem custo')}
-          ${linhaValor('Seu saldo', `${custo.saldo} Tijolos`)}`,
+          ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
+          ${custo.usoDoPlano ? html`<div data-uso-do-plano-na-estimativa>${linhaValor('No seu plano', custo.usoDoPlano.texto)}</div>` : ''}
+          ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}`,
       })}
-      ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos</a>` })}
+      ${custo.ok && custo.limite ? html`<div data-limite-do-plano>${nota({ tipo: 'alerta', titulo: 'Você chegou ao limite do plano.', texto: `Esta estimativa vai usar ${tijolosDoApp(custo.custo)}. O app pergunta antes de usar.` })}</div>` : ''}
+      ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}
       ${nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` })}
       ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true })}` : '';
 
@@ -177,7 +180,7 @@ async function renderNovaObra(ctx) {
         if (enviar && (!feito || !feito.ok)) enviar.disabled = false;
       }
       if (!feito.ok) {
-        // Sem Tijolos a folha de trava já abriu (permissoes.fazerComCusto): a obra não nasce e nada foi gasto.
+        // Sem Tijolos do app a folha de trava já abriu (permissoes.fazerComCusto): a obra não nasce e nada foi gasto.
         if (!feito.avisado) aviso(feito.texto, { tipo: 'erro' });
         return;
       }
@@ -201,8 +204,9 @@ function parametrosDaObra(obra) {
 }
 
 /**
- * Para o titular: o que os convidados tentaram fazer e ficou "aguardando o titular" porque os Tijolos dele não
- * bastaram (seção 5.11). Some sozinho quando a ação é feita (o gasto aparece no extrato).
+ * Para o titular: o que os convidados tentaram fazer e ficou "aguardando o titular" porque os Tijolos do app dele não
+ * bastaram, ou porque ele ainda não fez a primeira compra (seção 5.11). Some sozinho quando a ação é feita (o gasto
+ * aparece no extrato).
  */
 async function blocoAguardando(ctx) {
   if (!ctx.atuante || ctx.atuante.titular !== true) return '';
@@ -210,13 +214,14 @@ async function blocoAguardando(ctx) {
   if (!pendentes.length) return '';
   const linhas = pendentes.map((h) => {
     const a = h.aguardandoTitular;
-    const falta = a.falta ? ` · faltavam ${a.falta === 1 ? '1 Tijolo' : `${a.falta} Tijolos`}` : '';
+    let falta = a.falta ? ` · faltavam ${tijolosDoApp(a.falta)}` : '';
+    if (a.motivo === 'primeira-compra') falta = ' · esperando a sua primeira compra';
     return { titulo: `${h.quemNome || 'Alguém da obra'}: ${h.acao.replace(/^aguardando o titular: /, '')}`, sub: `${data(h.quando)}${falta}`, icone: 'tijolo' };
   });
   return html`<div data-aguardando-titular="${pendentes.length}">${secao('Aguardando você', html`
-    ${nota({ tipo: 'alerta', texto: 'Estas ações das pessoas da obra não aconteceram porque os seus Tijolos não bastaram. Com Tijolos, elas podem ser feitas de novo.' })}
+    ${nota({ tipo: 'alerta', texto: 'Estas ações das pessoas da obra não aconteceram porque os seus Tijolos do app não bastaram, ou porque a ação só vale depois da primeira compra. Com Tijolos do app, elas podem ser feitas de novo.' })}
     ${lista(linhas)}
-    <div class="acoes">${botao({ rotulo: 'Comprar Tijolos', href: '#tijolos-comprar', icone: 'tijolo', tipo: 'secundario', largo: true })}</div>`)}</div>`;
+    <div class="acoes">${botao({ rotulo: 'Comprar Tijolos do app', href: '#tijolos-comprar', icone: 'tijolo', tipo: 'secundario', largo: true })}</div>`)}</div>`;
 }
 
 async function renderResumo(ctx) {

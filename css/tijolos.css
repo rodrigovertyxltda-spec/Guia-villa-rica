@@ -1,5 +1,22 @@
-/* Estilos da área "tijolos" (loja de Tijolos, planos e travas de pagamento). O kit comum fica em base.css.
+/* Estilos da área "tijolos" (loja de Tijolos do app, planos e travas de pagamento). O kit comum fica em base.css.
    Só cores do tema (variáveis de base.css): o contraste vale no escuro e no claro. */
+
+/* "Tijolos do app" sempre com o ícone do tijolo na frente; o texto quebra em vez de empurrar a tela. */
+.tijolos-com-icone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  max-width: 100%;
+  min-width: 0;
+}
+.tijolos-com-icone > .icone {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  color: var(--acento);
+}
+.tijolos-com-icone > span { min-width: 0; overflow-wrap: anywhere; }
+.tijolos-saldo .tijolos-com-icone > .icone { width: 0.9em; height: 0.9em; }
 
 .tijolos-saldo {
   margin: 0;
@@ -14,6 +31,10 @@
 .tijolos-plano > p { margin: 0; overflow-wrap: anywhere; }
 .tijolos-plano > p + p { margin-top: var(--e1); }
 
+/* Uso do plano no ciclo ("3 de 5 usadas · renova em 24/01"). */
+.tijolos-uso { margin-top: var(--e3); }
+.tijolos-uso > .rotulo { margin: 0 0 var(--e1); overflow-wrap: anywhere; }
+
 /* Os botões do rodapé ocupam a largura toda: em 360 px eles ficam um embaixo do outro. */
 .tijolos-acoes { flex: 1 1 100%; min-width: 0; }
 
@@ -27,14 +48,40 @@
 }
 .tijolos-incluso li { overflow-wrap: anywhere; }
 
-/* Tabela de custos e extrato: o valor da direita nunca empurra a tela para os lados. */
+/* Tabela de custos e extrato: o valor da direita nunca empurra a tela para os lados (desce de linha se precisar). */
 .tijolos-custos .lista-lado,
 [data-extrato] .lista-lado { white-space: nowrap; }
+.tijolos-custos .selos { white-space: normal; }
+.tijolos-custos .selo { white-space: normal; text-align: left; }
 .tijolos-custos .lista-texto,
 [data-extrato] .lista-texto { min-width: 0; }
 
-/* Folha de trava: o recado fica legível e os botões grandes. */
-[data-folha-de-trava] .folha-texto { margin: 0; }
+/* Folha de trava e pergunta do gasto grande: o recado fica legível, com o ícone do tijolo, e os botões grandes. */
+[data-folha-de-trava] .folha-texto,
+[data-confirmar-gasto] .folha-texto { margin: 0; }
+.tijolos-texto-com-icone {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+}
+.tijolos-texto-com-icone > .icone { flex: none; margin-top: 2px; color: var(--acento); }
+.tijolos-texto-com-icone > span { min-width: 0; overflow-wrap: anywhere; }
 
 /* Cartão "seu plano está acabando" da tela inicial. */
 .aviso-do-plano .cartao-rodape > .botao { flex: 1 1 100%; }
+
+/* "em breve" dentro de uma linha de texto (descrição da ação, uso do plano): segue o texto, com o contraste normal. */
+.lista-sub > [data-marca='em-breve'],
+.linha-valor [data-marca='em-breve'] { margin-left: 0.25em; vertical-align: middle; }
+
+/* Meio de pagamento que ainda não está ligado: o botão fica apagado, e o "em breve" fica FORA dele, com o contraste
+   normal do texto (o texto de dentro de um botão apagado fica fraco demais para ler). */
+.tijolos-meio {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: var(--e2);
+  min-width: 0;
+}
+.tijolos-meio > .botao { flex: 1 1 auto; min-width: 0; }
+.tijolos-meio-aviso { flex: none; }

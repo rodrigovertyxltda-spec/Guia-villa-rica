@@ -422,6 +422,19 @@ export function secao(titulo, conteudo, lado) {
 }
 
 /** Linha "rótulo: valor" para resumos. */
+/**
+ * Quantidade de Tijolos do app com o ícone do tijolo na frente: "N Tijolos do app" (com separador de milhar) ou
+ * "1 Tijolo do app". Com `texto`, mostra esse texto no lugar (por exemplo "+100" no extrato, "sem custo").
+ * Toda quantidade de Tijolos do app na tela usa esta função: o ícone vai junto em todo lugar.
+ * @param {number} n
+ * @param {string|Trecho} [texto]
+ */
+export function tijolosComIcone(n, texto) {
+  const q = Math.round(Number(n) || 0);
+  const escrito = texto !== undefined && texto !== null ? texto : (q === 1 ? '1 Tijolo do app' : `${numero(q, 0)} Tijolos do app`);
+  return html`<span class="tijolos-com-icone">${icone('tijolo')}<span>${escrito}</span></span>`;
+}
+
 export function linhaValor(rotulo, valor, selos) {
   return html`<div class="linha-valor"><span class="mudo">${rotulo}</span><span class="linha-valor-lado">${selos ? html`<span class="selos">${selos}</span>` : ''}<strong>${valor}</strong></span></div>`;
 }
@@ -711,40 +724,57 @@ export function escolher(o) {
 
 // ───────────────────────── folha de trava (Tijolos) ─────────────────────────
 
-// Onde a pessoa estava quando a folha de trava abriu: o comprovante da loja oferece voltar para lá.
+// Onde a pessoa estava quando tocou "Comprar Tijolos do app" ou "Ver planos" na folha de trava: o comprovante da loja
+// oferece voltar para lá. Só a compra que veio da folha guarda a rota. "Agora não", Esc ou voltar fecham a folha sem
+// guardar nada, e sair da loja para outra tela esquece a rota guardada.
 let rotaAntesDaTrava = null;
 
-/** Rota (sem "#") em que a pessoa estava quando a folha de trava abriu, ou null. */
+/** Rota (sem "#") de onde a pessoa saiu pela folha de trava para a loja, ou null. */
 export function rotaDaTrava() {
   return rotaAntesDaTrava;
 }
 
-/** Esquece a rota guardada pela folha de trava (depois de voltar para ela). */
+/** Esquece a rota guardada pela folha de trava (depois de voltar para ela, ou ao sair da loja). */
 export function esquecerRotaDaTrava() {
   rotaAntesDaTrava = null;
+}
+
+/** A rota é da loja de Tijolos do app (#tijolos, #tijolos-comprar, …)? */
+function rotaDaLoja(rota) {
+  return /^tijolos(?:-|$)/.test(rota);
+}
+
+// Saiu da loja para qualquer outra tela (pelo menu, pelo voltar do navegador, por um link): a compra que viesse
+// depois já não é a da folha.
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('hashchange', () => {
+    if (!rotaDaLoja(location.hash.replace(/^#/, ''))) esquecerRotaDaTrava();
+  });
 }
 
 const DESTINO_DA_TRAVA = Object.freeze({ comprar: '#tijolos-comprar', planos: '#tijolos-planos' });
 
 /**
- * A folha de trava única das ações que custam Tijolos. Quem abre é permissoes.fazerComCusto: as telas não chamam.
- * Mostra "Faltam N Tijolos" (ou "Você chegou ao limite do plano neste mês") com "Comprar Tijolos" e "Ver planos",
- * que levam para a loja. O convidado vê "aguardando o titular", sem botão de compra.
+ * A folha de trava única das ações que custam Tijolos do app. Quem abre é permissoes.fazerComCusto: as telas não chamam.
+ * Mostra "Faltam N Tijolos do app", "Você chegou ao limite do plano" (com "Renova em DD/MM") ou "Disponível depois da
+ * primeira compra", com "Comprar Tijolos do app" e "Ver planos", que levam para a loja. O convidado vê "aguardando o
+ * titular", sem botão de compra.
  * @param {{titulo: string, texto: string, botoes: {id: 'comprar'|'planos', rotulo: string}[], aguardando: boolean}} trava
  *   o campo `folha` que podeFazer/gastar devolvem na recusa por Tijolos (js/nucleo/tijolos.js, folhaDeTrava)
  * @returns {{raiz: HTMLElement, fechar: Function, fechada: Promise<any>}|null}
  */
 export function abrirFolhaDeTrava(trava) {
   if (typeof document === 'undefined' || !trava) return null;
-  const rota = location.hash.replace(/^#/, '');
-  if (!/^tijolos(?:-|$)/.test(rota)) rotaAntesDaTrava = /^[a-z0-9-]+$/.test(rota) ? rota : 'inicio';
+  const agora = location.hash.replace(/^#/, '');
+  // A rota só é guardada quando a pessoa toca um botão da folha que leva para a loja (a[data-trava]).
+  const deOnde = rotaDaLoja(agora) ? null : (/^[a-z0-9-]+$/.test(agora) ? agora : 'inicio');
   const botoes = (trava.botoes || [])
     .filter((b) => Object.hasOwn(DESTINO_DA_TRAVA, b.id))
     .map((b, i) => botao({ rotulo: b.rotulo, href: DESTINO_DA_TRAVA[b.id], tipo: i === 0 ? 'primario' : 'secundario', largo: true, dados: { trava: b.id } }));
-  return folha({
+  const aberta = folha({
     titulo: trava.titulo,
     conteudo: html`<div class="pilha" data-folha-de-trava="${trava.aguardando ? 'aguardando' : 'comprar'}">
-      <p class="folha-texto">${trava.texto}</p>
+      <p class="folha-texto tijolos-texto-com-icone">${icone('tijolo')}<span>${trava.texto}</span></p>
       ${trava.aguardando ? html`<p>${etiqueta('aguardando o titular', 'alerta')}</p>` : ''}
       <div class="folha-acoes">
         ${botoes}
@@ -752,6 +782,33 @@ export function abrirFolhaDeTrava(trava) {
       </div>
     </div>`,
   });
+  aberta.caixa.addEventListener('click', (evento) => {
+    if (evento.target instanceof Element && evento.target.closest('a[data-trava]')) rotaAntesDaTrava = deOnde;
+  });
+  return aberta;
+}
+
+/**
+ * Pergunta antes de um gasto grande de Tijolos do app (metade do saldo ou mais). Quem abre é permissoes.fazerComCusto:
+ * as telas não chamam. "Usar" segue com a ação; "Agora não" (ou fechar a folha) não grava nada.
+ * @param {{titulo: string, texto?: string, sim?: string, nao?: string}} o o que regras.confirmacaoDeGasto devolve
+ *   (título "Vai usar N dos seus S Tijolos do app")
+ * @returns {Promise<boolean>} true só com "Usar"
+ */
+export function confirmarGasto(o) {
+  if (typeof document === 'undefined' || !o) return Promise.resolve(false);
+  const f = folha({
+    titulo: o.titulo,
+    conteudo: html`<div class="pilha" data-confirmar-gasto>
+      <p class="folha-texto tijolos-texto-com-icone">${icone('tijolo')}<span>${o.texto || ''}</span></p>
+      <div class="folha-acoes">
+        ${botao({ rotulo: o.sim || 'Usar', acao: 'usar-tijolos', tipo: 'primario', largo: true })}
+        ${botao({ rotulo: o.nao || 'Agora não', acao: 'nao-usar', tipo: 'secundario', largo: true })}
+      </div>
+    </div>`,
+    acoes: { 'usar-tijolos': () => f.fechar(true), 'nao-usar': () => f.fechar(false) },
+  });
+  return f.fechada.then((v) => v === true);
 }
 
 // ───────────────────────── aviso rápido ─────────────────────────

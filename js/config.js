@@ -109,7 +109,7 @@ export async function fluxoImportar() {
         ${ui.linhaValor('Tamanho', ui.tamanho(lido.tamanho))}
       </div>
       ${lido.ignorados ? ui.nota({ tipo: 'alerta', texto: `${lido.ignorados} registros do arquivo estão fora do formato e não serão importados.` }) : ''}
-      ${lido.naoBatem ? html`<div data-backup-nao-bate="${lido.naoBatem}">${ui.nota({ tipo: 'alerta', titulo: 'Tijolos ou plano que não batem com a tabela do app.', texto: `${lido.naoBatem === 1 ? '1 lançamento' : `${lido.naoBatem} lançamentos`} deste backup não ${lido.naoBatem === 1 ? 'bate' : 'batem'} com a tabela de Tijolos. Pode ser um arquivo mexido fora do app, ou uma tabela que mudou depois do backup.` })}</div>` : ''}
+      ${lido.naoBatem ? html`<div data-backup-nao-bate="${lido.naoBatem}">${ui.nota({ tipo: 'alerta', titulo: 'Tijolos do app ou plano que não batem com a tabela do app.', texto: `${lido.naoBatem === 1 ? '1 lançamento' : `${lido.naoBatem} lançamentos`} deste backup não ${lido.naoBatem === 1 ? 'bate' : 'batem'} com a tabela de Tijolos do app. Pode ser um arquivo mexido fora do app, ou uma tabela que mudou depois do backup.` })}</div>` : ''}
       ${ui.nota({ tipo: 'perigo', texto: 'Importar troca tudo que está neste app, neste aparelho, pelo conteúdo do backup. Não dá para desfazer.' })}
       <div class="folha-acoes">
         ${ui.botao({ rotulo: 'Exportar o que tenho hoje antes', acao: 'antes', tipo: 'secundario', icone: 'baixar', largo: true })}

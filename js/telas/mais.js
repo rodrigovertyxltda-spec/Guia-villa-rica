@@ -30,13 +30,13 @@ async function render(ctx) {
   }
   itens.sort((a, b) => a.ordem - b.ordem || a.titulo.localeCompare(b.titulo, 'pt-BR'));
 
-  // A loja de Tijolos só aparece para quem paga: o titular. O convidado (de verdade ou no "ver como") nunca paga.
+  // A loja de Tijolos do app só aparece para quem paga: o titular. O convidado (de verdade ou no "ver como") nunca paga.
   const pagaTijolos = Boolean(ctx.atuante && ctx.atuante.titular === true);
   ctx.mostrar(html`
     ${itens.length ? secao('Desta obra', lista(itens)) : ''}
     ${secao('Do app', lista([
       { titulo: 'Minhas obras', icone: 'obra', href: '#inicio' },
-      pagaTijolos ? { titulo: 'Tijolos', sub: 'Créditos de uso do app', icone: 'tijolo', href: '#tijolos' } : null,
+      pagaTijolos ? { titulo: 'Tijolos do app', sub: 'Créditos de uso do app', icone: 'tijolo', href: '#tijolos' } : null,
       { titulo: 'Configurações', sub: 'Tema, backup e uso sem internet', icone: 'ajustes', href: '#config' },
     ].filter(Boolean)))}`);
 }
