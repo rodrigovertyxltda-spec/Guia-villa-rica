@@ -1,0 +1,11 @@
+{
+  "acessoPorCodigo": false,
+  "contaInicial": {
+    "nome": "Rodrigo"
+  },
+  "liberacao": {
+    "sal": "2c7e7a2ba7eab623a0696b329bc920c2",
+    "iteracoes": 600000,
+    "resultado": "2181944e8e3d87df9634347ab49e2e37a49b41de4df7fcf3670ee94c7c8d6d91"
+  }
+}

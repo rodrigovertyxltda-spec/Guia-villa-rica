@@ -1,0 +1,39 @@
+{
+  "exemplo": true,
+  "aviso": "cadastros inventados para demonstração: não são empresas nem pessoas reais e não têm telefone",
+  "campos": "distanciaKm: número fixo. avaliacao: avaliação de 0 a 5. prazoDias: prazo de entrega. pedidoMinimo: centavos. categorias: as mesmas do campo grupo de dados/precos-exemplo.json.",
+  "categorias": [
+    "material básico",
+    "madeira e telhado",
+    "elétrica",
+    "hidráulica",
+    "acabamento",
+    "tintas",
+    "ferragens",
+    "estrutura metálica",
+    "agropecuária",
+    "locação e entulho"
+  ],
+  "lojas": [
+    { "id": "lojaexemploa", "obra": null, "nome": "Loja Exemplo A", "whatsapp": "", "categorias": ["material básico", "ferragens", "hidráulica", "elétrica"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 3, "avaliacao": 4.6, "prazoDias": 1, "pedidoMinimo": 15000, "exemplo": true },
+    { "id": "lojaexemplob", "obra": null, "nome": "Loja Exemplo B", "whatsapp": "", "categorias": ["material básico", "madeira e telhado"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 6, "avaliacao": 4.2, "prazoDias": 2, "pedidoMinimo": 30000, "exemplo": true },
+    { "id": "lojaexemploc", "obra": null, "nome": "Loja Exemplo C", "whatsapp": "", "categorias": ["acabamento", "tintas", "hidráulica"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 8, "avaliacao": 4.8, "prazoDias": 3, "pedidoMinimo": 20000, "exemplo": true },
+    { "id": "lojaexemplod", "obra": null, "nome": "Loja Exemplo D", "whatsapp": "", "categorias": ["elétrica", "ferragens"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 11, "avaliacao": 4.0, "prazoDias": 1, "pedidoMinimo": 10000, "exemplo": true },
+    { "id": "lojaexemploe", "obra": null, "nome": "Loja Exemplo E", "whatsapp": "", "categorias": ["agropecuária", "madeira e telhado", "ferragens"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 14, "avaliacao": 4.4, "prazoDias": 4, "pedidoMinimo": 25000, "exemplo": true },
+    { "id": "lojaexemplof", "obra": null, "nome": "Loja Exemplo F", "whatsapp": "", "categorias": ["estrutura metálica", "ferragens"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 19, "avaliacao": 4.3, "prazoDias": 7, "pedidoMinimo": 100000, "exemplo": true },
+    { "id": "lojaexemplog", "obra": null, "nome": "Loja Exemplo G", "whatsapp": "", "categorias": ["locação e entulho"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 9, "avaliacao": 3.9, "prazoDias": 1, "pedidoMinimo": 0, "exemplo": true },
+    { "id": "lojaexemploh", "obra": null, "nome": "Loja Exemplo H", "whatsapp": "", "categorias": ["material básico", "acabamento", "tintas", "elétrica", "hidráulica"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 26, "avaliacao": 4.7, "prazoDias": 2, "pedidoMinimo": 50000, "exemplo": true }
+  ],
+  "profissionais": [
+    { "id": "profissionalexemploa", "nome": "Engenheira Exemplo A", "papel": "engenheiro", "especialidade": "Estrutura e fundação", "distanciaKm": 5, "avaliacao": 4.7, "exemplo": true },
+    { "id": "profissionalexemplob", "nome": "Arquiteto Exemplo B", "papel": "arquiteto", "especialidade": "Projeto de casa e de reforma", "distanciaKm": 7, "avaliacao": 4.5, "exemplo": true },
+    { "id": "profissionalexemploc", "nome": "Paisagista Exemplo C", "papel": "paisagista", "especialidade": "Jardim e área externa", "distanciaKm": 12, "avaliacao": 4.4, "exemplo": true },
+    { "id": "profissionalexemplod", "nome": "Construtor Exemplo D", "papel": "construtor", "especialidade": "Casa, muro e reforma", "distanciaKm": 4, "avaliacao": 4.6, "exemplo": true },
+    { "id": "profissionalexemploe", "nome": "Eletricista Exemplo E", "papel": "executor", "especialidade": "Instalação elétrica", "distanciaKm": 6, "avaliacao": 4.3, "exemplo": true },
+    { "id": "profissionalexemplof", "nome": "Cerqueiro Exemplo F", "papel": "executor", "especialidade": "Cerca e curral", "distanciaKm": 18, "avaliacao": 4.8, "exemplo": true }
+  ],
+  "contadores": [
+    { "id": "contadorexemploa", "nome": "Contadora Exemplo A", "especialidade": "Obras e pessoas físicas", "distanciaKm": 5, "avaliacao": 4.6, "exemplo": true },
+    { "id": "contadorexemplob", "nome": "Contador Exemplo B", "especialidade": "Pequenas empresas e obras", "distanciaKm": 10, "avaliacao": 4.4, "exemplo": true }
+  ]
+}

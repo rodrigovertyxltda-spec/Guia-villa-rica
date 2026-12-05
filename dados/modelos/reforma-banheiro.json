@@ -1,0 +1,35 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "reforma-banheiro",
+  "nome": "Reforma de banheiro",
+  "palavras": ["reforma de banheiro", "reforma do banheiro", "reforma no banheiro", "reforma banheiro", "reforma de um banheiro", "reformar o banheiro", "reformar banheiro", "reformar um banheiro", "reformar meu banheiro", "banheiro"],
+  "metrosSoltos": "area",
+  "campos": [
+    { "campo": "area", "rotulo": "Área do banheiro", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 1.5, "maximo": 30 },
+    { "campo": "peDireito", "rotulo": "Altura das paredes", "tipo": "numero", "unidade": "m", "padrao": 2.7, "minimo": 2.2, "maximo": 4 }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área do banheiro, em m²?" }
+  ],
+  "derivados": {
+    "paredes": "4.3 * raiz(area) * peDireito * 0.9"
+  },
+  "locais": [
+    { "chave": "banheiro", "nome": "Banheiro", "tipo": "comodo" }
+  ],
+  "etapas": [
+    { "servico": "demolicao", "ordem": 1, "onde": ["banheiro"], "medida": "area + paredes" },
+    { "servico": "hidraulica-tubulacao", "ordem": 2, "onde": ["banheiro"], "medida": "5" },
+    { "servico": "eletrica-tubulacao", "ordem": 2, "onde": ["banheiro"], "medida": "3" },
+    { "servico": "reboco-interno", "ordem": 3, "onde": ["banheiro"], "medida": "paredes * 0.5" },
+    { "servico": "contrapiso", "ordem": 4, "onde": ["banheiro"], "medida": "area" },
+    { "servico": "impermeabilizacao", "ordem": 5, "onde": ["banheiro"], "medida": "area * 1.6" },
+    { "servico": "revestimento-parede", "ordem": 6, "onde": ["banheiro"], "medida": "paredes" },
+    { "servico": "piso-ceramico", "ordem": 7, "onde": ["banheiro"], "medida": "area" },
+    { "servico": "forro", "ordem": 8, "onde": ["banheiro"], "medida": "area" },
+    { "servico": "eletrica-fiacao", "ordem": 9, "onde": ["banheiro"], "medida": "3" },
+    { "servico": "loucas-banheiro", "ordem": 9, "onde": ["banheiro"], "medida": "1" },
+    { "servico": "limpeza-final", "ordem": 10, "onde": ["banheiro"], "medida": "area" }
+  ]
+}

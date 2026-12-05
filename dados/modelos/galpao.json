@@ -1,0 +1,49 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "galpao",
+  "nome": "Galpão",
+  "palavras": ["galpao", "barracao", "armazem"],
+  "metrosSoltos": "area",
+  "campos": [
+    { "campo": "largura", "rotulo": "Largura", "tipo": "numero", "unidade": "m", "minimo": 4, "maximo": 60 },
+    { "campo": "comprimento", "rotulo": "Comprimento", "tipo": "numero", "unidade": "m", "minimo": 4, "maximo": 300 },
+    { "campo": "area", "rotulo": "Área do galpão", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 16, "maximo": 18000 },
+    { "campo": "peDireito", "rotulo": "Altura livre", "tipo": "numero", "unidade": "m", "padrao": 5, "minimo": 3, "maximo": 12 }
+  ],
+  "perguntas": [
+    { "campo": "largura", "texto": "Qual é a largura do galpão, em metros?", "dispensa": "area" },
+    { "campo": "comprimento", "texto": "Qual é o comprimento do galpão, em metros?", "dispensa": "area" }
+  ],
+  "derivados": {
+    "larguraG": "se(largura, largura, raiz(area / 2.5))",
+    "comprimentoG": "se(comprimento, comprimento, area / larguraG)",
+    "eixos": "min(40, max(2, arred(comprimentoG / 5) + 1))",
+    "perimetro": "2 * (larguraG + comprimentoG)",
+    "cobertura": "area * 1.08",
+    "fechamentoBaixo": "perimetro * 2 * 0.95",
+    "fechamentoAlto": "perimetro * max(0, peDireito - 2)",
+    "pontosEletricos": "teto(area / 12)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" },
+    { "chave": "eixo", "nome": "Eixo {n}", "tipo": "eixo", "quantos": "eixos", "valores": { "areaLocal": "area / eixos" } },
+    { "chave": "cobertura", "nome": "Cobertura", "tipo": "parte" },
+    { "chave": "fechamento", "nome": "Fechamento lateral", "tipo": "parte" },
+    { "chave": "chao", "nome": "Chão do galpão", "tipo": "parte" }
+  ],
+  "etapas": [
+    { "servico": "servicos-preliminares", "ordem": 1, "onde": ["geral"], "medida": "min(area * 1.2, 160)" },
+    { "servico": "galpao-fundacao", "ordem": 2, "onde": ["eixo"], "medida": "areaLocal" },
+    { "servico": "estrutura-metalica", "ordem": 3, "onde": ["eixo"], "medida": "areaLocal" },
+    { "servico": "telha-metalica", "ordem": 4, "onde": ["cobertura"], "medida": "cobertura" },
+    { "servico": "alvenaria-bloco", "ordem": 5, "onde": ["fechamento"], "medida": "fechamentoBaixo" },
+    { "servico": "fechamento-metalico", "ordem": 6, "onde": ["fechamento"], "medida": "fechamentoAlto" },
+    { "servico": "piso-concreto", "ordem": 7, "onde": ["chao"], "medida": "area" },
+    { "servico": "eletrica-tubulacao", "ordem": 8, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "portao", "ordem": 8, "onde": ["fechamento"], "medida": "1" },
+    { "servico": "eletrica-fiacao", "ordem": 9, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "quadro-eletrico", "ordem": 9, "onde": ["geral"], "medida": "1" },
+    { "servico": "limpeza-final", "ordem": 10, "onde": ["geral"], "medida": "area * 0.3" }
+  ]
+}

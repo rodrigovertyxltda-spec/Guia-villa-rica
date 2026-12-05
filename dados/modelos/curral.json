@@ -1,0 +1,45 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "curral",
+  "nome": "Curral",
+  "palavras": ["curral", "mangueiro"],
+  "campos": [
+    { "campo": "largura", "rotulo": "Largura", "tipo": "numero", "unidade": "m", "minimo": 3, "maximo": 500 },
+    { "campo": "comprimento", "rotulo": "Comprimento", "tipo": "numero", "unidade": "m", "minimo": 3, "maximo": 500 },
+    { "campo": "area", "rotulo": "Área do curral", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 9, "maximo": 250000 },
+    { "campo": "reguas", "rotulo": "Réguas da cerca", "tipo": "inteiro", "padrao": 5, "minimo": 2, "maximo": 8 },
+    { "campo": "porteiras", "rotulo": "Porteiras", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 6 },
+    { "campo": "cocho", "rotulo": "Tem cocho", "tipo": "sim-nao", "padrao": false },
+    { "campo": "cochoComprimento", "rotulo": "Comprimento do cocho", "tipo": "numero", "unidade": "m", "padrao": 6, "minimo": 1, "maximo": 100 },
+    { "campo": "cochoCoberto", "rotulo": "Cocho coberto", "tipo": "sim-nao", "padrao": false },
+    { "campo": "brete", "rotulo": "Tem brete", "tipo": "sim-nao", "padrao": false },
+    { "campo": "breteComprimento", "rotulo": "Comprimento do brete", "tipo": "numero", "unidade": "m", "padrao": 6, "minimo": 2, "maximo": 30 }
+  ],
+  "perguntas": [
+    { "campo": "largura", "texto": "Qual é a largura do curral, em metros?", "dispensa": "area" },
+    { "campo": "comprimento", "texto": "Qual é o comprimento do curral, em metros?", "dispensa": "area" }
+  ],
+  "derivados": {
+    "larguraC": "se(largura, largura, raiz(area / 1.5))",
+    "comprimentoC": "se(comprimento, comprimento, area / larguraC)"
+  },
+  "locais": [
+    { "chave": "frente", "nome": "Lado da frente ({lado} m)", "tipo": "lado", "valores": { "lado": "larguraC" } },
+    { "chave": "fundos", "nome": "Lado dos fundos ({lado} m)", "tipo": "lado", "valores": { "lado": "larguraC" } },
+    { "chave": "esquerdo", "nome": "Lado esquerdo ({lado} m)", "tipo": "lado", "valores": { "lado": "comprimentoC" } },
+    { "chave": "direito", "nome": "Lado direito ({lado} m)", "tipo": "lado", "valores": { "lado": "comprimentoC" } },
+    { "chave": "porteira", "nome": "Porteira", "tipo": "parte", "quantos": "porteiras" },
+    { "chave": "brete", "nome": "Brete", "tipo": "parte", "se": "brete" },
+    { "chave": "cocho", "nome": "Cocho coberto", "tipo": "parte", "se": "cocho * cochoCoberto" },
+    { "chave": "cocho", "nome": "Cocho", "tipo": "parte", "se": "cocho * (1 - cochoCoberto)" }
+  ],
+  "etapas": [
+    { "servico": "curral-mouroes", "ordem": 1, "onde": ["frente", "fundos", "esquerdo", "direito"], "medida": "lado" },
+    { "servico": "curral-reguas", "ordem": 2, "onde": ["frente", "fundos", "esquerdo", "direito"], "medida": "lado * reguas" },
+    { "servico": "porteira", "ordem": 3, "onde": ["porteira"], "medida": "1" },
+    { "servico": "brete", "ordem": 4, "onde": ["brete"], "medida": "breteComprimento" },
+    { "servico": "cocho", "ordem": 5, "onde": ["cocho"], "medida": "cochoComprimento" },
+    { "servico": "cocho-cobertura", "ordem": 6, "onde": ["cocho"], "medida": "cochoComprimento * 2.5", "se": "cochoCoberto" }
+  ]
+}

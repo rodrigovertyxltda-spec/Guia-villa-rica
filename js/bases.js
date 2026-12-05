@@ -1,0 +1,61 @@
+// Bases das contas: os arquivos de dados/ que o estimador e o orçamento usam.
+// Cada arquivo é lido uma vez e fica na memória. As regras (js/nucleo) não leem arquivo:
+// a tela pega as bases aqui e passa por parâmetro.
+// Todos esses arquivos são EXEMPLO, a revisar por engenheiro.
+
+import { TIPOS_COM_MODELO } from './nucleo/estimador.js';
+import { contextoDePreco } from './nucleo/orcamento.js';
+import * as precos from './servicos/precos.js';
+
+const guardados = new Map();
+
+function lerJson(caminho) {
+  if (!guardados.has(caminho)) {
+    const pedido = fetch(new URL(`../dados/${caminho}`, import.meta.url))
+      .then((resposta) => {
+        if (!resposta.ok) throw new Error(`não deu para ler dados/${caminho}`);
+        return resposta.json();
+      })
+      .catch((erro) => {
+        guardados.delete(caminho); // deixa tentar de novo na próxima vez
+        throw erro;
+      });
+    guardados.set(caminho, pedido);
+  }
+  return guardados.get(caminho);
+}
+
+/** Consumo por unidade de cada serviço: dados/composicoes.json. */
+export function composicoes() {
+  return lerJson('composicoes.json');
+}
+
+/** Todos os modelos de obra (dados/modelos/<tipo>.json), na ordem de TIPOS_COM_MODELO. */
+export function modelos() {
+  return Promise.all(TIPOS_COM_MODELO.map((tipo) => lerJson(`modelos/${tipo}.json`)));
+}
+
+/** O modelo de um tipo, ou null se o tipo não tem modelo. */
+export async function modelo(tipo) {
+  return TIPOS_COM_MODELO.includes(tipo) ? lerJson(`modelos/${tipo}.json`) : null;
+}
+
+/** Multiplicadores do padrão de acabamento: dados/padroes.json. */
+export function padroes() {
+  return lerJson('padroes.json');
+}
+
+/** Roteiro da obra de demonstração: dados/obra-exemplo.json. */
+export function obraDeExemplo() {
+  return lerJson('obra-exemplo.json');
+}
+
+/**
+ * Tudo que é preciso para dar preço aos itens de uma obra (tabela do mês dela e multiplicadores do padrão).
+ * @param {object} obra documento da obra
+ * @returns {Promise<import('./nucleo/orcamento.js').ContextoDePreco>}
+ */
+export async function contextoDaObra(obra) {
+  const [tabela, multiplicadores] = await Promise.all([precos.tabelaInteira(), padroes()]);
+  return contextoDePreco(obra, tabela, multiplicadores);
+}

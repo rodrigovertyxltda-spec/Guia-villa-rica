@@ -1,0 +1,49 @@
+/* Estilos da área "obra". O kit comum fica em base.css. */
+
+/* Formulário da frase (tela inicial e "Criar obra"). */
+.frase textarea.entrada { min-height: 108px; }
+
+/* A frase que a pessoa escreveu, no topo da tela de confirmação. */
+.frase-lida { gap: var(--e2); }
+.frase-texto {
+  font-size: 1.08rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.frase-lida > .botao { align-self: flex-start; padding-left: 0; }
+
+/* Dois campos lado a lado: o primeiro ocupa o espaço, o segundo fica estreito (cidade e UF). */
+.dupla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: var(--e3);
+  align-items: start;
+}
+
+/* Resumo da obra. */
+.resumo-topo { display: flex; flex-direction: column; gap: 6px; }
+.resumo-topo h2 { overflow-wrap: anywhere; }
+.faixa-de-custo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--e2) 0 var(--e3);
+  font-variant-numeric: tabular-nums;
+}
+.faixa-de-custo-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.faixa-de-custo-valores { font-size: 1.06rem; }
+.faixa-de-custo-valores strong { white-space: nowrap; }
+
+/* Dois valores lado a lado, cada um com o selo embaixo (material e mão de obra). */
+.par-de-valores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+  padding: var(--e3) 0;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+}
+.par-de-valores > div { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.par-de-valores .mudo { font-size: 0.92rem; }
+.cartao-corpo > .progresso { margin-top: var(--e3); }
+.cartao-corpo > .nota { margin-top: var(--e3); }

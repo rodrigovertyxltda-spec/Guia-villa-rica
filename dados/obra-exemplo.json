@@ -1,0 +1,65 @@
+{
+  "exemplo": true,
+  "aviso": "obra inventada para demonstração: pessoas, lojas, valores e registros não são reais",
+  "campos": "As datas são contadas para trás a partir do dia em que o exemplo é carregado (haDias, inicioHaDias). As pessoas, as lojas e as etapas são ligadas pela chave. Valores em centavos.",
+  "frase": "casa térrea de 80 m², 2 quartos, padrão médio",
+  "casa": { "endereco": "Endereço de exemplo", "cidade": "Cidade Exemplo", "uf": "EX" },
+  "obra": {
+    "nome": "Casa de exemplo",
+    "inicioHaDias": 21,
+    "diaFechamento": 5,
+    "horaFechamento": "16:00",
+    "raioKm": 15,
+    "lojasCredenciadas": "perguntar",
+    "notaEm": { "nome": "Titular (exemplo)", "documento": "000.000.000-00" }
+  },
+  "parametros": { "tipo": "casa-terrea", "area": 80, "quartos": 2, "banheiros": 1, "padrao": "medio" },
+  "membros": [
+    { "chave": "construtor", "nome": "Carla Exemplo", "papel": "construtor" },
+    { "chave": "pedreiro", "nome": "João Exemplo", "papel": "executor", "equipe": "pedreiro" },
+    { "chave": "engenheira", "nome": "Marina Exemplo", "papel": "engenheiro", "disciplinas": ["estrutura"] },
+    { "chave": "contador", "nome": "Paulo Exemplo", "papel": "contador" }
+  ],
+  "equipe": [
+    { "chave": "pedreiro", "nome": "João Exemplo", "funcao": "Pedreiro", "cpf": "000.000.000-00", "pix": "chave-exemplo" },
+    { "chave": "servente", "nome": "Pedro Exemplo", "funcao": "Servente", "cpf": "000.000.000-00", "pix": "chave-exemplo" },
+    { "chave": "armadora", "nome": "Ana Exemplo", "funcao": "Armadora", "cpf": "000.000.000-00", "pix": "chave-exemplo" }
+  ],
+  "combinados": [
+    { "pessoa": "pedreiro", "forma": "diaria", "valor": 24000 },
+    { "pessoa": "servente", "forma": "diaria", "valor": 14000 },
+    { "pessoa": "armadora", "forma": "empreitada", "valor": 300000, "etapas": [{ "servico": "fundacao", "local": "geral" }] }
+  ],
+  "fornecedores": [
+    { "chave": "lojaa", "nome": "Loja Exemplo A", "categorias": ["material básico", "ferragens", "hidráulica", "elétrica"], "origem": "titular" },
+    { "chave": "lojab", "nome": "Loja Exemplo B", "categorias": ["material básico", "madeira e telhado"], "origem": "indicado", "indicadoPor": "pedreiro" }
+  ],
+  "andamento": [
+    { "servico": "servicos-preliminares", "local": "geral", "situacao": "concluida" },
+    { "servico": "fundacao", "local": "geral", "situacao": "em-andamento", "percentual": 40, "medicaoConfirmada": true }
+  ],
+  "presencas": [
+    { "pessoa": "pedreiro", "haDias": 3 },
+    { "pessoa": "pedreiro", "haDias": 2 },
+    { "pessoa": "pedreiro", "haDias": 1, "fracao": 0.5 },
+    { "pessoa": "servente", "haDias": 2 },
+    { "pessoa": "servente", "haDias": 1 }
+  ],
+  "vales": [
+    { "pessoa": "pedreiro", "valor": 10000, "haDias": 2 }
+  ],
+  "compras": [
+    {
+      "loja": "lojaa",
+      "tipo": "material",
+      "haDias": 6,
+      "itens": [
+        { "servico": "fundacao", "local": "geral", "codigo": "brita", "quantidade": 2.4, "valor": 36000 },
+        { "servico": "servicos-preliminares", "local": "geral", "codigo": "prego", "quantidade": 3, "valor": 6000 }
+      ]
+    }
+  ],
+  "documentos": [
+    { "tipo": "alvara", "situacao": "em-andamento" }
+  ]
+}

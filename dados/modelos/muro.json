@@ -1,0 +1,29 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "muro",
+  "nome": "Muro",
+  "palavras": ["muro", "mureta", "murada"],
+  "par": ["comprimento", "altura"],
+  "campos": [
+    { "campo": "comprimento", "rotulo": "Comprimento do muro", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 2, "maximo": 2000 },
+    { "campo": "altura", "rotulo": "Altura do muro", "tipo": "numero", "unidade": "m", "padrao": 2, "minimo": 0.5, "maximo": 3.5 }
+  ],
+  "perguntas": [
+    { "campo": "comprimento", "texto": "Quantos metros de muro?" },
+    { "campo": "altura", "texto": "Qual é a altura do muro, em metros?" }
+  ],
+  "derivados": {
+    "trechos": "min(40, teto(comprimento / 20))"
+  },
+  "locais": [
+    { "chave": "trecho", "nome": "Trecho {n} ({comprimentoLocal} m)", "tipo": "trecho", "quantos": "trechos", "valores": { "comprimentoLocal": "comprimento / trechos" } }
+  ],
+  "etapas": [
+    { "servico": "muro-fundacao", "ordem": 1, "onde": ["trecho"], "medida": "comprimentoLocal" },
+    { "servico": "alvenaria-bloco", "ordem": 2, "onde": ["trecho"], "medida": "comprimentoLocal * altura" },
+    { "servico": "muro-pilares", "ordem": 3, "onde": ["trecho"], "medida": "comprimentoLocal * altura" },
+    { "servico": "reboco-externo", "ordem": 4, "onde": ["trecho"], "medida": "comprimentoLocal * altura * 2" },
+    { "servico": "pintura-externa", "ordem": 5, "onde": ["trecho"], "medida": "comprimentoLocal * altura * 2" }
+  ]
+}

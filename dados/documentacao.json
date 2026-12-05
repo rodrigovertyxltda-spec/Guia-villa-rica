@@ -1,0 +1,57 @@
+{
+  "observacao": "Textos curtos que dizem só o que é cada documento e quem emite. Não trazem regra, valor nem data. A revisar pelo dono com o contador antes de mostrar a terceiros.",
+  "avisos": [
+    "pode não se aplicar à sua obra",
+    "as regras mudam por cidade: confirme na prefeitura e com seu contador"
+  ],
+  "passos": [
+    {
+      "tipo": "cno",
+      "nome": "Cadastro da obra na Receita Federal (CNO)",
+      "oQueE": "É o cadastro que identifica a obra na Receita Federal. O número dele acompanha os documentos da obra.",
+      "quemEmite": "Receita Federal."
+    },
+    {
+      "tipo": "alvara",
+      "nome": "Alvará de construção",
+      "oQueE": "É a licença da prefeitura para a obra, dada a partir do projeto apresentado.",
+      "quemEmite": "Prefeitura da cidade onde fica a obra."
+    },
+    {
+      "tipo": "art-rrt",
+      "nome": "ART ou RRT",
+      "oQueE": "É o documento em que o profissional registra a responsabilidade técnica pelo projeto ou pela execução. ART é a do engenheiro e RRT é a do arquiteto.",
+      "quemEmite": "O próprio profissional, no conselho dele: CREA para engenheiros, CAU para arquitetos."
+    },
+    {
+      "tipo": "ligacao-agua",
+      "nome": "Ligação de água",
+      "oQueE": "É o pedido para ligar o imóvel à rede de água e, onde houver, à rede de esgoto.",
+      "quemEmite": "Companhia de água e esgoto que atende a cidade."
+    },
+    {
+      "tipo": "ligacao-luz",
+      "nome": "Ligação de luz",
+      "oQueE": "É o pedido para ligar o imóvel à rede de energia elétrica.",
+      "quemEmite": "Distribuidora de energia que atende a região."
+    },
+    {
+      "tipo": "habite-se",
+      "nome": "Habite-se",
+      "oQueE": "É o documento da prefeitura que registra a conclusão da obra conforme o projeto aprovado.",
+      "quemEmite": "Prefeitura da cidade onde fica a obra."
+    },
+    {
+      "tipo": "certidao-inss",
+      "nome": "Certidão do INSS da obra",
+      "oQueE": "É a certidão que mostra a situação da obra cadastrada perante a Previdência Social.",
+      "quemEmite": "Receita Federal."
+    },
+    {
+      "tipo": "averbacao",
+      "nome": "Averbação no cartório",
+      "oQueE": "É a anotação da construção na matrícula do imóvel, para a matrícula mostrar o que foi construído.",
+      "quemEmite": "Cartório de Registro de Imóveis em que o imóvel está matriculado."
+    }
+  ]
+}

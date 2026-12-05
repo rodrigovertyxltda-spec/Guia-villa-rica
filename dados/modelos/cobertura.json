@@ -1,0 +1,30 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "cobertura",
+  "nome": "Cobertura (telhado)",
+  "palavras": ["telhado", "cobertura", "troca de telhado", "trocar o telhado", "trocar telhado", "reforma do telhado", "reforma de telhado"],
+  "metrosSoltos": "area",
+  "campos": [
+    { "campo": "area", "rotulo": "Área do telhado", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 5, "maximo": 3000 },
+    { "campo": "aguas", "rotulo": "Águas do telhado", "tipo": "inteiro", "padrao": 2, "minimo": 1, "maximo": 8 },
+    { "campo": "troca", "rotulo": "Tirar o telhado antigo", "tipo": "sim-nao", "padrao": false }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área do telhado, em m²?" }
+  ],
+  "derivados": {
+    "beiral": "2 * raiz(area * 1.6)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral", "se": "troca" },
+    { "chave": "agua", "nome": "Água {n} do telhado", "tipo": "agua", "quantos": "aguas", "valores": { "areaLocal": "area / aguas" } },
+    { "chave": "beirais", "nome": "Beirais e calhas", "tipo": "parte" }
+  ],
+  "etapas": [
+    { "servico": "retirada-telhado", "ordem": 1, "onde": ["geral"], "medida": "area", "se": "troca" },
+    { "servico": "madeiramento", "ordem": 2, "onde": ["agua"], "medida": "areaLocal" },
+    { "servico": "telhamento", "ordem": 3, "onde": ["agua"], "medida": "areaLocal" },
+    { "servico": "calhas", "ordem": 4, "onde": ["beirais"], "medida": "beiral" }
+  ]
+}

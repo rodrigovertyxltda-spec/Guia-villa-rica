@@ -1,0 +1,43 @@
+{
+  "sugerido": true,
+  "exemplo": true,
+  "observacao": "Valores sugeridos, para o dono ajustar. Tijolos são créditos de uso do app. Preços em reais e limites por mês de cada plano: a definir pelo estudo de custos. Condições: a definir.",
+  "moeda": "BRL",
+  "boasVindas": 100,
+  "valorDoTijolo": null,
+  "acoes": {
+    "estimativa": { "custo": 20, "custoAssinante": 0 },
+    "cotacao": { "custo": 5, "custoAssinante": 0 },
+    "fecharSemana": { "custo": 5, "custoAssinante": 0 },
+    "materialMes": { "custo": 10, "custoAssinante": 0 },
+    "planta3d": { "custo": 50, "custoAssinante": 50 },
+    "video": { "custo": 100, "custoAssinante": 100 }
+  },
+  "pacotes": [
+    { "id": "avulso-50", "tijolos": 50, "preco": null, "rotulo": "50 Tijolos avulsos" },
+    { "id": "avulso-100", "tijolos": 100, "preco": null, "rotulo": "100 Tijolos avulsos" },
+    { "id": "avulso-300", "tijolos": 300, "preco": null, "rotulo": "300 Tijolos avulsos" }
+  ],
+  "planos": [
+    {
+      "id": "inicial",
+      "nome": "Assinatura inicial",
+      "preco": null,
+      "precoAnual": null,
+      "tijolosPorMes": 50,
+      "plantas3d": 0,
+      "incluso": ["50 Tijolos por mês", "Estimativa, cotação, fechamento da semana e material do mês sem gastar Tijolos"],
+      "limites": {}
+    },
+    {
+      "id": "maior",
+      "nome": "Plano maior",
+      "preco": null,
+      "precoAnual": null,
+      "tijolosPorMes": 300,
+      "plantas3d": 2,
+      "incluso": ["300 Tijolos por mês", "Estimativa, cotação, fechamento da semana e material do mês sem gastar Tijolos", "2 plantas 3D por mês"],
+      "limites": {}
+    }
+  ]
+}

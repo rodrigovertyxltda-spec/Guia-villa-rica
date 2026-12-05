@@ -1,0 +1,884 @@
+// Casca do app: partida, roteador por hash, cabeçalho, barra de baixo da obra e a lista única
+// das rotas e dos documentos simulados ou com dado de exemplo.
+// O contrato para criar telas está no README, em "Como criar uma tela".
+
+import * as dados from './dados.js';
+import * as ui from './ui.js';
+import * as sessao from './sessao.js';
+import * as permissoes from './permissoes.js';
+import * as acesso from './acesso.js';
+import { lerInstalacao } from './instalacao.js';
+import * as conteudo from './conteudo.js';
+import * as aparelho from './aparelho.js';
+import { entrarSoComNome } from './servicos/auth.js';
+import { nomeDoPapel } from './nucleo/papeis.js';
+import { obraUsaExemplo } from './nucleo/orcamento.js';
+import * as tempo from './tempo.js';
+
+const { html } = ui;
+
+/** Valor de `exemplo` da rota de obra cuja marca "preço de exemplo" depende da obra aberta. */
+export const EXEMPLO_PELA_OBRA = 'obra';
+
+/** Arquivos de js/telas/ que o app carrega, nesta ordem. Um arquivo com erro não derruba os outros. */
+export const AREAS = Object.freeze([
+  'inicio', 'entrar', 'obra', 'compras', 'mensagens', 'fotos', 'equipe', 'revisoes', 'pessoas',
+  'fechamento', 'fiscal', 'documentos', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'mais', 'kit',
+]);
+
+/** Abas da barra de baixo da obra. `areas`: arquivos de js/telas/ cujas rotas acendem a aba. */
+export const ABAS_DA_OBRA = Object.freeze([
+  { id: 'resumo', rotulo: 'Resumo', icone: 'casa', sufixo: '', areas: ['obra'] },
+  { id: 'compras', rotulo: 'Compras', icone: 'carrinho', sufixo: '-compras', areas: ['compras'] },
+  { id: 'fotos', rotulo: 'Fotos', icone: 'camera', sufixo: '-fotos', areas: ['fotos'] },
+  { id: 'equipe', rotulo: 'Equipe', icone: 'equipe', sufixo: '-equipe', areas: ['equipe'] },
+  { id: 'mais', rotulo: 'Mais', icone: 'grade', sufixo: '-mais', areas: [] },
+]);
+
+const FORMATO_ROTA = /^[a-z0-9-]*$/;
+const ROTA_DE_OBRA = /^obra-([a-z0-9]+)(?:-|$)/;
+const ROTA_DE_CONVITE = /^convite-[a-z0-9]+-[a-z]+$/;
+
+const registro = { rotas: [], documentos: [] };
+let carregado = null;
+
+const elTopo = () => document.getElementById('topo');
+const elTela = () => document.getElementById('tela');
+const elBarra = () => document.getElementById('barra');
+const elApp = () => document.getElementById('app');
+
+// ───────────────────────── registro de telas ─────────────────────────
+
+function registrarRota(area, def) {
+  const ok = def && def.padrao instanceof RegExp && def.padrao.source.startsWith('^') && def.padrao.source.endsWith('$')
+    && def.padrao.flags === '' && typeof def.titulo === 'string' && typeof def.render === 'function';
+  if (!ok) {
+    console.error(`Rota inválida em js/telas/${area}.js: precisa de padrao (RegExp de ^ a $, sem marcas), titulo e render.`, def);
+    return;
+  }
+  // Dois arquivos com o mesmo padrão: a segunda tela nunca abriria. Recusa com erro, para o teste acusar.
+  const repetida = registro.rotas.find((r) => r.padrao.source === def.padrao.source);
+  if (repetida) {
+    console.error(`Rota repetida: o padrão ${def.padrao.source} de js/telas/${area}.js já foi registrado por js/telas/${repetida.area}.js. A segunda foi recusada.`);
+    return;
+  }
+  const rota = { ...def, area, simulado: def.simulado === true, exemplo: def.exemplo === true || (typeof def.exemplo === 'string' && def.exemplo ? def.exemplo : false) };
+  if (def.aba !== undefined && !ABAS_DA_OBRA.some((a) => a.id === def.aba)) {
+    console.error(`Rota ${def.padrao.source} de js/telas/${area}.js: a aba "${String(def.aba)}" não existe (use ${ABAS_DA_OBRA.map((a) => a.id).join(', ')}).`);
+    delete rota.aba;
+  }
+  if (def.menu && typeof def.menu.rotulo === 'string') {
+    const mesmoMenu = registro.rotas.find((r) => r.menu && r.menu.rotulo === def.menu.rotulo);
+    if (mesmoMenu) console.error(`Menu repetido: "${def.menu.rotulo}" está em js/telas/${area}.js e em js/telas/${mesmoMenu.area}.js.`);
+  }
+  registro.rotas.push(rota);
+}
+
+/**
+ * Confere se algum endereço abre mais de uma tela: para cada rota, monta endereços de exemplo e vê quais padrões casam.
+ * A primeira rota registrada ganha, então a outra tela nunca abriria. Os testes chamam isto e esperam lista vazia.
+ * @returns {Promise<{endereco: string, rotas: string[], areas: string[]}[]>}
+ */
+export async function rotasQueColidem() {
+  await carregarTelas();
+  const exemplos = new Set();
+  for (const r of registro.rotas) {
+    for (const [id, palavra, numero] of [['ab12', 'executor', '7'], ['z9', 'x', '12']]) {
+      const endereco = r.padrao.source.replace(/^\^/, '').replace(/\$$/, '')
+        .replace(/\(\[a-z0-9\]\+\)/g, id).replace(/\(\[a-z0-9-\]\+\)/g, id)
+        .replace(/\(\[a-z\]\+\)/g, palavra).replace(/\(\[0-9\]\+\)/g, numero).replace(/\(\\d\+\)/g, numero);
+      if (FORMATO_ROTA.test(endereco) && r.padrao.test(endereco)) exemplos.add(endereco);
+    }
+  }
+  const colisoes = [];
+  for (const endereco of exemplos) {
+    const casam = registro.rotas.filter((r) => r.padrao.test(endereco));
+    if (casam.length > 1) colisoes.push({ endereco, rotas: casam.map((r) => r.padrao.source), areas: casam.map((r) => r.area) });
+  }
+  return colisoes;
+}
+
+function registrarDocumento(area, def) {
+  const ok = def && typeof def.id === 'string' && typeof def.titulo === 'string' && typeof def.gerar === 'function';
+  if (!ok) {
+    console.error(`Documento inválido em js/telas/${area}.js: precisa de id, titulo e gerar.`, def);
+    return;
+  }
+  registro.documentos.push({ ...def, area, simulado: def.simulado === true, exemplo: def.exemplo === true });
+}
+
+function carregarTelas() {
+  if (!carregado) {
+    const fontes = [...AREAS.map((a) => ({ area: a, caminho: `./telas/${a}.js` })), { area: 'config', caminho: './config.js' }];
+    carregado = Promise.allSettled(fontes.map((f) => import(f.caminho))).then((resultados) => {
+      resultados.forEach((r, i) => {
+        const { area } = fontes[i];
+        if (r.status !== 'fulfilled') {
+          console.error(`Não foi possível carregar a área "${area}":`, r.reason);
+          return;
+        }
+        for (const def of r.value.rotas || []) registrarRota(area, def);
+        for (const def of r.value.documentos || []) registrarDocumento(area, def);
+      });
+    });
+  }
+  return carregado;
+}
+
+/** Todas as rotas registradas (cópia): [{ padrao, titulo, simulado, exemplo, area, menu, publica, … }]. */
+export async function rotas() {
+  await carregarTelas();
+  return registro.rotas.map((r) => ({ ...r }));
+}
+
+/** Todos os geradores de documento registrados (cópia): [{ id, titulo, formato, simulado, exemplo, gerar, area }]. */
+export async function documentos() {
+  await carregarTelas();
+  return registro.documentos.map((d) => ({ ...d }));
+}
+
+/**
+ * Lista única do que é simulado ou usa dado de exemplo: rotas e geradores de documento.
+ * O teste percorre esta lista conferindo o selo em cada um.
+ * @returns {Promise<{tipo: 'rota'|'documento', id: string, titulo: string, simulado: boolean, exemplo: boolean|string, area: string}[]>}
+ *   para rota, `id` é o texto do padrão (padrao.source). `exemplo` pode ser true, um texto para o selo
+ *   ou 'obra' (a marca aparece conforme a obra aberta: js/nucleo/orcamento.js, obraUsaExemplo).
+ */
+export async function simulados() {
+  await carregarTelas();
+  return [
+    ...registro.rotas.filter((r) => r.simulado || r.exemplo).map((r) => ({ tipo: 'rota', id: r.padrao.source, titulo: r.titulo, simulado: r.simulado, exemplo: r.exemplo, area: r.area })),
+    ...registro.documentos.filter((d) => d.simulado || d.exemplo).map((d) => ({ tipo: 'documento', id: d.id, titulo: d.titulo, simulado: d.simulado, exemplo: d.exemplo, area: d.area })),
+  ];
+}
+
+/** Acha um gerador de documento pelo id. */
+export async function documento(id) {
+  await carregarTelas();
+  return registro.documentos.find((d) => d.id === id) || null;
+}
+
+// ───────────────────────── navegação ─────────────────────────
+
+let vez = 0;
+let atual = null;
+let destinoDepoisDeEntrar = null;
+const pilha = [];
+
+function rotaDoEndereco() {
+  const bruto = location.hash.replace(/^#/, '');
+  return FORMATO_ROTA.test(bruto) ? (bruto || 'inicio') : null;
+}
+
+/** Vai para uma rota (sem o "#"): ir('obra-abc-compras'). */
+export function ir(rota) {
+  const alvo = String(rota || 'inicio').replace(/^#/, '');
+  if (!FORMATO_ROTA.test(alvo)) return;
+  if (location.hash === `#${alvo}`) {
+    navegar();
+    return;
+  }
+  // Cancela na hora qualquer desenho em andamento: a troca de endereço começa o próximo.
+  vez += 1;
+  location.hash = `#${alvo}`;
+}
+
+function substituir(rota) {
+  const novo = `${location.pathname}${location.search}#${rota}`;
+  try {
+    history.replaceState(null, '', novo);
+  } catch {
+    location.hash = `#${rota}`;
+    return;
+  }
+  navegar();
+}
+
+function rotaPai(rota) {
+  const m = ROTA_DE_OBRA.exec(rota);
+  if (m && rota !== `obra-${m[1]}`) return `obra-${m[1]}`;
+  return 'inicio';
+}
+
+/** Volta para a tela anterior; se não houver, sobe para a tela de cima (a obra ou o início). */
+export function voltar() {
+  if (pilha.length > 1) history.back();
+  else ir(rotaPai(atual ? atual.rota : 'inicio'));
+}
+
+function anotarNaPilha(rota) {
+  if (pilha.length > 1 && pilha[pilha.length - 2] === rota) pilha.pop();
+  else if (pilha[pilha.length - 1] !== rota) pilha.push(rota);
+}
+
+/** Redesenha a tela atual, mantendo a rolagem. */
+export function atualizar() {
+  return navegar({ manterRolagem: true });
+}
+
+function acharRota(rota) {
+  for (const def of registro.rotas) {
+    const m = def.padrao.exec(rota);
+    if (m) return { def, grupos: m.slice(1) };
+  }
+  return null;
+}
+
+function telaDeRecado(o) {
+  return ui.vazio({
+    icone: o.icone || 'info',
+    titulo: o.titulo,
+    texto: o.texto,
+    acoes: ui.botao({ rotulo: o.rotulo || 'Ir para o início', href: `#${o.rota || 'inicio'}`, tipo: 'secundario' }),
+  });
+}
+
+async function navegar(opcoes = {}) {
+  vez += 1;
+  const minhaVez = vez;
+  const rolagem = opcoes.manterRolagem ? window.scrollY : 0;
+  const foco = opcoes.manterRolagem ? lembrarFoco() : null;
+  const [instalacao] = await Promise.all([lerInstalacao(), carregarTelas()]);
+  if (minhaVez !== vez) return;
+
+  const rota = rotaDoEndereco();
+  if (rota === null) {
+    substituir('inicio');
+    return;
+  }
+
+  encerrarTela();
+
+  // 1. Código de acesso: só quando dados/instalacao.json liga (acessoPorCodigo). Ligado, nada abre sem ele.
+  if (instalacao.acessoPorCodigo && !acesso.liberado()) {
+    atual = { rota, def: null, observa: new Set(), aoSair: [] };
+    elTopo().innerHTML = '';
+    elBarra().hidden = true;
+    elApp().classList.remove('com-barra');
+    const raiz = novaRaiz();
+    acesso.mostrar(raiz, () => navegar());
+    trocarRaiz(raiz, 0);
+    marcarPronta('acesso', minhaVez);
+    return;
+  }
+
+  // 1b. iPhone fora do modo instalado, sem nenhum dado ainda: antes de criar qualquer dado, o aviso
+  //     "Instale na tela inicial" com os 3 passos (seção 7.1). "Continuar no navegador" segue o caminho de sempre.
+  if (await aparelho.precisaDoAvisoDoIphone()) {
+    if (minhaVez !== vez) return;
+    mostrarAvisoDoIphone(minhaVez);
+    return;
+  }
+  if (minhaVez !== vez) return;
+
+  // 2. Conta inicial: na primeira entrada neste aparelho, a conta nasce com o nome da instalação, sem formulário.
+  //    Quem chega por um link de convite NÃO vira essa conta (ela é a do dono): diz o próprio nome e segue o convite.
+  if (instalacao.contaInicial && !sessao.contaAtivaId() && ROTA_DE_CONVITE.test(rota) && !dados.local.ler(CHAVE_DA_ENTRADA_INICIAL)) {
+    dados.local.gravar(CHAVE_DA_ENTRADA_INICIAL, 'convite');
+    destinoDepoisDeEntrar = rota;
+    substituir('entrar');
+    return;
+  }
+  const criando = contaInicialPendente(instalacao);
+  if (criando) {
+    await criando;
+    // Entrar na conta já chamou o desenho de novo (sessao.aoMudar). Se não entrou, segue para a tela de entrada.
+    if (minhaVez !== vez) return;
+  }
+
+  // 3. Pacote de conteúdo: na primeira entrada da conta, as obras do pacote chegam antes da primeira tela.
+  //    Depois disso a conferência é só uma leitura do banco (ou segue por trás) e a tela não espera.
+  if (sessao.contaAtivaId()) {
+    const espera = conteudo.esperaDaEntrada();
+    if (espera) {
+      const relogio = setTimeout(() => { if (minhaVez === vez) mostrarEsperaDoConteudo(rota); }, 300);
+      await espera;
+      clearTimeout(relogio);
+      if (minhaVez !== vez) return;
+    }
+  }
+
+  const achada = acharRota(rota);
+  const obraId = (ROTA_DE_OBRA.exec(rota) || [])[1] || null;
+
+  // 4. "Ver como" vale só dentro da obra em que foi ligado: sair dela (outra obra, início, Tijolos…) encerra.
+  //    Assim a faixa "Vendo como…" nunca aparece onde a pessoa age como ela mesma, e o que ela grava
+  //    em outra obra não sai marcado como simulação.
+  const vendoComo = sessao.verComo();
+  if (vendoComo && vendoComo.obra !== obraId) {
+    sessao.sairDoVerComo(); // avisa quem ouve a sessão, que chama o desenho de novo
+    return;
+  }
+
+  // 5. Sem conta: só as rotas públicas abrem (entrar, convite).
+  if ((!achada || !achada.def.publica) && !sessao.contaAtivaId()) {
+    if (rota !== 'inicio' && rota !== 'entrar') destinoDepoisDeEntrar = rota;
+    substituir('entrar');
+    return;
+  }
+
+  let perm;
+  try {
+    perm = await permissoes.contexto(obraId);
+  } catch (erro) {
+    console.error('Erro ao preparar a tela:', erro);
+    perm = null;
+  }
+  if (minhaVez !== vez) return;
+
+  // Conta apagada (dados apagados em outra aba, por exemplo): volta para a entrada.
+  if (perm && !perm.conta && sessao.contaAtivaId()) {
+    sessao.sair();
+    return;
+  }
+
+  anotarNaPilha(rota);
+  const def = achada ? achada.def : null;
+  const raiz = novaRaiz();
+  atual = { rota, def, obraId, perm, observa: new Set(), aoSair: [], tituloProprio: null };
+
+  const ctx = montarContexto({ rota, def, grupos: achada ? achada.grupos : [], raiz, perm, obraId, minhaVez, rolagem });
+  await desenharCasca();
+  if (minhaVez !== vez) return;
+
+  let saida;
+  try {
+    if (!perm) {
+      saida = telaDeRecado({ icone: 'alerta', titulo: 'Não deu para abrir', texto: 'Feche o app e abra de novo.' });
+    } else if (!def) {
+      saida = telaDeRecado({ icone: 'alerta', titulo: 'Tela não encontrada', texto: 'Este endereço não existe no app.' });
+    } else if (obraId && !perm.obra) {
+      saida = telaDeRecado({ icone: 'obra', titulo: 'Obra não encontrada', texto: 'Ela pode ter sido apagada deste aparelho.' });
+    } else if (obraId && !perm.atuante) {
+      saida = telaDeRecado({ icone: 'cadeado', titulo: 'Você não participa desta obra', texto: 'Peça o convite ao titular da obra.' });
+    } else {
+      saida = await def.render(ctx, ...achada.grupos);
+    }
+  } catch (erro) {
+    console.error(`Erro ao desenhar a rota "${rota}":`, erro);
+    saida = ui.vazio({
+      icone: 'alerta',
+      titulo: 'Algo deu errado nesta tela',
+      texto: 'Tente de novo. Se continuar, volte para o início.',
+      acoes: [ui.botao({ rotulo: 'Tentar de novo', acao: 'tentar-de-novo' }), ui.botao({ rotulo: 'Ir para o início', href: '#inicio', tipo: 'secundario' })],
+    });
+    ui.ligar(raiz, { 'tentar-de-novo': () => navegar() });
+  }
+  if (minhaVez !== vez) return;
+  if (saida !== undefined && saida !== null) ctx.mostrar(saida);
+  trocarRaiz(raiz, rolagem);
+  if (opcoes.manterRolagem) devolverFoco(foco);
+  marcarPronta(rota, minhaVez);
+}
+
+// Redesenho da mesma tela: o campo em que a pessoa estava continua com o foco (e o teclado do celular não fecha).
+function lembrarFoco() {
+  const el = document.activeElement;
+  const tela = elTela();
+  if (!el || !tela || !tela.contains(el) || !el.name || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return null;
+  const form = el.closest('form[data-acao]');
+  let selecao = null;
+  try {
+    if (typeof el.selectionStart === 'number') selecao = [el.selectionStart, el.selectionEnd];
+  } catch { /* tipo de campo sem seleção */ }
+  return { nome: el.name, acao: form ? form.dataset.acao : null, selecao };
+}
+
+function devolverFoco(foco) {
+  if (!foco) return;
+  const candidatos = [...elTela().querySelectorAll('input, textarea, select')].filter((el) => {
+    if (el.name !== foco.nome || el.disabled) return false;
+    const form = el.closest('form[data-acao]');
+    return (form ? form.dataset.acao : null) === foco.acao;
+  });
+  if (candidatos.length !== 1) return; // sem campo igual, ou mais de um: não adivinha
+  const el = candidatos[0];
+  el.focus({ preventScroll: true });
+  try {
+    if (foco.selecao && typeof el.setSelectionRange === 'function') el.setSelectionRange(Math.min(foco.selecao[0], el.value.length), Math.min(foco.selecao[1], el.value.length));
+  } catch { /* tipo de campo sem seleção */ }
+}
+
+// Marca local de que a conta inicial já foi criada neste aparelho: "Sair da conta" não cria outra.
+// "Apagar os dados" apaga a marca junto, e a conta inicial nasce de novo na abertura seguinte.
+// Valores: 'feita' (a conta inicial nasceu aqui) ou 'convite' (o aparelho chegou por um link de convite: é de um
+// convidado, e a conta do dono não nasce nele).
+const CHAVE_DA_ENTRADA_INICIAL = 'entrada-inicial';
+let entradaInicial = null;
+
+function contaInicialPendente(instalacao) {
+  if (!instalacao.contaInicial || sessao.contaAtivaId() || dados.local.ler(CHAVE_DA_ENTRADA_INICIAL)) return null;
+  if (!entradaInicial) {
+    entradaInicial = entrarSoComNome(instalacao.contaInicial.nome)
+      .then((r) => {
+        if (r.ok) dados.local.gravar(CHAVE_DA_ENTRADA_INICIAL, 'feita');
+      })
+      .catch((erro) => console.error('Não foi possível criar a conta inicial:', erro))
+      .finally(() => { entradaInicial = null; });
+  }
+  return entradaInicial;
+}
+
+// Enquanto o pacote de conteúdo entra pela primeira vez (pode levar alguns segundos em rede lenta), a tela diz
+// o que está acontecendo. Não marca a rota como pronta: quem espera a tela inicial só a vê depois da carga.
+function mostrarEsperaDoConteudo(rota) {
+  atual = { rota, def: null, observa: new Set(), aoSair: [] };
+  elTopo().innerHTML = '';
+  elBarra().hidden = true;
+  elApp().classList.remove('com-barra');
+  delete elTela().dataset.rota; // a tela anterior (a de entrar, por exemplo) já saiu
+  const raiz = novaRaiz();
+  raiz.innerHTML = html`<div data-espera-do-conteudo role="status">${ui.vazio({ icone: 'obra', titulo: 'Carregando o conteúdo da obra…', texto: 'Só na primeira vez. Pode levar alguns segundos.' })}</div>`.toString();
+  trocarRaiz(raiz, 0);
+}
+
+// Aviso do iPhone (seção 7.1): aparece antes de qualquer dado nascer, só no iPhone fora do modo instalado.
+function mostrarAvisoDoIphone(minhaVez) {
+  atual = { rota: 'aviso-iphone', def: null, observa: new Set(), aoSair: [] };
+  elTopo().innerHTML = '';
+  elBarra().hidden = true;
+  elApp().classList.remove('com-barra');
+  const raiz = novaRaiz();
+  raiz.innerHTML = html`<div class="porta" data-aviso-iphone>
+    <div class="porta-marca">${ui.logo()}<h1>Instale na tela inicial para não perder a obra</h1>
+      <p class="mudo">No iPhone, o Safari apaga os dados de um site que não foi instalado depois de alguns dias sem uso. Instalado, o app guarda a obra neste aparelho.</p>
+    </div>
+    <ol class="passos pilha-p">
+      <li>Toque no botão <strong>Compartilhar</strong> (o quadrado com uma seta para cima), na barra do Safari.</li>
+      <li>Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+      <li>Toque em <strong>Adicionar</strong> e abra o app pelo ícone novo na tela inicial.</li>
+    </ol>
+    ${ui.botao({ rotulo: 'Continuar no navegador', acao: 'continuar-no-navegador', tipo: 'secundario', largo: true })}
+  </div>`.toString();
+  ui.ligar(raiz, {
+    'continuar-no-navegador': () => {
+      aparelho.continuarNoNavegador();
+      navegar();
+    },
+  });
+  trocarRaiz(raiz, 0);
+  marcarPronta('aviso-iphone', minhaVez);
+}
+
+// Marca na página qual rota terminou de ser desenhada (os testes esperam por isto).
+function marcarPronta(rota, minhaVez) {
+  const tela = elTela();
+  tela.dataset.rota = rota;
+  tela.dataset.vez = String(minhaVez);
+}
+
+function novaRaiz() {
+  const raiz = document.createElement('div');
+  raiz.className = 'tela-conteudo pilha';
+  return raiz;
+}
+
+function trocarRaiz(raiz, rolagem) {
+  const tela = elTela();
+  if (raiz.parentNode === tela && tela.children.length === 1) return;
+  tela.replaceChildren(raiz);
+  window.scrollTo(0, rolagem || 0);
+}
+
+function rodarAoSair(fn) {
+  try {
+    fn();
+  } catch (erro) {
+    console.error('Erro ao sair da tela:', erro);
+  }
+}
+
+function encerrarTela() {
+  ui.fecharFolhas();
+  if (atual) {
+    // A lista é da tela que está saindo. Depois disto, ctx.aoSair dessa tela roda a função na hora.
+    atual.encerrada = true;
+    for (const fn of atual.aoSair.splice(0)) rodarAoSair(fn);
+  }
+  dados.soltarEnderecos();
+}
+
+function montarContexto({ rota, def, grupos, raiz, perm, obraId, minhaVez, rolagem }) {
+  const estado = atual;
+  return {
+    /** rota atual, sem o "#" */
+    rota,
+    /** pedaços capturados pelo padrão da rota */
+    grupos,
+    /** elemento onde a tela é desenhada */
+    raiz,
+    /** id e documento da obra, quando a rota é de obra (obra-<id>…) */
+    obraId,
+    obra: perm ? perm.obra : null,
+    /** conta que entrou neste aparelho */
+    conta: perm ? perm.conta : null,
+    /** quem está agindo na obra: { membro, papel, permissoes, nome, simulado, titular, eu } */
+    atuante: perm ? perm.atuante : null,
+    papel: perm ? perm.papel : null,
+    /** true quando o "ver como" está ligado */
+    verComo: sessao.emVerComo(),
+    /** saldo de Tijolos da conta que paga (o titular da obra) */
+    saldo: perm ? perm.saldo : 0,
+    /** pode(acao) → true ou false; permissao(acao) → { ok, motivo, texto, custo, falta, saldo } */
+    pode: (acao) => (perm ? perm.pode(acao) : false),
+    permissao: (acao) => (perm ? perm.detalhe(acao) : { ok: false, motivo: 'sem-conta', texto: '', custo: 0, falta: 0, saldo: 0 }),
+    /** põe o conteúdo na tela: html`…`, um elemento ou um texto */
+    mostrar(conteudo) {
+      if (conteudo instanceof Node) raiz.replaceChildren(conteudo);
+      else raiz.innerHTML = conteudo instanceof ui.Trecho ? conteudo.toString() : ui.esc(conteudo);
+      if (minhaVez === vez) trocarRaiz(raiz, rolagem);
+    },
+    /**
+     * liga os toques da tela: ctx.acoes({ nome: (elemento, evento) => … }).
+     * Chamar de novo não soma ouvintes: as ações de mesmo nome são trocadas e as novas entram.
+     */
+    acoes(mapa) {
+      ui.ligar(raiz, mapa);
+    },
+    ir,
+    voltar,
+    atualizar,
+    /** redesenha a tela sozinha quando algum documento dessas coleções muda */
+    observar(colecoes) {
+      for (const c of [].concat(colecoes)) estado.observa.add(c);
+    },
+    /**
+     * roda a função quando a pessoa sai desta tela. Pode ser chamada a qualquer momento, até depois de um await:
+     * se a pessoa já saiu, a função roda na hora (o relógio, o ouvinte ou a câmera não ficam ligados).
+     */
+    aoSair(fn) {
+      if (typeof fn !== 'function') return;
+      if (estado.encerrada) rodarAoSair(fn);
+      else estado.aoSair.push(fn);
+    },
+    /** troca o título do cabeçalho (o nome de um item, por exemplo) */
+    titulo(texto) {
+      estado.tituloProprio = String(texto ?? '');
+      const el = document.querySelector('#topo .topo-titulo');
+      if (el) el.textContent = estado.tituloProprio;
+    },
+    /** para onde ir depois de entrar (a rota que a pessoa tentou abrir antes), ou 'inicio' */
+    depoisDeEntrar() {
+      const destino = destinoDepoisDeEntrar || 'inicio';
+      destinoDepoisDeEntrar = null;
+      return destino;
+    },
+    def,
+  };
+}
+
+// ───────────────────────── cabeçalho e barra ─────────────────────────
+
+function abaAtiva(def, rota, obraId) {
+  if (!def) return 'mais';
+  if (def.aba && ABAS_DA_OBRA.some((a) => a.id === def.aba)) return def.aba;
+  if (rota === `obra-${obraId}`) return 'resumo';
+  const porArea = ABAS_DA_OBRA.find((a) => a.areas.includes(def.area));
+  if (porArea && porArea.id !== 'resumo') return porArea.id;
+  if (porArea && porArea.id === 'resumo') return 'resumo';
+  return 'mais';
+}
+
+async function desenharCasca() {
+  if (!atual || !atual.perm) {
+    elTopo().innerHTML = '';
+    elBarra().hidden = true;
+    elApp().classList.remove('com-barra');
+    return;
+  }
+  const { rota, def, obraId, perm } = atual;
+  const naObra = Boolean(obraId && perm.obra && perm.atuante);
+  const noInicio = rota === 'inicio';
+  const semCasca = Boolean(def && def.semCabecalho);
+  const titulo = atual.tituloProprio || (def ? def.titulo : 'Guia de Obra Inteligente');
+  // exemplo: 'obra' → a marca depende da obra (obra do pacote sem tabela de preços não tem número de exemplo).
+  const marcaDeExemplo = def && def.exemplo === EXEMPLO_PELA_OBRA ? obraUsaExemplo(perm.obra) : (def ? def.exemplo : false);
+  const selos = def ? [def.simulado ? ui.selo('simulacao') : '', marcaDeExemplo ? ui.selo('exemplo', typeof marcaDeExemplo === 'string' ? marcaDeExemplo : undefined) : ''].filter(Boolean) : [];
+
+  let persona = '';
+  const v = sessao.verComo();
+  if (v) {
+    const pessoas = await sessao.pessoasDaObra(v.obra);
+    const p = pessoas.find((x) => x.membro.id === v.membro);
+    if (p) {
+      persona = html`<div class="persona" role="status">
+        <span class="persona-texto">Vendo como <strong>${p.membro.nome || 'Sem nome'}</strong> · ${[p.papelNome, p.forma].filter(Boolean).join(' · ')} ${ui.selo('simulado')}</span>
+        ${ui.botao({ rotulo: 'Voltar a ser eu', acao: 'sair-do-ver-como', tipo: 'secundario' })}
+      </div>`;
+    }
+  }
+
+  const modoMemoria = (await dados.modo()) === 'memoria'
+    ? html`<div class="faixa faixa-memoria" role="status">${ui.icone('alerta')}<span>Modo de visualização: neste endereço os dados não ficam guardados.</span></div>`
+    : '';
+
+  if (semCasca) {
+    elTopo().innerHTML = html`${modoMemoria}`.toString();
+  } else {
+    elTopo().innerHTML = html`
+      <div class="topo-linha">
+        ${noInicio
+          ? html`<div class="topo-marca">${ui.logo()}</div>`
+          : ui.botaoIcone({ rotulo: 'Voltar', icone: 'voltar', acao: 'voltar' })}
+        <div class="topo-titulos">
+          ${naObra ? html`<p class="rotulo topo-obra">${perm.obra.nome || 'Obra'}</p>` : ''}
+          <h1 class="topo-titulo${noInicio ? ' topo-titulo-marca' : ''}">${titulo}</h1>
+        </div>
+        <div class="topo-lado">
+          ${perm.conta && perm.pagaTijolos ? html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos: ${perm.saldo}" title="Tijolos: créditos de uso do app">${ui.icone('tijolo')}<span data-saldo>${perm.saldo}</span></a>` : ''}
+          ${noInicio && perm.conta ? html`<a class="botao-icone" href="#config" aria-label="Configurações" title="Configurações">${ui.icone('ajustes')}</a>` : ''}
+        </div>
+      </div>
+      ${selos.length || naObra ? html`<div class="topo-faixa">
+        <div class="selos" data-selos-da-rota>${selos}</div>
+        ${naObra ? html`<button class="chip chip-ver-como" type="button" data-acao="ver-como">${ui.icone('olho')}<span>ver como</span></button>` : ''}
+      </div>` : ''}
+      ${persona}
+      ${modoMemoria}`.toString();
+  }
+
+  const barra = elBarra();
+  if (naObra && !semCasca) {
+    const ativa = abaAtiva(def, rota, obraId);
+    barra.innerHTML = html`<div class="barra-dentro">${ABAS_DA_OBRA.map((a) => html`<a class="barra-item" href="#obra-${obraId}${a.sufixo}" data-aba="${a.id}"${a.id === ativa ? ui.cru(' aria-current="page"') : ''}>${ui.icone(a.icone)}<span>${a.rotulo}</span></a>`)}</div>`.toString();
+    barra.hidden = false;
+    elApp().classList.add('com-barra');
+  } else {
+    barra.hidden = true;
+    barra.innerHTML = '';
+    elApp().classList.remove('com-barra');
+  }
+}
+
+async function abrirVerComo() {
+  if (!atual || !atual.obraId) return;
+  const obraId = atual.obraId;
+  const pessoas = await sessao.pessoasDaObra(obraId);
+  const ligado = sessao.emVerComo();
+  const f = ui.folha({
+    titulo: 'Ver como',
+    selos: ui.selo('simulacao'),
+    conteudo: html`
+      <p class="folha-texto">Veja o app como outra pessoa da obra, neste aparelho. O que for feito assim fica marcado como "simulado neste aparelho".</p>
+      ${pessoas.length > 1
+        ? ui.lista(pessoas.map((p) => ({
+          titulo: p.membro.nome || 'Sem nome',
+          sub: [p.papelNome, p.forma, p.eu ? 'você' : ''].filter(Boolean).join(' · '),
+          lado: p.atual ? 'agora' : '',
+          icone: 'pessoa',
+          acao: 'escolher-pessoa',
+          dados: { id: p.membro.id || '', eu: p.eu ? 'sim' : '' },
+        })))
+        : ui.nota({ tipo: 'info', texto: 'Esta obra ainda só tem você. Convide pessoas para ver como elas enxergam o app.' })}
+      ${ligado ? ui.botao({ rotulo: 'Voltar a ser eu', acao: 'voltar-a-ser-eu', tipo: 'secundario', largo: true }) : ''}`,
+    acoes: {
+      'escolher-pessoa': async (el) => {
+        f.fechar();
+        if (el.dataset.eu === 'sim' || !el.dataset.id) {
+          sessao.sairDoVerComo();
+          return;
+        }
+        const ok = await sessao.verComoPessoa(obraId, el.dataset.id);
+        if (!ok) ui.aviso('Essa pessoa não está mais na obra.', { tipo: 'erro' });
+      },
+      'voltar-a-ser-eu': () => {
+        f.fechar();
+        sessao.sairDoVerComo();
+      },
+    },
+  });
+}
+
+// ───────────────────────── atualização sozinha ─────────────────────────
+
+// A tela que tem um redesenho marcado (ou null). A marca é da tela: uma mudança que chega para a tela nova
+// enquanto ainda está marcada a da tela anterior marca a nova (antes, ela se perdia junto com a marca velha).
+let redesenhoMarcadoPara = null;
+let cascaMarcada = false;
+
+function marcarRedesenho() {
+  if (redesenhoMarcadoPara && redesenhoMarcadoPara === atual) return;
+  const tela = atual;
+  redesenhoMarcadoPara = tela;
+  const tentar = () => {
+    // Outra marca (de uma tela mais nova) tomou o lugar desta.
+    if (redesenhoMarcadoPara !== tela) return;
+    // A pessoa já foi para outra tela: essa já nasceu com os dados novos.
+    if (atual !== tela) {
+      redesenhoMarcadoPara = null;
+      return;
+    }
+    // Com uma folha aberta, ou com algo digitado na tela que ainda não foi enviado, a pessoa está no meio
+    // de algo: o redesenho espera (senão apagaria o que ela escreveu).
+    if (ui.folhasNaTela() > 0 || ui.temRascunho(elTela())) {
+      setTimeout(tentar, 250);
+      return;
+    }
+    redesenhoMarcadoPara = null;
+    atualizar();
+  };
+  setTimeout(tentar, 60);
+}
+
+function marcarCasca() {
+  if (cascaMarcada) return;
+  cascaMarcada = true;
+  setTimeout(async () => {
+    cascaMarcada = false;
+    // Com um redesenho marcado para esta tela, ele já desenha o cabeçalho de novo.
+    if (!atual || !atual.perm || (redesenhoMarcadoPara && redesenhoMarcadoPara === atual)) return;
+    const minhaVez = vez;
+    try {
+      const perm = await permissoes.contexto(atual.obraId || null);
+      if (minhaVez !== vez) return;
+      atual.perm = perm;
+      await desenharCasca();
+    } catch (erro) {
+      console.error('Erro ao atualizar o cabeçalho:', erro);
+    }
+  }, 80);
+}
+
+function aoMudarDados(aviso) {
+  if (aviso.colecoes.has('tudo')) {
+    pilha.length = 0;
+    navegar();
+    return;
+  }
+  if (!atual) return;
+  if ([...aviso.colecoes].some((c) => atual.observa.has(c))) marcarRedesenho();
+  else if (['tijolos', 'contas', 'obras', 'membros', 'combinados'].some((c) => aviso.colecoes.has(c))) marcarCasca();
+}
+
+// ───────────────────────── service worker ─────────────────────────
+
+let registroSw = null;
+let pediuTroca = false;
+
+function oferecerVersaoNova(reg) {
+  ui.aviso('Nova versão: toque para atualizar.', {
+    tipo: 'info',
+    duracao: 0,
+    acao: {
+      rotulo: 'Atualizar',
+      fn: () => {
+        if (reg.waiting) {
+          pediuTroca = true;
+          reg.waiting.postMessage({ tipo: 'ativar' });
+        } else {
+          // Outra aba já trocou a versão (não há mais versão esperando): esta só precisa recarregar.
+          location.reload();
+        }
+      },
+    },
+  });
+}
+
+async function ligarServiceWorker() {
+  let sw;
+  try {
+    // Em moldura restrita, só ler esta propriedade já pode dar erro.
+    sw = window.isSecureContext && 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+  } catch {
+    sw = null;
+  }
+  if (!sw || new URLSearchParams(location.search).has('sem-sw')) return;
+  try {
+    const reg = await sw.register('sw.js');
+    registroSw = reg;
+    sw.addEventListener('controllerchange', () => {
+      if (pediuTroca) {
+        pediuTroca = false;
+        location.reload();
+      }
+    });
+    if (reg.waiting && sw.controller) oferecerVersaoNova(reg);
+    reg.addEventListener('updatefound', () => {
+      const novo = reg.installing;
+      if (!novo) return;
+      novo.addEventListener('statechange', () => {
+        if (novo.state === 'installed' && sw.controller) oferecerVersaoNova(reg);
+      });
+    });
+    let ultimaBusca = tempo.milissegundos();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && tempo.milissegundos() - ultimaBusca > 30 * 60 * 1000) {
+        ultimaBusca = tempo.milissegundos();
+        reg.update().catch(() => {});
+      }
+    });
+  } catch {
+    // Sem service worker (navegador antigo, moldura restrita): o app segue funcionando com internet.
+  }
+}
+
+/**
+ * Situação do uso sem internet, perguntada ao service worker.
+ * @returns {Promise<{disponivel: boolean, pronto: boolean, versao: string|null, total: number, noCache: number, naCopia: number}>}
+ */
+export async function estadoSemInternet() {
+  const nada = { disponivel: false, pronto: false, versao: null, total: 0, noCache: 0, naCopia: 0 };
+  let sw;
+  try {
+    sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+  } catch {
+    sw = null;
+  }
+  if (!sw) return nada;
+  const ativo = sw.controller || (registroSw && registroSw.active);
+  if (!ativo) return { ...nada, disponivel: true };
+  return new Promise((resolver) => {
+    const canal = new MessageChannel();
+    const relogio = setTimeout(() => resolver({ ...nada, disponivel: true }), 3000);
+    canal.port1.onmessage = (evento) => {
+      clearTimeout(relogio);
+      const e = evento.data || {};
+      const total = Number(e.total) || 0;
+      const noCache = Number(e.noCache) || 0;
+      const naCopia = Number(e.naCopia) || 0;
+      resolver({ disponivel: true, pronto: total > 0 && (noCache >= total || naCopia >= total), versao: e.versao || null, total, noCache, naCopia });
+    };
+    try {
+      ativo.postMessage({ tipo: 'estado' }, [canal.port2]);
+    } catch {
+      clearTimeout(relogio);
+      resolver({ ...nada, disponivel: true });
+    }
+  });
+}
+
+// ───────────────────────── partida ─────────────────────────
+
+let iniciado = false;
+
+/** Liga o app. Chamada uma vez, quando a página abre. */
+export async function iniciar() {
+  if (iniciado) return;
+  iniciado = true;
+  await dados.abrir();
+  ui.ligar(elTopo(), {
+    voltar: () => voltar(),
+    'ver-como': () => abrirVerComo(),
+    'sair-do-ver-como': () => sessao.sairDoVerComo(),
+  });
+  window.addEventListener('hashchange', () => navegar());
+  dados.aoMudar(aoMudarDados);
+  sessao.aoMudar(() => navegar({ manterRolagem: true }));
+  const primeiraTela = navegar();
+  // O service worker não fica esperando a carga do pacote de conteúdo: é registrado quando a primeira tela
+  // sai ou depois de 2 segundos, o que vier primeiro.
+  await Promise.race([primeiraTela.catch(() => {}), new Promise((resolver) => { setTimeout(resolver, 2000); })]);
+  ligarServiceWorker();
+  dados.pedirPersistencia();
+  await primeiraTela;
+}
+
+if (typeof document !== 'undefined') {
+  iniciar().catch((erro) => {
+    console.error('O app não conseguiu abrir:', erro);
+    const tela = elTela();
+    if (tela) {
+      tela.innerHTML = ui.vazio({ icone: 'alerta', titulo: 'O app não conseguiu abrir', texto: 'Feche e abra de novo. Se você estiver sem internet, abra uma vez com internet.' }).toString();
+    }
+  });
+}

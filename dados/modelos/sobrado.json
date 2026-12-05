@@ -1,0 +1,82 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "sobrado",
+  "nome": "Sobrado",
+  "palavras": ["sobrado", "casa de 2 andares", "casa de 2 pavimentos", "casa com 2 andares", "casa com 2 pavimentos"],
+  "metrosSoltos": "area",
+  "campos": [
+    { "campo": "area", "rotulo": "Área construída (todos os andares)", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 40, "maximo": 1500 },
+    { "campo": "quartos", "rotulo": "Quartos", "tipo": "inteiro", "padrao": 3, "minimo": 1, "maximo": 8 },
+    { "campo": "banheiros", "rotulo": "Banheiros", "tipo": "inteiro", "padrao": 2, "minimo": 1, "maximo": 6 },
+    { "campo": "pavimentos", "rotulo": "Andares", "tipo": "inteiro", "padrao": 2, "minimo": 2, "maximo": 3 },
+    { "campo": "peDireito", "rotulo": "Altura das paredes de cada andar", "tipo": "numero", "unidade": "m", "padrao": 2.8, "minimo": 2.4, "maximo": 4 }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área construída, somando os andares, em m²?" },
+    { "campo": "quartos", "texto": "Quantos quartos?" }
+  ],
+  "derivados": {
+    "areaTerreo": "area / pavimentos",
+    "perimetro": "4.4 * raiz(areaTerreo)",
+    "paredesExternas": "perimetro * peDireito * pavimentos",
+    "paredesInternas": "0.45 * area * peDireito",
+    "telhado": "areaTerreo * 1.25",
+    "lajes": "areaTerreo * (pavimentos - 1)",
+    "escadas": "pavimentos - 1",
+    "pontosEletricos": "teto(area * 0.7)",
+    "pontosHidraulicos": "6 * banheiros + 6",
+    "portas": "quartos + banheiros + 2",
+    "janelas": "quartos + banheiros + 3",
+    "banheirosEmCima": "max(1, banheiros - 1)",
+    "lavabos": "se(banheiros > 1, 1, 0)"
+  },
+  "areaDosLocais": "area * 0.84",
+  "porLocal": {
+    "perimetroLocal": "4.3 * raiz(areaLocal)",
+    "paredeLocal": "perimetroLocal * peDireito * 0.9"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" },
+    { "chave": "sala", "nome": "Sala", "tipo": "comodo", "peso": 1.6, "valores": { "azulejo": 0, "pintura": 1, "tetoDeLaje": 1 } },
+    { "chave": "cozinha", "nome": "Cozinha", "tipo": "comodo", "peso": 0.9, "valores": { "azulejo": 0.4, "pintura": 0.6, "tetoDeLaje": 1 } },
+    { "chave": "lavabo", "nome": "Lavabo", "tipo": "comodo", "quantos": "lavabos", "area": "2.5", "valores": { "azulejo": 1, "pintura": 0, "tetoDeLaje": 1 } },
+    { "chave": "servico", "nome": "Área de serviço", "tipo": "comodo", "peso": 0.4, "valores": { "azulejo": 0.4, "pintura": 0.6, "tetoDeLaje": 1 } },
+    { "chave": "escada", "nome": "Escada", "tipo": "parte" },
+    { "chave": "quarto", "nome": "Quarto", "tipo": "comodo", "quantos": "quartos", "peso": 1, "valores": { "azulejo": 0, "pintura": 1, "tetoDeLaje": 0 } },
+    { "chave": "banheiro", "nome": "Banheiro", "tipo": "comodo", "quantos": "banheirosEmCima", "area": "3.5", "valores": { "azulejo": 1, "pintura": 0, "tetoDeLaje": 0 } },
+    { "chave": "externa", "nome": "Área externa", "tipo": "externo" }
+  ],
+  "etapas": [
+    { "servico": "servicos-preliminares", "ordem": 1, "onde": ["geral"], "medida": "areaTerreo * 1.3" },
+    { "servico": "fundacao", "ordem": 2, "onde": ["geral"], "medida": "areaTerreo * 1.3" },
+    { "servico": "alvenaria", "ordem": 3, "onde": ["geral"], "medida": "(paredesExternas + paredesInternas) * 0.87" },
+    { "servico": "estrutura", "ordem": 3, "onde": ["geral"], "medida": "area" },
+    { "servico": "laje", "ordem": 4, "onde": ["geral"], "medida": "lajes" },
+    { "servico": "escada", "ordem": 4, "onde": ["escada"], "medida": "escadas" },
+    { "servico": "madeiramento", "ordem": 5, "onde": ["geral"], "medida": "telhado" },
+    { "servico": "telhamento", "ordem": 6, "onde": ["geral"], "medida": "telhado" },
+    { "servico": "calhas", "ordem": 7, "onde": ["geral"], "medida": "perimetro * 0.5" },
+    { "servico": "eletrica-tubulacao", "ordem": 7, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "hidraulica-tubulacao", "ordem": 7, "onde": ["geral"], "medida": "pontosHidraulicos" },
+    { "servico": "caixa-dagua", "ordem": 8, "onde": ["geral"], "medida": "1" },
+    { "servico": "reboco-interno", "ordem": 9, "onde": ["sala", "cozinha", "lavabo", "servico", "quarto", "banheiro"], "medida": "paredeLocal + areaLocal * tetoDeLaje" },
+    { "servico": "reboco-externo", "ordem": 9, "onde": ["externa"], "medida": "paredesExternas * 0.9" },
+    { "servico": "contrapiso", "ordem": 10, "onde": ["sala", "cozinha", "lavabo", "servico", "quarto", "banheiro"], "medida": "areaLocal" },
+    { "servico": "impermeabilizacao", "ordem": 11, "onde": ["lavabo", "banheiro"], "medida": "areaLocal * 1.6" },
+    { "servico": "forro", "ordem": 11, "onde": ["quarto", "banheiro"], "medida": "areaLocal" },
+    { "servico": "revestimento-parede", "ordem": 12, "onde": ["cozinha", "lavabo", "servico", "banheiro"], "medida": "paredeLocal * azulejo" },
+    { "servico": "piso-ceramico", "ordem": 13, "onde": ["sala", "cozinha", "lavabo", "servico", "quarto", "banheiro"], "medida": "areaLocal" },
+    { "servico": "janelas", "ordem": 14, "onde": ["geral"], "medida": "janelas" },
+    { "servico": "portas", "ordem": 15, "onde": ["geral"], "medida": "portas" },
+    { "servico": "pintura-interna", "ordem": 16, "onde": ["sala", "cozinha", "lavabo", "servico", "quarto"], "medida": "paredeLocal * pintura + areaLocal * tetoDeLaje" },
+    { "servico": "pintura-externa", "ordem": 16, "onde": ["externa"], "medida": "paredesExternas * 0.9" },
+    { "servico": "eletrica-fiacao", "ordem": 17, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "quadro-eletrico", "ordem": 17, "onde": ["geral"], "medida": "1" },
+    { "servico": "loucas-banheiro", "ordem": 18, "onde": ["lavabo", "banheiro"], "medida": "1" },
+    { "servico": "pia-cozinha", "ordem": 18, "onde": ["cozinha"], "medida": "1" },
+    { "servico": "tanque", "ordem": 18, "onde": ["servico"], "medida": "1" },
+    { "servico": "calcada", "ordem": 19, "onde": ["externa"], "medida": "perimetro * 0.8" },
+    { "servico": "limpeza-final", "ordem": 20, "onde": ["geral"], "medida": "area" }
+  ]
+}

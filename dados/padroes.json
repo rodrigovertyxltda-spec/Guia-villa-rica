@@ -1,0 +1,8 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "observacao": "Multiplicadores do preço de mercado conforme o padrão de acabamento da obra. Valores inventados para demonstração.",
+  "economico": { "material": 0.85, "mao-de-obra": 0.95 },
+  "medio": { "material": 1, "mao-de-obra": 1 },
+  "alto": { "material": 1.45, "mao-de-obra": 1.15 }
+}

@@ -1,0 +1,40 @@
+/* Estilos da área "tijolos" (loja de Tijolos, planos e travas de pagamento). O kit comum fica em base.css.
+   Só cores do tema (variáveis de base.css): o contraste vale no escuro e no claro. */
+
+.tijolos-saldo {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tijolos-plano {
+  margin-top: var(--e3);
+  padding-top: var(--e3);
+  border-top: 1px solid var(--linha);
+}
+.tijolos-plano > p { margin: 0; overflow-wrap: anywhere; }
+.tijolos-plano > p + p { margin-top: var(--e1); }
+
+/* Os botões do rodapé ocupam a largura toda: em 360 px eles ficam um embaixo do outro. */
+.tijolos-acoes { flex: 1 1 100%; min-width: 0; }
+
+/* O que entra no plano: lista simples com marcador. */
+.tijolos-incluso {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.tijolos-incluso li { overflow-wrap: anywhere; }
+
+/* Tabela de custos e extrato: o valor da direita nunca empurra a tela para os lados. */
+.tijolos-custos .lista-lado,
+[data-extrato] .lista-lado { white-space: nowrap; }
+.tijolos-custos .lista-texto,
+[data-extrato] .lista-texto { min-width: 0; }
+
+/* Folha de trava: o recado fica legível e os botões grandes. */
+[data-folha-de-trava] .folha-texto { margin: 0; }
+
+/* Cartão "seu plano está acabando" da tela inicial. */
+.aviso-do-plano .cartao-rodape > .botao { flex: 1 1 100%; }

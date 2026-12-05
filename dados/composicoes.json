@@ -1,0 +1,902 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "observacao": "Índices de consumo inventados para demonstração. Não vêm de tabela pública nem de projeto. Nos serviços estruturais há só quantidade global para orçamento: precisam de projeto e de responsável técnico.",
+  "campos": "porUnidade: consumo por unidade do serviço. fixo: quantidade que não muda com a medida. fase: ordem típica de execução, usada no modo livre. diasPorUnidade: duração em dias corridos, com uma equipe.",
+  "servicos": {
+    "demolicao": {
+      "nome": "Retirada do acabamento antigo",
+      "disciplina": "outras",
+      "unidade": "m²",
+      "oQueMedir": "área de piso e de parede a retirar",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 5,
+      "diasPorUnidade": 0.06,
+      "insumos": [
+        { "codigo": "saco-entulho", "descricao": "Saco de entulho", "unidade": "un", "categoria": "material", "porUnidade": 1.2 },
+        { "codigo": "cacamba", "descricao": "Caçamba de entulho (locação)", "unidade": "un", "categoria": "material", "porUnidade": 1, "fixo": true },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.05 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.1 }
+      ]
+    },
+    "retirada-telhado": {
+      "nome": "Retirada do telhado antigo",
+      "disciplina": "outras",
+      "unidade": "m²",
+      "oQueMedir": "área do telhado",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 5,
+      "diasPorUnidade": 0.035,
+      "insumos": [
+        { "codigo": "cacamba", "descricao": "Caçamba de entulho (locação)", "unidade": "un", "categoria": "material", "porUnidade": 0.0125 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.02 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.05 }
+      ]
+    },
+    "servicos-preliminares": {
+      "nome": "Limpeza do terreno e marcação da obra",
+      "disciplina": "outras",
+      "unidade": "m²",
+      "oQueMedir": "área da obra",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 10,
+      "diasPorUnidade": 0.05,
+      "insumos": [
+        { "codigo": "tabua", "descricao": "Tábua de madeira para obra", "unidade": "m", "categoria": "material", "porUnidade": 0.45 },
+        { "codigo": "pontalete", "descricao": "Pontalete de madeira", "unidade": "m", "categoria": "material", "porUnidade": 0.3 },
+        { "codigo": "prego", "descricao": "Prego", "unidade": "kg", "categoria": "material", "porUnidade": 0.02 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.025 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 }
+      ]
+    },
+    "fundacao": {
+      "nome": "Fundação",
+      "disciplina": "estrutura",
+      "unidade": "m²",
+      "oQueMedir": "área construída no chão",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 20,
+      "diasPorUnidade": 0.2,
+      "insumos": [
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 0.1 },
+        { "codigo": "aco", "descricao": "Aço para armadura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 7 },
+        { "codigo": "forma", "descricao": "Forma de madeira (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 0.35 },
+        { "codigo": "brita", "descricao": "Brita", "unidade": "m³", "categoria": "material", "porUnidade": 0.03 },
+        { "codigo": "impermeabilizante", "descricao": "Impermeabilizante", "unidade": "kg", "categoria": "material", "porUnidade": 0.25 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.12 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.2 },
+        { "codigo": "mo-armador", "descricao": "Armador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 }
+      ]
+    },
+    "muro-fundacao": {
+      "nome": "Fundação do muro",
+      "disciplina": "estrutura",
+      "unidade": "m",
+      "oQueMedir": "comprimento do muro",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 20,
+      "diasPorUnidade": 0.14,
+      "insumos": [
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 0.045 },
+        { "codigo": "aco", "descricao": "Aço para armadura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 3 },
+        { "codigo": "forma", "descricao": "Forma de madeira (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 0.4 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.07 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.12 },
+        { "codigo": "mo-armador", "descricao": "Armador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.025 }
+      ]
+    },
+    "galpao-fundacao": {
+      "nome": "Fundação do galpão",
+      "disciplina": "estrutura",
+      "unidade": "m²",
+      "oQueMedir": "área do galpão",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 20,
+      "diasPorUnidade": 0.045,
+      "insumos": [
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 0.045 },
+        { "codigo": "aco", "descricao": "Aço para armadura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 3.2 },
+        { "codigo": "forma", "descricao": "Forma de madeira (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 0.12 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.035 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 },
+        { "codigo": "mo-armador", "descricao": "Armador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.018 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.014 }
+      ]
+    },
+    "arrimo": {
+      "nome": "Muro de arrimo",
+      "disciplina": "estrutura",
+      "unidade": "m²",
+      "oQueMedir": "área da face do muro",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 25,
+      "diasPorUnidade": 0.3,
+      "insumos": [
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 0.35 },
+        { "codigo": "aco", "descricao": "Aço para armadura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 28 },
+        { "codigo": "forma", "descricao": "Forma de madeira (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 2 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.28 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.45 },
+        { "codigo": "mo-armador", "descricao": "Armador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.16 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.22 }
+      ]
+    },
+    "piscina": {
+      "nome": "Piscina (estrutura)",
+      "disciplina": "estrutura",
+      "unidade": "m²",
+      "oQueMedir": "área do espelho de água",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 25,
+      "diasPorUnidade": 0.7,
+      "insumos": [
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 0.45 },
+        { "codigo": "aco", "descricao": "Aço para armadura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 38 },
+        { "codigo": "forma", "descricao": "Forma de madeira (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 1.6 },
+        { "codigo": "impermeabilizante", "descricao": "Impermeabilizante", "unidade": "kg", "categoria": "material", "porUnidade": 6 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.7 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1 },
+        { "codigo": "mo-armador", "descricao": "Armador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.3 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.25 }
+      ]
+    },
+    "alvenaria": {
+      "nome": "Paredes de bloco cerâmico",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área de parede",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 30,
+      "diasPorUnidade": 0.075,
+      "insumos": [
+        { "codigo": "bloco-ceramico", "descricao": "Bloco cerâmico de vedação", "unidade": "un", "categoria": "material", "porUnidade": 27 },
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.07 },
+        { "codigo": "cal", "descricao": "Cal hidratada (saco de 20 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.09 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.018 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.13 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.11 }
+      ]
+    },
+    "alvenaria-bloco": {
+      "nome": "Parede de bloco de concreto",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área de parede",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 30,
+      "diasPorUnidade": 0.06,
+      "insumos": [
+        { "codigo": "bloco-concreto", "descricao": "Bloco de concreto de vedação", "unidade": "un", "categoria": "material", "porUnidade": 13.5 },
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.06 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.015 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.1 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.09 }
+      ]
+    },
+    "estrutura": {
+      "nome": "Pilares, vigas e cintas",
+      "disciplina": "estrutura",
+      "unidade": "m²",
+      "oQueMedir": "área construída",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 30,
+      "diasPorUnidade": 0.17,
+      "insumos": [
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 0.055 },
+        { "codigo": "aco", "descricao": "Aço para armadura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 5.5 },
+        { "codigo": "forma", "descricao": "Forma de madeira (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 0.7 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.08 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.14 },
+        { "codigo": "mo-armador", "descricao": "Armador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.08 }
+      ]
+    },
+    "muro-pilares": {
+      "nome": "Pilares e cinta do muro",
+      "disciplina": "estrutura",
+      "unidade": "m²",
+      "oQueMedir": "área do muro",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 32,
+      "diasPorUnidade": 0.05,
+      "insumos": [
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 0.018 },
+        { "codigo": "aco", "descricao": "Aço para armadura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 1.6 },
+        { "codigo": "forma", "descricao": "Forma de madeira (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 0.22 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.035 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.05 },
+        { "codigo": "mo-armador", "descricao": "Armador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.018 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.022 }
+      ]
+    },
+    "estrutura-metalica": {
+      "nome": "Estrutura metálica",
+      "disciplina": "estrutura",
+      "unidade": "m²",
+      "oQueMedir": "área coberta",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 30,
+      "diasPorUnidade": 0.05,
+      "insumos": [
+        { "codigo": "aco-estrutura", "descricao": "Aço da estrutura metálica (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 22 },
+        { "codigo": "chumbador", "descricao": "Chumbadores e parafusos da estrutura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 0.5 },
+        { "codigo": "tinta-anticorrosiva", "descricao": "Tinta de fundo anticorrosiva", "unidade": "L", "categoria": "material", "porUnidade": 0.08 },
+        { "codigo": "mo-serralheiro", "descricao": "Serralheiro montador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.04 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.04 }
+      ]
+    },
+    "laje": {
+      "nome": "Laje",
+      "disciplina": "estrutura",
+      "unidade": "m²",
+      "oQueMedir": "área da laje",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 35,
+      "diasPorUnidade": 0.12,
+      "insumos": [
+        { "codigo": "laje-pre", "descricao": "Laje pré-fabricada (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 0.05 },
+        { "codigo": "aco", "descricao": "Aço para armadura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 2.2 },
+        { "codigo": "escoramento", "descricao": "Escoramento (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.07 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.12 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.05 },
+        { "codigo": "mo-armador", "descricao": "Armador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.025 }
+      ]
+    },
+    "escada": {
+      "nome": "Escada de concreto",
+      "disciplina": "estrutura",
+      "unidade": "un",
+      "oQueMedir": "quantidade de escadas",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 36,
+      "diasPorUnidade": 6,
+      "insumos": [
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 1.3 },
+        { "codigo": "aco", "descricao": "Aço para armadura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 95 },
+        { "codigo": "forma", "descricao": "Forma de madeira (área total)", "unidade": "m²", "categoria": "material", "porUnidade": 13 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 2.5 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 3.5 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 3 },
+        { "codigo": "mo-armador", "descricao": "Armador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1.5 }
+      ]
+    },
+    "madeiramento": {
+      "nome": "Madeiramento do telhado",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área do telhado",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 40,
+      "diasPorUnidade": 0.07,
+      "insumos": [
+        { "codigo": "terca", "descricao": "Terça de madeira para telhado", "unidade": "m", "categoria": "material", "porUnidade": 0.55 },
+        { "codigo": "caibro", "descricao": "Caibro de madeira para telhado", "unidade": "m", "categoria": "material", "porUnidade": 2.1 },
+        { "codigo": "ripa", "descricao": "Ripa de madeira para telhado", "unidade": "m", "categoria": "material", "porUnidade": 3.3 },
+        { "codigo": "prego", "descricao": "Prego", "unidade": "kg", "categoria": "material", "porUnidade": 0.12 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 }
+      ]
+    },
+    "telhamento": {
+      "nome": "Colocação das telhas",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área do telhado",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 42,
+      "diasPorUnidade": 0.04,
+      "insumos": [
+        { "codigo": "telha-ceramica", "descricao": "Telha cerâmica", "unidade": "un", "categoria": "material", "porUnidade": 16.5 },
+        { "codigo": "cumeeira-ceramica", "descricao": "Cumeeira cerâmica", "unidade": "un", "categoria": "material", "porUnidade": 0.35 },
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.012 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.003 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.035 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.035 }
+      ]
+    },
+    "telha-metalica": {
+      "nome": "Cobertura de telha metálica",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área do telhado",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 42,
+      "diasPorUnidade": 0.015,
+      "insumos": [
+        { "codigo": "telha-metalica", "descricao": "Telha metálica", "unidade": "m²", "categoria": "material", "porUnidade": 1.08 },
+        { "codigo": "parafuso-telha", "descricao": "Parafuso de fixação de telha metálica", "unidade": "un", "categoria": "material", "porUnidade": 5 },
+        { "codigo": "cumeeira-metalica", "descricao": "Cumeeira metálica", "unidade": "m", "categoria": "material", "porUnidade": 0.09 },
+        { "codigo": "mo-serralheiro", "descricao": "Serralheiro montador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.014 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.018 }
+      ]
+    },
+    "calhas": {
+      "nome": "Calhas e rufos",
+      "disciplina": "arquitetura",
+      "unidade": "m",
+      "oQueMedir": "comprimento de calha",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 44,
+      "diasPorUnidade": 0.07,
+      "insumos": [
+        { "codigo": "calha", "descricao": "Calha de chapa galvanizada", "unidade": "m", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "rufo", "descricao": "Rufo de chapa galvanizada", "unidade": "m", "categoria": "material", "porUnidade": 0.5 },
+        { "codigo": "parafuso", "descricao": "Parafuso com bucha", "unidade": "un", "categoria": "material", "porUnidade": 3 },
+        { "codigo": "mo-instalador", "descricao": "Instalador de forro, calha e esquadria", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.045 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.025 }
+      ]
+    },
+    "fechamento-metalico": {
+      "nome": "Fechamento lateral de telha metálica",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área do fechamento",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 45,
+      "diasPorUnidade": 0.018,
+      "insumos": [
+        { "codigo": "telha-metalica", "descricao": "Telha metálica", "unidade": "m²", "categoria": "material", "porUnidade": 1.08 },
+        { "codigo": "parafuso-telha", "descricao": "Parafuso de fixação de telha metálica", "unidade": "un", "categoria": "material", "porUnidade": 5 },
+        { "codigo": "mo-serralheiro", "descricao": "Serralheiro montador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.016 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.016 }
+      ]
+    },
+    "eletrica-tubulacao": {
+      "nome": "Elétrica: eletrodutos e caixas",
+      "disciplina": "eletrica",
+      "unidade": "ponto",
+      "oQueMedir": "quantidade de pontos (tomadas, interruptores e luz)",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 50,
+      "diasPorUnidade": 0.08,
+      "insumos": [
+        { "codigo": "eletroduto", "descricao": "Eletroduto corrugado", "unidade": "m", "categoria": "material", "porUnidade": 3.5 },
+        { "codigo": "caixa-luz", "descricao": "Caixa de luz de embutir", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "mo-eletricista", "descricao": "Eletricista", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.045 }
+      ]
+    },
+    "hidraulica-tubulacao": {
+      "nome": "Hidráulica: canos de água e de esgoto",
+      "disciplina": "hidraulica",
+      "unidade": "ponto",
+      "oQueMedir": "quantidade de pontos de água e de esgoto",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 50,
+      "diasPorUnidade": 0.35,
+      "insumos": [
+        { "codigo": "tubo-agua", "descricao": "Tubo de PVC para água", "unidade": "m", "categoria": "material", "porUnidade": 3.5 },
+        { "codigo": "tubo-esgoto", "descricao": "Tubo de PVC para esgoto", "unidade": "m", "categoria": "material", "porUnidade": 2.5 },
+        { "codigo": "conexao-pvc", "descricao": "Conexão de PVC", "unidade": "un", "categoria": "material", "porUnidade": 5 },
+        { "codigo": "registro", "descricao": "Registro", "unidade": "un", "categoria": "material", "porUnidade": 0.25 },
+        { "codigo": "adesivo-pvc", "descricao": "Adesivo para PVC", "unidade": "un", "categoria": "material", "porUnidade": 0.06 },
+        { "codigo": "mo-encanador", "descricao": "Encanador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.22 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.12 }
+      ]
+    },
+    "caixa-dagua": {
+      "nome": "Caixa d'água e caixas de esgoto",
+      "disciplina": "hidraulica",
+      "unidade": "un",
+      "oQueMedir": "quantidade de conjuntos",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 52,
+      "diasPorUnidade": 2,
+      "insumos": [
+        { "codigo": "caixa-dagua", "descricao": "Caixa d'água", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "caixa-esgoto", "descricao": "Caixa de gordura ou de inspeção", "unidade": "un", "categoria": "material", "porUnidade": 2 },
+        { "codigo": "tubo-esgoto", "descricao": "Tubo de PVC para esgoto", "unidade": "m", "categoria": "material", "porUnidade": 12 },
+        { "codigo": "conexao-pvc", "descricao": "Conexão de PVC", "unidade": "un", "categoria": "material", "porUnidade": 10 },
+        { "codigo": "boia", "descricao": "Torneira de boia", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "mo-encanador", "descricao": "Encanador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1 }
+      ]
+    },
+    "reboco-interno": {
+      "nome": "Chapisco e reboco",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área de parede",
+      "cobreInstalacoes": true,
+      "estrutural": false,
+      "fase": 60,
+      "diasPorUnidade": 0.07,
+      "insumos": [
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.12 },
+        { "codigo": "cal", "descricao": "Cal hidratada (saco de 20 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.12 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.03 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.12 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.09 }
+      ]
+    },
+    "reboco-externo": {
+      "nome": "Chapisco e reboco externo",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área de parede",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 60,
+      "diasPorUnidade": 0.065,
+      "insumos": [
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.13 },
+        { "codigo": "cal", "descricao": "Cal hidratada (saco de 20 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.12 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.032 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.12 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.09 }
+      ]
+    },
+    "contrapiso": {
+      "nome": "Contrapiso",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área do piso",
+      "cobreInstalacoes": true,
+      "estrutural": false,
+      "fase": 65,
+      "diasPorUnidade": 0.06,
+      "insumos": [
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.25 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.05 },
+        { "codigo": "brita", "descricao": "Brita", "unidade": "m³", "categoria": "material", "porUnidade": 0.03 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.07 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.07 }
+      ]
+    },
+    "piso-concreto": {
+      "nome": "Piso de concreto",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área do piso",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 65,
+      "diasPorUnidade": 0.025,
+      "insumos": [
+        { "codigo": "concreto", "descricao": "Concreto usinado (volume total)", "unidade": "m³", "categoria": "material", "porUnidade": 0.1 },
+        { "codigo": "tela-aco", "descricao": "Tela de aço para piso de concreto", "unidade": "m²", "categoria": "material", "porUnidade": 1.1 },
+        { "codigo": "lona", "descricao": "Lona plástica", "unidade": "m²", "categoria": "material", "porUnidade": 1.1 },
+        { "codigo": "brita", "descricao": "Brita", "unidade": "m³", "categoria": "material", "porUnidade": 0.05 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.035 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 }
+      ]
+    },
+    "impermeabilizacao": {
+      "nome": "Impermeabilização de área molhada",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área a impermeabilizar",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 67,
+      "diasPorUnidade": 0.15,
+      "insumos": [
+        { "codigo": "impermeabilizante", "descricao": "Impermeabilizante", "unidade": "kg", "categoria": "material", "porUnidade": 3.5 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.07 }
+      ]
+    },
+    "forro": {
+      "nome": "Forro de PVC",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área do teto",
+      "cobreInstalacoes": true,
+      "estrutural": false,
+      "fase": 70,
+      "diasPorUnidade": 0.06,
+      "insumos": [
+        { "codigo": "forro-pvc", "descricao": "Forro de PVC", "unidade": "m²", "categoria": "material", "porUnidade": 1.08 },
+        { "codigo": "estrutura-forro", "descricao": "Estrutura de sustentação do forro", "unidade": "m", "categoria": "material", "porUnidade": 2.2 },
+        { "codigo": "arremate-forro", "descricao": "Arremate de forro", "unidade": "m", "categoria": "material", "porUnidade": 0.9 },
+        { "codigo": "parafuso", "descricao": "Parafuso com bucha", "unidade": "un", "categoria": "material", "porUnidade": 12 },
+        { "codigo": "mo-instalador", "descricao": "Instalador de forro, calha e esquadria", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.07 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.035 }
+      ]
+    },
+    "revestimento-parede": {
+      "nome": "Azulejo (revestimento de parede)",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área de parede",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 72,
+      "diasPorUnidade": 0.1,
+      "insumos": [
+        { "codigo": "revestimento-ceramico", "descricao": "Revestimento cerâmico de parede (azulejo)", "unidade": "m²", "categoria": "material", "porUnidade": 1.1 },
+        { "codigo": "argamassa-colante", "descricao": "Argamassa colante (saco de 20 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.25 },
+        { "codigo": "rejunte", "descricao": "Rejunte", "unidade": "kg", "categoria": "material", "porUnidade": 0.35 },
+        { "codigo": "mo-azulejista", "descricao": "Azulejista", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.14 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 }
+      ]
+    },
+    "piso-ceramico": {
+      "nome": "Piso cerâmico e rodapé",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área do piso",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 75,
+      "diasPorUnidade": 0.08,
+      "insumos": [
+        { "codigo": "piso-ceramico", "descricao": "Piso cerâmico", "unidade": "m²", "categoria": "material", "porUnidade": 1.15 },
+        { "codigo": "argamassa-colante", "descricao": "Argamassa colante (saco de 20 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.25 },
+        { "codigo": "rejunte", "descricao": "Rejunte", "unidade": "kg", "categoria": "material", "porUnidade": 0.35 },
+        { "codigo": "mo-azulejista", "descricao": "Azulejista", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.12 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.06 }
+      ]
+    },
+    "janelas": {
+      "nome": "Janelas",
+      "disciplina": "arquitetura",
+      "unidade": "un",
+      "oQueMedir": "quantidade de janelas",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 78,
+      "diasPorUnidade": 0.5,
+      "insumos": [
+        { "codigo": "janela", "descricao": "Janela de alumínio com vidro", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.1 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.02 },
+        { "codigo": "mo-instalador", "descricao": "Instalador de forro, calha e esquadria", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.3 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.25 }
+      ]
+    },
+    "portas": {
+      "nome": "Portas",
+      "disciplina": "arquitetura",
+      "unidade": "un",
+      "oQueMedir": "quantidade de portas",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 80,
+      "diasPorUnidade": 0.6,
+      "insumos": [
+        { "codigo": "porta-madeira", "descricao": "Porta de madeira completa (folha, batente e guarnição)", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "fechadura", "descricao": "Fechadura com maçaneta", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "espuma-expansiva", "descricao": "Espuma expansiva", "unidade": "un", "categoria": "material", "porUnidade": 0.5 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.6 }
+      ]
+    },
+    "portao": {
+      "nome": "Portão metálico",
+      "disciplina": "arquitetura",
+      "unidade": "un",
+      "oQueMedir": "quantidade de portões",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 80,
+      "diasPorUnidade": 2,
+      "insumos": [
+        { "codigo": "portao-metalico", "descricao": "Portão metálico", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "mo-serralheiro", "descricao": "Serralheiro montador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1 }
+      ]
+    },
+    "pintura-interna": {
+      "nome": "Pintura interna",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área a pintar",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 85,
+      "diasPorUnidade": 0.055,
+      "insumos": [
+        { "codigo": "massa-corrida", "descricao": "Massa corrida", "unidade": "kg", "categoria": "material", "porUnidade": 0.6 },
+        { "codigo": "selador", "descricao": "Selador acrílico", "unidade": "L", "categoria": "material", "porUnidade": 0.1 },
+        { "codigo": "tinta-acrilica", "descricao": "Tinta acrílica", "unidade": "L", "categoria": "material", "porUnidade": 0.2 },
+        { "codigo": "lixa", "descricao": "Lixa", "unidade": "un", "categoria": "material", "porUnidade": 0.15 },
+        { "codigo": "mo-pintor", "descricao": "Pintor", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.07 }
+      ]
+    },
+    "pintura-externa": {
+      "nome": "Pintura externa",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área a pintar",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 85,
+      "diasPorUnidade": 0.04,
+      "insumos": [
+        { "codigo": "selador", "descricao": "Selador acrílico", "unidade": "L", "categoria": "material", "porUnidade": 0.12 },
+        { "codigo": "tinta-acrilica", "descricao": "Tinta acrílica", "unidade": "L", "categoria": "material", "porUnidade": 0.25 },
+        { "codigo": "mo-pintor", "descricao": "Pintor", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.05 }
+      ]
+    },
+    "eletrica-fiacao": {
+      "nome": "Elétrica: fios, tomadas e disjuntores",
+      "disciplina": "eletrica",
+      "unidade": "ponto",
+      "oQueMedir": "quantidade de pontos (tomadas, interruptores e luz)",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 90,
+      "diasPorUnidade": 0.09,
+      "insumos": [
+        { "codigo": "cabo-eletrico", "descricao": "Cabo elétrico flexível", "unidade": "m", "categoria": "material", "porUnidade": 14 },
+        { "codigo": "tomada-interruptor", "descricao": "Tomada ou interruptor com placa", "unidade": "un", "categoria": "material", "porUnidade": 0.75 },
+        { "codigo": "luminaria", "descricao": "Ponto de luz (bocal ou plafon)", "unidade": "un", "categoria": "material", "porUnidade": 0.25 },
+        { "codigo": "disjuntor", "descricao": "Disjuntor", "unidade": "un", "categoria": "material", "porUnidade": 0.12 },
+        { "codigo": "fita-isolante", "descricao": "Fita isolante", "unidade": "un", "categoria": "material", "porUnidade": 0.04 },
+        { "codigo": "mo-eletricista", "descricao": "Eletricista", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.08 }
+      ]
+    },
+    "quadro-eletrico": {
+      "nome": "Quadro de luz e entrada de energia",
+      "disciplina": "eletrica",
+      "unidade": "un",
+      "oQueMedir": "quantidade de quadros",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 90,
+      "diasPorUnidade": 2,
+      "insumos": [
+        { "codigo": "quadro-luz", "descricao": "Quadro de distribuição", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "kit-entrada-energia", "descricao": "Kit de entrada de energia (poste e caixa do medidor)", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "cabo-entrada", "descricao": "Cabo elétrico para entrada e chuveiro", "unidade": "m", "categoria": "material", "porUnidade": 25 },
+        { "codigo": "mo-eletricista", "descricao": "Eletricista", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1.5 }
+      ]
+    },
+    "loucas-banheiro": {
+      "nome": "Louças e metais do banheiro",
+      "disciplina": "hidraulica",
+      "unidade": "un",
+      "oQueMedir": "quantidade de banheiros",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 92,
+      "diasPorUnidade": 1,
+      "insumos": [
+        { "codigo": "vaso-sanitario", "descricao": "Vaso sanitário com caixa acoplada", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "lavatorio", "descricao": "Lavatório", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "torneira", "descricao": "Torneira", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "chuveiro", "descricao": "Chuveiro elétrico", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "sifao-engate", "descricao": "Sifão e engate flexível (jogo)", "unidade": "un", "categoria": "material", "porUnidade": 2 },
+        { "codigo": "mo-encanador", "descricao": "Encanador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.7 }
+      ]
+    },
+    "pia-cozinha": {
+      "nome": "Pia da cozinha",
+      "disciplina": "hidraulica",
+      "unidade": "un",
+      "oQueMedir": "quantidade de pias",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 92,
+      "diasPorUnidade": 1,
+      "insumos": [
+        { "codigo": "pia-cozinha", "descricao": "Pia de cozinha com cuba", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "torneira", "descricao": "Torneira", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "sifao-engate", "descricao": "Sifão e engate flexível (jogo)", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "mo-encanador", "descricao": "Encanador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.5 }
+      ]
+    },
+    "tanque": {
+      "nome": "Tanque",
+      "disciplina": "hidraulica",
+      "unidade": "un",
+      "oQueMedir": "quantidade de tanques",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 92,
+      "diasPorUnidade": 1,
+      "insumos": [
+        { "codigo": "tanque", "descricao": "Tanque de lavar roupa", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "torneira", "descricao": "Torneira", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "sifao-engate", "descricao": "Sifão e engate flexível (jogo)", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "mo-encanador", "descricao": "Encanador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.4 }
+      ]
+    },
+    "calcada": {
+      "nome": "Calçada",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área de calçada",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 95,
+      "diasPorUnidade": 0.07,
+      "insumos": [
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.3 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.045 },
+        { "codigo": "brita", "descricao": "Brita", "unidade": "m³", "categoria": "material", "porUnidade": 0.05 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.08 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.08 }
+      ]
+    },
+    "limpeza-final": {
+      "nome": "Limpeza final",
+      "disciplina": "outras",
+      "unidade": "m²",
+      "oQueMedir": "área da obra",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 99,
+      "diasPorUnidade": 0.03,
+      "insumos": [
+        { "codigo": "kit-limpeza", "descricao": "Material de limpeza (kit)", "unidade": "un", "categoria": "material", "porUnidade": 1, "fixo": true },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.03 }
+      ]
+    },
+    "cerca-mouroes": {
+      "nome": "Mourões da cerca",
+      "disciplina": "outras",
+      "unidade": "m",
+      "oQueMedir": "comprimento da cerca",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 20,
+      "diasPorUnidade": 0.014,
+      "insumos": [
+        { "codigo": "mourao-eucalipto", "descricao": "Mourão de eucalipto tratado", "unidade": "un", "categoria": "material", "porUnidade": 0.4 },
+        { "codigo": "mourao-reforcado", "descricao": "Mourão reforçado de eucalipto tratado (esticador ou de porteira)", "unidade": "un", "categoria": "material", "porUnidade": 0.02 },
+        { "codigo": "mo-cerqueiro", "descricao": "Cerqueiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.014 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.014 }
+      ]
+    },
+    "cerca-arame": {
+      "nome": "Fios de arame liso",
+      "disciplina": "outras",
+      "unidade": "m",
+      "oQueMedir": "comprimento da cerca vezes a quantidade de fios",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 30,
+      "diasPorUnidade": 0.002,
+      "insumos": [
+        { "codigo": "arame-liso", "descricao": "Arame liso para cerca", "unidade": "m", "categoria": "material", "porUnidade": 1.05 },
+        { "codigo": "grampo-cerca", "descricao": "Grampo para cerca", "unidade": "kg", "categoria": "material", "porUnidade": 0.004 },
+        { "codigo": "catraca", "descricao": "Catraca esticadora de arame", "unidade": "un", "categoria": "material", "porUnidade": 0.01 },
+        { "codigo": "mo-cerqueiro", "descricao": "Cerqueiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.003 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.003 }
+      ]
+    },
+    "cerca-arame-farpado": {
+      "nome": "Fios de arame farpado",
+      "disciplina": "outras",
+      "unidade": "m",
+      "oQueMedir": "comprimento da cerca vezes a quantidade de fios",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 30,
+      "diasPorUnidade": 0.002,
+      "insumos": [
+        { "codigo": "arame-farpado", "descricao": "Arame farpado", "unidade": "m", "categoria": "material", "porUnidade": 1.05 },
+        { "codigo": "grampo-cerca", "descricao": "Grampo para cerca", "unidade": "kg", "categoria": "material", "porUnidade": 0.006 },
+        { "codigo": "mo-cerqueiro", "descricao": "Cerqueiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.003 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.003 }
+      ]
+    },
+    "curral-mouroes": {
+      "nome": "Mourões do curral",
+      "disciplina": "outras",
+      "unidade": "m",
+      "oQueMedir": "comprimento do lado",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 20,
+      "diasPorUnidade": 0.06,
+      "insumos": [
+        { "codigo": "mourao-curral", "descricao": "Mourão de eucalipto tratado para curral", "unidade": "un", "categoria": "material", "porUnidade": 0.55 },
+        { "codigo": "mo-cerqueiro", "descricao": "Cerqueiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.045 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.045 }
+      ]
+    },
+    "curral-reguas": {
+      "nome": "Réguas do curral",
+      "disciplina": "outras",
+      "unidade": "m",
+      "oQueMedir": "comprimento do lado vezes a quantidade de réguas",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 30,
+      "diasPorUnidade": 0.008,
+      "insumos": [
+        { "codigo": "regua-eucalipto", "descricao": "Régua de eucalipto tratado", "unidade": "m", "categoria": "material", "porUnidade": 1.05 },
+        { "codigo": "parafuso-frances", "descricao": "Parafuso francês com porca e arruela", "unidade": "un", "categoria": "material", "porUnidade": 0.5 },
+        { "codigo": "mo-cerqueiro", "descricao": "Cerqueiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.01 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.01 }
+      ]
+    },
+    "porteira": {
+      "nome": "Porteira",
+      "disciplina": "outras",
+      "unidade": "un",
+      "oQueMedir": "quantidade de porteiras",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 40,
+      "diasPorUnidade": 1,
+      "insumos": [
+        { "codigo": "porteira", "descricao": "Porteira de madeira", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "mourao-reforcado", "descricao": "Mourão reforçado de eucalipto tratado (esticador ou de porteira)", "unidade": "un", "categoria": "material", "porUnidade": 2 },
+        { "codigo": "ferragem-porteira", "descricao": "Ferragens de porteira (dobradiças e tranca)", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "mo-cerqueiro", "descricao": "Cerqueiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.5 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.5 }
+      ]
+    },
+    "brete": {
+      "nome": "Brete (corredor de manejo)",
+      "disciplina": "outras",
+      "unidade": "m",
+      "oQueMedir": "comprimento do brete",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 45,
+      "diasPorUnidade": 0.3,
+      "insumos": [
+        { "codigo": "mourao-curral", "descricao": "Mourão de eucalipto tratado para curral", "unidade": "un", "categoria": "material", "porUnidade": 1.1 },
+        { "codigo": "regua-eucalipto", "descricao": "Régua de eucalipto tratado", "unidade": "m", "categoria": "material", "porUnidade": 12.6 },
+        { "codigo": "parafuso-frances", "descricao": "Parafuso francês com porca e arruela", "unidade": "un", "categoria": "material", "porUnidade": 6 },
+        { "codigo": "mo-cerqueiro", "descricao": "Cerqueiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.15 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.15 }
+      ]
+    },
+    "cocho": {
+      "nome": "Cocho",
+      "disciplina": "outras",
+      "unidade": "m",
+      "oQueMedir": "comprimento do cocho",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 50,
+      "diasPorUnidade": 0.25,
+      "insumos": [
+        { "codigo": "tabua-cocho", "descricao": "Tábua de madeira tratada para cocho", "unidade": "m", "categoria": "material", "porUnidade": 4.2 },
+        { "codigo": "mourao-eucalipto", "descricao": "Mourão de eucalipto tratado", "unidade": "un", "categoria": "material", "porUnidade": 0.7 },
+        { "codigo": "prego", "descricao": "Prego", "unidade": "kg", "categoria": "material", "porUnidade": 0.08 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.13 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.13 }
+      ]
+    },
+    "cocho-cobertura": {
+      "nome": "Cobertura do cocho",
+      "disciplina": "outras",
+      "unidade": "m²",
+      "oQueMedir": "área da cobertura",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 55,
+      "diasPorUnidade": 0.08,
+      "insumos": [
+        { "codigo": "esteio-eucalipto", "descricao": "Esteio de eucalipto tratado", "unidade": "un", "categoria": "material", "porUnidade": 0.22 },
+        { "codigo": "caibro", "descricao": "Caibro de madeira para telhado", "unidade": "m", "categoria": "material", "porUnidade": 1.4 },
+        { "codigo": "telha-fibrocimento", "descricao": "Telha ondulada de fibrocimento", "unidade": "m²", "categoria": "material", "porUnidade": 1.15 },
+        { "codigo": "parafuso-telheiro", "descricao": "Parafuso telheiro com vedação", "unidade": "un", "categoria": "material", "porUnidade": 4 },
+        { "codigo": "prego", "descricao": "Prego", "unidade": "kg", "categoria": "material", "porUnidade": 0.05 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.08 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.08 }
+      ]
+    }
+  }
+}

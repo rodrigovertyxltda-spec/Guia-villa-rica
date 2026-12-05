@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Ilustração de exemplo de uma casa">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8B3DFF"/>
+      <stop offset="1" stop-color="#2F6BFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="#0E1226"/>
+  <g fill="none" stroke="#1E2340" stroke-width="1">
+    <path d="M0 320h640M0 280h640M0 240h640M0 200h640M0 160h640M0 120h640M0 80h640M0 40h640"/>
+    <path d="M80 0v400M160 0v400M240 0v400M320 0v400M400 0v400M480 0v400M560 0v400"/>
+  </g>
+  <g stroke="#EEF0FA" stroke-width="3" stroke-linejoin="round">
+    <path d="M200 290l120 40 140-50v-100l-140 50-120-40z" fill="#161B36"/>
+    <path d="M320 230v100" fill="none"/>
+    <path d="M186 196l134-76 154 56-154 58z" fill="url(#g)"/>
+    <path d="M236 302v-52l40 13v52z" fill="#0E1226"/>
+    <path d="M356 262l60-21v40l-60 21z" fill="#0E1226"/>
+  </g>
+  <text x="320" y="376" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#FFCB7A">ILUSTRAÇÃO DE EXEMPLO</text>
+</svg>
