@@ -2,7 +2,7 @@
    Tela inicial "como app de banco" e barra de baixo "como o WhatsApp" (decisão do dono, 06/12/2026). */
 
 /* ───────── cabeçalho da tela inicial (cor da marca) ───────── */
-/* O cabeçalho é alto (saldo e botões): não fica grudado no alto ao rolar, para não tomar a tela. */
+/* Uma linha só: marca, "Olá", saldo pequeno dos Tijolos do app, olho, sino e ajustes. Não fica grudado no alto. */
 .topo.topo-proprio {
   position: relative;
   background: var(--degrade-botao);
@@ -15,7 +15,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--e2);
-  padding: var(--e1) var(--e3) var(--e4);
+  padding: var(--e1) var(--e2) var(--e1) var(--e3);
   color: #FFFFFF;
 }
 .banco :focus-visible { outline-color: #FFFFFF; }
@@ -23,16 +23,20 @@
   display: flex;
   align-items: center;
   gap: var(--e2);
-  min-height: 56px;
+  min-height: 52px;
 }
 .banco-marca { padding-left: var(--e1); }
 .banco .logo { color: #FFFFFF; height: 24px; }
 /* O "l" do desenho é o degradê da marca: no fundo da marca ele fica branco. */
 .banco .logo rect { fill: #FFFFFF; }
+/* Sem reticências: com o saldo grande ou o nome comprido, o "Olá" desce para a segunda linha em vez de cortar. */
 .banco-ola {
   flex: 1 1 0;
   min-width: 0;
   color: #FFFFFF;
+  display: block;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 .banco-icone {
   position: relative;
@@ -57,86 +61,244 @@
   text-align: center;
 }
 
-/* Saldo dos Tijolos do app: fundo mais escuro que o da marca (o texto branco fica ainda mais legível). */
-.banco-saldo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--e3);
+/* Saldo pequeno dos Tijolos do app (decisão do dono, 06/12/2026): ícone do tijolo e o número, ao lado do olho.
+   Fundo mais escuro que o da marca (o texto branco fica mais legível); saldo zero em cor de alerta. */
+.saldo-lado { gap: 2px; }
+.saldo-botao {
+  display: inline-flex;
   align-items: center;
-  padding: var(--e2) var(--e3) var(--e3) var(--e4);
-  border-radius: var(--raio);
+  gap: 6px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
   background: rgba(7, 10, 23, 0.3);
+  color: #FFFFFF;
+  font-family: var(--fonte-titulo);
+  font-size: var(--letra);
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.banco-saldo-topo {
-  grid-column: 1 / -1;
+.saldo-botao:hover { background: rgba(7, 10, 23, 0.42); }
+.saldo-botao .icone { width: 20px; height: 20px; flex: none; }
+.saldo-botao.saldo-zerado { background: #FFE2A8; color: #3D2600; }
+.saldo-botao.saldo-zerado:focus-visible { outline-color: #FFE2A8; }
+.saldo-olho[aria-pressed='true'] { background: rgba(7, 10, 23, 0.3); }
+
+/* ───────── calculadora "Quanto custa a sua obra?" (cor da marca) ───────── */
+.calc {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--e2);
-}
-.banco-rotulo {
-  margin: 0;
-  font-family: var(--fonte-rotulo);
-  font-size: var(--letra-pp);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-.banco-olho {
-  margin: -4px -4px -4px 0;
+  padding: var(--e3);
+  border-radius: var(--raio);
+  background: var(--degrade-botao);
   color: #FFFFFF;
 }
-.banco-olho:hover { background: rgba(7, 10, 23, 0.25); }
-.banco-olho[aria-pressed='true'] { background: rgba(7, 10, 23, 0.3); }
-.banco-numero {
-  grid-column: 1;
+.calc :focus-visible { outline-color: #FFFFFF; }
+.calc-titulo {
   margin: 0;
   font-family: var(--fonte-titulo);
-  font-size: 2rem;
+  font-size: 1.15rem;
   font-weight: 800;
+  line-height: 1.2;
+  color: #FFFFFF;
+}
+.calc-form,
+.calc-form [data-calc-miolo] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.calc-form [data-calc-duvida]:empty { display: none; }
+.calc-rotulo {
+  font-size: var(--letra-pp);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+}
+.calc-tipos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.calc-chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--e2);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: rgba(7, 10, 23, 0.22);
+  color: #FFFFFF;
+  font-family: var(--fonte-texto);
+  font-size: var(--letra-p);
+  font-weight: 700;
   line-height: 1.1;
-  overflow-wrap: anywhere;
 }
-.banco-detalhe {
-  grid-column: 1;
-  margin: 2px 0 0;
-  font-size: var(--letra-p);
-  line-height: 1.3;
+.calc-chip:hover { background: rgba(7, 10, 23, 0.34); }
+.calc-chip[aria-pressed='true'] { background: #FFFFFF; border-color: #FFFFFF; color: #3A139E; }
+.calc-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
-.banco-gasto {
-  grid-column: 1 / -1;
-  margin: var(--e2) 0 0;
-  padding-top: var(--e2);
-  border-top: 1px solid rgba(255, 255, 255, 0.35);
-  font-size: var(--letra-p);
-  line-height: 1.3;
+.calc-numero,
+.calc .entrada { padding: 8px 12px; }
+.calc-medidas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px var(--e2);
 }
-.banco-comprar {
-  grid-column: 2;
-  grid-row: 2 / span 3;
-  align-self: center;
-  background: #FFFFFF;
-  color: #4A1FB8;
-  border-color: #FFFFFF;
-  padding: 10px 16px;
+.calc-medidas > .calc-campo { flex: 1 1 100%; }
+.calc-lados {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
 }
-.banco-comprar:hover { filter: brightness(0.96); }
-.banco-comprar .icone { width: 20px; height: 20px; }
-
-/* ───────── obra atual ───────── */
-.obra-atual {
+.calc-lado { flex: 1 1 0; }
+.calc-vezes {
+  flex: none;
+  min-height: 48px;
   display: flex;
   align-items: center;
+  font-weight: 700;
+}
+.calc-area {
+  margin: 0;
+  min-width: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.calc-area:empty { display: none; }
+.calc-link {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 var(--e1);
+  border: 0;
+  background: none;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: var(--letra-p);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.calc-contadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 4px var(--e2);
+}
+.calc-contador {
+  display: grid;
+  grid-template-columns: 44px minmax(28px, 1fr) 44px;
+  align-items: center;
+}
+.calc-contador-nome {
+  grid-column: 1 / -1;
+  font-size: var(--letra-pp);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.calc-passo {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(7, 10, 23, 0.22);
+  color: #FFFFFF;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.calc-passo:disabled { opacity: 0.5; cursor: not-allowed; }
+.calc-contador-valor {
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-size: 1.1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.calc-padroes {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+}
+.calc-terreno { display: flex; flex-direction: column; gap: 4px; }
+.calc-extras { margin: 0; font-size: var(--letra-p); line-height: 1.35; overflow-wrap: anywhere; }
+.calc-marca { color: #FFFFFF; font-size: var(--letra-p); font-weight: 600; gap: var(--e2); }
+.calc-marca input { width: 22px; height: 22px; accent-color: #FFFFFF; }
+/* "Calcular": botão branco com a letra na cor da marca (o degradê sobre o degradê sumiria). */
+.calc .calc-acoes .botao-primario { background: #FFFFFF; color: #3A139E; }
+.calc .calc-acoes .botao-primario:hover { filter: brightness(0.96); }
+.calc-resultado:empty { display: none; }
+/* O resultado e a dúvida ficam num quadro do tema (as notas e os botões com o contraste de sempre). */
+.calc-saida,
+.calc-duvida {
+  display: flex;
+  flex-direction: column;
   gap: var(--e2);
-  padding: var(--e1) var(--e2) var(--e1) var(--e4);
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--texto);
+}
+.calc-saida p,
+.calc-duvida p { margin: 0; overflow-wrap: anywhere; }
+.calc-faixa {
+  font-family: var(--fonte-titulo);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.calc-faixa strong { white-space: nowrap; }
+.calc-por-m2 { font-weight: 600; }
+.calc-area-usada,
+.calc-linha,
+.calc-custo { font-size: var(--letra-p); line-height: 1.35; }
+.calc-linha { color: var(--texto-2); }
+.calc-avisos { display: flex; flex-direction: column; gap: 4px; }
+.calc-aviso,
+.calc-custo-falta {
+  padding: var(--e2) var(--e3);
+  border-left: 4px solid var(--alerta);
+  border-radius: var(--raio-p);
+  background: var(--nota-alerta-fundo);
+  color: var(--texto);
+  font-size: var(--letra-p);
+  line-height: 1.35;
+}
+.calc-botoes { display: flex; flex-direction: column; gap: var(--e2); }
+
+/* ───────── "Sua obra agora" ───────── */
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e2) var(--e3) var(--e3);
   border: 1px solid var(--linha);
   border-radius: var(--raio);
   background: var(--painel);
 }
-.obra-atual-link {
+.painel-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+.painel-nome-link {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 56px;
+  min-height: 48px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -144,7 +306,14 @@
   color: var(--texto);
   text-decoration: none;
 }
-.obra-atual-nome {
+.painel-titulo {
+  font-size: var(--letra-pp);
+  font-weight: 700;
+  color: var(--texto-2);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.painel-nome {
   font-family: var(--fonte-titulo);
   font-size: var(--letra);
   font-weight: 700;
@@ -156,10 +325,61 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
-.obra-atual .botao {
-  flex: none;
-  padding: 8px 14px;
+.painel-botoes { flex: none; display: flex; align-items: center; gap: 4px; }
+.painel-botoes .botao { padding: 8px 12px; }
+.painel-todas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 var(--e2);
+  color: var(--acento);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
+.painel-selos { margin: 0; }
+.painel-fechada { margin: 0; color: var(--texto); line-height: 1.4; }
+.painel-indicadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.painel-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 72px;
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  color: var(--texto);
+  text-decoration: none;
+}
+.painel-indicador:hover { border-color: var(--borda); }
+.painel-rotulo {
+  font-size: var(--letra-pp);
+  font-weight: 700;
+  color: var(--texto-2);
+}
+.painel-valor {
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.painel-sub { font-size: var(--letra-pp); color: var(--texto-2); line-height: 1.25; overflow-wrap: anywhere; }
+.painel-trilho { height: 8px; margin-top: 4px; }
+.painel-indicador.painel-acima .painel-valor { color: var(--alerta); }
+.painel-trilho.painel-acima .progresso-barra { background: var(--alerta); }
+
+/* ───────── "Para hoje" ───────── */
+.para-hoje .secao { gap: var(--e2); }
 
 /* ───────── grade de ícones (4 por linha, também em 360 px) ───────── */
 .grade-de-icones {
@@ -311,6 +531,69 @@
 .zap[data-com-texto]:not([data-voz-ouvindo]) .zap-voz { display: none; }
 .zap[data-com-texto][data-voz-ouvindo] .zap-enviar { display: none; }
 
+/* A resposta da barra, num balão logo acima dela (como numa conversa), e os exemplos do campo vazio. */
+.zap-balao[hidden],
+.zap-exemplos[hidden] { display: none; }
+.zap-balao {
+  max-height: 55vh;
+  margin: 0 0 var(--e2);
+  padding: var(--e3);
+  overflow-y: auto;
+  border: 1.5px solid var(--borda);
+  border-radius: 18px 18px 18px 6px;
+  background: var(--fundo);
+  color: var(--texto);
+}
+.zap-balao-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+}
+.zap-balao-textos {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.zap-balao-texto {
+  margin: 0;
+  font-size: var(--letra);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.zap-balao-sub {
+  margin: 0;
+  font-size: var(--letra-p);
+  line-height: 1.35;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+.zap-balao-leitura { margin: 0; }
+.zap-balao-fechar {
+  width: 44px;
+  height: 44px;
+  margin: calc(-1 * var(--e2)) calc(-1 * var(--e2)) 0 0;
+}
+.zap-balao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin-top: var(--e3);
+}
+.zap-balao-acoes .botao {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+.zap-balao .ia-pensando { margin: 0; }
+.zap-exemplos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin: 0 0 var(--e2);
+}
+
 /* A tela ganha espaço embaixo do tamanho da barra: o último item não fica escondido atrás dela. */
 .app.com-barra-zap .tela {
   padding-bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + var(--e5));
@@ -374,8 +657,64 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + var(--e3));
 }
 
+/* ───────── grade dos 8 grupos e tela de cada grupo (js/telas/grupo.js) ───────── */
+.grade-dos-grupos { gap: var(--e1); }
+.grade-dos-grupos .icone-da-grade-nome { -webkit-line-clamp: 1; line-clamp: 1; }
+.grupo-obra { margin: 0; overflow-wrap: anywhere; }
+.grupo-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--painel);
+  overflow: hidden;
+}
+.grupo-lista > li + li { border-top: 1px solid var(--linha); }
+.grupo-funcao {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--e2) var(--e3);
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.grupo-funcao:hover { background: var(--painel-2); }
+.grupo-funcao:focus-visible { outline-offset: -3px; }
+.grupo-funcao-icone {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  border: 1px solid var(--linha);
+  color: var(--acento);
+}
+.grupo-funcao-icone .icone { width: 22px; height: 22px; }
+.grupo-funcao-texto { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.grupo-funcao-nome { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.grupo-funcao-sub { font-size: var(--letra-p); color: var(--texto-2); line-height: 1.3; overflow-wrap: anywhere; }
+.grupo-funcao-seta { flex: none; color: var(--texto-2); display: flex; }
+.grupo-funcao-seta .icone { width: 20px; height: 20px; }
+
 /* Em 360 px: menos folga para "Escreva ou fale o que precisa" caber numa linha (os botões seguem com 44 px). */
 @media (max-width: 380px) {
+  /* O cabeçalho numa linha só também em 360 px: menos folga entre a marca, o "Olá" e os botões. */
+  .banco { padding-left: var(--e2); padding-right: var(--e1); }
+  .banco-linha { gap: var(--e1); }
+  .banco .logo { height: 20px; }
+  .banco-ola { font-size: 1.05rem; }
+  .saldo-botao { padding: 0 8px 0 6px; gap: 4px; }
+  .saldo-lado { gap: 0; }
   .barra.barra-zap { padding-left: var(--e1); padding-right: var(--e1); }
   .zap-linha { gap: 2px; }
   .zap-texto { padding-left: 12px; padding-right: 8px; }

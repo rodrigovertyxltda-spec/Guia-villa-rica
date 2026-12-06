@@ -1,0 +1,159 @@
+// Os 8 grupos da tela inicial (decisão do dono, 06/12/2026: "as funções em camadas podem ficar escondidas, porque
+// vai ter a IA: o cara quiser puxar uma planilha, as coisas que não entende, puxa tudo no chat").
+// Cada grupo abre a rota 'grupo-<chave>' (js/telas/grupo.js) com as funções dele; as rotas das funções não mudam.
+// Aqui ficam só os dados (chave, nome, ícone, funções e as palavras que a barra de baixo reconhece) e a busca pura
+// pela função (acharFuncao): quem pode abrir o quê é conferido na tela, com as regras de hoje (rotaDoPapel, o `se` do
+// menu e as ações de permissões.js). Puro: roda também no Node.
+//
+// Função:
+//   id       único entre todas
+//   nome, sub, icone (nome único entre todos os grupos e funções)
+//   destino: sufixo (rota 'obra-<id>-<sufixo>' da obra atual) | rota (rota fixa) | acao ('exemplo') | casa (a memória
+//            da casa da obra atual, pela rota do menu)
+//   pode:    ações (permissoes.js); basta uma. Vale para as rotas sem `se` no menu (a mesma conta da tela)
+//   titular: só o titular da obra; aberta: só com a obra aberta; criaObra: só quem cria obra (a mesma regra da
+//            calculadora); trabalha: só quem trabalha em obra de outra pessoa; semExemplo: só sem obra de exemplo;
+//            pagaTijolos: só quem paga os Tijolos do app (o mesmo do cabeçalho)
+//   palavras: o que a pessoa escreve ou fala na barra para abrir a função (sem acento, minúsculas)
+//   gasto:   a barra mostra o gasto do mês junto (só para quem vê valores)
+
+/** @typedef {{id: string, nome: string, sub: string, icone: string, sufixo?: string, rota?: string, acao?: string,
+ *   casa?: boolean, pode?: string[], titular?: boolean, aberta?: boolean, criaObra?: boolean, trabalha?: boolean,
+ *   semExemplo?: boolean, pagaTijolos?: boolean, palavras: string[], gasto?: boolean}} Funcao */
+
+const f = (o) => Object.freeze({ ...o, palavras: Object.freeze([...(o.palavras || [])]), ...(o.pode ? { pode: Object.freeze([...o.pode]) } : {}) });
+
+/** Os grupos, na ordem da grade (duas linhas de 4). */
+export const GRUPOS = Object.freeze([
+  Object.freeze({
+    chave: 'obras', nome: 'Obras', icone: 'obra', sub: 'Suas obras, obra nova e a de exemplo',
+    palavras: Object.freeze(['obras']),
+    funcoes: Object.freeze([
+      f({ id: 'obras', nome: 'Minhas obras', sub: 'Todas as obras, com busca', icone: 'listaDeObras', rota: 'obras', palavras: ['minhas obras', 'lista de obras', 'todas as obras', 'trocar de obra', 'trocar a obra', 'outra obra'] }),
+      f({ id: 'nova-obra', nome: 'Nova obra', sub: 'Escreva a obra numa frase', icone: 'mais', rota: 'nova-obra', criaObra: true, palavras: ['nova obra', 'criar obra', 'criar uma obra', 'cadastrar obra'] }),
+      f({ id: 'obras-em-que-trabalho', nome: 'Obras em que trabalho', sub: 'Com o cliente de cada obra', icone: 'maleta', rota: 'obras-em-que-trabalho', trabalha: true, palavras: ['obras em que trabalho', 'obras que trabalho', 'meus clientes'] }),
+      f({ id: 'exemplo', nome: 'Obra de exemplo', sub: 'Uma casa inventada para conhecer o app', icone: 'lampada', acao: 'exemplo', criaObra: true, semExemplo: true, palavras: ['obra de exemplo', 'carregar exemplo'] }),
+    ]),
+  }),
+  Object.freeze({
+    chave: 'material', nome: 'Material', icone: 'carrinhoDeMao', sub: 'Pedidos, compras, lista e lojas',
+    palavras: Object.freeze(['material', 'materiais']),
+    funcoes: Object.freeze([
+      f({ id: 'pedir', nome: 'Pedir material', sub: 'Escreva ou fale o que falta', icone: 'carrinho', sufixo: 'pedir', pode: ['pedirMaterial'], palavras: ['pedir material', 'pedido de material', 'fazer pedido', 'fazer um pedido', 'novo pedido'] }),
+      f({ id: 'compras', nome: 'Compras e cotações', sub: 'Pedidos, cotações e o que chegou', icone: 'recibo', sufixo: 'compras', pode: ['pedirMaterial', 'enviarCotacao', 'verPrecos', 'registrarCompra', 'confirmarChegada'], palavras: ['compras', 'cotacao', 'cotacoes', 'proposta', 'propostas', 'pedidos', 'meus pedidos', 'registrar compra'] }),
+      f({ id: 'lista', nome: 'Lista de material', sub: 'Tudo o que a obra vai usar', icone: 'lista', sufixo: 'lista', palavras: ['lista de material', 'lista de materiais', 'lista da obra'] }),
+      f({ id: 'lojas', nome: 'Lojas', sub: 'As lojas da obra e as indicadas', icone: 'loja', sufixo: 'lojas', pode: ['verLoja', 'indicarLoja'], palavras: ['lojas', 'loja', 'fornecedor', 'fornecedores'] }),
+      f({ id: 'quantitativos', nome: 'Quantitativos', sub: 'Quantidades do projeto', icone: 'trena', sufixo: 'quantitativos', palavras: ['quantitativos', 'quantitativo', 'quantidades do projeto'] }),
+    ]),
+  }),
+  Object.freeze({
+    chave: 'equipe', nome: 'Equipe', icone: 'capacete', sub: 'Pessoas, presença e pagamentos',
+    palavras: Object.freeze(['equipe', 'peao', 'peoes', 'equipe da obra']),
+    funcoes: Object.freeze([
+      f({ id: 'equipe', nome: 'Equipe', sub: 'Quem trabalha na obra e os combinados', icone: 'equipe', sufixo: 'equipe', pode: ['verFolha', 'cadastrarEquipe', 'marcarPresencaOutros', 'marcarPresencaPropria', 'verProprioPagamento'], palavras: ['ver a equipe', 'minha equipe', 'cadastrar pessoa', 'pedreiro', 'pedreiros', 'servente'] }),
+      f({ id: 'presencas', nome: 'Presenças', sub: 'Quem veio hoje', icone: 'relogio', sufixo: 'equipe-presencas', pode: ['marcarPresencaOutros'], palavras: ['presenca', 'presencas', 'marcar presenca', 'quem veio', 'chamada'] }),
+      f({ id: 'pagamentos', nome: 'Pagamentos e folha', sub: 'Quanto pagar a cada pessoa', icone: 'cedula', sufixo: 'remessa', pode: ['verFolha'], palavras: ['pagar o pessoal', 'pagar a equipe', 'pagar pessoal', 'pagar equipe', 'pagar o pedreiro', 'pagamento', 'pagamentos', 'folha', 'folha de pagamento', 'remessa', 'acerto da semana'] }),
+      f({ id: 'fechamento', nome: 'Fechar a semana', sub: 'O que falta e a planilha da semana', icone: 'calendario', sufixo: 'fechamento', palavras: ['fechar a semana', 'fechamento', 'fechamento da semana', 'semana fechada', 'semanas fechadas'] }),
+      f({ id: 'fechamento-dia', nome: 'Dia do fechamento', sub: 'O dia e a hora de fechar a semana', icone: 'agenda', sufixo: 'fechamento-dia', titular: true, aberta: true, palavras: ['dia do fechamento', 'hora do fechamento'] }),
+    ]),
+  }),
+  Object.freeze({
+    chave: 'dinheiro', nome: 'Dinheiro', icone: 'cofrinho', sub: 'Orçamento, planilha, notas e impostos',
+    palavras: Object.freeze(['dinheiro', 'financeiro', 'financas', 'custos']),
+    funcoes: Object.freeze([
+      f({ id: 'orcamento', nome: 'Orçamento', sub: 'O total da obra e por etapa', icone: 'moeda', sufixo: 'orcamento', palavras: ['orcamento', 'ver orcamento', 'orcamento da obra', 'quanto vai custar', 'custo da obra'] }),
+      f({ id: 'planilha', nome: 'Planilha', sub: 'Gasto × orçado, para baixar em PDF', icone: 'planilha', sufixo: 'planilha', gasto: true, palavras: ['planilha', 'ver a planilha', 'planilha da obra', 'planilha em pdf', 'gasto', 'gastos', 'gastei', 'quanto gastei', 'gasto do mes', 'quanto ja gastei', 'gastou'] }),
+      f({ id: 'previsto', nome: 'Cronograma previsto', sub: 'Previsto × realizado, mês a mês', icone: 'grafico', sufixo: 'previsto', palavras: ['previsto', 'previsto e realizado', 'cronograma previsto'] }),
+      f({ id: 'fiscal', nome: 'Notas e contador', sub: 'As notas da obra', icone: 'documento', sufixo: 'fiscal', palavras: ['nota fiscal', 'notas fiscais', 'notas', 'notas da obra', 'cupom fiscal'] }),
+      f({ id: 'material-do-mes', nome: 'Material do mês', sub: 'O pacote do mês para o contador', icone: 'envelope', sufixo: 'material-do-mes', pode: ['verFiscal'], palavras: ['material do mes', 'pacote do contador', 'mandar para o contador'] }),
+      f({ id: 'estimativa-de-impostos', nome: 'Estimativa de impostos', sub: 'Uma ideia, para conferir com o contador', icone: 'calculadora', sufixo: 'estimativa-de-impostos', pode: ['verFiscal'], palavras: ['impostos', 'imposto', 'inss', 'estimativa de impostos'] }),
+      f({ id: 'contadores', nome: 'Falar com um contador', sub: 'Contadores para a obra', icone: 'pessoa', sufixo: 'contadores', pode: ['verFiscal'], palavras: ['contador', 'contadores', 'falar com contador'] }),
+      f({ id: 'cofre', nome: 'Cofre', sub: 'A área trancada com senha', icone: 'cadeado', sufixo: 'cofre', palavras: ['cofre'] }),
+    ]),
+  }),
+  Object.freeze({
+    chave: 'fotos', nome: 'Fotos', icone: 'fotos', sub: 'Fotos, medições e canos e fios',
+    palavras: Object.freeze([]),
+    funcoes: Object.freeze([
+      f({ id: 'fotografar', nome: 'Tirar foto', sub: 'Foto do andamento da obra', icone: 'camera', sufixo: 'fotografar', pode: ['mandarFoto'], palavras: ['tirar foto', 'tirar uma foto', 'fotografar', 'mandar foto'] }),
+      f({ id: 'fotos', nome: 'Fotos da obra', sub: 'O andamento pelas fotos', icone: 'imagem', sufixo: 'fotos', pode: ['mandarFoto', 'confirmarMedicao'], palavras: ['fotos', 'foto', 'ver as fotos', 'fotos da obra'] }),
+      f({ id: 'galeria', nome: 'Todas as fotos', sub: 'A galeria inteira', icone: 'galeria', sufixo: 'galeria', pode: ['mandarFoto', 'confirmarMedicao'], palavras: ['galeria', 'todas as fotos'] }),
+      f({ id: 'medicoes', nome: 'Medições para confirmar', sub: 'A folha usa a medição confirmada', icone: 'certo', sufixo: 'medicoes', palavras: ['medicao', 'medicoes', 'confirmar medicao'] }),
+      f({ id: 'embutidos', nome: 'Canos e fios', sub: 'Fotos antes de fechar a parede', icone: 'cano', sufixo: 'embutidos', palavras: ['canos e fios', 'embutidos', 'canos', 'fiacao', 'encanamento'] }),
+    ]),
+  }),
+  Object.freeze({
+    chave: 'projetos', nome: 'Projetos', icone: 'planta', sub: 'Projetos, etapas e cronograma',
+    palavras: Object.freeze([]),
+    funcoes: Object.freeze([
+      f({ id: 'projetos', nome: 'Projetos', sub: 'As pranchas da obra', icone: 'prancheta', sufixo: 'projetos', palavras: ['projeto', 'projetos', 'pranchas', 'planta baixa'] }),
+      f({ id: 'planta-3d', nome: 'Planta 3D e vídeo', sub: 'A obra em 3D', icone: 'cubo', sufixo: 'planta-3d', palavras: ['planta 3d', '3d', 'video da obra'] }),
+      f({ id: 'revisoes', nome: 'Revisões de projeto', sub: 'O que mudou e quem aprovou', icone: 'lapis', sufixo: 'revisoes', palavras: ['revisao', 'revisoes', 'revisao de projeto'] }),
+      f({ id: 'locais', nome: 'Locais', sub: 'Cômodos e partes da obra', icone: 'pino', sufixo: 'locais', palavras: ['locais', 'comodos'] }),
+      f({ id: 'etapas', nome: 'Etapas', sub: 'O que fazer, em ordem', icone: 'degraus', sufixo: 'etapas', palavras: ['etapas', 'etapa', 'andamento'] }),
+      f({ id: 'cronograma', nome: 'Cronograma', sub: 'As datas de cada etapa', icone: 'gantt', sufixo: 'cronograma', palavras: ['cronograma', 'prazo', 'prazos', 'datas da obra'] }),
+      f({ id: 'guias', nome: 'Guias', sub: 'Como fazer cada serviço', icone: 'livro', sufixo: 'guias', palavras: ['guia', 'guias', 'como fazer'] }),
+    ]),
+  }),
+  Object.freeze({
+    chave: 'papeis', nome: 'Papéis', icone: 'pasta', sub: 'Documentação, arquivo e a casa',
+    palavras: Object.freeze(['papeis', 'papelada']),
+    funcoes: Object.freeze([
+      f({ id: 'documentos', nome: 'Documentação', sub: 'Alvará, habite-se e lembretes', icone: 'carimbo', sufixo: 'documentos', palavras: ['documentacao', 'documentos', 'documento', 'alvara', 'habite se', 'habitese', 'prefeitura'] }),
+      f({ id: 'arquivo', nome: 'Arquivo da obra', sub: 'A obra fechada, para consulta', icone: 'caixaArquivo', sufixo: 'arquivo', palavras: ['arquivo da obra', 'obra arquivada'] }),
+      f({ id: 'fim', nome: 'Fim da obra', sub: 'Fechar a obra e guardar tudo', icone: 'bandeira', sufixo: 'fim', palavras: ['fim da obra', 'terminar a obra', 'fechar a obra', 'encerrar a obra'] }),
+      f({ id: 'casa', nome: 'Memória da casa', sub: 'Garantias e obras da mesma casa', icone: 'casa', casa: true, palavras: ['memoria da casa', 'garantia', 'garantias'] }),
+    ]),
+  }),
+  Object.freeze({
+    chave: 'mais', nome: 'Mais', icone: 'pontos', sub: 'Pessoas, consulta, mensagens e o app',
+    palavras: Object.freeze([]),
+    funcoes: Object.freeze([
+      f({ id: 'pessoas', nome: 'Pessoas e convites', sub: 'Quem participa da obra', icone: 'convite', sufixo: 'pessoas', palavras: ['pessoas', 'convidar', 'convite', 'convites', 'chamar arquiteto', 'chamar engenheiro'] }),
+      f({ id: 'consulta', nome: 'Consultar a obra', sub: 'Procure no projeto, guias e lista', icone: 'lupa', sufixo: 'consulta', palavras: ['consultar', 'consulta', 'procurar na obra', 'buscar na obra'] }),
+      f({ id: 'mensagens', nome: 'Mensagens', sub: 'As mensagens com as lojas', icone: 'mensagem', sufixo: 'mensagens', palavras: ['mensagens', 'mensagem', 'conversas', 'whatsapp das lojas'] }),
+      f({ id: 'mais-da-obra', nome: 'Mais desta obra', sub: 'Tudo da obra atual, a IA e o outro link', icone: 'pontosDaObra', sufixo: 'mais', palavras: ['mais da obra', 'mais opcoes', 'outras opcoes', 'outro link'] }),
+      f({ id: 'tijolos', nome: 'Tijolos do app', sub: 'Saldo, planos e compra', icone: 'tijolo', rota: 'tijolos', pagaTijolos: true, palavras: ['tijolos', 'tijolos do app', 'saldo', 'creditos', 'plano', 'planos', 'assinatura'] }),
+      f({ id: 'config', nome: 'Configurações', sub: 'Tema, conta e dados do aparelho', icone: 'ajustes', rota: 'config', palavras: ['configuracoes', 'configuracao', 'ajustes', 'tema escuro', 'modo escuro'] }),
+    ]),
+  }),
+]);
+
+/** O grupo pela chave (ou null). */
+export function grupoDaChave(chave) {
+  return GRUPOS.find((g) => g.chave === chave) || null;
+}
+
+/** Todas as funções, cada uma com a chave do grupo. */
+export function todasAsFuncoes() {
+  return GRUPOS.flatMap((g) => g.funcoes.map((fn) => ({ ...fn, grupo: g.chave })));
+}
+
+/** Texto sem acento, minúsculas, sem pontuação e com um espaço só entre as palavras. */
+export function textoDeBusca(texto) {
+  return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Acha no texto da barra a função (ou o grupo) que a pessoa quer abrir: a palavra mais comprida que aparece inteira
+ * no texto ganha. Puro: não sabe quem pode abrir o quê (a tela confere).
+ * @param {string} texto
+ * @returns {{tipo: 'funcao', grupo: string, id: string}|{tipo: 'grupo', grupo: string}|null}
+ */
+export function acharFuncao(texto) {
+  const t = ` ${textoDeBusca(texto).slice(0, 300)} `;
+  if (!t.trim()) return null;
+  let melhor = null;
+  const tentar = (palavra, achado) => {
+    const p = textoDeBusca(palavra);
+    if (!p || !t.includes(` ${p} `)) return;
+    if (!melhor || p.length > melhor.tamanho) melhor = { tamanho: p.length, achado };
+  };
+  for (const g of GRUPOS) {
+    for (const fn of g.funcoes) for (const p of fn.palavras) tentar(p, { tipo: 'funcao', grupo: g.chave, id: fn.id });
+  }
+  // O grupo só ganha quando nenhuma função apareceu ("dinheiro", "material").
+  if (!melhor) for (const g of GRUPOS) for (const p of g.palavras) tentar(p, { tipo: 'grupo', grupo: g.chave });
+  return melhor ? melhor.achado : null;
+}

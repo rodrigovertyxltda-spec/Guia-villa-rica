@@ -51,6 +51,8 @@ function entendidoGuardavel(entendido) {
  * respostas: o que a pessoa já respondeu na tela de confirmação ({ terrenoOuConstrucao: 'terreno'|'construcao' }).
  * entendido: o que a IA leu da frase (ver lerEntendido); a tela passa por lerEntendido antes de mostrar. Sem ele, a
  * tela lê a frase pelas regras do app.
+ * origem 'calculadora' (decisão do dono, 06/12/2026): o entendido veio da calculadora da tela inicial (mesmo formato do
+ * da IA, montado pelo app); a tela de conferência mostra "Da calculadora".
  */
 export function guardarRascunho(rascunho) {
   const frase = String(rascunho?.frase ?? '').trim().slice(0, TAMANHO_DA_FRASE);
@@ -64,7 +66,7 @@ export function guardarRascunho(rascunho) {
   const entendido = entendidoGuardavel(rascunho.entendido);
   if (entendido) {
     guardado.entendido = entendido;
-    guardado.origem = 'ia';
+    guardado.origem = rascunho.origem === 'calculadora' ? 'calculadora' : 'ia';
   }
   dados.local.gravar(CHAVE_DO_RASCUNHO, guardado);
   return lerGuardado(guardado);
@@ -74,15 +76,18 @@ function lerGuardado(guardado) {
   const lido = { frase: guardado.frase.slice(0, TAMANHO_DA_FRASE), tipo: typeof guardado.tipo === 'string' ? guardado.tipo : null };
   const respostas = respostasValidas(guardado.respostas);
   if (Object.keys(respostas).length) lido.respostas = respostas;
-  const entendido = guardado.origem === 'ia' ? entendidoGuardavel(guardado.entendido) : null;
+  const entendido = ORIGENS_DO_ENTENDIDO.includes(guardado.origem) ? entendidoGuardavel(guardado.entendido) : null;
   if (entendido) {
     lido.entendido = entendido;
-    lido.origem = 'ia';
+    lido.origem = guardado.origem;
   }
   return lido;
 }
 
-/** @returns {{frase: string, tipo: string|null, respostas?: object, entendido?: object, origem?: 'ia'}|null} */
+/** De onde pode vir o "entendido" guardado no rascunho. */
+const ORIGENS_DO_ENTENDIDO = Object.freeze(['ia', 'calculadora']);
+
+/** @returns {{frase: string, tipo: string|null, respostas?: object, entendido?: object, origem?: 'ia'|'calculadora'}|null} */
 export function rascunho() {
   const guardado = dados.local.ler(CHAVE_DO_RASCUNHO);
   if (!guardado || typeof guardado.frase !== 'string' || !guardado.frase.trim()) return null;

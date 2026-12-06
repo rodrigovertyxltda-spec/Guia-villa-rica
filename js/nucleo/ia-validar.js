@@ -63,6 +63,8 @@ export const TEXTOS_DA_IA = Object.freeze({
   partesDescartadas: 'Parte do que a IA leu não passou na conferência. Confira os campos.',
   linhasCortadas: `A IA leu mais de ${LINHAS_MAXIMAS} linhas: ficaram as ${LINHAS_MAXIMAS} primeiras.`,
   linhasDescartadas: 'Algumas linhas que a IA leu não passaram na conferência.',
+  semFuncoes: 'Não há função do app para procurar agora.',
+  funcaoDesconhecida: 'A IA respondeu uma função que o app não tem.',
 });
 
 /** Códigos de recusa que desligam a IA até a página recarregar (sem perguntar de novo). */
@@ -717,4 +719,68 @@ export function validarNota(resposta, contexto = {}) {
   }
   if (!lidos.length) return { ok: false, campos, lidos, aviso: TEXTOS_DA_IA.notaVazia };
   return { ok: true, campos, lidos, aviso: TEXTOS_DA_IA.notaLida };
+}
+
+// ───────────────────────── o que volta: a função do app que o texto pede ─────────────────────────
+
+/** Ações que a barra faz com uma função (abrir; exportar e nova só onde a tela já tem o botão). */
+export const ACOES_DA_FUNCAO = Object.freeze(['abrir', 'exportar', 'nova']);
+/** Formatos do arquivo de "exportar". */
+export const FORMATOS_DA_FUNCAO = Object.freeze(['pdf', 'csv']);
+/** Os únicos campos que a resposta pode ter. Qualquer outro (rota, link, endereço...) recusa a resposta inteira. */
+export const CAMPOS_DO_COMANDO = Object.freeze(['chave', 'obra', 'acao', 'formato', 'numero']);
+
+/**
+ * Confere a função do app que a IA achou no texto da barra. A resposta só vale se cada campo for um valor da lista
+ * FECHADA que foi mandada: a chave de uma função que o papel abre, o nome de uma das obras, a ação que aquela função
+ * tem e um dos números. Nunca uma rota: campo a mais (rota, href, link...), chave inventada, obra fora da lista, ação
+ * que a função não tem ou texto com marcação recusam a resposta inteira (a barra segue pelas regras do app).
+ * @param {unknown} resposta o JSON que a IA devolveu
+ * @param {{funcoes?: Array<{chave: string, acoes?: string[], formatos?: string[]}>, obras?: string[], numeros?: string[]}} [contexto]
+ * @returns {{ok: true, nenhum: boolean, chave: string|null, obra: number|null, acao: string, formato: string|null,
+ *   numero: string|null, aviso: ''} | {ok: false, aviso: string}}
+ *   obra: a posição da obra na lista mandada (null quando o texto não cita obra ou o nome se repete).
+ */
+export function validarComando(resposta, contexto = {}) {
+  const recusa = (aviso) => ({ ok: false, aviso });
+  if (!objeto(resposta)) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  if (Object.keys(resposta).some((campo) => !CAMPOS_DO_COMANDO.includes(campo))) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  const funcoes = Array.isArray(contexto.funcoes) ? contexto.funcoes.filter((f) => objeto(f) && typeof f.chave === 'string') : [];
+  const obras = Array.isArray(contexto.obras) ? contexto.obras.filter((o) => typeof o === 'string') : [];
+  const numeros = Array.isArray(contexto.numeros) ? contexto.numeros.filter((n) => typeof n === 'string') : [];
+  const { chave = null, obra = null, acao = null, formato = null, numero = null } = resposta;
+
+  // A chave: null ou exatamente uma da lista.
+  if (chave !== null && typeof chave !== 'string') return recusa(TEXTOS_DA_IA.foraDoFormato);
+  const funcao = chave === null ? null : funcoes.find((f) => f.chave === chave);
+  if (chave !== null && !funcao) return recusa(TEXTOS_DA_IA.funcaoDesconhecida);
+  // O número: null ou um da lista.
+  if (numero !== null && (typeof numero !== 'string' || !numeros.includes(numero))) return recusa(TEXTOS_DA_IA.funcaoDesconhecida);
+  // A ação: só as que a função tem ("abrir" sempre).
+  if (acao !== null && (typeof acao !== 'string' || !ACOES_DA_FUNCAO.includes(acao))) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  const acaoFinal = acao || 'abrir';
+  if (acaoFinal !== 'abrir') {
+    const tem = funcao && Array.isArray(funcao.acoes) && funcao.acoes.includes(acaoFinal);
+    if (!tem) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  }
+  // O formato: só com "exportar" e só os da função.
+  let formatoFinal = null;
+  if (formato !== null && (typeof formato !== 'string' || !FORMATOS_DA_FUNCAO.includes(formato))) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  if (acaoFinal === 'exportar') {
+    const aceitos = funcao && Array.isArray(funcao.formatos) && funcao.formatos.length ? funcao.formatos : ['pdf'];
+    if (formato !== null && !aceitos.includes(formato)) return recusa(TEXTOS_DA_IA.foraDoFormato);
+    formatoFinal = formato || aceitos[0];
+  } else if (formato !== null) {
+    return recusa(TEXTOS_DA_IA.foraDoFormato);
+  }
+  // A obra: null ou exatamente um dos nomes mandados (nome repetido não decide a obra).
+  let posicao = null;
+  if (obra !== null) {
+    if (typeof obra !== 'string') return recusa(TEXTOS_DA_IA.foraDoFormato);
+    const i = obras.indexOf(obra);
+    if (i < 0) return recusa(TEXTOS_DA_IA.foraDoFormato);
+    if (obras.lastIndexOf(obra) === i) posicao = i;
+  }
+  const nenhum = chave === null && numero === null;
+  return { ok: true, nenhum, chave, obra: nenhum ? null : posicao, acao: nenhum ? 'abrir' : acaoFinal, formato: nenhum ? null : formatoFinal, numero, aviso: '' };
 }

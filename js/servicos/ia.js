@@ -1,5 +1,5 @@
-// Serviço IA: entender a frase da obra, o pedido escrito ou falado, a foto da lista e a foto da nota; sugestão de
-// avanço da foto; leitura de projeto; planta 3D e vídeo. A interface está descrita em docs/interfaces.md.
+// Serviço IA: entender a frase da obra, o pedido escrito ou falado, a função do app que o texto da barra pede, a foto
+// da lista e a foto da nota; sugestão de avanço da foto; leitura de projeto; planta 3D e vídeo. A interface está descrita em docs/interfaces.md.
 //
 // DENTRO DO CLAUDE (o app publicado como artefato do claude.ai) a página pode perguntar ao Claude, na conta de quem
 // está vendo, pela capacidade "sample" (window.claude.use('sample')). FORA DO CLAUDE (o link do GitHub) não existe
@@ -25,8 +25,8 @@
 import { diaLocal } from '../tempo.js';
 import { diaDaSemana, NOMES_DOS_DIAS } from '../nucleo/datas.js';
 import {
-  TEXTOS_DA_IA, filtrarTexto, nomesParaIA, lerRecusa, validarFrase, validarPedido, validarNota, camposDosBlocos,
-  LINHAS_MAXIMAS,
+  TEXTOS_DA_IA, filtrarTexto, nomesParaIA, lerRecusa, validarFrase, validarPedido, validarNota, validarComando, camposDosBlocos,
+  LINHAS_MAXIMAS, ACOES_DA_FUNCAO, FORMATOS_DA_FUNCAO,
 } from '../nucleo/ia-validar.js';
 import { UNIDADES_DA_TELA, unidadeConhecida } from '../telas/compras/texto.js';
 
@@ -278,6 +278,99 @@ export function textoParaNota(hoje) {
     'Formato (exemplo, numa linha só):',
     '{"numero":"000123","cnpj":"00000000000000","data":"2026-01-05","valorCentavos":38000}',
   ].join('\n');
+}
+
+const FUNCOES_MAXIMAS = 120;
+const OBRAS_MAXIMAS = 50;
+
+/** As funções que vão para a IA: só chave, nome e ações conhecidas (a lista FECHADA do papel de quem pergunta). */
+function funcoesParaIA(funcoes) {
+  const vistas = new Set();
+  const saida = [];
+  for (const f of Array.isArray(funcoes) ? funcoes.slice(0, 500) : []) {
+    if (!f || typeof f !== 'object' || typeof f.chave !== 'string' || !/^[a-z0-9-]{1,40}$/.test(f.chave) || vistas.has(f.chave)) continue;
+    const nome = typeof f.nome === 'string' ? f.nome.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+    if (!nome) continue;
+    vistas.add(f.chave);
+    const acoes = (Array.isArray(f.acoes) ? f.acoes : []).filter((a) => ACOES_DA_FUNCAO.includes(a) && a !== 'abrir');
+    const formatos = (Array.isArray(f.formatos) ? f.formatos : []).filter((x) => FORMATOS_DA_FUNCAO.includes(x));
+    saida.push({ chave: f.chave, nome, acoes: ['abrir', ...new Set(acoes)], formatos: formatos.length ? formatos : ['pdf'] });
+    if (saida.length >= FUNCOES_MAXIMAS) break;
+  }
+  return saida;
+}
+
+/**
+ * O pedido que vai para o Claude para achar a função do app que o texto pede. Exportado para os testes.
+ * Vai só o texto já filtrado, a lista fechada (chave e nome) das funções que o papel abre, os números da obra que o
+ * papel vê e os nomes das obras (filtrados). Nunca rota, valor, pessoa ou dado da obra.
+ * @param {string} texto já filtrado
+ * @param {Array<{chave: string, nome: string, acoes: string[], formatos: string[]}>} funcoes
+ * @param {string[]} obras nomes
+ * @param {Array<{chave: string, nome: string}>} numeros
+ */
+export function textoParaComando(texto, funcoes, obras, numeros) {
+  const linhaDaFuncao = (f) => {
+    const extras = f.acoes.filter((a) => a !== 'abrir').map((a) => (a === 'exportar' ? `exportar (${f.formatos.join(', ')})` : a));
+    return `- ${f.chave}: ${emLinhaSo(f.nome)}${extras.length ? ` [também: ${extras.join(', ')}]` : ''}`;
+  };
+  return [
+    'Você ajuda a pessoa a achar uma função de um app de obra, no Brasil, pelo que ela escreveu ou falou (a fala pode vir sem pontuação e com erro).',
+    'Responda só com um objeto JSON, sem nenhum texto fora dele, só com os campos "chave", "obra", "acao", "formato" e "numero".',
+    'Regras:',
+    '- "chave": a chave de UMA das funções da lista abaixo, escrita exatamente como está; null se o texto não pede nenhuma delas.',
+    '- "numero": a chave de um dos números da obra abaixo, só se o texto pergunta aquele número; senão null.',
+    '- "obra": o nome de uma das obras da lista, exatamente como está, só se o texto citar a obra; senão null.',
+    '- "acao": "abrir"; "exportar" só para função marcada com exportar, quando o texto pede para mandar, baixar, imprimir ou gerar o arquivo; "nova" só para função marcada com nova, quando o texto pede para cadastrar, convidar ou indicar.',
+    '- "formato": "pdf" ou "csv", só com "exportar"; senão null.',
+    '- Nunca escreva endereço, rota, link nem chave que não está na lista. Pergunta que não é função nem número (por exemplo, quanto material vai num serviço): {"chave":null,"numero":null}.',
+    `- ${AVISO_DE_DADO}`,
+    'Funções (chave: nome):',
+    ...funcoes.map(linhaDaFuncao),
+    `Números da obra: ${numeros.length ? numeros.map((n) => `${n.chave} (${emLinhaSo(n.nome)})`).join('; ') : 'nenhum'}`,
+    `Obras: ${JSON.stringify(obras)}`,
+    `Texto: <dado>${emLinhaSo(texto)}</dado>`,
+    'Formato (exemplo, numa linha só):',
+    '{"chave":"planilha","obra":null,"acao":"abrir","formato":null,"numero":null}',
+  ].join('\n');
+}
+
+/**
+ * Acha a função do app que o texto da barra pede ("manda a planilha da obra da praia em PDF", "quanto gastei?").
+ * Vai o texto filtrado (sem CPF, CNPJ, telefone, e-mail, chave Pix e nome de pessoa), a lista FECHADA das funções que
+ * o papel de quem pergunta abre (chave e nome), os números da obra que o papel vê e os nomes das obras. A resposta só
+ * vale com uma chave da lista (validarComando): chave inventada, obra fora da lista, ação que a função não tem, rota,
+ * link ou marcação descartam a resposta inteira e a barra segue pelas regras do app. Nada é aberto aqui.
+ * @param {string} texto
+ * @param {{funcoes?: Array<{chave: string, nome: string, acoes?: string[], formatos?: string[]}>,
+ *   obras?: Array<{id: string, nome: string}>, numeros?: Array<{chave: string, nome: string}>, pessoas?: string[],
+ *   aoComecar?: Function, aoTerminar?: Function, sinal?: AbortSignal, deNovo?: boolean}} [opcoes]
+ * @returns {Promise<{ok: true, nenhum: boolean, chave: string|null, obra: {id: string, nome: string}|null, acao: string,
+ *   formato: string|null, numero: string|null, aviso: string}
+ *   | {ok: false, chave: null, obra: null, numero: null, aviso: string, codigo: string, cancelado: boolean,
+ *   desligada: boolean, tentarDepois: boolean}>}
+ */
+export async function entenderComando(texto, opcoes = {}) {
+  const nada = { nenhum: false, chave: null, obra: null, acao: 'abrir', formato: null, numero: null };
+  const mandado = filtrarTexto(String(texto ?? '').trim().slice(0, 500), opcoes.pessoas);
+  if (!mandado) return { ...nada, ...falha(TEXTOS_DA_IA.semTexto, 'sem-texto') };
+  const funcoes = funcoesParaIA(opcoes.funcoes);
+  const numeros = (Array.isArray(opcoes.numeros) ? opcoes.numeros : [])
+    .filter((n) => n && typeof n.chave === 'string' && /^[a-z0-9-]{1,40}$/.test(n.chave) && typeof n.nome === 'string')
+    .slice(0, 20);
+  if (!funcoes.length && !numeros.length) return { ...nada, ...falha(TEXTOS_DA_IA.semFuncoes, 'sem-funcoes') };
+  const obras = (Array.isArray(opcoes.obras) ? opcoes.obras : [])
+    .filter((o) => o && typeof o.id === 'string' && typeof o.nome === 'string')
+    .slice(0, OBRAS_MAXIMAS)
+    .map((o) => ({ id: o.id, nome: o.nome, mandado: emLinhaSo(filtrarTexto(o.nome.replace(/\s+/g, ' ').trim(), opcoes.pessoas)).slice(0, 80) || 'Obra' }));
+  const nomes = obras.map((o) => o.mandado);
+  const r = await perguntar(textoParaComando(mandado, funcoes, nomes, numeros), { modelTier: 'quick', nome: 'comando', opcoes });
+  if (!r.ok) return { ...nada, ...r };
+  const v = validarComando(r.valor, { funcoes, obras: nomes, numeros: numeros.map((n) => n.chave) });
+  lembrarConferencia('comando', v.ok);
+  if (!v.ok) return { ...nada, ...falha(v.aviso, 'resposta-invalida', { tentarDepois: true }) };
+  const obra = v.obra === null ? null : { id: obras[v.obra].id, nome: obras[v.obra].nome };
+  return { ok: true, nenhum: v.nenhum, chave: v.chave, obra, acao: v.acao, formato: v.formato, numero: v.numero, aviso: '' };
 }
 
 // ───────────────────────── a foto ─────────────────────────

@@ -2,23 +2,46 @@
 // que precisa" no meio, câmera e microfone à direita. Com texto no campo, o microfone vira "Enviar".
 // Fica só na tela inicial e no Resumo da obra (js/app.js desenha pela rota: `barraDeBaixo`).
 //
-// - Texto enviado: o app entende o que a pessoa quer (IA quando ligada; senão as regras: leitor da frase da obra,
-//   leitor de pedido e a Consulta) e mostra "Entendi assim" com o botão certo. Nada é gravado antes de a pessoa
-//   confirmar na tela de destino. O texto que vai para a IA passa pelo filtro de CPF, telefone, e-mail e Pix.
+// O texto enviado (escrito ou falado), nesta ordem:
+// 1. descrição de obra nova: na tela inicial preenche a calculadora "Quanto custa a sua obra?" (sem gravar nada) e a
+//    dúvida "terreno ou construção?" aparece dentro dela; no Resumo, "Entendi assim" como antes;
+// 2. pedido de material: "Entendi assim" com o pedido organizado;
+// 3. pedido de ABRIR ou FAZER uma função do app, ou pergunta de número da obra (decisão do dono, 06/12/2026: "quando
+//    ele perguntar, a gente consegue puxar tudo no chat"): a RESPOSTA aparece num balão logo acima da barra, como numa
+//    conversa ("Achei: Planilha da obra Casa da Rua 3" com "Abrir" e até 2 opções a mais; "Gasto do mês: R$ 18.420 de
+//    R$ 25.000" com "Ver a planilha"). Um toque abre. O índice das funções é js/comandos.js; as regras sem IA,
+//    js/nucleo/comandos.js; com a IA ligada, ia.entenderComando escolhe só da lista FECHADA do papel da pessoa;
+// 4. outra pergunta: a Consulta da obra, como antes.
+// - Quem abre o quê: as MESMAS regras das telas dos grupos (js/telas/grupo.js, destinoDaFuncao). Função que o papel
+//   não abre: "Essa parte não está liberada para você nesta obra.", sem valor nenhum (critério 4).
+// - "Exportar" ("manda a planilha em PDF") abre a tela e toca o MESMO botão de gerar o arquivo dela; o arquivo só sai
+//   quando a pessoa toca "Enviar ou salvar o arquivo". Nada é gravado nem enviado sem toque.
+// - O balão some com um toque fora dele, com o "Fechar" ou quando a pessoa escreve de novo; o leitor de tela ouve a
+//   resposta (aria-live). Com o campo vazio, um toque nele mostra 3 exemplos curtos que o papel da pessoa abre.
 // - Câmera e anexo: pergunta "O que é esta foto?" (ou "este arquivo") e leva para a tela certa.
 // - "Obra: <nome>" com "Trocar" em toda pergunta: o pedido e a nota nunca vão sem o nome da obra à vista.
 // - Só aparece o que o papel da pessoa na obra atual pode fazer (permissoes.contexto(obra).pode).
-// O texto da pessoa (e o que a IA devolve) vai para a tela como texto, nunca como HTML.
+// O texto da pessoa (e o que a IA devolve) vai para a tela como texto, nunca como HTML. O texto que vai para a IA
+// passa pelo filtro de CPF, telefone, e-mail e Pix.
 
 import * as permissoes from '../../permissoes.js';
 import * as obras from '../../obras.js';
 import * as bases from '../../bases.js';
 import * as tempo from '../../tempo.js';
 import * as ia from '../../servicos/ia.js';
+import * as dados from '../../dados.js';
+import * as sessao from '../../sessao.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
 import { entenderIntencao, atalhosDoTexto } from '../../nucleo/intencao.js';
-import { html, cru, botao, lista, nota, folha, aviso, escolherArquivo, icone, ligar } from '../../ui.js';
+import { painelDaObra } from '../../nucleo/painel.js';
+import { obraUsaExemplo } from '../../nucleo/orcamento.js';
+import {
+  lerComando, perguntaDeNumero, respostaDoNumero, numeroDaChave, NUMEROS, NAO_LIBERADA,
+} from '../../nucleo/comandos.js';
+import { COMANDOS, comandoDaChave, EXEMPLOS_DA_BARRA } from '../../comandos.js';
+import { html, cru, botao, lista, nota, folha, aviso, escolherArquivo, icone, ligar, selo } from '../../ui.js';
 import { botaoDoMicrofone, linhaDaVoz } from '../voz.js';
+import { pensandoEm, marcaLidoPelaIA, linhaDasRegras, linhaDePrivacidade, TEXTO_TENTAR } from '../ia-selo.js';
 import { lerPedidoEscrito, linhasDaIA } from '../compras/texto.js';
 import { lerDaObra, textoDaLinha } from '../compras/comum.js';
 import { entenderComIA, LEITURA } from '../compras/organizado.js';
@@ -29,7 +52,8 @@ import { tipoDoArquivo } from '../revisoes/acoes.js';
 import { obraAtual, escolherObra } from './obra-atual.js';
 import { contextoDaObra, iconesDaObra } from './icones.js';
 import { guardarPendente } from './pendentes.js';
-import { pensandoEm, linhaDePrivacidade, TEXTO_TENTAR } from '../ia-selo.js';
+import { EVENTO_DE_PREENCHER } from './calculadora.js';
+import { contextoDosGrupos, destinoDaFuncao, gruposVisiveis } from '../grupo.js';
 
 /** Textos da barra (os mesmos nos testes). */
 export const TEXTOS_DA_BARRA = Object.freeze({
@@ -41,6 +65,11 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   pensando: 'Pensando...',
   semObra: 'Escolha a obra antes, ou crie uma.',
   papel: 'O seu papel nesta obra não faz isso.',
+  achei: 'Achei:',
+  naoLiberada: NAO_LIBERADA,
+  semNumero: 'Não deu para ver esse número agora.',
+  fechar: 'Fechar a resposta',
+  exemplos: 'Exemplos do que dá para pedir',
   fechada: 'Esta obra está fechada. Escolha outra obra.',
   fechadaSemOutra: 'Esta obra está fechada. Para isso, crie uma obra nova.',
   soFoto: 'Com o seu papel, aqui vai foto (do material ou da obra). PDF de nota, de projeto e de documento fica com quem cuida disso.',
@@ -56,6 +85,9 @@ const LINHAS_DO_CAMPO = 4;
 
 function htmlDaBarra() {
   return html`<form class="zap" data-acao="barra-enviar" data-voz-grupo novalidate>
+    <div class="zap-balao" data-barra-balao hidden></div>
+    <div class="zap-exemplos" data-barra-exemplos role="group" aria-label="${TEXTOS_DA_BARRA.exemplos}" hidden></div>
+    <p class="so-leitor" data-barra-anuncio role="status" aria-live="polite"></p>
     <p class="zap-estado" data-barra-estado role="status" aria-live="polite" hidden></p>
     <p class="voz-estado zap-estado" data-voz-estado role="status" aria-live="polite" hidden></p>
     <div class="zap-pensando" data-barra-pensando></div>
@@ -143,16 +175,42 @@ export function desenharBarra(barra, info) {
   const ir = (rota) => {
     campo.value = '';
     ajustarCampo(form);
+    esconderRespostas(barra);
     info.ir(rota);
   };
-  campo.addEventListener('input', () => ajustarCampo(form));
+  const limpar = () => {
+    campo.value = '';
+    ajustarCampo(form);
+  };
+  campo.addEventListener('input', () => {
+    ajustarCampo(form);
+    // Escreveu de novo: o balão e os exemplos somem.
+    esconderRespostas(barra);
+  });
   campo.addEventListener('keydown', (evento) => {
-    // Enter envia (Shift+Enter quebra a linha).
+    // Enter envia (Shift+Enter quebra a linha); Esc fecha o balão.
     if (evento.key === 'Enter' && !evento.shiftKey && !evento.isComposing) {
       evento.preventDefault();
       if (campo.value.trim()) form.requestSubmit();
+    } else if (evento.key === 'Escape') {
+      esconderRespostas(barra);
     }
   });
+  // Campo vazio e tocado: 3 exemplos curtos (só do que o papel da pessoa abre).
+  campo.addEventListener('click', () => {
+    if (!campo.value.trim()) mostrarExemplos(barra);
+  });
+  // Toque fora da barra: o balão e os exemplos somem (a barra pode ter sido trocada: o ouvinte sai junto).
+  const fora = (evento) => {
+    if (!form.isConnected) {
+      document.removeEventListener('pointerdown', fora, true);
+      return;
+    }
+    if (evento.target instanceof Node && barra.contains(evento.target)) return;
+    esconderRespostas(barra);
+  };
+  document.addEventListener('pointerdown', fora, true);
+  barra.addEventListener('barra-saiu', () => document.removeEventListener('pointerdown', fora, true), { once: true });
   acompanharAltura(barra);
   // Com a IA ligada, a linha de privacidade: o que se manda pela barra vai para o Claude.
   iaLigadaAgora().then((ligada) => {
@@ -173,6 +231,7 @@ export function desenharBarra(barra, info) {
       mostrarEstado(barra, '');
     }
   };
+  const o = { barra, ir, limpar, irDireto: info.ir, sinal: saida.signal };
   ligar(barra, {
     'barra-enviar': (el, evento, valores) => vez(async () => {
       const texto = String(valores.mensagem || '').trim();
@@ -180,8 +239,25 @@ export function desenharBarra(barra, info) {
         campo.focus();
         return;
       }
-      await entenderTexto(texto, { barra, ir, sinal: saida.signal });
+      await entenderTexto(texto, o);
     }),
+    'barra-exemplo': (el) => vez(async () => {
+      const ex = EXEMPLOS_DA_BARRA.find((e) => e.texto === el.dataset.exemplo);
+      if (!ex) return;
+      esconderRespostas(barra);
+      await entenderTexto(ex.texto, o);
+    }),
+    'balao-abrir': (el) => {
+      const opcoes = opcoesDoBalao.get(barra) || [];
+      const opcao = opcoes[Number(el.dataset.opcao)];
+      if (!opcao) return undefined;
+      esconderRespostas(barra);
+      return seguirOpcao(opcao, o);
+    },
+    'balao-fechar': () => {
+      esconderRespostas(barra);
+      campo.focus();
+    },
     'barra-camera': () => {
       // A câmera abre direto do toque (sem esperar nada antes).
       const escolha = escolherArquivo({ aceita: 'image/*', camera: true });
@@ -283,23 +359,66 @@ function temMaterialConhecido(linhas) {
 }
 
 /**
- * Entende o texto e abre "Entendi assim". Exportada para os testes.
+ * Entende o texto e responde: calculadora, "Entendi assim" ou o balão acima da barra. Exportada para os testes.
  * @param {string} texto
- * @param {{barra?: HTMLElement, ir: (rota: string) => void}} o
+ * @param {{barra?: HTMLElement, ir: (rota: string) => void, limpar?: () => void}} o
  */
 export async function entenderTexto(texto, o) {
-  const { atual, todas, ctx } = await obraDaPergunta();
+  if (o.barra) esconderRespostas(o.barra);
+  const c = await contextoDosGrupos();
+  const { atual, todas } = c;
+  const ctx = c.daObra;
   const itens = ctx ? (await lerDaObra(ctx.obraId, ['itens'])).itens : [];
   const hoje = tempo.diaLocal();
   const catalogo = await bases.materiaisOuNada();
   const [leituraDaObra, pedido] = await Promise.all([obras.lerFrase(texto), Promise.resolve(lerPedidoEscrito(texto, itens, hoje, catalogo))]);
-  let tipo = entenderIntencao(texto, { linhasDoPedido: pedido.linhas, tipoDaObra: leituraDaObra.lido.tipo, citado: leituraDaObra.lido.citado });
+  // A função do app ou o número da obra que o texto pede (regras do app, js/nucleo/comandos.js).
+  const obrasDaPessoa = obrasParaComando(c);
+  const comando = lerComando(texto, COMANDOS, obrasDaPessoa);
+  const numero = perguntaDeNumero(texto);
+  const funcao = numero || comando.funcoes[0] || null;
+  let tipo = entenderIntencao(texto, { linhasDoPedido: pedido.linhas, tipoDaObra: leituraDaObra.lido.tipo, citado: leituraDaObra.lido.citado, funcao });
+  // O texto cita uma obra da pessoa pelo nome ("a planilha da Casa da Rua 3", "quanto gastei na Casa da Rua 3?") e
+  // pede uma função ou um número dela: o "casa" do nome não é obra nova.
+  if (comando.obra && funcao && !pedido.linhas.length && (tipo === 'obra' || tipo === 'pergunta')) tipo = 'abrir';
   const podePedir = Boolean(ctx && ctx.pode('pedirMaterial'));
   const resultado = { tipo, texto, leituraDaObra, entendidoDaIA: null, linhas: pedido.linhas, paraQuando: pedido.paraQuando, urgente: pedido.urgente, leitura: LEITURA.regras, aviso: '' };
+  const iaLigada = await iaLigadaAgora();
+
+  // Abrir uma função ou pergunta de número (e a pergunta ou o texto que as regras não entenderam): com a IA ligada,
+  // ela escolhe da lista FECHADA do papel; resposta fora da lista, recusa ou erro: as regras do app.
+  let avisoDaIA = '';
+  if (iaLigada && o.barra && (tipo === 'abrir' || tipo === 'pergunta' || tipo === null)) {
+    const r = await perguntarComandoAIA(texto, c, obrasDaPessoa, o.barra);
+    if (r && r.ok && !r.nenhum) {
+      const resposta = r.numero
+        ? await respostaDeNumero(r.numero, c, r.obra)
+        : await respostaDeFuncoes([{ chave: r.chave, acao: r.acao, formato: r.formato, obra: r.obra }], c);
+      if (resposta) {
+        mostrarBalao(o.barra, resposta, { pelaIA: true });
+        return;
+      }
+    } else if (r && !r.ok && !r.cancelado && r.aviso) {
+      avisoDaIA = r.aviso;
+    }
+  }
+  if (tipo === 'abrir' && o.barra) {
+    const resposta = numero
+      ? await respostaDeNumero(numero.chave, c, comando.obra)
+      : await respostaDeFuncoes(comando.funcoes, c);
+    if (resposta) {
+      mostrarBalao(o.barra, resposta, { aviso: avisoDaIA });
+      return;
+    }
+  }
+  if (tipo === 'abrir') {
+    tipo = null;
+    resultado.tipo = null;
+  }
 
   // Com a IA ligada: a frase da obra e o pedido vão para a IA (já sem CPF, telefone, e-mail, Pix e nome de pessoa).
   // "Pensando..." na barra e, depois de 3 s, o "Parar" (parar acaba sem aviso: as regras leem).
-  if (await iaLigadaAgora()) {
+  if (iaLigada) {
     if (o.barra) mostrarEstado(o.barra, TEXTOS_DA_BARRA.pensando);
     const lugar = o.barra ? () => o.barra.querySelector('[data-barra-pensando]') : null;
     const vez = lugar ? pensandoEm(lugar) : null;
@@ -342,15 +461,478 @@ export async function entenderTexto(texto, o) {
     }
     if (o.barra) mostrarEstado(o.barra, '');
   }
+  // Saiu da tela enquanto a IA pensava: não abre nada por cima da outra tela.
+  if (o.sinal && o.sinal.aborted) return;
+  // Na tela inicial, a obra nova vai para a calculadora (nada é gravado); sem calculadora, "Entendi assim".
+  if (tipo === 'obra' && preencherCalculadora(resultado, o)) return;
   // Sem saber o que é: atalhos para as telas da obra de que o texto fala ("fechar a semana", "pagar o pedreiro"),
   // só as que o papel da pessoa abre.
   if (!resultado.tipo && ctx) {
     const ids = atalhosDoTexto(texto);
     resultado.atalhos = ids.length ? (await iconesDaObra(ctx)).filter((i) => ids.includes(i.id)) : [];
   }
-  // Saiu da tela enquanto a IA pensava: não abre nada por cima da outra tela.
-  if (o.sinal && o.sinal.aborted) return;
   abrirEntendi(resultado, { atual, todas, ctx, o });
+}
+
+// ───────────────────────── funções do app pela barra ─────────────────────────
+
+/** O que cada botão do balão faz (por barra): {rota, passo} | {especial}. */
+const opcoesDoBalao = new WeakMap();
+
+/** Rótulo do botão que abre a tela de um número ("Ver a planilha"). */
+const VER = Object.freeze({
+  planilha: 'Ver a planilha',
+  orcamento: 'Ver o orçamento',
+  previsto: 'Ver o previsto',
+  cronograma: 'Ver o cronograma',
+  etapas: 'Ver as etapas',
+  presencas: 'Ver as presenças',
+  equipe: 'Ver a equipe',
+  compras: 'Ver os pedidos',
+  tijolos: 'Ver Tijolos do app',
+});
+
+/** As obras da pessoa para achar a obra citada pelo nome. */
+function obrasParaComando(c) {
+  return (c.todas || [])
+    .filter((t) => t && t.obra && typeof t.obra.id === 'string')
+    .map((t) => ({ id: t.obra.id, nome: String(t.obra.nome || '') }))
+    .filter((x) => x.nome.trim());
+}
+
+/** O contexto dos grupos com outra obra no lugar da atual (a obra citada no texto). */
+async function contextoComAObra(c, obraId) {
+  if (!obraId || (c.daObra && c.daObra.obra && c.daObra.obra.id === obraId)) return c;
+  const perm = await permissoes.contexto(obraId);
+  const daObra = perm && perm.obra && perm.atuante ? contextoDaObra(perm) : null;
+  const t = (c.todas || []).find((x) => x.obra.id === obraId) || null;
+  return { ...c, daObra, atual: t || c.atual };
+}
+
+/**
+ * Para onde a entrada do índice leva a pessoa agora, pela MESMA regra das telas dos grupos (destinoDaFuncao e
+ * gruposVisiveis). null quando o papel não abre.
+ * @returns {{rota?: string, nome?: string, especial?: 'trocar'|'calculadora'}|null}
+ */
+function destinoDoComando(comando, c) {
+  if (!comando) return null;
+  if (comando.tipo === 'grupo') return gruposVisiveis(c).some((g) => `grupo-${g.chave}` === comando.chave) ? { rota: comando.rota } : null;
+  if (comando.especial === 'trocar') return (c.todas || []).some((t) => t.obra.situacao !== 'fechada') ? { especial: 'trocar' } : null;
+  if (comando.especial === 'resumo') return c.daObra && c.daObra.obra ? { rota: `obra-${c.daObra.obra.id}` } : null;
+  const d = destinoDaFuncao({ ...comando, id: comando.chave }, c);
+  if (!d && comando.acao === 'exemplo') {
+    // A obra de exemplo já carregada: o Resumo dela.
+    const exemplo = (c.minhas || []).find((o) => o && o.exemplo);
+    return exemplo && !sessao.emVerComo() ? { rota: `obra-${exemplo.id}`, nome: exemplo.nome || comando.nome } : null;
+  }
+  if (!d) return null;
+  // A obra de exemplo carrega pelo botão da tela do grupo (a pessoa toca lá).
+  if (d.acao === 'exemplo') return { rota: `grupo-${comando.grupo}` };
+  if (comando.especial === 'calculadora') return { especial: 'calculadora', rota: 'inicio' };
+  return d.rota ? { rota: d.rota, ...(d.nome ? { nome: d.nome } : {}) } : null;
+}
+
+/** A entrada pela chave, com a alternativa quando o papel não abre a primeira (o cronograma vira as etapas). */
+function destinoComAlternativa(chave, c) {
+  const comando = comandoDaChave(chave);
+  const d = destinoDoComando(comando, c);
+  if (d) return { comando, destino: d };
+  const alt = comando && comando.alternativa ? comandoDaChave(comando.alternativa) : null;
+  const dAlt = destinoDoComando(alt, c);
+  return dAlt ? { comando: alt, destino: dAlt } : null;
+}
+
+/** O número da obra é do papel da pessoa? As mesmas regras do cartão "Sua obra agora" (js/telas/inicio.js). */
+function numeroLiberado(chave, c) {
+  if (chave === 'saldo') return Boolean(c.foraDaObra && c.foraDaObra.pagaTijolos);
+  const d = c.daObra;
+  if (!d || !d.obra) return false;
+  const tem = (id) => Boolean(destinoDoComando(comandoDaChave(id), c));
+  if (chave === 'gasto' || chave === 'previsto') return d.pode('verPrecos') && tem('planilha');
+  if (chave === 'andamento') return tem('cronograma') || tem('etapas');
+  if (chave === 'presenca') return tem('presencas') || tem('equipe');
+  if (chave === 'pedidos') return tem('compras');
+  return false;
+}
+
+/** Nome da função com a obra ("Planilha da obra Casa da Rua 3"; "Resumo da obra Casa da Rua 3"). */
+function nomeComAObra(nome, obra) {
+  if (!obra) return nome;
+  const obraNome = String(obra.nome || '').trim() || 'sem nome';
+  return /\bda obra$/i.test(nome) ? `${nome} ${obraNome}` : `${nome} da obra ${obraNome}`;
+}
+
+function selosDaObra(obra, comValores) {
+  if (!obra) return [];
+  if (obra.exemplo) return [selo('exemplo', 'obra de exemplo')];
+  return comValores && obraUsaExemplo(obra) ? [selo('exemplo')] : [];
+}
+
+/** Sem obra atual: escolher ou criar (nada mais). */
+function respostaSemObra(c) {
+  const opcoes = [];
+  if ((c.todas || []).some((t) => t.obra.situacao !== 'fechada')) opcoes.push({ rotulo: 'Escolher a obra', especial: 'trocar' });
+  opcoes.push({ rotulo: 'Criar obra', rota: 'nova-obra' });
+  return { tipo: 'sem-obra', texto: TEXTOS_DA_BARRA.semObra, sub: '', selos: [], opcoes, chave: '' };
+}
+
+function respostaNaoLiberada(chave) {
+  return { tipo: 'nao-liberada', texto: NAO_LIBERADA, sub: '', selos: [], opcoes: [], chave };
+}
+
+/**
+ * Uma função achada (pelas regras ou pela IA) com o destino de agora: o que o botão faz e o rótulo dele.
+ * @returns {Promise<{estado: 'ok'|'nao-liberada'|'sem-obra', chave: string, nome: string, rotulo?: string,
+ *   rota?: string, especial?: string, passo?: object|null, obra?: object|null}|null>}
+ */
+async function resolverFuncao(item, c) {
+  const comando = comandoDaChave(item && item.chave);
+  if (!comando) return null;
+  const usaObra = comando.precisaDeObra === true;
+  const cc = usaObra ? await contextoComAObra(c, item.obra && item.obra.id) : c;
+  const obra = cc.daObra && cc.daObra.obra ? cc.daObra.obra : null;
+  if (usaObra && !obra) return { estado: cc.atual ? 'nao-liberada' : 'sem-obra', chave: comando.chave, nome: comando.nome };
+  const acoes = comando.acoes || {};
+  let saida = null;
+  if (item.acao === 'exportar' && acoes.exportar) {
+    const ex = acoes.exportar;
+    const base = ex.para ? comandoDaChave(ex.para) : comando;
+    const d = destinoDoComando(base, cc);
+    if (d && d.rota) {
+      const formato = ex.formatos.includes(item.formato) ? item.formato : ex.formatos[0];
+      saida = {
+        rota: d.rota,
+        rotulo: formato === 'csv' && ex.rotuloCsv ? ex.rotuloCsv : ex.rotulo,
+        passo: { gerar: (ex.gerar && ex.gerar[formato]) || null, foco: (ex.foco && ex.foco[formato]) || null },
+      };
+    }
+  } else if (item.acao === 'nova' && acoes.nova) {
+    const nv = acoes.nova;
+    const d = destinoDaFuncao({ id: `${comando.chave}-nova`, sufixo: nv.sufixo, pode: nv.pode ? [...nv.pode] : undefined }, cc);
+    if (d && d.rota) saida = { rota: d.rota, rotulo: nv.rotulo };
+  }
+  let chave = comando.chave;
+  let nome = comando.nome;
+  if (!saida) {
+    const achado = destinoComAlternativa(comando.chave, cc);
+    if (!achado) return { estado: 'nao-liberada', chave: comando.chave, nome: comando.nome };
+    chave = achado.comando.chave;
+    nome = achado.destino.nome || achado.comando.nome;
+    const d = achado.destino;
+    let rotulo = 'Abrir';
+    if (d.especial === 'trocar') rotulo = 'Trocar de obra';
+    else if (d.especial === 'calculadora') rotulo = 'Abrir a calculadora';
+    saida = { rota: d.rota || null, especial: d.especial || null, rotulo };
+  }
+  return { estado: 'ok', chave, nome, obra: usaObra ? obra : null, passo: null, ...saida };
+}
+
+/**
+ * A resposta para as funções achadas: "Achei: <nome>" com o botão da primeira e até 2 opções a mais. A primeira
+ * que o papel não abre: "Essa parte não está liberada para você nesta obra." (sem valor nenhum).
+ */
+async function respostaDeFuncoes(itens, c) {
+  const lista = (Array.isArray(itens) ? itens : []).filter((i) => i && i.chave).slice(0, 3);
+  if (!lista.length) return null;
+  const resolvidas = [];
+  for (const item of lista) {
+    const r = await resolverFuncao(item, c);
+    if (r) resolvidas.push(r);
+  }
+  const primeira = resolvidas[0];
+  if (!primeira) return null;
+  const vistas = new Set();
+  const outras = resolvidas.slice(1).filter((r) => r.estado === 'ok' && !(r.rota && r.rota === primeira.rota)).filter((r) => {
+    const chave = r.rota || r.especial || r.chave;
+    if (vistas.has(chave)) return false;
+    vistas.add(chave);
+    return true;
+  }).slice(0, 2);
+  const botaoDe = (r, rotulo) => ({ rotulo, rota: r.rota || null, especial: r.especial || null, passo: r.passo || null });
+  const extras = outras.map((r) => botaoDe(r, comandoDaChave(r.chave) && comandoDaChave(r.chave).tipo === 'grupo' ? `Grupo ${r.nome}` : r.nome));
+  if (primeira.estado === 'sem-obra') return respostaSemObra(c);
+  if (primeira.estado === 'nao-liberada') return { ...respostaNaoLiberada(primeira.chave), opcoes: extras };
+  return {
+    tipo: 'funcao',
+    chave: primeira.chave,
+    texto: `${TEXTOS_DA_BARRA.achei} ${nomeComAObra(primeira.nome, primeira.obra)}`,
+    sub: '',
+    selos: selosDaObra(primeira.obra, false),
+    opcoes: [botaoDe(primeira, primeira.rotulo || 'Abrir'), ...extras],
+  };
+}
+
+/** Os dados do cartão "Sua obra agora" para responder a pergunta de número (mesmas regras de js/telas/inicio.js). */
+async function painelParaNumero(c) {
+  const ctxDaObra = c.daObra;
+  const obra = ctxDaObra.obra;
+  if (obra.situacao === 'fechada') return painelDaObra({ obra, hoje: tempo.diaLocal() });
+  const tem = (id) => Boolean(destinoDoComando(comandoDaChave(id), c));
+  const podeVerValores = ctxDaObra.pode('verPrecos') && tem('planilha');
+  const comFolha = podeVerValores && ctxDaObra.pode('verFolha');
+  const andamento = tem('cronograma') || tem('etapas');
+  const equipe = tem('presencas') || tem('equipe');
+  const pedidos = tem('compras');
+  const precisaDoOrcado = andamento || podeVerValores;
+  const daObra = (colecao) => dados.listar(colecao, { obra: obra.id });
+  const [compras, pagamentos, etapas, locais, itens, contexto, pessoas, presencas, abertos] = await Promise.all([
+    podeVerValores ? daObra('compras') : [],
+    comFolha ? daObra('pagamentos') : [],
+    precisaDoOrcado ? daObra('etapas') : [],
+    andamento ? daObra('locais') : [],
+    precisaDoOrcado ? daObra('itens') : [],
+    precisaDoOrcado ? bases.contextoDaObra(obra).catch(() => null) : null,
+    equipe ? daObra('equipe') : [],
+    equipe ? daObra('presencas') : [],
+    pedidos ? daObra('pedidos') : [],
+  ]);
+  return painelDaObra({
+    obra, hoje: tempo.diaLocal(), compras, pagamentos, etapas, locais, itens, contexto, equipe: pessoas, presencas, pedidos: abertos,
+    podeVerValores, comMaoDeObra: comFolha,
+  });
+}
+
+/**
+ * A resposta da pergunta de número ("Gasto do mês: R$ 18.420,00 de R$ 25.000,00"), com os botões das telas de onde
+ * o número vem. Só para quem vê aquele número (as mesmas regras do cartão da tela inicial); senão, "não liberada".
+ */
+async function respostaDeNumero(chave, c, obraCitada = null) {
+  const def = numeroDaChave(chave);
+  if (!def) return null;
+  const daObra = chave !== 'saldo';
+  const cc = daObra ? await contextoComAObra(c, obraCitada && obraCitada.id) : c;
+  if (daObra && !(cc.daObra && cc.daObra.obra)) return cc.atual ? respostaNaoLiberada(`numero:${chave}`) : respostaSemObra(c);
+  if (!numeroLiberado(chave, cc)) return respostaNaoLiberada(`numero:${chave}`);
+  const obra = daObra ? cc.daObra.obra : null;
+  const r = daObra
+    ? respostaDoNumero(chave, { painel: await painelParaNumero(cc) })
+    : respostaDoNumero(chave, { saldo: cc.foraDaObra ? cc.foraDaObra.saldo : null });
+  const opcoes = [];
+  const vistas = new Set();
+  for (const id of def.abre) {
+    const achado = destinoComAlternativa(id, cc);
+    if (!achado || !achado.destino.rota || vistas.has(achado.destino.rota)) continue;
+    vistas.add(achado.destino.rota);
+    opcoes.push({ rotulo: VER[achado.comando.chave] || `Abrir ${achado.comando.nome}`, rota: achado.destino.rota });
+  }
+  if (!r) return { tipo: 'numero', chave: `numero:${chave}`, texto: TEXTOS_DA_BARRA.semNumero, sub: '', obraNome: obra ? obra.nome : '', selos: selosDaObra(obra, false), opcoes };
+  return {
+    tipo: 'numero',
+    chave: `numero:${chave}`,
+    texto: r.texto,
+    sub: r.sub,
+    obraNome: obra ? String(obra.nome || '') : '',
+    selos: selosDaObra(obra, r.valores),
+    opcoes,
+  };
+}
+
+/** A lista FECHADA que vai para a IA: só as funções (e ações) que o papel da pessoa abre agora, e os números. */
+function listaParaIA(c) {
+  const funcoes = [];
+  for (const comando of COMANDOS) {
+    if (comando.chave === 'inicio') continue;
+    const d = destinoDoComando(comando, c);
+    const acoes = [];
+    const ex = comando.acoes && comando.acoes.exportar;
+    if (ex && destinoDoComando(ex.para ? comandoDaChave(ex.para) : comando, c)) acoes.push('exportar');
+    const nv = comando.acoes && comando.acoes.nova;
+    if (nv && destinoDaFuncao({ id: `${comando.chave}-nova`, sufixo: nv.sufixo, pode: nv.pode ? [...nv.pode] : undefined }, c)) acoes.push('nova');
+    if (!d && !acoes.length) continue;
+    funcoes.push({ chave: comando.chave, nome: comando.tipo === 'grupo' ? `Grupo ${comando.nome}` : comando.nome, acoes, formatos: ex ? [...ex.formatos] : ['pdf'] });
+  }
+  const numeros = NUMEROS.filter((n) => numeroLiberado(n.chave, c)).map((n) => ({ chave: n.chave, nome: n.nome }));
+  return { funcoes, numeros };
+}
+
+/** Pergunta à IA qual função o texto pede, com o "Pensando..." (e o "Parar") no lugar do balão. */
+async function perguntarComandoAIA(texto, c, obrasDaPessoa, barra) {
+  const { funcoes, numeros } = listaParaIA(c);
+  if (!funcoes.length && !numeros.length) return null;
+  const balao = barra.querySelector('[data-barra-balao]');
+  // O balão aparece só quando a pergunta sai de fato (com o "Pensando..." e, depois de 3 s, o "Parar").
+  const vez = balao ? pensandoEm(balao) : null;
+  const ganchos = vez ? {
+    aoComecar: (p) => {
+      balao.replaceChildren();
+      balao.hidden = false;
+      vez.aoComecar(p);
+    },
+    aoTerminar: () => {
+      vez.aoTerminar();
+      if (!balao.querySelector('[data-resposta]')) balao.hidden = true;
+    },
+  } : {};
+  try {
+    const pessoas = c.daObra ? await nomesDasPessoasDaObra(c.daObra.obraId).catch(() => []) : [];
+    return await ia.entenderComando(texto, { funcoes, numeros, obras: obrasDaPessoa, pessoas, ...ganchos });
+  } catch {
+    return null;
+  }
+}
+
+function anunciar(barra, texto) {
+  const el = barra.querySelector('[data-barra-anuncio]');
+  if (!el) return;
+  el.textContent = '';
+  // Um tempo para o leitor de tela perceber a troca (mesmo texto de novo também é lido).
+  setTimeout(() => {
+    if (el.isConnected) el.textContent = texto;
+  }, 60);
+}
+
+/** Mostra a resposta no balão acima da barra (texto como texto; os botões guardados para o toque). */
+function mostrarBalao(barra, r, { pelaIA = false, aviso: avisoDaIA = '' } = {}) {
+  const balao = barra.querySelector('[data-barra-balao]');
+  if (!balao) return;
+  const exemplos = barra.querySelector('[data-barra-exemplos]');
+  if (exemplos) exemplos.hidden = true;
+  let leitura = '';
+  if (pelaIA) leitura = html`<p class="zap-balao-leitura">${marcaLidoPelaIA()}</p>`;
+  else if (avisoDaIA) leitura = linhaDasRegras(avisoDaIA);
+  balao.innerHTML = html`<div class="zap-balao-dentro" data-resposta="${r.tipo}" data-resposta-chave="${r.chave || ''}">
+    <div class="zap-balao-topo">
+      <div class="zap-balao-textos">
+        <p class="zap-balao-texto" data-balao-texto>${r.texto}</p>
+        ${r.sub ? html`<p class="zap-balao-sub" data-balao-sub>${r.sub}</p>` : ''}
+        ${r.obraNome ? html`<p class="zap-balao-sub" data-balao-obra>Obra: ${r.obraNome}</p>` : ''}
+        ${r.selos && r.selos.length ? html`<div class="selos">${r.selos}</div>` : ''}
+        ${leitura}
+      </div>
+      <button class="botao-icone zap-balao-fechar" type="button" data-acao="balao-fechar" aria-label="${TEXTOS_DA_BARRA.fechar}" title="${TEXTOS_DA_BARRA.fechar}">${icone('fechar')}</button>
+    </div>
+    ${r.opcoes.length ? html`<div class="zap-balao-acoes">${r.opcoes.map((op, i) => botao({ rotulo: op.rotulo, acao: 'balao-abrir', tipo: i === 0 ? 'primario' : 'secundario', dados: { opcao: String(i) } }))}</div>` : ''}
+  </div>`.toString();
+  balao.hidden = false;
+  opcoesDoBalao.set(barra, r.opcoes);
+  anunciar(barra, [r.texto, r.sub, r.obraNome ? `Obra: ${r.obraNome}` : ''].filter(Boolean).join('. '));
+}
+
+/** Some o balão e os exemplos. */
+function esconderRespostas(barra) {
+  if (!barra) return;
+  const balao = barra.querySelector('[data-barra-balao]');
+  if (balao && !balao.hidden && !balao.querySelector('[data-ia-pensando]')) {
+    balao.hidden = true;
+    balao.replaceChildren();
+  }
+  const exemplos = barra.querySelector('[data-barra-exemplos]');
+  if (exemplos && !exemplos.hidden) {
+    exemplos.hidden = true;
+    exemplos.replaceChildren();
+  }
+  opcoesDoBalao.delete(barra);
+}
+
+/** Os 3 primeiros exemplos que o papel da pessoa abre agora, como botões acima da barra. */
+async function mostrarExemplos(barra) {
+  const caixa = barra.querySelector('[data-barra-exemplos]');
+  const balao = barra.querySelector('[data-barra-balao]');
+  const campo = barra.querySelector('textarea');
+  if (!caixa || !campo || (balao && !balao.hidden)) return;
+  const c = await contextoDosGrupos();
+  if (campo.value.trim() || !caixa.isConnected || (balao && !balao.hidden)) return;
+  const liberado = (precisa) => (precisa.startsWith('numero:') ? numeroLiberado(precisa.slice(7), c) : Boolean(destinoComAlternativa(precisa, c)));
+  const escolhidos = EXEMPLOS_DA_BARRA.filter((ex) => liberado(ex.precisa)).slice(0, 3);
+  if (!escolhidos.length) return;
+  caixa.innerHTML = escolhidos.map((ex) => html`<button class="chip zap-exemplo" type="button" data-acao="barra-exemplo" data-exemplo="${ex.texto}">${ex.texto}</button>`.toString()).join('');
+  caixa.hidden = false;
+}
+
+/**
+ * Depois de abrir a tela, o passo a mais da ação: tocar o botão de GERAR o arquivo (o mesmo da tela; não gasta nem
+ * manda nada) e deixar em destaque o "Enviar ou salvar", que só a pessoa toca; ou pôr o foco na calculadora.
+ */
+function depoisDeAbrir(rota, passo) {
+  const tela = document.getElementById('tela');
+  const antes = tela ? tela.dataset.vez : null;
+  let vezes = 0; // até uns 10 s (contados em tentativas, sem ler o relógio)
+  const esperar = () => {
+    const t = document.getElementById('tela');
+    if (!t || ++vezes > 170 || location.hash.replace(/^#/, '') !== rota) return;
+    if (t.dataset.rota !== rota || t.dataset.vez === antes) {
+      setTimeout(esperar, 60);
+      return;
+    }
+    passo(t);
+  };
+  setTimeout(esperar, 0);
+}
+
+function destacar(el) {
+  if (!el) return;
+  try {
+    el.scrollIntoView({ block: 'center' });
+  } catch { /* navegador antigo */ }
+  el.focus({ preventScroll: true });
+}
+
+/** Espera o botão aparecer na tela (até 8 s) e põe o foco nele. */
+function focarQuandoAparecer(tela, acao) {
+  let vezes = 0; // até uns 8 s (contados em tentativas, sem ler o relógio)
+  const procurar = () => {
+    if (!tela.isConnected || ++vezes > 100) return;
+    const el = tela.querySelector(`[data-acao="${acao}"]`);
+    if (el) destacar(el);
+    else setTimeout(procurar, 80);
+  };
+  procurar();
+}
+
+function focarCalculadora() {
+  const calc = document.querySelector('#tela [data-calculadora]');
+  if (!calc) return false;
+  destacar(calc.querySelector('input:not([type=hidden]):not([disabled]), select, button'));
+  return true;
+}
+
+/** O toque num botão do balão. */
+async function seguirOpcao(opcao, o) {
+  if (opcao.especial === 'trocar') {
+    const { atual, todas } = await obraAtual();
+    const id = await escolherObra({ todas: todas.filter((t) => t.obra.situacao !== 'fechada'), atualId: atual ? atual.obra.id : null });
+    if (id === 'nova-obra') o.ir('nova-obra');
+    else if (id) o.ir(location.hash.replace(/^#/, '') === 'inicio' ? 'inicio' : `obra-${id}`);
+    return;
+  }
+  if (opcao.especial === 'calculadora') {
+    if (location.hash.replace(/^#/, '') === 'inicio' && focarCalculadora()) return;
+    depoisDeAbrir('inicio', () => focarCalculadora());
+    o.ir('inicio');
+    return;
+  }
+  if (!opcao.rota) return;
+  const passo = opcao.passo;
+  if (passo && (passo.gerar || passo.foco)) {
+    depoisDeAbrir(opcao.rota, (tela) => {
+      const gerar = passo.gerar ? tela.querySelector(`[data-acao="${passo.gerar}"]`) : null;
+      if (gerar && !gerar.disabled) {
+        destacar(gerar);
+        gerar.click();
+      }
+      if (passo.foco) focarQuandoAparecer(tela, passo.foco);
+    });
+  }
+  o.ir(opcao.rota);
+}
+
+/**
+ * Manda a leitura da obra para a calculadora da tela inicial, quando ela está na tela e a leitura tem tipo com modelo.
+ * @returns {boolean} true quando a calculadora recebeu
+ */
+function preencherCalculadora(resultado, o) {
+  const calculadora = document.querySelector('#tela [data-calculadora]');
+  if (!calculadora || !resultado.leituraDaObra || !resultado.leituraDaObra.modelo) return false;
+  const reler = resultado.entendidoDaIA
+    ? (respostas) => obras.lerEntendido(resultado.entendidoDaIA, null, respostas)
+    : (respostas) => obras.lerFrase(resultado.texto, null, respostas);
+  const evento = new CustomEvent(EVENTO_DE_PREENCHER, {
+    cancelable: true,
+    detail: { leitura: resultado.leituraDaObra, reler, frase: resultado.texto, entendido: resultado.entendidoDaIA || null },
+  });
+  const recebeu = !calculadora.dispatchEvent(evento);
+  if (recebeu && typeof o.limpar === 'function') o.limpar();
+  return recebeu;
 }
 
 function irParaObraNova(resultado, ir) {

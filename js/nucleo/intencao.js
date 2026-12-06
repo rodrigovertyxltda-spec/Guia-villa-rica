@@ -1,6 +1,8 @@
-// O que a pessoa quer com o texto da barra de baixo (decisão do dono, 06/12/2026): criar uma obra, pedir material
-// ou perguntar algo da obra. Regras do app, sem IA: a tela lê o texto com o leitor de pedido
-// (js/telas/compras/texto.js) e com o leitor da frase da obra (estimador.interpretar) e passa as duas leituras aqui.
+// O que a pessoa quer com o texto da barra de baixo (decisão do dono, 06/12/2026): criar uma obra, pedir material,
+// perguntar algo da obra ou abrir uma função do app ("quero ver a planilha", "pagar o pessoal": "puxar tudo no chat").
+// Regras do app, sem IA: a tela lê o texto com o leitor de pedido (js/telas/compras/texto.js), com o leitor da frase
+// da obra (estimador.interpretar) e com a busca das funções e dos números da obra (js/nucleo/comandos.js, lerComando e
+// perguntaDeNumero, sobre o índice js/comandos.js) e passa as leituras aqui.
 // Puro: roda também no Node (testes de unidade).
 
 import { RESUMO_DOS_TIPOS } from './estimador.js';
@@ -82,7 +84,7 @@ const COMPRA_FEITA = /^(?:eu |ja |hoje |ontem )?(?:comprei|compramos)\b/;
 const PAGOU = /\b(?:comprei|compramos|paguei|pagamos)\b/;
 
 /** Tipos que a barra entende. null: não deu para saber (a tela pergunta "O que você quer fazer?"). */
-export const INTENCOES = Object.freeze(['obra', 'pedido', 'pergunta', 'compra']);
+export const INTENCOES = Object.freeze(['obra', 'pedido', 'pergunta', 'compra', 'abrir']);
 
 // Atalhos para telas da obra quando o texto fala delas ("fechar a semana", "pagar o pedreiro").
 const ATALHOS = Object.freeze([
@@ -102,6 +104,8 @@ export function atalhosDoTexto(texto) {
 
 /**
  * Diz o que a pessoa quer com o texto, pelas regras do app.
+ * - abrir: o texto pede uma função do app ou um número da obra e não é pedido (nenhuma linha) nem obra nova (nenhum
+ *   tipo);
  * - pergunta: termina com "?" ou começa com palavra de pergunta;
  * - compra: começa com "comprei" (compra já feita), ou tem "comprei"/"paguei" e o leitor de pedido achou linha;
  * - pedido: tem verbo de pedido e o leitor de pedido achou linha; ou a quantidade vem antes de "de <material>", sem
@@ -114,9 +118,11 @@ export function atalhosDoTexto(texto) {
  *   ("construir", "reformar") sem item da lista da obra (mesmo sem modelo pronto);
  * - null: nenhum dos três.
  * @param {string} texto o que a pessoa escreveu ou falou
- * @param {{linhasDoPedido?: Array<{item?: string|null}>, tipoDaObra?: string|null, citado?: string}} [leituras]
- *   linhasDoPedido: linhas de lerPedidoEscrito; tipoDaObra e citado: da leitura da frase (interpretar)
- * @returns {'obra'|'pedido'|'pergunta'|'compra'|null}
+ * @param {{linhasDoPedido?: Array<{item?: string|null}>, tipoDaObra?: string|null, citado?: string,
+ *   funcao?: object|null}} [leituras]
+ *   linhasDoPedido: linhas de lerPedidoEscrito; tipoDaObra e citado: da leitura da frase (interpretar); funcao: a
+ *   função ou o número da obra que o texto pede (js/nucleo/comandos.js; a tela passa a primeira, ou null)
+ * @returns {'obra'|'pedido'|'pergunta'|'compra'|'abrir'|null}
  */
 export function entenderIntencao(texto, leituras = {}) {
   const t = textoSimples(texto);
@@ -124,6 +130,9 @@ export function entenderIntencao(texto, leituras = {}) {
   const linhas = Array.isArray(leituras.linhasDoPedido) ? leituras.linhasDoPedido.filter(Boolean) : [];
   const tipo = typeof leituras.tipoDaObra === 'string' && leituras.tipoDaObra ? leituras.tipoDaObra : null;
   const citado = typeof leituras.citado === 'string' && leituras.citado.trim() ? leituras.citado : '';
+  const funcao = leituras.funcao && typeof leituras.funcao === 'object' ? leituras.funcao : null;
+  // "quero ver a planilha", "quanto gastei esse mês?": a função ganha da pergunta, mas não do pedido nem da obra nova.
+  if (funcao && !linhas.length && !tipo) return 'abrir';
   if (/\?$/.test(t) || COMECO_DE_PERGUNTA.test(t)) return 'pergunta';
   if (COMPRA_FEITA.test(t)) return 'compra';
   const pede = VERBO_DE_PEDIDO.test(t);

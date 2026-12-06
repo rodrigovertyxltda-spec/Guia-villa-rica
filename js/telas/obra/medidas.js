@@ -100,6 +100,7 @@ export function campoDoModelo(def, leitura, extra = {}) {
   const pergunta = leitura.lido.perguntas.find((p) => p.campo === def.campo);
   const faltou = leitura.faltou.includes(def.campo);
   const daIa = leitura.lido.origem === 'ia';
+  const daCalculadora = leitura.lido.origem === 'calculadora';
   const veioDaFrase = veioDaLeitura(leitura, def.campo);
   // Número da frase fora da faixa do modelo: a tela diz o que a frase dizia e a faixa, nunca "Lido da sua frase."
   const ajustado = veioDaFrase && (leitura.ajustado || []).includes(def.campo);
@@ -109,8 +110,8 @@ export function campoDoModelo(def, leitura, extra = {}) {
   let dica;
   if (faltou) dica = 'O app não achou na frase. Informe para continuar.';
   else if (doPerimetro && !(leitura.ajustado || []).includes(def.campo)) dica = doPerimetro;
-  else if (ajustado) dica = `${daIa ? 'A IA leu' : 'Sua frase dizia'} ${numeroDeTela(leitura.lido.entendido[def.campo])}${unidade}, mas ${obras.faixaDoCampo(def)}. Confira.`;
-  else if (veioDaFrase) dica = daIa ? 'Lido pela IA, confira.' : 'Lido da sua frase.';
+  else if (ajustado) dica = `${daIa ? 'A IA leu' : (daCalculadora ? 'A calculadora tinha' : 'Sua frase dizia')} ${numeroDeTela(leitura.lido.entendido[def.campo])}${unidade}, mas ${obras.faixaDoCampo(def)}. Confira.`;
+  else if (veioDaFrase) dica = daIa ? 'Lido pela IA, confira.' : (daCalculadora ? 'Da calculadora.' : 'Lido da sua frase.');
   else if (calculada) dica = calculada.andares ? 'Térreo vezes os andares. Confira.' : 'Largura vezes comprimento. Confira.';
   else if (def.opcional && valor === undefined) dica = '';
   else dica = 'Valor inicial do app. Confira.';
@@ -156,8 +157,9 @@ function dicaDoBloco(qual, bloco, leitura) {
   if (presumida === 'maior') return 'O app achou que o maior é o terreno. Confira.';
   if (presumida === 'menor') return 'O app achou que o menor é a construção. Confira.';
   const daIa = leitura.lido.origem === 'ia';
+  const daCalculadora = leitura.lido.origem === 'calculadora';
   const lido = [bloco.largura, bloco.comprimento].some((c) => veioDaLeitura(leitura, c));
-  const deOnde = lido ? (daIa ? 'Lido pela IA, confira. ' : 'Lido da sua frase. ') : '';
+  const deOnde = lido ? (daIa ? 'Lido pela IA, confira. ' : (daCalculadora ? 'Da calculadora. ' : 'Lido da sua frase. ')) : '';
   if (qual === 'terreno') return `${deOnde}Se souber, informe. O terreno não entra na área construída.`;
   if (bloco.andares) return `${deOnde}Largura vezes comprimento é o térreo. A área construída soma os andares.`;
   return `${deOnde}Largura vezes comprimento dá a área.`;

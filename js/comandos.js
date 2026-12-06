@@ -1,0 +1,265 @@
+// Índice de funções do app para a barra de baixo (decisão do dono, 06/12/2026: "quando ele perguntar, a gente
+// consegue puxar tudo no chat: o cara quiser puxar uma planilha, puxar as coisas que não entende, não sabe mexer").
+// Uma entrada para cada função que a pessoa pode querer abrir: as 44 dos 8 grupos (js/grupos.js, a fonte da lista),
+// as telas dos grupos, Tijolos do app e planos, Configurações, trocar de obra, nova obra e a calculadora.
+//
+// Entrada:
+//   chave       única (a mesma id da função em js/grupos.js; os grupos são 'grupo-<chave>')
+//   nome, grupo, icone
+//   endereco    a rota, com {obra} no lugar da obra atual ('obra-{obra}-planilha', 'tijolos', 'grupo-material')
+//   regra de quem abre: os MESMOS campos de js/grupos.js (sufixo | rota | acao | casa, pode, titular, aberta, criaObra,
+//               trabalha, semExemplo, pagaTijolos), lidos pela mesma conta das telas dos grupos (js/telas/grupo.js,
+//               destinoDaFuncao). Os grupos abrem quando têm alguma função para o papel (gruposVisiveis).
+//   especial    'trocar' (a folha "Trocar de obra"), 'resumo' (o Resumo da obra) ou 'calculadora' (a calculadora da
+//               tela inicial)
+//   alternativa a chave que abre no lugar quando o papel não abre esta (o cronograma vira as etapas; as presenças, a
+//               equipe; a folha, a equipe com o próprio pagamento)
+//   sinonimos   o jeito que dono de obra, mestre e pedreiro falam (sem acento; plural e erro comum o leitor entende)
+//   acoes       o que dá para fazer além de abrir, só onde a tela já tem o botão:
+//               exportar: abre a tela e toca o botão de GERAR o arquivo (o mesmo da tela; não gasta nem manda nada);
+//                         o arquivo só sai quando a pessoa toca "Enviar ou salvar". `para`: a função cuja tela gera.
+//                         `gerar`: a ação do botão por formato; `foco`: o botão de enviar que fica em destaque.
+//               nova:     abre a tela de criar ('equipe-cadastrar', 'convidar', 'nova-loja'), com a mesma regra dela.
+// Puro: só dados (roda também no Node). Quem pode abrir é conferido na tela (js/telas/inicio/barra.js).
+
+import { GRUPOS } from './grupos.js';
+
+/** Sinônimos a mais de cada função de js/grupos.js (as palavras de lá entram também). */
+const SINONIMOS = Object.freeze({
+  // Obras
+  obras: ['minhas obras', 'lista de obras', 'todas as obras', 'ver as obras', 'outras obras', 'obras'],
+  'nova-obra': ['nova obra', 'obra nova', 'criar obra', 'criar uma obra', 'cadastrar obra', 'comecar uma obra', 'comecar obra nova', 'iniciar obra', 'adicionar obra', 'abrir obra nova', 'nova construcao'],
+  'obras-em-que-trabalho': ['obras em que trabalho', 'obras que trabalho', 'meus clientes', 'obras dos clientes', 'clientes', 'onde eu trabalho', 'obras de outras pessoas'],
+  exemplo: ['obra de exemplo', 'carregar exemplo', 'exemplo', 'demonstracao', 'obra modelo', 'testar o app', 'conhecer o app'],
+  // Material
+  pedir: ['pedir material', 'pedido de material', 'fazer pedido', 'fazer um pedido', 'novo pedido', 'pedido novo', 'pedir', 'encomendar material', 'falta material', 'acabou o material', 'mandar pedido'],
+  compras: ['compras', 'cotacao', 'cotacoes', 'cotar', 'cotar material', 'proposta', 'propostas', 'pedidos', 'meus pedidos', 'compras da obra', 'comparar precos', 'preco das lojas', 'acompanhar pedido', 'status do pedido', 'entrega', 'entregas', 'material chegou', 'chegada do material', 'conferir entrega'],
+  lista: ['lista de material', 'lista de materiais', 'lista da obra', 'material da obra', 'materiais da obra', 'relacao de material', 'levantamento de material', 'quantidade de material', 'o que a obra vai usar'],
+  lojas: ['lojas', 'loja', 'fornecedor', 'fornecedores', 'deposito', 'depositos', 'loja de material', 'contato da loja', 'telefone da loja'],
+  quantitativos: ['quantitativos', 'quantitativo', 'quantidades do projeto', 'levantamento de quantidades', 'quantidade do projeto'],
+  // Equipe
+  equipe: ['ver a equipe', 'minha equipe', 'equipe da obra', 'pedreiro', 'pedreiros', 'servente', 'serventes', 'funcionarios', 'funcionario', 'trabalhadores', 'mao de obra', 'quem trabalha', 'turma da obra', 'pessoal da obra', 'empreiteiro', 'diarista', 'diaristas', 'ajudante', 'ajudantes', 'mestre de obras', 'meu pagamento', 'quanto vou receber', 'quanto tenho para receber', 'minha diaria', 'cheguei', 'marcar meu dia'],
+  presencas: ['presenca', 'presencas', 'marcar presenca', 'quem veio', 'quem veio hoje', 'chamada', 'ponto', 'bater ponto', 'bater o ponto', 'folha de ponto', 'cartao de ponto', 'quem faltou', 'dias trabalhados', 'dia trabalhado', 'frequencia', 'marcar o dia do pessoal'],
+  pagamentos: ['pagar o pessoal', 'pagar a peaozada', 'pagar os peoes', 'pagar peao', 'pagar o servente', 'pagar o empreiteiro', 'pagar a semana', 'acerto', 'acerto da semana', 'acertar com o pessoal', 'acertar o pessoal', 'diaria', 'diarias', 'pagar diaria', 'vale', 'vales', 'adiantamento', 'quanto pagar', 'salario', 'quinzena', 'pix do pessoal', 'pagamento do pessoal', 'folha de pagamento'],
+  fechamento: ['fechar a semana', 'fechar semana', 'fechamento', 'fechamento da semana', 'fechamento de sexta', 'fechar sexta', 'relatorio da semana', 'resumo da semana', 'balanco da semana', 'semana fechada', 'semanas fechadas'],
+  'fechamento-dia': ['dia do fechamento', 'hora do fechamento', 'mudar o dia do fechamento', 'trocar o dia do fechamento', 'dia de fechar'],
+  // Dinheiro
+  orcamento: ['orcamento', 'ver orcamento', 'orcamento da obra', 'quanto vai custar', 'custo da obra', 'custo total', 'valor da obra', 'preco da obra', 'quanto custa a obra', 'orcamento total', 'total da obra', 'estimativa de custo'],
+  planilha: ['planilha', 'ver a planilha', 'planilha da obra', 'planilha de custo', 'planilha de custos', 'orcamento detalhado', 'lista de servicos', 'orcado e realizado', 'orcado realizado', 'orcado x realizado', 'custos da obra', 'gastos da obra', 'gasto', 'gastos', 'gastei', 'quanto gastei', 'quanto ja gastei', 'gastou', 'despesa', 'despesas', 'controle de gastos', 'tabela de custos'],
+  previsto: ['previsto', 'previsto e realizado', 'cronograma previsto', 'previsto do mes', 'grafico do previsto', 'cronograma financeiro', 'desembolso', 'quanto vou gastar por mes'],
+  fiscal: ['nota fiscal', 'notas fiscais', 'notas', 'nota', 'notas da obra', 'cupom', 'cupons', 'cupom fiscal', 'recibo', 'recibos', 'boleto', 'boletos', 'nf', 'nfe', 'nota de compra', 'nota pendente', 'notas que faltam', 'comprovante de compra'],
+  'material-do-mes': ['material do mes', 'pacote do contador', 'mandar para o contador', 'material para o contador', 'fechamento do mes', 'fechar o mes', 'relatorio do mes', 'documentos do mes'],
+  'estimativa-de-impostos': ['impostos', 'imposto', 'inss', 'estimativa de impostos', 'quanto de imposto', 'tributos', 'tributo', 'receita federal'],
+  contadores: ['contador', 'contadores', 'contadora', 'falar com contador', 'achar um contador', 'contabilidade'],
+  cofre: ['cofre', 'area trancada', 'senha do cofre', 'orcamento do projeto'],
+  // Fotos
+  fotografar: ['tirar foto', 'tirar uma foto', 'fotografar', 'mandar foto', 'bater foto', 'bater uma foto', 'foto do andamento', 'registrar foto', 'nova foto', 'foto nova', 'enviar foto', 'camera'],
+  fotos: ['fotos', 'foto', 'ver as fotos', 'fotos da obra', 'foto da obra', 'andamento pelas fotos', 'imagens'],
+  galeria: ['galeria', 'todas as fotos', 'album', 'albuns'],
+  medicoes: ['medicao', 'medicoes', 'confirmar medicao', 'aprovar medicao', 'medicao para confirmar', 'medicao do empreiteiro', 'medir o servico'],
+  embutidos: ['canos e fios', 'embutidos', 'canos', 'cano', 'fiacao', 'encanamento', 'tubulacao', 'eletrica', 'hidraulica', 'conduite', 'foto dos canos', 'antes de fechar a parede'],
+  // Projetos
+  projetos: ['projeto', 'projetos', 'pranchas', 'prancha', 'planta baixa', 'planta', 'plantas', 'desenho', 'desenhos', 'projeto arquitetonico', 'projeto estrutural', 'projeto eletrico', 'projeto hidraulico'],
+  'planta-3d': ['planta 3d', '3d', 'maquete', 'maquete 3d', 'imagem 3d', 'video da obra', 'video', 'como vai ficar'],
+  revisoes: ['revisao', 'revisoes', 'revisao de projeto', 'mudanca no projeto', 'mudancas do projeto', 'alteracao de projeto', 'aprovar revisao'],
+  locais: ['locais', 'local', 'comodos', 'comodo', 'ambientes', 'partes da obra'],
+  etapas: ['etapas', 'etapa', 'andamento', 'servicos', 'proxima etapa', 'fases', 'fase da obra', 'o que fazer'],
+  cronograma: ['cronograma', 'prazo', 'prazos', 'datas da obra', 'quando termina', 'quando acaba a obra', 'previsao de entrega', 'data de entrega', 'calendario da obra', 'tempo da obra'],
+  guias: ['guia', 'guias', 'como fazer', 'passo a passo', 'tutorial', 'manual de servico', 'ensinar'],
+  // Papéis
+  documentos: ['documentacao', 'documentos', 'documento', 'alvara', 'habite se', 'habitese', 'prefeitura', 'licenca', 'licencas', 'art', 'rrt', 'cartorio', 'matricula', 'escritura', 'iptu', 'lembrete', 'lembretes', 'papelada da prefeitura'],
+  arquivo: ['arquivo da obra', 'obra arquivada', 'obras fechadas', 'obras antigas', 'obras terminadas', 'arquivo'],
+  fim: ['fim da obra', 'terminar a obra', 'fechar a obra', 'encerrar a obra', 'finalizar a obra', 'concluir a obra', 'entregar a obra', 'acabou a obra', 'obra terminou'],
+  casa: ['memoria da casa', 'garantia', 'garantias', 'manutencao', 'historico da casa', 'manual da casa'],
+  // Mais
+  pessoas: ['pessoas', 'pessoas da obra', 'quem participa', 'participantes', 'acesso', 'permissoes', 'permissao', 'liberar acesso', 'tirar acesso', 'convites'],
+  consulta: ['consultar', 'consultar a obra', 'procurar na obra', 'buscar na obra', 'pesquisar na obra', 'pesquisar', 'procurar', 'buscar'],
+  mensagens: ['mensagens', 'mensagem', 'conversas', 'conversa com a loja', 'whatsapp das lojas', 'resposta da loja', 'respostas das lojas', 'whatsapp', 'zap'],
+  'mais-da-obra': ['mais da obra', 'mais desta obra', 'mais opcoes', 'outras opcoes', 'menu da obra', 'outro link', 'ia', 'inteligencia artificial', 'link da ia'],
+  tijolos: ['tijolos', 'tijolos do app', 'meus tijolos', 'creditos', 'extrato', 'extrato de tijolos'],
+  config: ['configuracoes', 'configuracao', 'ajustes', 'ajuste', 'tema escuro', 'modo escuro', 'tema claro', 'modo claro', 'backup', 'fazer backup', 'copia de seguranca', 'apagar os dados', 'sair da conta', 'minha conta', 'letra grande', 'tamanho da letra'],
+});
+
+// Palavras de js/grupos.js que ficam com outra entrada (mais certa).
+const TIRAR = Object.freeze({
+  obras: ['trocar de obra', 'trocar a obra', 'outra obra'],
+  tijolos: ['plano', 'planos', 'assinatura', 'saldo'],
+  equipe: ['cadastrar pessoa'],
+  pessoas: ['convidar', 'convite', 'chamar arquiteto', 'chamar engenheiro'],
+  compras: ['registrar compra'],
+});
+
+/** O que dá para fazer além de abrir (só onde a tela já tem o botão). */
+const ACOES = Object.freeze({
+  planilha: {
+    exportar: {
+      rotulo: 'Abrir e gerar o PDF', rotuloCsv: 'Abrir e gerar o CSV', formatos: ['pdf', 'csv'],
+      gerar: { pdf: 'gerar-pdf', csv: 'gerar-csv' }, foco: { pdf: 'enviar-pdf', csv: 'enviar-csv' },
+      sinonimos: ['planilha em pdf', 'baixar a planilha', 'mandar a planilha', 'enviar a planilha', 'imprimir a planilha', 'planilha em excel', 'planilha csv', 'exportar a planilha', 'gerar a planilha', 'compartilhar a planilha'],
+    },
+  },
+  orcamento: {
+    exportar: {
+      rotulo: 'Abrir a planilha e gerar o PDF', rotuloCsv: 'Abrir a planilha e gerar o CSV', formatos: ['pdf', 'csv'], para: 'planilha',
+      gerar: { pdf: 'gerar-pdf', csv: 'gerar-csv' }, foco: { pdf: 'enviar-pdf', csv: 'enviar-csv' },
+      sinonimos: ['mandar o orcamento', 'orcamento em pdf', 'mandar o orcamento no whatsapp', 'imprimir o orcamento', 'baixar o orcamento', 'enviar o orcamento', 'compartilhar o orcamento'],
+    },
+  },
+  fechamento: {
+    exportar: {
+      rotulo: 'Abrir o relatório da semana', formatos: ['pdf'], foco: { pdf: 'enviar-relatorio' },
+      sinonimos: ['mandar o relatorio da semana', 'relatorio da semana em pdf', 'enviar o relatorio da semana', 'baixar o relatorio da semana'],
+    },
+  },
+  'material-do-mes': {
+    exportar: {
+      rotulo: 'Abrir o material do mês', formatos: ['pdf', 'csv'], foco: { pdf: 'enviar-arquivo', csv: 'enviar-arquivo' },
+      sinonimos: ['mandar para o contador', 'mandar o material do mes', 'material do mes em pdf', 'enviar para o contador'],
+    },
+  },
+  equipe: {
+    nova: {
+      rotulo: 'Cadastrar pessoa', sufixo: 'equipe-cadastrar', pode: ['cadastrarEquipe'],
+      sinonimos: ['cadastrar pessoa', 'cadastrar na equipe', 'cadastrar pedreiro', 'cadastrar servente', 'cadastrar funcionario', 'novo funcionario', 'novo pedreiro', 'adicionar na equipe', 'colocar na equipe', 'incluir na equipe', 'contratar', 'contratei'],
+    },
+  },
+  pessoas: {
+    nova: {
+      rotulo: 'Convidar pessoa', sufixo: 'convidar', pode: ['convidar'],
+      sinonimos: ['convidar', 'convidar pessoa', 'convite', 'mandar convite', 'chamar o arquiteto', 'chamar arquiteto', 'chamar o engenheiro', 'chamar engenheiro', 'convidar o arquiteto', 'convidar o engenheiro', 'convidar o contador', 'chamar o construtor'],
+    },
+  },
+  lojas: {
+    nova: {
+      rotulo: 'Indicar loja', sufixo: 'nova-loja', pode: ['indicarLoja'],
+      sinonimos: ['indicar loja', 'indicar uma loja', 'nova loja', 'cadastrar loja', 'adicionar loja', 'incluir fornecedor', 'cadastrar fornecedor'],
+    },
+  },
+});
+
+/** Quem abre no lugar quando o papel não abre esta função. */
+const ALTERNATIVAS = Object.freeze({ cronograma: 'etapas', presencas: 'equipe', pagamentos: 'equipe' });
+
+// Campos da regra de quem abre (os de js/grupos.js), copiados como estão.
+const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'aberta', 'criaObra', 'trabalha', 'semExemplo', 'pagaTijolos'];
+
+function congelarAcoes(acoes) {
+  if (!acoes) return undefined;
+  const saida = {};
+  for (const [nome, a] of Object.entries(acoes)) {
+    saida[nome] = Object.freeze({
+      ...a,
+      ...(a.formatos ? { formatos: Object.freeze([...a.formatos]) } : {}),
+      ...(a.pode ? { pode: Object.freeze([...a.pode]) } : {}),
+      ...(a.gerar ? { gerar: Object.freeze({ ...a.gerar }) } : {}),
+      ...(a.foco ? { foco: Object.freeze({ ...a.foco }) } : {}),
+      sinonimos: Object.freeze([...(a.sinonimos || [])]),
+    });
+  }
+  return Object.freeze(saida);
+}
+
+function enderecoDa(fn) {
+  if (fn.sufixo) return `obra-{obra}-${fn.sufixo}`;
+  if (fn.rota) return fn.rota;
+  if (fn.casa) return 'casa-{casa}';
+  if (fn.especial === 'resumo') return 'obra-{obra}';
+  return '';
+}
+
+function entrada(fn, grupo, extra = {}) {
+  const tirar = new Set(TIRAR[fn.id] || []);
+  const sinonimos = [...new Set([...(fn.palavras || []), ...(SINONIMOS[fn.id] || [])])].filter((s) => !tirar.has(s));
+  const regra = {};
+  for (const campo of CAMPOS_DA_REGRA) if (fn[campo] !== undefined) regra[campo] = Array.isArray(fn[campo]) ? Object.freeze([...fn[campo]]) : fn[campo];
+  return Object.freeze({
+    chave: fn.id,
+    nome: fn.nome,
+    grupo,
+    icone: fn.icone,
+    tipo: 'funcao',
+    ...regra,
+    endereco: enderecoDa(fn),
+    precisaDeObra: Boolean(fn.sufixo || fn.casa || fn.especial === 'resumo'),
+    ...(ALTERNATIVAS[fn.id] ? { alternativa: ALTERNATIVAS[fn.id] } : {}),
+    ...(ACOES[fn.id] ? { acoes: congelarAcoes(ACOES[fn.id]) } : {}),
+    ...extra,
+    sinonimos: Object.freeze(sinonimos),
+  });
+}
+
+// Funções que não estão nos grupos (ou que a pessoa pede com outras palavras).
+const EXTRAS = Object.freeze([
+  { grupo: 'obras', fn: { id: 'trocar-obra', nome: 'Trocar de obra', icone: 'listaDeObras', especial: 'trocar', palavras: ['trocar de obra', 'trocar a obra', 'trocar obra', 'mudar de obra', 'mudar a obra', 'outra obra', 'escolher a obra', 'escolher outra obra', 'selecionar obra'] } },
+  { grupo: 'obras', fn: { id: 'calculadora', nome: 'Quanto custa a sua obra', icone: 'calculadora', rota: 'inicio', criaObra: true, especial: 'calculadora', palavras: ['calculadora', 'calcular obra', 'calcular a obra', 'calcular uma obra', 'calcular casa', 'calcular custo', 'simular obra', 'simular construcao', 'simulador', 'fazer orcamento', 'fazer um orcamento', 'orcar obra', 'orcar', 'quanto custa construir', 'quanto custa uma casa', 'quanto custa fazer', 'estimar obra', 'fazer estimativa', 'fazer uma estimativa', 'calcular uma obra'] } },
+  { grupo: 'obras', fn: { id: 'resumo', nome: 'Resumo da obra', icone: 'obra', especial: 'resumo', palavras: ['resumo da obra', 'resumo', 'abrir a obra', 'ver a obra', 'pagina da obra', 'obra atual'] } },
+  { grupo: 'obras', fn: { id: 'inicio', nome: 'Tela inicial', icone: 'casa', rota: 'inicio', palavras: ['tela inicial', 'inicio', 'voltar ao inicio', 'voltar para o inicio', 'pagina inicial', 'comeco'] } },
+  { grupo: 'material', fn: { id: 'comprei', nome: 'Registrar compra', icone: 'recibo', sufixo: 'comprei', pode: ['registrarCompra'], palavras: ['comprei', 'registrar compra', 'registrar uma compra', 'lancar compra', 'lancar a compra', 'anotar compra', 'ja comprei', 'paguei a loja'] } },
+  { grupo: 'equipe', fn: { id: 'pagamentos-feitos', nome: 'Pagamentos feitos', icone: 'cedula', sufixo: 'equipe-pagamentos', pode: ['verFolha'], palavras: ['pagamentos feitos', 'o que ja paguei', 'quanto ja paguei', 'historico de pagamento', 'comprovantes de pagamento', 'recibos de pagamento'] } },
+  { grupo: 'mais', fn: { id: 'tijolos-planos', nome: 'Planos', icone: 'tijolo', rota: 'tijolos-planos', pagaTijolos: true, palavras: ['planos', 'plano', 'ver os planos', 'assinatura', 'assinar', 'plano mensal', 'plano anual', 'renovar o plano'] } },
+  { grupo: 'mais', fn: { id: 'tijolos-comprar', nome: 'Comprar Tijolos do app', icone: 'tijolo', rota: 'tijolos-comprar', pagaTijolos: true, palavras: ['comprar tijolos do app', 'comprar tijolo do app', 'comprar creditos', 'comprar credito', 'recarga', 'recarregar', 'colocar credito', 'mais tijolos do app'] } },
+]);
+
+// Palavras a mais dos grupos (o nome do grupo entra também, menos "Mais", que é palavra comum).
+const SINONIMOS_DOS_GRUPOS = Object.freeze({
+  obras: ['obras', 'parte das obras'],
+  material: ['material', 'materiais', 'parte de material'],
+  equipe: ['equipe', 'peaozada', 'turma'],
+  dinheiro: ['dinheiro', 'financeiro', 'financas', 'custos', 'grana', 'parte do dinheiro'],
+  fotos: ['parte das fotos'],
+  projetos: ['parte dos projetos'],
+  papeis: ['papeis', 'papelada'],
+  mais: ['outras funcoes', 'todas as funcoes', 'menu'],
+});
+
+function entradaDoGrupo(g) {
+  return Object.freeze({
+    chave: `grupo-${g.chave}`,
+    nome: g.nome,
+    grupo: g.chave,
+    icone: g.icone,
+    tipo: 'grupo',
+    rota: `grupo-${g.chave}`,
+    endereco: `grupo-${g.chave}`,
+    precisaDeObra: false,
+    ...(g.chave === 'mais' ? { nomeBusca: false } : {}),
+    sinonimos: Object.freeze([...new Set([...(g.palavras || []), ...(SINONIMOS_DOS_GRUPOS[g.chave] || [])])]),
+  });
+}
+
+/** O índice: todas as funções dos grupos, as extras e as telas dos grupos. */
+export const COMANDOS = Object.freeze([
+  ...GRUPOS.flatMap((g) => g.funcoes.map((fn) => entrada(fn, g.chave))),
+  ...EXTRAS.map(({ grupo, fn }) => entrada(fn, grupo, { especial: fn.especial })),
+  ...GRUPOS.map(entradaDoGrupo),
+]);
+
+/** A entrada pela chave (ou null). */
+export function comandoDaChave(chave) {
+  return COMANDOS.find((c) => c.chave === chave) || null;
+}
+
+/** A rota de uma entrada com o lugar da obra atual preenchido ('' quando falta a obra). */
+export function enderecoDoComando(comando, obraId = null) {
+  const e = comando && typeof comando.endereco === 'string' ? comando.endereco : '';
+  if (!e.includes('{obra}')) return e.includes('{') ? '' : e;
+  return typeof obraId === 'string' && /^[a-z0-9]+$/.test(obraId) ? e.replace('{obra}', obraId) : '';
+}
+
+/**
+ * Exemplos curtos que aparecem como botões quando a pessoa toca no campo vazio da barra, na ordem; a tela mostra os 3
+ * primeiros que o papel dela abre. `precisa`: a chave da função (ou 'numero:<chave>') que tem de estar liberada.
+ */
+export const EXEMPLOS_DA_BARRA = Object.freeze([
+  Object.freeze({ texto: 'Ver a planilha', precisa: 'planilha' }),
+  Object.freeze({ texto: 'Quanto gastei este mês?', precisa: 'numero:gasto' }),
+  Object.freeze({ texto: 'Pagar o pessoal', precisa: 'pagamentos' }),
+  Object.freeze({ texto: 'Pedir material', precisa: 'pedir' }),
+  Object.freeze({ texto: 'Tirar foto', precisa: 'fotografar' }),
+  Object.freeze({ texto: 'Quem veio hoje?', precisa: 'numero:presenca' }),
+  Object.freeze({ texto: 'Ver o cronograma', precisa: 'cronograma' }),
+  Object.freeze({ texto: 'Notas fiscais', precisa: 'fiscal' }),
+  Object.freeze({ texto: 'Calcular uma obra', precisa: 'calculadora' }),
+  Object.freeze({ texto: 'Minhas obras', precisa: 'obras' }),
+  Object.freeze({ texto: 'Ver meus Tijolos', precisa: 'tijolos' }),
+]);

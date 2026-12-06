@@ -139,9 +139,12 @@ async function renderNovaObra(ctx) {
   }
 
   // O que a IA leu (quando veio) passa pela mesma validação e pela mesma tela; sem IA, valem as regras do app.
-  const leitura = rascunho.origem === 'ia' && rascunho.entendido
+  // O que veio da calculadora da tela inicial tem o mesmo formato e passa pelo mesmo caminho (decisão do dono, 06/12/2026).
+  const daCalculadora = rascunho.origem === 'calculadora' && Boolean(rascunho.entendido);
+  const leitura = (rascunho.origem === 'ia' || daCalculadora) && rascunho.entendido
     ? await obras.lerEntendido(rascunho.entendido, rascunho.tipo, rascunho.respostas)
     : await obras.lerFrase(rascunho.frase, rascunho.tipo, rascunho.respostas);
+  if (daCalculadora) leitura.lido.origem = 'calculadora';
   const nosBlocos = camposDosBlocos(leitura.modelo);
   const custo = ctx.permissao('estimativa');
   const opcoesDeTipo = [
@@ -181,9 +184,11 @@ async function renderNovaObra(ctx) {
     ? html`<p class="mudo pequeno" data-terreno-fora>O terreno que a frase cita não entra na estimativa deste tipo de obra.</p>` : '';
 
   const corpo = leitura.modelo ? html`
-      ${leitura.lido.origem === 'ia'
+      ${daCalculadora ? html`<div data-da-calculadora>${nota({ tipo: 'info', texto: 'Veio da calculadora: confira cada campo antes de criar a obra.' })}</div>` : ''}
+      ${!daCalculadora && leitura.lido.origem === 'ia'
     ? html`<div data-lido-pela-ia>${nota({ tipo: 'info', texto: 'Lido pela IA, confira cada campo antes de criar a obra.' })}</div>`
-    : linhaDasRegras(avisoDaFrase && avisoDaFrase.frase === rascunho.frase ? avisoDaFrase.aviso : '')}
+    : ''}
+      ${!daCalculadora && leitura.lido.origem !== 'ia' ? linhaDasRegras(avisoDaFrase && avisoDaFrase.frase === rascunho.frase ? avisoDaFrase.aviso : '') : ''}
       ${terrenoFora}
       ${duvidaDeMedida(leitura)}
       ${blocosDeMedidas(leitura)}
@@ -210,7 +215,7 @@ async function renderNovaObra(ctx) {
 
   ctx.mostrar(html`
     <section class="cartao frase-lida">
-      <p class="rotulo">Você escreveu</p>
+      <p class="rotulo">${daCalculadora ? 'Da calculadora' : 'Você escreveu'}</p>
       <p class="frase-texto" data-frase>${rascunho.frase}</p>
       ${botao({ rotulo: 'Trocar a frase', acao: 'trocar', tipo: 'texto' })}
     </section>
