@@ -2,7 +2,7 @@
 // de exemplo com a legenda "ilustração de exemplo"; a tela mostra a imagem, a legenda e os selos.
 // Cada geração custa Tijolos do app pela tabela (ações "planta3d" e "video" de dados/tijolos.json) e passa pela porta
 // única das ações com custo (permissoes.fazerComCusto): sem saldo, a folha de trava abre; o vídeo só depois da primeira
-// compra; o Plano Construtor inclui plantas 3D por ciclo. Só titular e consultor geram (a porta confere).
+// compra; sempre em Tijolos do app, com ou sem plano (só o plano antigo Plano Construtor ainda inclui plantas 3D por ciclo, até o fim do que foi pago). Só titular e consultor geram (a porta confere).
 // A última geração de cada uma é lida do extrato (o gasto com a obra e a ação): nada novo é gravado além dele e do
 // histórico. Depois de gerada, o botão sai: a ilustração de exemplo é sempre a mesma, e gerar de novo cobraria outra
 // vez por nada (as tentativas da tabela entram com a IA de verdade).

@@ -1,0 +1,64 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "area-gourmet",
+  "nome": "Área gourmet",
+  "palavras": ["area gourmet", "espaco gourmet", "varanda gourmet", "churrasqueira", "quiosque"],
+  "metrosSoltos": "area",
+  "partes": ["churrasqueira", "bancada"],
+  "campos": [
+    { "campo": "area", "rotulo": "Área coberta", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 6, "maximo": 150 },
+    { "campo": "churrasqueira", "rotulo": "Churrasqueira de alvenaria", "tipo": "sim-nao", "padrao": true },
+    { "campo": "banheiros", "rotulo": "Lavabos", "tipo": "inteiro", "padrao": 0, "minimo": 0, "maximo": 2 },
+    { "campo": "bancada", "rotulo": "Comprimento da bancada de granito", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 0.5, "maximo": 15 }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área coberta da área gourmet, em m²?" }
+  ],
+  "derivados": {
+    "perimetro": "4.2 * raiz(area)",
+    "paredes": "perimetro * 2.8 * 0.4",
+    "telhado": "area * 1.25",
+    "pontosEletricos": "teto(area * 0.5) + 2",
+    "pontosHidraulicos": "3 + 6 * banheiros",
+    "bancadaM": "se(bancada > 0, bancada, min(5, max(2, raiz(area) * 0.6)))"
+  },
+  "areaDosLocais": "area * 0.95",
+  "porLocal": {
+    "perimetroLocal": "4.3 * raiz(areaLocal)",
+    "paredeLocal": "perimetroLocal * 2.8 * 0.9"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" },
+    { "chave": "gourmet", "nome": "Área gourmet", "tipo": "comodo", "peso": 1, "faixaDeReferencia": { "minimo": 8, "maximo": 50 }, "valores": { "parede": 0.4, "azulejo": 0.3, "pintura": 0.5 } },
+    { "chave": "lavabo", "nome": "Lavabo", "tipo": "comodo", "quantos": "banheiros", "area": "2.5", "faixaDeReferencia": { "minimo": 1.5, "maximo": 6 }, "valores": { "parede": 1, "azulejo": 1, "pintura": 0 } },
+    { "chave": "externa", "nome": "Área externa", "tipo": "externo" }
+  ],
+  "etapas": [
+    { "servico": "servicos-preliminares", "ordem": 1, "onde": ["geral"], "medida": "area * 1.3" },
+    { "servico": "fundacao", "ordem": 2, "onde": ["geral"], "medida": "area" },
+    { "servico": "alvenaria", "ordem": 3, "onde": ["geral"], "medida": "paredes + banheiros * 18" },
+    { "servico": "estrutura", "ordem": 3, "onde": ["geral"], "medida": "area" },
+    { "servico": "madeiramento", "ordem": 4, "onde": ["geral"], "medida": "telhado" },
+    { "servico": "telhamento", "ordem": 5, "onde": ["geral"], "medida": "telhado" },
+    { "servico": "calhas", "ordem": 6, "onde": ["geral"], "medida": "perimetro * 0.5" },
+    { "servico": "eletrica-tubulacao", "ordem": 6, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "hidraulica-tubulacao", "ordem": 6, "onde": ["geral"], "medida": "pontosHidraulicos" },
+    { "servico": "reboco-interno", "ordem": 8, "onde": ["gourmet", "lavabo"], "medida": "paredeLocal * parede" },
+    { "servico": "reboco-externo", "ordem": 8, "onde": ["externa"], "medida": "paredes * 0.9" },
+    { "servico": "contrapiso", "ordem": 9, "onde": ["gourmet", "lavabo"], "medida": "areaLocal" },
+    { "servico": "forro", "ordem": 10, "onde": ["gourmet", "lavabo"], "medida": "areaLocal" },
+    { "servico": "revestimento-parede", "ordem": 11, "onde": ["gourmet", "lavabo"], "medida": "paredeLocal * parede * azulejo" },
+    { "servico": "piso-externo", "ordem": 12, "onde": ["gourmet"], "medida": "areaLocal" },
+    { "servico": "piso-ceramico", "ordem": 12, "onde": ["lavabo"], "medida": "areaLocal" },
+    { "servico": "portas", "ordem": 14, "onde": ["geral"], "medida": "banheiros" },
+    { "servico": "pintura-interna", "ordem": 15, "onde": ["gourmet"], "medida": "paredeLocal * parede * pintura" },
+    { "servico": "pintura-externa", "ordem": 15, "onde": ["externa"], "medida": "paredes * 0.9" },
+    { "servico": "eletrica-fiacao", "ordem": 16, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "churrasqueira", "ordem": 17, "onde": ["gourmet"], "medida": "churrasqueira" },
+    { "servico": "bancada-granito", "ordem": 17, "onde": ["gourmet"], "medida": "bancadaM" },
+    { "servico": "cuba-cozinha", "ordem": 17, "onde": ["gourmet"], "medida": "1" },
+    { "servico": "loucas-lavabo", "ordem": 17, "onde": ["lavabo"], "medida": "1" },
+    { "servico": "limpeza-final", "ordem": 19, "onde": ["geral"], "medida": "area" }
+  ]
+}

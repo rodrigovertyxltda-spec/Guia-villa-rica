@@ -6,6 +6,7 @@
 import { local } from './dados.js';
 import { html, botao, campo, logo, nota, selo, ligar } from './ui.js';
 import * as tempo from './tempo.js';
+import { NOME, COMPLEMENTO } from './marca.js';
 import { conferirResultado } from './nucleo/liberacao.js';
 
 // <guardado> (bloco reescrito pela ferramenta; não edite à mão)
@@ -89,7 +90,8 @@ export function mostrar(raiz, aoLiberar) {
   raiz.innerHTML = html`<div class="porta">
     <div class="porta-marca">
       ${logo()}
-      <h1>Guia de Obra Inteligente</h1>
+      <h1>${NOME}</h1>
+      <p class="porta-complemento">${COMPLEMENTO}</p>
       ${selo('teste')}
     </div>
     ${disponivel() ? '' : nota({ tipo: 'alerta', texto: 'Este endereço não é seguro para conferir o código. Abra o app pelo link que você recebeu.' })}

@@ -7,6 +7,7 @@
 
 import * as dados from './dados.js';
 import * as tempo from './tempo.js';
+import { NOME, NOMES_ANTIGOS } from './marca.js';
 import { semOCofreDaConta } from './nucleo/privacidade.js';
 import { conferirTijolosDoBackup } from './nucleo/tijolos.js';
 import { tabelaDeTijolos } from './permissoes.js';
@@ -27,6 +28,15 @@ export function ultimoBackup() {
 
 const FORMATO = 'goi-backup';
 const VERSAO = 1;
+const NAO_E_BACKUP = `Este arquivo não é um backup do ${NOME}.`;
+
+/**
+ * O backup é deste app? Aceita o nome de hoje e os nomes antigos (o backup feito antes da troca de nome para BateLaje,
+ * com "Guia de Obra Inteligente", continua entrando). Backup sem o campo também entra (o formato é que diz).
+ */
+function appAceito(app) {
+  return app === undefined || app === null || app === NOME || NOMES_ANTIGOS.includes(app);
+}
 const PEDACO = 4 * 1024 * 1024;
 const LIMITE_ZIP = 0xFFFFFFFF;
 const EXTENSOES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'application/pdf': 'pdf', 'text/csv': 'csv', 'text/plain': 'txt' };
@@ -241,7 +251,7 @@ export async function exportar(o = {}) {
   const conteudo = {
     formato: FORMATO,
     versao: VERSAO,
-    app: 'Guia de Obra Inteligente',
+    app: NOME,
     geradoEm: tempo.agora(),
     registros: pares.length,
     conta: contaExiste ? contaAtiva : null,
@@ -284,15 +294,15 @@ export async function ler(arquivo) {
   try {
     indice = await lerIndiceDoZip(arquivo);
     const entrada = indice.get('dados.json');
-    if (!entrada) return { ok: false, motivo: 'Este arquivo não é um backup do Guia de Obra Inteligente.' };
+    if (!entrada) return { ok: false, motivo: NAO_E_BACKUP };
     const blob = await conteudoDaEntrada(arquivo, entrada, 'application/json');
     if ((await crcDoBlob(blob)) !== entrada.crc) return { ok: false, motivo: 'O arquivo de backup está com defeito.' };
     conteudo = JSON.parse(await blob.text());
   } catch (erro) {
     return { ok: false, motivo: 'Não foi possível abrir este arquivo como backup.', detalhe: String(erro && erro.message ? erro.message : erro) };
   }
-  if (!conteudo || conteudo.formato !== FORMATO || !Array.isArray(conteudo.docs)) {
-    return { ok: false, motivo: 'Este arquivo não é um backup do Guia de Obra Inteligente.' };
+  if (!conteudo || conteudo.formato !== FORMATO || !Array.isArray(conteudo.docs) || !appAceito(conteudo.app)) {
+    return { ok: false, motivo: NAO_E_BACKUP };
   }
   if (Number(conteudo.versao) > VERSAO) return { ok: false, motivo: 'Este backup foi feito por uma versão mais nova do app.' };
 

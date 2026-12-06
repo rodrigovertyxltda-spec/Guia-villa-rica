@@ -1,0 +1,73 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "garagem",
+  "nome": "Garagem ou edícula",
+  "palavras": ["garagem", "edicula", "garagem coberta", "abrigo de carro", "abrigo para carro"],
+  "metrosSoltos": "area",
+  "partes": ["vagas", "comodo"],
+  "campos": [
+    { "campo": "area", "rotulo": "Área construída", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 10, "maximo": 300 },
+    { "campo": "vagas", "rotulo": "Vagas de carro", "tipo": "inteiro", "padrao": 1, "minimo": 0, "maximo": 6 },
+    { "campo": "comodo", "rotulo": "Cômodo fechado (edícula)", "tipo": "sim-nao", "padrao": false },
+    { "campo": "banheiros", "rotulo": "Banheiros", "tipo": "inteiro", "padrao": 0, "minimo": 0, "maximo": 2 },
+    { "campo": "peDireito", "rotulo": "Altura das paredes", "tipo": "numero", "unidade": "m", "padrao": 2.8, "minimo": 2.4, "maximo": 4 }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área construída, em m²?" },
+    { "campo": "vagas", "texto": "Quantos carros?" }
+  ],
+  "derivados": {
+    "perimetro": "4.2 * raiz(area)",
+    "paredesExternas": "perimetro * peDireito * 0.8",
+    "paredesInternas": "(comodo * 0.3 * area + banheiros * 5) * peDireito",
+    "telhado": "area * 1.25",
+    "areaUtil": "area * 0.92 - banheiros * 3.5",
+    "temGaragem": "se(vagas > 0, 1, 0)",
+    "temComodo": "se(comodo + 1 - temGaragem > 0, 1, 0)",
+    "areaGaragem": "temGaragem * se(temComodo, min(areaUtil * 0.6, vagas * 14), areaUtil)",
+    "areaComodo": "temComodo * (areaUtil - areaGaragem)",
+    "pontosEletricos": "teto(area * 0.3) + temComodo * teto(areaComodo * 0.5)",
+    "pontosHidraulicos": "6 * banheiros + temComodo * 2 + 1",
+    "portas": "temComodo + banheiros",
+    "janelas": "temComodo + banheiros"
+  },
+  "porLocal": {
+    "perimetroLocal": "4.3 * raiz(areaLocal)",
+    "paredeLocal": "perimetroLocal * peDireito * 0.9"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" },
+    { "chave": "garagem", "nome": "Garagem", "tipo": "comodo", "quantos": "temGaragem", "area": "areaGaragem", "faixaDeReferencia": { "minimo": 10, "maximo": 80 }, "valores": { "azulejo": 0, "pintura": 0.6 } },
+    { "chave": "comodo", "nome": "Cômodo da edícula", "tipo": "comodo", "quantos": "temComodo", "area": "areaComodo", "valores": { "azulejo": 0, "pintura": 1 } },
+    { "chave": "banheiro", "nome": "Banheiro", "tipo": "comodo", "quantos": "banheiros", "area": "3.5", "faixaDeReferencia": { "minimo": 2, "maximo": 10 }, "valores": { "azulejo": 1, "pintura": 0 } },
+    { "chave": "externa", "nome": "Área externa", "tipo": "externo" }
+  ],
+  "etapas": [
+    { "servico": "servicos-preliminares", "ordem": 1, "onde": ["geral"], "medida": "area * 1.3" },
+    { "servico": "fundacao", "ordem": 2, "onde": ["geral"], "medida": "area" },
+    { "servico": "alvenaria", "ordem": 3, "onde": ["geral"], "medida": "(paredesExternas + paredesInternas) * 0.87" },
+    { "servico": "estrutura", "ordem": 3, "onde": ["geral"], "medida": "area" },
+    { "servico": "madeiramento", "ordem": 4, "onde": ["geral"], "medida": "telhado" },
+    { "servico": "telhamento", "ordem": 5, "onde": ["geral"], "medida": "telhado" },
+    { "servico": "calhas", "ordem": 6, "onde": ["geral"], "medida": "perimetro * 0.5" },
+    { "servico": "eletrica-tubulacao", "ordem": 6, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "hidraulica-tubulacao", "ordem": 6, "onde": ["geral"], "medida": "pontosHidraulicos" },
+    { "servico": "reboco-interno", "ordem": 8, "onde": ["garagem", "comodo", "banheiro"], "medida": "paredeLocal" },
+    { "servico": "reboco-externo", "ordem": 8, "onde": ["externa"], "medida": "paredesExternas * 0.9" },
+    { "servico": "contrapiso", "ordem": 9, "onde": ["comodo", "banheiro"], "medida": "areaLocal" },
+    { "servico": "impermeabilizacao", "ordem": 10, "onde": ["banheiro"], "medida": "areaLocal * 1.6" },
+    { "servico": "forro", "ordem": 10, "onde": ["comodo", "banheiro"], "medida": "areaLocal" },
+    { "servico": "revestimento-parede", "ordem": 11, "onde": ["banheiro"], "medida": "paredeLocal * azulejo" },
+    { "servico": "piso-cimentado", "ordem": 12, "onde": ["garagem"], "medida": "areaLocal" },
+    { "servico": "piso-ceramico", "ordem": 12, "onde": ["comodo", "banheiro"], "medida": "areaLocal" },
+    { "servico": "janelas", "ordem": 13, "onde": ["geral"], "medida": "janelas" },
+    { "servico": "portas", "ordem": 14, "onde": ["geral"], "medida": "portas" },
+    { "servico": "portao-garagem", "ordem": 14, "onde": ["garagem"], "medida": "1" },
+    { "servico": "pintura-interna", "ordem": 15, "onde": ["garagem", "comodo"], "medida": "paredeLocal * pintura" },
+    { "servico": "pintura-externa", "ordem": 15, "onde": ["externa"], "medida": "paredesExternas * 0.9" },
+    { "servico": "eletrica-fiacao", "ordem": 16, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "loucas-banheiro", "ordem": 17, "onde": ["banheiro"], "medida": "1" },
+    { "servico": "limpeza-final", "ordem": 19, "onde": ["geral"], "medida": "area" }
+  ]
+}

@@ -6,22 +6,34 @@ import { avancoDaObra, fimPrevistoDaObra, percentualDaEtapa } from '../../nucleo
 import { orcadoPorEtapa } from '../../nucleo/orcamento.js';
 import { previstoDaObra, comparativoDoMes } from '../../nucleo/conteudo.js';
 import { somarDias, noPeriodo, ehDia } from '../../nucleo/datas.js';
-import { html, cartao, lista, secao, progresso, linhaValor, nota, vazio, data, dataCurta, mes, etiqueta, selo, botao } from '../../ui.js';
-import { lerDaObra, nomeDaEtapa, situacaoDaEtapa, definirFiltrosDaLista, rotaDaObra } from './comum.js';
+import {
+  html, cartao, lista, secao, progresso, linhaValor, nota, vazio, data, dataCurta, mes, etiqueta, selo, botao, comoFunciona,
+} from '../../ui.js';
+import {
+  lerDaObra, situacaoDaEtapa, definirFiltrosDaLista, rotaDaObra, gruposPorLocal, nomeCurtoDaEtapa,
+} from './comum.js';
 
 const SITUACAO_DO_PRAZO = { adiantada: 'adiantada', 'no-prazo': 'no prazo', atrasada: 'atrasada' };
 
-function linha(etapa, mapaDeLocais, { comDatas = true } = {}) {
+function linha(etapa, { comDatas = true } = {}) {
   const percentual = percentualDaEtapa(etapa);
   const datas = comDatas && etapa.inicioPrevisto ? `${dataCurta(etapa.inicioPrevisto)} a ${dataCurta(etapa.fimPrevisto)}` : '';
   return {
-    titulo: nomeDaEtapa(etapa, mapaDeLocais),
-    sub: [datas, situacaoDaEtapa(etapa, percentual)].filter(Boolean).join(' · '),
+    titulo: nomeCurtoDaEtapa(etapa),
+    sub: [datas, situacaoDaEtapa(etapa)].filter(Boolean).join(' · '),
     lado: `${percentual}%`,
     selos: [etapa.estrutural ? etiqueta('estrutura', 'alerta') : '', etapa.simulado ? selo('simulado') : ''],
     acao: 'ver-etapa',
     dados: { id: etapa.id },
   };
+}
+
+/** As etapas numa lista por local: o local vira o título do grupo e a linha mostra só a etapa. */
+function listaPorLocal(etapas, mapaDeLocais, o = {}) {
+  return html`<div class="pilha-p">${gruposPorLocal(etapas, mapaDeLocais).map((g) => html`<div class="lista-grupo">
+    <h3 class="lista-grupo-titulo">${g.nome}</h3>
+    ${lista(g.etapas.map((e) => linha(e, o)))}
+  </div>`)}</div>`;
 }
 
 function previstoDoPacote(obra, etapas) {
@@ -40,8 +52,7 @@ function previstoDoPacote(obra, etapas) {
       <details class="recolhe obra-meses">
         <summary>Previsto mês a mês</summary>
         <div class="recolhe-corpo">${lista(meses.map((m) => ({ titulo: mes(m.mes), sub: `no mês: ${String(m.noMes).replace('.', ',')}%`, lado: `${String(m.acumulado).replace('.', ',')}%` })))}</div>
-      </details>
-      <p class="mudo pequeno">As etapas desta obra não têm datas próprias: o previsto é a curva mês a mês do projeto.</p>`,
+      </details>`,
   });
 }
 
@@ -76,8 +87,7 @@ export async function renderCronograma(ctx, obraId) {
         <p><strong>${emAndamento.length}</strong> <span class="mudo">em andamento</span></p>
         <p><strong>${naoIniciadas.length}</strong> <span class="mudo">não iniciadas</span></p>
       </div>
-      ${comDatas ? html`${linhaValor('Início previsto', inicio ? data(inicio) : 'a definir')}${linhaValor('Fim previsto', fim ? data(fim) : 'a definir')}` : ''}
-      <p class="mudo pequeno">O avanço é a média do andamento das etapas, com peso pelo valor de cada uma. O andamento muda pelas fotos da obra.</p>`,
+      ${comDatas ? html`${linhaValor('Início previsto', inicio ? data(inicio) : 'a definir')}${linhaValor('Fim previsto', fim ? data(fim) : 'a definir')}` : ''}`,
     // O andamento muda pelas fotos (seção 5.7): quem pode mandar foto vai direto para "Fotos da obra".
     rodape: ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rotaDaObra(obraId, 'fotos')}`, tipo: 'texto', icone: 'camera', dados: { caminho: 'fotos' } }) : undefined,
   });
@@ -92,20 +102,25 @@ export async function renderCronograma(ctx, obraId) {
       if (!porMes.has(chave)) porMes.set(chave, []);
       porMes.get(chave).push(etapa);
     }
-    lista_ = html`<div class="pilha" data-etapas-do-cronograma>${[...porMes.entries()].map(([chave, doMes]) => secao(chave ? `Começam em ${mes(chave)}` : 'Sem data', lista(doMes.map((e) => linha(e, mapaDeLocais)))))}</div>`;
+    lista_ = html`<div class="pilha" data-etapas-do-cronograma>${[...porMes.entries()].map(([chave, doMes]) => secao(chave ? `Começam em ${mes(chave)}` : 'Sem data', listaPorLocal(doMes, mapaDeLocais)))}</div>`;
   } else {
-    lista_ = html`<div class="pilha" data-etapas-do-cronograma>${secao('Etapas', lista(etapas.map((e) => linha(e, mapaDeLocais, { comDatas: false }))))}</div>`;
+    lista_ = html`<div class="pilha" data-etapas-do-cronograma>${secao('Etapas', listaPorLocal(etapas, mapaDeLocais, { comDatas: false }))}</div>`;
   }
 
   ctx.mostrar(html`
     ${topo}
     ${obra.pacote === true && !comDatas ? previstoDoPacote(obra, etapas) : ''}
     ${comDatas ? html`<div data-comeca-na-semana="${comecamNaSemana.length}">${secao('Começa nesta semana', comecamNaSemana.length
-      ? lista(comecamNaSemana.map((e) => linha(e, mapaDeLocais)))
+      ? listaPorLocal(comecamNaSemana, mapaDeLocais)
       : html`<p class="mudo">Nenhuma etapa começa entre ${dataCurta(semana.de)} e ${dataCurta(semana.ate)}.</p>`)}</div>` : ''}
-    ${atrasadas.length ? html`<div data-atrasadas="${atrasadas.length}">${secao('Já deviam ter começado', lista(atrasadas.map((e) => linha(e, mapaDeLocais))))}</div>` : ''}
-    ${emAndamento.length ? html`<div data-em-andamento="${emAndamento.length}">${secao('Em andamento', lista(emAndamento.map((e) => linha(e, mapaDeLocais))))}</div>` : ''}
-    ${lista_}`);
+    ${atrasadas.length ? html`<div data-atrasadas="${atrasadas.length}">${secao('Já deviam ter começado', listaPorLocal(atrasadas, mapaDeLocais))}</div>` : ''}
+    ${emAndamento.length ? html`<div data-em-andamento="${emAndamento.length}">${secao('Em andamento', listaPorLocal(emAndamento, mapaDeLocais))}</div>` : ''}
+    ${lista_}
+    ${comoFunciona(html`<ul class="como-funciona-lista">
+      <li>O avanço é a média do andamento das etapas, com peso pelo valor de cada uma.</li>
+      <li>O andamento muda pelas fotos da obra.</li>
+      ${obra.pacote === true && !comDatas ? html`<li>As etapas desta obra não têm datas próprias: o previsto é a curva mês a mês do projeto.</li>` : ''}
+    </ul>`)}`);
 
   ctx.acoes({
     'ver-etapa': (el) => {

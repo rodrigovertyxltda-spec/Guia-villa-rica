@@ -15,7 +15,7 @@
   margin: 0;
   min-width: 0;
   font-family: var(--fonte-rotulo);
-  font-size: 0.82rem;
+  font-size: var(--letra-pp);
   letter-spacing: 0.02em;
   overflow-wrap: anywhere;
 }
@@ -34,7 +34,7 @@
   flex-direction: column;
   gap: var(--e2);
 }
-.fotos-captura .fotos-botoes .botao-primario { min-height: 56px; font-size: 1.05rem; }
+.fotos-captura .fotos-botoes .botao-primario { min-height: 56px; font-size: var(--letra); }
 .cartao-rodape > .fotos-botoes { flex: 1 1 100%; min-width: 0; }
 
 .fotos-previa {
@@ -111,18 +111,18 @@ a.fotos-mini:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px
 }
 .fotos-mini-falta {
   padding: var(--e2);
-  font-size: 0.82rem;
+  font-size: var(--letra-pp);
   color: var(--texto-2);
   text-align: center;
 }
 .fotos-mini-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.fotos-mini-legenda { font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
-.fotos-mini-sub { color: var(--texto-2); font-size: 0.82rem; overflow-wrap: anywhere; }
+.fotos-mini-legenda { font-weight: 600; font-size: var(--letra-p); overflow-wrap: anywhere; }
+.fotos-mini-sub { color: var(--texto-2); font-size: var(--letra-pp); overflow-wrap: anywhere; }
 
 .fotos-grupo { min-width: 0; }
 .fotos-grupo-titulo {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--letra);
   overflow-wrap: anywhere;
 }
 

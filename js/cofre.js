@@ -490,5 +490,5 @@ export async function baixar({ obraId, arquivoId } = {}) {
   }
   const blob = new Blob([claro], { type: arquivo.tipoMime || 'application/octet-stream' });
   const r = await entregarArquivo({ blob, nome: arquivo.nome, titulo: arquivo.titulo, avisar: false });
-  return r.como === 'indisponivel' ? { ok: false, motivo: 'indisponivel', texto: 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' } : { ok: true, como: r.como };
+  return r.como === 'indisponivel' ? { ok: false, motivo: 'indisponivel', texto: r.texto || 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' } : { ok: true, como: r.como };
 }

@@ -9,8 +9,16 @@
     { "campo": "largura", "rotulo": "Largura", "tipo": "numero", "unidade": "m", "minimo": 4, "maximo": 60 },
     { "campo": "comprimento", "rotulo": "Comprimento", "tipo": "numero", "unidade": "m", "minimo": 4, "maximo": 300 },
     { "campo": "area", "rotulo": "Área do galpão", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 16, "maximo": 18000 },
-    { "campo": "peDireito", "rotulo": "Altura livre", "tipo": "numero", "unidade": "m", "padrao": 5, "minimo": 3, "maximo": 12 }
+    { "campo": "peDireito", "rotulo": "Altura livre", "tipo": "numero", "unidade": "m", "padrao": 5, "minimo": 3, "maximo": 12 },
+    { "campo": "terrenoLargura", "rotulo": "Largura do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
+    { "campo": "terrenoComprimento", "rotulo": "Comprimento do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
+    { "campo": "terrenoArea", "rotulo": "Área do terreno", "tipo": "numero", "unidade": "m²", "opcional": true, "minimo": 10, "maximo": 1000000 }
   ],
+  "medidas": {
+    "terreno": { "largura": "terrenoLargura", "comprimento": "terrenoComprimento", "area": "terrenoArea" },
+    "construcao": { "largura": "largura", "comprimento": "comprimento", "area": "area" },
+    "parSozinho": "construcao"
+  },
   "perguntas": [
     { "campo": "largura", "texto": "Qual é a largura do galpão, em metros?", "dispensa": "area" },
     { "campo": "comprimento", "texto": "Qual é o comprimento do galpão, em metros?", "dispensa": "area" }
@@ -34,6 +42,7 @@
   ],
   "etapas": [
     { "servico": "servicos-preliminares", "ordem": 1, "onde": ["geral"], "medida": "min(area * 1.2, 160)" },
+    { "servico": "limpeza-terreno", "ordem": 1, "onde": ["geral"], "medida": "max(0, terrenoArea - area * 1.2)" },
     { "servico": "galpao-fundacao", "ordem": 2, "onde": ["eixo"], "medida": "areaLocal" },
     { "servico": "estrutura-metalica", "ordem": 3, "onde": ["eixo"], "medida": "areaLocal" },
     { "servico": "telha-metalica", "ordem": 4, "onde": ["cobertura"], "medida": "cobertura" },

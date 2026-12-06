@@ -49,7 +49,7 @@ export async function renderPessoas(ctx, obraId) {
   let convidar = '';
   if (podeConvidar) {
     convidar = html`<div class="acoes">${botao({ rotulo: 'Convidar pessoa', href: `#${rotaDoConvidar(obraId)}`, icone: 'enviar', largo: true })}
-      <p class="mudo pequeno">O convite sai pelo WhatsApp, para o número que você digitar. O link leva só um identificador sorteado e o papel.</p></div>`;
+      <p class="explica">O convite sai pelo WhatsApp. O link leva só um código sorteado e o papel.</p></div>`;
   } else if (permissao.motivo === 'obra-fechada' && (ctx.papel === 'titular' || ctx.papel === 'consultor')) {
     convidar = nota({ tipo: 'info', texto: permissao.texto });
   } else if (ctx.papel === 'construtor') {
@@ -60,7 +60,7 @@ export async function renderPessoas(ctx, obraId) {
   if (titularDeVerdade(ctx)) {
     const pessoas = (await sessao.pessoasDaObra(obraId)).filter((p) => !p.eu);
     if (pessoas.length) {
-      verComo = html`<div data-ver-como-lista>${secao('Ver o app como', html`<p class="mudo">Veja o app como cada pessoa enxerga, neste aparelho. O que for feito assim fica marcado como "simulado neste aparelho".</p>
+      verComo = html`<div data-ver-como-lista>${secao('Ver o app como', html`<p class="explica">O que fizer assim fica marcado como "simulado neste aparelho".</p>
         ${lista(pessoas.map((p) => ({ titulo: p.rotulo, icone: 'olho', acao: 'ver-como', dados: { id: p.membro.id } })))}`)}</div>`;
     }
   }

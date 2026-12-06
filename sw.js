@@ -1,4 +1,4 @@
-// Service worker do Guia de Obra Inteligente (VLR).
+// Service worker do BateLaje, o app da obra (VLR).
 // - Guarda os arquivos do app no cache "goi-app-<versão>" e responde por ele (funciona sem internet).
 // - Guarda uma SEGUNDA cópia dos arquivos no banco "goi-arquivos-do-app", que é só deste arquivo: nenhum
 //   outro arquivo do app abre, limpa ou apaga esse banco. Se o cache sumir (outro site do mesmo endereço
@@ -19,7 +19,7 @@
 // - Não guarda dado do usuário no cache: só os arquivos do app listados em precache.json e o conteúdo estático.
 // A linha VERSAO e o arquivo precache.json são gerados por ferramentas/gerar-precache.mjs.
 
-const VERSAO = '7f6583025c18';
+const VERSAO = 'd389efdb3368';
 const PREFIXO = 'goi-app-';
 const CACHE = PREFIXO + VERSAO;
 const CACHE_DO_CONTEUDO = 'goi-conteudo';

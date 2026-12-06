@@ -7,6 +7,7 @@ import * as obras from '../../obras.js';
 import * as dados from '../../dados.js';
 import {
   html, botao, cartao, lista, nota, secao, aviso, confirmar, etiqueta, selo, vazio, data as dataNaTela, dataHora,
+  maisOpcoes, acaoPrincipal,
 } from '../../ui.js';
 import { cartaoDaPlanilhaFinal } from './planilha.js';
 import { abrirFolhaDeGarantia, garantiasDaObra, listaDeGarantias } from './garantias.js';
@@ -209,18 +210,19 @@ export async function renderFim(ctx) {
   });
 
   ctx.mostrar(html`<div class="pilha vida" data-fim="${obra.id}">
-    <p class="mudo">Quando a obra terminar, feche: ela vai para o arquivo, só para leitura, com a memória da casa.</p>
+    <p class="explica">Quando a obra terminar, feche: ela vai para o arquivo, só para leitura, com a memória da casa.</p>
     ${planilha}
     ${secao('O que está pendente', listaDasPendencias(obra.id, pendencias, ctx))}
-    ${botao({ rotulo: 'Fechar a obra', acao: 'fechar-obra', icone: 'cadeado', largo: true })}
     ${secaoDoContador(ctx, obra)}
-    ${secao('Excluir a obra', html`<div class="pilha-p" data-excluir="${exclusao.ok ? 'pode' : 'nao-pode'}">
+    ${historico}
+    ${maisOpcoes(html`<div class="pilha-p" data-excluir="${exclusao.ok ? 'pode' : 'nao-pode'}">
+      <p class="forte">Excluir a obra</p>
       ${exclusao.ok
     ? html`<p class="mudo">A obra não tem compra nem pagamento. Excluir tira a obra da lista de todos.</p>${botao({ rotulo: 'Excluir a obra', acao: 'excluir-obra', tipo: 'perigo', icone: 'lixeira', largo: true })}`
     : html`<p class="mudo" data-motivo-de-nao-excluir>${exclusao.texto}</p>`}
     </div>`)}
-    ${historico}
-  </div>`);
+  </div>
+  ${acaoPrincipal(botao({ rotulo: 'Fechar a obra', acao: 'fechar-obra', icone: 'cadeado', largo: true }))}`);
 }
 
 // ───────────────────────── arquivo ─────────────────────────

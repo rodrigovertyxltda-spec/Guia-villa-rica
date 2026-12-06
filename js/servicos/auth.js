@@ -8,6 +8,7 @@ import * as dados from '../dados.js';
 import * as sessao from '../sessao.js';
 import { darBoasVindas } from '../permissoes.js';
 import * as tempo from '../tempo.js';
+import { NOME } from '../marca.js';
 import { PAPEIS, nomeDoPapel } from '../nucleo/papeis.js';
 import { rotulo } from '../nucleo/modelo.js';
 
@@ -96,9 +97,10 @@ let filaDeEntrada = Promise.resolve();
 /**
  * Entrada só com o nome, sem número e sem código (é como o app abre enquanto o login real não existe).
  * Se neste aparelho já existe uma conta sem número com esse mesmo nome, entra nela; senão cria a conta,
- * dá os Tijolos de boas-vindas e entra. Não nascem duas contas com o mesmo nome, nem em duas abas abertas juntas:
- * a conferência "já existe?" e a gravação da conta acontecem na mesma transação do banco, e as boas-vindas também
- * (permissoes.darBoasVindas). Chamadas na mesma aba entram em fila.
+ * dá os Tijolos do app grátis do mês (50, que não acumulam; decisão do dono, 06/12/2026) e entra. Não nascem duas
+ * contas com o mesmo nome, nem em duas abas abertas juntas: a conferência "já existe?" e a gravação da conta acontecem
+ * na mesma transação do banco, e os grátis do mês também (permissoes.darBoasVindas, que hoje dá os grátis do ciclo).
+ * Chamadas na mesma aba entram em fila.
  * @param {string} nome
  * @returns {Promise<{ok: boolean, conta: object|null, nova: boolean, motivo?: 'falta-nome'}>}
  */
@@ -224,7 +226,7 @@ export function textoDoConvite(o) {
   const como = disciplinas.length ? `${papel} (${disciplinas.join(', ')})` : papel;
   const paraObra = obra ? `a obra "${obra}"${lugar ? ` (${lugar})` : ''}` : `uma obra${lugar ? ` em ${lugar}` : ''}`;
   return [
-    `${primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!'} ${quem} convidou você para ${paraObra} no Guia de Obra Inteligente, como ${como}.`,
+    `${primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!'} ${quem} convidou você para ${paraObra} no ${NOME}, como ${como}.`,
     `Abra o convite: ${o.link}`,
     'É uma versão de teste do app: o convite mostra como ele funciona, e a obra compartilhada chega com o login real.',
   ].join('\n\n');

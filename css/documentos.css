@@ -58,7 +58,7 @@
 
 .vida-parte-titulo,
 .vida-grupo {
-  font-size: 1rem;
+  font-size: var(--letra);
   margin: 0 0 4px;
   display: flex;
   flex-wrap: wrap;

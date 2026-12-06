@@ -1,0 +1,120 @@
+// A grade de ícones (decisão do dono, 06/12/2026: "em cima todos os ícones importantes, igual a um app de banco").
+// Na tela inicial: Obras e os ícones da obra atual. No Resumo da obra: os ícones da obra.
+// Só aparece o que o papel da pessoa na obra pode usar: a mesma conta das rotas (rotaDoPapel e o `se` do menu, como
+// o "Mais") e, para as abas sem menu, a mesma permissão que a tela confere. Sem buracos: a grade só tem o que aparece.
+
+import { rotas as todasAsRotas, rotaDoPapel } from '../../app.js';
+import { html, icone } from '../../ui.js';
+
+/** Máximo de ícones na grade (4 por linha, 3 linhas). */
+export const MAXIMO_DE_ICONES = 12;
+
+// Os mais usados, nesta ordem. `sufixo`: o fim da rota da obra; `pode`: a conta das abas sem menu (a mesma da tela).
+const PRINCIPAIS = Object.freeze([
+  { id: 'pedir', sufixo: 'pedir', rotulo: 'Pedir material', icone: 'carrinho', pode: (c) => c.pode('pedirMaterial') },
+  { id: 'compras', sufixo: 'compras', rotulo: 'Compras', icone: 'loja', pode: (c) => c.pode('pedirMaterial') || c.pode('enviarCotacao') || c.pode('verPrecos') || c.pode('registrarCompra') || c.pode('confirmarChegada') },
+  { id: 'fotos', sufixo: 'fotos', rotulo: 'Fotos', icone: 'camera', pode: (c) => c.pode('mandarFoto') || c.pode('confirmarMedicao') },
+  { id: 'equipe', sufixo: 'equipe', rotulo: 'Equipe', icone: 'equipe', pode: (c) => ['verFolha', 'cadastrarEquipe', 'marcarPresencaOutros', 'marcarPresencaPropria', 'verProprioPagamento'].some((a) => c.pode(a)) },
+  { id: 'fechamento', sufixo: 'fechamento', rotulo: 'Fechar semana', icone: 'calendario' },
+  { id: 'notas', sufixo: 'fiscal', rotulo: 'Notas', icone: 'documento' },
+  { id: 'projetos', sufixo: 'projetos', rotulo: 'Projetos', icone: 'grade' },
+  { id: 'documentos', sufixo: 'documentos', rotulo: 'Documentos', icone: 'cadeado' },
+  { id: 'orcamento', sufixo: 'planilha', rotulo: 'Orçamento', icone: 'moeda' },
+  { id: 'consulta', sufixo: 'consulta', rotulo: 'Consulta', icone: 'info' },
+  { id: 'lista', sufixo: 'lista', rotulo: 'Lista de material', icone: 'lista' },
+  { id: 'cronograma', sufixo: 'cronograma', rotulo: 'Cronograma', icone: 'calendario' },
+]);
+
+const OBRA_SIMPLES = /^\^obra-\(\[a-z0-9\]\+\)-([a-z0-9-]+)\$$/;
+
+function rodar(fn, ctx, nome) {
+  try {
+    return fn(ctx) === true;
+  } catch (erro) {
+    console.error(`Erro ao conferir o ícone "${nome}":`, erro);
+    return false;
+  }
+}
+
+/**
+ * Contexto mínimo de uma obra para as contas do menu (o mesmo formato do ctx das telas), a partir de
+ * permissoes.contexto(obraId).
+ */
+export function contextoDaObra(perm) {
+  return {
+    obraId: perm && perm.obra ? perm.obra.id : null,
+    obra: perm ? perm.obra : null,
+    conta: perm ? perm.conta : null,
+    atuante: perm ? perm.atuante : null,
+    papel: perm ? perm.papel : null,
+    pode: (acao) => Boolean(perm && perm.pode(acao)),
+    permissao: (acao) => (perm ? perm.detalhe(acao) : { ok: false }),
+  };
+}
+
+/**
+ * Os ícones da obra que a pessoa pode usar, na ordem: os principais e, depois, as entradas do menu da obra (as do
+ * "Mais") pela ordem de hoje.
+ * @param {object} ctx contexto da obra (ctx da tela ou contextoDaObra)
+ * @returns {Promise<{id: string, rotulo: string, icone: string, rota: string}[]>}
+ */
+export async function iconesDaObra(ctx) {
+  if (!ctx || !ctx.obra || !ctx.atuante) return [];
+  const obraId = ctx.obra.id;
+  const defs = await todasAsRotas();
+  const defDoSufixo = (sufixo) => defs.find((d) => d.padrao.test(`obra-${obraId}-${sufixo}`)) || null;
+  const usados = new Set();
+  const saida = [];
+  for (const p of PRINCIPAIS) {
+    const def = defDoSufixo(p.sufixo);
+    if (!def || !rotaDoPapel(def, ctx.papel)) continue;
+    let mostra;
+    if (def.menu && typeof def.menu.se === 'function') mostra = rodar(def.menu.se, ctx, p.id);
+    else if (p.pode) mostra = rodar(p.pode, ctx, p.id);
+    else mostra = true;
+    usados.add(def.padrao.source);
+    if (mostra) saida.push({ id: p.id, rotulo: p.rotulo, icone: p.icone, rota: `obra-${obraId}-${p.sufixo}` });
+  }
+  // O resto do menu da obra (o que o "Mais" lista), pela ordem do menu.
+  const doMenu = defs
+    .filter((d) => d.menu && typeof d.menu.rotulo === 'string' && !usados.has(d.padrao.source))
+    .sort((a, b) => (typeof a.menu.ordem === 'number' ? a.menu.ordem : 100) - (typeof b.menu.ordem === 'number' ? b.menu.ordem : 100));
+  for (const def of doMenu) {
+    if (!rotaDoPapel(def, ctx.papel)) continue;
+    if (typeof def.menu.se === 'function' && !rodar(def.menu.se, ctx, def.menu.rotulo)) continue;
+    let rota = null;
+    if (typeof def.menu.rota === 'function') {
+      try {
+        rota = def.menu.rota(ctx.obra);
+      } catch {
+        rota = null;
+      }
+    } else {
+      const m = OBRA_SIMPLES.exec(def.padrao.source);
+      rota = m ? `obra-${obraId}-${m[1]}` : null;
+    }
+    if (!rota || !/^[a-z0-9-]+$/.test(rota)) continue;
+    const noArquivo = ctx.obra.situacao === 'fechada' && def.menu.noArquivo && typeof def.menu.noArquivo.rotulo === 'string' ? def.menu.noArquivo : null;
+    saida.push({ id: rota.replace(`obra-${obraId}-`, ''), rotulo: noArquivo ? noArquivo.rotulo : def.menu.rotulo, icone: def.menu.icone || 'avancar', rota });
+  }
+  return saida;
+}
+
+/**
+ * Corta a lista para caber na grade: `primeiros` ícones (os mais usados) e, no fim, "Mais" com o resto.
+ * @param {object[]} icones de iconesDaObra
+ * @param {string|null} obraId para o "Mais" da obra
+ * @param {{antes?: object[], maximo?: number}} [o] antes: ícones que vêm antes (o "Obras" da tela inicial)
+ */
+export function iconesDaGrade(icones, obraId, { antes = [], maximo = MAXIMO_DE_ICONES } = {}) {
+  const cabem = Math.max(0, maximo - antes.length - (obraId ? 1 : 0));
+  const mais = obraId ? [{ id: 'mais', rotulo: 'Mais', icone: 'grade', rota: `obra-${obraId}-mais` }] : [];
+  return [...antes, ...icones.slice(0, cabem), ...mais];
+}
+
+/** A grade de ícones (botões grandes de 4 por linha, nome em até 2 linhas). */
+export function gradeDeIcones(icones, titulo = 'Atalhos') {
+  return html`<nav class="grade-de-icones" aria-label="${titulo}" data-grade-de-icones="${icones.length}">
+    ${icones.map((i) => html`<a class="icone-da-grade" href="#${i.rota}" data-icone="${i.id}" aria-label="${i.rotulo}"><span class="icone-da-grade-desenho">${icone(i.icone)}</span><span class="icone-da-grade-nome">${i.rotulo}</span></a>`)}
+  </nav>`;
+}

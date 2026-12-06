@@ -12,9 +12,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Guia VLR">
-  <meta name="application-name" content="Guia VLR">
-  <title>Guia de Obra Inteligente · VLR</title>
+  <meta name="apple-mobile-web-app-title" content="BateLaje">
+  <meta name="application-name" content="BateLaje">
+  <title>BateLaje · o app da obra</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="css/guias.css">
   <link rel="stylesheet" href="css/consulta.css">
   <link rel="stylesheet" href="css/cofre.css">
+  <link rel="stylesheet" href="css/ia.css">
   <!-- Os módulos que a primeira tela usa já vêm junto com a página (rede lenta: menos idas e voltas). -->
   <link rel="modulepreload" href="js/app.js">
   <link rel="modulepreload" href="js/dados.js">
@@ -49,11 +50,11 @@
 <body>
   <div id="app" class="app">
     <header id="topo" class="topo"></header>
-    <main id="tela" class="tela" tabindex="-1"><p class="mudo" data-abrindo>Abrindo o Guia de Obra…</p></main>
+    <main id="tela" class="tela" tabindex="-1"><p class="mudo" data-abrindo>Abrindo o BateLaje…</p></main>
     <nav id="barra" class="barra" aria-label="Áreas da obra" hidden></nav>
   </div>
   <noscript>
-    <p class="sem-js">O Guia de Obra Inteligente precisa do JavaScript ligado no navegador.</p>
+    <p class="sem-js">O BateLaje precisa do JavaScript ligado no navegador.</p>
   </noscript>
   <script src="lib/goi-banco.js"></script>
   <script type="module" src="js/app.js"></script>

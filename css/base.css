@@ -1,4 +1,4 @@
-/* Guia de Obra Inteligente · VLR
+/* BateLaje · o app da obra (VLR)
    Base visual: cores, fontes e o kit de tela (botões, cartões, listas, campos, folha, avisos, abas, selos).
    Feito primeiro para celular de 360 px. Alvos de toque de 48 px.
    Estilos de cada área ficam em css/<area>.css. */
@@ -40,6 +40,12 @@
   --fonte-titulo: 'Archivo', 'Arial Narrow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fonte-texto: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --fonte-rotulo: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Três tamanhos de letra no corpo (limpeza visual, 06/12/2026): texto, detalhe e rótulo (selos, letra de máquina).
+     Títulos (h1, h2, h3) e números grandes ficam com os tamanhos deles. */
+  --letra: 1rem;
+  --letra-p: 0.88rem;
+  --letra-pp: 0.75rem;
 
   --alvo: 48px;
   --raio: 16px;
@@ -216,7 +222,7 @@ svg {
 }
 
 .mudo { color: var(--texto-2); }
-.pequeno { font-size: 0.88rem; }
+.pequeno { font-size: var(--letra-p); }
 .centro { text-align: center; }
 .direita { text-align: right; }
 .forte { font-weight: 700; }
@@ -227,7 +233,7 @@ svg {
 /* Rótulo pequeno, em letra de máquina. */
 .rotulo {
   font-family: var(--fonte-rotulo);
-  font-size: 0.72rem;
+  font-size: var(--letra-pp);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -316,6 +322,7 @@ svg {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+  letter-spacing: 0.02em;
 }
 /* Título da tela: até duas linhas (em 360 px sobram uns 210 px ao lado dos botões); o que passar disso some. */
 .topo-titulo {
@@ -330,7 +337,7 @@ svg {
   line-clamp: 2;
 }
 .topo-titulo-marca {
-  font-size: 0.9rem;
+  font-size: var(--letra-p);
   line-height: 1.15;
   white-space: normal;
   display: -webkit-box;
@@ -344,6 +351,8 @@ svg {
   gap: var(--e1);
   flex: none;
 }
+/* Segunda linha do topo (a "linha de situação"): os selos da tela à esquerda; o saldo de Tijolos do app e o "ver como"
+   à direita, sempre no mesmo lugar. Assim a primeira linha fica só com voltar, início e o título. */
 .topo-faixa {
   display: flex;
   flex-wrap: wrap;
@@ -353,6 +362,12 @@ svg {
   padding: 0 var(--e3) var(--e2) var(--e4);
 }
 .topo-faixa:empty { display: none; }
+.topo-faixa-lado {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin-left: auto;
+}
 
 .persona {
   display: flex;
@@ -361,7 +376,7 @@ svg {
   padding: var(--e2) var(--e2) var(--e2) var(--e4);
   background: var(--selo-simulacao-fundo);
   color: var(--selo-simulacao-texto);
-  font-size: 0.92rem;
+  font-size: var(--letra-p);
   line-height: 1.3;
 }
 .persona-texto { flex: 1 1 0; min-width: 0; }
@@ -369,7 +384,7 @@ svg {
 .persona .botao {
   min-height: var(--alvo);
   padding: 0 var(--e3);
-  font-size: 0.92rem;
+  font-size: var(--letra-p);
   flex: none;
 }
 
@@ -384,7 +399,7 @@ svg {
   background: var(--painel);
   color: var(--texto);
   font-family: var(--fonte-rotulo);
-  font-size: 0.82rem;
+  font-size: var(--letra-pp);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -441,7 +456,7 @@ svg {
   padding: 6px 2px;
   color: var(--texto-2);
   text-decoration: none;
-  font-size: 0.74rem;
+  font-size: var(--letra-pp);
   font-weight: 600;
   line-height: 1.1;
   position: relative;
@@ -472,7 +487,7 @@ svg {
   gap: var(--e2);
   padding: var(--e2) var(--e4);
   font-family: var(--fonte-rotulo);
-  font-size: 0.74rem;
+  font-size: var(--letra-pp);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -491,7 +506,7 @@ svg {
   text-transform: none;
   letter-spacing: 0;
   font-family: var(--fonte-texto);
-  font-size: 0.9rem;
+  font-size: var(--letra-p);
 }
 
 /* ───────── selos ───────── */
@@ -501,19 +516,20 @@ svg {
   align-items: center;
   gap: 6px;
 }
+/* Selo: pequeno e calmo (limpeza visual): letra de máquina em caixa baixa, sem borda, fundo leve. Continua visível
+   (critério 18), só não grita mais. */
 .selo {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
-  padding: 2px 8px;
-  border: 1px solid currentColor;
+  min-height: 20px;
+  padding: 1px 8px;
+  border: 0;
   border-radius: 999px;
   font-family: var(--fonte-rotulo);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1.2;
+  font-size: var(--letra-pp);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
   white-space: nowrap;
   vertical-align: middle;
 }
@@ -541,7 +557,7 @@ svg {
   border-radius: var(--raio-m);
   background: none;
   font-family: var(--fonte-texto);
-  font-size: 1rem;
+  font-size: var(--letra);
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -637,7 +653,7 @@ svg {
   gap: var(--e2);
 }
 .cartao-titulos { min-width: 0; flex: 1 1 auto; }
-.cartao-titulos p { margin-top: 2px; font-size: 0.92rem; }
+.cartao-titulos p { margin-top: 2px; font-size: var(--letra-p); }
 .cartao-corpo { min-width: 0; }
 .cartao-rodape {
   display: flex;
@@ -681,7 +697,7 @@ svg {
   color: var(--texto);
   text-align: left;
   text-decoration: none;
-  font-size: 1rem;
+  font-size: var(--letra);
 }
 .lista-toque:hover { background: var(--painel-2); }
 .lista-toque:focus-visible { outline-offset: -3px; }
@@ -715,8 +731,21 @@ svg {
 }
 /* A palavra só quebra no meio quando não cabe sozinha na linha (o corpo da página usa "anywhere"). */
 .lista-titulo { font-weight: 600; overflow-wrap: break-word; }
-.lista-sub { color: var(--texto-2); font-size: 0.9rem; overflow-wrap: break-word; }
+.lista-sub { color: var(--texto-2); font-size: var(--letra-p); overflow-wrap: break-word; }
 .lista-texto .selos { margin-top: 2px; }
+/* Valor e selos à direita, um embaixo do outro: o lado esquerdo fica só com o título e uma linha de detalhe. */
+.lista-fim {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: 0 1 auto;
+  max-width: 100%;
+  margin-left: auto;
+}
+.lista-fim .selos { justify-content: flex-end; }
+/* No texto (leitor de tela, copiar) o selo vem antes do valor, como antes; na tela o valor fica em cima. */
+.lista-fim .lista-lado { order: -1; }
 .lista-lado {
   flex: 0 1 auto;
   max-width: 100%;
@@ -766,7 +795,7 @@ svg {
   min-width: 0;
 }
 .campo-rotulo {
-  font-size: 0.92rem;
+  font-size: var(--letra-p);
   font-weight: 600;
   color: var(--texto);
 }
@@ -778,7 +807,7 @@ svg {
   border-radius: var(--raio-m);
   background: var(--painel-2);
   color: var(--texto);
-  font-size: 1.06rem;
+  font-size: var(--letra);
   line-height: 1.3;
   -webkit-appearance: none;
   appearance: none;
@@ -796,8 +825,8 @@ select.entrada {
 }
 .entrada:focus-visible { outline-offset: 0; }
 .entrada[aria-invalid='true'] { border-color: var(--perigo); }
-.campo-dica { font-size: 0.88rem; color: var(--texto-2); }
-.campo-erro { font-size: 0.9rem; font-weight: 600; color: var(--perigo); }
+.campo-dica { font-size: var(--letra-p); color: var(--texto-2); }
+.campo-erro { font-size: var(--letra-p); font-weight: 600; color: var(--perigo); }
 .campo-marca {
   flex-direction: row;
   align-items: center;
@@ -848,7 +877,7 @@ select.entrada {
   background: var(--painel);
   color: var(--texto);
   font-weight: 600;
-  font-size: 0.96rem;
+  font-size: var(--letra);
   white-space: nowrap;
 }
 .aba[aria-selected='true'] {
@@ -858,7 +887,7 @@ select.entrada {
 }
 .aba-contagem {
   font-family: var(--fonte-rotulo);
-  font-size: 0.8rem;
+  font-size: var(--letra-pp);
 }
 
 /* ───────── barra de progresso ───────── */
@@ -868,7 +897,7 @@ select.entrada {
   justify-content: space-between;
   align-items: baseline;
   gap: var(--e2);
-  font-size: 0.92rem;
+  font-size: var(--letra-p);
 }
 .progresso-rotulo { color: var(--texto-2); }
 .progresso-valor { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: auto; }
@@ -903,25 +932,27 @@ select.entrada {
 .sem-js { padding: 24px; font-family: sans-serif; }
 
 /* ───────── estado vazio ───────── */
+/* Tela vazia: uma frase e um botão (limpeza visual). */
 .vazio {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--e3);
-  padding: var(--e6) var(--e4);
+  padding: var(--e5) var(--e4);
   text-align: center;
 }
 .vazio-icone {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 22px;
-  background: var(--degrade-marca);
-  color: var(--sobre-marca);
+  width: 56px;
+  height: 56px;
+  border-radius: var(--raio);
+  background: var(--painel-2);
+  color: var(--acento);
 }
-.vazio-icone .icone { width: 34px; height: 34px; }
+.vazio-icone .icone { width: 28px; height: 28px; }
+.vazio h2 { font-size: 1.1rem; }
 .vazio p { max-width: 34ch; }
 .vazio-acoes {
   display: flex;
@@ -934,18 +965,37 @@ select.entrada {
 .vazio-acoes > .botao { width: 100%; }
 
 /* ───────── recado fixo ───────── */
+/* Recado: curto, sem borda pesada; a cor fica numa faixa à esquerda e no ícone. */
 .nota {
   display: flex;
   align-items: flex-start;
   gap: var(--e3);
-  padding: var(--e3) var(--e4);
+  padding: var(--e3);
   border-radius: var(--raio-m);
-  border: 1px solid currentColor;
-  font-size: 0.96rem;
+  border: 0;
+  border-left: 4px solid currentColor;
+  font-size: var(--letra-p);
   line-height: 1.4;
 }
-.nota > div { color: var(--texto); min-width: 0; }
-.nota .icone { margin-top: 1px; }
+.nota > div { color: var(--texto); min-width: 0; flex: 1 1 auto; }
+.nota .icone { margin-top: 0; width: 20px; height: 20px; }
+/* "Entendi": esconde o recado que a pessoa já leu (lembrado por conta, neste aparelho). */
+.nota-entendi {
+  flex: none;
+  align-self: center;
+  min-height: 44px;
+  min-width: 44px;
+  margin: -8px -4px -8px 0;
+  padding: 0 var(--e3);
+  border: 0;
+  border-radius: var(--raio-p);
+  background: none;
+  color: var(--acento);
+  font-weight: 700;
+  font-size: var(--letra-p);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .nota-info { background: var(--nota-info-fundo); color: var(--selo-estimado-texto); }
 .nota-alerta { background: var(--nota-alerta-fundo); color: var(--alerta); }
 .nota-perigo { background: var(--nota-perigo-fundo); color: var(--perigo); }
@@ -1070,7 +1120,7 @@ select.entrada {
   background: var(--painel-2);
   color: var(--texto);
   box-shadow: var(--sombra);
-  font-size: 0.98rem;
+  font-size: var(--letra);
   line-height: 1.3;
   animation: folha-sobe 0.18s ease-out;
 }
@@ -1123,6 +1173,9 @@ select.entrada {
 }
 .porta-marca .logo { height: 56px; }
 .porta-marca h1 { font-size: 1.45rem; }
+/* Passos numerados curtos (levar as obras de um link para o outro). */
+.passos { margin: 0; padding-left: 1.5em; display: grid; gap: var(--e2); }
+.porta-marca .porta-complemento { margin-top: calc(-1 * var(--e2)); color: var(--texto-2); }
 
 /* Escolha grande de uma opção entre poucas (perfil, tema). */
 .opcoes {
@@ -1151,7 +1204,7 @@ select.entrada {
 }
 .opcao .icone { color: var(--acento); }
 .opcao-texto { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0; }
-.opcao-texto small { font-weight: 400; font-size: 0.88rem; color: var(--texto-2); }
+.opcao-texto small { font-weight: 400; font-size: var(--letra-p); color: var(--texto-2); }
 
 /* Sem movimento para quem pediu menos animação. */
 @media (prefers-reduced-motion: reduce) {
@@ -1222,3 +1275,119 @@ select.entrada {
   gap: var(--e3);
   padding: 0 var(--e4) var(--e4);
 }
+
+/* ───────── limpeza visual (pedido do dono, 06/12/2026) ───────── */
+
+/* "Como funciona?": a explicação maior de uma tela, fechada por padrão. */
+.como-funciona {
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+}
+.como-funciona > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding: 0 var(--e4);
+  color: var(--acento);
+  font-weight: 600;
+  font-size: var(--letra-p);
+  cursor: pointer;
+  list-style: none;
+}
+.como-funciona > summary::-webkit-details-marker { display: none; }
+.como-funciona > summary .icone { width: 20px; height: 20px; }
+.como-funciona > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  flex: none;
+}
+.como-funciona[open] > summary::after { transform: rotate(-135deg); }
+.como-funciona-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: 0 var(--e4) var(--e4);
+  color: var(--texto-2);
+  font-size: var(--letra-p);
+}
+.como-funciona-corpo .nota > div { color: var(--texto); }
+.como-funciona-lista {
+  margin: 0;
+  padding-left: var(--e4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  line-height: 1.4;
+}
+.como-funciona-corpo p { margin: 0; line-height: 1.4; }
+
+/* Lista em grupos (por local, por mês...): o título do grupo pequeno, em cima da lista. */
+.lista-grupo { display: flex; flex-direction: column; gap: var(--e1); }
+.lista-grupo-titulo {
+  margin: var(--e2) 0 0;
+  font-size: var(--letra-p);
+  font-weight: 700;
+  color: var(--texto-2);
+}
+.lista-grupo:first-child .lista-grupo-titulo { margin-top: 0; }
+
+/* Uma linha só de explicação embaixo do título da tela. */
+.explica { color: var(--texto-2); font-size: var(--letra-p); }
+
+/* O botão principal da tela: grande e sempre no mesmo lugar, embaixo, acima da barra (gruda no fim da tela enquanto
+   ela rola). A tela vira uma coluna que ocupa a altura toda, para o botão descer até embaixo também nas telas curtas. */
+.tela { display: flex; flex-direction: column; }
+.tela > .tela-conteudo { flex: 1 0 auto; }
+.acao-principal {
+  position: sticky;
+  bottom: calc(var(--e2) + var(--baixo-seguro));
+  z-index: 5;
+  margin-top: auto;
+  padding-top: var(--e2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.acao-principal::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--e4) * -1) calc(var(--e2) * -1);
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent, var(--fundo) var(--e3));
+}
+.acao-principal > .botao { width: 100%; min-height: 52px; }
+.app.com-barra .acao-principal { bottom: calc(var(--barra-altura) + var(--e2) + var(--baixo-seguro)); }
+
+/* "Mais opções" (⋯): as ações raras da tela, num menu que abre com um toque. */
+.mais-opcoes { position: relative; }
+.mais-opcoes > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding: 0 var(--e3);
+  border-radius: var(--raio-m);
+  color: var(--texto);
+  font-weight: 600;
+  font-size: var(--letra-p);
+  cursor: pointer;
+  list-style: none;
+}
+.mais-opcoes > summary::-webkit-details-marker { display: none; }
+.mais-opcoes > summary:hover { background: var(--painel-2); }
+.mais-opcoes[open] > summary { background: var(--painel-2); }
+.mais-opcoes-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin-top: var(--e2);
+}
+.mais-opcoes-corpo > .botao { width: 100%; }
+.app.com-barra-zap .acao-principal { bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + var(--e2)); }

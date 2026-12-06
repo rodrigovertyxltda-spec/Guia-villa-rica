@@ -1,0 +1,28 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "fossa",
+  "nome": "Fossa e sumidouro",
+  "palavras": ["fossa", "fossa septica", "sumidouro", "fossa e sumidouro"],
+  "campos": [
+    { "campo": "pessoas", "rotulo": "Pessoas que moram na casa", "tipo": "inteiro", "obrigatorio": true, "minimo": 1, "maximo": 30 },
+    { "campo": "comprimento", "rotulo": "Distância da casa até a fossa", "tipo": "numero", "unidade": "m", "padrao": 10, "minimo": 1, "maximo": 100 }
+  ],
+  "perguntas": [
+    { "campo": "pessoas", "texto": "Quantas pessoas moram na casa?" },
+    { "campo": "comprimento", "texto": "Qual é a distância da casa até a fossa, em metros?" }
+  ],
+  "derivados": {
+    "areaFossa": "1.5 + 0.3 * pessoas"
+  },
+  "locais": [
+    { "chave": "fossa", "nome": "Fossa e sumidouro", "tipo": "parte" },
+    { "chave": "ligacao", "nome": "Ligação de esgoto", "tipo": "parte" }
+  ],
+  "etapas": [
+    { "servico": "escavacao", "ordem": 1, "onde": ["fossa"], "medida": "areaFossa * 2.5" },
+    { "servico": "fossa-sumidouro", "ordem": 2, "onde": ["fossa"], "medida": "areaFossa" },
+    { "servico": "ligacao-esgoto", "ordem": 3, "onde": ["ligacao"], "medida": "comprimento" },
+    { "servico": "limpeza-final", "ordem": 4, "onde": ["fossa"], "medida": "areaFossa * 3" }
+  ]
+}

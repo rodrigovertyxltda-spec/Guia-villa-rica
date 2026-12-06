@@ -7,6 +7,7 @@
 // Uso: const pdf = await novoPdf({ titulo, obra, exemplo: true }); pdf.texto('…'); const { blob } = pdf.finalizar();
 
 import * as tempo from './tempo.js';
+import { NOME, ASSINATURA } from './marca.js';
 
 /** Faixa de todo PDF que não traz número de exemplo. */
 export const FAIXA_TESTE = 'Versão de teste do app';
@@ -262,7 +263,7 @@ export async function novoPdf(o) {
         doc.text('r', xBarra + 2.5, 21);
         fonte(8, false);
         cor(COR.mudo);
-        doc.text('Guia de Obra Inteligente', MARGEM, 25.5);
+        doc.text(NOME, MARGEM, 25.5);
         fonte(12, true);
         cor(COR.texto);
         doc.text(limpar(o.titulo || 'Documento'), MARGEM + largura, 18, { align: 'right' });
@@ -277,10 +278,10 @@ export async function novoPdf(o) {
         doc.line(MARGEM, ALTURA - 13, MARGEM + largura, ALTURA - 13);
         fonte(8, false);
         cor(COR.mudo);
-        doc.text(`Guia de Obra Inteligente · VLR · gerado em ${quando}${o.simulado ? ' · simulado neste aparelho' : ''}`, MARGEM, ALTURA - 8.5);
+        doc.text(`${ASSINATURA} · gerado em ${quando}${o.simulado ? ' · simulado neste aparelho' : ''}`, MARGEM, ALTURA - 8.5);
         doc.text(`página ${n} de ${paginas}`, MARGEM + largura, ALTURA - 8.5, { align: 'right' });
       }
-      doc.setProperties({ title: limpar(o.titulo || 'Documento'), subject: FAIXA, creator: 'Guia de Obra Inteligente (VLR)' });
+      doc.setProperties({ title: limpar(o.titulo || 'Documento'), subject: FAIXA, creator: ASSINATURA });
       return { blob: doc.output('blob'), paginas, faixa: FAIXA, exemplo: o.exemplo, paginasComFaixa, simulado: o.simulado === true };
     },
   };

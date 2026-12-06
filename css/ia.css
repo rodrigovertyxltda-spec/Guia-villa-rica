@@ -1,0 +1,66 @@
+/* IA (dentro do Claude): selo, linha de privacidade, marca "lido pela IA, confira" e o "Pensando...".
+   Peças em js/telas/ia-selo.js. Só variáveis do css/base.css: vale nos dois temas. */
+
+.ia-selo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e1);
+  min-width: 0;
+}
+.ia-selo-motivo,
+.ia-privacidade,
+.ia-regras {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ia-privacidade { margin-top: var(--e2); }
+
+.ia-lido {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  max-width: 100%;
+}
+
+.ia-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin: var(--e2) 0;
+}
+.ia-aviso > .botao { align-self: flex-start; }
+
+.ia-pensando {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--alvo);
+  margin: var(--e2) 0;
+  color: var(--texto);
+  font-weight: 600;
+}
+.ia-pensando-ponto {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--acento);
+  animation: ia-pulsa 1.2s ease-in-out infinite;
+}
+.ia-pensando-texto { min-width: 0; }
+.ia-parar {
+  min-height: var(--alvo);
+  min-width: var(--alvo);
+  margin-left: auto;
+}
+
+@keyframes ia-pulsa {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-pensando-ponto { animation: none; }
+}

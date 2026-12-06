@@ -26,8 +26,10 @@ import {
 } from './comum.js';
 import {
   textoDaCotacao, dadosQueNaoSaem, linkParaLoja, numeroInicialDaCotacao, lojaTemWhatsApp, simulavel, abrirNoWhatsApp, simularResposta, guardarMensagemDeSaida,
-  devolverCotacoesSemResposta, LOJAS_PELO_APP, HORAS_PARA_DEVOLVER,
+  devolverCotacoesSemResposta, fotosDaCotacao, mandarComAsFotos, LOJAS_PELO_APP, HORAS_PARA_DEVOLVER,
 } from './envio.js';
+import { fotosParaTela, miniaturas, acaoVerFoto, mandarComFotos, salvarAsFotos } from './fotos-do-pedido.js';
+import { campoComVoz } from '../voz.js';
 
 const SEM_ACESSO = 'Quem envia a cotação e vê as propostas é quem compra na obra.';
 
@@ -140,7 +142,11 @@ async function renderCotacao(ctx, _obra, cotacaoId) {
   const pedidos = d.pedidos.filter((p) => vale(p) && (cotacao.pedidos || []).includes(p.id));
   const propostas = d.propostas.filter((p) => vale(p) && p.cotacao === cotacao.id);
   const compras = d.compras.filter((c) => vale(c) && c.cotacao === cotacao.id);
-  const texto = await textoDaCotacao(cotacao, ctx.obra, d.pedidos);
+  // Fotos dos pedidos: com o aparelho que manda arquivo junto, "Mandar com as fotos"; sem, a mensagem avisa a loja
+  // que tem foto e o app oferece salvar as fotos.
+  const comFoto = await fotosDaCotacao(cotacao, d.pedidos);
+  const naTela = comFoto.ids.length ? await fotosParaTela(comFoto.ids) : { fotos: [], faltam: 0 };
+  const texto = await textoDaCotacao(cotacao, ctx.obra, d.pedidos, undefined, { avisoDeFoto: comFoto.avisoDeFoto });
   const instante = tempo.agora();
   const aberta = ['pronta', 'enviada', 'respondida'].includes(cotacao.situacao);
   const enviada = cotacao.situacao === 'enviada' || cotacao.situacao === 'respondida';
@@ -185,6 +191,20 @@ async function renderCotacao(ctx, _obra, cotacaoId) {
       }
       return abrirNoWhatsApp(ctx, cotacao.id, lojaId);
     },
+    'mandar-com-fotos': (el) => {
+      const lojaId = el.dataset.loja;
+      // Já enviada: a folha de compartilhar abre direto do toque (o débito já foi feito) e só depois anota a mensagem.
+      if (cotacao.situacao !== 'pronta' && links.has(lojaId)) {
+        const indo = mandarComFotos({ texto, arquivos: comFoto.arquivos, titulo: `Cotação nº ${cotacao.numero}` });
+        return indo.then((como) => {
+          if (como === 'falhou') aviso('Este aparelho não mandou as fotos agora. Tente de novo ou salve as fotos.', { tipo: 'erro' });
+          return guardarMensagemDeSaida(cotacao, porLoja.get(lojaId), texto);
+        });
+      }
+      return mandarComAsFotos(ctx, cotacao.id, lojaId, { texto, arquivos: comFoto.arquivos });
+    },
+    'salvar-fotos': () => salvarAsFotos(naTela.fotos.map((f) => f.id), `cotacao-${cotacao.numero}-foto`),
+    'ver-foto': acaoVerFoto(naTela.fotos),
     'simular-resposta': (el) => simularResposta(ctx, cotacao.id, el.dataset.loja),
     'registrar-resposta': (el) => ctx.ir(rota(ctx, 'resposta', cotacao.id, el.dataset.loja)),
     'copiar-mensagem': async () => {
@@ -249,6 +269,7 @@ async function renderCotacao(ctx, _obra, cotacaoId) {
     const temZap = links.has(loja.id);
     const botoes = [];
     if (aberta && temZap) botoes.push(botao({ rotulo: 'Abrir no WhatsApp', acao: 'abrir-whatsapp', dados: { loja: loja.id }, icone: 'enviar' }));
+    if (aberta && temZap && comFoto.comFotos) botoes.push(botao({ rotulo: 'Mandar com as fotos', acao: 'mandar-com-fotos', dados: { loja: loja.id }, icone: 'camera', tipo: 'secundario' }));
     if (aberta && simulavel(cotacao, loja)) botoes.push(botao({ rotulo: 'Simular resposta', acao: 'simular-resposta', dados: { loja: loja.id }, tipo: 'secundario' }));
     if (aceitaProposta(cotacao)) botoes.push(botao({ rotulo: 'Registrar a resposta', acao: 'registrar-resposta', dados: { loja: loja.id }, tipo: 'secundario' }));
     if (cotacao.situacao === 'pronta') botoes.push(botao({ rotulo: 'Tirar da cotação', acao: 'tirar-loja', dados: { loja: loja.id }, tipo: 'texto' }));
@@ -278,6 +299,13 @@ async function renderCotacao(ctx, _obra, cotacaoId) {
     conteudo: html`<ul class="compras-linhas">${(cotacao.itens || []).map((l) => html`<li class="compras-linha"><span>${textoDaLinha(l)}</span></li>`)}</ul>`,
   })}
     ${alertas.length ? html`<div class="pilha-p" data-alertas>${alertas.map((a) => nota({ tipo: 'alerta', texto: a.texto }))}</div>` : ''}
+    ${comFoto.ids.length ? html`<div data-fotos-da-cotacao="${comFoto.comFotos ? 'com-fotos' : 'salvar'}">${secao(comFoto.ids.length === 1 ? 'Foto do pedido' : 'Fotos do pedido', html`<div class="pilha-p">
+      ${miniaturas(naTela.fotos, { faltam: naTela.faltam })}
+      ${comFoto.comFotos
+    ? html`<p class="mudo pequeno">A mensagem para a loja continua a mesma. "Mandar com as fotos" abre o compartilhar do celular com a mensagem e as fotos: escolha o WhatsApp e a loja.</p>`
+    : html`<p class="mudo pequeno">Este aparelho não manda a foto junto com a mensagem. A mensagem avisa a loja: "Tem foto da lista: peça para o comprador mandar." Salve as fotos para mandar depois.</p>
+        ${naTela.fotos.length ? botao({ rotulo: 'Salvar as fotos', acao: 'salvar-fotos', icone: 'baixar', tipo: 'secundario', largo: true }) : ''}`}
+    </div>`)}</div>` : ''}
     ${esperando ? nota({ tipo: 'alerta', titulo: 'Aguardando o titular.', texto: 'Faltam Tijolos do app na conta do titular. A cotação fica pronta até ele comprar.' }) : ''}
     ${semResposta ? html`<div data-sem-resposta>${nota({ tipo: 'alerta', titulo: `Sem resposta há mais de ${HORAS_SEM_RESPOSTA} horas.`, texto: 'Mande para outra loja: ponha a loja abaixo e toque em "Abrir no WhatsApp" ou em "Simular resposta".' })}</div>` : ''}
     ${cotacao.devolvidaEm ? html`<div data-devolvida>${nota({ tipo: 'ok', texto: `Sem resposta em ${HORAS_PARA_DEVOLVER} horas: ${cotacao.devolvidos === 1 ? '1 Tijolo do app voltou' : `${numero(Number(cotacao.devolvidos) || 0, 0)} Tijolos do app voltaram`} para o titular.` })}</div>` : ''}
@@ -456,7 +484,7 @@ async function renderProposta(ctx, simulada, cotacaoId, lojaId) {
         ${campo({ nome: 'prazo', rotulo: 'Prazo (dias)', modo: 'numeric', valor: prazoInicial, exemplo: '2' })}
         ${campo({ nome: 'frete', rotulo: 'Frete (R$)', modo: 'decimal', valor: freteInicial, exemplo: '0,00' })}
       </div>
-      ${!simulada ? campo({ tipo: 'textarea', nome: 'colada', rotulo: 'Colar a resposta da loja (opcional)', linhas: 3, maximo: 2000, dica: 'Fica guardada junto da proposta, para conferir depois.' }) : ''}
+      ${!simulada ? campoComVoz({ tipo: 'textarea', nome: 'colada', rotulo: 'Colar a resposta da loja (opcional)', linhas: 3, maximo: 2000, dica: 'Fica guardada junto da proposta, para conferir depois.' }) : ''}
       <p class="campo-erro" data-erro hidden>Escreva o preço de pelo menos um item.</p>
       ${botao({ rotulo: 'Guardar a proposta', envia: true, largo: true })}
     </form>

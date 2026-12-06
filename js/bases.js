@@ -45,6 +45,21 @@ export function padroes() {
   return lerJson('padroes.json');
 }
 
+/** Catálogo de materiais (nome de loja, embalagem, insumo): dados/materiais.json. Veja js/nucleo/materiais.js. */
+export function materiais() {
+  return lerJson('materiais.json');
+}
+
+/** O catálogo de materiais, ou null se não deu para ler (o leitor do pedido segue só com a lista da obra). */
+export function materiaisOuNada() {
+  return materiais().catch(() => null);
+}
+
+/** Referências de exemplo (área comum por quartos, custo por m² comum): dados/referencias.json. Veja js/nucleo/referencias.js. */
+export function referencias() {
+  return lerJson('referencias.json');
+}
+
 /** Roteiro da obra de demonstração: dados/obra-exemplo.json. */
 export function obraDeExemplo() {
   return lerJson('obra-exemplo.json');

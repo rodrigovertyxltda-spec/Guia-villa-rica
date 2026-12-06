@@ -6,7 +6,9 @@ import * as permissoes from '../../permissoes.js';
 import * as sessao from '../../sessao.js';
 import { momentoDoFechamento, horaValida } from '../../nucleo/fechamento.js';
 import { NOMES_DOS_DIAS } from '../../nucleo/datas.js';
-import { html, cartao, campo, botao, nota, linhaValor, aviso, vazio } from '../../ui.js';
+import {
+  html, cartao, campo, botao, linhaValor, aviso, vazio, comoFunciona,
+} from '../../ui.js';
 import { quemE, rotaDoFechamento, textoDoMomento } from './comum.js';
 
 /** O titular de verdade, agindo como ele mesmo (no "ver como" de outra pessoa, não). */
@@ -40,8 +42,8 @@ export async function renderDia(ctx, obraId) {
         ${botao({ rotulo: 'Salvar', envia: true, icone: 'certo', largo: true })}
       </form>`,
   })}
-    ${nota({ tipo: 'info', texto: 'A folha da equipe também vai até o dia do fechamento: quem trabalha por diária, empreitada ou m² recebe pela semana que fecha neste dia.' })}
     ${botao({ rotulo: 'Voltar para o fechamento', href: `#${rotaDoFechamento(obraId)}`, tipo: 'texto', icone: 'voltar', largo: true })}
+    ${comoFunciona(html`<p>A folha da equipe também vai até o dia do fechamento: quem trabalha por diária, empreitada ou m² recebe pela semana que fecha neste dia.</p>`)}
   </div>`);
 
   ctx.acoes({

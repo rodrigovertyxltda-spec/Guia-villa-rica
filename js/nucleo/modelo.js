@@ -153,10 +153,13 @@
  */
 
 /**
+ * fotos: ids dos arquivos (fotos da lista ou do material) que vieram com o pedido. porFoto: o pedido saiu só com a
+ * foto, sem itens; quem compra monta os itens a partir dela (Marco 4).
  * @typedef {Comum & {
  *   quem: string, quemNome: string, itens: LinhaDePedido[], urgente: boolean,
  *   paraQuando: string|null, situacao: 'pedido'|'cotando'|'comprado'|'chegou'|'cancelado',
- *   cotacao: string|null, alertas: Array<{tipo: string, texto: string}>
+ *   cotacao: string|null, alertas: Array<{tipo: string, texto: string}>,
+ *   fotos?: string[], porFoto?: boolean
  * }} Pedido
  */
 
@@ -189,13 +192,14 @@
 
 /**
  * tabelaMes: o mês ('AAAA-MM') da tabela de preços que valia na obra quando a compra foi registrada.
+ * recebimento.observacao: o que a pessoa anotou na chegada do material (opcional, até 300 letras; Marco 4).
  * @typedef {Comum & {
  *   cotacao: string|null, proposta: string|null, loja: string|null, lojaNome: string,
  *   tipo: 'material'|'servico', itens: LinhaDeCompra[], valor: number, data: string,
  *   nota: {numero: string, cnpj: string, data: string, valor: number, arquivo: string|null}|null,
  *   situacaoFiscal: 'com-nota'|'sem-nota'|'nota-outro-nome',
  *   tabelaMes: string|null,
- *   recebimento: {por: string, foto: string|null, quando: string}|null,
+ *   recebimento: {por: string, foto: string|null, quando: string, observacao?: string}|null,
  *   devolucao: {motivo: string, foto: string|null, valor: number}|null
  * }} Compra
  */
@@ -351,14 +355,19 @@
 
 /**
  * Movimento do extrato de Tijolos. quantidade: positiva no crédito, negativa no gasto (ou zero no uso
- * incluso no plano, que conta para o limite do mês). O saldo é a soma das quantidades.
+ * incluso no plano, que conta para o uso justo do ciclo). O saldo é a soma das quantidades.
+ * Decisão do dono, 06/12/2026: 50 Tijolos do app grátis por mês ('gratis'), que não acumulam, e um plano só
+ * (R$ 59,90, 100 por mês, 'plano'), que também não acumula. Cada crédito do mês tem `vence` (o último dia do ciclo);
+ * o que sobra vira um 'vencimento' (venceuDe: o id do crédito). 'boas-vindas' só existe em conta de antes.
  * liberacao: 'senha' quando o crédito foi liberado pela senha de liberação. pedido: o que foi pedido na loja.
- * alvo: chave que impede debitar duas vezes a mesma coisa. estornoDe: id do gasto devolvido.
+ * alvo: chave que impede debitar duas vezes a mesma coisa. estornoDe: id do gasto devolvido. cicloInicio: no gasto
+ * feito dentro do plano, o dia em que o ciclo começou (é por ele que o uso justo conta).
  * @typedef {Comum & {
- *   conta: string, obra: string|null, tipo: 'boas-vindas'|'compra'|'plano'|'gasto'|'ajuste',
+ *   conta: string, obra: string|null, tipo: 'boas-vindas'|'compra'|'plano'|'gasto'|'ajuste'|'gratis'|'vencimento',
  *   acao: string|null, quantidade: number, liberacao: 'senha'|null,
  *   pedido: {tipo: 'pacote'|'plano', item: string, preco: number|null}|null, criadoEm: string,
- *   motivo?: string, quemNome?: string, alvo?: string, estornoDe?: string
+ *   motivo?: string, quemNome?: string, alvo?: string, estornoDe?: string,
+ *   vence?: string, venceuDe?: string, cicloInicio?: string|null
  * }} MovimentoDeTijolos
  */
 

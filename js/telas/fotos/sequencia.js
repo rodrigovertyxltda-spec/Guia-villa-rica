@@ -15,6 +15,7 @@ import {
   efeitoDaFoto, filaDeFotos, pedeFotosDeEmbutidos, embutidosQueFaltam, percentualDaEtapa, rotuloDaEtapa, TETO_SEM_CONCLUSAO,
 } from '../../nucleo/cronograma.js';
 import { medicaoDaFoto } from '../../nucleo/medicoes.js';
+import { verPendente, pegarPendente, avisoDoPendente } from '../inicio/pendentes.js';
 import { vale, rotulo } from '../../nucleo/modelo.js';
 import { html, botao, campo, lista, nota, vazio, selo, icone, aviso, confirmar, escolherArquivo, lerNumero, percentual, dataHora } from '../../ui.js';
 import {
@@ -361,6 +362,9 @@ export async function renderFotografar(ctx) {
       else if (s.fase === 'inicio') conteudo = passoInicio();
       else conteudo = passoOutra();
     }
+    // A foto que veio da barra de baixo da tela inicial: o próximo "Tirar a foto" usa ela, sem abrir a câmera.
+    const daBarra = !resumoDoFim && s.fase !== 'fim' ? verPendente('foto-da-obra', ctx.obraId) : null;
+    if (daBarra && !s.pendente) conteudo = html`${avisoDoPendente(daBarra, 'Ela entra no lugar da próxima foto que você tirar aqui: toque em tirar a foto na etapa certa.')}${conteudo}`;
     ctx.mostrar(conteudo);
     const passo = resumoDoFim ? 'fim' : `${s.fase}:${s.fase === 'andamento' ? s.fila[s.i] : s.etapa}:${s.pendente ? s.pendente.tipo : ''}`;
     if (passoAnterior !== null && passo !== passoAnterior) {
@@ -524,7 +528,8 @@ export async function renderFotografar(ctx) {
       const pedido = { tipo, etapa, instalacao, desde: tempo.agora() };
       s.camera = pedido;
       salvar();
-      escolherArquivo({ aceita: 'image/*', camera: true })
+      const daBarra = pegarPendente('foto-da-obra', ctx.obraId);
+      (daBarra ? Promise.resolve(daBarra.arquivo) : escolherArquivo({ aceita: 'image/*', camera: true }))
         .then((arquivo) => receberFoto(arquivo, pedido))
         .catch((erro) => {
           console.error('Erro ao guardar a foto:', erro);
@@ -679,7 +684,7 @@ export async function renderEscolherEmbutidos(ctx) {
   };
   ctx.mostrar(html`<div class="pilha fotos-seq" data-escolher-embutidos>
     <h2 tabindex="-1" data-foco>Fotografar canos e fios</h2>
-    <p class="mudo">Antes de fechar parede, piso ou forro, fotografe a elétrica e a hidráulica embutidas. As fotos vão para a memória da casa.</p>
+    <p class="explica">Fotografe a elétrica e a hidráulica antes de fechar parede, piso ou forro.</p>
     ${abertas.length
     ? html`<div data-etapas-abertas="${abertas.length}">${lista(abertas.map((e) => ({
       titulo: e.rotulo,

@@ -1,10 +1,28 @@
 // Entregar um arquivo para a pessoa: relatório, material do mês, comprovante, backup.
+// DENTRO DO CLAUDE (o link com IA): a página não baixa arquivo sozinha; o arquivo sai pela capacidade "downloads"
+// da página (save({filename, data}): a pessoa confirma lá). Recusada ou indisponível, o texto certo aparece.
+// FORA DO CLAUDE (o link do GitHub), como sempre:
 // 1) compartilhamento do sistema, com o arquivo (navigator.share), quando o aparelho tem;
 // 2) senão, download;
 // 3) senão, um aviso na tela.
 // Chame dentro de um toque (o navegador só deixa compartilhar e baixar assim).
+// Também aqui: abrir um link em outra janela (WhatsApp, o outro link do app). Dentro do Claude a janela nova pode
+// ser barrada: aí o app mostra o texto para copiar.
 
-import { aviso } from './ui.js';
+import { aviso, folha, html, botao, copiar } from './ui.js';
+import * as ia from './servicos/ia.js';
+
+/** Textos de quando o arquivo não sai pelo Claude (os mesmos em todas as telas). */
+export const TEXTOS_DO_ARQUIVO = Object.freeze({
+  indisponivel: 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.',
+  semDownloadsNoClaude: 'Este link não salva arquivos. Abra o app no navegador ou no computador para salvar.',
+  espere: 'Muitos arquivos de uma vez. Espere um pouco e tente de novo.',
+  grande: 'O arquivo é grande demais para salvar por aqui. Abra o app no navegador ou no computador para salvar.',
+  defeito: 'Não deu para salvar este arquivo por aqui. Abra o app no navegador ou no computador para salvar.',
+});
+
+let downloadsFora = false; // a página do Claude disse que não dá (unavailable, not_granted...): não tenta de novo nesta visita
+if (ia.noClaude()) ia.capacidadeDoClaude('downloads'); // pergunta uma vez ao abrir, para o toque não esperar
 
 function origemRestrita() {
   try {
@@ -64,6 +82,7 @@ function baixar(blob, nome) {
  * @returns {Promise<{como: 'compartilhado'|'baixado'|'desistiu'|'indisponivel'}>}
  */
 export async function entregarArquivo(o) {
+  if (ia.noClaude()) return entregarPeloClaude(o);
   const nome = nomeLimpo(o.nome);
   const tipo = o.blob.type || 'application/octet-stream';
   let arquivo;
@@ -89,8 +108,115 @@ export async function entregarArquivo(o) {
       return { como: 'baixado' };
     } catch { /* cai no aviso */ }
   }
-  if (o.avisar !== false) aviso('Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.', { tipo: 'erro' });
-  return { como: 'indisponivel' };
+  if (o.avisar !== false) aviso(TEXTOS_DO_ARQUIVO.indisponivel, { tipo: 'erro' });
+  return { como: 'indisponivel', texto: TEXTOS_DO_ARQUIVO.indisponivel };
+}
+
+/**
+ * Dentro do Claude: o arquivo sai pela capacidade "downloads" da página. A pessoa confirma lá (no app do iPhone,
+ * abre o menu de compartilhar do aparelho). Recusou ("declined"): não repete e não mostra erro.
+ * @returns {Promise<{como: 'baixado'|'desistiu'|'indisponivel', texto?: string}>}
+ */
+async function entregarPeloClaude(o) {
+  const nome = nomeLimpo(o.nome);
+  const falhou = (texto) => {
+    if (o.avisar !== false) aviso(texto, { tipo: 'erro' });
+    return { como: 'indisponivel', texto };
+  };
+  const dl = downloadsFora ? null : await ia.capacidadeDoClaude('downloads');
+  if (!dl || typeof dl.save !== 'function') return falhou(TEXTOS_DO_ARQUIVO.semDownloadsNoClaude);
+  try {
+    await dl.save({ filename: nome, data: o.blob });
+    return { como: 'baixado' };
+  } catch (erro) {
+    const codigo = erro && typeof erro.code === 'string' ? erro.code : '';
+    if (codigo === 'declined' || codigo === 'cancelled') return { como: 'desistiu' };
+    if (codigo === 'rate_limited') return falhou(TEXTOS_DO_ARQUIVO.espere);
+    if (codigo === 'too_large') return falhou(TEXTOS_DO_ARQUIVO.grande);
+    if (codigo === 'rejected_extension' || codigo === 'bad_request') return falhou(TEXTOS_DO_ARQUIVO.defeito);
+    // host_unavailable, unavailable, not_granted e o que não se conhece: não tenta de novo nesta visita.
+    downloadsFora = true;
+    return falhou(TEXTOS_DO_ARQUIVO.semDownloadsNoClaude);
+  }
+}
+
+/**
+ * Dentro do Claude, este aparelho consegue salvar arquivo? Fora do Claude, true (o caminho de sempre decide na hora).
+ * @returns {Promise<boolean>}
+ */
+export async function salvaArquivo() {
+  if (!ia.noClaude()) return true;
+  if (downloadsFora) return false;
+  const dl = await ia.capacidadeDoClaude('downloads');
+  return Boolean(dl && typeof dl.save === 'function');
+}
+
+// ───────────────────────── link em outra janela ─────────────────────────
+
+/**
+ * Mostra o texto para copiar quando a janela nova não abriu (dentro do Claude ela pode ser barrada).
+ * Texto de fora entra como texto (critério 22).
+ * @param {{titulo?: string, explica?: string, texto: string}} o
+ */
+export function mostrarParaCopiar(o) {
+  const texto = String(o.texto ?? '');
+  const f = folha({
+    titulo: o.titulo || 'Copie o texto',
+    conteudo: html`<div class="pilha-p" data-para-copiar>
+      <p class="mudo">${o.explica || 'A janela nova não abriu por aqui. Copie o texto abaixo e cole onde precisar.'}</p>
+      <textarea class="entrada" rows="5" readonly data-texto-para-copiar aria-label="Texto para copiar">${texto}</textarea>
+      ${botao({ rotulo: 'Copiar', acao: 'copiar-texto', icone: 'copiar', largo: true })}
+    </div>`,
+    acoes: {
+      'copiar-texto': async () => {
+        const ok = await copiar(texto);
+        aviso(ok ? 'Copiado.' : 'Não deu para copiar. Segure o dedo no texto para copiar.', { tipo: ok ? 'ok' : 'erro' });
+      },
+    },
+  });
+  return f;
+}
+
+/**
+ * Abre um endereço https em outra janela. Fora do Claude, como sempre (noopener). Dentro do Claude, a janela nova
+ * pode ser barrada: aí aparece o texto para copiar (o endereço, ou o texto que quem chama mandar).
+ * @param {string} endereco só https://
+ * @param {{titulo?: string, explica?: string, texto?: string}} [o]
+ * @returns {'aberto'|'copiar'|'recusado'}
+ */
+export function abrirLink(endereco, o = {}) {
+  const url = String(endereco ?? '');
+  if (!/^https:\/\/[^\s<>"']+$/.test(url)) return 'recusado';
+  if (!ia.noClaude()) {
+    globalThis.open(url, '_blank', 'noopener,noreferrer');
+    return 'aberto';
+  }
+  let janela = null;
+  try {
+    janela = globalThis.open(url, '_blank');
+  } catch {
+    janela = null;
+  }
+  if (janela) {
+    try {
+      janela.opener = null;
+    } catch { /* outra origem: já não tem acesso */ }
+    return 'aberto';
+  }
+  mostrarParaCopiar({ titulo: o.titulo, explica: o.explica, texto: o.texto || url });
+  return 'copiar';
+}
+
+// O WhatsApp (js/whatsapp.js, sem tela) avisa quando a janela foi barrada dentro do Claude: o texto vai para copiar.
+if (typeof window !== 'undefined') {
+  window.addEventListener('goi-link-barrado', (e) => {
+    const d = (e && e.detail) || {};
+    mostrarParaCopiar({
+      titulo: d.titulo || 'O WhatsApp não abriu',
+      explica: d.explica || 'Dentro do Claude a janela do WhatsApp pode não abrir. Copie a mensagem e mande pelo WhatsApp.',
+      texto: d.texto || d.link || '',
+    });
+  });
 }
 
 /**

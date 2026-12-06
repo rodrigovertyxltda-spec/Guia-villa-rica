@@ -16,6 +16,7 @@ import {
   mudancasDoAnexo, diaValido, registroDoPasso, situacaoDe,
 } from './regras.js';
 import { ACAO_DOCUMENTOS, baseDaDocumentacao } from './comum.js';
+import { verPendente, pegarPendente, avisoDoPendente } from '../inicio/pendentes.js';
 
 async function exigir(ctx) {
   const d = await permissoes.podeFazer(ACAO_DOCUMENTOS, { obra: ctx.obraId });
@@ -119,7 +120,9 @@ export async function renderDocumentos(ctx) {
       const tipo = el.dataset.tipo;
       if (!passos.some((p) => p.passo.tipo === tipo)) return;
       if (!(await exigir(ctx))) return;
-      const arquivo = await escolherArquivo({ aceita: 'image/*,application/pdf' });
+      // O arquivo que veio da barra de baixo da tela inicial entra no passo tocado (sem abrir a escolha de novo).
+      const daBarra = pegarPendente('documento', ctx.obraId);
+      const arquivo = daBarra ? daBarra.arquivo : await escolherArquivo({ aceita: 'image/*,application/pdf' });
       if (!arquivo) return;
       const pronto = /^image\//.test(arquivo.type || '') ? await reduzirImagem(arquivo) : arquivo;
       const id = await dados.gravarArquivo(pronto, { nome: arquivo.name || 'documento' });
@@ -155,11 +158,12 @@ export async function renderDocumentos(ctx) {
     },
   });
 
+  const daBarra = cuida && !fechada ? verPendente('documento', ctx.obraId) : null;
   ctx.mostrar(html`<div class="pilha documentos" data-documentos="${ctx.obraId}">
+    ${daBarra ? avisoDoPendente(daBarra, 'Toque em "Anexar o documento" no passo certo: o arquivo entra nele.') : ''}
     ${fechada ? nota({ tipo: 'info', titulo: 'Obra no arquivo.', texto: 'A documentação fica só para consulta.' }) : ''}
-    <p class="mudo">Os passos de documento de uma obra. Marque a situação de cada um, anexe o documento e escolha um dia para o app lembrar.</p>
+    <p class="explica">Marque a situação de cada passo, anexe o documento e escolha um dia para o app lembrar.</p>
     ${progresso({ valor: total ? (feitos / total) * 100 : 0, rotulo: 'Passos feitos', detalhe: `${feitos} de ${total}` })}
-    ${nota({ tipo: 'info', texto: avisos.map((a) => `${a.charAt(0).toUpperCase()}${a.slice(1)}.`).join(' ') })}
     ${!cuida && !fechada ? html`<p class="mudo pequeno" data-so-leitura>Quem muda a situação, anexa e marca lembrete é o titular ou o consultor da obra.</p>` : ''}
     <div class="pilha" data-passos>${passos.map(cartaoDoPasso)}</div>
   </div>`);

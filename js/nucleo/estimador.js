@@ -22,7 +22,7 @@ import { ehDia, somarDias } from './datas.js';
 import { datasDasEtapas, fimPrevistoDaObra } from './cronograma.js';
 import { revisoesIniciais } from './revisoes.js';
 import { idDaPresenca } from './folha.js';
-import { lerQuantidade } from './dinheiro.js';
+import { lerQuantidade, formatarQuantidade } from './dinheiro.js';
 
 /** @typedef {import('./modelo.js').Local} Local */
 /** @typedef {import('./modelo.js').Etapa} Etapa */
@@ -64,6 +64,8 @@ import { lerQuantidade } from './dinheiro.js';
  * @property {boolean} [obrigatorio]
  * @property {number} [minimo]
  * @property {number} [maximo]
+ * @property {boolean} [opcional] fica vazio quando a pessoa não diz (sem valor inicial); no sim-não, fica de fora
+ * @property {string} [grupo] 'comodos': cômodo que a casa pode ter (a tela pode mostrar junto)
  */
 
 /**
@@ -73,6 +75,10 @@ import { lerQuantidade } from './dinheiro.js';
  * @property {string} nome
  * @property {string[]} palavras palavras-chave, sem acento e em minúsculas
  * @property {string[]} [par] quando a frase traz "A por B", para quais campos vão o maior e o menor
+ * @property {Medidas} [medidas] campos do terreno e da construção (ver Medidas)
+ * @property {string[]} [partes] campos que a frase liga por palavra ("garagem para 2 carros", "varanda", "suíte",
+ *   "intertravado"): ver PARTES_DA_FRASE. Tipo sem a parte deixa a palavra como "não entendi".
+ * @property {{minimo: number, maximo: number}} [areaPorQuarto] área construída por quarto que é comum (referência, não regra)
  * @property {Campo[]} campos
  * @property {Array<{campo: string, texto: string, dispensa?: string}>} perguntas
  * @property {Record<string, string|number>} [derivados] medidas calculadas, na ordem em que aparecem
@@ -81,6 +87,17 @@ import { lerQuantidade } from './dinheiro.js';
  * @property {Array<{chave: string, nome: string, tipo: string, quantos?: string|number, se?: string|number,
  *   area?: string|number, peso?: number, valores?: Record<string, string|number>}>} locais
  * @property {Array<{servico: string, ordem: number, onde: string[], medida: string|number, se?: string|number}>} etapas
+ */
+
+/**
+ * Medidas de terreno e de construção de um modelo. O terreno nunca vira área construída: a estimativa usa só a
+ * área da construção; o terreno serve para conferir se a obra cabe e para a limpeza do terreno.
+ * @typedef {object} Medidas
+ * @property {{largura: string, comprimento: string, area: string}} [terreno] nomes dos campos do terreno
+ * @property {{largura: string, comprimento: string, area: string, andares?: string}} [construcao] nomes dos campos
+ *   da construção. Com `andares`, largura × comprimento é a área do térreo e a área construída soma os andares.
+ * @property {'perguntar'|'construcao'} [parSozinho] "A x B" sem dizer se é terreno ou construção: pergunta, ou é a construção
+ * @property {string} [perimetro] campo que pode vir do perímetro do terreno (muro e cerca)
  */
 
 /**
@@ -117,6 +134,7 @@ import { lerQuantidade } from './dinheiro.js';
 /** Tipos que têm arquivo em dados/modelos/<tipo>.json. */
 export const TIPOS_COM_MODELO = Object.freeze([
   'casa-terrea', 'sobrado', 'reforma-banheiro', 'muro', 'cobertura', 'galpao', 'cerca', 'curral',
+  'reforma-cozinha', 'ampliacao', 'laje', 'calcada', 'piscina', 'fossa', 'area-gourmet', 'garagem',
 ]);
 
 /** Marca de todo índice e de todo modelo. */
@@ -377,13 +395,19 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
   {
     tipo: 'casa-terrea',
     nome: 'Casa térrea',
-    palavras: ['casa terrea', 'casa', 'residencia', 'moradia', 'edicula', 'chale', 'kitnet'],
+    palavras: ['casa terrea', 'casa', 'residencia', 'moradia', 'chale', 'kitnet'],
     obrigatorios: ['area'],
     metrosSoltos: 'area',
     perguntas: [
       { campo: 'area', texto: 'Qual é a área construída, em m²?' },
       { campo: 'quartos', texto: 'Quantos quartos?' },
     ],
+    medidas: {
+      terreno: { largura: 'terrenoLargura', comprimento: 'terrenoComprimento', area: 'terrenoArea' },
+      construcao: { largura: 'construcaoLargura', comprimento: 'construcaoComprimento', area: 'area' },
+      parSozinho: 'perguntar',
+    },
+    partes: ['suites', 'lavabos', 'vagas', 'varanda', 'escritorio', 'closet', 'despensa', 'gourmet', 'circulacao'],
   },
   {
     tipo: 'sobrado',
@@ -395,6 +419,12 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
       { campo: 'area', texto: 'Qual é a área construída, somando os andares, em m²?' },
       { campo: 'quartos', texto: 'Quantos quartos?' },
     ],
+    medidas: {
+      terreno: { largura: 'terrenoLargura', comprimento: 'terrenoComprimento', area: 'terrenoArea' },
+      construcao: { largura: 'construcaoLargura', comprimento: 'construcaoComprimento', area: 'area', andares: 'pavimentos' },
+      parSozinho: 'perguntar',
+    },
+    partes: ['suites', 'lavabos', 'vagas', 'varanda', 'escritorio', 'closet', 'despensa', 'gourmet', 'circulacao'],
   },
   {
     tipo: 'reforma-banheiro',
@@ -417,6 +447,7 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
       { campo: 'comprimento', texto: 'Quantos metros de muro?' },
       { campo: 'altura', texto: 'Qual é a altura do muro, em metros?' },
     ],
+    medidas: { terreno: { largura: 'terrenoLargura', comprimento: 'terrenoComprimento', area: 'terrenoArea' }, perimetro: 'comprimento' },
   },
   {
     tipo: 'cobertura',
@@ -436,6 +467,11 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
       { campo: 'largura', texto: 'Qual é a largura do galpão, em metros?', dispensa: 'area' },
       { campo: 'comprimento', texto: 'Qual é o comprimento do galpão, em metros?', dispensa: 'area' },
     ],
+    medidas: {
+      terreno: { largura: 'terrenoLargura', comprimento: 'terrenoComprimento', area: 'terrenoArea' },
+      construcao: { largura: 'largura', comprimento: 'comprimento', area: 'area' },
+      parSozinho: 'construcao',
+    },
   },
   {
     tipo: 'cerca',
@@ -446,6 +482,7 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
       { campo: 'comprimento', texto: 'Quantos metros de cerca?' },
       { campo: 'fios', texto: 'Quantos fios de arame?', dispensa: 'reguas' },
     ],
+    medidas: { terreno: { largura: 'terrenoLargura', comprimento: 'terrenoComprimento', area: 'terrenoArea' }, perimetro: 'comprimento' },
   },
   {
     tipo: 'curral',
@@ -457,20 +494,111 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
       { campo: 'comprimento', texto: 'Qual é o comprimento do curral, em metros?', dispensa: 'area' },
     ],
   },
+  {
+    tipo: 'reforma-cozinha',
+    nome: 'Reforma de cozinha',
+    palavras: [
+      'reforma de cozinha', 'reforma da cozinha', 'reforma na cozinha', 'reforma cozinha', 'reforma de uma cozinha',
+      'reformar a cozinha', 'reformar cozinha', 'reformar uma cozinha', 'reformar minha cozinha',
+    ],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [{ campo: 'area', texto: 'Qual é a área da cozinha, em m²?' }],
+    partes: ['bancada'],
+  },
+  {
+    tipo: 'ampliacao',
+    nome: 'Ampliação',
+    palavras: ['ampliacao', 'ampliar', 'puxadinho', 'aumentar a casa', 'aumento da casa', 'mais um quarto'],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [
+      { campo: 'area', texto: 'Qual é a área a ampliar, em m²?' },
+      { campo: 'quartos', texto: 'Quantos quartos novos?' },
+    ],
+  },
+  {
+    tipo: 'laje',
+    nome: 'Laje (cobertura em laje)',
+    palavras: ['laje', 'bater laje', 'bater a laje', 'cobertura em laje', 'cobertura de laje', 'laje de cobertura'],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [{ campo: 'area', texto: 'Qual é a área da laje, em m²?' }],
+    partes: ['terraco'],
+  },
+  {
+    tipo: 'calcada',
+    nome: 'Calçada e passeio',
+    palavras: ['calcada', 'passeio', 'calcamento', 'passeio publico'],
+    obrigatorios: ['area'],
+    perguntas: [
+      { campo: 'comprimento', texto: 'Qual é o comprimento da calçada, em metros?', dispensa: 'area' },
+      { campo: 'largura', texto: 'Qual é a largura da calçada, em metros?', dispensa: 'area' },
+    ],
+    partes: ['intertravado'],
+  },
+  {
+    tipo: 'piscina',
+    nome: 'Piscina',
+    palavras: ['piscina'],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [
+      { campo: 'largura', texto: 'Qual é a largura da piscina, em metros?', dispensa: 'area' },
+      { campo: 'comprimento', texto: 'Qual é o comprimento da piscina, em metros?', dispensa: 'area' },
+    ],
+  },
+  {
+    tipo: 'fossa',
+    nome: 'Fossa e sumidouro',
+    palavras: ['fossa', 'fossa septica', 'sumidouro', 'fossa e sumidouro'],
+    obrigatorios: ['pessoas'],
+    perguntas: [
+      { campo: 'pessoas', texto: 'Quantas pessoas moram na casa?' },
+      { campo: 'comprimento', texto: 'Qual é a distância da casa até a fossa, em metros?' },
+    ],
+  },
+  {
+    tipo: 'area-gourmet',
+    nome: 'Área gourmet',
+    palavras: ['area gourmet', 'espaco gourmet', 'varanda gourmet', 'churrasqueira', 'quiosque'],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [{ campo: 'area', texto: 'Qual é a área coberta da área gourmet, em m²?' }],
+    partes: ['churrasqueira', 'bancada'],
+  },
+  {
+    tipo: 'garagem',
+    nome: 'Garagem ou edícula',
+    palavras: ['garagem', 'edicula', 'garagem coberta', 'abrigo de carro', 'abrigo para carro'],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [
+      { campo: 'area', texto: 'Qual é a área construída, em m²?' },
+      { campo: 'vagas', texto: 'Quantos carros?' },
+    ],
+    partes: ['vagas', 'comodo'],
+  },
 ]);
 
 /**
  * Tipos que a pessoa pode citar e que não têm modelo: vão para o modo livre.
  * `servicos` são sugestões de serviço para começar a lista do modo livre.
- * `comPalavra`: a palavra sozinha não tem modelo, mas junto de uma dessas outras é um tipo que tem
- * ("reforma" com "banheiro" é a reforma de banheiro).
+ * `comPalavra`: a palavra sozinha não tem modelo, mas junto de uma destas outras é um tipo que tem
+ * ("reforma" com "banheiro" é a reforma de banheiro; com "cozinha", a reforma de cozinha). Vale o primeiro da lista.
  */
 export const TIPOS_SEM_MODELO = Object.freeze([
   { nome: 'muro de arrimo', palavras: ['muro de arrimo', 'arrimo', 'muro de contencao', 'contencao'], servicos: ['arrimo'] },
-  { nome: 'piscina', palavras: ['piscina'], servicos: ['piscina'] },
   { nome: 'prédio', palavras: ['predio', 'edificio'], servicos: [] },
-  { nome: 'ampliação', palavras: ['ampliacao', 'ampliar', 'puxadinho'], servicos: [] },
-  { nome: 'reforma', palavras: ['reforma', 'reformar'], servicos: [], comPalavra: { tipo: 'reforma-banheiro', palavras: ['banheiro', 'lavabo', 'wc'] } },
+  {
+    nome: 'reforma',
+    palavras: ['reforma', 'reformar'],
+    servicos: [],
+    comPalavra: [
+      { tipo: 'reforma-banheiro', palavras: ['banheiro', 'lavabo', 'wc'] },
+      { tipo: 'reforma-cozinha', palavras: ['cozinha'] },
+    ],
+  },
 ]);
 
 /** Rótulos dos campos que valem para todo tipo. */
@@ -495,7 +623,15 @@ export function resumoDoModelo(modelo) {
     ...(modelo.metrosSoltos ? { metrosSoltos: modelo.metrosSoltos } : {}),
     ...(modelo.par ? { par: [...modelo.par] } : {}),
     perguntas: (modelo.perguntas || []).map((p) => ({ ...p })),
+    ...(modelo.medidas ? { medidas: copiarMedidas(modelo.medidas) } : {}),
+    ...(Array.isArray(modelo.partes) ? { partes: [...modelo.partes] } : {}),
   };
+}
+
+function copiarMedidas(medidas) {
+  const copia = {};
+  for (const [chave, valor] of Object.entries(medidas)) copia[chave] = valor && typeof valor === 'object' ? { ...valor } : valor;
+  return copia;
 }
 
 function resumos(modelos) {
@@ -522,9 +658,19 @@ function posicoesDaPalavra(texto, palavra) {
   return achadas;
 }
 
-// "2 banheiros", "1 cerca": palavra contada é parte da obra, não o tipo dela.
+// Tipos cujo valor inicial de banheiros é 0 (dados/modelos/<tipo>.json): "com banheiro" conta 1.
+const TIPOS_SEM_BANHEIRO_INICIAL = new Set(['ampliacao', 'garagem', 'area-gourmet']);
+
+// "2 banheiros", "1 cerca": palavra contada é parte da obra, não o tipo dela. Só conta o número inteiro solto que vem
+// logo antes; medida não conta: "360 m2 casa", "12 por 30 casa", "12x30 sobrado", "12 x 30 muro" (frase ditada sem
+// vírgula) continuam dizendo o tipo.
 function ehContada(texto, posicao) {
-  return /\d\s*$/.test(texto.slice(0, posicao));
+  const antes = texto.slice(0, posicao);
+  const m = /(?:^|\s)(\d+)\s*$/.exec(antes);
+  if (!m) return false;
+  const antesDoNumero = antes.slice(0, m.index + m[0].indexOf(m[1]));
+  // O segundo número de um par de medidas ("12 por 30", "12 x 30") é medida, não conta a palavra.
+  return !/\d\s*(?:x|×|\*|por)\s*$/.test(antesDoNumero);
 }
 
 function acharTipo(texto, modelos) {
@@ -548,8 +694,7 @@ function acharTipo(texto, modelos) {
 
   // "reforma de 2 banheiros", "quero reformar o lavabo": a palavra que veio primeiro não tem modelo, mas a frase
   // fala da parte que tem. Só não vale quando a frase cita outro tipo de obra ("reforma da casa com 2 banheiros").
-  const junto = melhor?.semModelo?.comPalavra;
-  if (junto) {
+  for (const junto of melhor?.semModelo?.comPalavra || []) {
     const doTipo = lista.find((r) => r.tipo === junto.tipo);
     const citaOutro = [...comModelo].some((tipo) => tipo !== junto.tipo);
     const temAPalavra = junto.palavras.some((palavra) => posicoesDaPalavra(texto, prepararFrase(palavra)).length > 0);
@@ -574,7 +719,7 @@ const PALAVRAS_VAZIAS = new Set((
   + 'total tamanho medida medidas medindo mede area largura comprimento altura metragem cada tipo padrao acabamento '
   + 'm m2 km x aproximadamente quase novo nova simples como quanto quantos qual '
   + 'orcamento orcar estimativa estimar custo custa calcular preco valor material materiais lista '
-  + 'sitio fazenda chacara terreno lote quintal fundo fundos frente lado lados rua cidade bairro'
+  + 'sitio fazenda chacara terreno lote quintal fundo fundos frente lado lados rua cidade bairro num numa volta redor esquina'
 ).split(' '));
 // Ligações que ficam no meio do trecho ("garagem para 2 carros"), mas nunca no começo nem no fim.
 const LIGACOES = new Set('de da do das dos para pra com sem em no na nos nas por'.split(' '));
@@ -600,14 +745,29 @@ function servicosDoModelo(modelo) {
   return (modelo?.etapas || []).map((etapa) => etapa?.servico).filter((chave) => typeof chave === 'string');
 }
 
-// Palavras que o tipo escolhido já cobre: as dele, os rótulos dos campos, os locais e os serviços das etapas.
-function vocabularioDoTipo(resumo, modelo, composicoes) {
+// Locais que a obra vai ter com estes parâmetros (a regra `se` vale e `quantos` dá pelo menos 1).
+function locaisAtivos(modelo, parametros) {
+  if (!modelo) return new Set();
+  try {
+    return new Set(locaisDoModelo(modelo, variaveisDoModelo(parametros || {}, modelo)).map((local) => local.regra));
+  } catch {
+    return new Set((modelo.locais || []).map((local) => local.chave));
+  }
+}
+
+// Palavras que o tipo escolhido já cobre: as dele, os rótulos dos campos, e os locais e os serviços das etapas que
+// esta obra vai ter. Cômodo que a frase não pediu não conta: "portão" numa casa sem garagem continua "não entendi".
+function vocabularioDoTipo(resumo, modelo, composicoes, parametros) {
   const conhecidas = new Set();
   const juntar = (texto) => palavrasDoTexto(texto).forEach((palavra) => conhecidas.add(palavra));
   for (const palavra of resumo?.palavras || []) juntar(palavra);
   for (const campo of modelo?.campos || []) juntar(campo.rotulo);
-  for (const local of modelo?.locais || []) juntar(local.nome);
-  for (const chave of servicosDoModelo(modelo)) {
+  const ativos = locaisAtivos(modelo, parametros);
+  for (const local of modelo?.locais || []) if (ativos.has(local.chave)) juntar(local.nome);
+  for (const etapa of modelo?.etapas || []) {
+    const chave = etapa?.servico;
+    const onde = Array.isArray(etapa?.onde) ? etapa.onde : [etapa?.onde];
+    if (typeof chave !== 'string' || !onde.some((local) => ativos.has(local))) continue;
     juntar(chave.replace(/-/g, ' '));
     if (composicoes?.servicos && Object.hasOwn(composicoes.servicos, chave)) juntar(composicoes.servicos[chave].nome);
   }
@@ -667,8 +827,34 @@ function sobrasDaFrase(texto, conhece) {
 
 const POR_EXTENSO = {
   dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12,
+  treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19,
+  vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90,
+  cem: 100, cento: 100, duzentos: 200, duzentas: 200, trezentos: 300, trezentas: 300, quatrocentos: 400, quatrocentas: 400,
+  quinhentos: 500, quinhentas: 500, seiscentos: 600, seiscentas: 600, setecentos: 700, setecentas: 700,
+  oitocentos: 800, oitocentas: 800, novecentos: 900, novecentas: 900, mil: 1000,
 };
-const CONTAVEIS = 'quartos?|dormitorios?|suites?|banheiros?|lavabos?|pavimentos?|andar(?:es)?|reguas?|tabuas?|fios?|arames?|porteiras?|aguas?|cochos?|bretes?';
+// Um número por extenso, inteiro: "doze", "vinte e cinco", "cento e vinte", "dois mil e quinhentos", "doze e meio".
+// "um" e "uma" só entram depois de "e" ("vinte e um"); sozinhos são artigo ("uma casa").
+const PALAVRAS_DE_NUMERO = Object.keys(POR_EXTENSO).sort((a, b) => b.length - a.length).join('|');
+const NUMERO_POR_EXTENSO = new RegExp(
+  `\\b(?:${PALAVRAS_DE_NUMERO})\\b(?:\\s+(?:e\\s+)?(?:${PALAVRAS_DE_NUMERO}|um|uma)\\b)*(?:\\s+e\\s+mei[oa]\\b)?`, 'g',
+);
+
+function valorPorExtenso(trecho) {
+  const meio = /\se\s+mei[oa]$/.test(trecho);
+  let total = 0;
+  let atual = 0;
+  for (const palavra of trecho.replace(/\s+e\s+mei[oa]$/, '').split(/\s+/)) {
+    if (palavra === 'e') continue;
+    const valor = palavra === 'um' || palavra === 'uma' ? 1 : POR_EXTENSO[palavra];
+    if (valor === 1000) {
+      total += (atual || 1) * 1000;
+      atual = 0;
+    } else atual += valor;
+  }
+  return total + atual + (meio ? 0.5 : 0);
+}
+const CONTAVEIS = 'quartos?|dormitorios?|suites?|banheiros?|lavabos?|pavimentos?|andar(?:es)?|reguas?|tabuas?|fios?|arames?|porteiras?|aguas?|cochos?|bretes?|vagas?|carros?|pessoas?|moradores?';
 const N = '(\\d+(?:\\.\\d+)?)';
 
 /**
@@ -684,15 +870,200 @@ export function prepararFrase(frase) {
   texto = texto.replace(/(\d),(\d)/g, '$1.$2');
   texto = texto.replace(/\bmetros? quadrados?\b/g, 'm2').replace(/\b(?:mts?|m)2\b/g, 'm2').replace(/(\d)(?:mts?|m)2\b/g, '$1 m2');
   texto = texto.replace(/\b(?:metros?|mts?)\b/g, 'm').replace(/\bquilometros?\b/g, 'km');
-  texto = texto.replace(/\b(dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)\b/g, (palavra) => String(POR_EXTENSO[palavra]));
+  texto = texto.replace(NUMERO_POR_EXTENSO, (trecho) => String(valorPorExtenso(trecho)));
+  texto = texto.replace(/(?<![\d.])(\d+)\s+e\s+mei[oa]\b/g, '$1.5');
   texto = texto.replace(new RegExp(`\\b(?:um|uma)\\s+(?=(?:${CONTAVEIS})\\b)`, 'g'), '1 ');
   return texto;
+}
+
+// ───────────────────────── terreno ou construção ─────────────────────────
+
+const MARCA_DO_TERRENO = /\b(?:terrenos?|lotes?|quintal|quintais)\b/g;
+const MARCA_DA_CONSTRUCAO = /\b(?:construc(?:ao|oes)|construid[oa]s?|edificac(?:ao|oes)|edificad[oa]s?)\b/g;
+const PAR_DE_MEDIDAS = new RegExp(`${N}\\s*m?\\s*(?:\\bpor\\b|x)\\s*${N}(?:\\s*m?\\s*(?:\\bpor\\b|x)\\s*${N})?(?:\\s*m\\b)?`);
+
+function ultimaPosicao(texto, padrao) {
+  let posicao = -1;
+  for (const achado of texto.matchAll(padrao)) posicao = achado.index;
+  return posicao;
+}
+
+/**
+ * De quem é a medida que a regra achou: 'terreno', 'construcao' ou null (a frase não diz).
+ * Vale a palavra logo depois ("360 m² de terreno", "80 m² construídos") ou a mais perto antes, no mesmo pedaço da
+ * frase e a até 5 palavras ("terreno de 12 x 30", "área construída de 80 m²", "num lote 15 x 25").
+ * @param {RegExpExecArray} achado
+ * @returns {'terreno'|'construcao'|null}
+ */
+function marcaDaMedida(achado) {
+  const depois = achado.input.slice(achado.index + achado[0].length);
+  if (/^\s*(?:m2\s+)?(?:de|do)\s+(?:terrenos?|lotes?|quintal)\b(?!\s+(?:de|com)\s+\d)/.test(depois)) return 'terreno';
+  if (/^\s*(?:m2\s+)?(?:(?:de\s+)?(?:area\s+)?construid[oa]s?\b|(?:de|da)\s+(?:area\s+de\s+)?construcao\b)/.test(depois)) return 'construcao';
+  const pedaco = achado.input.slice(0, achado.index).split(/[;,]|\.(?!\d)/).pop();
+  const perto = pedaco.trim().split(/\s+/).slice(-5).join(' ');
+  const terreno = ultimaPosicao(perto, MARCA_DO_TERRENO);
+  const construcao = ultimaPosicao(perto, MARCA_DA_CONSTRUCAO);
+  if (terreno < 0 && construcao < 0) return null;
+  return terreno > construcao ? 'terreno' : 'construcao';
+}
+
+const areaDoPar = (par) => par.valores[0] * par.valores[1];
+const duasCasas = (valor) => Number(Number(valor).toFixed(2));
+
+/** Texto da medida para a tela: vírgula decimal, sem zeros sobrando ("12,5"). */
+function textoDaMedida(valor) {
+  return formatarQuantidade(Number(valor), 2);
+}
+
+/**
+ * Põe as medidas lidas no terreno e na construção do tipo. O terreno nunca vira área construída.
+ * - área em m² com marca de terreno vai para o terreno; a primeira sem essa marca é a área construída;
+ * - par "A x B" com marca vai para o bloco da marca; um par com marca e outro sem: o sem marca é do outro bloco;
+ * - dois pares sem marca: o maior é o terreno e o menor a construção, os dois presumidos (a tela pede para conferir);
+ * - um par só, sem marca: em galpão é a construção; em casa e sobrado o app pergunta ("15 x 25 é o terreno ou a
+ *   construção?"), a não ser que a resposta já tenha vindo, ou que a frase tenha dado a outra medida (aí o par é o
+ *   terreno se for maior que a área construída, e a construção se não for, presumido);
+ * - muro e cerca: só o par com marca de terreno é do terreno; o outro segue a regra de antes (`parDaObra`).
+ * Altera `entendido`. Devolve as dúvidas, o que foi presumido e o par que segue a regra antiga.
+ */
+function encaixarMedidas(medidas, { entendido, areasLidas, pares, lados, resposta }) {
+  const duvidas = [];
+  const presumidas = {};
+  const terreno = medidas.terreno ?? null;
+  const construcao = medidas.construcao ?? null;
+  const campoDaArea = construcao?.area ?? 'area';
+
+  // "12 m de frente e 30 m de fundo" é um par como "12 x 30"
+  if (terreno && Object.hasOwn(lados, 'largura') && Object.hasOwn(lados, 'comprimento') && entendido.largura !== undefined && entendido.comprimento !== undefined) {
+    const marca = lados.largura ?? lados.comprimento ?? null;
+    if (construcao || marca === 'terreno') {
+      pares.unshift({ valores: [entendido.largura, entendido.comprimento], marca });
+      delete entendido.largura;
+      delete entendido.comprimento;
+    }
+  }
+
+  for (const lida of areasLidas) {
+    if (lida.marca === 'terreno' && terreno) {
+      if (entendido[terreno.area] === undefined) entendido[terreno.area] = lida.valor;
+    } else if (entendido[campoDaArea] === undefined) entendido[campoDaArea] = lida.valor;
+  }
+
+  const comMarca = (qual) => pares.find((par) => par.marca === qual) ?? null;
+  const semMarca = pares.filter((par) => !par.marca);
+  let doTerreno = terreno ? comMarca('terreno') : null;
+  let daConstrucao = construcao ? comMarca('construcao') : null;
+  let parDaObra = null;
+  if (terreno && construcao) {
+    if (!doTerreno && !daConstrucao && semMarca.length >= 2) {
+      [doTerreno, daConstrucao] = semMarca.slice(0, 2).sort((a, b) => areaDoPar(b) - areaDoPar(a));
+      presumidas.terreno = 'maior';
+      presumidas.construcao = 'menor';
+    } else if (!doTerreno && !daConstrucao && semMarca.length === 1) {
+      const [so] = semMarca;
+      const areaConstruida = Number(entendido[campoDaArea]) || 0;
+      if (medidas.parSozinho === 'construcao' || resposta === 'construcao') daConstrucao = so;
+      else if (resposta === 'terreno') doTerreno = so;
+      else if (areaConstruida > 0) {
+        if (areaDoPar(so) > areaConstruida) {
+          doTerreno = so;
+          presumidas.terreno = 'maior';
+        } else {
+          daConstrucao = so;
+          presumidas.construcao = 'menor';
+        }
+      } else if (Number(entendido[terreno.area]) > 0) daConstrucao = so;
+      else {
+        const [largura, comprimento] = so.valores;
+        duvidas.push({
+          campo: 'terrenoOuConstrucao',
+          largura,
+          comprimento,
+          area: duasCasas(largura * comprimento),
+          texto: `${textoDaMedida(largura)} x ${textoDaMedida(comprimento)} é o terreno ou a construção?`,
+          opcoes: [{ valor: 'terreno', rotulo: 'É o terreno' }, { valor: 'construcao', rotulo: 'É a construção' }],
+        });
+      }
+    } else if (doTerreno && !daConstrucao && semMarca[0]) daConstrucao = semMarca[0];
+    else if (daConstrucao && !doTerreno && semMarca[0]) doTerreno = semMarca[0];
+  } else if (terreno) {
+    parDaObra = semMarca[0] ?? comMarca('construcao');
+  }
+
+  if (doTerreno) {
+    [entendido[terreno.largura], entendido[terreno.comprimento]] = doTerreno.valores;
+    entendido[terreno.area] = duasCasas(areaDoPar(doTerreno));
+  }
+  if (daConstrucao) {
+    [entendido[construcao.largura], entendido[construcao.comprimento]] = daConstrucao.valores;
+    // casa e galpão: largura × comprimento é a área construída; sobrado: é o térreo (a área soma os andares)
+    if (!construcao.andares && entendido[campoDaArea] === undefined) entendido[campoDaArea] = duasCasas(areaDoPar(daConstrucao));
+  }
+  return { duvidas, presumidas, parDaObra: parDaObra ? parDaObra.valores : null, naObra: Boolean(daConstrucao || parDaObra) };
+}
+
+// ───────────────────────── partes ditas por palavra ─────────────────────────
+
+/**
+ * Partes da obra que a frase liga por palavra, para o tipo que tem o campo em `partes`. A ordem conta: "varanda
+ * gourmet" é a área gourmet, não a varanda. `valor`: o que a parte vale quando a palavra aparece.
+ */
+const PARTES_DA_FRASE = Object.freeze([
+  { campo: 'gourmet', padrao: /\b(?:area|espaco|varanda)\s+gourmet\b(?:\s+com\s+churrasqueiras?)?|\bchurrasqueiras?\b/, valor: true },
+  { campo: 'varanda', padrao: /\b(?:varandas?|alpendres?|sacadas?)\b/, valor: true },
+  { campo: 'escritorio', padrao: /\b(?:escritorios?|home office)\b/, valor: true },
+  { campo: 'closet', padrao: /\bclosets?\b/, valor: true },
+  { campo: 'despensa', padrao: /\b(?:despensas?|dispensas?)\b/, valor: true },
+  { campo: 'circulacao', padrao: /\b(?:corredor(?:es)?|circulacao|hall)\b/, valor: true },
+  { campo: 'churrasqueira', padrao: /\bsem\s+churrasqueiras?\b/, valor: false },
+  { campo: 'churrasqueira', padrao: /\b(?:com\s+)?churrasqueiras?\b/, valor: true },
+  { campo: 'intertravado', padrao: /\b(?:intertravad[oa]s?|bloquetes?|pavers?)\b/, valor: true },
+  { campo: 'intertravado', padrao: /\b(?:de\s+concreto|cimentad[oa])\b/, valor: false },
+  { campo: 'terraco', padrao: /\b(?:terracos?|transitave(?:l|is))\b/, valor: true },
+  { campo: 'comodo', padrao: /\bediculas?\b|\bcom\s+(?:quarto|comodo|deposito)\b/, valor: true },
+]);
+
+/**
+ * Lê as partes da obra (cômodos da casa, vagas, piso intertravado, terraço...) e põe em `entendido`. Tira da frase o
+ * trecho que usou. Só lê a parte que o tipo tem.
+ * @param {Set<string>} partes
+ * @param {{resumo: object|null, entendido: object, tirar: Function, descartar: Function, suitesLidas: number,
+ *   lavabosLidos: number}} contexto
+ */
+function lerPartes(partes, { resumo, entendido, tirar, descartar, suitesLidas, lavabosLidos }) {
+  if (!partes.size) return;
+  if (partes.has('suites') && suitesLidas > 0) entendido.suites = suitesLidas;
+  if (partes.has('lavabos') && lavabosLidos > 0) entendido.lavabos = lavabosLidos;
+  if (partes.has('vagas')) {
+    const vagas = (m) => {
+      entendido.vagas = Number(m[1]);
+    };
+    const lida = tirar(/\bgaragem(?:\s+coberta)?\s+(?:para|pra|de|com)\s+(\d+)\s*(?:carros?|vagas?|veiculos?|automoveis?)\b/, vagas)
+      || tirar(/(\d+)\s*vagas?(?:\s+de\s+garagem)?(?:\s+cobertas?)?\b/, vagas)
+      || tirar(/(\d+)\s*carros?\b/, vagas)
+      || tirar(/\bgaragem\s+dupla\b/, () => {
+        entendido.vagas = 2;
+      });
+    // "casa com garagem": uma vaga. No tipo garagem, a palavra é o próprio tipo (a vaga vem do valor inicial).
+    if (!lida && !(resumo?.palavras || []).includes('garagem')) {
+      tirar(/\bgaragem(?:\s+coberta)?\b/, () => {
+        entendido.vagas = 1;
+      });
+    }
+  }
+  for (const { campo, padrao, valor } of PARTES_DA_FRASE) {
+    if (!partes.has(campo) || entendido[campo] !== undefined) continue;
+    if (tirar(padrao, () => {
+      entendido[campo] = valor;
+    })) descartar(new RegExp(padrao.source, 'g'));
+  }
 }
 
 function nomeSugerido(resumo, p) {
   if (!resumo) return '';
   const numero = (valor) => String(Number(Number(valor).toFixed(2))).replace('.', ',');
   const porLados = (resumo.perguntas || []).some((pergunta) => pergunta.campo === 'largura');
+  if (p.pessoas) return `${resumo.nome} para ${numero(p.pessoas)} ${Number(p.pessoas) === 1 ? 'pessoa' : 'pessoas'}`;
   if (porLados && p.largura && p.comprimento) return `${resumo.nome} de ${numero(p.largura)} × ${numero(p.comprimento)} m`;
   if (p.area) return `${resumo.nome} de ${numero(p.area)} m²`;
   if (p.comprimento) return `${resumo.nome} de ${numero(p.comprimento)} m`;
@@ -707,6 +1078,9 @@ function nomeSugerido(resumo, p) {
  * @param {string} frase
  * @param {Modelo[]|Record<string, Modelo>} [modelos] os modelos carregados; sem eles, usa o resumo fixo
  * @param {Composicoes} [composicoes] as composições; com elas, os nomes dos serviços do modelo contam como entendidos
+ * @param {{tipo?: string, respostas?: {terrenoOuConstrucao?: 'terreno'|'construcao'}}} [opcoes]
+ *   tipo: o tipo que a pessoa escolheu na tela (as medidas são lidas como desse tipo).
+ *   respostas.terrenoOuConstrucao: a resposta da pergunta "15 x 25 é o terreno ou a construção?".
  * @returns {{
  *   frase: string,
  *   tipo: string|null,
@@ -720,6 +1094,9 @@ function nomeSugerido(resumo, p) {
  *   faltou: string[],
  *   naoEntendido: string[],
  *   perguntas: Array<{campo: string, texto: string, tipo: string, unidade?: string, opcoes?: Array<{valor: string, rotulo: string}>, sugestao?: number|string|boolean, trechos?: string[], servicos?: string[]}>,
+ *   duvidas: Array<{campo: 'terrenoOuConstrucao', largura: number, comprimento: number, area: number, texto: string,
+ *     opcoes: Array<{valor: 'terreno'|'construcao', rotulo: string}>}>,
+ *   medidasPresumidas: Record<string, 'maior'|'menor'|'perimetro'>,
  *   nomeSugerido: string
  * }}
  *   tipo: tipo com modelo, ou null. modoLivre: a pessoa citou um tipo sem modelo.
@@ -730,9 +1107,13 @@ function nomeSugerido(resumo, p) {
  *   tipo foi achado, porque só o arquivo do modelo diz o que o tipo cobre.
  *   servicosSugeridos: serviços do tipo sem modelo e os que os trechos não entendidos parecem pedir.
  *   perguntas: no máximo duas. Quando sobrou trecho não entendido e o tipo tem modelo, a última é
- *   { campo: 'naoEntendido', trechos, servicos }.
+ *   { campo: 'naoEntendido', trechos, servicos }. Com dúvida de terreno ou construção, a primeira é a dúvida.
+ *   duvidas: o par "A x B" que a frase não disse se é do terreno ou da construção (casa e sobrado). Enquanto não há
+ *   resposta, o par não entra em campo nenhum: o terreno nunca vira área construída.
+ *   medidasPresumidas: { terreno: 'maior', construcao: 'menor' } quando a frase trouxe dois pares sem dizer qual é qual;
+ *   { comprimento: 'perimetro' } quando o comprimento do muro ou da cerca veio do perímetro do terreno.
  */
-export function interpretar(frase, modelos, composicoes) {
+export function interpretar(frase, modelos, composicoes, opcoes = {}) {
   const original = String(frase ?? '').trim().slice(0, LIMITE_DA_FRASE);
   const estado = { texto: prepararFrase(original) };
   const inteira = estado.texto;
@@ -753,8 +1134,11 @@ export function interpretar(frase, modelos, composicoes) {
   };
 
   const achado = acharTipo(inteira, modelos);
-  let resumo = achado?.resumo ?? null;
+  // Tipo trocado à mão na tela: as medidas são lidas como desse tipo (o terreno continua terreno).
+  const forcado = typeof opcoes?.tipo === 'string' ? resumos(modelos).find((r) => r.tipo === opcoes.tipo) ?? null : null;
+  let resumo = forcado ?? achado?.resumo ?? null;
   const semModelo = achado?.semModelo ?? null;
+  const resposta = ['terreno', 'construcao'].includes(opcoes?.respostas?.terrenoOuConstrucao) ? opcoes.respostas.terrenoOuConstrucao : null;
 
   // cocho e brete (partes do curral), com a medida que vem junto
   if (/\bcochos?\b/.test(estado.texto)) {
@@ -786,22 +1170,47 @@ export function interpretar(frase, modelos, composicoes) {
     entendido.altura = numero(m[1]);
   });
 
+  // "3 metros de bancada", "bancada de 2,5 m": o comprimento da bancada, no tipo que tem a parte
+  if ((resumo?.partes || []).includes('bancada')) {
+    tirar(new RegExp(`${N}\\s*m\\s+de\\s+bancada\\b|\\bbancada(?:\\s+de\\s+granito)?\\s+(?:de|com)\\s+${N}\\s*m\\b(?!2)`), (m) => {
+      entendido.bancada = numero(m[1] ?? m[2]);
+    });
+  }
+
+  // largura e comprimento ditos assim; em tipo com terreno, guarda de quem é a medida
+  const lados = {};
   tirar(new RegExp(`${N}(?:\\s*m)?\\s+de\\s+(?:largura|frente)\\b`), (m) => {
     entendido.largura = numero(m[1]);
+    lados.largura = marcaDaMedida(m);
   });
   tirar(new RegExp(`${N}(?:\\s*m)?\\s+de\\s+(?:comprimento|fundos?|extensao)\\b`), (m) => {
     entendido.comprimento = numero(m[1]);
+    lados.comprimento = marcaDaMedida(m);
   });
 
   // área e medidas "A por B" ou "A x B"
-  tirar(new RegExp(`${N}\\s*m2\\b`), (m) => {
-    entendido.area = numero(m[1]);
-  });
+  // Tipo com terreno (casa, sobrado, galpão, muro, cerca): cada medida guarda a marca de terreno ou de construção.
+  const comMedidas = Boolean(resumo?.medidas);
+  const areasLidas = [];
+  const pares = [];
   let par = null;
-  tirar(new RegExp(`${N}\\s*m?\\s*(?:\\bpor\\b|x)\\s*${N}(?:\\s*m?\\s*(?:\\bpor\\b|x)\\s*${N})?(?:\\s*m\\b)?`), (m) => {
-    par = [numero(m[1]), numero(m[2])];
-    if (m[3] !== undefined && entendido.altura === undefined) entendido.altura = numero(m[3]);
-  });
+  if (comMedidas) {
+    while (areasLidas.length < 3 && tirar(new RegExp(`${N}\\s*m2\\b`), (m) => {
+      areasLidas.push({ valor: numero(m[1]), marca: marcaDaMedida(m) });
+    }));
+    while (pares.length < 3 && tirar(PAR_DE_MEDIDAS, (m) => {
+      pares.push({ valores: [numero(m[1]), numero(m[2])], marca: marcaDaMedida(m) });
+      if (m[3] !== undefined && entendido.altura === undefined) entendido.altura = numero(m[3]);
+    }));
+  } else {
+    tirar(new RegExp(`${N}\\s*m2\\b`), (m) => {
+      entendido.area = numero(m[1]);
+    });
+    tirar(PAR_DE_MEDIDAS, (m) => {
+      par = [numero(m[1]), numero(m[2])];
+      if (m[3] !== undefined && entendido.altura === undefined) entendido.altura = numero(m[3]);
+    });
+  }
 
   // contagens
   // `somar`: junta todas as vezes em que aparece ("1 banheiro e 1 lavabo" são 2). Sem somar, vale a primeira.
@@ -817,11 +1226,24 @@ export function interpretar(frase, modelos, composicoes) {
   contar('quartos?|dormitorios?', 'quartos');
   // "2 quartos e 1 suíte" são 3 quartos; "3 quartos sendo 1 suíte" continuam 3. Cada suíte tem banheiro.
   const suiteDentro = /\bsendo\s+\d+\s*suites?\b/.test(estado.texto);
+  let suitesLidas = 0;
   tirar(/(\d+)\s*suites?\b/, (m) => {
     if (!suiteDentro || entendido.quartos === undefined) entendido.quartos = (Number(entendido.quartos) || 0) + Number(m[1]);
     entendido.banheiros = (Number(entendido.banheiros) || 0) + Number(m[1]);
+    suitesLidas += Number(m[1]);
   });
+  // lavabo continua somando nos banheiros; no tipo que tem a parte "lavabos", também vira o cômodo lavabo
+  const lavabosContados = [...estado.texto.matchAll(/(\d+)\s*lavabos?\b/g)].reduce((total, m) => total + Number(m[1]), 0);
+  const lavabosLidos = lavabosContados || (/\blavabos?\b/.test(estado.texto) ? 1 : 0);
   contar('banheiros?|lavabos?|wc', 'banheiros', true);
+  // Nos tipos em que o banheiro só existe se a pessoa disser (ampliação, garagem ou edícula, área gourmet), "com
+  // banheiro" e "com lavabo" sem número são 1: a obra não sai sem as louças e os pontos de água.
+  if (entendido.banheiros === undefined && TIPOS_SEM_BANHEIRO_INICIAL.has(resumo?.tipo)) {
+    tirar(/\b(?:com|e|mais)\s+(?:1\s+)?(?:banheiros?|lavabos?|wc)\b/, () => {
+      entendido.banheiros = 1;
+    });
+  }
+  contar('pessoas?|moradores?', 'pessoas');
   contar('pavimentos?|andar(?:es)?', 'pavimentos');
   contar('reguas?|tabuas?', 'reguas');
   contar('fios?|arames?', 'fios');
@@ -831,8 +1253,10 @@ export function interpretar(frase, modelos, composicoes) {
 
   // metros soltos: o primeiro é o comprimento; em muro, o segundo é a altura
   const soltos = [];
+  const marcasDosSoltos = [];
   while (soltos.length < 3 && tirar(new RegExp(`${N}\\s*(km|m)\\b`), (m) => {
     soltos.push(numero(m[1]) * (m[2] === 'km' ? 1000 : 1));
+    marcasDosSoltos.push(marcaDaMedida(m));
   }));
 
   // padrão de acabamento
@@ -856,10 +1280,36 @@ export function interpretar(frase, modelos, composicoes) {
   if (entendido.pavimentos === undefined && /\bterre[ao]\b/.test(inteira)) entendido.pavimentos = 1;
 
   // casa com mais de um andar é sobrado
-  if (resumo?.tipo === 'casa-terrea' && Number(entendido.pavimentos) >= 2) {
+  if (!forcado && resumo?.tipo === 'casa-terrea' && Number(entendido.pavimentos) >= 2) {
     resumo = resumos(modelos).find((r) => r.tipo === 'sobrado') ?? resumo;
   }
   if (resumo?.tipo === 'casa-terrea') delete entendido.pavimentos;
+
+  // partes ditas por palavra: só no tipo que tem a parte; nos outros, a palavra fica como "não entendi"
+  lerPartes(new Set(resumo?.partes || []), { resumo, entendido, tirar, descartar, suitesLidas, lavabosLidos });
+
+  // terreno e construção: cada medida no seu bloco (o terreno nunca vira área construída)
+  const medidas = comMedidas ? resumo.medidas : null;
+  let duvidas = [];
+  const medidasPresumidas = {};
+  let parNaObra = false;
+  if (medidas) {
+    // "terreno de 300 metros", em tipo medido por área, é a área do terreno
+    if (medidas.terreno && resumo.metrosSoltos === 'area') {
+      for (let i = 0; i < soltos.length; i += 1) {
+        if (marcasDosSoltos[i] !== 'terreno') continue;
+        areasLidas.push({ valor: soltos[i], marca: 'terreno' });
+        soltos.splice(i, 1);
+        marcasDosSoltos.splice(i, 1);
+        i -= 1;
+      }
+    }
+    const encaixe = encaixarMedidas(medidas, { entendido, areasLidas, pares, lados, resposta });
+    duvidas = encaixe.duvidas;
+    Object.assign(medidasPresumidas, encaixe.presumidas);
+    par = encaixe.parDaObra;
+    parNaObra = encaixe.naObra || duvidas.length > 0;
+  }
 
   // encaixa o par de medidas e os metros soltos nos campos do tipo
   if (par) {
@@ -871,7 +1321,7 @@ export function interpretar(frase, modelos, composicoes) {
       if (entendido.area === undefined) entendido.area = Number((par[0] * par[1]).toFixed(2));
     }
   }
-  if (soltos.length && !par) {
+  if (soltos.length && !par && !parNaObra) {
     // "casa de 80 metros": em tipo medido por área, metro dito sozinho é a área
     if (resumo?.metrosSoltos === 'area' && entendido.area === undefined && entendido.largura === undefined && entendido.comprimento === undefined) {
       entendido.area = soltos.shift();
@@ -880,6 +1330,12 @@ export function interpretar(frase, modelos, composicoes) {
   if (soltos.length && resumo?.tipo === 'muro' && entendido.altura === undefined) entendido.altura = soltos.shift();
   if (entendido.area === undefined && entendido.largura > 0 && entendido.comprimento > 0 && !resumo?.par) {
     entendido.area = Number((entendido.largura * entendido.comprimento).toFixed(2));
+  }
+  // muro e cerca em volta do terreno: o perímetro do terreno é o comprimento sugerido (presumido, a tela pede para conferir)
+  if (medidas?.perimetro && medidas.terreno && entendido[medidas.perimetro] === undefined
+    && entendido[medidas.terreno.largura] > 0 && entendido[medidas.terreno.comprimento] > 0) {
+    entendido[medidas.perimetro] = duasCasas(2 * (entendido[medidas.terreno.largura] + entendido[medidas.terreno.comprimento]));
+    medidasPresumidas[medidas.perimetro] = 'perimetro';
   }
 
   const modelo = listaDeModelos(modelos).find((m) => m.tipo === resumo?.tipo) ?? null;
@@ -902,9 +1358,10 @@ export function interpretar(frase, modelos, composicoes) {
   // palavras que as regras leram na frase inteira, sem tirar o trecho
   descartar(/\b(?:cerca de|uns|umas|quase|aproximadamente)\s+(?=\d|;)/g);
   descartar(/\bfarpad[oa]s?\b|\beucaliptos?\b|\bterre[ao]s?\b|\btronco de contencao\b/g);
+  descartar(/\b(?:construid[oa]s?|edificad[oa]s?|edificac(?:ao|oes))\b/g);
   if (entendido.troca === true) descartar(/\b(?:troca|trocar|substituir|refazer|reforma|reformar)\b/g);
   // as palavras do tipo: as do que foi achado na frase e as do que ficou valendo
-  const doTipo = [achado?.resumo, achado?.semModelo, achado?.semModelo?.comPalavra, resumo, { palavras: achado?.usadas }]
+  const doTipo = [achado?.resumo, achado?.semModelo, ...(achado?.semModelo?.comPalavra || []), resumo, { palavras: achado?.usadas }]
     .flatMap((dono) => dono?.palavras || [])
     .map((palavra) => prepararFrase(palavra))
     .filter(Boolean)
@@ -912,7 +1369,7 @@ export function interpretar(frase, modelos, composicoes) {
   for (const palavra of new Set(doTipo)) {
     descartar(new RegExp(`(?<![a-z0-9])${paraExpressao(palavra)}s?(?![a-z0-9])`, 'g'));
   }
-  const vocabulario = vocabularioDoTipo(resumo, modelo, composicoes);
+  const vocabulario = vocabularioDoTipo(resumo, modelo, composicoes, completo.parametros);
   // Sem o arquivo do modelo não dá para saber o que o tipo cobre: aí a leitura não aponta sobra nenhuma.
   const sabeOQueCobre = !resumo || Boolean(modelo);
   const sobras = sabeOQueCobre ? [...semUso, ...sobrasDaFrase(estado.texto, (palavra) => vocabulario.has(raiz(palavra)))] : [];
@@ -964,12 +1421,21 @@ export function interpretar(frase, modelos, composicoes) {
     });
     faltou.push('tipo');
   } else {
-    const sabe = (campo) => {
+    const valorDe = (campo) => {
       const valor = entendido[campo];
       return valor !== undefined && valor !== null && valor !== false && valor !== 0 && valor !== '';
     };
+    // sobrado com largura e comprimento da construção: a área sai do térreo vezes os andares
+    const daConstrucao = resumo.medidas?.construcao;
+    const sabe = (campo) => valorDe(campo)
+      || Boolean(daConstrucao && campo === daConstrucao.area && valorDe(daConstrucao.largura) && valorDe(daConstrucao.comprimento));
+    // "15 x 25 é o terreno ou a construção?" vem primeiro; a área construída espera a resposta
+    for (const duvida of duvidas) {
+      perguntas.push({ campo: duvida.campo, texto: duvida.texto, tipo: 'opcao', opcoes: duvida.opcoes.map((o) => ({ ...o })) });
+    }
     for (const pergunta of resumo.perguntas || []) {
       if (perguntas.length >= vagas) break;
+      if (duvidas.length && daConstrucao && pergunta.campo === daConstrucao.area) continue;
       if (sabe(pergunta.campo) || (pergunta.dispensa && sabe(pergunta.dispensa))) continue;
       const campo = (modelo?.campos || []).find((c) => c.campo === pergunta.campo);
       perguntas.push({
@@ -1007,6 +1473,8 @@ export function interpretar(frase, modelos, composicoes) {
     faltou: [...new Set(faltou)],
     naoEntendido,
     perguntas,
+    duvidas,
+    medidasPresumidas,
     nomeSugerido: nomeSugerido(resumo, completo.parametros),
   };
 }
@@ -1077,11 +1545,14 @@ export function completar(parametros, modelo) {
   if (temCampo('area') && temCampo('largura') && temCampo('comprimento') && informado.largura > 0 && informado.comprimento > 0) {
     informado.area = Number((informado.largura * informado.comprimento).toFixed(2));
   }
+  areasDosBlocos(modelo, informado);
 
   for (const campo of campos) {
     const nome = campo.campo;
     if (campo.tipo === 'sim-nao') {
       if (informado[nome] === undefined) {
+        // parte opcional (cômodo da casa) que ninguém citou: fica de fora, como se não existisse
+        if (campo.opcional === true && campo.padrao === undefined) continue;
         saida[nome] = Boolean(campo.padrao);
         presumido.push(nome);
       } else saida[nome] = informado[nome];
@@ -1110,6 +1581,139 @@ export function completar(parametros, modelo) {
   if (typeof entrada.material === 'string' && entrada.material) saida.material = entrada.material;
   if (ehDia(entrada.inicioPrevisto)) saida.inicioPrevisto = entrada.inicioPrevisto;
   return { parametros: saida, faltou, presumido, ajustado, naoLido };
+}
+
+/**
+ * Áreas que saem de largura × comprimento nos blocos de medidas do modelo (alteram `informado`):
+ * - terreno: com largura e comprimento, a área do terreno é o produto;
+ * - construção (casa e sobrado): sem a área construída, ela sai de largura × comprimento; no sobrado, vezes os andares.
+ * O terreno nunca entra na área construída.
+ */
+function areasDosBlocos(modelo, informado) {
+  const medidas = modelo.medidas || {};
+  const { terreno, construcao } = medidas;
+  if (terreno && informado[terreno.largura] > 0 && informado[terreno.comprimento] > 0) {
+    informado[terreno.area] = duasCasas(informado[terreno.largura] * informado[terreno.comprimento]);
+  }
+  if (construcao && !(informado[construcao.area] > 0) && informado[construcao.largura] > 0 && informado[construcao.comprimento] > 0) {
+    let andares = 1;
+    if (construcao.andares) {
+      const campo = (modelo.campos || []).find((c) => c.campo === construcao.andares);
+      andares = informado[construcao.andares] > 0 ? informado[construcao.andares] : Number(campo?.padrao) || 1;
+      if (campo) andares = limitar(andares, campo);
+    }
+    informado[construcao.area] = duasCasas(informado[construcao.largura] * informado[construcao.comprimento] * andares);
+  }
+}
+
+// ───────────────────────── avisos das medidas ─────────────────────────
+
+/** Área "de conversa": "uns 67 m²" (inteiro a partir de 10; abaixo, uma casa). */
+function areaDeConversa(valor) {
+  return formatarQuantidade(valor >= 10 ? Math.round(valor) : Math.round(valor * 10) / 10, 1);
+}
+
+function artigoDoLocal(nome) {
+  const primeira = normalizar(String(nome).split(' ')[0]);
+  return primeira.endsWith('a') ? 'a' : 'o';
+}
+
+/**
+ * Área de cada cômodo como a estimativa reparte (m², uma casa decimal), com a faixa de referência do modelo
+ * (`faixaDeReferencia` do local: o comum, nunca regra). Sem as medidas exigidas, devolve lista vazia.
+ * @param {Record<string, unknown>} parametros
+ * @param {Modelo} modelo
+ * @returns {Array<{chave: string, regra: string, nome: string, area: number, faixa: {minimo: number, maximo: number}|null}>}
+ */
+export function areasDosComodos(parametros, modelo) {
+  if (!modelo) return [];
+  const { parametros: completos, faltou } = completar(parametros, modelo);
+  if (faltou.length) return [];
+  const regras = new Map((modelo.locais || []).map((l) => [l.chave, l]));
+  return locaisDoModelo(modelo, variaveisDoModelo(completos, modelo))
+    .filter((local) => local.tipo === 'comodo' && local.variaveis.areaLocal > 0)
+    .map((local) => {
+      const faixa = regras.get(local.regra)?.faixaDeReferencia;
+      return {
+        chave: local.chave,
+        regra: local.regra,
+        nome: local.nome,
+        area: Math.round(local.variaveis.areaLocal * 10) / 10,
+        faixa: faixa && typeof faixa.minimo === 'number' && typeof faixa.maximo === 'number' ? { minimo: faixa.minimo, maximo: faixa.maximo } : null,
+      };
+    });
+}
+
+/**
+ * Avisos das medidas para a tela de confirmação. Nenhum aviso trava: cada um pergunta "Está certo?" e diz para qual
+ * campo ir corrigir. As faixas são referência (o comum), nunca regra.
+ * - 'nao-cabe': a área do térreo passa da área do terreno, ou a largura e o comprimento da construção não cabem nos do
+ *   terreno (de um jeito ou girada);
+ * - 'comodo': um cômodo fora da faixa de referência do modelo (o quarto primeiro); `detalhe` cita os outros;
+ * - 'area-por-quartos': a área construída por quarto fora do comum, quando nenhum cômodo já avisou.
+ * @param {Record<string, unknown>} parametros como saem da tela (texto ou número)
+ * @param {Modelo} modelo
+ * @returns {Array<{tipo: 'nao-cabe'|'comodo'|'area-por-quartos', texto: string, detalhe?: string, campo: string,
+ *   atalhos: Array<{rotulo: string, campo: string}>, comodo?: string, area?: number, faixa?: {minimo: number, maximo: number}}>}
+ */
+export function avisosDasMedidas(parametros, modelo) {
+  if (!modelo) return [];
+  const avisos = [];
+  const { parametros: p, faltou } = completar(parametros, modelo);
+  const { terreno, construcao } = modelo.medidas || {};
+  const campoDaArea = construcao?.area ?? 'area';
+
+  if (terreno && construcao) {
+    const tL = Number(p[terreno.largura]) || 0;
+    const tC = Number(p[terreno.comprimento]) || 0;
+    const tA = Number(p[terreno.area]) || 0;
+    const cL = Number(p[construcao.largura]) || 0;
+    const cC = Number(p[construcao.comprimento]) || 0;
+    const andares = construcao.andares ? Math.max(1, Number(p[construcao.andares]) || 1) : 1;
+    const terreo = cL > 0 && cC > 0 ? cL * cC : (Number(p[campoDaArea]) || 0) / andares;
+    const passaDaArea = tA > 0 && terreo > tA + 1e-6;
+    const naoCabeNosLados = tL > 0 && tC > 0 && cL > 0 && cC > 0 && !((cL <= tL && cC <= tC) || (cL <= tC && cC <= tL));
+    if (passaDaArea || naoCabeNosLados) {
+      const campo = cL > 0 ? construcao.largura : campoDaArea;
+      avisos.push({ tipo: 'nao-cabe', texto: 'A construção não cabe no terreno: confira as medidas.', campo, atalhos: [{ rotulo: 'Corrigir', campo }] });
+    }
+  }
+  if (faltou.length) return avisos;
+
+  const area = Number(p[campoDaArea]) || 0;
+  const quartos = Number(p.quartos) || 0;
+  const temQuartos = (modelo.campos || []).some((c) => c.campo === 'quartos');
+  const atalhos = [{ rotulo: 'Mudar a área', campo: campoDaArea }, ...(temQuartos ? [{ rotulo: 'Mudar os quartos', campo: 'quartos' }] : [])];
+  const fora = areasDosComodos(parametros, modelo).filter((c) => c.faixa && (c.area < c.faixa.minimo || c.area > c.faixa.maximo));
+  // um aviso por tipo de cômodo (os quartos têm a mesma área): o quarto primeiro
+  const porRegra = [...new Map(fora.map((c) => [c.regra, c])).values()].sort((a, b) => (b.regra === 'quarto') - (a.regra === 'quarto'));
+  if (porRegra.length) {
+    const [primeiro, ...outros] = porRegra;
+    const faixa = `O comum é de ${formatarQuantidade(primeiro.faixa.minimo, 1)} a ${formatarQuantidade(primeiro.faixa.maximo, 1)} m².`;
+    const nomeDoComodo = primeiro.nome.replace(/\s+\d+$/, '').toLocaleLowerCase('pt-BR');
+    const texto = primeiro.regra === 'quarto' && quartos > 0
+      ? `Com ${formatarQuantidade(area, 1)} m² e ${quartos} ${quartos === 1 ? 'quarto' : 'quartos'}, cada quarto fica com uns ${areaDeConversa(primeiro.area)} m². ${faixa} Está certo?`
+      : `Com ${formatarQuantidade(area, 1)} m², ${artigoDoLocal(nomeDoComodo)} ${nomeDoComodo} fica com uns ${areaDeConversa(primeiro.area)} m². ${faixa} Está certo?`;
+    const detalhe = outros.length
+      ? `Também fora do comum: ${outros.map((c) => `${c.nome.replace(/\s+\d+$/, '').toLocaleLowerCase('pt-BR')} com uns ${areaDeConversa(c.area)} m² (o comum é de ${formatarQuantidade(c.faixa.minimo, 1)} a ${formatarQuantidade(c.faixa.maximo, 1)} m²)`).join('; ')}.`
+      : '';
+    avisos.push({
+      tipo: 'comodo', texto, ...(detalhe ? { detalhe } : {}), campo: campoDaArea, atalhos,
+      comodo: primeiro.regra, area: primeiro.area, faixa: { ...primeiro.faixa },
+    });
+  } else if (modelo.areaPorQuarto && temQuartos && quartos > 0 && area > 0) {
+    const porQuarto = area / quartos;
+    const { minimo, maximo } = modelo.areaPorQuarto;
+    if (porQuarto < minimo || porQuarto > maximo) {
+      avisos.push({
+        tipo: 'area-por-quartos',
+        texto: `Com ${formatarQuantidade(area, 1)} m² e ${quartos} ${quartos === 1 ? 'quarto' : 'quartos'}, ficam uns ${areaDeConversa(porQuarto)} m² de construção por quarto. O comum é de ${formatarQuantidade(minimo, 1)} a ${formatarQuantidade(maximo, 1)} m² por quarto. Está certo?`,
+        campo: campoDaArea,
+        atalhos,
+      });
+    }
+  }
+  return avisos;
 }
 
 // ───────────────────────── do modelo ao plano ─────────────────────────
@@ -1247,7 +1851,11 @@ function montar(plano, bases) {
   const usados = new Set(validas.map((l) => l.local));
   const locais = plano.locais
     .filter((local) => usados.has(local.chave))
-    .map((local, i) => ({ id: bases.novoId(), obra, nome: local.nome, tipo: local.tipo, ordem: i + 1, chave: local.chave }));
+    .map((local, i) => ({
+      id: bases.novoId(), obra, nome: local.nome, tipo: local.tipo, ordem: i + 1, chave: local.chave,
+      // cômodo guarda a área que a estimativa deu a ele (m², uma casa decimal)
+      ...(local.tipo === 'comodo' && local.variaveis?.areaLocal > 0 ? { area: Math.round(local.variaveis.areaLocal * 10) / 10 } : {}),
+    }));
   const localPorChave = new Map(locais.map((l) => [l.chave, l]));
 
   validas.sort((a, b) => ordemFinal.get(chaveDaOrdem(a)) - ordemFinal.get(chaveDaOrdem(b))

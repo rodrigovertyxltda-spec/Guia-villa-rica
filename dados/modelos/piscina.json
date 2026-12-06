@@ -1,0 +1,40 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "piscina",
+  "nome": "Piscina",
+  "palavras": ["piscina"],
+  "metrosSoltos": "area",
+  "campos": [
+    { "campo": "area", "rotulo": "Área do espelho d'água", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 4, "maximo": 150 },
+    { "campo": "largura", "rotulo": "Largura da piscina", "tipo": "numero", "unidade": "m", "minimo": 1.5, "maximo": 15 },
+    { "campo": "comprimento", "rotulo": "Comprimento da piscina", "tipo": "numero", "unidade": "m", "minimo": 2, "maximo": 30 }
+  ],
+  "perguntas": [
+    { "campo": "largura", "texto": "Qual é a largura da piscina, em metros?", "dispensa": "area" },
+    { "campo": "comprimento", "texto": "Qual é o comprimento da piscina, em metros?", "dispensa": "area" }
+  ],
+  "derivados": {
+    "perimetro": "se(largura * comprimento > 0, 2 * (largura + comprimento), 4.2 * raiz(area))",
+    "revestir": "area + perimetro * 1.4",
+    "entorno": "perimetro * 1.2 + 4"
+  },
+  "locais": [
+    { "chave": "piscina", "nome": "Piscina", "tipo": "parte" },
+    { "chave": "maquinas", "nome": "Casa de máquinas", "tipo": "parte" },
+    { "chave": "entorno", "nome": "Em volta da piscina", "tipo": "externo" }
+  ],
+  "etapas": [
+    { "servico": "servicos-preliminares", "ordem": 1, "onde": ["entorno"], "medida": "area * 2" },
+    { "servico": "escavacao", "ordem": 2, "onde": ["piscina"], "medida": "area * 1.2" },
+    { "servico": "piscina", "ordem": 3, "onde": ["piscina"], "medida": "area" },
+    { "servico": "filtragem", "ordem": 4, "onde": ["maquinas"], "medida": "1" },
+    { "servico": "eletrica-tubulacao", "ordem": 4, "onde": ["maquinas"], "medida": "3" },
+    { "servico": "revestimento-pastilha", "ordem": 5, "onde": ["piscina"], "medida": "revestir" },
+    { "servico": "borda-atermica", "ordem": 6, "onde": ["piscina"], "medida": "perimetro" },
+    { "servico": "contrapiso", "ordem": 6, "onde": ["entorno"], "medida": "entorno" },
+    { "servico": "eletrica-fiacao", "ordem": 6, "onde": ["maquinas"], "medida": "3" },
+    { "servico": "piso-externo", "ordem": 7, "onde": ["entorno"], "medida": "entorno" },
+    { "servico": "limpeza-final", "ordem": 8, "onde": ["entorno"], "medida": "area" }
+  ]
+}

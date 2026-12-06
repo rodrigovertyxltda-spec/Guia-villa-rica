@@ -13,39 +13,22 @@ import {
   html, cru, botao, campo, cartao, nota, linhaValor, aviso, vazio, tijolosComIcone,
 } from '../../ui.js';
 import { formularioDaFrase } from '../obra.js';
+import {
+  campoDoModelo, camposDosBlocos, duvidaDeMedida, blocosDeMedidas, caixaDeAvisos, caixaDoAvisoDoCusto, ligarMedidas,
+  parametrosDoFormulario,
+} from '../obra/medidas.js';
 
 // O que a pessoa já escreveu, enquanto o app está aberto (por conta e por casa).
 const rascunhos = new Map();
 
 function rascunhoDe(contaId, casaId) {
   const chave = `${contaId}:${casaId}`;
-  if (!rascunhos.has(chave)) rascunhos.set(chave, { frase: '', tipo: null, modo: 'frase', linhas: [{ servico: '', medida: '', local: '' }], nome: '', padrao: 'medio' });
+  if (!rascunhos.has(chave)) rascunhos.set(chave, { frase: '', tipo: null, respostas: {}, modo: 'frase', linhas: [{ servico: '', medida: '', local: '' }], nome: '', padrao: 'medio' });
   return rascunhos.get(chave);
 }
 
 function esquecer(contaId, casaId) {
   rascunhos.delete(`${contaId}:${casaId}`);
-}
-
-function numeroDeTela(valor) {
-  if (typeof valor !== 'number' || !Number.isFinite(valor)) return '';
-  return String(Number(valor.toFixed(2))).replace('.', ',');
-}
-
-function campoDoModelo(def, leitura) {
-  const nome = `p-${def.campo}`;
-  const valor = leitura.parametros[def.campo];
-  const faltou = leitura.faltou.includes(def.campo);
-  const veioDaFrase = Object.hasOwn(leitura.lido.entendido, def.campo) && !leitura.presumido.includes(def.campo);
-  const ajustado = veioDaFrase && (leitura.ajustado || []).includes(def.campo);
-  const dica = faltou ? 'O app não achou na frase. Informe para continuar.'
-    : ajustado ? `Confira: ${obras.faixaDoCampo(def)}.`
-      : (veioDaFrase ? 'Lido da sua frase.' : 'Valor inicial do app. Confira.');
-  if (def.tipo === 'sim-nao') return campo({ rotulo: def.rotulo, nome, tipo: 'checkbox', marcado: valor === true });
-  if (def.tipo === 'opcao') {
-    return campo({ rotulo: def.rotulo, nome, tipo: 'select', valor: valor ?? def.padrao, opcoes: def.opcoes.map((o) => ({ valor: o, rotulo: ROTULOS.padrao?.[o] || o })), dica });
-  }
-  return campo({ rotulo: `${def.rotulo}${def.unidade ? ` (${def.unidade})` : ''}`, nome, valor: numeroDeTela(valor), modo: def.tipo === 'inteiro' ? 'numeric' : 'decimal', maximo: 12, dica });
 }
 
 /** O cartão do que a obra nova herda da casa. */
@@ -116,6 +99,7 @@ export async function renderNovaObraNaCasa(ctx, casaId, origemId = null) {
         }
         r.frase = frase;
         r.tipo = null;
+        r.respostas = {};
         ctx.atualizar();
       },
       'modo-livre': () => {
@@ -126,7 +110,8 @@ export async function renderNovaObraNaCasa(ctx, casaId, origemId = null) {
     return;
   }
 
-  const leitura = await obras.lerFrase(r.frase, r.tipo);
+  const leitura = await obras.lerFrase(r.frase, r.tipo, r.respostas);
+  const nosBlocos = camposDosBlocos(leitura.modelo);
   const opcoesDeTipo = [
     ...(leitura.tipo ? [] : [{ valor: '', rotulo: 'Escolha o tipo de obra' }]),
     ...leitura.modelos.map((m) => ({ valor: m.tipo, rotulo: m.nome })),
@@ -149,17 +134,31 @@ export async function renderNovaObraNaCasa(ctx, casaId, origemId = null) {
         </select>
       </div>
       ${leitura.modelo ? html`
-        ${leitura.campos.map((def) => campoDoModelo(def, leitura))}
+        ${duvidaDeMedida(leitura)}
+        ${blocosDeMedidas(leitura)}
+        ${leitura.campos.filter((def) => !nosBlocos.has(def.campo)).map((def) => campoDoModelo(def, leitura))}
+        ${caixaDeAvisos(leitura)}
+        ${caixaDoAvisoDoCusto()}
         ${campo({ rotulo: 'Nome da obra', nome: 'nome', valor: leitura.lido.nomeSugerido || leitura.modelo.nome, maximo: 80 })}
         ${cartaoDoCusto(ctx)}
         ${botao({ rotulo: 'Criar obra nesta casa', envia: true, icone: 'certo', largo: true })}` : ''}
     </form>
   </div>`);
 
+  const formulario = ctx.raiz.querySelector('form[data-confirmacao]');
   ctx.acoes({
+    ...ligarMedidas(ctx, formulario, leitura),
     trocar: () => {
       r.frase = '';
       r.tipo = null;
+      r.respostas = {};
+      ctx.atualizar();
+    },
+    // "15 x 25 é o terreno ou a construção?": a resposta fica no rascunho e a tela lê de novo
+    'terreno-ou-construcao': (el) => {
+      const valor = el.dataset.valor;
+      if (valor !== 'terreno' && valor !== 'construcao') return;
+      r.respostas = { ...(r.respostas || {}), terrenoOuConstrucao: valor };
       ctx.atualizar();
     },
     tipo: (el) => {
@@ -170,8 +169,7 @@ export async function renderNovaObraNaCasa(ctx, casaId, origemId = null) {
     'criar-na-casa': async (form, evento, valores) => {
       const enviar = form.querySelector('button[type=submit]');
       if (enviar) enviar.disabled = true;
-      const parametros = { tipo: valores.tipo };
-      for (const [nome, valor] of Object.entries(valores)) if (nome.startsWith('p-')) parametros[nome.slice(2)] = valor;
+      const parametros = parametrosDoFormulario(valores, leitura.modelo);
       let feito;
       try {
         feito = await obras.criarObraNaCasa({ conta: ctx.conta, casa: casaId, origem: alvo.anterior?.id || null, frase: r.frase, nome: valores.nome, parametros });

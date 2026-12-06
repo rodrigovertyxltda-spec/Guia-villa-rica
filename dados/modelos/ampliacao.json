@@ -1,0 +1,67 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "ampliacao",
+  "nome": "Ampliação",
+  "palavras": ["ampliacao", "ampliar", "puxadinho", "aumentar a casa", "aumento da casa", "mais um quarto"],
+  "metrosSoltos": "area",
+  "campos": [
+    { "campo": "area", "rotulo": "Área a ampliar", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 4, "maximo": 300 },
+    { "campo": "quartos", "rotulo": "Quartos novos", "tipo": "inteiro", "padrao": 1, "minimo": 0, "maximo": 4 },
+    { "campo": "banheiros", "rotulo": "Banheiros novos", "tipo": "inteiro", "padrao": 0, "minimo": 0, "maximo": 3 },
+    { "campo": "peDireito", "rotulo": "Altura das paredes", "tipo": "numero", "unidade": "m", "padrao": 2.8, "minimo": 2.4, "maximo": 4 }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área a ampliar, em m²?" },
+    { "campo": "quartos", "texto": "Quantos quartos novos?" }
+  ],
+  "derivados": {
+    "perimetro": "3.3 * raiz(area)",
+    "paredesExternas": "perimetro * peDireito",
+    "paredesInternas": "0.35 * area * peDireito",
+    "telhado": "area * 1.25",
+    "ambientes": "se(quartos == 0, 1, 0)",
+    "pontosEletricos": "teto(area * 0.7)",
+    "pontosHidraulicos": "6 * banheiros",
+    "portas": "quartos + banheiros + 1",
+    "janelas": "quartos + banheiros + ambientes"
+  },
+  "areaDosLocais": "area * 0.9",
+  "porLocal": {
+    "perimetroLocal": "4.3 * raiz(areaLocal)",
+    "paredeLocal": "perimetroLocal * peDireito * 0.9"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a ampliação", "tipo": "geral" },
+    { "chave": "quarto", "nome": "Quarto novo", "tipo": "comodo", "quantos": "quartos", "peso": 1, "faixaDeReferencia": { "minimo": 6, "maximo": 25 }, "valores": { "azulejo": 0, "pintura": 1 } },
+    { "chave": "ambiente", "nome": "Cômodo novo", "tipo": "comodo", "quantos": "ambientes", "peso": 1, "valores": { "azulejo": 0, "pintura": 1 } },
+    { "chave": "banheiro", "nome": "Banheiro novo", "tipo": "comodo", "quantos": "banheiros", "area": "3.5", "faixaDeReferencia": { "minimo": 2, "maximo": 10 }, "valores": { "azulejo": 1, "pintura": 0 } },
+    { "chave": "externa", "nome": "Lado de fora da ampliação", "tipo": "externo" }
+  ],
+  "etapas": [
+    { "servico": "servicos-preliminares", "ordem": 1, "onde": ["geral"], "medida": "area * 1.3" },
+    { "servico": "abertura-vao", "ordem": 1, "onde": ["geral"], "medida": "1" },
+    { "servico": "fundacao", "ordem": 2, "onde": ["geral"], "medida": "area" },
+    { "servico": "alvenaria", "ordem": 3, "onde": ["geral"], "medida": "(paredesExternas + paredesInternas) * 0.87" },
+    { "servico": "estrutura", "ordem": 3, "onde": ["geral"], "medida": "area" },
+    { "servico": "madeiramento", "ordem": 4, "onde": ["geral"], "medida": "telhado" },
+    { "servico": "telhamento", "ordem": 5, "onde": ["geral"], "medida": "telhado" },
+    { "servico": "calhas", "ordem": 6, "onde": ["geral"], "medida": "perimetro * 0.5" },
+    { "servico": "eletrica-tubulacao", "ordem": 6, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "hidraulica-tubulacao", "ordem": 6, "onde": ["geral"], "medida": "pontosHidraulicos" },
+    { "servico": "reboco-interno", "ordem": 8, "onde": ["quarto", "ambiente", "banheiro"], "medida": "paredeLocal" },
+    { "servico": "reboco-externo", "ordem": 8, "onde": ["externa"], "medida": "paredesExternas * 0.9" },
+    { "servico": "contrapiso", "ordem": 9, "onde": ["quarto", "ambiente", "banheiro"], "medida": "areaLocal" },
+    { "servico": "impermeabilizacao", "ordem": 10, "onde": ["banheiro"], "medida": "areaLocal * 1.6" },
+    { "servico": "forro", "ordem": 10, "onde": ["quarto", "ambiente", "banheiro"], "medida": "areaLocal" },
+    { "servico": "revestimento-parede", "ordem": 11, "onde": ["banheiro"], "medida": "paredeLocal * azulejo" },
+    { "servico": "piso-ceramico", "ordem": 12, "onde": ["quarto", "ambiente", "banheiro"], "medida": "areaLocal" },
+    { "servico": "janelas", "ordem": 13, "onde": ["geral"], "medida": "janelas" },
+    { "servico": "portas", "ordem": 14, "onde": ["geral"], "medida": "portas" },
+    { "servico": "pintura-interna", "ordem": 15, "onde": ["quarto", "ambiente"], "medida": "paredeLocal * pintura" },
+    { "servico": "pintura-externa", "ordem": 15, "onde": ["externa"], "medida": "paredesExternas * 0.9" },
+    { "servico": "eletrica-fiacao", "ordem": 16, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "loucas-banheiro", "ordem": 17, "onde": ["banheiro"], "medida": "1" },
+    { "servico": "limpeza-final", "ordem": 19, "onde": ["geral"], "medida": "area" }
+  ]
+}

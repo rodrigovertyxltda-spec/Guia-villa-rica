@@ -73,6 +73,27 @@ export function nomeDaEtapa(etapa, mapaDeLocais) {
   return etapa ? rotuloDaEtapa(etapa, mapaDeLocais) : 'Sem etapa';
 }
 
+/**
+ * As etapas em grupos por local, na ordem em que aparecem ("Toda a obra", "Quarto 1"...): a linha da lista mostra só o
+ * nome da etapa e o local vira o título do grupo (o nome do local não se repete em cada linha).
+ * @returns {{nome: string, etapas: object[]}[]}
+ */
+export function gruposPorLocal(etapas, mapaDeLocais) {
+  const grupos = new Map();
+  for (const etapa of etapas) {
+    const local = etapa && etapa.local ? mapaDeLocais.get(etapa.local) : null;
+    const nome = local && local.nome ? local.nome : 'Sem local';
+    if (!grupos.has(nome)) grupos.set(nome, []);
+    grupos.get(nome).push(etapa);
+  }
+  return [...grupos.entries()].map(([nome, doGrupo]) => ({ nome, etapas: doGrupo }));
+}
+
+/** Nome da etapa sem o local (o local já está no título do grupo). */
+export function nomeCurtoDaEtapa(etapa) {
+  return (etapa && (etapa.nome || etapa.servico)) || 'Etapa';
+}
+
 /** Selo "preço de exemplo" quando a obra usa preço ou índice de exemplo (a obra do pacote sem tabela não usa). */
 export function seloDePreco(obra) {
   return obraUsaExemplo(obra) ? selo('exemplo') : '';
@@ -98,7 +119,8 @@ export function selosDoItem(item) {
 /** "situação · percentual": "em andamento · 40%". */
 export function situacaoDaEtapa(etapa, percentual) {
   const texto = rotulo('situacaoDaEtapa', etapa?.situacao) || 'não iniciada';
-  return etapa?.situacao === 'em-andamento' ? `${texto} · ${percentual}%` : texto;
+  // Sem o percentual (a linha já mostra o número à direita), só a situação.
+  return etapa?.situacao === 'em-andamento' && percentual !== undefined ? `${texto} · ${percentual}%` : texto;
 }
 
 /** Tela de quem não pode ver valores: diz o motivo, sem número nenhum. */

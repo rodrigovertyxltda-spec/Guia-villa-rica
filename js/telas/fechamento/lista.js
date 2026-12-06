@@ -18,7 +18,7 @@ import {
   TIPOS_DE_PENDENCIA, TITULOS_DE_PENDENCIA,
 } from '../../nucleo/fechamento.js';
 import {
-  html, cartao, lista, secao, botao, nota, linhaValor, selo, aviso, folha, tijolosComIcone, dataHora, dataCurta,
+  html, cartao, lista, secao, botao, nota, linhaValor, selo, aviso, folha, tijolosComIcone, dataHora, dataCurta, comoFunciona,
 } from '../../ui.js';
 import {
   OBSERVADAS, quemE, lerParaFechamento, agoraNoAparelho, rotaDaPendencia, rotaDaSemana, rotaDoDia, textoDoMomento,
@@ -135,7 +135,7 @@ function abrirFolhaDoFechamento(obraId, doc, arquivo) {
         const estado = el.closest('[data-arquivo]').querySelector('[data-estado-do-arquivo]');
         const r = await entregarArquivo({ blob: arquivo.blob, nome: arquivo.nome, titulo: `Relatório da semana ${doc.semana}`, avisar: false });
         if (r.como === 'indisponivel') {
-          estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
+          estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: r.texto || 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
         } else if (r.como !== 'desistiu') {
           estado.innerHTML = html`<div data-arquivo-entregue="relatorio">${nota({ tipo: 'ok', texto: r.como === 'baixado' ? 'Relatório salvo.' : 'Relatório enviado.' })}</div>`.toString();
         }
@@ -284,7 +284,10 @@ function cartaoDeAtualizar(ctx, obra, semana, quem) {
     titulo: 'Atualizar planilha',
     sub: 'Fecha a semana',
     conteudo: html`<p>Guarda a cópia da planilha desta semana (semana ${semana.semana}), numerada, e gera o relatório em PDF. Nenhum número muda.</p>
-      <p class="mudo pequeno">Dá para fechar com pendência: o que ficar em aberto passa para a semana seguinte. Semana fechada não é reaberta; o que for lançado depois entra na semana seguinte, com a data real.</p>
+      ${comoFunciona(html`<ul class="como-funciona-lista">
+        <li>Dá para fechar com pendência: o que ficar em aberto passa para a semana seguinte.</li>
+        <li>Semana fechada não é reaberta; o que for lançado depois entra na semana seguinte, com a data real.</li>
+      </ul>`)}
       <p class="fechamento-preco">${preco}</p>
       ${falta ? nota({ tipo: 'alerta', texto: quem.convidado ? 'Aguardando o titular: os Tijolos do app dele não bastam para atualizar a planilha. A lista continua aberta.' : `${d.texto} A lista, a remessa e o "pago" continuam abertos.` }) : ''}
       <div data-estado-do-fechamento role="status"></div>`,

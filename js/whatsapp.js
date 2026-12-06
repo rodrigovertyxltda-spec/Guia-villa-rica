@@ -110,8 +110,40 @@ export function montarLink(o) {
  */
 export function abrir(link) {
   if (typeof link !== 'string' || !/^https:\/\/wa\.me\/55\d{10,11}\?text=[^\s]+$/.test(link)) return false;
-  globalThis.open(link, '_blank', 'noopener,noreferrer');
+  if (!dentroDoClaude()) {
+    globalThis.open(link, '_blank', 'noopener,noreferrer');
+    return true;
+  }
+  // Dentro do Claude a janela nova pode ser barrada: sem janela, a tela mostra a mensagem para copiar
+  // (js/compartilhar.js ouve o evento "goi-link-barrado").
+  let janela = null;
+  try {
+    janela = globalThis.open(link, '_blank');
+  } catch {
+    janela = null;
+  }
+  if (janela) {
+    try {
+      janela.opener = null;
+    } catch { /* outra origem */ }
+    return true;
+  }
+  let texto = '';
+  try {
+    texto = new URL(link).searchParams.get('text') || '';
+  } catch {
+    texto = '';
+  }
+  globalThis.dispatchEvent(new CustomEvent('goi-link-barrado', { detail: { link, texto: texto ? `${texto}\n\n${link}` : link } }));
   return true;
+}
+
+function dentroDoClaude() {
+  try {
+    return Boolean(globalThis.window && globalThis.claude && typeof globalThis.claude.use === 'function');
+  } catch {
+    return false;
+  }
 }
 
 /** Monta e abre de uma vez. Devolve o mesmo que montarLink(). */

@@ -13,7 +13,7 @@
 }
 .fechamento-grupo-titulo {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--letra);
   font-weight: 700;
   overflow-wrap: break-word;
 }

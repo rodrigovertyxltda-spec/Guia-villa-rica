@@ -86,7 +86,7 @@ export async function renderEmbutidos(ctx) {
     return vazio({
       icone: 'camera',
       titulo: 'Nenhuma foto de canos e fios',
-      texto: 'Antes do reboco, do contrapiso e do forro, "Fotos da obra" pede as fotos da elétrica e da hidráulica embutidas. Elas ficam aqui, na memória da casa.',
+      texto: 'As fotos da elétrica e da hidráulica embutidas ficam aqui, na memória da casa.',
       acoes: ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotografar canos e fios', href: `#${rota(ctx.obraId, 'fotografar-embutidos')}`, icone: 'camera' }) : undefined,
     });
   }

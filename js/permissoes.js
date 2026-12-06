@@ -2,13 +2,16 @@
 // Junta três coisas: o papel da pessoa na obra (js/nucleo/papeis.js), as permissões que o titular ligou
 // para ela, e o saldo de Tijolos do app da conta do titular (js/nucleo/tijolos.js).
 // O gasto de Tijolos do app sai sempre da conta do titular da obra: convidado nunca paga.
+// Tijolos do app do mês (decisão do dono, 06/12/2026): a renovação do mês (o que venceu sai, os grátis do ciclo ou os
+// do plano entram) é gravada na abertura do app e antes de gastar (renovarAgora), sempre pelo relógio único
+// (js/tempo.js). O gasto usa primeiro os do mês e depois os comprados (regras.lotesDoMes).
 
 import * as dados from './dados.js';
 import * as sessao from './sessao.js';
 import { ACOES, pode as podeNoPapel, valeNoArquivo } from './nucleo/papeis.js';
 import * as regras from './nucleo/tijolos.js';
 import { semanaJaFechada, diaMarcadoMaisRecente, agoraDoFechamento } from './nucleo/fechamento.js';
-import { ehDia } from './nucleo/datas.js';
+import { ehDia, somarDias } from './nucleo/datas.js';
 import * as tempo from './tempo.js';
 import { abrirFolhaDeTrava, aviso, confirmarGasto } from './ui.js';
 
@@ -23,6 +26,14 @@ const EXIGE = Object.freeze({
 
 // Ações da tabela que só titular e consultor disparam (gastam bastante e não estão na matriz de papéis).
 const SO_QUEM_GERE = Object.freeze(['planta3d', 'video', 'videoFotos', 'projeto']);
+
+// Ações da tabela que valem também na obra fechada (arquivo): a leitura por IA da foto da nota (anexar nota vale no
+// arquivo). A tela que lê confere o resto (quem pode gravar o que foi lido).
+const VALEM_NO_ARQUIVO = Object.freeze(['leituraIA']);
+
+// Ações da tabela que não ficam "aguardando o titular" quando o convidado esbarra na falta de Tijolos do app: a
+// leitura por IA é na hora; sem ela, a pessoa preenche à mão.
+const NAO_AGUARDAM = Object.freeze(['leituraIA']);
 
 const TEXTOS = Object.freeze({
   'sem-conta': 'Entre com o seu número para continuar.',
@@ -60,9 +71,41 @@ export async function extrato(contaId) {
   return dados.listar('tijolos', { onde: { conta: contaId }, ordem: '-criadoEm' });
 }
 
-/** Saldo de Tijolos do app de uma conta. */
+/** O dia local de um instante, pelo relógio único (para os lotes do mês e o dia da conta). */
+function diaDe(instante) {
+  return tempo.diaLocal(instante);
+}
+
+/**
+ * Saldo de Tijolos do app de uma conta: o que dá para usar hoje (a soma do extrato, menos os Tijolos do app do mês
+ * cujo fim já passou e que ainda não foram tirados pelo vencimento).
+ */
 export async function saldoDe(contaId) {
-  return regras.saldo(await extrato(contaId));
+  return regras.separarSaldo(await extrato(contaId), tempo.diaLocal(), diaDe).usavel;
+}
+
+/**
+ * O saldo de uma conta dividido em "do mês" (grátis ou do plano: vencem no fim do ciclo) e "comprados" (não vencem).
+ * @returns {Promise<{total: number, usavel: number, doMes: number, comprados: number, aVencer: number, lotes: object[]}>}
+ */
+export async function saldoSeparadoDe(contaId) {
+  return regras.separarSaldo(await extrato(contaId), tempo.diaLocal(), diaDe);
+}
+
+/**
+ * O dia em que entram os próximos Tijolos do app do mês: no plano que não acumula, o começo do ciclo seguinte (no
+ * último ciclo, o dia depois do fim do plano, quando os grátis voltam); sem plano, o começo do ciclo grátis seguinte;
+ * no plano antigo (que acumula), null.
+ */
+function proximaRenovacao(o) {
+  if (o.plano !== 'nenhum') {
+    if (!regras.tijolosVencem(o.plano, o.tabela) || !o.ciclo) return null;
+    if (o.ciclo.renovaEm) return o.ciclo.renovaEm;
+    return ehDia(o.ciclo.valeAte) ? somarDias(o.ciclo.valeAte, 1) : null;
+  }
+  if (!regras.tijolosGratisPorMes(o.tabela)) return null;
+  const ciclo = regras.cicloGratis(o.diaDaConta, o.hoje);
+  return ciclo ? ciclo.renovaEm : null;
 }
 
 /**
@@ -78,7 +121,11 @@ export async function saldoDe(contaId) {
  *   usoNoCiclo: quantas vezes cada ação que custa já saiu dentro do plano neste ciclo (para o limite do plano).
  *   usoNoMes: o nome antigo de usoNoCiclo (o mesmo objeto: também conta por ciclo, não por mês do calendário).
  *   jaComprou: a conta que paga já comprou Tijolos do app ou um plano (destrava as ações "só depois da primeira compra").
- *   pendentes: ciclos do plano que já começaram e ainda não receberam os Tijolos do app (creditarCiclosPendentes grava).
+ *   saldo: o que dá para usar hoje; saldoDoMes e saldoComprado: a divisão dele ("do mês": grátis ou do plano, vencem
+ *   no fim do ciclo; "comprados": não vencem); lotes: os lotes do mês que valem hoje ({resto, vence}); renovaEm: o
+ *   dia em que entram os próximos Tijolos do app do mês (null quando nada entra sozinho: plano antigo).
+ *   pendentes: o que a renovação do mês ainda tem de gravar (vencimentos, ciclos do plano, grátis do ciclo;
+ *   creditarCiclosPendentes grava).
  */
 export async function contexto(obraId = null) {
   const [tabela, conta] = await Promise.all([tabelaDeTijolos(), sessao.contaAtiva()]);
@@ -89,8 +136,12 @@ export async function contexto(obraId = null) {
   let contaDoTitular = null;
   if (contaQuePaga) contaDoTitular = conta && conta.id === contaQuePaga ? conta : await dados.ler('contas', contaQuePaga);
   const movimentos = await extrato(contaQuePaga);
-  const saldo = regras.saldo(movimentos);
   const hoje = tempo.diaLocal();
+  // O saldo que vale é o que dá para usar hoje; o total do extrato só muda dele enquanto um vencimento não foi gravado.
+  const separado = regras.separarSaldo(movimentos, hoje, diaDe);
+  const saldo = separado.usavel;
+  const saldoDe = (lista) => regras.separarSaldo(lista, hoje, diaDe).usavel;
+  const contaViva = contaDoTitular && !contaDoTitular.removido ? contaDoTitular : null;
   const assinatura = (contaDoTitular && contaDoTitular.assinatura) || null;
   const plano = regras.planoVigente(assinatura, hoje);
   const assinante = plano !== 'nenhum';
@@ -101,7 +152,14 @@ export async function contexto(obraId = null) {
   const contarUso = (lista) => regras.usoNoCiclo(lista, ciclo, (instante) => tempo.diaLocal(instante));
   const usoNoCiclo = contarUso(movimentos);
   const comprou = regras.jaComprou(movimentos) || assinante;
-  const pendentes = contaQuePaga ? regras.creditosPendentesDoPlano(assinatura, movimentos, hoje, tabela) : [];
+  // A renovação do mês que falta gravar: a mesma conta que renovarAgora faz (e refaz dentro da transação).
+  const renovacaoDe = (lista) => (contaQuePaga ? regras.renovacaoDoMes({
+    assinatura, movimentos: lista, hoje, tabela, diaDaConta: regras.diaDaContaDe(contaViva, lista, diaDe), diaDe, comConta: Boolean(contaViva),
+  }) : []);
+  const pendentes = renovacaoDe(movimentos);
+  const renovaEm = proximaRenovacao({
+    assinatura, plano, ciclo, hoje, tabela, diaDaConta: regras.diaDaContaDe(contaViva, movimentos, diaDe),
+  });
   // Quem está na tela é quem paga? Fora de obra, a conta paga por ela mesma; na obra, só o titular paga.
   // O convidado (de verdade ou no "ver como") não vê saldo nem loja: os Tijolos não são dele.
   const pagaTijolos = Boolean(conta) && (!obraOk || Boolean(atuante && atuante.titular === true));
@@ -130,7 +188,7 @@ export async function contexto(obraId = null) {
       if (SO_QUEM_GERE.includes(acao) && papel !== 'titular' && papel !== 'consultor') return negar('papel');
       // Obra fechada é arquivo, só para leitura. Continua valendo o que está na lista ACOES_NO_ARQUIVO de
       // js/nucleo/papeis.js: ver, reabrir, anexar nota e garantia, confirmar recebimento e gerar o material do mês.
-      if (obraOk.situacao === 'fechada' && !valeNoArquivo(acaoPapel || acao)) return negar('obra-fechada');
+      if (obraOk.situacao === 'fechada' && !VALEM_NO_ARQUIVO.includes(acao) && !valeNoArquivo(acaoPapel || acao)) return negar('obra-fechada');
     } else if (acao !== 'estimativa') {
       // Fora de uma obra, só existe uma ação: gerar a estimativa de uma obra nova.
       return negar('sem-obra');
@@ -152,7 +210,7 @@ export async function contexto(obraId = null) {
       if (!gasto.ok) {
         // folha: o que a folha de trava mostra (título, texto e botões); é a mesma para todas as ações com custo.
         // O convidado não vê nada do saldo do titular ("Aguardando o titular", sem "Faltam N" nem "acabaram").
-        const folha = regras.folhaDeTrava({ falta: gasto.falta, limite: gasto.limite, convidado, saldo, ciclo });
+        const folha = regras.folhaDeTrava({ falta: gasto.falta, limite: gasto.limite, convidado, saldo, ciclo, renovaDoMes: renovaEm });
         // Saldo zero: "acabaram". Saldo que não cobre: "não bastam". No limite: "Renova em DD/MM." (no último ciclo do
         // plano, "O plano vale até DD/MM e não renova sozinho.").
         const quantos = gasto.falta === 1 ? 'Falta 1 Tijolo do app.' : `Faltam ${gasto.falta} Tijolos do app.`;
@@ -160,7 +218,7 @@ export async function contexto(obraId = null) {
         if (!convidado) {
           texto = gasto.limite
             ? ['Você chegou ao limite do plano.', regras.textoDoFimDoCiclo(ciclo), quantos].filter(Boolean).join(' ')
-            : `${regras.textoDeFalta({ saldo })} ${quantos}`;
+            : [regras.textoDeFalta({ saldo }), quantos, regras.textoDaRenovacaoDoMes(renovaEm)].filter(Boolean).join(' ');
         }
         return negar('tijolos', { texto, custo: gasto.custo, falta: gasto.falta, acaoTijolos, limite: gasto.limite, contaUso, usoDoPlano, folha });
       }
@@ -184,6 +242,10 @@ export async function contexto(obraId = null) {
     permissoes,
     contaQuePaga,
     saldo,
+    saldoDoMes: separado.doMes,
+    saldoComprado: separado.comprados,
+    lotes: separado.lotes,
+    renovaEm,
     assinante,
     plano,
     assinatura,
@@ -193,8 +255,9 @@ export async function contexto(obraId = null) {
     jaComprou: comprou,
     pendentes,
     pagaTijolos,
-    // Para gastar(): a mesma conta do limite, para refazer dentro da transação.
+    // Para gastar(): a mesma conta do limite e do saldo, para refazer dentro da transação.
     contarUso,
+    saldoDe,
     tabela,
     pode: (acao) => detalhe(acao).ok,
     detalhe,
@@ -242,66 +305,66 @@ function gravarNoExtrato(contaId, se, pares) {
 // Quantas vezes o gasto confere de novo quando o extrato mudou entre a conta e a gravação (outra aba gastou).
 const VOLTAS_DO_GASTO = 5;
 
-// ───────────────────────── Tijolos do app do plano, ciclo a ciclo ─────────────────────────
+// ───────────────────────── Tijolos do app do mês: renovação ─────────────────────────
 
 /**
- * Grava, em UMA transação, os créditos dos ciclos do plano que já começaram e faltam (sem fila: quem chama já está
- * na fila desta aba). A conferência é refeita dentro da transação com o extrato de AGORA: se outra aba creditou
- * entre a conta e a gravação, nada é gravado e a conta é refeita. Cada ciclo tem a sua chave
- * ('plano/<id do pedido>/ciclo/<n>') e o seu id fixo: o mesmo ciclo nunca entra duas vezes.
+ * Grava, em UMA transação, a renovação do mês que falta (sem fila: quem chama já está na fila desta aba):
+ * 1. o vencimento dos lotes do mês cujo fim já passou ("Venceram 15 Tijolos do app do mês");
+ * 2. os créditos dos ciclos do plano que já começaram e faltam (no plano que não acumula, só o de hoje);
+ * 3. os grátis do ciclo de hoje, para quem não tem plano valendo.
+ * A conta é refeita dentro da transação com o extrato de AGORA: se outra aba gravou entre a conta e a gravação (ou um
+ * gasto mudou o que sobra de um lote), nada é gravado e a conta é refeita. Cada item tem a sua chave e o seu id fixo:
+ * nada entra (nem vence) duas vezes.
  */
-async function creditarPendentesAgora(contaId, hoje = tempo.diaLocal()) {
+async function renovarAgora(contaId, hoje = tempo.diaLocal()) {
   if (!dados.idValido(contaId)) return [];
   const tabela = await tabelaDeTijolos();
   for (let volta = 0; volta < VOLTAS_DO_GASTO; volta += 1) {
-    const conta = await dados.ler('contas', contaId);
-    if (!conta || conta.removido) return [];
-    const assinatura = conta.assinatura || null;
-    const pendentes = regras.creditosPendentesDoPlano(assinatura, await extrato(contaId), hoje, tabela);
+    const doc = await dados.ler('contas', contaId);
+    const conta = doc && !doc.removido ? doc : null;
+    const assinatura = (conta && conta.assinatura) || null;
+    const calcular = (lista) => regras.renovacaoDoMes({
+      assinatura, movimentos: lista, hoje, tabela, diaDaConta: regras.diaDaContaDe(conta, lista, diaDe), diaDe, comConta: Boolean(conta),
+    });
+    const pendentes = calcular(await extrato(contaId));
     if (!pendentes.length) return [];
-    const nome = (regras.planoDaTabela(assinatura.plano, tabela) || {}).nome || assinatura.plano;
-    const criadoEm = tempo.agora();
-    const linhas = pendentes.map((p) => regras.movimento({
-      id: p.id,
-      conta: contaId,
-      obra: null,
-      tipo: 'plano',
-      quantidade: p.quantidade,
-      // O valor do plano foi pago na liberação (ciclo 1): os ciclos seguintes não repetem o preço.
-      pedido: { tipo: 'plano', item: p.plano, preco: null, periodo: p.periodo },
-      motivo: regras.motivoDoCreditoDoPlano(nome, p.ciclo, p.total),
-      alvo: p.alvo,
-      ciclo: p.ciclo,
-      criadoEm,
-    }));
-    const chaves = pendentes.map((p) => p.alvo).join('|');
-    const r = await gravarNoExtrato(
-      contaId,
-      (vivos) => regras.creditosPendentesDoPlano(assinatura, vivos, hoje, tabela).map((p) => p.alvo).join('|') === chaves,
-      linhas.map((doc) => ({ colecao: 'tijolos', doc })),
-    );
+    const chave = regras.chaveDaRenovacao(pendentes);
+    const linhas = regras.movimentosDaRenovacao(pendentes, contaId, tempo.agora(), tabela);
+    const r = await gravarNoExtrato(contaId, (vivos) => regras.chaveDaRenovacao(calcular(vivos)) === chave, linhas.map((linha) => ({ colecao: 'tijolos', doc: linha })));
     if (r.gravou) return r.docs;
   }
   return [];
 }
 
 /**
- * Credita os Tijolos do app dos ciclos do plano que já começaram e ainda não entraram (plano anual: um crédito a
- * cada 30 dias). Abrir o app no dia 61 de um plano anual credita os ciclos 2 e 3 de uma vez, em UMA transação.
- * Nunca repete: duas abas, abrir duas vezes ou o relógio voltar não creditam o mesmo ciclo de novo.
+ * Renovação do mês da conta: tira o que venceu dos Tijolos do app do mês, credita os ciclos do plano que já começaram
+ * (plano anual: um crédito a cada 30 dias) e os grátis do ciclo de hoje (quem não tem plano valendo), em UMA
+ * transação. Nunca repete: duas abas, abrir duas vezes ou o relógio voltar não gravam o mesmo item de novo.
  * O app chama na abertura (js/app.js) e a porta chama antes de gastar. Usa o relógio único (js/tempo.js).
  * @param {string} contaId
  * @param {string} [hoje] dia local (padrão: hoje no relógio do app)
  * @returns {Promise<object[]>} os movimentos gravados agora (lista vazia quando não faltava nada)
  */
 export function creditarCiclosPendentes(contaId, hoje = tempo.diaLocal()) {
-  return emFila(() => creditarPendentesAgora(contaId, hoje));
+  return emFila(() => renovarAgora(contaId, hoje));
+}
+
+/** O mesmo que creditarCiclosPendentes (nome novo). */
+export const renovarMes = creditarCiclosPendentes;
+
+/** Contexto com a renovação do mês já gravada (quando faltava alguma coisa). Sem fila: quem chama já está nela. */
+async function contextoRenovado(obraId) {
+  const ctx = await contexto(obraId);
+  if (!ctx.pendentes.length) return ctx;
+  await renovarAgora(ctx.contaQuePaga);
+  return contexto(obraId);
 }
 
 /**
  * Faz o gasto de Tijolos do app da ação e grava o movimento no extrato.
- * Debita sempre da conta do titular da obra, não importa quem tocou no botão.
- * Antes, credita os ciclos do plano que já começaram e faltavam (creditarCiclosPendentes).
+ * Debita sempre da conta do titular da obra, não importa quem tocou no botão, na ordem de sempre: primeiro os Tijolos
+ * do app do mês (grátis ou do plano), depois os comprados.
+ * Antes, grava a renovação do mês que falta (creditarCiclosPendentes: o que venceu sai, os do ciclo entram).
  * Confere de novo se pode (papel, permissões, primeira compra e saldo) antes de debitar. Ação sem custo não debita nada.
  * A conferência do saldo (e do limite do plano no ciclo) e a gravação do movimento acontecem na MESMA transação do
  * banco: duas abas gastando juntas não deixam o saldo negativo, e o mesmo `alvo` não é debitado duas vezes.
@@ -323,15 +386,9 @@ export function creditarCiclosPendentes(contaId, hoje = tempo.diaLocal()) {
 export function gastar(acao, onde = {}, extras = {}) {
   return emFila(async () => {
     const junto = Array.isArray(extras.junto) ? extras.junto : [];
-    let creditou = false;
     for (let volta = 0; volta < VOLTAS_DO_GASTO; volta += 1) {
-      let ctx = await contexto(onde.obra || null);
-      if (ctx.pendentes.length && !creditou) {
-        // Ciclo do plano que começou e ainda não recebeu os Tijolos do app: entra antes do gasto.
-        creditou = true;
-        await creditarPendentesAgora(ctx.contaQuePaga);
-        ctx = await contexto(onde.obra || null);
-      }
+      // A renovação do mês que falta (o que venceu sai; os grátis do ciclo ou os do plano entram) vem antes do gasto.
+      const ctx = await contextoRenovado(onde.obra || null);
       const d = ctx.detalhe(acao);
       // Recusa que não é de Tijolos do app (papel, obra fechada…) para aqui. Falta de saldo e primeira compra ainda
       // conferem antes se a mesma coisa já foi paga (a cotação paga pelo WhatsApp não trava no "simular resposta").
@@ -374,7 +431,10 @@ export function gastar(acao, onde = {}, extras = {}) {
         // Dentro da transação: o que está no banco AGORA (outra aba pode ter gastado entre a conta e aqui).
         if (onde.alvo) jaFeito = regras.gastoJaFeito(vivos, d.acaoTijolos, String(onde.alvo));
         if (jaFeito) return false;
-        const agora = regras.podeGastar(regras.saldo(vivos), d.acaoTijolos, { plano: ctx.plano, usoNoCiclo: ctx.contarUso(vivos) }, ctx.tabela);
+        // Um vencimento gravado depois do instante deste gasto (outra aba, na virada do dia) mudaria de onde ele sai:
+        // confere tudo de novo, com um instante novo.
+        if (vivos.some((m) => m.tipo === 'vencimento' && String(m.criadoEm) > String(linha.criadoEm))) return false;
+        const agora = regras.podeGastar(ctx.saldoDe(vivos), d.acaoTijolos, { plano: ctx.plano, usoNoCiclo: ctx.contarUso(vivos) }, ctx.tabela);
         return agora.ok && agora.custo === d.custo;
       }, [{ colecao: 'tijolos', doc: linha }, ...junto]);
       if (r.gravou) return { ...d, saldo: ctx.saldo - d.custo, movimento: r.docs[0], repetido: false };
@@ -383,6 +443,38 @@ export function gastar(acao, onde = {}, extras = {}) {
     }
     throw new Error('Não deu para gravar o gasto de Tijolos do app agora. Tente de novo.');
   });
+}
+
+/**
+ * A pergunta de antes do gasto, sem gastar nada: grava a renovação do mês que falta, confere a ação e, quando a porta
+ * pergunta (gasto grande, passou do limite do plano, convidado), pergunta com "Usar" e "Agora não".
+ * É a primeira metade de fazerComCusto; serve para quem precisa perguntar ANTES de fazer o trabalho e só gastar depois
+ * (a leitura por IA: pergunta, chama a IA, e só gasta quando ela respondeu).
+ * @param {string} acao
+ * @param {{obra?: string, alvo?: string}} [onde]
+ * @param {{confirmar?: Function}} [opcoes] quem responde a pergunta (sem ela, a folha "Usar / Agora não" na tela; fora
+ *   do navegador, não pergunta)
+ * @returns {Promise<{cancelado: boolean, confirmou: boolean, custoAceito: number|undefined, detalhe: object}>}
+ *   detalhe: o que podeFazer diria agora (com ok false, a ação não vai passar: quem chama mostra a folha ou o aviso);
+ *   custoAceito: o custo que a pessoa aceitou (só quando a pergunta apareceu)
+ */
+export async function perguntarAntesDeGastar(acao, onde = {}, opcoes = {}) {
+  const perguntar = typeof opcoes.confirmar === 'function' ? opcoes.confirmar : (typeof document !== 'undefined' ? confirmarGasto : null);
+  const previa = await emFila(() => contextoRenovado(onde.obra || null));
+  const d = previa.detalhe(acao);
+  const nada = { cancelado: false, confirmou: false, custoAceito: undefined, detalhe: d };
+  if (!perguntar || !d.ok || !d.confirmar) return nada;
+  const jaPago = d.acaoTijolos && onde.alvo ? regras.gastoJaFeito(await extrato(previa.contaQuePaga), d.acaoTijolos, String(onde.alvo)) : null;
+  if (jaPago) return nada;
+  const convidado = !!(previa.atuante && !previa.atuante.titular);
+  // Acima do limite do plano: "Você chegou ao limite do plano. Renova em DD/MM. Esta ação vai usar N dos seus S
+  // Tijolos do app." Gasto grande: "Vai usar N dos seus S Tijolos do app". O convidado não vê o saldo do titular.
+  const texto = d.limite
+    ? regras.confirmacaoDoLimite({ custo: d.custo, saldo: d.saldo, convidado, ciclo: previa.ciclo })
+    : regras.confirmacaoDeGasto({ custo: d.custo, saldo: d.saldo, convidado });
+  const pergunta = { ...texto, custo: d.custo, saldo: convidado ? null : d.saldo, limite: d.limite };
+  if (!(await perguntar(pergunta))) return { ...nada, cancelado: true };
+  return { cancelado: false, confirmou: true, custoAceito: d.custo, detalhe: d };
 }
 
 /**
@@ -410,7 +502,9 @@ export function gastar(acao, onde = {}, extras = {}) {
  * @param {(gasto: object) => any} [fazer] o que a ação grava; roda só depois do débito
  * @param {{mostrar?: boolean, motivoDoEstorno?: string, junto?: {colecao: string, doc: object}[], obraDoGasto?: string,
  *   confirmar?: (pergunta: {titulo: string, texto: string, sim: string, nao: string, custo: number, saldo: number|null,
- *     limite: boolean}) => boolean|Promise<boolean>}} [opcoes]
+ *     limite: boolean}) => boolean|Promise<boolean>, custoAceito?: number}} [opcoes]
+ *   custoAceito: quem chama já perguntou (perguntarAntesDeGastar) e a pessoa aceitou este custo: não pergunta de novo;
+ *   se na hora de gravar custar mais, nada é gravado (motivo 'custo-mudou').
  *   mostrar: false não abre folha nem aviso (quem chama mostra); motivoDoEstorno: texto do extrato quando os
  *   Tijolos do app voltam; junto: documentos gravados na MESMA transação do gasto (ou entram os dois, ou nada: a
  *   página fechar no meio não deixa gasto sem o que foi pago); obraDoGasto: a obra que o movimento cita;
@@ -429,37 +523,25 @@ export async function fazerComCusto(acao, onde = {}, fazer = null, opcoes = {}) 
   const perguntar = typeof opcoes.confirmar === 'function' ? opcoes.confirmar : (mostrar ? confirmarGasto : null);
   let custoAceito;
   let confirmou = false;
-  if (perguntar) {
-    let previa = await contexto(onde.obra || null);
-    if (previa.pendentes.length) {
-      await creditarCiclosPendentes(previa.contaQuePaga);
-      previa = await contexto(onde.obra || null);
+  if (typeof opcoes.custoAceito === 'number') {
+    // Quem chama já perguntou (perguntarAntesDeGastar): não pergunta de novo.
+    custoAceito = opcoes.custoAceito;
+  } else if (perguntar) {
+    const antes = await perguntarAntesDeGastar(acao, onde, { confirmar: perguntar });
+    if (antes.cancelado) {
+      // "Agora não": nada é gravado.
+      return {
+        ...antes.detalhe, ok: false, motivo: 'cancelado', texto: TEXTOS.cancelado, movimento: null, repetido: false, feito: false, resultado: undefined, avisado: false, confirmou: false,
+      };
     }
-    const d = previa.detalhe(acao);
-    const jaPago = d.ok && d.acaoTijolos && onde.alvo ? regras.gastoJaFeito(await extrato(previa.contaQuePaga), d.acaoTijolos, String(onde.alvo)) : null;
-    if (d.ok && d.confirmar && !jaPago) {
-      const convidado = !!(previa.atuante && !previa.atuante.titular);
-      // Acima do limite do plano: "Você chegou ao limite do plano. Renova em DD/MM. Esta ação vai usar N dos seus S
-      // Tijolos do app." Gasto grande: "Vai usar N dos seus S Tijolos do app". O convidado não vê o saldo do titular.
-      const texto = d.limite
-        ? regras.confirmacaoDoLimite({ custo: d.custo, saldo: d.saldo, convidado, ciclo: previa.ciclo })
-        : regras.confirmacaoDeGasto({ custo: d.custo, saldo: d.saldo, convidado });
-      const pergunta = { ...texto, custo: d.custo, saldo: convidado ? null : d.saldo, limite: d.limite };
-      if (!(await perguntar(pergunta))) {
-        // "Agora não": nada é gravado.
-        return {
-          ...d, ok: false, motivo: 'cancelado', texto: TEXTOS.cancelado, movimento: null, repetido: false, feito: false, resultado: undefined, avisado: false, confirmou: false,
-        };
-      }
-      confirmou = true;
-      custoAceito = d.custo;
-    }
+    confirmou = antes.confirmou;
+    custoAceito = antes.custoAceito;
   }
   const gasto = await gastar(acao, onde, { junto: opcoes.junto, obraDoGasto: opcoes.obraDoGasto, custoAceito });
   if (!gasto.ok) {
     const comFolha = (gasto.motivo === 'tijolos' || gasto.motivo === 'primeira-compra') && gasto.folha;
     // Convidado sem os Tijolos do app do titular: a ação fica guardada como "aguardando o titular" (seção 5.11).
-    if (comFolha && gasto.folha.aguardando && onde.obra) await guardarAguardando(acao, onde, gasto);
+    if (comFolha && gasto.folha.aguardando && onde.obra && !NAO_AGUARDAM.includes(gasto.acaoTijolos)) await guardarAguardando(acao, onde, gasto);
     if (mostrar) {
       if (comFolha) abrirFolhaDeTrava(gasto.folha);
       else aviso(gasto.texto || 'Não é possível agora.', { tipo: 'erro' });
@@ -475,6 +557,49 @@ export async function fazerComCusto(acao, onde = {}, fazer = null, opcoes = {}) 
     throw erro;
   }
   return { ...gasto, feito: true, resultado, avisado: false, confirmou };
+}
+
+/**
+ * Leitura por IA (foto da nota ou da lista de material) com a cobrança da ação 'leituraIA' da tabela:
+ * 1. antes de chamar a IA, confere e pergunta sem gastar nada (perguntarAntesDeGastar). Sem Tijolos do app (ou sem
+ *    poder), a IA não é chamada e abre a folha de trava (ou o aviso), como em fazerComCusto;
+ * 2. chama `ler()` (a IA);
+ * 3. só gasta quando a IA respondeu (`resposta.ok === true` e não simulada). Sem IA, erro, demora ou "não deu para
+ *    ler": nada é usado. No plano, a leitura sai sem gastar até o uso justo do ciclo; depois, como sem plano.
+ * Frase e pedido escrito ou falado não passam por aqui: não gastam.
+ * @param {{obra?: string, motivo?: string}} onde a obra (o gasto sai do titular dela; sem obra, da conta ativa)
+ * @param {() => Promise<object>} ler a chamada da IA (js/servicos/ia.js: lerNota, lerListaDaFoto)
+ * @param {{mostrar?: boolean, confirmar?: Function}} [opcoes] como em fazerComCusto
+ * @returns {Promise<{ok: boolean, motivo: string|null, texto: string, resposta: object|null, gasto: object|null,
+ *   avisado: boolean}>} ok false: a IA não foi chamada (motivo 'cancelado', 'tijolos', 'papel'...); resposta: o que a
+ *   IA devolveu; gasto: o resultado da cobrança (null quando nada foi cobrado)
+ */
+export async function lerComIA(onde = {}, ler, opcoes = {}) {
+  const naTela = typeof document !== 'undefined';
+  const mostrar = opcoes.mostrar !== false && naTela;
+  const antes = await perguntarAntesDeGastar('leituraIA', onde, { confirmar: opcoes.confirmar || (mostrar ? confirmarGasto : null) });
+  const d = antes.detalhe;
+  if (antes.cancelado) return { ok: false, motivo: 'cancelado', texto: TEXTOS.cancelado, resposta: null, gasto: null, avisado: false };
+  if (!d.ok) {
+    if (mostrar) {
+      if (d.folha) abrirFolhaDeTrava(d.folha);
+      else aviso(d.texto || 'Não é possível agora.', { tipo: 'erro' });
+    }
+    return { ok: false, motivo: d.motivo, texto: d.texto, resposta: null, gasto: null, avisado: mostrar };
+  }
+  const resposta = typeof ler === 'function' ? await ler() : null;
+  if (!resposta || resposta.ok !== true || resposta.simulado === true) {
+    return { ok: true, motivo: null, texto: '', resposta, gasto: null, avisado: false };
+  }
+  // A IA respondeu: agora gasta (sem perguntar de novo). Se não der para gastar (outra aba gastou o saldo entre a
+  // pergunta e a resposta), a leitura fica com a pessoa do mesmo jeito: a IA já respondeu.
+  let gasto = null;
+  try {
+    gasto = await fazerComCusto('leituraIA', { obra: onde.obra, motivo: onde.motivo }, null, { mostrar: false, custoAceito: antes.custoAceito });
+  } catch (erro) {
+    console.error('Não deu para gravar o uso da leitura por IA:', erro);
+  }
+  return { ok: true, motivo: null, texto: '', resposta, gasto, avisado: false };
 }
 
 function montarCredito(contaId, quantos, porque) {
@@ -493,6 +618,7 @@ function montarCredito(contaId, quantos, porque) {
     estornoDe: porque.estornoDe,
     alvo: porque.alvo,
     ciclo: porque.ciclo,
+    vence: porque.vence,
     criadoEm: tempo.agora(),
   });
 }
@@ -506,7 +632,7 @@ async function lancarCredito(contaId, quantos, porque) {
  * Põe Tijolos do app em uma conta e grava o movimento no extrato.
  * @param {string} contaId
  * @param {number} quantos
- * @param {{tipo: 'boas-vindas'|'compra'|'plano'|'ajuste', motivo?: string, acao?: string, liberacao?: 'senha'|null,
+ * @param {{tipo: 'compra'|'plano'|'ajuste', motivo?: string, acao?: string, liberacao?: 'senha'|null,
  *   pedido?: {tipo: 'pacote'|'plano', item: string, preco: number|null}, obra?: string, estornoDe?: string}} porque
  *   tipo 'compra': Tijolos do app avulsos; 'plano': Tijolos do app do plano; 'ajuste': acerto (para devolver um gasto,
  *   use estornar). O crédito do plano por ciclo usa creditarCiclosPendentes (ou a liberação do pedido), não esta função.
@@ -524,7 +650,10 @@ export function creditar(contaId, quantos, porque) {
 export function estornar(gasto, motivo) {
   return emFila(async () => {
     if (!gasto || gasto.tipo !== 'gasto' || !dados.idValido(gasto.conta)) return null;
-    const valor = Math.abs(Math.round(Number(gasto.quantidade) || 0));
+    const total = Math.abs(Math.round(Number(gasto.quantidade) || 0));
+    // O que saiu dos Tijolos do app do mês que já venceram não volta (eles não acumulam); o resto volta para onde saiu.
+    const valor = regras.quantoDevolver(await extrato(gasto.conta), gasto, tempo.diaLocal(), diaDe);
+    const texto = motivo || 'Tijolos do app devolvidos';
     const linha = regras.movimento({
       id: dados.novoId(),
       conta: gasto.conta,
@@ -532,7 +661,7 @@ export function estornar(gasto, motivo) {
       tipo: 'ajuste',
       acao: gasto.acao,
       quantidade: valor,
-      motivo: motivo || 'Tijolos do app devolvidos',
+      motivo: valor < total ? `${texto} (os Tijolos do app do mês que já venceram não voltam)` : texto,
       estornoDe: gasto.id,
       criadoEm: tempo.agora(),
     });
@@ -542,13 +671,18 @@ export function estornar(gasto, motivo) {
   });
 }
 
-/** Dá os Tijolos do app de boas-vindas a uma conta nova. Só uma vez por conta (conferido na mesma transação da gravação). */
+/**
+ * Entrada na conta (conta nova ou que voltou): grava a renovação do mês que falta. Na conta nova, são os Tijolos do
+ * app grátis do primeiro ciclo (decisão do dono, 06/12/2026: no lugar das boas-vindas de antes, todo mês). Nunca
+ * repete: o crédito de cada ciclo tem a sua chave, conferida na mesma transação da gravação.
+ * A conta antiga, que já ganhou as boas-vindas, fica com elas (contam como comprados, não vencem) e passa a ganhar os
+ * grátis do mês a partir de agora.
+ * @returns {Promise<object|null>} o crédito grátis gravado agora, ou null (já tinha, ou a conta tem plano valendo)
+ */
 export function darBoasVindas(contaId) {
   return emFila(async () => {
-    const linha = montarCredito(contaId, regras.boasVindas(await tabelaDeTijolos()), { tipo: 'boas-vindas' });
-    if (!linha) return null;
-    const r = await gravarNoExtrato(contaId, (vivos) => !vivos.some((m) => m.tipo === 'boas-vindas'), [{ colecao: 'tijolos', doc: linha }]);
-    return r.gravou ? r.docs[0] : null;
+    const gravados = await renovarAgora(contaId);
+    return gravados.find((m) => m.tipo === 'gratis') || null;
   });
 }
 

@@ -1,0 +1,44 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "observacao": "Faixas do que é comum, para o app avisar \"confira as medidas\". São referência de exemplo, nunca regra: nada trava por causa delas. Valores inventados para demonstração, coerentes com os preços de exemplo.",
+  "comodos": {
+    "observacao": "As faixas de área de cada cômodo ficam no próprio modelo (faixaDeReferencia de cada local em dados/modelos). Aqui não se repete nenhuma: js/nucleo/referencias.js lê de lá.",
+    "campo": "faixaDeReferencia"
+  },
+  "areaPorQuartos": {
+    "observacao": "Área construída comum (m²) de uma casa ou sobrado pelo número de quartos. Referência, não regra.",
+    "faixas": [
+      { "quartos": 1, "minimo": 35, "maximo": 55 },
+      { "quartos": 2, "minimo": 50, "maximo": 85 },
+      { "quartos": 3, "minimo": 70, "maximo": 130 },
+      { "quartos": 4, "minimo": 110, "maximo": 220 },
+      { "quartos": 5, "minimo": 150, "maximo": 300 }
+    ]
+  },
+  "custoPorM2": {
+    "mes": "2026-12",
+    "observacao": "referência de exemplo",
+    "explicacao": "Custo total da estimativa dividido pela base do tipo, em centavos, por padrão de acabamento. Fora da faixa, o app pede para conferir as medidas.",
+    "tipos": {
+      "casa-terrea": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 105000, "maximo": 280000 }, "medio": { "minimo": 118000, "maximo": 315000 }, "alto": { "minimo": 155000, "maximo": 410000 } },
+      "sobrado": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 95000, "maximo": 245000 }, "medio": { "minimo": 107000, "maximo": 275000 }, "alto": { "minimo": 142000, "maximo": 360000 } },
+      "reforma-banheiro": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 70000, "maximo": 430000 }, "medio": { "minimo": 78000, "maximo": 480000 }, "alto": { "minimo": 102000, "maximo": 630000 } },
+      "reforma-cozinha": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 45000, "maximo": 220000 }, "medio": { "minimo": 50000, "maximo": 245000 }, "alto": { "minimo": 65000, "maximo": 320000 } },
+      "ampliacao": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 100000, "maximo": 330000 }, "medio": { "minimo": 112000, "maximo": 370000 }, "alto": { "minimo": 150000, "maximo": 480000 } },
+      "laje": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 33000, "maximo": 85000 }, "medio": { "minimo": 37000, "maximo": 95000 }, "alto": { "minimo": 49000, "maximo": 130000 } },
+      "calcada": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 6000, "maximo": 31000 }, "medio": { "minimo": 6500, "maximo": 35000 }, "alto": { "minimo": 8500, "maximo": 45000 } },
+      "piscina": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 170000, "maximo": 450000 }, "medio": { "minimo": 190000, "maximo": 510000 }, "alto": { "minimo": 260000, "maximo": 690000 } },
+      "fossa": { "base": "pessoas", "rotulo": "por pessoa", "economico": { "minimo": 64000, "maximo": 490000 }, "medio": { "minimo": 72000, "maximo": 550000 }, "alto": { "minimo": 97000, "maximo": 740000 } },
+      "area-gourmet": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 95000, "maximo": 260000 }, "medio": { "minimo": 105000, "maximo": 290000 }, "alto": { "minimo": 140000, "maximo": 380000 } },
+      "garagem": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 80000, "maximo": 200000 }, "medio": { "minimo": 90000, "maximo": 220000 }, "alto": { "minimo": 120000, "maximo": 290000 } },
+      "muro": { "base": "comprimento * altura", "rotulo": "por m² de muro", "economico": { "minimo": 28000, "maximo": 52000 }, "medio": { "minimo": 31000, "maximo": 57000 }, "alto": { "minimo": 40000, "maximo": 72000 } },
+      "cobertura": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 12000, "maximo": 39000 }, "medio": { "minimo": 13500, "maximo": 43000 }, "alto": { "minimo": 18500, "maximo": 57000 } },
+      "galpao": { "base": "area", "rotulo": "por m²", "economico": { "minimo": 60000, "maximo": 170000 }, "medio": { "minimo": 70000, "maximo": 195000 }, "alto": { "minimo": 98000, "maximo": 270000 } }
+    },
+    "semReferencia": {
+      "cerca": "O custo por metro de cerca muda demais com o número de fios, as réguas e as porteiras.",
+      "curral": "O custo por m² de curral muda demais com o tamanho, o brete e o cocho."
+    }
+  }
+}

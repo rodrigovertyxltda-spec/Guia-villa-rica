@@ -6,11 +6,22 @@
 import * as dados from '../dados.js';
 import { buscarNoConteudo } from '../nucleo/conteudo.js';
 import { html, botao, etiqueta, nota, icone } from '../ui.js';
+import { botaoDoMicrofone } from './voz.js';
 import { rotaDaObra, contagem } from './conteudo/comum.js';
 import { renderQuantitativos } from './conteudo/quantitativos.js';
 
 const ESPERA_AO_DIGITAR_MS = 250;
 const ultimaPergunta = new Map(); // obraId → texto (volta preenchido quando a pessoa abre um resultado e volta)
+
+/**
+ * Deixa a pergunta pronta para a Consulta da obra (a pergunta escrita ou falada na barra de baixo da tela inicial):
+ * a tela abre com o texto no campo e os resultados. Só texto: o campo e a busca tratam como texto.
+ * @param {string} obraId
+ * @param {string} texto
+ */
+export function perguntarNaConsulta(obraId, texto) {
+  ultimaPergunta.set(obraId, String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, 120));
+}
 
 const TIPOS = Object.freeze({
   guia: 'Guia',
@@ -105,12 +116,14 @@ async function renderConsulta(ctx, obraId) {
   const pergunta = ultimaPergunta.get(obraId) || '';
 
   ctx.mostrar(html`<div class="pilha conteudo-consulta" data-consulta>
-    <form class="consulta-form" data-acao="consultar" role="search" novalidate>
+    <form class="consulta-form" data-acao="consultar" role="search" novalidate data-voz-grupo>
       <label class="campo-rotulo" for="pergunta-da-obra">O que você quer saber da obra?</label>
       <div class="consulta-linha">
         <input class="entrada" id="pergunta-da-obra" name="pergunta" type="search" value="${pergunta}" autocomplete="off" enterkeyhint="search" maxlength="120" placeholder="Ex.: sapata, telha, piso">
+        ${botaoDoMicrofone('pergunta-da-obra')}
         ${botao({ rotulo: 'Consultar', envia: true })}
       </div>
+      <p class="voz-estado" data-voz-estado role="status" aria-live="polite" hidden></p>
       <p class="mudo pequeno">Busca por palavra no projeto, nos guias e na lista de material, sem internet.</p>
     </form>
     <div class="pilha" data-resultados data-pergunta="${pergunta.trim()}" aria-live="polite">${desenharResultados(pergunta, conteudo, ctx, mapas)}</div>

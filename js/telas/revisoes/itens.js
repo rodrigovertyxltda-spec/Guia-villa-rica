@@ -14,6 +14,7 @@ import {
   lerDaObra, rotaDaRevisao, tituloDaRevisao, nomeDaDisciplina, disciplinaDoItem, disciplinasDoAtuante, ehAutor,
   medida, revisaoNaoEncontrada, semRevisoesParaOPapel, LINHAS_POR_VEZ, textoMudo,
 } from './comum.js';
+import { campoComVoz } from '../voz.js';
 
 // Busca e quantas linhas mostrar, por revisão (vale enquanto o app está aberto).
 const estados = new Map();
@@ -72,7 +73,7 @@ export function folhaDoItem(ctx, o) {
         <details class="recolhe revisoes-produto">
           <summary>Trocar o produto</summary>
           <div class="recolhe-corpo">
-            ${campo({ rotulo: 'Nome do item', nome: 'descricao', valor: para.descricao ?? item.descricao ?? '', maximo: 200 })}
+            ${campoComVoz({ rotulo: 'Nome do item', nome: 'descricao', valor: para.descricao ?? item.descricao ?? '', maximo: 200 })}
             ${campo({ rotulo: 'Código (se tiver)', nome: 'codigo', valor: para.codigo ?? item.codigo ?? '', maximo: 40 })}
             ${campo({ rotulo: 'Unidade', nome: 'unidade', valor: para.unidade ?? item.unidade ?? '', maximo: 20 })}
           </div>

@@ -8,7 +8,7 @@ import * as dados from '../../dados.js';
 import * as tempo from '../../tempo.js';
 import {
   html, botao, campo, lista, nota, secao, aviso, dinheiro, etiqueta, folha as abrirFolha, copiar, escolherArquivo,
-  reduzirImagem, lerDinheiro, lerNumero, cartao, dataCurta,
+  reduzirImagem, lerDinheiro, lerNumero, cartao, dataCurta, comoFunciona,
 } from '../../ui.js';
 import { vale, porId } from '../../nucleo/modelo.js';
 import {
@@ -146,7 +146,7 @@ export function acoesDoComprovante(obraId, pagamentoId) {
       const estado = el.closest('[data-comprovante]').querySelector('[data-estado-do-comprovante]');
       const r = await entregarArquivo({ blob: pronto.blob, nome: pronto.nome, titulo: 'Comprovante de controle da obra', avisar: false });
       if (r.como === 'indisponivel') {
-        estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
+        estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: r.texto || 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
       } else if (r.como !== 'desistiu') {
         estado.innerHTML = html`<div data-arquivo-entregue>${nota({ tipo: 'ok', texto: r.como === 'baixado' ? 'Comprovante salvo.' : 'Comprovante enviado.' })}</div>`.toString();
       }
@@ -320,7 +320,7 @@ function linhaDaRemessa(ctx, l, calculo, verPix, podePagar) {
           ${botao({ rotulo: 'Copiar a chave Pix', acao: 'copiar-pix', tipo: 'secundario', icone: 'copiar', dados: { pessoa: l.pessoa }, largo: true })}</div>`
       : html`<p class="mudo pequeno" data-sem-pix>Chave Pix não informada.</p>`)
     : html`<p class="mudo pequeno">A chave Pix só aparece para quem tem a permissão de ver CPF e Pix.</p>`}
-    ${podePagar ? botao({ rotulo: 'Marcar pago', acao: 'pagar', icone: 'certo', dados: { pessoa: l.pessoa }, largo: true }) : ''}
+    ${podePagar ? botao({ rotulo: 'Marcar pago', acao: 'pagar', icone: 'certo', tipo: 'secundario', dados: { pessoa: l.pessoa }, largo: true }) : ''}
   </li>`;
 }
 
@@ -352,7 +352,7 @@ async function renderRemessa(ctx, obraId) {
 
   ctx.mostrar(html`
     ${nota({ tipo: 'alerta', texto: frase(AVISO_PAGAR_PESSOAS) })}
-    <p class="mudo" data-fim-do-periodo="${folha.periodo.ate}">Folha até ${formatarDiaCurto(folha.periodo.ate)} (o dia de fechamento mais recente). Cada pessoa entra desde o dia seguinte ao último pagamento dela.</p>
+    <p class="explica" data-fim-do-periodo="${folha.periodo.ate}">Folha até ${formatarDiaCurto(folha.periodo.ate)}, o dia de fechamento mais recente.</p>
     ${medicoes.length ? secao('Medições para confirmar', html`<div class="pilha-p" data-medicoes-para-confirmar="${medicoes.length}">
       ${nota({ tipo: 'alerta', texto: 'Medição ainda não confirmada não entra na folha.' })}
       ${botao({ rotulo: 'Ver as fotos das medições', href: `#obra-${obraId}-medicoes`, tipo: 'texto', icone: 'camera', largo: true })}
@@ -385,7 +385,8 @@ async function renderRemessa(ctx, obraId) {
     <div class="pilha-p">
       ${botao({ rotulo: 'Pagamentos feitos', href: `#${rota(ctx, 'equipe', 'pagamentos')}`, tipo: 'secundario', icone: 'lista', largo: true })}
       ${botao({ rotulo: 'Voltar para a equipe', href: `#${rotaDaEquipe(obraId)}`, tipo: 'texto', largo: true })}
-    </div>`);
+    </div>
+    ${comoFunciona(html`<p>Cada pessoa entra na folha desde o dia seguinte ao último pagamento dela.</p>`)}`);
 
   ctx.acoes({
     'copiar-pix': async (el) => {

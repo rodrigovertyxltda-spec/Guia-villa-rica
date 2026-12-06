@@ -6,7 +6,7 @@
   flex-direction: column;
   gap: var(--e3);
   line-height: 1.6;
-  font-size: 1.02rem;
+  font-size: var(--letra);
 }
 .guia-texto p {
   margin: 0;

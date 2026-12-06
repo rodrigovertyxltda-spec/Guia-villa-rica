@@ -335,12 +335,20 @@ export function lancamentosDaSemana(dados, periodo, desde = null) {
 // Período aberto nas duas pontas: o que já foi escolhido por lancamentosDaSemana passa inteiro pelas contas.
 const TODO_O_PERIODO = Object.freeze({ de: null, ate: null });
 
-/** Total gasto guardado no último fechamento (0 sem fechamento). */
+/**
+ * Total gasto guardado no último fechamento (0 sem fechamento). null quando o último fechamento chegou de outro
+ * aparelho pela sincronização: o total gasto não sai do aparelho de quem fechou (dados.copiaParaEnviar).
+ */
 function totalGastoAte(fechamentos) {
   const ultimo = ultimoFechamento(fechamentos);
   if (!ultimo) return 0;
   const guardado = ultimo.resumo && Number.isFinite(ultimo.resumo.totalGasto) ? ultimo.resumo.totalGasto : ultimo.planilha?.resumo?.realizado;
+  if (guardado === null || guardado === undefined) return null;
   return Number(guardado) || 0;
+}
+
+function ajustesDaSemana(realizado, ateOUltimo, daSemana) {
+  return ateOUltimo === null ? 0 : realizado - ateOUltimo - daSemana;
 }
 
 function desdeDe(dados, opcoes) {
@@ -569,7 +577,8 @@ export function resumoDaSemana(dados, periodo, contexto, opcoes = {}) {
   const gasto = gastoDoPeriodo(daSemana, TODO_O_PERIODO);
   return {
     periodo: { de: periodo.de, ate: periodo.ate },
-    gastoDaSemana: { ...gasto, ajustes: (Number(p.resumo.realizado) || 0) - totalGastoAte(dados?.fechamentos) - gasto.total },
+    // Sem o total do último fechamento (veio de outro aparelho), não dá para saber o que mudou: ajustes 0.
+    gastoDaSemana: { ...gasto, ajustes: ajustesDaSemana(Number(p.resumo.realizado) || 0, totalGastoAte(dados?.fechamentos), gasto.total) },
     totalGasto: p.resumo.realizado,
     orcado: p.resumo.orcado,
     saldo: p.resumo.saldo,

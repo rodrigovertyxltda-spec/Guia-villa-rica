@@ -6,6 +6,8 @@ import * as dados from './dados.js';
 import * as ui from './ui.js';
 import * as sessao from './sessao.js';
 import * as backup from './backup.js';
+import * as marca from './marca.js';
+import { blocoDaIA, acoesDoOutroLink } from './telas/link-ia.js';
 import { entregarArquivo } from './compartilhar.js';
 import { estadoSemInternet, ir } from './app.js';
 import * as aparelho from './aparelho.js';
@@ -32,6 +34,9 @@ export function definirTema(tema) {
   dados.local.gravar('tema', t);
   return t;
 }
+
+/** Dentro do Claude o uso sem internet não vale (sem service worker). */
+export const TEXTO_SEM_INTERNET_NO_CLAUDE = 'O uso sem internet não vale neste link: aqui o app abre dentro do Claude. Para usar sem internet, abra o app sem IA.';
 
 const AVISO_DO_BACKUP = 'Este arquivo contém CPF, chave Pix e fotos; guarde em lugar seguro.';
 
@@ -74,14 +79,14 @@ export async function fluxoExportar() {
       enviar: async () => {
         if (!pronto) return;
         const estado = f.raiz.querySelector('[data-estado-do-backup]');
-        const r = await entregarArquivo({ blob: pronto.blob, nome: pronto.nome, titulo: 'Backup do Guia de Obra Inteligente', avisar: false });
+        const r = await entregarArquivo({ blob: pronto.blob, nome: pronto.nome, titulo: `Backup do ${marca.NOME}`, avisar: false });
         if (r.como === 'compartilhado' || r.como === 'baixado') {
           backup.registrarBackupEntregue();
           f.fechar(true);
           ui.aviso(`Backup ${r.como === 'baixado' ? 'salvo' : 'enviado'}: ${pronto.registros} registros e ${pronto.arquivos} arquivos. Guarde em lugar seguro.`, { tipo: 'ok' });
         } else if (r.como === 'indisponivel') {
           // Nada foi guardado: a folha fica aberta, com o erro à vista.
-          estado.innerHTML = html`<div data-backup-nao-saiu>${ui.nota({ tipo: 'perigo', titulo: 'O backup não foi salvo.', texto: 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
+          estado.innerHTML = html`<div data-backup-nao-saiu>${ui.nota({ tipo: 'perigo', titulo: 'O backup não foi salvo.', texto: r.texto || 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
         }
       },
     },
@@ -183,6 +188,8 @@ function blocoDoAparelho() {
 
 async function blocoSemInternet() {
   const e = await estadoSemInternet();
+  // Dentro do Claude o app não guarda a cópia para usar sem internet (o visor não deixa o service worker).
+  if (e.noClaude) return html`<div data-sem-internet="no-claude">${ui.nota({ tipo: 'info', texto: TEXTO_SEM_INTERNET_NO_CLAUDE })}</div>`;
   if (e.pronto) return html`<div data-sem-internet="pronto">${ui.nota({ tipo: 'ok', texto: 'Pronto para usar sem internet.' })}</div>`;
   const texto = e.disponivel ? 'Abra uma vez com internet para o app ficar guardado no aparelho.' : 'Neste endereço o app só funciona com internet.';
   return html`<div data-sem-internet="${e.disponivel ? 'falta' : 'nao'}">${ui.nota({ tipo: 'alerta', texto })}</div>`;
@@ -323,7 +330,7 @@ async function render(ctx) {
   const conta = ctx.conta;
   const tema = temaAtual();
   const perfis = (conta && Array.isArray(conta.perfis) ? conta.perfis : []).map((p) => ({ construir: 'vou construir', profissional: 'sou profissional' }[p] || p)).join(' e ');
-  const [espaco, semInternet, tabela, avancado] = await Promise.all([blocoEspaco(), blocoSemInternet(), blocoPrecos(), blocoAvancado()]);
+  const [espaco, semInternet, tabela, avancado, daIA] = await Promise.all([blocoEspaco(), blocoSemInternet(), blocoPrecos(), blocoAvancado(), blocoDaIA()]);
 
   ctx.mostrar(html`
     ${conta ? ui.secao('Conta', ui.cartao({
@@ -338,6 +345,8 @@ async function render(ctx) {
       <button class="opcao" type="button" data-acao="tema" data-tema-opcao="escuro" aria-pressed="${tema === 'escuro' ? 'true' : 'false'}">${ui.icone('lua')}<span class="opcao-texto"><span>Escuro</span></span></button>
       <button class="opcao" type="button" data-acao="tema" data-tema-opcao="claro" aria-pressed="${tema === 'claro' ? 'true' : 'false'}">${ui.icone('sol')}<span class="opcao-texto"><span>Claro</span></span></button>
     </div>`)}
+
+    ${ui.secao('IA', ui.cartao({ conteudo: daIA }))}
 
     ${ui.secao('Backup', ui.cartao({
       conteudo: html`<p class="mudo">Guarde uma cópia de tudo em um arquivo, ou traga de volta uma cópia guardada.</p>`,
@@ -361,7 +370,7 @@ async function render(ctx) {
       rodape: ui.botao({ rotulo: 'Apagar os dados', acao: 'apagar', tipo: 'perigo', icone: 'lixeira' }),
     }))}
 
-    <p class="mudo pequeno centro">Guia de Obra Inteligente · VLR · versão de teste · <a href="#kit">mostruário</a></p>
+    <p class="mudo pequeno centro">${marca.ASSINATURA} · versão de teste · <a href="#kit">mostruário</a></p>
   `);
 
   ctx.acoes({
@@ -375,6 +384,7 @@ async function render(ctx) {
     },
     exportar: () => fluxoExportar(),
     importar: () => fluxoImportar(),
+    ...acoesDoOutroLink({ exportar: fluxoExportar }),
     apagar: async () => {
       if (await fluxoApagar()) ctx.ir('entrar');
     },

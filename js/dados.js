@@ -86,21 +86,52 @@ export const PENDENCIA_DE_PAGAMENTO_QUE_SAI = Object.freeze({
 });
 
 /**
+ * A cópia congelada da planilha na cópia que sai: sem os totais de mão de obra (com uma pessoa só, eles são a folha
+ * dela) e sem o que deixa calcular esses totais (o realizado e o saldo da obra e de cada etapa, que somam a mão de
+ * obra paga). Ficam o orçado, as compras, o avanço e os itens (o realizado de um item é só compra).
+ */
+function planilhaQueSai(planilha) {
+  if (!planilha || typeof planilha !== 'object') return planilha;
+  const copia = { ...planilha };
+  if (planilha.resumo && typeof planilha.resumo === 'object') {
+    copia.resumo = { ...planilha.resumo, maoDeObra: null, realizado: null, saldo: null };
+  }
+  if (Object.hasOwn(planilha, 'maoDeObraSemEtapa')) copia.maoDeObraSemEtapa = null;
+  if (Object.hasOwn(planilha, 'adiantamentos')) copia.adiantamentos = null;
+  if (Array.isArray(planilha.etapas)) {
+    copia.etapas = planilha.etapas.map((e) => (e && typeof e === 'object' ? { ...e, maoDeObraPaga: null, realizado: null, saldo: null } : e));
+  }
+  if (planilha.semEtapa && typeof planilha.semEtapa === 'object' && Object.hasOwn(planilha.semEtapa, 'realizado')) {
+    // O realizado sem etapa soma compras sem item com a mão de obra sem etapa.
+    copia.semEtapa = { ...planilha.semEtapa, realizado: null };
+  }
+  return copia;
+}
+
+/**
  * O fechamento da semana na cópia que sai: a pendência de pagamento vai sem nome, valor nem pessoa, e o gasto da
  * semana vai sem a parte da equipe (pagamentos, vales, ajustes e o total, que com uma pessoa só seria a folha dela).
- * No aparelho o documento continua inteiro.
+ * O total gasto e o saldo do resumo e os totais de mão de obra da cópia congelada da planilha também vão vazios
+ * (planilhaQueSai). No aparelho o documento continua inteiro.
  */
 function fechamentoQueSai(doc) {
   let copia = doc;
   if (Array.isArray(doc.pendencias) && doc.pendencias.some((p) => p && p.tipo === 'pagamento')) {
     copia = { ...copia, pendencias: doc.pendencias.map((p) => (p && p.tipo === 'pagamento' ? { ...PENDENCIA_DE_PAGAMENTO_QUE_SAI } : p)) };
   }
-  const gasto = doc.resumo && typeof doc.resumo === 'object' ? doc.resumo.gastoDaSemana : null;
-  if (gasto && typeof gasto === 'object') {
-    const semEquipe = { ...gasto, pagamentos: null, vales: null, total: null };
-    if (Object.hasOwn(gasto, 'ajustes')) semEquipe.ajustes = null;
-    copia = { ...copia, resumo: { ...doc.resumo, gastoDaSemana: semEquipe } };
+  if (doc.resumo && typeof doc.resumo === 'object') {
+    const resumo = { ...doc.resumo };
+    const gasto = doc.resumo.gastoDaSemana;
+    if (gasto && typeof gasto === 'object') {
+      const semEquipe = { ...gasto, pagamentos: null, vales: null, total: null };
+      if (Object.hasOwn(gasto, 'ajustes')) semEquipe.ajustes = null;
+      resumo.gastoDaSemana = semEquipe;
+    }
+    if (Object.hasOwn(resumo, 'totalGasto')) resumo.totalGasto = null;
+    if (Object.hasOwn(resumo, 'saldo')) resumo.saldo = null;
+    copia = { ...copia, resumo };
   }
+  if (doc.planilha && typeof doc.planilha === 'object') copia = { ...copia, planilha: planilhaQueSai(doc.planilha) };
   return copia;
 }
 
@@ -108,7 +139,7 @@ function fechamentoQueSai(doc) {
  * Campos que saem mudados (fechamentoQueSai): no que chega de fora, vale o que já está neste aparelho, como nos
  * campos que saem vazios.
  */
-export const CAMPOS_QUE_SAEM_MUDADOS = Object.freeze({ fechamentos: Object.freeze(['pendencias', 'resumo']) });
+export const CAMPOS_QUE_SAEM_MUDADOS = Object.freeze({ fechamentos: Object.freeze(['pendencias', 'resumo', 'planilha']) });
 
 /**
  * Cópia que vai para a fila de envio: sem os campos só do aparelho, com os campos pessoais vazios e, no fechamento,

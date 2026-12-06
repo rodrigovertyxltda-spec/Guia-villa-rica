@@ -21,7 +21,7 @@
   color: var(--texto);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 0.92rem;
+  font-size: var(--letra-p);
 }
 .mensagens-saida {
   margin-left: var(--e5);

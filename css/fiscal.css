@@ -10,7 +10,7 @@
 
 .fiscal-subtitulo {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--letra);
   font-weight: 700;
 }
 

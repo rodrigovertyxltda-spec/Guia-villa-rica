@@ -57,6 +57,13 @@ async function render(ctx) {
       ${ui.nota({ tipo: 'perigo', texto: 'Não deu para gravar. Tente de novo.' })}
       ${ui.nota({ tipo: 'ok', texto: 'Guardado neste aparelho.' })}`)}
 
+    ${ui.secao('Organização da tela', html`
+      <p class="explica">Uma linha só de explicação embaixo do título (ui.explica).</p>
+      ${ui.nota({ tipo: 'info', texto: 'Recado que dá para esconder: "Entendi" guarda que foi lido, por conta.', entendi: 'kit-mostruario' })}
+      ${ui.comoFunciona(html`<p>A explicação maior fica aqui, fechada (ui.comoFunciona).</p>`)}
+      ${ui.maisOpcoes(html`${ui.botao({ rotulo: 'Ação rara', acao: 'avisar', tipo: 'secundario', largo: true })}`)}
+      <p class="mudo">O botão principal da tela (ui.acaoPrincipal) fica embaixo, sempre no mesmo lugar.</p>`)}
+
     ${ui.secao('Folha, perguntas e avisos', html`<div class="acoes">
       ${ui.botao({ rotulo: 'Abrir folha', acao: 'folha', tipo: 'secundario', largo: true })}
       ${ui.botao({ rotulo: 'Confirmar (sim ou não)', acao: 'confirmar', tipo: 'secundario', largo: true })}
@@ -77,6 +84,7 @@ async function render(ctx) {
       <p class="mudo">Texto secundário, para o que é detalhe.</p>
       <p class="rotulo">Rótulo pequeno em JetBrains Mono</p>
       <p class="cor-ok">Cor de confirmação</p><p class="cor-alerta">Cor de atenção</p><p class="cor-perigo">Cor de erro</p>`)}
+    ${ui.acaoPrincipal(ui.botao({ rotulo: 'Botão principal', acao: 'avisar', largo: true }))}
   `);
 
   ctx.acoes({

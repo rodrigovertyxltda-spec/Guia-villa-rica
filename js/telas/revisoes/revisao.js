@@ -29,6 +29,7 @@ import {
   revisaoSemPreco, textoDoImpacto, SEM_PRECO,
   revisaoNaoEncontrada, semRevisoesParaOPapel, textoMudo, LINHAS_POR_VEZ,
 } from './comum.js';
+import { campoComVoz } from '../voz.js';
 
 // Quantas linhas da R00 mostrar, por revisão (vale enquanto o app está aberto).
 const linhasDaR00 = new Map();
@@ -171,7 +172,7 @@ function folhaDeIncluir(ctx, { obra, revisao, lido }) {
   const f = folha({
     titulo: 'Incluir item novo',
     conteudo: html`<form data-acao="incluir-item" class="pilha" novalidate data-folha-incluir>
-      ${campo({ rotulo: 'Nome do item', nome: 'descricao', obrigatorio: true, maximo: 200, exemplo: 'Viga de concreto 15x30' })}
+      ${campoComVoz({ rotulo: 'Nome do item', nome: 'descricao', obrigatorio: true, maximo: 200, exemplo: 'Viga de concreto 15x30' })}
       <div class="revisoes-dupla">
         ${campo({ rotulo: 'Quantidade', nome: 'quantidade', modo: 'decimal', obrigatorio: true, exemplo: '12,5' })}
         ${campo({ rotulo: 'Unidade', nome: 'unidade', obrigatorio: true, maximo: 20, exemplo: 'un' })}

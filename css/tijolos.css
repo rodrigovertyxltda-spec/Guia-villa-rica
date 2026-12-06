@@ -31,6 +31,11 @@
 .tijolos-plano > p { margin: 0; overflow-wrap: anywhere; }
 .tijolos-plano > p + p { margin-top: var(--e1); }
 
+/* As duas partes do saldo: "Do mês: 35 · renovam em 05/01, não acumulam" e "Comprados: 100 · não vencem". */
+.tijolos-divisao { margin-top: var(--e2); }
+.tijolos-divisao > p { margin: 0; overflow-wrap: anywhere; }
+.tijolos-divisao > p + p { margin-top: var(--e1); }
+
 /* Uso do plano no ciclo ("3 de 5 usadas · renova em 24/01"). */
 .tijolos-uso { margin-top: var(--e3); }
 .tijolos-uso > .rotulo { margin: 0 0 var(--e1); overflow-wrap: anywhere; }

@@ -16,6 +16,7 @@ import { ACAO_DO_BOTAO_DA_COTACAO, DIAS_DO_CICLO } from '../../nucleo/tijolos.js
 import { horasEntre, somarDias, diaDoInstante, ehDia } from '../../nucleo/datas.js';
 import { temDocumento } from '../../nucleo/privacidade.js';
 import { exigir, lojasConhecidas, lojasPorId } from './comum.js';
+import { fotosDosPedidos, arquivosDasFotos, podeMandarArquivos, mandarComFotos } from './fotos-do-pedido.js';
 
 /** A cotação pelo app vai para até 3 lojas (seção 5.11). */
 export const LOJAS_PELO_APP = 3;
@@ -29,13 +30,33 @@ export const MOTIVO_DA_DEVOLUCAO = 'Cotação pelo app sem resposta em 24 horas:
 /**
  * Texto da mensagem para a loja (o mesmo para todas as lojas da cotação).
  * `complemento`: o de complementoDaCotacao(obra), quando quem chama já leu (várias cotações de uma vez).
+ * `opcoes.avisoDeFoto`: põe a linha "Tem foto da lista: peça para o comprador mandar." (pedido com foto, e este
+ * aparelho não manda a foto junto com a mensagem). Sem a opção, o app confere sozinho (fotosDaCotacao).
  */
-export async function textoDaCotacao(cotacao, obra, pedidos = null, complemento = undefined) {
+export async function textoDaCotacao(cotacao, obra, pedidos = null, complemento = undefined, opcoes = {}) {
   const [lista, extra] = await Promise.all([
     pedidos || dados.listar('pedidos', { obra: cotacao.obra }),
     complemento === undefined ? complementoDaCotacao(obra) : complemento,
   ]);
-  return mensagemDeCotacao({ cotacao, obra, pedidos: lista, complemento: extra });
+  const avisoDeFoto = typeof opcoes.avisoDeFoto === 'boolean' ? opcoes.avisoDeFoto : (await fotosDaCotacao(cotacao, lista)).avisoDeFoto;
+  return mensagemDeCotacao({ cotacao, obra, pedidos: lista, complemento: extra, avisoDeFoto });
+}
+
+/**
+ * As fotos dos pedidos da cotação e como elas vão para a loja: com o aparelho que manda arquivo junto
+ * (navigator.canShare com files), "Mandar com as fotos"; sem, a mensagem avisa que tem foto e o app oferece salvar.
+ * A foto que ainda não chegou a este aparelho conta como "não vai junto": a mensagem avisa que tem foto.
+ * @param {object} cotacao
+ * @param {object[]} pedidos os da obra (ou os da cotação)
+ * @returns {Promise<{ids: string[], arquivos: File[], comFotos: boolean, avisoDeFoto: boolean}>}
+ */
+export async function fotosDaCotacao(cotacao, pedidos) {
+  const daCotacao = (pedidos || []).filter((p) => vale(p) && (cotacao.pedidos || []).includes(p.id) && p.situacao !== 'cancelado');
+  const ids = fotosDosPedidos(daCotacao);
+  if (!ids.length) return { ids, arquivos: [], comFotos: false, avisoDeFoto: false };
+  const arquivos = podeMandarArquivos() ? await arquivosDasFotos(ids) : [];
+  const comFotos = arquivos.length === ids.length && podeMandarArquivos(arquivos);
+  return { ids, arquivos: comFotos ? arquivos : [], comFotos, avisoDeFoto: !comFotos };
 }
 
 // Linha com cara de endereço (rua, avenida, CEP…) não vai na mensagem: endereço completo nunca sai por link (regra 6).
@@ -254,6 +275,46 @@ export async function abrirNoWhatsApp(ctx, cotacaoId, lojaId) {
       tipo: 'ok',
       acao: { rotulo: 'Abrir o WhatsApp', fn: () => whatsapp.abrir(link.link) },
     });
+  }
+  return true;
+}
+
+/**
+ * "Mandar com as fotos" de uma loja (o aparelho manda arquivo junto com o texto): na primeira vez envia a cotação
+ * (o débito é o do WhatsApp, pela porta única); depois abre a folha de compartilhar do aparelho com a mensagem e as
+ * fotos (a pessoa escolhe o WhatsApp e a loja). O texto passa pela mesma conferência do link (sem CPF nem Pix).
+ * Se o aparelho recusar porque o toque "já passou", o aviso traz o botão para mandar num toque novo.
+ * @param {{texto: string, arquivos: File[]}} o
+ */
+export async function mandarComAsFotos(ctx, cotacaoId, lojaId, o) {
+  const cotacao = await dados.ler('cotacoes', cotacaoId);
+  if (!cotacao || !vale(cotacao) || cotacao.obra !== ctx.obraId) return false;
+  const loja = lojasPorId(await lojasConhecidas(ctx.obra)).get(lojaId);
+  if (!lojaTemWhatsApp(loja)) {
+    aviso('Esta loja não tem WhatsApp cadastrado. Cadastre o número da loja ou use "simular resposta".', { tipo: 'erro' });
+    return false;
+  }
+  if (!o.arquivos || !o.arquivos.length) {
+    aviso('As fotos não estão neste aparelho.', { tipo: 'erro' });
+    return false;
+  }
+  const conferido = await linkParaLoja(loja, o.texto, ctx.obra);
+  if (!conferido.ok) {
+    aviso(whatsapp.TEXTO_DO_MOTIVO[conferido.motivo] || 'Não deu para montar a mensagem.', { tipo: 'erro' });
+    return false;
+  }
+  const envio = await enviarNoPrimeiroToque(ctx, cotacaoId, 'abrir-whatsapp', { loja: lojaId });
+  if (!envio.ok) return false;
+  const mandar = () => mandarComFotos({ texto: o.texto, arquivos: o.arquivos, titulo: `Cotação nº ${cotacao.numero}` });
+  const como = await mandar();
+  await guardarMensagemDeSaida(envio.cotacao, loja, o.texto);
+  if (como === 'falhou') {
+    aviso(envio.agora ? 'Cotação enviada. Toque para mandar a mensagem com as fotos.' : 'Toque para mandar a mensagem com as fotos.', {
+      tipo: 'info',
+      acao: { rotulo: 'Mandar com as fotos', fn: () => mandar() },
+    });
+  } else if (envio.agora) {
+    aviso('Cotação enviada. Escolha o WhatsApp e a loja para mandar a mensagem com as fotos.', { tipo: 'ok' });
   }
   return true;
 }

@@ -94,8 +94,8 @@ export async function arquivoDoRelatorio(fechamento, obra, opcoes = {}) {
   // 2. Total gasto × orçado
   pdf.titulo('Total gasto × orçado');
   pdf.linha(`Orçamento da obra${comSelo}`, orcado(resumo.orcado));
-  pdf.linha('Total gasto até a semana', reais(resumo.realizado));
-  pdf.linha(`Saldo (orçado - gasto)${comSelo}`, orcado(resumo.saldo));
+  pdf.linha('Total gasto até a semana', daEquipe(resumo.realizado));
+  pdf.linha(`Saldo (orçado - gasto)${comSelo}`, resumo.saldo === null && !semReferencia ? daEquipe(null) : orcado(resumo.saldo));
   if (typeof resumo.percentualConfirmado === 'number') pdf.linha('Parte confirmada do orçamento', `${resumo.percentualConfirmado}%`);
   pdf.texto('Compra e pagamento nunca mudam o orçamento: aparecem como gasto.', { mudo: true, tamanho: 9 });
 

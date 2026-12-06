@@ -26,6 +26,10 @@ export const SITUACOES_EM_ABERTO = Object.freeze(['pedido', 'cotando']);
 export const FRASE_ACIMA_DO_ESTIMADO = 'acima da estimativa';
 export const FRASE_ACIMA_DO_PROJETO = 'acima do projeto';
 export const FRASE_FORA_DA_LISTA = 'fora da lista da obra';
+/** Quantas fotos (da lista escrita ou do material) um pedido leva. */
+export const FOTOS_POR_PEDIDO = 5;
+/** Linha que entra na mensagem da loja quando o pedido tem foto e o celular não manda arquivo junto. */
+export const FRASE_TEM_FOTO = 'Tem foto da lista: peça para o comprador mandar.';
 /** Raio padrão e raio ampliado das lojas credenciadas, em km. */
 export const RAIO_PADRAO_KM = 15;
 export const RAIO_AMPLIADO_KM = 30;
@@ -186,29 +190,85 @@ export function alertasDoPedido(linhas, contexto) {
 }
 
 /**
+ * Ids das fotos de um pedido: só texto não vazio, sem repetir, no máximo FOTOS_POR_PEDIDO.
+ * @param {unknown} fotos
+ * @returns {string[]}
+ */
+export function fotosDoPedido(fotos) {
+  if (!Array.isArray(fotos)) return [];
+  return [...new Set(fotos.filter((f) => typeof f === 'string' && f.trim() !== ''))].slice(0, FOTOS_POR_PEDIDO);
+}
+
+/**
+ * Pedido por foto que ainda espera o comprador montar os itens (só a foto da lista, sem linha).
+ * @param {Pedido|null|undefined} pedido
+ * @returns {boolean}
+ */
+export function esperaItens(pedido) {
+  return Boolean(pedido) && pedido.porFoto === true && (pedido.itens || []).length === 0
+    && pedido.situacao === 'pedido' && !pedido.cotacao;
+}
+
+// A linha como fica no pedido. `material`: o material do catálogo (dados/materiais.json) que o leitor achou, para
+// quem compra saber a bitola ou a medida (só um id de texto; quem não tem, não grava).
+function linhaGravada(l) {
+  return {
+    item: l.item ?? null, codigo: l.codigo ?? '', descricao: l.descricao ?? '', unidade: l.unidade ?? '', quantidade: l.quantidade,
+    ...(typeof l.material === 'string' && /^[a-z0-9-]{1,60}$/.test(l.material) ? { material: l.material } : {}),
+  };
+}
+
+/**
  * Pedido novo, já com os alertas calculados. Linhas iguais dentro do pedido são somadas.
+ * Pedido com foto (`fotos`: ids dos arquivos, até 5) pode vir sem linha: é o "pedido por foto" (`porFoto`),
+ * e o comprador monta os itens depois (itensDoPedidoPorFoto). Sem linha e sem foto, não há pedido.
  * @param {{obra: string, quem: string, quemNome: string, itens: LinhaDePedido[], urgente?: boolean,
- *   paraQuando?: string|null, novoId: () => string, agora?: string}} dados
+ *   paraQuando?: string|null, novoId: () => string, agora?: string, fotos?: string[]}} dados
  * @param {{itens: Item[], pedidos?: Pedido[], compras?: Compra[]}} contexto
  * @returns {Pedido}
  */
 export function novoPedido(dados, contexto) {
-  const linhas = juntarLinhas(dados.itens).filter((linha) => linha.quantidade > 0);
-  if (linhas.length === 0) throw new Error('o pedido precisa de pelo menos um item com quantidade');
+  const linhas = juntarLinhas(dados.itens || []).filter((linha) => linha.quantidade > 0);
+  const fotos = fotosDoPedido(dados.fotos);
+  if (linhas.length === 0 && fotos.length === 0) throw new Error('o pedido precisa de pelo menos um item com quantidade');
+  const extras = {};
+  if (fotos.length) extras.fotos = fotos;
+  if (linhas.length === 0) extras.porFoto = true;
   return {
+    ...extras,
     id: dados.novoId(),
     obra: dados.obra,
     quem: dados.quem,
     quemNome: dados.quemNome ?? '',
-    itens: linhas.map((l) => ({
-      item: l.item ?? null, codigo: l.codigo ?? '', descricao: l.descricao ?? '', unidade: l.unidade ?? '', quantidade: l.quantidade,
-    })),
+    itens: linhas.map(linhaGravada),
     urgente: dados.urgente === true,
     paraQuando: ehDia(dados.paraQuando) ? dados.paraQuando : null,
     situacao: 'pedido',
     cotacao: null,
     alertas: alertasDoPedido(linhas, contexto).map(({ tipo, texto, frase, item }) => ({ tipo, texto, frase, item })),
     criadoEm: dados.agora ?? null,
+  };
+}
+
+/**
+ * O comprador montou os itens de um pedido por foto: o pedido ganha as linhas e os alertas (como um pedido
+ * novo) e fica pronto para virar cotação (encaminharPedido). As fotos continuam no pedido.
+ * @param {Pedido} pedido
+ * @param {LinhaDePedido[]} linhas
+ * @param {{itens: Item[], pedidos?: Pedido[], compras?: Compra[]}} contexto
+ * @param {{agora?: string}} [opcoes]
+ * @returns {Pedido}
+ */
+export function itensDoPedidoPorFoto(pedido, linhas, contexto, opcoes = {}) {
+  if (!esperaItens(pedido)) throw new Error('só pedido por foto sem itens recebe os itens');
+  const juntas = juntarLinhas(linhas || []).filter((linha) => linha.quantidade > 0);
+  if (juntas.length === 0) throw new Error('o pedido precisa de pelo menos um item com quantidade');
+  const outros = { ...contexto, pedidos: (contexto.pedidos || []).filter((p) => p.id !== pedido.id) };
+  return {
+    ...pedido,
+    itens: juntas.map(linhaGravada),
+    alertas: alertasDoPedido(juntas, outros).map(({ tipo, texto, frase, item }) => ({ tipo, texto, frase, item })),
+    atualizadoEm: opcoes.agora ?? pedido.atualizadoEm,
   };
 }
 
@@ -343,9 +403,11 @@ function linhasDoComplemento(linhas) {
  * Texto da mensagem de cotação para a loja: o que é, para quando, a cidade e que a compra
  * precisa de nota fiscal. Nunca leva CPF, CNPJ nem endereço completo: os dados da nota vão
  * só para a loja escolhida, na hora da compra.
- * @param {{cotacao: Cotacao, obra: Obra, pedidos?: Pedido[], complemento?: {instrucoes?: string[], assinatura?: string[]}}} dados
+ * @param {{cotacao: Cotacao, obra: Obra, pedidos?: Pedido[], complemento?: {instrucoes?: string[], assinatura?: string[]},
+ *   avisoDeFoto?: boolean}} dados
  *   pedidos: os da cotação, para o prazo; complemento: instruções de cotação e assinatura da casa (até 10 linhas
- *   cada), que quem chama já limpou de endereço e de dado que não sai por link
+ *   cada), que quem chama já limpou de endereço e de dado que não sai por link; avisoDeFoto: põe a linha
+ *   FRASE_TEM_FOTO quando algum pedido da cotação tem foto (o celular não manda a foto junto com o texto)
  * @returns {string}
  */
 export function mensagemDeCotacao(dados) {
@@ -371,6 +433,7 @@ export function mensagemDeCotacao(dados) {
     'A compra precisa de nota fiscal.',
     'Pode responder com o preço de cada item, o prazo de entrega e o frete?',
   ];
+  if (dados.avisoDeFoto === true && dosPedidos.some((p) => fotosDoPedido(p.fotos).length > 0)) texto.splice(linhas.length + 2, 0, '', FRASE_TEM_FOTO);
   // Instruções de cotação e assinatura da casa (dados de compra do cofre), já sem endereço, CPF nem Pix.
   const complemento = dados.complemento || {};
   const instrucoes = linhasDoComplemento(complemento.instrucoes);
@@ -559,10 +622,10 @@ export function placarDeIndicacoes(dados) {
  * O que quem pediu pode ver: só os itens e o andamento. Sem preço, sem loja, sem alerta.
  * @param {Pedido} pedido
  * @returns {{id: string, itens: Array<{descricao: string, unidade: string, quantidade: number}>,
- *   urgente: boolean, paraQuando: string|null, situacao: string, criadoEm: string|null}}
+ *   urgente: boolean, paraQuando: string|null, situacao: string, criadoEm: string|null, fotos?: string[]}}
  */
 export function visaoDeQuemPediu(pedido) {
-  return {
+  const visao = {
     id: pedido.id,
     itens: (pedido.itens || []).map((l) => ({ descricao: l.descricao, unidade: l.unidade, quantidade: l.quantidade })),
     urgente: pedido.urgente === true,
@@ -570,6 +633,10 @@ export function visaoDeQuemPediu(pedido) {
     situacao: pedido.situacao,
     criadoEm: pedido.criadoEm ?? null,
   };
+  // As fotos são de quem pediu: aparecem para ele também (só quando há).
+  const fotos = fotosDoPedido(pedido.fotos);
+  if (fotos.length) visao.fotos = fotos;
+  return visao;
 }
 
 /**

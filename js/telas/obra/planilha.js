@@ -12,6 +12,9 @@ import { novoPdf } from '../../pdf.js';
 import { entregarArquivo } from '../../compartilhar.js';
 import { html, cru, cartao, lista, secao, botao, nota, linhaValor, progresso, selo, dinheiro, mes } from '../../ui.js';
 import { lerDaObra, seloDePreco, semPermissaoDeValores, rotaDoItem } from './comum.js';
+import { medidasDaObra } from './medidas.js';
+import * as bases from '../../bases.js';
+import { avisoDoCusto } from '../../nucleo/referencias.js';
 
 /** Linhas de item desenhadas de cada vez dentro de uma etapa da planilha. */
 const LINHAS_POR_VEZ = 40;
@@ -50,7 +53,8 @@ const reais = (centavos) => (centavos === null || centavos === undefined ? '' : 
 
 /** Arquivo PDF da planilha: resumo, tabela por etapa e os itens de cada etapa. */
 export async function arquivoPdf(obra) {
-  const { p, simulado } = await montar(obra);
+  const { p, simulado, lido } = await montar(obra);
+  const medidas = medidasDaObra(obra, lido.locais);
   const r = p.resumo;
   // Obra do pacote sem tabela: valor orçado vira "sem preço de referência", nunca R$ 0,00.
   const orcado = (centavos) => (p.semReferencia ? SEM_PRECO_DE_REFERENCIA : reais(centavos));
@@ -62,6 +66,16 @@ export async function arquivoPdf(obra) {
     simulado,
   });
   if (p.exemplo) pdf.selo(SELO_PRECO_DE_EXEMPLO);
+  // No topo: terreno (quando foi informado), construção, quartos e banheiros, e a área de cada cômodo.
+  const linhasDeMedida = [medidas.terreno, medidas.construcao, medidas.areaConstruida, medidas.quartos].filter(Boolean);
+  if (linhasDeMedida.length || medidas.comodos.length) {
+    pdf.titulo('Medidas da obra');
+    for (const linha of linhasDeMedida) pdf.texto(linha);
+    if (medidas.comodos.length) {
+      pdf.texto('Cômodos', { forte: true });
+      pdf.tabela([{ titulo: 'Cômodo', largura: 4 }, { titulo: 'Área', largura: 2, alinhar: 'direita' }], medidas.comodos.map((c) => [c.nome, c.area]));
+    }
+  }
   pdf.titulo('Resumo');
   pdf.linha('Orçamento da obra', orcado(r.orcado));
   pdf.linha('Faixa de custo', p.semReferencia ? SEM_PRECO_DE_REFERENCIA : `${reais(r.minimo)} a ${reais(r.maximo)}`);
@@ -154,9 +168,29 @@ export async function renderPlanilha(ctx, obraId) {
   }
   ctx.observar(['itens', 'etapas', 'locais', 'compras', 'pagamentos', 'vales', 'combinados', 'obras']);
   const { obra } = ctx;
-  const { p } = await montar(obra);
+  const { p, lido } = await montar(obra);
   const r = p.resumo;
   const seloExemplo = seloDePreco(obra);
+  const medidas = medidasDaObra(obra, lido.locais);
+  const linhasDeMedida = [
+    ['terreno', medidas.terreno], ['construcao', medidas.construcao], ['area-construida', medidas.areaConstruida], ['quartos', medidas.quartos],
+  ].filter(([, texto]) => texto);
+  const cartaoDeMedidas = linhasDeMedida.length || medidas.comodos.length ? html`<div data-medidas-da-obra>${cartao({
+    titulo: 'Medidas da obra',
+    conteudo: html`
+      ${linhasDeMedida.map(([chave, texto]) => html`<p data-medida="${chave}">${texto}</p>`)}
+      ${medidas.comodos.length ? html`<p class="forte medidas-comodos-titulo">Cômodos</p>
+        <ul class="lista" data-comodos>${medidas.comodos.map((c) => html`<li><div class="lista-item"><span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">${c.nome}</span></span><span class="lista-lado" data-area-do-comodo>${c.area}</span></span></div></li>`)}</ul>` : ''}`,
+  })}</div>` : '';
+  // Total bem acima ou bem abaixo do comum por m² para o tipo e o padrão (dados/referencias.json): referência, nunca
+  // regra. Só o texto, sem valor; a tela já é de quem vê preços.
+  const referencias = p.semReferencia ? null : await bases.referencias().catch(() => null);
+  const avisoDoTotal = referencias
+    ? avisoDoCusto({ tipo: obra.tipo, padrao: obra.padrao || obra.parametros?.padrao, total: r.orcado, parametros: obra.parametros }, referencias)
+    : null;
+  const caixaDoAvisoDoCusto = avisoDoTotal
+    ? html`<div data-aviso-do-custo="${avisoDoTotal.direcao}">${nota({ tipo: 'alerta', texto: avisoDoTotal.texto })}</div>`
+    : '';
   const abertas = new Map();
   const etapasComItens = p.etapas.filter((e) => e.itens.length || e.realizado);
 
@@ -201,6 +235,8 @@ export async function renderPlanilha(ctx, obraId) {
   </details>`;
 
   ctx.mostrar(html`
+    ${caixaDoAvisoDoCusto}
+    ${cartaoDeMedidas}
     ${resumo}
     ${p.exemplo ? '' : nota({ tipo: 'info', texto: 'Esta obra não tem tabela de preços: vale o preço que alguém da obra informou.' })}
     ${arquivos}
@@ -237,7 +273,7 @@ export async function renderPlanilha(ctx, obraId) {
     const estado = el.closest('[data-arquivo]').querySelector('[data-estado-do-arquivo]');
     const r = await entregarArquivo({ blob: pronto.blob, nome: pronto.nome, titulo: 'Planilha da obra', avisar: false });
     if (r.como === 'indisponivel') {
-      estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
+      estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: r.texto || 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
     } else if (r.como !== 'desistiu') {
       estado.innerHTML = html`<div data-arquivo-entregue="${tipo}">${nota({ tipo: 'ok', texto: r.como === 'baixado' ? 'Arquivo salvo.' : 'Arquivo enviado.' })}</div>`.toString();
     }

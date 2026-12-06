@@ -7,15 +7,19 @@
 // número nenhum.
 // Plano: os Tijolos do app entram por ciclo de 30 dias. O ciclo 1 entra na liberação, junto com a assinatura;
 // os outros (no anual) entram com creditarCiclosPendentes, na abertura do app e antes de gastar.
+// Plano Obra (decisão do dono, 06/12/2026): o único à venda; os Tijolos do app dele não acumulam (cada crédito vale
+// até o fim do seu ciclo, `vence`). Os planos antigos (Plano Básico e Plano Construtor) continuam para quem já tem,
+// até o fim do que pagou, mas não se assinam nem se renovam.
 // A interface está descrita em docs/interfaces.md.
 
 import * as dados from '../dados.js';
 import * as sessao from '../sessao.js';
 import { creditar, extrato, tabelaDeTijolos, creditarCiclosPendentes as creditarPendentesDaConta } from '../permissoes.js';
 import {
-  tijolosDoPlano, plantasDoPlano, planoVigente, planoDaTabela, pacoteDaTabela, creditoDoPedido, precoDoPedido, PERIODOS,
-  montarPedido, assinaturaDoPedido, inicioDoPedido, planoPertoDoFim, situacaoDoPlano, movimento as montarMovimento, saldo as somarExtrato,
-  TEXTO_LIBERADO_POR_SENHA, idDoCredito, alvoDoCiclo, itemForaDaTabela, motivoDoCreditoDoPlano, NOMES_DOS_TIPOS,
+  tijolosDoPlano, plantasDoPlano, planoVigente, planoAVenda, pacoteDaTabela, creditoDoPedido, precoDoPedido, PERIODOS,
+  montarPedido, assinaturaDoPedido, inicioDoPedido, planoPertoDoFim, situacaoDoPlano, movimento as montarMovimento, separarSaldo,
+  TEXTO_LIBERADO_POR_SENHA, idDoCredito, alvoDoCiclo, itemForaDaTabela, motivoDoCreditoDoPlano, NOMES_DOS_TIPOS, tijolosVencem,
+  fimDoCicloDoPedido,
 } from '../nucleo/tijolos.js';
 import { liberacaoValida, consegueConferir, conferirSenha, lerTentativas, esperaRestante, aposErro, ancorarEspera } from '../nucleo/liberacao.js';
 import { lerInstalacao } from '../instalacao.js';
@@ -35,20 +39,22 @@ const MEIOS = Object.freeze([
 ]);
 
 /**
- * Planos que existem, como estão em dados/tijolos.json.
- * @returns {Promise<{id: string, nome: string, tijolosPorMes: number, plantas3d: number, preco: number|null, precoAnual: number|null,
- *   textoAnual: string, logoNoRelatorio: boolean, incluso: string[], limites: Record<string, number>,
- *   usoJusto: Record<string, number>, sugerido: true}[]>} preco (por mês) e precoAnual em centavos; null: a definir;
- *   tijolosPorMes: Tijolos do app a cada ciclo de 30 dias; plantas3d: plantas 3D incluídas por ciclo;
- *   limites[acao]: quantas vezes por ciclo a ação sai pelo custo de assinante (vazio = o plano não limita nada);
- *   usoJusto: o uso justo do plano (por enquanto só texto na tela: a conta vem com a IA de verdade).
+ * Planos à venda, como estão em dados/tijolos.json (lista "planos"; os planos antigos não entram).
+ * @returns {Promise<{id: string, nome: string, tijolosPorMes: number, tijolosVencem: boolean, plantas3d: number,
+ *   preco: number|null, precoAnual: number|null, textoAnual: string, logoNoRelatorio: boolean, incluso: string[],
+ *   limites: Record<string, number>, sugerido: true}[]>} preco (por mês) e precoAnual em centavos; null: a definir;
+ *   tijolosPorMes: Tijolos do app a cada ciclo de 30 dias (no lugar dos grátis do mês); tijolosVencem: eles não
+ *   acumulam (o que sobra vence no fim do ciclo); plantas3d: plantas 3D incluídas por ciclo;
+ *   limites[acao]: o uso justo: quantas vezes por ciclo a ação sai pelo custo de assinante (vazio = o plano não
+ *   limita nada).
  */
 export async function planos() {
   const tabela = await tabelaDeTijolos();
-  return (Array.isArray(tabela.planos) ? tabela.planos : []).map((p) => ({
+  return (Array.isArray(tabela.planos) ? tabela.planos : []).filter((p) => p && planoAVenda(p.id, tabela)).map((p) => ({
     id: p.id,
     nome: p.nome || p.id,
     tijolosPorMes: tijolosDoPlano(p.id, tabela),
+    tijolosVencem: tijolosVencem(p.id, tabela),
     plantas3d: plantasDoPlano(p.id, tabela),
     preco: p.preco ?? null,
     precoAnual: p.precoAnual ?? null,
@@ -56,7 +62,6 @@ export async function planos() {
     logoNoRelatorio: p.logoNoRelatorio === true,
     incluso: Array.isArray(p.incluso) ? [...p.incluso] : [],
     limites: { ...(p.limites || {}) },
-    usoJusto: { ...(p.usoJusto || {}) },
     sugerido: true,
   }));
 }
@@ -82,8 +87,9 @@ export async function avulsos() {
 }
 
 /**
- * Credita os Tijolos do app dos ciclos do plano que já começaram e faltam (no anual, um a cada 30 dias), em UMA
- * transação e sem repetir. O app chama na abertura (js/app.js) e a porta chama antes de gastar.
+ * Renovação do mês da conta: o que venceu dos Tijolos do app do mês sai, os ciclos do plano que já começaram entram
+ * (no anual, um a cada 30 dias) e, sem plano, os grátis do ciclo de hoje; em UMA transação e sem repetir. O app chama
+ * na abertura (js/app.js) e a porta chama antes de gastar.
  * @param {string} [contaId] padrão: a conta ativa
  * @returns {Promise<object[]>} os movimentos gravados agora
  */
@@ -94,7 +100,7 @@ export async function creditarCiclosPendentes(contaId = null) {
 
 /**
  * Situação da conta ativa.
- * @returns {Promise<{plano: 'nenhum'|'inicial'|'maior', periodo: 'mensal'|'anual'|null, desde: string|null, ate: string|null, assinante: boolean}>}
+ * @returns {Promise<{plano: 'nenhum'|'obra'|'inicial'|'maior', periodo: 'mensal'|'anual'|null, desde: string|null, ate: string|null, assinante: boolean}>}
  *   plano: o que está valendo hoje (plano vencido já volta como 'nenhum').
  */
 export async function estado() {
@@ -107,9 +113,10 @@ export async function estado() {
 
 /**
  * Situação do plano da conta ativa para a tela de Tijolos: nome do plano, período, até quando vale, quantos dias
- * faltam e, quando o plano venceu, o último dia em que valeu (`venceuEm`).
- * @returns {Promise<{plano: 'nenhum'|'inicial'|'maior', nome: string, periodo: 'mensal'|'anual'|null, desde: string|null,
- *   ate: string|null, dias: number|null, venceuEm: string|null}>}
+ * faltam e, quando o plano venceu, o último dia em que valeu (`venceuEm`). antigo: o plano saiu da venda (Plano Básico
+ * ou Plano Construtor): vale até o fim do que foi pago e não se renova.
+ * @returns {Promise<{plano: 'nenhum'|'obra'|'inicial'|'maior', nome: string, periodo: 'mensal'|'anual'|null, desde: string|null,
+ *   ate: string|null, dias: number|null, venceuEm: string|null, antigo: boolean}>}
  */
 export async function situacao() {
   const [conta, tabela] = await Promise.all([sessao.contaAtiva(), tabelaDeTijolos()]);
@@ -119,7 +126,7 @@ export async function situacao() {
 /**
  * O plano da conta ativa está perto do fim? É o que o cartão de aviso da tela inicial mostra, nos sete dias
  * antes do fim (e no último dia).
- * @returns {Promise<{plano: 'inicial'|'maior', ate: string, dias: number}|null>} dias: quantos faltam (0 = acaba hoje)
+ * @returns {Promise<{plano: 'obra'|'inicial'|'maior', ate: string, dias: number}|null>} dias: quantos faltam (0 = acaba hoje)
  */
 export async function avisoDeFim() {
   const conta = await sessao.contaAtiva();
@@ -152,8 +159,8 @@ export async function liberacaoDisponivel() {
  * Monta o pedido de Tijolos avulsos ou de plano, com o que a tabela diz. Não grava nada e não cobra nada:
  * é o que a tela mostra no resumo (o que é, valor sugerido, conta que recebe) antes do pagamento.
  * @param {{tipo: 'pacote'|'plano', item: string, periodo?: 'mensal'|'anual'}} escolha
- *   tipo 'pacote': Tijolos avulsos (item = id de um dos avulsos()); tipo 'plano': item = 'inicial'|'maior'
- *   (sem período, vale 'mensal').
+ *   tipo 'pacote': Tijolos avulsos (item = id de um dos avulsos()); tipo 'plano': item = 'obra' (só plano à venda;
+ *   sem período, vale 'mensal').
  * @returns {Promise<{ok: true, motivo: null, id: string, tipo: 'pacote'|'plano', item: string, periodo: 'mensal'|'anual'|null,
  *   rotulo: string, tijolos: number, preco: number|null, dias: number|null, incluso: string[], sugerido: true,
  *   conta: string, contaNome: string, criadoEm: string, disponivel: boolean, meios: object[]}
@@ -191,6 +198,11 @@ const FILA_DA_LIBERACAO = 'goi-liberacao';
 /** Id do movimento de crédito de um pedido (no plano, do ciclo; sem ciclo, o 1). Vem de js/nucleo/tijolos.js. */
 export { idDoCredito };
 
+/** O saldo que dá para usar hoje (o mesmo do chip e da porta). */
+function saldoUsavel(movimentos) {
+  return separarSaldo(movimentos, tempo.diaLocal(), (instante) => tempo.diaLocal(instante)).usavel;
+}
+
 function recusa(motivo, espera = 0) {
   return { ok: false, motivo, espera, repetido: false, movimento: null, assinatura: null, comprovante: null };
 }
@@ -217,7 +229,7 @@ function comprovanteDe(pedido, base, conta, movimento, assinatura, saldo) {
 
 // O crédito do pedido (no plano, o do ciclo 1) e, no plano, a assinatura, em UMA transação. Só grava se o movimento
 // deste pedido ainda não existe no banco (conferido dentro da mesma transação). Devolve { gravou, linha, assinatura }.
-async function gravarPedido(conta, pedidoId, base, liberacao) {
+async function gravarPedido(conta, pedidoId, base, liberacao, tabela) {
   const hoje = tempo.diaLocal();
   // A conta é lida de novo aqui para a assinatura entrar no documento como ele está agora. Renovar o mesmo plano
   // que ainda vale soma o prazo novo ao fim do atual (assinaturaDoPedido); outro plano substitui o atual.
@@ -225,6 +237,10 @@ async function gravarPedido(conta, pedidoId, base, liberacao) {
   const atual = contaAgora.assinatura || null;
   const assinatura = base.tipo === 'plano' ? assinaturaDoPedido(base, hoje, atual) : null;
   if (base.tipo === 'plano' && !assinatura) return { gravou: false, linha: null, assinatura: null, invalido: true };
+  const inicio = base.tipo === 'plano' ? inicioDoPedido(base, hoje, atual) : null;
+  // Plano que não acumula: os Tijolos do app do ciclo 1 valem até o fim dele (o pedido novo é o último: vai até o fim
+  // do plano).
+  const vence = base.tipo === 'plano' && tijolosVencem(base.item, tabela) ? fimDoCicloDoPedido(inicio, 1, base.ciclos, assinatura.ate) : null;
   const linha = montarMovimento({
     // O id do movimento sai do id do pedido: duas abas (ou dois aparelhos que juntam os dados) liberando o
     // mesmo pedido gravam o MESMO movimento, e a gravação abaixo só acontece se ele ainda não existe.
@@ -237,12 +253,13 @@ async function gravarPedido(conta, pedidoId, base, liberacao) {
     liberacao,
     // No plano, o pedido guarda o período e o dia em que os ciclos dele começam (renovação: depois do fim do atual).
     pedido: {
-      tipo: base.tipo, item: base.item, preco: base.preco, periodo: base.periodo, inicio: base.tipo === 'plano' ? inicioDoPedido(base, hoje, atual) : null,
+      tipo: base.tipo, item: base.item, preco: base.preco, periodo: base.periodo, inicio,
     },
     motivo: base.tipo === 'plano' ? motivoDoCreditoDoPlano(base.rotulo, 1, base.ciclos) : base.rotulo,
     // Plano: um crédito por ciclo, cada um com a sua chave; o ciclo 1 entra agora.
     alvo: base.tipo === 'plano' ? alvoDoCiclo(pedidoId, 1) : `pedido/${pedidoId}`,
     ciclo: base.tipo === 'plano' ? 1 : null,
+    vence,
     quemNome: conta.nome || '',
     criadoEm: tempo.agora(),
   });
@@ -307,7 +324,7 @@ export function liberarComSenha(pedido, senha) {
     const antes = await extrato(conta.id);
     const repetido = (jaLiberado, extratoAgora) => {
       const assinatura = base.tipo === 'plano' ? (conta.assinatura || null) : null;
-      return { ok: true, motivo: null, espera: 0, repetido: true, movimento: jaLiberado, assinatura, comprovante: comprovanteDe(pedido, base, conta, jaLiberado, assinatura, somarExtrato(extratoAgora)) };
+      return { ok: true, motivo: null, espera: 0, repetido: true, movimento: jaLiberado, assinatura, comprovante: comprovanteDe(pedido, base, conta, jaLiberado, assinatura, saldoUsavel(extratoAgora)) };
     };
     const alvo = base.tipo === 'plano' ? alvoDoCiclo(pedido.id, 1) : `pedido/${pedido.id}`;
     const jaLiberado = antes.find((m) => m && !m.removido && m.alvo === alvo && m.liberacao === 'senha');
@@ -316,7 +333,7 @@ export function liberarComSenha(pedido, senha) {
     // Os ciclos do plano atual que já começaram e faltavam entram antes: trocar de plano encerra os ciclos do que sai.
     if (base.tipo === 'plano') await creditarPendentesDaConta(conta.id);
 
-    const gravado = await gravarPedido(conta, pedido.id, base, 'senha');
+    const gravado = await gravarPedido(conta, pedido.id, base, 'senha', tabela);
     if (gravado.invalido) return recusa('item-desconhecido');
     if (!gravado.gravou) {
       const depois = await extrato(conta.id);
@@ -324,7 +341,7 @@ export function liberarComSenha(pedido, senha) {
       return repetido(existente, depois);
     }
     const movimento = await dados.ler('tijolos', idDoMovimento);
-    const saldo = somarExtrato(await extrato(conta.id));
+    const saldo = saldoUsavel(await extrato(conta.id));
     return {
       ok: true, motivo: null, espera: 0, repetido: false, movimento, assinatura: gravado.assinatura, comprovante: comprovanteDe(pedido, base, conta, movimento, gravado.assinatura, saldo),
     };
@@ -336,7 +353,7 @@ export function liberarComSenha(pedido, senha) {
  * Funciona como a liberação: vale 30 dias (mensal) ou 365 (anual) a partir de hoje, os Tijolos do app do ciclo 1
  * entram junto com a assinatura e, no anual, os outros ciclos entram a cada 30 dias. Assinar de novo o mesmo plano
  * que ainda vale não faz nada.
- * @param {'inicial'|'maior'} plano
+ * @param {'obra'} plano só plano à venda (plano antigo: 'plano-desconhecido')
  * @param {'mensal'|'anual'} [periodo]
  * @returns {Promise<{ok: boolean, simulado: true, motivo?: 'sem-conta'|'plano-desconhecido'|'ja-tem', movimento?: object}>}
  */
@@ -344,12 +361,12 @@ export async function assinar(plano, periodo = 'mensal') {
   const conta = await sessao.contaAtiva();
   if (!conta) return { ok: false, simulado: true, motivo: 'sem-conta' };
   const tabela = await tabelaDeTijolos();
-  if (!planoDaTabela(plano, tabela) || !PERIODOS.includes(periodo)) return { ok: false, simulado: true, motivo: 'plano-desconhecido' };
+  if (!planoAVenda(plano, tabela) || !PERIODOS.includes(periodo)) return { ok: false, simulado: true, motivo: 'plano-desconhecido' };
   if (planoVigente(conta.assinatura, tempo.diaLocal()) === plano) return { ok: false, simulado: true, motivo: 'ja-tem' };
   const base = montarPedido({ tipo: 'plano', item: plano, periodo }, tabela);
   await creditarPendentesDaConta(conta.id);
   const pedidoId = dados.novoId();
-  const gravado = await gravarPedido(conta, pedidoId, base, null);
+  const gravado = await gravarPedido(conta, pedidoId, base, null, tabela);
   return { ok: gravado.gravou, simulado: true, movimento: gravado.gravou ? await dados.ler('tijolos', idDoCredito(pedidoId)) : null };
 }
 

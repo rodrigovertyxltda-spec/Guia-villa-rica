@@ -73,7 +73,7 @@
   padding: var(--e1);
   border-radius: var(--raio-p);
   border: 1.5px solid var(--borda);
-  font-size: 0.86rem;
+  font-size: var(--letra-p);
   font-weight: 600;
   overflow-wrap: anywhere;
   color: var(--texto-2);
@@ -115,7 +115,7 @@
   color: var(--texto);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 0.92rem;
+  font-size: var(--letra-p);
 }
 
 /* Custo de cada botão de envio. */
@@ -203,4 +203,183 @@
 .compras .lista-sub,
 .compras .nota {
   overflow-wrap: anywhere;
+}
+
+/* Pedido organizado (o pedido falado, escrito ou lido da foto): uma linha por item, com nome, quantidade e unidade
+   para acertar antes de mandar. Em 360 px, quantidade e unidade dividem a linha e o "Tirar" fica do lado. */
+.compras-organizado { gap: var(--e3); }
+.compras-org {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--e2);
+  padding: var(--e3) 0;
+}
+.compras-org-topo { min-width: 0; }
+.compras-org-titulo { display: block; overflow-wrap: anywhere; }
+.compras-org-nome { display: block; min-width: 0; }
+.compras-org-nome .entrada { width: 100%; }
+.compras-org-marcas { display: flex; flex-direction: column; gap: var(--e1); }
+.compras-org-marcas .selos { display: flex; flex-wrap: wrap; gap: var(--e1); }
+.compras-org-marcas p { margin: 0; }
+.compras-org-campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--e2);
+}
+.compras-org-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+  font-size: var(--letra-p);
+  font-weight: 600;
+}
+.compras-org-campo .entrada { width: 100%; min-width: 0; }
+.compras-org-campo .entrada[aria-invalid='true'] { border-color: var(--perigo); }
+.compras-org-campos .botao { min-height: var(--alvo); }
+
+/* Fotos do pedido: miniaturas que abrem grandes. */
+.compras-fotos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--e2);
+}
+.compras-foto-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+}
+.compras-miniatura {
+  display: block;
+  width: 100%;
+  min-height: var(--alvo);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.compras-miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.compras-foto-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.compras-foto-acoes .botao { width: 100%; }
+.compras-foto-grande {
+  display: block;
+  max-width: 100%;
+  max-height: 75vh;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--raio-m);
+}
+
+/* ───────── Microfone dos campos de texto (js/telas/voz.js) ─────────
+   Fica aqui porque compras.css já está ligado em todas as telas pelo index.html; o microfone é o mesmo em
+   qualquer tela que use campoComVoz/microfone. */
+
+.voz-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+}
+
+/* Campo e botão lado a lado; o campo ocupa o que sobra. */
+.voz-entrada {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  min-width: 0;
+}
+.voz-entrada > .entrada {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.voz-botao {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--alvo);
+  height: var(--alvo);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--borda);
+  border-radius: 50%;
+  background: var(--painel-2);
+  color: var(--texto);
+  cursor: pointer;
+}
+.voz-botao:hover { border-color: var(--texto-2); }
+.voz-botao:disabled { opacity: 0.45; cursor: not-allowed; }
+.voz-botao .voz-icone-parar { display: none; }
+
+/* Ouvindo: o botão vira "Parar", com o degradê da marca e um anel que pulsa devagar. */
+.voz-botao[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--degrade-botao);
+  color: var(--sobre-marca);
+}
+.voz-botao[aria-pressed='true'] .voz-icone-falar { display: none; }
+.voz-botao[aria-pressed='true'] .voz-icone-parar { display: block; }
+.voz-botao[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--foco);
+  opacity: 0;
+  animation: voz-pulso 1.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes voz-pulso {
+  0% { transform: scale(0.92); opacity: 0.85; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voz-botao[aria-pressed='true']::after {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Linha fixa ("A voz é transcrita pelo…") e a linha do momento (ouvindo, erro, use o teclado). */
+.voz-linha,
+.voz-estado {
+  margin: 0;
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.voz-linha[hidden],
+.voz-estado[hidden] { display: none; }
+.voz-estado { color: var(--texto); }
+.voz-estado[data-tipo='erro'] { color: var(--perigo); font-weight: 600; }
+.voz-estado[data-tipo='ouvindo'] { color: var(--texto); font-weight: 600; }
+
+/* Botão solto (botaoDeVoz): o microfone com a palavra "Falar" do lado. */
+.voz-solto .voz-solto-rotulo {
+  font-size: var(--letra-p);
+  font-weight: 600;
+  color: var(--texto);
 }

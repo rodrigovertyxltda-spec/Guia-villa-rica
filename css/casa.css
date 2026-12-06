@@ -27,7 +27,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--e1) var(--e4);
-  font-size: 0.9rem;
+  font-size: var(--letra-p);
   color: var(--texto);
 }
 .grafico-legenda li { display: inline-flex; align-items: center; gap: var(--e2); }
@@ -78,7 +78,7 @@
 .grafico-leitura {
   margin: 0;
   min-height: 1.5em;
-  font-size: 0.92rem;
+  font-size: var(--letra-p);
   color: var(--texto);
 }
 
@@ -86,7 +86,7 @@
 .tabela-grafico {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: var(--letra-p);
   font-variant-numeric: tabular-nums;
 }
 .tabela-grafico th,
@@ -99,7 +99,7 @@
 .tabela-grafico thead th {
   color: var(--texto-2);
   font-weight: 600;
-  font-size: 0.82rem;
+  font-size: var(--letra-pp);
   white-space: normal;
   overflow-wrap: normal;
   word-break: normal;

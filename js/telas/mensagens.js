@@ -117,7 +117,7 @@ async function render(ctx) {
   const algumaPronta = cotacoes.some((c) => c.situacao === 'pronta' && (c.lojas || []).length);
 
   return html`<div class="pilha mensagens" data-mensagens>
-    ${nota({ tipo: 'info', texto: 'O WhatsApp é sempre enviado por você: o app escreve a mensagem e abre o WhatsApp com ela. A mensagem não leva CPF nem Pix.' })}
+    ${nota({ tipo: 'info', texto: 'O WhatsApp é sempre enviado por você: o app escreve a mensagem e abre o WhatsApp com ela. A mensagem não leva CPF nem Pix.', entendi: 'whatsapp-enviado-por-voce' })}
     ${algumaPronta ? blocoDeCustos(custos) : ''}
     ${cotacoes.length ? cotacoes.map(blocoDaCotacao) : html`<p class="mudo" data-sem-mensagens>Nenhuma mensagem ainda. A mensagem para a loja nasce com a cotação, depois do pedido de material.</p>`}
     ${outras.length ? cartao({

@@ -216,9 +216,11 @@ export function emAberto(pedido) {
 
 /** "10 sacos de cimento" de uma linha de pedido, cotação ou compra. */
 export function textoDaLinha(linha) {
-  const q = Number(linha && linha.quantidade) || 0;
   const unidade = (linha && linha.unidade) || '';
   const nome = (linha && (linha.descricao || linha.codigo)) || 'item';
+  // Linha sem quantidade (a pessoa disse só a medida: "cano de cem"): a tela pede a quantidade.
+  if (!linha || linha.quantidade === null || linha.quantidade === undefined || linha.quantidade === '') return `${nome}: falta a quantidade`;
+  const q = Number(linha.quantidade) || 0;
   return `${numeroCurto(q)}${unidade ? ` ${unidade}` : ''} de ${nome}`;
 }
 

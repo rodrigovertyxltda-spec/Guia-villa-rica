@@ -5,7 +5,9 @@
 // Com a obra fechada, a entrada pode trocar de nome (`menu.noArquivo: { rotulo, sub }`) ou sumir (`se`).
 
 import { rotas as todasAsRotas, rotaDoPapel } from '../app.js';
-import { html, lista, secao } from '../ui.js';
+import { html, lista, secao, cartao } from '../ui.js';
+import { fluxoExportar } from '../config.js';
+import { blocoDaIA, acoesDoOutroLink } from './link-ia.js';
 
 const OBRA_SIMPLES = /^\^obra-\(\[a-z0-9\]\+\)-([a-z0-9-]+)\$$/;
 
@@ -42,13 +44,16 @@ async function render(ctx) {
 
   // A loja de Tijolos do app só aparece para quem paga: o titular. O convidado (de verdade ou no "ver como") nunca paga.
   const pagaTijolos = Boolean(ctx.atuante && ctx.atuante.titular === true);
+  const daIA = await blocoDaIA();
   ctx.mostrar(html`
     ${itens.length ? secao('Desta obra', lista(itens)) : ''}
     ${secao('Do app', lista([
       { titulo: 'Minhas obras', icone: 'obra', href: '#inicio' },
       pagaTijolos ? { titulo: 'Tijolos do app', sub: 'Créditos de uso do app', icone: 'tijolo', href: '#tijolos' } : null,
       { titulo: 'Configurações', sub: 'Tema, backup e uso sem internet', icone: 'ajustes', href: '#config' },
-    ].filter(Boolean)))}`);
+    ].filter(Boolean)))}
+    ${secao('IA', cartao({ conteudo: daIA }))}`);
+  ctx.acoes(acoesDoOutroLink({ exportar: fluxoExportar }));
 }
 
 export const rotas = [

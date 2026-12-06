@@ -1,0 +1,36 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "laje",
+  "nome": "Laje (cobertura em laje)",
+  "palavras": ["laje", "bater laje", "bater a laje", "cobertura em laje", "cobertura de laje", "laje de cobertura"],
+  "metrosSoltos": "area",
+  "partes": ["terraco"],
+  "campos": [
+    { "campo": "area", "rotulo": "Área da laje", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 4, "maximo": 500 },
+    { "campo": "terraco", "rotulo": "Terraço em cima (com piso e guarda-corpo)", "tipo": "sim-nao", "padrao": false }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área da laje, em m²?" }
+  ],
+  "derivados": {
+    "perimetro": "4.2 * raiz(area)",
+    "pontosEletricos": "teto(area / 10)"
+  },
+  "locais": [
+    { "chave": "laje", "nome": "Laje", "tipo": "parte" },
+    { "chave": "teto", "nome": "Teto embaixo da laje", "tipo": "parte" },
+    { "chave": "terraco", "nome": "Terraço", "tipo": "comodo", "quantos": "terraco", "area": "area" }
+  ],
+  "etapas": [
+    { "servico": "laje", "ordem": 1, "onde": ["laje"], "medida": "area" },
+    { "servico": "impermeabilizacao-manta", "ordem": 2, "onde": ["laje"], "medida": "area * 1.1" },
+    { "servico": "eletrica-tubulacao", "ordem": 3, "onde": ["teto"], "medida": "pontosEletricos" },
+    { "servico": "reboco-interno", "ordem": 4, "onde": ["teto"], "medida": "area" },
+    { "servico": "pintura-interna", "ordem": 5, "onde": ["teto"], "medida": "area" },
+    { "servico": "eletrica-fiacao", "ordem": 6, "onde": ["teto"], "medida": "pontosEletricos" },
+    { "servico": "piso-externo", "ordem": 6, "onde": ["terraco"], "medida": "areaLocal" },
+    { "servico": "guarda-corpo", "ordem": 6, "onde": ["terraco"], "medida": "perimetro" },
+    { "servico": "limpeza-final", "ordem": 7, "onde": ["laje"], "medida": "area" }
+  ]
+}

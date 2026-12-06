@@ -58,8 +58,8 @@ function resumoCongelado(fechamento) {
       ${linhaValor('Pagamentos da equipe e vales', g.pagamentos === null || g.vales === null ? SO_NO_APARELHO : dinheiro((g.pagamentos || 0) + (g.vales || 0)))}
       ${typeof g.ajustes === 'number' && g.ajustes !== 0 ? html`<div data-ajustes-da-semana="${g.ajustes}">${linhaValor('Ajustes de semanas já fechadas', dinheiro(g.ajustes))}</div>` : ''}
       ${linhaValor('Orçamento da obra', orcado(r.orcado), exemplo)}
-      ${linhaValor('Total gasto', html`<span data-total-gasto="${Number(r.realizado) || 0}">${dinheiro(r.realizado)}</span>`)}
-      ${linhaValor('Saldo (orçado − gasto)', orcado(r.saldo), exemplo)}
+      ${linhaValor('Total gasto', r.realizado === null ? SO_NO_APARELHO : html`<span data-total-gasto="${Number(r.realizado) || 0}">${dinheiro(r.realizado)}</span>`)}
+      ${linhaValor('Saldo (orçado − gasto)', r.saldo === null && !p.semReferencia ? SO_NO_APARELHO : orcado(r.saldo), exemplo)}
       ${progresso({ valor: Number(r.avanco) || 0, rotulo: 'Avanço da obra' })}
     </div>`,
   });
@@ -67,11 +67,11 @@ function resumoCongelado(fechamento) {
 
 function etapasCongeladas(fechamento) {
   const p = fechamento.planilha || {};
-  const etapas = (Array.isArray(p.etapas) ? p.etapas : []).filter((e) => (e.itens || []).length || e.realizado);
+  const etapas = (Array.isArray(p.etapas) ? p.etapas : []).filter((e) => (e.itens || []).length || e.realizado || e.realizado === null);
   if (!etapas.length) return '';
   return secao('Por etapa', html`<div data-etapas-da-copia="${etapas.length}">${lista(etapas.map((e) => ({
     titulo: [e.localNome, e.nome].filter(Boolean).join(' · ') || 'Etapa',
-    sub: `${Number(e.percentual) || 0}% feito · ${p.semReferencia ? SEM_PRECO_DE_REFERENCIA : `orçado ${dinheiro(e.orcado)}`} · gasto ${dinheiro(e.realizado)}`,
+    sub: `${Number(e.percentual) || 0}% feito · ${p.semReferencia ? SEM_PRECO_DE_REFERENCIA : `orçado ${dinheiro(e.orcado)}`} · gasto ${e.realizado === null ? SO_NO_APARELHO : dinheiro(e.realizado)}`,
   })))}</div>`, p.exemplo === true ? selo('exemplo') : '');
 }
 
@@ -140,7 +140,7 @@ export async function renderSemana(ctx, obraId, semana) {
       const estado = el.closest('[data-arquivo]').querySelector('[data-estado-do-arquivo]');
       const r = await entregarArquivo({ blob: pronto.blob, nome: pronto.nome, titulo: `Relatório da semana ${fechamento.semana}`, avisar: false });
       if (r.como === 'indisponivel') {
-        estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
+        estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: r.texto || 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
       } else if (r.como !== 'desistiu') {
         estado.innerHTML = html`<div data-arquivo-entregue="relatorio">${nota({ tipo: 'ok', texto: r.como === 'baixado' ? 'Relatório salvo.' : 'Relatório enviado.' })}</div>`.toString();
       }

@@ -12,7 +12,7 @@ import { paraCentavos, lerQuantidade, formatarQuantidade, formatarValor } from '
 import { itemAtivo, normalizar, rotulo, SELO_REFERENCIA } from '../../nucleo/modelo.js';
 import {
   html, cru, botao, cartao, lista, campo, nota, linhaValor, selo, etiqueta, secao, aviso, perguntar,
-  dinheiro, quantidade as qtd, data, mes,
+  dinheiro, quantidade as qtd, data, mes, acaoPrincipal,
 } from '../../ui.js';
 import {
   lerDaObra, nomeDaEtapa, seloDePreco, selosDoItem, seloDaOrigem, rotaDaObra, rotaDoItem, textoDeBusca,
@@ -197,10 +197,10 @@ export async function renderLista(ctx, obraId) {
     <header class="obra-topo-da-tela">
       <p class="mudo" data-contagem-da-lista>${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${itens.length - confirmados} estimados · ${confirmados} confirmados</p>
       ${obra.pacote === true ? '' : html`<p class="mudo pequeno">Quantidades estimadas: ${SELO_REFERENCIA}.</p>`}
-      ${podePedir(ctx) ? html`<div class="acoes">${botao({ rotulo: 'Pedir material', href: `#${rotaDaObra(obraId, 'pedir')}`, icone: 'carrinho', tipo: 'secundario', largo: true, dados: { 'pedir-material': 'lista' } })}</div>` : ''}
     </header>
     <div data-area-dos-filtros>${filtros()}</div>
-    <div class="pilha" data-resultado aria-live="polite" data-local="${f.local}" data-etapa="${f.etapa}" data-origem="${f.origem}" data-busca="${f.busca}">${resultado()}</div>`);
+    <div class="pilha" data-resultado aria-live="polite" data-local="${f.local}" data-etapa="${f.etapa}" data-origem="${f.origem}" data-busca="${f.busca}">${resultado()}</div>
+    ${podePedir(ctx) ? acaoPrincipal(botao({ rotulo: 'Pedir material', href: `#${rotaDaObra(obraId, 'pedir')}`, icone: 'carrinho', largo: true, dados: { 'pedir-material': 'lista' } })) : ''}`);
 
   const raiz = ctx.raiz;
   const redesenhar = ({ comFiltros = false } = {}) => {
@@ -429,12 +429,12 @@ export async function renderItem(ctx, obraId, itemId) {
       <h2 class="obra-nome-do-item" data-nome-do-item>${item.descricao || item.codigo || 'Item sem nome'}</h2>
       <div class="selos">${selosDoItem(item)}</div>
     </header>
-    ${pedir ? html`<div class="acoes">${botao({ rotulo: 'Pedir este item', href: `#${rotaDaObra(obraId, `pedir-${item.id}`)}`, icone: 'carrinho', largo: true, dados: { pedir: item.id } })}</div>` : ''}
     ${quantidadeCartao}
     ${precos}
     ${onde}
     ${historico.length ? secao('Revisões deste item', lista(historico)) : ''}
-    ${botao({ rotulo: 'Voltar para a lista', href: `#${rotaDaObra(obraId, 'lista')}`, tipo: 'texto', icone: 'voltar' })}`);
+    ${botao({ rotulo: 'Voltar para a lista', href: `#${rotaDaObra(obraId, 'lista')}`, tipo: 'texto', icone: 'voltar' })}
+    ${pedir ? acaoPrincipal(botao({ rotulo: 'Pedir este item', href: `#${rotaDaObra(obraId, `pedir-${item.id}`)}`, icone: 'carrinho', largo: true, dados: { pedir: item.id } })) : ''}`);
 
   ctx.acoes({
     ajustar: async () => {

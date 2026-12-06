@@ -7,6 +7,7 @@ import {
   lerDaObra, rotaDaObra, rotuloDoTipoDeLocal, situacaoDaEtapa, definirFiltrosDaLista, estadoDasEtapas,
   definirEstadoDasEtapas,
 } from './comum.js';
+import { medidaDeTela } from './medidas.js';
 
 function contarPorLocal(etapas, itens, mapaDeEtapas) {
   const etapasDoLocal = new Map();
@@ -36,9 +37,11 @@ export async function renderLocais(ctx, obraId) {
     <div data-lista-de-locais>${lista(locais.map((local) => ({
       titulo: local.nome || 'Local sem nome',
       sub: [rotuloDoTipoDeLocal(local.tipo), plural(etapasDoLocal.get(local.id) || 0, 'etapa', 'etapas'), plural(itensDoLocal.get(local.id) || 0, 'item', 'itens')].filter(Boolean).join(' · '),
+      // cômodo com a área que a estimativa deu a ele (obra antiga não tem: fica sem)
+      lado: typeof local.area === 'number' && local.area > 0 ? `${medidaDeTela(local.area)} m²` : undefined,
       icone: local.tipo === 'comodo' ? 'casa' : 'obra',
       acao: 'ver-local',
-      dados: { id: local.id, tipo: local.tipo || '' },
+      dados: { id: local.id, tipo: local.tipo || '', area: typeof local.area === 'number' && local.area > 0 ? medidaDeTela(local.area) : undefined },
       selos: local.simulado ? selo('simulado') : '',
     })))}</div>
     <div class="acoes">${botao({ rotulo: 'Ver todas as etapas', href: `#${rotaDaObra(obraId, 'etapas')}`, tipo: 'secundario', icone: 'calendario', largo: true })}</div>`);
@@ -56,7 +59,7 @@ function linhaDaEtapa(etapa, { titulo, sub }) {
   const datas = etapa.inicioPrevisto ? `${dataCurta(etapa.inicioPrevisto)} a ${dataCurta(etapa.fimPrevisto)}` : '';
   return {
     titulo,
-    sub: [sub, datas, situacaoDaEtapa(etapa, percentual)].filter(Boolean).join(' · '),
+    sub: [sub, datas, situacaoDaEtapa(etapa)].filter(Boolean).join(' · '),
     lado: `${percentual}%`,
     selos: [etapa.estrutural ? etiqueta('estrutura', 'alerta') : '', etapa.simulado ? selo('simulado') : ''],
     acao: 'ver-etapa',

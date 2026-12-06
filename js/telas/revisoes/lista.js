@@ -4,9 +4,12 @@
 // Valores em reais só para quem vê preços: para os outros, nenhum valor entra no HTML.
 
 import { nomeDaRevisao, disciplinasDaObra } from '../../nucleo/revisoes.js';
-import { html, cru, botao, lista, secao, nota, aviso, escolher, data, etiqueta, dinheiro } from '../../ui.js';
+import {
+  html, cru, botao, lista, secao, nota, aviso, escolher, data, etiqueta, dinheiro, comoFunciona,
+} from '../../ui.js';
 import { seloDePreco } from '../obra/comum.js';
-import { montarRascunho } from './acoes.js';
+import { montarRascunho, anexarArquivo } from './acoes.js';
+import { verPendente, pegarPendente, avisoDoPendente } from '../inicio/pendentes.js';
 import {
   lerDaObra, rotaDaRevisao, nomeDaDisciplina, tituloDaRevisao, seloDaSituacao, seloDoSimulado, comSinal, ehAutor,
   disciplinasDoAtuante, disciplinaDoItem, emOrdemDeHistorico, cartaoEstimadoConfirmado, semRevisoesParaOPapel, textoMudo,
@@ -121,12 +124,19 @@ export async function renderRevisoes(ctx, obraId) {
     ${semRevisao.length ? html`<p class="mudo pequeno" data-sem-revisao>Sem revisão ainda: ${semRevisao.map(nomeDaDisciplina).join(', ')}.</p>` : ''}
   </div>`);
 
+  // O projeto que veio da barra de baixo da tela inicial: entra no rascunho quando a pessoa toca "Montar revisão".
+  const daBarra = podePublicar ? verPendente('projeto', obraId) : null;
   ctx.mostrar(html`<div class="pilha revisoes" data-revisoes-da-obra>
+    ${daBarra ? avisoDoPendente(daBarra, 'Toque em "Montar revisão" e escolha a disciplina: o arquivo entra no rascunho.') : ''}
     ${cartaoEstimadoConfirmado({ obra, itens, contexto, vePrecos, publicadas: podeAprovar ? 0 : publicadas.length })}
     ${paraDecidir}
     ${doProfissional}
     ${historico}
-    ${nota({ tipo: 'info', texto: html`A R00 de cada disciplina é ${obra.pacote === true ? 'a lista do pacote' : 'a estimativa do app'}, aprovada sozinha. O ajuste à mão vale na hora e não ocupa número. R01, R02… são do profissional: o orçamento só muda quando o titular aprova, e os itens citados viram "confirmado por" quem assinou.` })}
+    ${comoFunciona(html`<ul class="como-funciona-lista">
+      <li>A R00 de cada disciplina é ${obra.pacote === true ? 'a lista do pacote' : 'a estimativa do app'}, aprovada sozinha.</li>
+      <li>O ajuste à mão vale na hora e não ocupa número.</li>
+      <li>R01, R02… são do profissional: o orçamento só muda quando o titular aprova, e os itens citados viram "confirmado por" quem assinou.</li>
+    </ul>`)}
   </div>`);
 
   // Guarda quais disciplinas a pessoa abriu, para o redesenho não fechar.
@@ -156,6 +166,11 @@ export async function renderRevisoes(ctx, obraId) {
         return;
       }
       if (r.existia) aviso(`Você já tinha o rascunho ${nomeDaRevisao(r.revisao)}: continue nele.`, { tipo: 'info' });
+      const doProjeto = pegarPendente('projeto', obraId);
+      if (doProjeto) {
+        const anexo = await anexarArquivo({ obra, revisaoId: r.revisao.id, arquivo: doProjeto.arquivo });
+        aviso(anexo.ok ? 'Projeto anexado ao rascunho.' : anexo.texto, { tipo: anexo.ok ? 'ok' : 'erro' });
+      }
       ctx.ir(rotaDaRevisao(obraId, r.revisao.id));
     },
   });

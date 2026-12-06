@@ -4,6 +4,7 @@
 
 import { html, botao, campo, logo, selo, nota, celular as formatarCelular } from '../ui.js';
 import * as auth from '../servicos/auth.js';
+import { NOME, COMPLEMENTO } from '../marca.js';
 
 const PERFIS = [
   { id: 'construir', rotulo: 'Vou construir', sub: 'Tenho uma obra para tocar', perfis: ['construir'] },
@@ -23,7 +24,8 @@ const ERROS = {
 function topo(texto, simulacao = true) {
   return html`<div class="porta-marca">
     ${logo()}
-    <h1>Guia de Obra Inteligente</h1>
+    <h1>${NOME}</h1>
+    <p class="porta-complemento">${COMPLEMENTO}</p>
     <div class="selos">${selo('teste')}${simulacao ? selo('simulacao') : ''}</div>
     <p class="mudo">${texto}</p>
   </div>`;

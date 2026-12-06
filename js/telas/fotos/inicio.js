@@ -69,7 +69,7 @@ export async function renderInicio(ctx) {
     titulo: 'Fotos da obra',
     sub: resumoDaFila,
     destaque: true,
-    conteudo: html`<p class="mudo">O app pede uma foto de cada etapa em andamento, uma por vez. No fim, pergunta se outra etapa vai começar. Funciona sem internet e não gasta Tijolos do app.</p>
+    conteudo: html`<p class="explica">Uma foto de cada etapa em andamento, uma por vez. Funciona sem internet e não gasta Tijolos do app.</p>
       ${!podeMandar ? nota({ tipo: 'info', texto: porta.texto || 'Você só vê as fotos desta obra.' }) : ''}`,
     rodape: botoes || undefined,
   })}</div>

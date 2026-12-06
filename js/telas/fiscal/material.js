@@ -372,7 +372,7 @@ export async function enviarArquivo(el, pronto, titulo) {
   const estado = el.closest('[data-bloco-de-arquivos]').querySelector('[data-estado-dos-arquivos]');
   const r = await entregarArquivo({ blob: arquivo.blob, nome: arquivo.nome, titulo, avisar: false });
   if (r.como === 'indisponivel') {
-    estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
+    estado.innerHTML = html`<div data-arquivo-nao-saiu>${nota({ tipo: 'perigo', titulo: 'O arquivo não foi salvo.', texto: r.texto || 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' })}</div>`.toString();
   } else if (r.como !== 'desistiu') {
     estado.innerHTML = html`<div data-arquivo-entregue="${formato}">${nota({ tipo: 'ok', texto: r.como === 'baixado' ? `${formato.toUpperCase()} salvo.` : `${formato.toUpperCase()} enviado.` })}</div>`.toString();
   }
@@ -392,14 +392,28 @@ function trocarBloco(el, novo, ctx) {
 
 // ───────────────────────── tela "Material do mês" ─────────────────────────
 
+/** O gasto do material deste mês já está no extrato da conta que paga a obra (sem estorno)? */
+async function mesJaPago(obraId, mes) {
+  const porta = await permissoes.contexto(obraId);
+  if (!porta.contaQuePaga) return false;
+  const extrato = await permissoes.extrato(porta.contaQuePaga);
+  return Boolean(gastoJaFeito(extrato, 'materialMes', `fiscal/${idDoMaterialDoMes(obraId, mes)}`));
+}
+
 function chaveDoPronto(ctx, mes) {
   return [ctx.obraId, mes, modoDoCpf(ctx), ctx.verComo ? 'simulado' : 'real'].join('/');
 }
 
-function textoDoCusto(ctx, gerado) {
+/**
+ * Texto do custo de gerar o material do mês. O mês já pago conta pelo extrato da conta que paga (o gasto com o alvo
+ * fiscal/material-<obra>-<mês>), não só pelo documento guardado: em "ver como" o documento fica à parte (com
+ * "-simulado"), mas o mês que o titular já pagou não é cobrado de novo, e a tela diz isso.
+ */
+function textoDoCusto(ctx, gerado, jaPago) {
   const d = ctx.permissao('gerarMaterialMes');
   const quando = gerado ? diaDoInstante(gerado.geradoEm || gerado.criadoEm) : null;
   if (gerado) return html`${quando ? `Gerado em ${formatarDia(quando)}. ` : ''}Gerar de novo o mesmo mês não gasta Tijolos do app.`;
+  if (jaPago) return 'Já pago. Gerar de novo não gasta Tijolos do app.';
   const custo = Number(d.custo) || 0;
   if (custo > 0) return html`<span class="fiscal-custo-linha"><span>Custa</span>${tijolosComIcone(custo)}<span>· gerar de novo o mesmo mês não gasta.</span></span>`;
   return 'Sem gasto de Tijolos do app.';
@@ -424,7 +438,7 @@ function listaDeItens(itens, material, comValor, vazioTexto, tipo) {
 }
 
 async function renderMaterial(ctx) {
-  ctx.observar(['compras', 'pagamentos', 'vales', 'equipe', 'obras']);
+  ctx.observar(['compras', 'pagamentos', 'vales', 'equipe', 'obras', 'tijolos']);
   if (!veFiscal(ctx)) return semFuncao(ctx, 'O material do mês é de quem gere a obra e do contador.');
   const hoje = tempo.diaLocal();
   const [registros, gerados] = await Promise.all([lerRegistros(ctx.obraId), lerGerados(ctx.obraId)]);
@@ -434,6 +448,8 @@ async function renderMaterial(ctx) {
   const material = materialDoMes({ obra: ctx.obra, ...registros }, mes, { cpf: modoDoCpf(ctx) });
   const comValor = veValores(ctx);
   const gerado = gerados.find((g) => g.id === idDoMaterialDoMes(ctx.obraId, mes, { simulado: ctx.verComo })) || null;
+  // O mês já pago pela conta que paga (também quando foi o titular e agora é "ver como"): olha o extrato.
+  const jaPago = gerado ? null : await mesJaPago(ctx.obraId, mes);
   const guardado = prontos.get(ctx.obraId);
   const pronto = guardado && guardado.chave === chaveDoPronto(ctx, mes) ? guardado : null;
   const m = material;
@@ -483,7 +499,7 @@ async function renderMaterial(ctx) {
     </header>
     ${nota({ tipo: 'info', texto: m.cabecalho })}
     <p class="fiscal-nota-em">Notas em nome de: <strong>${[m.notaEm.nome, m.notaEm.documento].filter(Boolean).join(' · ') || 'ainda não informado'}</strong></p>
-    ${blocoDeArquivos({ qual: 'material', pronto, rotulo: 'Gerar material do mês', custo: textoDoCusto(ctx, gerado) })}
+    ${blocoDeArquivos({ qual: 'material', pronto, rotulo: 'Gerar material do mês', custo: textoDoCusto(ctx, gerado, jaPago) })}
     ${secao(`Totais de ${mesPorExtenso(mes)}`, comValor
     ? html`<div class="pilha-p" data-totais>
         ${linhaValor('Total de material', formatarReais(m.totais.material))}

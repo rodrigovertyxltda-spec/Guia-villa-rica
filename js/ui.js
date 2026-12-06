@@ -279,6 +279,7 @@ const DESENHOS = {
   lua: '<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/>',
   sair: '<path d="M10 4H5v16h5M14 8l4 4-4 4M9 12h9"/>',
   recarregar: '<path d="M19 12a7 7 0 11-2.2-5.1M19 4.5V8h-3.5"/>',
+  pontos: '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>',
 };
 
 /** Ícone de linha, em SVG, na cor do texto. nomes: ver DESENHOS neste arquivo. */
@@ -337,16 +338,29 @@ export function cartao(o) {
   </section>`;
 }
 
+/** O selo (ou a lista de selos) tem algo para mostrar? */
+function temSelo(selos) {
+  if (Array.isArray(selos)) return selos.some(temSelo);
+  return selos !== undefined && selos !== null && selos !== false && selos !== '' && String(selos) !== '';
+}
+
 /**
  * Lista de linhas grandes. Linha com acao ou href vira botão ou link de tela inteira.
+ * Cada linha: ícone à esquerda (sempre do mesmo tamanho), título e uma linha de detalhe (`sub`); à direita, o valor
+ * (`lado`) e, embaixo dele, os selos (limpeza visual: os selos não abrem uma terceira linha de texto).
  * @param {{titulo: string, sub?: string, lado?: string|Trecho, selos?: Trecho|Trecho[], icone?: string,
  *   acao?: string, dados?: object, href?: string}[]} itens
  */
 export function lista(itens) {
   const linhas = (itens || []).map((i) => {
+    const comLado = i.lado !== undefined && i.lado !== null && i.lado !== '';
+    const comSelo = temSelo(i.selos);
+    const fim = comLado || comSelo
+      ? html`<span class="lista-fim">${comSelo ? html`<span class="selos">${i.selos}</span>` : ''}${comLado ? html`<span class="lista-lado">${i.lado}</span>` : ''}</span>`
+      : '';
     const dentro = html`${i.icone ? html`<span class="lista-icone">${icone(i.icone)}</span>` : ''}
-      <span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">${i.titulo}</span>${i.sub ? html`<span class="lista-sub">${i.sub}</span>` : ''}${i.selos ? html`<span class="selos">${i.selos}</span>` : ''}</span>
-      ${i.lado !== undefined && i.lado !== null && i.lado !== '' ? html`<span class="lista-lado">${i.lado}</span>` : ''}</span>
+      <span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">${i.titulo}</span>${i.sub ? html`<span class="lista-sub">${i.sub}</span>` : ''}</span>
+      ${fim}</span>
       ${i.acao || i.href ? html`<span class="lista-seta">${icone('avancar')}</span>` : ''}`;
     if (i.href) return html`<li><a class="lista-item lista-toque" href="${i.href}"${atributosDeDados(i.dados)}>${dentro}</a></li>`;
     if (i.acao) return html`<li><button class="lista-item lista-toque" type="button" data-acao="${i.acao}"${atributosDeDados(i.dados)}>${dentro}</button></li>`;
@@ -413,12 +427,102 @@ export function vazio(o) {
 
 /**
  * Recado fixo dentro da tela.
- * @param {{tipo?: 'info'|'alerta'|'perigo'|'ok', texto: string|Trecho, titulo?: string}} o
+ * Com `entendi` (um id curto, só letras minúsculas, números e hífen), o recado ganha o botão "Entendi": quem já leu
+ * esconde, e ele não volta para essa conta neste aparelho (chave local "goi-entendi-<conta>-<id>"). Use só em recado
+ * que explica; o que a especificação manda mostrar sempre (selos, estrutura, contador, privacidade da IA, travas)
+ * nunca leva `entendi`.
+ * @param {{tipo?: 'info'|'alerta'|'perigo'|'ok', texto: string|Trecho, titulo?: string, entendi?: string}} o
  */
 export function nota(o) {
   const tipo = ['info', 'alerta', 'perigo', 'ok'].includes(o.tipo) ? o.tipo : 'info';
   const desenho = { info: 'info', alerta: 'alerta', perigo: 'alerta', ok: 'certo' }[tipo];
-  return html`<div class="nota nota-${tipo}"${tipo === 'perigo' ? cru(' role="alert"') : ''}>${icone(desenho)}<div>${o.titulo ? html`<strong>${o.titulo}</strong> ` : ''}${o.texto}</div></div>`;
+  const id = typeof o.entendi === 'string' && /^[a-z0-9-]+$/.test(o.entendi) ? o.entendi : null;
+  if (id && recadoJaLido(id)) return html``;
+  return html`<div class="nota nota-${tipo}"${tipo === 'perigo' ? cru(' role="alert"') : ''}${id ? cru(` data-recado="${esc(id)}"`) : ''}>${icone(desenho)}<div>${o.titulo ? html`<strong>${o.titulo}</strong> ` : ''}${o.texto}</div>${id ? html`<button class="nota-entendi" type="button" data-entendi="${id}">Entendi</button>` : ''}</div>`;
+}
+
+// ───────────────────────── recados já lidos ("Entendi") ─────────────────────────
+
+// Onde guardar os recados lidos: o app passa a guarda (js/dados.js, chaves "goi-*") e a conta que entrou.
+let guardaDosRecados = null;
+
+/**
+ * Liga a memória do "Entendi" dos recados. O roteador chama a cada tela, com a conta que entrou.
+ * @param {{ler: (chave: string) => any, gravar: (chave: string, valor: any) => void, conta: string|null}|null} guarda
+ */
+export function lembrarRecadosEm(guarda) {
+  guardaDosRecados = guarda && typeof guarda.ler === 'function' && typeof guarda.gravar === 'function' ? guarda : null;
+}
+
+function chaveDoRecado(id) {
+  const conta = String((guardaDosRecados && guardaDosRecados.conta) || '').replace(/[^a-z0-9]/gi, '');
+  return conta ? `entendi-${conta}-${id}` : null;
+}
+
+/** A conta que está usando já tocou "Entendi" neste recado? */
+export function recadoJaLido(id) {
+  const chave = chaveDoRecado(id);
+  if (!chave) return false;
+  try {
+    return guardaDosRecados.ler(chave) === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Marca o recado como lido para a conta que está usando (o "Entendi"). */
+export function marcarRecadoLido(id) {
+  const chave = chaveDoRecado(id);
+  if (!chave) return;
+  try {
+    guardaDosRecados.gravar(chave, true);
+  } catch { /* sem armazenamento: o recado volta na próxima vez */ }
+}
+
+// O "Entendi" vale em qualquer tela e em qualquer folha: um ouvinte só, na página.
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('click', (evento) => {
+    const botaoEntendi = evento.target instanceof Element ? evento.target.closest('[data-entendi]') : null;
+    if (!botaoEntendi) return;
+    const id = botaoEntendi.dataset.entendi;
+    if (!/^[a-z0-9-]+$/.test(id || '')) return;
+    marcarRecadoLido(id);
+    const recado = botaoEntendi.closest('[data-recado]');
+    if (recado) recado.remove();
+  });
+}
+
+/**
+ * "Como funciona?": a explicação maior de uma tela, num bloco que abre com um toque (fechado por padrão).
+ * @param {Trecho|string} conteudo
+ * @param {{titulo?: string, aberto?: boolean}} [o]
+ */
+export function comoFunciona(conteudo, o = {}) {
+  return html`<details class="como-funciona" data-como-funciona${o.aberto ? cru(' open') : ''}><summary>${icone('info')}<span>${o.titulo || 'Como funciona?'}</span></summary><div class="como-funciona-corpo">${conteudo}</div></details>`;
+}
+
+/** Uma linha de explicação embaixo do título da tela (no máximo uma; o resto vai para "Como funciona?"). */
+export function explica(texto) {
+  return html`<p class="explica">${texto}</p>`;
+}
+
+/**
+ * O botão principal da tela, grande e sempre no mesmo lugar: embaixo, acima da barra (gruda no fim da tela enquanto
+ * ela rola). Uma tela tem um só; os outros botões são secundários ou de texto.
+ * @param {Trecho|Trecho[]} conteudo o botão (e, se precisar, uma linha curta embaixo dele)
+ */
+export function acaoPrincipal(conteudo) {
+  return html`<div class="acao-principal" data-acao-principal>${conteudo}</div>`;
+}
+
+/**
+ * "Mais opções" (⋯): as ações raras da tela, num menu que abre com um toque. Os botões de dentro são os de sempre
+ * (data-acao ou href), ligados pela própria tela.
+ * @param {Trecho|Trecho[]} conteudo
+ * @param {{rotulo?: string}} [o]
+ */
+export function maisOpcoes(conteudo, o = {}) {
+  return html`<details class="mais-opcoes" data-mais-opcoes><summary aria-label="${o.rotulo || 'Mais opções'}">${icone('pontos')}<span>${o.rotulo || 'Mais opções'}</span></summary><div class="mais-opcoes-corpo">${conteudo}</div></details>`;
 }
 
 /** Título de seção com conteúdo embaixo. lado: Trecho opcional à direita do título (um botão de texto, por exemplo). */

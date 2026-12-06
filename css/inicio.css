@@ -1,1 +1,370 @@
-/* Estilos da área "inicio". O kit comum fica em base.css. */
+/* Estilos da área "inicio". O kit comum fica em base.css.
+   Tela inicial "como app de banco" e barra de baixo "como o WhatsApp" (decisão do dono, 06/12/2026). */
+
+/* ───────── cabeçalho da tela inicial (cor da marca) ───────── */
+/* O cabeçalho é alto (saldo e botões): não fica grudado no alto ao rolar, para não tomar a tela. */
+.topo.topo-proprio {
+  position: relative;
+  background: var(--degrade-botao);
+  color: var(--sobre-marca);
+  border-bottom: 0;
+}
+.topo.topo-proprio::before { display: none; }
+
+.banco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e1) var(--e3) var(--e4);
+  color: #FFFFFF;
+}
+.banco :focus-visible { outline-color: #FFFFFF; }
+.banco-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 56px;
+}
+.banco-marca { padding-left: var(--e1); }
+.banco .logo { color: #FFFFFF; height: 24px; }
+/* O "l" do desenho é o degradê da marca: no fundo da marca ele fica branco. */
+.banco .logo rect { fill: #FFFFFF; }
+.banco-ola {
+  flex: 1 1 0;
+  min-width: 0;
+  color: #FFFFFF;
+}
+.banco-icone {
+  position: relative;
+  color: #FFFFFF;
+}
+.banco-icone:hover { background: rgba(7, 10, 23, 0.22); }
+/* Quantas coisas há para fazer, em cima do sino. */
+.banco-conta {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #4A1FB8;
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-pp);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Saldo dos Tijolos do app: fundo mais escuro que o da marca (o texto branco fica ainda mais legível). */
+.banco-saldo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--e3);
+  align-items: center;
+  padding: var(--e2) var(--e3) var(--e3) var(--e4);
+  border-radius: var(--raio);
+  background: rgba(7, 10, 23, 0.3);
+}
+.banco-saldo-topo {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+.banco-rotulo {
+  margin: 0;
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-pp);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.banco-olho {
+  margin: -4px -4px -4px 0;
+  color: #FFFFFF;
+}
+.banco-olho:hover { background: rgba(7, 10, 23, 0.25); }
+.banco-olho[aria-pressed='true'] { background: rgba(7, 10, 23, 0.3); }
+.banco-numero {
+  grid-column: 1;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.banco-detalhe {
+  grid-column: 1;
+  margin: 2px 0 0;
+  font-size: var(--letra-p);
+  line-height: 1.3;
+}
+.banco-gasto {
+  grid-column: 1 / -1;
+  margin: var(--e2) 0 0;
+  padding-top: var(--e2);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: var(--letra-p);
+  line-height: 1.3;
+}
+.banco-comprar {
+  grid-column: 2;
+  grid-row: 2 / span 3;
+  align-self: center;
+  background: #FFFFFF;
+  color: #4A1FB8;
+  border-color: #FFFFFF;
+  padding: 10px 16px;
+}
+.banco-comprar:hover { filter: brightness(0.96); }
+.banco-comprar .icone { width: 20px; height: 20px; }
+
+/* ───────── obra atual ───────── */
+.obra-atual {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e1) var(--e2) var(--e1) var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--painel);
+}
+.obra-atual-link {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.obra-atual-nome {
+  font-family: var(--fonte-titulo);
+  font-size: var(--letra);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.obra-atual .botao {
+  flex: none;
+  padding: 8px 14px;
+}
+
+/* ───────── grade de ícones (4 por linha, também em 360 px) ───────── */
+.grade-de-icones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--e2) var(--e1);
+}
+.icone-da-grade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 2px 6px;
+  border-radius: var(--raio-m);
+  color: var(--texto);
+  text-align: center;
+  text-decoration: none;
+}
+.icone-da-grade:hover .icone-da-grade-desenho { filter: brightness(1.1); }
+.icone-da-grade:active { transform: scale(0.97); }
+.icone-da-grade:focus-visible { outline-offset: 2px; }
+.icone-da-grade-desenho {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--painel-2);
+  border: 1px solid var(--linha);
+  color: var(--acento);
+}
+.icone-da-grade-desenho .icone { width: 26px; height: 26px; }
+/* O nome em até duas linhas. */
+.icone-da-grade-nome {
+  max-width: 100%;
+  font-size: var(--letra-pp);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ───────── Resumo da obra: números no alto ───────── */
+.resumo-numeros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin-top: var(--e3);
+}
+.resumo-numero {
+  margin: 0;
+  font-size: var(--letra);
+  line-height: 1.35;
+}
+
+/* ───────── barra de baixo "como o WhatsApp" ───────── */
+.barra.barra-zap {
+  display: block;
+  bottom: var(--teclado, 0px);
+  padding: var(--e2) var(--e2) calc(var(--e2) + var(--baixo-seguro));
+  background: var(--painel);
+}
+.barra.barra-zap[hidden] { display: none; }
+.zap {
+  max-width: var(--largura);
+  margin: 0 auto;
+}
+.zap-estado {
+  margin: 0 var(--e2) var(--e2);
+  font-size: var(--letra-p);
+  line-height: 1.3;
+  color: var(--texto);
+}
+.zap-linha {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.zap-botao,
+.zap .voz-botao {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--texto);
+}
+.zap-botao:hover { background: var(--painel-2); }
+.zap .voz-botao { border: 1.5px solid var(--borda); background: var(--painel-2); }
+.zap .voz-botao[aria-pressed='true'] { border-color: transparent; background: var(--degrade-botao); color: var(--sobre-marca); }
+.zap-voz { display: inline-flex; flex: none; }
+.zap-enviar,
+.zap-enviar:hover {
+  background: var(--degrade-botao);
+  color: var(--sobre-marca);
+}
+.zap-campo {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.zap-texto {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--borda);
+  border-radius: 22px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--letra);
+  line-height: 1.35;
+  resize: none;
+  overflow-y: auto;
+}
+.zap-texto::placeholder { color: var(--texto-2); opacity: 1; }
+/* Sem texto: microfone. Com texto: "Enviar" (menos enquanto o microfone ouve, para dar para parar). */
+.zap:not([data-com-texto]) .zap-enviar { display: none; }
+.zap[data-com-texto]:not([data-voz-ouvindo]) .zap-voz { display: none; }
+.zap[data-com-texto][data-voz-ouvindo] .zap-enviar { display: none; }
+
+/* A tela ganha espaço embaixo do tamanho da barra: o último item não fica escondido atrás dela. */
+.app.com-barra-zap .tela {
+  padding-bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + var(--e5));
+}
+
+/* ───────── perguntas da barra e telas de destino ───────── */
+.obra-do-destino {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e1) var(--e2);
+  padding: var(--e1) var(--e1) var(--e1) var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+}
+.obra-do-destino:has(> .nota) { padding: 0; border: 0; background: none; }
+.obra-do-destino-nome {
+  flex: 1 1 12ch;
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.entendi-lista {
+  margin: 0;
+  padding-left: var(--e5);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.entendi-lista li + li { margin-top: 2px; }
+.arquivo-da-barra {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+.arquivo-da-barra-foto {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--raio-m);
+  border: 1px solid var(--linha);
+  object-fit: cover;
+  background: var(--painel-2);
+}
+.arquivo-da-barra p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+/* Casa (início) ao lado do voltar, em toda tela. */
+.topo-casa { color: var(--texto); }
+
+/* A tela inicial fica mais junta (para caber em 390 × 844 sem rolar). */
+.inicio-banco.pilha { gap: var(--e3); }
+
+/* Os avisos rápidos ficam acima da barra (ela cresce com o texto e sobe com o teclado). */
+body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
+  bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + var(--e3));
+}
+
+/* Em 360 px: menos folga para "Escreva ou fale o que precisa" caber numa linha (os botões seguem com 44 px). */
+@media (max-width: 380px) {
+  .barra.barra-zap { padding-left: var(--e1); padding-right: var(--e1); }
+  .zap-linha { gap: 2px; }
+  .zap-texto { padding-left: 12px; padding-right: 8px; }
+  .zap-texto::placeholder { font-size: var(--letra-p); }
+}

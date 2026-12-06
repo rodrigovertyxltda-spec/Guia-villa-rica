@@ -5,9 +5,11 @@
 import { orcamentoDaObra } from '../../nucleo/orcamento.js';
 import { nomeDaRevisao } from '../../nucleo/revisoes.js';
 import { rotulo, SELO_REFERENCIA } from '../../nucleo/modelo.js';
-import { html, cru, botao, cartao, lista, secao, abas, progresso, nota, selo, dinheiro, data, mes } from '../../ui.js';
 import {
-  lerDaObra, nomeDaEtapa, seloDePreco, semPermissaoDeValores, definirFiltrosDaLista, rotaDaObra,
+  html, cru, botao, cartao, lista, secao, abas, progresso, nota, selo, dinheiro, data, mes, comoFunciona,
+} from '../../ui.js';
+import {
+  lerDaObra, gruposPorLocal, nomeCurtoDaEtapa, seloDePreco, semPermissaoDeValores, definirFiltrosDaLista, rotaDaObra,
 } from './comum.js';
 
 const abaPorObra = new Map();
@@ -17,9 +19,9 @@ function sinal(centavos) {
   return centavos > 0 ? `+ ${dinheiro(centavos)}` : `− ${dinheiro(Math.abs(centavos))}`;
 }
 
-/** "40% confirmado · 60% estimado". */
+/** "40% confirmado" (o resto é estimado: o cartão de cima diz). */
 function partes(o) {
-  return `${o.percentualConfirmado}% confirmado · ${100 - o.percentualConfirmado}% estimado`;
+  return `${o.percentualConfirmado}% confirmado`;
 }
 
 export async function renderOrcamento(ctx, obraId) {
@@ -47,7 +49,6 @@ export async function renderOrcamento(ctx, obraId) {
       <div class="faixa-de-custo" data-faixa-do-orcamento>
         <p class="faixa-de-custo-topo"><span class="mudo">Faixa de custo</span>${seloExemplo}</p>
         <p class="faixa-de-custo-valores">${semNenhumPreco ? html`<span class="mudo">sem preço de referência</span>` : html`<strong>${dinheiro(o.minimo)}</strong> <span class="mudo">a</span> <strong>${dinheiro(o.maximo)}</strong>`}</p>
-        <p class="mudo pequeno">Só a parte estimada varia: de 85% a 120% dela.</p>
       </div>
       ${progresso({ valor: o.percentualConfirmado, rotulo: 'Estimado × confirmado', detalhe: `${o.percentualConfirmado}% confirmado` })}
       <div class="par-de-valores" data-estimado-confirmado>
@@ -103,20 +104,28 @@ export async function renderOrcamento(ctx, obraId) {
         lado: r.tipo === 'estimativa' ? dinheiro(r.impacto || 0) : sinal(r.impacto || 0),
         selos: r.simulado ? selo('simulado') : '',
       }))) : html`<p class="mudo">Nenhuma revisão aprovada.</p>`}
-      <p class="mudo pequeno">A R00 é a estimativa do app (ou a lista do pacote), aprovada sozinha. O orçamento só muda por revisão aprovada, pela virada do mês da tabela ou por preço informado.</p>
     </div>`;
   } else {
-    const linhas = etapas.filter((e) => porEtapa.has(e.id)).map((e) => linhaDeParte(nomeDaEtapa(e, mapaDeLocais), porEtapa.get(e.id), { acao: 'ver-etapa', dados: { id: e.id } }));
-    if (porEtapa.has('')) linhas.push(linhaDeParte('Sem etapa', porEtapa.get('')));
-    corpo = html`<div data-orcamento-por="etapa">${lista(linhas)}</div>`;
+    // Uma lista por local: a linha mostra só a etapa (o local fica no título do grupo).
+    const grupos = gruposPorLocal(etapas.filter((e) => porEtapa.has(e.id)), mapaDeLocais).map((g) => html`<div class="lista-grupo">
+      <h3 class="lista-grupo-titulo">${g.nome}</h3>
+      ${lista(g.etapas.map((e) => linhaDeParte(nomeCurtoDaEtapa(e), porEtapa.get(e.id), { acao: 'ver-etapa', dados: { id: e.id } })))}
+    </div>`);
+    const semEtapa = porEtapa.has('') ? html`<div class="lista-grupo">${lista([linhaDeParte('Sem etapa', porEtapa.get(''))])}</div>` : '';
+    corpo = html`<div data-orcamento-por="etapa" class="pilha-p">${grupos}${semEtapa}</div>`;
   }
 
   ctx.mostrar(html`
     ${total}
     ${abas({ itens: [{ id: 'etapa', rotulo: 'Por etapa' }, { id: 'local', rotulo: 'Por local' }, { id: 'revisoes', rotulo: 'Revisões' }], ativa: aba, acao: 'aba' })}
     ${secao(aba === 'local' ? 'Por local' : (aba === 'revisoes' ? 'R00 e revisões aprovadas' : 'Por etapa'), corpo, seloExemplo || cru(''))}
-    <p class="mudo pequeno">Compras e pagamentos não mudam o orçamento: o orçado × realizado fica na planilha.</p>
-    ${botao({ rotulo: 'Ver planilha', href: `#${rotaDaObra(obraId, 'planilha')}`, icone: 'lista', tipo: 'secundario', largo: true })}`);
+    ${botao({ rotulo: 'Ver planilha', href: `#${rotaDaObra(obraId, 'planilha')}`, icone: 'lista', tipo: 'secundario', largo: true })}
+    ${comoFunciona(html`<ul class="como-funciona-lista">
+      <li>A faixa de custo varia só na parte estimada: de 85% a 120% dela.</li>
+      <li>A R00 é a estimativa do app (ou a lista do pacote), aprovada sozinha.</li>
+      <li>O orçamento só muda por revisão aprovada, pela virada do mês da tabela ou por preço informado.</li>
+      <li>Compras e pagamentos não mudam o orçamento: o orçado × realizado fica na planilha.</li>
+    </ul>`)}`);
 
   ctx.acoes({
     aba: (el) => {

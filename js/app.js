@@ -14,6 +14,8 @@ import { entrarSoComNome } from './servicos/auth.js';
 import { nomeDoPapel } from './nucleo/papeis.js';
 import { obraUsaExemplo } from './nucleo/orcamento.js';
 import * as tempo from './tempo.js';
+import './compartilhar.js'; // o texto para copiar quando o WhatsApp não abre dentro do Claude
+import * as marca from './marca.js';
 import * as sync from './servicos/sync.js';
 
 const { html } = ui;
@@ -60,6 +62,27 @@ export function rotaDoPapel(def, papel) {
   return !parte || Boolean(def && parte.areas.includes(def.area));
 }
 
+// ───────────────────────── obra atual ─────────────────────────
+// Decisão do dono (06/12/2026): a tela inicial mostra a "obra atual", a última obra aberta, guardada por conta neste
+// aparelho (chave local "goi-obra-atual-<conta>"). Abrir uma obra a faz obra atual.
+
+function chaveDaObraAtual(contaId) {
+  return `obra-atual-${String(contaId || '').replace(/[^a-z0-9]/gi, '')}`;
+}
+
+/** Id da obra atual guardada para a conta (ou null). Quem usa confere se a obra ainda existe. */
+export function obraAtualGuardada(contaId) {
+  if (!contaId) return null;
+  const id = dados.local.ler(chaveDaObraAtual(contaId));
+  return typeof id === 'string' && /^[a-z0-9]+$/.test(id) ? id : null;
+}
+
+/** Guarda a obra atual da conta (a última aberta, ou a escolhida em "Trocar"). */
+export function guardarObraAtual(contaId, obraId) {
+  if (!contaId || typeof obraId !== 'string' || !/^[a-z0-9]+$/.test(obraId)) return;
+  if (obraAtualGuardada(contaId) !== obraId) dados.local.gravar(chaveDaObraAtual(contaId), obraId);
+}
+
 /** Abas da barra de baixo para o papel (o contador tem as dele). */
 export function abasDoPapel(papel) {
   const parte = papel ? PARTE_DO_PAPEL[papel] : null;
@@ -79,6 +102,20 @@ const elTopo = () => document.getElementById('topo');
 const elTela = () => document.getElementById('tela');
 const elBarra = () => document.getElementById('barra');
 const elApp = () => document.getElementById('app');
+
+/** Esconde a barra de baixo (as abas da obra ou a barra "como o WhatsApp"). */
+function esconderBarra() {
+  const barra = elBarra();
+  barra.hidden = true;
+  if (barra.dataset.barraDe) {
+    delete barra.dataset.barraDe;
+    barra.className = 'barra';
+    barra.setAttribute('aria-label', 'Áreas da obra');
+    barra.innerHTML = '';
+    barra.dispatchEvent(new CustomEvent('barra-saiu'));
+  }
+  elApp().classList.remove('com-barra', 'com-barra-zap');
+}
 
 // ───────────────────────── registro de telas ─────────────────────────
 
@@ -311,8 +348,7 @@ async function navegar(opcoes = {}) {
   if (instalacao.acessoPorCodigo && !acesso.liberado()) {
     atual = { rota, def: null, observa: new Set(), aoSair: [] };
     elTopo().innerHTML = '';
-    elBarra().hidden = true;
-    elApp().classList.remove('com-barra');
+    esconderBarra();
     const raiz = novaRaiz();
     acesso.mostrar(raiz, () => navegar());
     trocarRaiz(raiz, 0);
@@ -394,6 +430,15 @@ async function navegar(opcoes = {}) {
     sessao.sair();
     return;
   }
+
+  // A obra aberta vira a obra atual da tela inicial (decisão do dono, 06/12/2026).
+  if (perm && perm.conta && obraId && perm.obra && perm.atuante) guardarObraAtual(perm.conta.id, obraId);
+  // "Entendi" dos recados: lembrado por conta, neste aparelho (chaves "goi-entendi-<conta>-<recado>").
+  ui.lembrarRecadosEm({
+    ler: (chave) => dados.local.ler(chave),
+    gravar: (chave, valor) => dados.local.gravar(chave, valor),
+    conta: perm && perm.conta ? perm.conta.id : null,
+  });
 
   // Papel com parte própria (o contador): o Resumo da obra abre a parte dele, no mesmo endereço.
   const parte = perm && perm.obra && perm.atuante && perm.papel ? PARTE_DO_PAPEL[perm.papel] : null;
@@ -495,8 +540,7 @@ function contaInicialPendente(instalacao) {
 function mostrarEsperaDoConteudo(rota) {
   atual = { rota, def: null, observa: new Set(), aoSair: [] };
   elTopo().innerHTML = '';
-  elBarra().hidden = true;
-  elApp().classList.remove('com-barra');
+  esconderBarra();
   delete elTela().dataset.rota; // a tela anterior (a de entrar, por exemplo) já saiu
   const raiz = novaRaiz();
   raiz.innerHTML = html`<div data-espera-do-conteudo role="status">${ui.vazio({ icone: 'obra', titulo: 'Carregando o conteúdo da obra…', texto: 'Só na primeira vez. Pode levar alguns segundos.' })}</div>`.toString();
@@ -507,8 +551,7 @@ function mostrarEsperaDoConteudo(rota) {
 function mostrarAvisoDoIphone(minhaVez) {
   atual = { rota: 'aviso-iphone', def: null, observa: new Set(), aoSair: [] };
   elTopo().innerHTML = '';
-  elBarra().hidden = true;
-  elApp().classList.remove('com-barra');
+  esconderBarra();
   const raiz = novaRaiz();
   raiz.innerHTML = html`<div class="porta" data-aviso-iphone>
     <div class="porta-marca">${ui.logo()}<h1>Instale na tela inicial para não perder a obra</h1>
@@ -542,6 +585,22 @@ function novaRaiz() {
   const raiz = document.createElement('div');
   raiz.className = 'tela-conteudo pilha';
   return raiz;
+}
+
+/**
+ * Um botão principal por tela (limpeza visual, pedido do dono de 06/12/2026): fica principal o botão de
+ * `ui.acaoPrincipal` (ou o marcado com data-principal); sem ele, o primeiro da tela. Os outros viram secundários.
+ * Na tela inicial e no Resumo da obra a ação principal é a barra de baixo ("Escreva ou fale o que precisa"): lá só
+ * fica principal o que a tela marcou.
+ */
+export function umBotaoPrincipal(raiz, temBarraDeBaixo = false) {
+  const principais = [...raiz.querySelectorAll('.botao-primario')].filter((el) => !el.closest('dialog'));
+  if (principais.length <= (temBarraDeBaixo ? 0 : 1)) return;
+  const marcado = principais.find((el) => el.closest('[data-acao-principal]') || el.hasAttribute('data-principal'));
+  const fica = marcado || (temBarraDeBaixo ? null : principais[0]);
+  for (const el of principais) {
+    if (el !== fica) el.classList.replace('botao-primario', 'botao-secundario');
+  }
 }
 
 function trocarRaiz(raiz, rolagem) {
@@ -619,6 +678,7 @@ function montarContexto({ rota, def, grupos, raiz, perm, obraId, minhaVez, rolag
       if (minhaVez !== vez && raiz.parentNode !== elTela()) inerte(raiz);
       if (conteudo instanceof Node) raiz.replaceChildren(conteudo);
       else raiz.innerHTML = conteudo instanceof ui.Trecho ? conteudo.toString() : ui.esc(conteudo);
+      umBotaoPrincipal(raiz, Boolean(def && typeof def.barraDeBaixo === 'function'));
       if (minhaVez === vez) trocarRaiz(raiz, rolagem);
     },
     /**
@@ -676,8 +736,7 @@ function abaAtiva(def, rota, obraId, abas = ABAS_DA_OBRA) {
 async function desenharCasca() {
   if (!atual || !atual.perm) {
     elTopo().innerHTML = '';
-    elBarra().hidden = true;
-    elApp().classList.remove('com-barra');
+    esconderBarra();
     return;
   }
   const { rota, def, obraId, perm } = atual;
@@ -686,7 +745,7 @@ async function desenharCasca() {
   const podeVerComo = naObra && Boolean(perm.atuante.eu && perm.atuante.eu.papel === 'titular');
   const noInicio = rota === 'inicio';
   const semCasca = Boolean(def && def.semCabecalho);
-  const titulo = atual.tituloProprio || (def ? def.titulo : 'Guia de Obra Inteligente');
+  const titulo = atual.tituloProprio || (def ? def.titulo : marca.NOME);
   // exemplo: 'obra' → a marca depende da obra (obra do pacote sem tabela de preços não tem número de exemplo).
   const marcaDeExemplo = def && def.exemplo === EXEMPLO_PELA_OBRA ? obraUsaExemplo(perm.obra) : (def ? def.exemplo : false);
   const selos = def ? [def.simulado ? ui.selo('simulacao') : '', marcaDeExemplo ? ui.selo('exemplo', typeof marcaDeExemplo === 'string' ? marcaDeExemplo : undefined) : ''].filter(Boolean) : [];
@@ -708,32 +767,84 @@ async function desenharCasca() {
     ? html`<div class="faixa faixa-memoria" role="status">${ui.icone('alerta')}<span>Modo de visualização: neste endereço os dados não ficam guardados.</span></div>`
     : '';
 
+  // A rota pode trazer o próprio cabeçalho (a tela inicial "como app de banco": cor da marca, "Olá", saldo).
+  const proprio = !semCasca && def && typeof def.cabecalho === 'function';
+  elTopo().classList.toggle('topo-proprio', Boolean(proprio));
   if (semCasca) {
     elTopo().innerHTML = html`${modoMemoria}`.toString();
+  } else if (proprio) {
+    let feito = null;
+    try {
+      feito = await def.cabecalho({ rota, perm });
+    } catch (erro) {
+      console.error('Erro ao desenhar o cabeçalho:', erro);
+    }
+    if (!atual || atual.rota !== rota) return;
+    elTopo().innerHTML = html`${feito ? feito.html : ''}${modoMemoria}`.toString();
+    if (feito && feito.acoes) ui.ligar(elTopo(), feito.acoes);
   } else {
+    // Limpeza visual (06/12/2026): a primeira linha fica só com voltar, início e o título (cabe numa linha em 360 px);
+    // a segunda, a "linha de situação", tem os selos da tela à esquerda e o saldo e o "ver como" à direita, sempre no
+    // mesmo lugar. Tela sem selo e fora da obra (Configurações, por exemplo) não ganha a segunda linha: o saldo fica no
+    // canto da primeira.
+    const chipDoSaldo = perm.conta && perm.pagaTijolos
+      ? html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: ${perm.saldo}" title="Tijolos do app: créditos de uso do app">${ui.icone('tijolo')}<span data-saldo>${perm.saldo}</span></a>`
+      : '';
+    const comFaixa = Boolean(selos.length || naObra);
     elTopo().innerHTML = html`
       <div class="topo-linha">
         ${noInicio
           ? html`<div class="topo-marca">${ui.logo()}</div>`
-          : ui.botaoIcone({ rotulo: 'Voltar', icone: 'voltar', acao: 'voltar' })}
+          // Um toque volta para a tela inicial, de qualquer tela (decisão do dono, 06/12/2026).
+          : html`${ui.botaoIcone({ rotulo: 'Voltar', icone: 'voltar', acao: 'voltar' })}<a class="botao-icone topo-casa" href="#inicio" aria-label="Início" title="Início" data-casa>${ui.icone('casa')}</a>`}
         <div class="topo-titulos">
           ${naObra ? html`<p class="rotulo topo-obra">${perm.obra.nome || 'Obra'}</p>` : ''}
           <h1 class="topo-titulo${noInicio ? ' topo-titulo-marca' : ''}">${titulo}</h1>
         </div>
         <div class="topo-lado">
-          ${perm.conta && perm.pagaTijolos ? html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: ${perm.saldo}" title="Tijolos do app: créditos de uso do app">${ui.icone('tijolo')}<span data-saldo>${perm.saldo}</span></a>` : ''}
+          ${comFaixa ? '' : chipDoSaldo}
           ${noInicio && perm.conta ? html`<a class="botao-icone" href="#config" aria-label="Configurações" title="Configurações">${ui.icone('ajustes')}</a>` : ''}
         </div>
       </div>
-      ${selos.length || naObra ? html`<div class="topo-faixa">
+      ${comFaixa ? html`<div class="topo-faixa">
         <div class="selos" data-selos-da-rota>${selos}</div>
-        ${podeVerComo ? html`<button class="chip chip-ver-como" type="button" data-acao="ver-como">${ui.icone('olho')}<span>ver como</span></button>` : ''}
+        <div class="topo-faixa-lado">
+          ${chipDoSaldo}
+          ${podeVerComo ? html`<button class="chip chip-ver-como" type="button" data-acao="ver-como">${ui.icone('olho')}<span>ver como</span></button>` : ''}
+        </div>
       </div>` : ''}
       ${persona}
       ${modoMemoria}`.toString();
   }
 
   const barra = elBarra();
+  // A barra "como o WhatsApp" (anexo, texto, foto e microfone): só na tela inicial e no Resumo da obra.
+  // Desenhada uma vez por tela: redesenhar o cabeçalho (saldo que mudou) não apaga o que a pessoa escreveu.
+  if (!semCasca && def && typeof def.barraDeBaixo === 'function' && (!obraId || naObra)) {
+    const chave = `${rota}|${perm.conta ? perm.conta.id : ''}`;
+    if (barra.dataset.barraDe !== chave) {
+      barra.innerHTML = '';
+      barra.className = 'barra barra-zap';
+      barra.setAttribute('aria-label', 'Escrever, falar, foto ou anexo');
+      barra.dataset.barraDe = chave;
+      try {
+        def.barraDeBaixo(barra, { rota, obraId, ir });
+      } catch (erro) {
+        console.error('Erro ao desenhar a barra de baixo:', erro);
+      }
+    }
+    barra.hidden = false;
+    elApp().classList.remove('com-barra');
+    elApp().classList.add('com-barra-zap');
+    return;
+  }
+  elApp().classList.remove('com-barra-zap');
+  if (barra.dataset.barraDe) {
+    delete barra.dataset.barraDe;
+    barra.className = 'barra';
+    barra.setAttribute('aria-label', 'Áreas da obra');
+    barra.dispatchEvent(new CustomEvent('barra-saiu'));
+  }
   if (naObra && !semCasca) {
     const abas = abasDoPapel(perm.papel);
     const ativa = abaAtiva(def, rota, obraId, abas);
@@ -881,6 +992,10 @@ async function ligarServiceWorker() {
     sw = null;
   }
   if (!sw || new URLSearchParams(location.search).has('sem-sw')) return;
+  // Dentro do Claude (window.claude existe) o app não registra o service worker (docs de capacidades do visor).
+  try {
+    if (typeof window.claude !== 'undefined' && window.claude) return;
+  } catch { /* segue */ }
   try {
     const reg = await sw.register('sw.js');
     registroSw = reg;
@@ -912,10 +1027,13 @@ async function ligarServiceWorker() {
 
 /**
  * Situação do uso sem internet, perguntada ao service worker.
- * @returns {Promise<{disponivel: boolean, pronto: boolean, versao: string|null, total: number, noCache: number, naCopia: number}>}
+ * @returns {Promise<{disponivel: boolean, pronto: boolean, versao: string|null, total: number, noCache: number, naCopia: number,
+ *   noClaude: boolean}>} noClaude: aberto dentro do Claude, onde o uso sem internet não vale
  */
 export async function estadoSemInternet() {
-  const nada = { disponivel: false, pronto: false, versao: null, total: 0, noCache: 0, naCopia: 0 };
+  const nada = { disponivel: false, pronto: false, versao: null, total: 0, noCache: 0, naCopia: 0, noClaude: false };
+  // Dentro do Claude o app não registra o service worker (ligarServiceWorker): o uso sem internet não vale aqui.
+  if (typeof window.claude !== 'undefined' && window.claude) return { ...nada, noClaude: true };
   let sw;
   try {
     sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null;

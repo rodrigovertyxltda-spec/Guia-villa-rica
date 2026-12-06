@@ -1,0 +1,39 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "reforma-cozinha",
+  "nome": "Reforma de cozinha",
+  "palavras": ["reforma de cozinha", "reforma da cozinha", "reforma na cozinha", "reforma cozinha", "reforma de uma cozinha", "reformar a cozinha", "reformar cozinha", "reformar uma cozinha", "reformar minha cozinha"],
+  "metrosSoltos": "area",
+  "partes": ["bancada"],
+  "campos": [
+    { "campo": "area", "rotulo": "Área da cozinha", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 3, "maximo": 60 },
+    { "campo": "peDireito", "rotulo": "Altura das paredes", "tipo": "numero", "unidade": "m", "padrao": 2.7, "minimo": 2.2, "maximo": 4 },
+    { "campo": "bancada", "rotulo": "Comprimento da bancada de granito", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 0.5, "maximo": 15 }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área da cozinha, em m²?" }
+  ],
+  "derivados": {
+    "paredes": "4.3 * raiz(area) * peDireito * 0.9",
+    "bancadaM": "se(bancada > 0, bancada, min(6, max(1.8, raiz(area) * 0.9)))"
+  },
+  "locais": [
+    { "chave": "cozinha", "nome": "Cozinha", "tipo": "comodo", "area": "area", "faixaDeReferencia": { "minimo": 5, "maximo": 25 } }
+  ],
+  "etapas": [
+    { "servico": "demolicao", "ordem": 1, "onde": ["cozinha"], "medida": "area + paredes * 0.5" },
+    { "servico": "hidraulica-tubulacao", "ordem": 2, "onde": ["cozinha"], "medida": "4" },
+    { "servico": "eletrica-tubulacao", "ordem": 2, "onde": ["cozinha"], "medida": "6" },
+    { "servico": "reboco-interno", "ordem": 3, "onde": ["cozinha"], "medida": "paredes * 0.4" },
+    { "servico": "contrapiso", "ordem": 4, "onde": ["cozinha"], "medida": "area" },
+    { "servico": "revestimento-parede", "ordem": 5, "onde": ["cozinha"], "medida": "paredes * 0.5" },
+    { "servico": "piso-ceramico", "ordem": 6, "onde": ["cozinha"], "medida": "area" },
+    { "servico": "forro", "ordem": 7, "onde": ["cozinha"], "medida": "area" },
+    { "servico": "bancada-granito", "ordem": 8, "onde": ["cozinha"], "medida": "bancadaM" },
+    { "servico": "cuba-cozinha", "ordem": 8, "onde": ["cozinha"], "medida": "1" },
+    { "servico": "pintura-interna", "ordem": 9, "onde": ["cozinha"], "medida": "paredes * 0.5 + area" },
+    { "servico": "eletrica-fiacao", "ordem": 9, "onde": ["cozinha"], "medida": "6" },
+    { "servico": "limpeza-final", "ordem": 10, "onde": ["cozinha"], "medida": "area" }
+  ]
+}

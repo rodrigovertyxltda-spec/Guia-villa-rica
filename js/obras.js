@@ -8,12 +8,15 @@ import * as permissoes from './permissoes.js';
 import * as bases from './bases.js';
 import * as precos from './servicos/precos.js';
 import * as tempo from './tempo.js';
-import { interpretar, completar, estimar, montarLivre, camposDoModelo, registrosDoExemplo } from './nucleo/estimador.js';
+import {
+  interpretar, completar, estimar, montarLivre, camposDoModelo, registrosDoExemplo, avisosDasMedidas, TIPOS_COM_MODELO,
+} from './nucleo/estimador.js';
 import { orcamentoDaObra, orcadoPorEtapa, obraUsaExemplo } from './nucleo/orcamento.js';
 import { avancoDaObra, fimPrevistoDaObra } from './nucleo/cronograma.js';
 import { DIA_DE_FECHAMENTO_PADRAO } from './nucleo/datas.js';
 import { UFS, PADROES } from './nucleo/modelo.js';
-import { formatarQuantidade } from './nucleo/dinheiro.js';
+import { formatarQuantidade, lerQuantidade } from './nucleo/dinheiro.js';
+import { avisoDoCusto } from './nucleo/referencias.js';
 
 const CHAVE_DO_RASCUNHO = 'rascunho-da-obra';
 const TAMANHO_DA_FRASE = 300;
@@ -23,9 +26,31 @@ export const MAXIMO_DE_SERVICOS = 40;
 
 // ───────────────────────── rascunho (a frase que a pessoa digitou) ─────────────────────────
 
+/** Tamanho máximo do "entendido" da IA guardado no rascunho (em caracteres de JSON). */
+const TAMANHO_DO_ENTENDIDO = 4000;
+
+// Só as respostas que a tela de confirmação conhece: hoje, "15 x 25 é o terreno ou a construção?".
+function respostasValidas(respostas) {
+  const valor = respostas?.terrenoOuConstrucao;
+  return ['terreno', 'construcao'].includes(valor) ? { terrenoOuConstrucao: valor } : {};
+}
+
+function entendidoGuardavel(entendido) {
+  if (!entendido || typeof entendido !== 'object' || Array.isArray(entendido)) return null;
+  try {
+    const texto = JSON.stringify(entendido);
+    return texto.length <= TAMANHO_DO_ENTENDIDO ? JSON.parse(texto) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Guarda a frase (e, se a pessoa trocou, o tipo) até a obra ser criada. Fica só neste aparelho,
  * ligada à conta que escreveu: quem entrar depois com outra conta não vê a frase.
+ * respostas: o que a pessoa já respondeu na tela de confirmação ({ terrenoOuConstrucao: 'terreno'|'construcao' }).
+ * entendido: o que a IA leu da frase (ver lerEntendido); a tela passa por lerEntendido antes de mostrar. Sem ele, a
+ * tela lê a frase pelas regras do app.
  */
 export function guardarRascunho(rascunho) {
   const frase = String(rascunho?.frase ?? '').trim().slice(0, TAMANHO_DA_FRASE);
@@ -34,16 +59,35 @@ export function guardarRascunho(rascunho) {
     return null;
   }
   const guardado = { frase, tipo: typeof rascunho.tipo === 'string' && rascunho.tipo ? rascunho.tipo : null, conta: sessao.contaAtivaId() };
+  const respostas = respostasValidas(rascunho.respostas);
+  if (Object.keys(respostas).length) guardado.respostas = respostas;
+  const entendido = entendidoGuardavel(rascunho.entendido);
+  if (entendido) {
+    guardado.entendido = entendido;
+    guardado.origem = 'ia';
+  }
   dados.local.gravar(CHAVE_DO_RASCUNHO, guardado);
-  return { frase: guardado.frase, tipo: guardado.tipo };
+  return lerGuardado(guardado);
 }
 
-/** @returns {{frase: string, tipo: string|null}|null} */
+function lerGuardado(guardado) {
+  const lido = { frase: guardado.frase.slice(0, TAMANHO_DA_FRASE), tipo: typeof guardado.tipo === 'string' ? guardado.tipo : null };
+  const respostas = respostasValidas(guardado.respostas);
+  if (Object.keys(respostas).length) lido.respostas = respostas;
+  const entendido = guardado.origem === 'ia' ? entendidoGuardavel(guardado.entendido) : null;
+  if (entendido) {
+    lido.entendido = entendido;
+    lido.origem = 'ia';
+  }
+  return lido;
+}
+
+/** @returns {{frase: string, tipo: string|null, respostas?: object, entendido?: object, origem?: 'ia'}|null} */
 export function rascunho() {
   const guardado = dados.local.ler(CHAVE_DO_RASCUNHO);
   if (!guardado || typeof guardado.frase !== 'string' || !guardado.frase.trim()) return null;
   if ((guardado.conta ?? null) !== sessao.contaAtivaId()) return null;
-  return { frase: guardado.frase.slice(0, TAMANHO_DA_FRASE), tipo: typeof guardado.tipo === 'string' ? guardado.tipo : null };
+  return lerGuardado(guardado);
 }
 
 export function esquecerRascunho() {
@@ -56,22 +100,195 @@ export function esquecerRascunho() {
  * Lê a frase pelas regras e devolve o que a tela de confirmação precisa.
  * @param {string} frase
  * @param {string|null} [tipoEscolhido] quando a pessoa trocou o tipo na tela de confirmação
- * @returns {Promise<{lido: object, tipo: string|null, modelo: object|null, modelos: object[], campos: object[],
- *   parametros: object, presumido: string[], faltou: string[], ajustado: string[]}>}
- *   ajustado: campos que a frase disse fora da faixa do modelo (a tela mostra a faixa no lugar de "Lido da sua frase.").
+ * @param {{terrenoOuConstrucao?: 'terreno'|'construcao'}} [respostas] o que a pessoa respondeu na confirmação
+ * @returns {Promise<Leitura>}
  */
-export async function lerFrase(frase, tipoEscolhido = null) {
+export async function lerFrase(frase, tipoEscolhido = null, respostas = {}) {
   const [modelos, composicoes] = await Promise.all([bases.modelos(), bases.composicoes()]);
-  const lido = interpretar(frase, modelos, composicoes);
+  const opcoes = { respostas: respostasValidas(respostas) };
+  let lido = interpretar(frase, modelos, composicoes, opcoes);
   const tipo = modelos.some((m) => m.tipo === tipoEscolhido) ? tipoEscolhido : lido.tipo;
+  if (tipo && tipo !== lido.tipo) {
+    // Com o tipo trocado à mão, valem só as medidas que a frase disse, lidas como desse tipo (o terreno continua
+    // terreno); o resto é o valor inicial do modelo novo.
+    const doTipo = interpretar(frase, modelos, composicoes, { ...opcoes, tipo });
+    lido = { ...lido, entendido: doTipo.entendido, perguntas: doTipo.perguntas, duvidas: doTipo.duvidas, medidasPresumidas: doTipo.medidasPresumidas };
+  }
+  return leituraDoTipo(lido, tipo, modelos);
+}
+
+/**
+ * @typedef {object} Leitura o que a tela de confirmação mostra (lerFrase e lerEntendido devolvem o mesmo formato)
+ * @property {object} lido a leitura (interpretar), com `origem: 'ia'` quando veio da IA
+ * @property {string|null} tipo
+ * @property {object|null} modelo
+ * @property {object[]} modelos
+ * @property {object[]} campos campos do modelo e o padrão de acabamento
+ * @property {object} parametros já completos (completar)
+ * @property {string[]} presumido campos com o valor inicial do modelo
+ * @property {string[]} faltou medidas sem as quais não dá para criar
+ * @property {string[]} ajustado campos que vieram fora da faixa do modelo (a tela mostra a faixa)
+ * @property {object[]} duvidas "15 x 25 é o terreno ou a construção?" (a tela mostra dois botões)
+ * @property {Record<string, string>} medidasPresumidas { terreno: 'maior', construcao: 'menor', comprimento: 'perimetro' }
+ * @property {object[]} avisos avisos das medidas (estimador.avisosDasMedidas), calculados com os parâmetros completos
+ */
+function leituraDoTipo(lido, tipo, modelos) {
   const modelo = modelos.find((m) => m.tipo === tipo) ?? null;
-  if (!modelo) return { lido, tipo: null, modelo: null, modelos, campos: [], parametros: {}, presumido: [], faltou: ['tipo'], ajustado: [] };
-  // Com o tipo trocado à mão, valem só as medidas que a frase disse; o resto é o valor inicial do modelo novo.
+  const duvidas = lido.duvidas || [];
+  const medidasPresumidas = lido.medidasPresumidas || {};
+  if (!modelo) {
+    return { lido, tipo: null, modelo: null, modelos, campos: [], parametros: {}, presumido: [], faltou: ['tipo'], ajustado: [], duvidas: [], medidasPresumidas: {}, avisos: [] };
+  }
   const completo = completar({ ...lido.entendido, tipo }, modelo);
   return {
     lido, tipo, modelo, modelos, campos: camposDoModelo(modelo),
     parametros: completo.parametros, presumido: completo.presumido, faltou: completo.faltou, ajustado: completo.ajustado,
+    duvidas, medidasPresumidas, avisos: avisosDasMedidas(completo.parametros, modelo),
   };
+}
+
+// ───────────────────────── o que a IA entendeu ─────────────────────────
+
+/** Unidades aceitas no "entendido" da IA, já no jeito do app. */
+const UNIDADES_DO_ENTENDIDO = { m: 'm', metro: 'm', metros: 'm', m2: 'm²', 'm²': 'm²', 'metro quadrado': 'm²', 'metros quadrados': 'm²' };
+
+// Um número do "entendido": número, texto com número ("12,5") ou { valor, unidade } com a unidade do campo.
+function numeroDoEntendido(bruto, unidade) {
+  let valor = bruto;
+  if (valor && typeof valor === 'object' && !Array.isArray(valor)) {
+    const dita = UNIDADES_DO_ENTENDIDO[String(valor.unidade ?? '').trim().toLowerCase()];
+    if (valor.unidade !== undefined && (!dita || (unidade && dita !== unidade))) return null;
+    valor = valor.valor;
+  }
+  if (typeof valor === 'string') valor = lerQuantidade(valor.trim());
+  return typeof valor === 'number' && Number.isFinite(valor) && valor >= 0 ? valor : null;
+}
+
+/**
+ * Passa o que a IA entendeu da frase pela MESMA validação e pela MESMA tela de confirmação da leitura por regras.
+ * A IA só entende; as contas continuam nas regras do app. Nada é gravado aqui: a obra só nasce quando a pessoa toca
+ * em "Criar obra" (criarObra confere tudo de novo).
+ *
+ * Formato do `entendido` (tudo opcional; o que não for reconhecido é descartado e volta em `descartados`):
+ *   {
+ *     tipo: 'casa-terrea' | 'sobrado' | 'galpao' | 'muro' | 'cerca' | 'curral' | 'cobertura' | 'reforma-banheiro',
+ *     terreno:   { largura, comprimento, area },           // metros e m²; o terreno NUNCA vira área construída
+ *     construcao: { largura, comprimento, area, andares }, // área = área construída (sobrado: somando os andares)
+ *     semMarca:  { largura, comprimento },                 // "15 x 25" sem dizer de quem é: vira a pergunta
+ *     presumido: { terreno: true, construcao: true },      // a IA deduziu (ex.: o maior é o terreno): a tela pede para conferir
+ *     quartos, banheiros, pavimentos, peDireito, altura, comprimento, fios, reguas, porteiras, ... // campos do modelo
+ *     padrao: 'economico' | 'medio' | 'alto',
+ *     material: 'eucalipto'
+ *   }
+ * Cada número pode vir como número, como texto ("12,5") ou como { valor, unidade } (unidade 'm' ou 'm²', a do campo).
+ * Número fora da faixa do modelo aparece na tela com a faixa ("A IA leu 2.000 m², mas o app aceita de 15 a 1.000 m²").
+ * @param {object} entendido o JSON que a IA devolveu (não confiável)
+ * @param {string|null} [tipoEscolhido] o tipo que a pessoa escolheu na tela (vale mais que o da IA)
+ * @param {{terrenoOuConstrucao?: 'terreno'|'construcao'}} [respostas]
+ * @returns {Promise<Leitura & {descartados: string[]}>} lido.origem = 'ia'
+ */
+export async function lerEntendido(entendido, tipoEscolhido = null, respostas = {}) {
+  const modelos = await bases.modelos();
+  const bruto = entendido && typeof entendido === 'object' && !Array.isArray(entendido) ? entendido : {};
+  const tipoDaIa = TIPOS_COM_MODELO.includes(bruto.tipo) ? bruto.tipo : null;
+  const tipo = modelos.some((m) => m.tipo === tipoEscolhido) ? tipoEscolhido : tipoDaIa;
+  const modelo = modelos.find((m) => m.tipo === tipo) ?? null;
+  const descartados = [];
+  const limpo = {};
+  const duvidas = [];
+  const medidasPresumidas = {};
+  const conhecidas = new Set(['tipo', 'terreno', 'construcao', 'semMarca', 'presumido', 'padrao', 'material']);
+
+  if (modelo) {
+    const campos = new Map(modelo.campos.map((c) => [c.campo, c]));
+    const porNoCampo = (nome, valorBruto, origem) => {
+      const def = campos.get(nome);
+      if (!def) {
+        descartados.push(origem);
+        return;
+      }
+      if (def.tipo === 'sim-nao') {
+        if (typeof valorBruto === 'boolean') limpo[nome] = valorBruto;
+        else descartados.push(origem);
+        return;
+      }
+      const valor = numeroDoEntendido(valorBruto, def.unidade);
+      if (valor === null) descartados.push(origem);
+      else limpo[nome] = def.tipo === 'inteiro' ? Math.round(valor) : valor;
+    };
+    for (const [chave, valor] of Object.entries(bruto)) {
+      if (conhecidas.has(chave)) continue;
+      conhecidas.add(chave);
+      porNoCampo(chave, valor, chave);
+    }
+    const medidas = modelo.medidas || {};
+    const bloco = (nome, dados) => {
+      if (dados === undefined || dados === null) return;
+      if (typeof dados !== 'object' || Array.isArray(dados) || !medidas[nome]) {
+        descartados.push(nome);
+        return;
+      }
+      for (const [parte, valor] of Object.entries(dados)) {
+        const campo = parte === 'andares' ? medidas[nome].andares : (['largura', 'comprimento', 'area'].includes(parte) ? medidas[nome][parte] : null);
+        if (campo) porNoCampo(campo, valor, `${nome}.${parte}`);
+        else descartados.push(`${nome}.${parte}`);
+      }
+    };
+    bloco('terreno', bruto.terreno);
+    bloco('construcao', bruto.construcao);
+    // par sem dono: a resposta da pessoa decide; sem ela, vira a mesma pergunta da leitura por regras
+    if (bruto.semMarca && typeof bruto.semMarca === 'object') {
+      const largura = numeroDoEntendido(bruto.semMarca.largura, 'm');
+      const comprimento = numeroDoEntendido(bruto.semMarca.comprimento, 'm');
+      const resposta = respostasValidas(respostas).terrenoOuConstrucao
+        ?? (medidas.parSozinho === 'construcao' ? 'construcao' : null);
+      if (largura > 0 && comprimento > 0 && medidas.terreno && medidas.construcao) {
+        if (resposta) bloco(resposta, { largura, comprimento });
+        else {
+          const texto = `${formatarQuantidade(largura)} x ${formatarQuantidade(comprimento)} é o terreno ou a construção?`;
+          duvidas.push({
+            campo: 'terrenoOuConstrucao', largura, comprimento, area: Number((largura * comprimento).toFixed(2)), texto,
+            opcoes: [{ valor: 'terreno', rotulo: 'É o terreno' }, { valor: 'construcao', rotulo: 'É a construção' }],
+          });
+        }
+      } else descartados.push('semMarca');
+    }
+    if (bruto.presumido && typeof bruto.presumido === 'object') {
+      if (bruto.presumido.terreno === true && medidas.terreno) medidasPresumidas.terreno = 'maior';
+      if (bruto.presumido.construcao === true && medidas.construcao) medidasPresumidas.construcao = 'menor';
+    }
+    // muro e cerca em volta do terreno: sem o comprimento dito, o perímetro do terreno é o comprimento sugerido (a
+    // mesma conta das regras; a tela pede para conferir)
+    if (medidas.perimetro && medidas.terreno && limpo[medidas.perimetro] === undefined
+      && limpo[medidas.terreno.largura] > 0 && limpo[medidas.terreno.comprimento] > 0) {
+      limpo[medidas.perimetro] = Number((2 * (limpo[medidas.terreno.largura] + limpo[medidas.terreno.comprimento])).toFixed(2));
+      medidasPresumidas[medidas.perimetro] = 'perimetro';
+    }
+    // construção dada por largura e comprimento: a área sai das regras (completar), nunca do terreno
+  } else {
+    for (const chave of Object.keys(bruto)) if (!conhecidas.has(chave)) descartados.push(chave);
+  }
+  if (PADROES.includes(bruto.padrao)) limpo.padrao = bruto.padrao;
+  else if (bruto.padrao !== undefined) descartados.push('padrao');
+  if (bruto.material === 'eucalipto') limpo.material = 'eucalipto';
+  else if (bruto.material !== undefined) descartados.push('material');
+
+  const perguntas = duvidas.map((d) => ({ campo: d.campo, texto: d.texto, tipo: 'opcao', opcoes: d.opcoes.map((o) => ({ ...o })) }));
+  const lido = {
+    frase: '', tipo, nomeDoTipo: modelo?.nome ?? '', modoLivre: false, citado: null, servicosSugeridos: [],
+    entendido: limpo, parametros: {}, presumido: [], faltou: [], naoEntendido: [], perguntas, duvidas, medidasPresumidas,
+    nomeSugerido: '', origem: 'ia',
+  };
+  const leitura = leituraDoTipo(lido, tipo, modelos);
+  if (leitura.modelo) {
+    const faltam = leitura.faltou.filter((campo) => !(duvidas.length && campo === leitura.modelo.medidas?.construcao?.area));
+    const textos = new Map((leitura.modelo.perguntas || []).map((p) => [p.campo, p.texto]));
+    for (const campo of faltam) if (textos.has(campo) && lido.perguntas.length < 2) lido.perguntas.push({ campo, texto: textos.get(campo), tipo: 'numero' });
+    lido.parametros = leitura.parametros;
+    lido.presumido = leitura.presumido;
+    lido.faltou = leitura.faltou;
+  }
+  return { ...leitura, descartados: [...new Set(descartados)] };
 }
 
 /**
@@ -163,6 +380,39 @@ export async function criarObra(pedido) {
     padrao: estimativa.parametros.padrao,
     historico: 'criou a obra pela estimativa do app',
   });
+}
+
+/**
+ * Prévia do custo, para a tela de conferência (antes de criar, sem gravar nada e sem gastar): monta a estimativa
+ * com os parâmetros da tela, soma pela tabela de preços e compara com a referência de custo por m² do tipo e do padrão
+ * (dados/referencias.json). Referência, nunca regra: o aviso não trava nada.
+ * @param {Record<string, unknown>} parametros { tipo, …medidas, padrao } como estão na tela
+ * @returns {Promise<{total: number, aviso: object|null, campo: string|null}|null>} null quando ainda falta medida ou não
+ *   deu para montar. campo: o campo da base do custo (área, pessoas, comprimento), para o atalho "Mudar …".
+ */
+export async function previaDoCusto(parametros) {
+  try {
+    const modelo = await bases.modelo(parametros?.tipo);
+    if (!modelo) return null;
+    const conferido = completar(parametros, modelo);
+    if (conferido.naoLido.length || conferido.faltou.length || conferido.ajustado.length) return null;
+    const mes = await precos.mesAtual();
+    const tabelaPrecos = { regiao: (await precos.tabelaInteira()).regiao, mes };
+    const contexto = await bases.contextoDaObra({ padrao: conferido.parametros.padrao, tabelaPrecos });
+    let n = 0;
+    const estimativa = estimar(conferido.parametros, {
+      composicoes: await bases.composicoes(), modelo, novoId: () => `previa${(n += 1)}`, hoje: tempo.diaLocal(), agora: tempo.agora(), obra: 'previa', contexto,
+    });
+    const total = orcamentoDaObra(estimativa.itens, contexto).total;
+    const referencias = await bases.referencias().catch(() => null);
+    const aviso = referencias ? avisoDoCusto({ tipo: estimativa.tipo, padrao: conferido.parametros.padrao, total, parametros: conferido.parametros }, referencias) : null;
+    // O campo que a pessoa muda para corrigir: o primeiro nome da base do tipo ("area", "pessoas", "comprimento * altura").
+    const base = String(referencias?.custoPorM2?.tipos?.[estimativa.tipo]?.base || '');
+    const campo = (base.match(/[A-Za-z]+/) || [null])[0];
+    return { total, aviso, campo: campo && modelo.campos.some((c) => c.campo === campo) ? campo : null };
+  } catch {
+    return null;
+  }
 }
 
 /**

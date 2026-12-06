@@ -28,7 +28,7 @@
   border: 1.5px dashed var(--borda);
   border-radius: var(--raio-m);
   font-family: var(--fonte-rotulo);
-  font-size: 0.88rem;
+  font-size: var(--letra-p);
   color: var(--texto);
   overflow-wrap: anywhere;
   word-break: break-all;

@@ -1,0 +1,634 @@
+// Regras puras da IA (o Claude, quando o app roda dentro dele): o que vai e o que volta.
+// - O que VAI: o texto passa por filtrarTexto antes de sair do aparelho (CPF, CNPJ, telefone, e-mail, chave Pix e nome
+//   de pessoa da obra viram "[removido]").
+// - O que VOLTA: a resposta da IA é dado de fora e nunca é confiável. Cada função aqui confere campo por campo (tipo,
+//   faixa, unidade, lista de valores) e devolve só o que passou. Nada aqui grava: a tela mostra o resultado com a marca
+//   "lido pela IA, confira" e só grava quando a pessoa confirma.
+// - A IA só ENTENDE. As contas (área de largura × comprimento, perímetro, orçamento) continuam nas regras do app.
+//   Na frase da obra, a IA nunca inventa medida: número que não está na frase é descartado.
+// - Os textos para a pessoa ficam em TEXTOS_DA_IA (um lugar só).
+// Regra pura: sem tela, sem banco, sem rede, sem relógio (o dia de hoje vem de quem chama). Roda também no Node.
+
+import { normalizar, PADROES } from './modelo.js';
+import { ehDia, somarDias } from './datas.js';
+import { formatarQuantidade } from './dinheiro.js';
+import { interpretar, completar, prepararFrase, MAXIMO_DE_PERGUNTAS } from './estimador.js';
+
+/** O que entra no lugar do dado de pessoa. */
+export const REMOVIDO = '[removido]';
+/** Tamanho máximo do texto que vai para a IA (frase ou pedido). */
+export const TEXTO_MAXIMO = 2000;
+/** Linhas de um pedido lido pela IA. */
+export const LINHAS_MAXIMAS = 30;
+/** Tamanho máximo do nome de um item lido pela IA. */
+export const NOME_MAXIMO = 80;
+/** A quantidade de uma linha precisa ser menor que isto. */
+export const QUANTIDADE_LIMITE = 100000;
+/** Itens da lista da obra que vão para a IA casar o nome. */
+export const NOMES_MAXIMOS = 300;
+/** Valor máximo de uma nota lida pela IA, em centavos (R$ 100 milhões): acima disso é engano de leitura. */
+export const VALOR_MAXIMO_DA_NOTA = 10000000000;
+
+/** Textos que a pessoa lê. A tela junta a linha das regras ("Lido pelas regras do app.") quando a IA não serviu. */
+export const TEXTOS_DA_IA = Object.freeze({
+  ligada: 'O app pergunta ao Claude, na sua conta, só quando você toca.',
+  foraDoClaude: 'Este link usa as regras do app.',
+  semCapacidade: 'Esta cópia do app não tem a IA liberada. O app usa as regras.',
+  naoDeixou: 'Você não deixou o app usar a IA.',
+  contaSemIA: 'A IA está desligada na sua conta do Claude.',
+  naoLiberada: 'A IA não está liberada nesta página.',
+  semFotos: 'A IA não lê fotos aqui.',
+  limiteDaConta: 'Você chegou ao limite de uso da sua conta do Claude. Tente mais tarde.',
+  muitosPedidos: 'A IA está com muitos pedidos agora. Tente de novo daqui a pouco.',
+  sessaoAcabou: 'A sua sessão do Claude acabou. Entre de novo e tente outra vez.',
+  fotoRecusada: 'A IA não aceitou esta foto. Tente outra, mais nítida.',
+  recusou: 'A IA não quis responder a este pedido.',
+  vazia: 'A IA não respondeu nada. Tente de novo depois.',
+  foraDoFormato: 'A IA respondeu fora do formato. Tente de novo depois.',
+  semResposta: 'A IA não respondeu agora. Tente de novo depois.',
+  grandeDemais: 'O pedido ficou grande demais para a IA. Mande menos de uma vez.',
+  defeito: 'Não deu para usar a IA neste pedido.',
+  ocupada: 'A IA ainda está pensando no pedido anterior.',
+  semTexto: 'Escreva ou fale o pedido primeiro.',
+  semFoto: 'Escolha a foto primeiro.',
+  fotoDeOutroTipo: 'A IA lê só foto (JPG, PNG, WEBP ou GIF).',
+  fotoGrande: 'A foto é grande demais para a IA.',
+  semModelos: 'Não deu para abrir os modelos de obra.',
+  semTipo: 'A IA não achou o tipo da obra.',
+  tipoDesconhecido: 'A IA respondeu um tipo de obra que o app não tem.',
+  semMaterial: 'A IA não achou material com quantidade.',
+  notaVazia: 'A IA não achou os dados da nota.',
+  notaManual: 'Preencha os dados da nota à mão.',
+  notaLida: 'Lido pela IA, confira os dados antes de guardar.',
+  partesDescartadas: 'Parte do que a IA leu não passou na conferência. Confira os campos.',
+  linhasCortadas: `A IA leu mais de ${LINHAS_MAXIMAS} linhas: ficaram as ${LINHAS_MAXIMAS} primeiras.`,
+  linhasDescartadas: 'Algumas linhas que a IA leu não passaram na conferência.',
+});
+
+/** Códigos de recusa que desligam a IA até a página recarregar (sem perguntar de novo). */
+export const CODIGOS_QUE_DESLIGAM = Object.freeze(['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed']);
+/** Códigos que são defeito do app (o pedido saiu errado). */
+export const CODIGOS_DE_DEFEITO = Object.freeze(['invalid_request', 'prompt_too_large', 'transform_error', 'queue_overflow']);
+
+const MOTIVO_DO_DESLIGAR = Object.freeze({
+  not_granted: TEXTOS_DA_IA.naoDeixou,
+  sampling_disabled: TEXTOS_DA_IA.contaSemIA,
+  not_declared: TEXTOS_DA_IA.naoLiberada,
+  capability_disabled: TEXTOS_DA_IA.naoLiberada,
+  capability_removed: TEXTOS_DA_IA.naoLiberada,
+});
+
+const AVISO_DO_CODIGO = Object.freeze({
+  session_expired: TEXTOS_DA_IA.sessaoAcabou,
+  image_rejected: TEXTOS_DA_IA.fotoRecusada,
+  refused: TEXTOS_DA_IA.recusou,
+  empty_completion: TEXTOS_DA_IA.vazia,
+  invalid_json: TEXTOS_DA_IA.foraDoFormato,
+  upstream_error: TEXTOS_DA_IA.semResposta,
+  images_unavailable: TEXTOS_DA_IA.semFotos,
+  prompt_too_large: TEXTOS_DA_IA.grandeDemais,
+});
+
+/**
+ * O que fazer com uma recusa do Claude ({code, message, reason?}; não é Error). Código desconhecido vale como
+ * 'upstream_error'. Nunca repita em laço: quem chama mostra o aviso e deixa a pessoa tentar depois (botão).
+ * @param {unknown} erro
+ * @returns {{codigo: string, aviso: string, cancelado: boolean, desliga: boolean, motivo: string, semFotos: boolean,
+ *   tentarDepois: boolean, defeito: boolean}}
+ *   desliga: a IA fica desligada até a página recarregar, com `motivo` (para o selo).
+ *   semFotos: só a parte de foto sai desta visita. tentarDepois: mostrar "Tentar de novo" (a pessoa decide quando).
+ */
+export function lerRecusa(erro) {
+  const bruto = erro && typeof erro === 'object' && typeof erro.code === 'string' ? erro.code : '';
+  const conhecidos = ['cancelled', ...CODIGOS_QUE_DESLIGAM, ...CODIGOS_DE_DEFEITO, 'rate_limited', ...Object.keys(AVISO_DO_CODIGO)];
+  const codigo = conhecidos.includes(bruto) ? bruto : 'upstream_error';
+  const saida = { codigo, aviso: '', cancelado: false, desliga: false, motivo: '', semFotos: false, tentarDepois: false, defeito: false };
+  if (codigo === 'cancelled') return { ...saida, cancelado: true };
+  if (CODIGOS_QUE_DESLIGAM.includes(codigo)) return { ...saida, desliga: true, motivo: MOTIVO_DO_DESLIGAR[codigo], aviso: MOTIVO_DO_DESLIGAR[codigo] };
+  if (codigo === 'rate_limited') {
+    return { ...saida, tentarDepois: true, aviso: erro.reason === 'usage_limit' ? TEXTOS_DA_IA.limiteDaConta : TEXTOS_DA_IA.muitosPedidos };
+  }
+  if (codigo === 'images_unavailable') return { ...saida, semFotos: true, aviso: TEXTOS_DA_IA.semFotos };
+  if (CODIGOS_DE_DEFEITO.includes(codigo)) return { ...saida, defeito: true, aviso: AVISO_DO_CODIGO[codigo] || TEXTOS_DA_IA.defeito };
+  return { ...saida, tentarDepois: true, aviso: AVISO_DO_CODIGO[codigo] };
+}
+
+// ───────────────────────── o que vai: o texto sem dado de pessoa ─────────────────────────
+
+// Palavras de nome que ficam no texto mesmo quando aparecem no nome de alguém ("da", "Exemplo", "Obra").
+const PALAVRAS_QUE_FICAM = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'exemplo', 'teste', 'obra', 'loja', 'casa']);
+
+function palavrasDosNomes(pessoas) {
+  const saida = new Set();
+  for (const nome of Array.isArray(pessoas) ? pessoas.slice(0, 500) : []) {
+    if (typeof nome !== 'string') continue;
+    for (const palavra of normalizar(nome).match(/[\p{L}\p{N}]+/gu) || []) {
+      if (palavra.length >= 3 && !PALAVRAS_QUE_FICAM.has(palavra) && !/^\d+$/.test(palavra)) saida.add(palavra);
+    }
+  }
+  return saida;
+}
+
+// Chave Pix depois da palavra "pix": com sinal (":", "é", "=") ou depois de "chave pix" sai qualquer palavra; sem
+// sinal, só a que tem cara de chave (algarismo, @, ponto, traço ou +, com 4 sinais ou mais).
+function trocarChavePix(texto) {
+  return texto
+    .replace(/\b(chave\s+(?:do\s+|de\s+)?pix|pix\s+chave)\b(\s*(?:[:=]|\b[eé]\b)?\s*)([^\s,;]+)/giu, `$1$2${REMOVIDO}`)
+    .replace(/\b(pix)\b(\s*(?:[:=]|\b[eé]\b)\s*)([^\s,;]+)/giu, `$1$2${REMOVIDO}`)
+    .replace(/\b(pix)\b(\s+)([^\s,;]{4,})/giu, (trecho, pix, espaco, chave) => (/[\d@.+-]/.test(chave) && chave !== REMOVIDO ? `${pix}${espaco}${REMOVIDO}` : trecho));
+}
+
+/**
+ * Tira do texto o que nunca vai para a IA: e-mail, chave Pix, CNPJ, CPF, telefone (8 algarismos ou mais, com ou sem
+ * espaço, ponto, traço, parênteses e +55) e cada palavra do nome das pessoas da obra. Tudo vira "[removido]".
+ * Ficam: quantidade, medida ("15 x 25", "2,5 m") e data ("12/12/2026", "2026-12-12"). Corta em TEXTO_MAXIMO.
+ * @param {unknown} texto
+ * @param {unknown} [pessoas] nomes de quem é da equipe ou da obra
+ * @returns {string}
+ */
+export function filtrarTexto(texto, pessoas = []) {
+  let t = String(texto ?? '')
+    .slice(0, TEXTO_MAXIMO)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+/g, ' ');
+  // e-mail
+  t = t.replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*/gu, REMOVIDO);
+  // chave aleatória do Pix (formato de UUID)
+  t = t.replace(/\b[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}\b/gi, REMOVIDO);
+  t = trocarChavePix(t);
+  // CNPJ (com a barra) e CPF escritos com pontuação
+  t = t.replace(/\b\d{2}\.?\d{3}\.?\d{3}\s*\/\s*\d{4}\s*-?\s*\d{2}\b/g, REMOVIDO);
+  t = t.replace(/\b\d{3}\.\d{3}\.\d{3}\s*-\s*\d{2}\b/g, REMOVIDO);
+  // CPF, CNPJ e telefone só com algarismos e separadores: 8 algarismos ou mais (dia no formato AAAA-MM-DD fica)
+  t = t.replace(/\+?\(?\d(?:[ .()-]{0,3}\d){7,}\)?/g, (trecho) => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trecho)) return trecho;
+    return trecho.replace(/\D/g, '').length >= 8 ? REMOVIDO : trecho;
+  });
+  const nomes = palavrasDosNomes(pessoas);
+  if (nomes.size) t = t.replace(/[\p{L}\p{M}\p{N}]+/gu, (palavra) => (nomes.has(normalizar(palavra)) ? REMOVIDO : palavra));
+  return t.replace(/\[removido\](?:[\s.,-]*\[removido\])+/g, REMOVIDO).replace(/[ \t]+/g, ' ').trim();
+}
+
+/**
+ * Nomes dos itens da lista da obra que vão para a IA casar o que leu: sem repetir, sem dado de pessoa,
+ * até NOME_MAXIMO letras cada e no máximo NOMES_MAXIMOS. Só o nome: nada de preço, quantidade, loja ou pessoa.
+ * @param {unknown} nomes
+ * @returns {string[]}
+ */
+export function nomesParaIA(nomes) {
+  const vistos = new Set();
+  const saida = [];
+  for (const nome of Array.isArray(nomes) ? nomes.slice(0, 2000) : []) {
+    if (typeof nome !== 'string') continue;
+    const limpo = cortar(filtrarTexto(nome.replace(/\s+/g, ' ').trim()), NOME_MAXIMO);
+    const chave = normalizar(limpo);
+    if (!limpo || !/\p{L}/u.test(limpo) || vistos.has(chave)) continue;
+    vistos.add(chave);
+    saida.push(limpo);
+    if (saida.length >= NOMES_MAXIMOS) break;
+  }
+  return saida;
+}
+
+// ───────────────────────── ajudantes ─────────────────────────
+
+function objeto(valor) {
+  return Boolean(valor) && typeof valor === 'object' && !Array.isArray(valor);
+}
+
+// Corta sem partir letra composta (emoji, acento separado).
+function cortar(texto, maximo) {
+  const letras = Array.from(texto);
+  return letras.length <= maximo ? texto : letras.slice(0, maximo).join('').trim();
+}
+
+function textoLimpo(valor, maximo) {
+  if (typeof valor !== 'string') return '';
+  return cortar(valor.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim(), maximo);
+}
+
+const igual = (a, b) => Math.abs(a - b) < 1e-9;
+
+/**
+ * Os números que a frase diz, já como número: algarismos ("80", "2,5", "1.000") e por extenso ("dois quartos",
+ * "quinze por trinta"), pela mesma leitura do estimador (prepararFrase). "m2" e "m3" não contam como número.
+ * @param {unknown} frase
+ * @returns {number[]}
+ */
+export function numerosDaFrase(frase) {
+  const texto = prepararFrase(String(frase ?? '')).replace(/\bm[23]\b/g, ' ');
+  return [...texto.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0])).filter(Number.isFinite);
+}
+
+// ───────────────────────── o que volta: a frase da obra ─────────────────────────
+
+const MARCA_DO_TERRENO = /\b(?:terrenos?|lotes?|quintal|quintais)\b/;
+const MARCA_DA_CONSTRUCAO = /\b(?:construc(?:ao|oes)|construid[oa]s?|edificac(?:ao|oes)|edificad[oa]s?)\b/;
+const PALAVRAS_DO_PADRAO = Object.freeze({
+  economico: /\b(?:economic[oa]|simples|popular|baixo padrao|padrao baixo)\b/,
+  medio: /\b(?:medio|normal)\b/,
+  alto: /\b(?:alto padrao|padrao alto|luxo|fino)\b/,
+});
+// Palavras do rótulo que não servem para dizer que a frase falou do campo.
+const PALAVRAS_FRACAS = new Set(['tem', 'com', 'sem', 'para', 'das', 'dos', 'lugar', 'tirar', 'antigo', 'madeira', 'arame']);
+
+function listaDeModelos(modelos) {
+  const lista = Array.isArray(modelos) ? modelos : (objeto(modelos) ? Object.values(modelos) : []);
+  return lista.filter((m) => objeto(m) && typeof m.tipo === 'string' && Array.isArray(m.campos));
+}
+
+/** Campos do modelo que ficam nos blocos de terreno e de construção (não entram como campo solto). */
+export function camposDosBlocos(modelo) {
+  const { terreno = null, construcao = null } = modelo?.medidas || {};
+  return new Set([
+    ...(terreno ? [terreno.largura, terreno.comprimento, terreno.area] : []),
+    ...(construcao ? [construcao.largura, construcao.comprimento, construcao.area] : []),
+  ].filter(Boolean));
+}
+
+/**
+ * Confere um campo solto que a IA leu da frase.
+ * @returns {{ok: true, valor: number|boolean} | {ok: false, motivo: 'tipo'|'fora-da-faixa'|'nao-dito'|'valor-inicial'}}
+ *   'valor-inicial': a frase não diz, mas é o valor inicial do modelo (fica como presumido, pelas regras).
+ */
+function conferirCampo(def, valor, numeros, textoNormal) {
+  if (def.tipo === 'sim-nao') {
+    if (typeof valor !== 'boolean') return { ok: false, motivo: 'tipo' };
+    if (valor === false) return { ok: true, valor };
+    const palavras = normalizar(def.rotulo || def.campo).match(/[a-z]{4,}/g) || [];
+    const dito = palavras.filter((p) => !PALAVRAS_FRACAS.has(p)).some((p) => new RegExp(`\\b${p.slice(0, Math.max(4, p.length - 1))}`).test(textoNormal));
+    return dito ? { ok: true, valor } : { ok: false, motivo: 'nao-dito' };
+  }
+  if (typeof valor !== 'number' || !Number.isFinite(valor)) return { ok: false, motivo: 'tipo' };
+  if (def.tipo === 'inteiro' && !Number.isInteger(valor)) return { ok: false, motivo: 'tipo' };
+  if (valor < 0 || (typeof def.minimo === 'number' && valor < def.minimo) || (typeof def.maximo === 'number' && valor > def.maximo)) {
+    return { ok: false, motivo: 'fora-da-faixa' };
+  }
+  if (numeros.some((n) => igual(n, valor))) return { ok: true, valor };
+  if (typeof def.padrao === 'number' && igual(def.padrao, valor)) return { ok: false, motivo: 'valor-inicial' };
+  return { ok: false, motivo: 'nao-dito' };
+}
+
+function numeroNaFaixa(valor, def) {
+  return typeof valor === 'number' && Number.isFinite(valor) && valor > 0
+    && !(def && typeof def.minimo === 'number' && valor < def.minimo)
+    && !(def && typeof def.maximo === 'number' && valor > def.maximo);
+}
+
+// O par "A x B" (ou "A por B") está escrito assim na frase?
+function parNaFrase(textoPreparado, a, b) {
+  const numero = (n) => String(n).replace('.', '\\.');
+  const meio = '\\s*m?\\s*(?:x|por)\\s*';
+  const ida = new RegExp(`(?<![\\d.])${numero(a)}${meio}${numero(b)}(?![\\d])`);
+  const volta = new RegExp(`(?<![\\d.])${numero(b)}${meio}${numero(a)}(?![\\d])`);
+  return ida.test(textoPreparado) || volta.test(textoPreparado);
+}
+
+/**
+ * Um bloco (terreno ou construção) que a IA leu. Só vale quando: os números estão na frase, o par está escrito como
+ * par, cada número está na faixa do campo e a frase marca de quem é a medida (terreno, lote, quintal; construção,
+ * construída, edificação). Galpão: par sem marca de terreno é a construção (como nas regras).
+ */
+function blocoDaIA(nome, bruto, modelo, numeros, textoPreparado) {
+  const bloco = modelo.medidas?.[nome];
+  if (!bloco || !objeto(bruto)) return null;
+  const defs = new Map(modelo.campos.map((c) => [c.campo, c]));
+  const marcado = nome === 'terreno'
+    ? MARCA_DO_TERRENO.test(textoPreparado)
+    : MARCA_DA_CONSTRUCAO.test(textoPreparado) || (modelo.medidas.parSozinho === 'construcao' && !MARCA_DO_TERRENO.test(textoPreparado));
+  if (!marcado) return null;
+  const naFrase = (v) => numeros.some((n) => igual(n, v));
+  const saida = {};
+  const { largura, comprimento, area } = bruto;
+  if (largura !== undefined || comprimento !== undefined) {
+    if (!numeroNaFaixa(largura, defs.get(bloco.largura)) || !numeroNaFaixa(comprimento, defs.get(bloco.comprimento))) return null;
+    if (!naFrase(largura) || !naFrase(comprimento) || !parNaFrase(textoPreparado, largura, comprimento)) return null;
+    saida.largura = largura;
+    saida.comprimento = comprimento;
+  }
+  if (area !== undefined && area !== null) {
+    if (numeroNaFaixa(area, defs.get(bloco.area)) && naFrase(area)) saida.area = area;
+  }
+  return Object.keys(saida).length ? saida : null;
+}
+
+function blocoDeParametros(parametros, bloco) {
+  if (!bloco) return null;
+  const saida = {};
+  for (const parte of ['largura', 'comprimento', 'area']) {
+    const v = parametros[bloco[parte]];
+    if (typeof v === 'number' && Number.isFinite(v)) saida[parte] = v;
+  }
+  return Object.keys(saida).length ? saida : null;
+}
+
+function nomeSugerido(modelo, p) {
+  const numero = (v) => formatarQuantidade(Number(v), 2).replace(/\./g, '');
+  const porLados = (modelo.perguntas || []).some((pergunta) => pergunta.campo === 'largura');
+  if (porLados && p.largura && p.comprimento) return `${modelo.nome} de ${numero(p.largura)} × ${numero(p.comprimento)} m`;
+  if (p.area) return `${modelo.nome} de ${numero(p.area)} m²`;
+  if (p.comprimento) return `${modelo.nome} de ${numero(p.comprimento)} m`;
+  return modelo.nome;
+}
+
+function duvidaDoPar(largura, comprimento) {
+  return {
+    campo: 'terrenoOuConstrucao',
+    largura,
+    comprimento,
+    area: Number((largura * comprimento).toFixed(2)),
+    texto: `${formatarQuantidade(largura, 2)} x ${formatarQuantidade(comprimento, 2)} é o terreno ou a construção?`,
+    opcoes: [{ valor: 'terreno', rotulo: 'É o terreno' }, { valor: 'construcao', rotulo: 'É a construção' }],
+  };
+}
+
+/**
+ * Confere o que a IA entendeu da frase da obra e junta com a leitura das regras do app (interpretar, com o tipo que
+ * a IA achou). Regras de conferência:
+ * - tipo: só um dos tipos dos modelos carregados;
+ * - campo solto (quartos, banheiros, altura...): só os do modelo, no tipo certo (número, inteiro, sim ou não), dentro da
+ *   faixa (fora da faixa: descartado e vai para `faltou`), e o número tem de estar na frase (algarismo ou por extenso).
+ *   Número que não está na frase é descartado; se for o valor inicial do modelo, fica como presumido (pelas regras).
+ *   Sim ou não: "sim" só se a frase fala do campo;
+ * - terreno e construção: valem as regras do app (o estimador). A IA só completa o bloco que as regras não acharam, e
+ *   só quando a frase marca de quem é a medida e o par está escrito na frase. Par sem marca vira a dúvida
+ *   ("15 x 25 é o terreno ou a construção?"), como o estimador faz. O terreno nunca vira área construída;
+ * - padrão de acabamento: o das regras; o da IA só quando a frase usa a palavra;
+ * - campo a mais: ignorado.
+ * @param {unknown} resposta o JSON que a IA devolveu
+ * @param {{frase: string, fraseMandada?: string, modelos: object[]|Record<string, object>, composicoes?: object}} contexto
+ *   frase: o que a pessoa escreveu; fraseMandada: o que foi para a IA (filtrado), de onde saem os números aceitos.
+ * @returns {{ok: true, entendido: object, lido: object, descartados: Array<{campo: string, motivo: string}>, lidosPelaIA: string[], aviso: string}
+ *   | {ok: false, aviso: string}}
+ *   entendido: no formato que obras.lerEntendido aceita (a tela de confirmação da obra):
+ *     { tipo, terreno?: {largura, comprimento, area}, construcao?: {largura, comprimento, area}, semMarca?: {largura,
+ *       comprimento}, presumido?: {terreno, construcao}, <campos soltos do modelo>, padrao?, material? }
+ *   lido: no formato de interpretar() (frase, tipo, nomeDoTipo, entendido, parametros, presumido, faltou, naoEntendido,
+ *     perguntas, duvidas, medidasPresumidas, nomeSugerido), com origem 'ia', terreno e construcao.
+ */
+export function validarFrase(resposta, contexto = {}) {
+  const modelos = listaDeModelos(contexto.modelos);
+  if (!modelos.length) return { ok: false, aviso: TEXTOS_DA_IA.semModelos };
+  if (!objeto(resposta)) return { ok: false, aviso: TEXTOS_DA_IA.foraDoFormato };
+  if (resposta.tipo === null || resposta.tipo === undefined) return { ok: false, aviso: TEXTOS_DA_IA.semTipo };
+  const modelo = typeof resposta.tipo === 'string' ? modelos.find((m) => m.tipo === resposta.tipo) : null;
+  if (!modelo) return { ok: false, aviso: TEXTOS_DA_IA.tipoDesconhecido };
+
+  const frase = String(contexto.frase ?? '').slice(0, TEXTO_MAXIMO);
+  const mandada = typeof contexto.fraseMandada === 'string' ? contexto.fraseMandada : frase;
+  const numeros = numerosDaFrase(mandada);
+  const preparada = prepararFrase(mandada);
+  const regras = interpretar(frase, modelos, contexto.composicoes, { tipo: modelo.tipo });
+  const medidas = modelo.medidas || {};
+  const nosBlocos = camposDosBlocos(modelo);
+  const defs = new Map(modelo.campos.map((c) => [c.campo, c]));
+  const descartados = [];
+  const lidosPelaIA = [];
+
+  // 1. o que as regras do app leram (são do app: valem como estão)
+  const soltos = {};
+  const terreno = {};
+  const construcao = {};
+  for (const [campo, valor] of Object.entries(regras.entendido || {})) {
+    if (campo === 'padrao' || campo === 'material' || campo === 'tipo') continue;
+    if (medidas.perimetro === campo && regras.medidasPresumidas?.[campo] === 'perimetro') continue; // conta das regras, não dito
+    if (medidas.terreno && Object.values(medidas.terreno).includes(campo)) {
+      terreno[Object.keys(medidas.terreno).find((k) => medidas.terreno[k] === campo)] = valor;
+    } else if (medidas.construcao && [medidas.construcao.largura, medidas.construcao.comprimento, medidas.construcao.area].includes(campo)) {
+      construcao[['largura', 'comprimento', 'area'].find((k) => medidas.construcao[k] === campo)] = valor;
+    } else if (defs.has(campo)) soltos[campo] = valor;
+  }
+
+  // 2. campos soltos que a IA leu: valem mais que os das regras quando passam na conferência
+  const campos = objeto(resposta.campos) ? resposta.campos : {};
+  const foraDaFaixa = [];
+  for (const [campo, valor] of Object.entries(campos).slice(0, 60)) {
+    const def = defs.get(campo);
+    if (!def || nosBlocos.has(campo)) continue; // campo a mais (ou do bloco, que só vale em terreno/construcao)
+    const mesmo = soltos[campo] !== undefined && (soltos[campo] === valor || (typeof valor === 'number' && igual(soltos[campo], valor)));
+    const r = conferirCampo(def, valor, numeros, preparada);
+    if (!r.ok && r.motivo === 'fora-da-faixa') {
+      // fora da faixa do campo ("30 quartos"): sai, mesmo que as regras tenham lido igual, e vai para `faltou`
+      descartados.push({ campo, motivo: r.motivo });
+      if (mesmo) delete soltos[campo];
+      if (soltos[campo] === undefined) foraDaFaixa.push(campo);
+      continue;
+    }
+    // a IA disse o mesmo que as regras (ex.: a área do curral, que as regras tiram de 20 por 30): nada a conferir
+    if (mesmo) continue;
+    if (r.ok) {
+      soltos[campo] = r.valor;
+      lidosPelaIA.push(campo);
+    } else if (r.motivo !== 'valor-inicial') descartados.push({ campo, motivo: r.motivo });
+  }
+
+  // 3. terreno e construção: as regras primeiro; a IA só completa o bloco vazio, sem dúvida em aberto
+  const duvidas = (regras.duvidas || []).map((d) => ({ ...d, opcoes: d.opcoes.map((o) => ({ ...o })) }));
+  const presumidas = {};
+  if (regras.medidasPresumidas?.terreno) presumidas.terreno = true;
+  if (regras.medidasPresumidas?.construcao) presumidas.construcao = true;
+  for (const [nome, destino] of [['terreno', terreno], ['construcao', construcao]]) {
+    if (!medidas[nome] || resposta[nome] === undefined || resposta[nome] === null) continue;
+    if (duvidas.length) descartados.push({ campo: nome, motivo: 'duvida' }); // par sem marca: a pessoa decide
+    else if (!Object.keys(destino).length) {
+      const lido = blocoDaIA(nome, resposta[nome], modelo, numeros, preparada);
+      if (lido) {
+        Object.assign(destino, lido);
+        lidosPelaIA.push(nome);
+      } else descartados.push({ campo: nome, motivo: 'nao-confere' });
+    }
+  }
+  // par que a IA disse não saber de quem é: vira a dúvida, se as regras não acharam nada das medidas
+  let semMarca = null;
+  if (duvidas.length) [semMarca] = duvidas.map((d) => ({ largura: d.largura, comprimento: d.comprimento }));
+  else if (objeto(resposta.semMarca) && medidas.terreno && medidas.construcao && medidas.parSozinho !== 'construcao'
+    && !Object.keys(terreno).length && !Object.keys(construcao).length) {
+    const { largura, comprimento } = resposta.semMarca;
+    if (numeroNaFaixa(largura) && numeroNaFaixa(comprimento) && parNaFrase(preparada, largura, comprimento)
+      && numeros.some((n) => igual(n, largura)) && numeros.some((n) => igual(n, comprimento))) {
+      semMarca = { largura, comprimento };
+      duvidas.push(duvidaDoPar(largura, comprimento));
+    }
+  }
+
+  // 4. padrão de acabamento e material
+  let padrao = PADROES.includes(regras.entendido?.padrao) ? regras.entendido.padrao : null;
+  if (!padrao && PADROES.includes(resposta.padrao) && PALAVRAS_DO_PADRAO[resposta.padrao].test(preparada)) {
+    padrao = resposta.padrao;
+    lidosPelaIA.push('padrao');
+  }
+
+  // o "entendido" no formato da tela de confirmação (obras.lerEntendido)
+  const entendido = { tipo: modelo.tipo };
+  if (Object.keys(terreno).length) entendido.terreno = { ...terreno };
+  if (Object.keys(construcao).length) entendido.construcao = { ...construcao };
+  if (semMarca) entendido.semMarca = { ...semMarca };
+  if (Object.keys(presumidas).length) entendido.presumido = presumidas;
+  Object.assign(entendido, soltos);
+  if (padrao) entendido.padrao = padrao;
+  if (regras.entendido?.material === 'eucalipto') entendido.material = 'eucalipto';
+
+  // a mesma leitura no formato de interpretar(), com as contas das regras (completar)
+  const plano = { ...soltos };
+  for (const [nome, bloco] of [['terreno', terreno], ['construcao', construcao]]) {
+    for (const [parte, valor] of Object.entries(bloco)) plano[medidas[nome][parte]] = valor;
+  }
+  if (padrao) plano.padrao = padrao;
+  if (entendido.material) plano.material = entendido.material;
+  const completo = completar({ ...plano, tipo: modelo.tipo }, modelo);
+  const faltou = [...new Set([...completo.faltou, ...foraDaFaixa])];
+  const presumido = completo.presumido.filter((c) => !foraDaFaixa.includes(c));
+  const sabe = (campo) => plano[campo] !== undefined && plano[campo] !== null && plano[campo] !== false && plano[campo] !== 0;
+  const daConstrucao = medidas.construcao;
+  const conhecido = (campo) => sabe(campo) || Boolean(daConstrucao && campo === daConstrucao.area && sabe(daConstrucao.largura) && sabe(daConstrucao.comprimento));
+  const naoEntendido = regras.tipo === modelo.tipo ? [...(regras.naoEntendido || [])] : [];
+  const perguntas = duvidas.map((d) => ({ campo: d.campo, texto: d.texto, tipo: 'opcao', opcoes: d.opcoes.map((o) => ({ ...o })) }));
+  const vagas = MAXIMO_DE_PERGUNTAS - (naoEntendido.length ? 1 : 0);
+  for (const pergunta of modelo.perguntas || []) {
+    if (perguntas.length >= vagas) break;
+    if (duvidas.length && daConstrucao && pergunta.campo === daConstrucao.area) continue;
+    if (conhecido(pergunta.campo) || (pergunta.dispensa && conhecido(pergunta.dispensa))) continue;
+    const def = defs.get(pergunta.campo);
+    perguntas.push({ campo: pergunta.campo, texto: pergunta.texto, tipo: def?.tipo ?? 'numero', ...(def?.unidade ? { unidade: def.unidade } : {}) });
+  }
+  const sobra = (regras.perguntas || []).find((p) => p.campo === 'naoEntendido');
+  if (naoEntendido.length && sobra) perguntas.push({ ...sobra, trechos: [...sobra.trechos], servicos: [...(sobra.servicos || [])] });
+
+  const medidasPresumidas = {};
+  if (presumidas.terreno) medidasPresumidas.terreno = 'maior';
+  if (presumidas.construcao) medidasPresumidas.construcao = 'menor';
+  const lido = {
+    frase,
+    tipo: modelo.tipo,
+    nomeDoTipo: modelo.nome,
+    modoLivre: false,
+    citado: null,
+    servicosSugeridos: [...(regras.servicosSugeridos || [])],
+    entendido: plano,
+    parametros: completo.parametros,
+    presumido,
+    faltou,
+    naoEntendido,
+    perguntas,
+    duvidas,
+    medidasPresumidas,
+    nomeSugerido: nomeSugerido(modelo, completo.parametros),
+    terreno: blocoDeParametros(completo.parametros, medidas.terreno),
+    construcao: blocoDeParametros(completo.parametros, medidas.construcao),
+    origem: 'ia',
+  };
+  return {
+    ok: true,
+    entendido,
+    lido,
+    descartados,
+    lidosPelaIA: [...new Set(lidosPelaIA)],
+    aviso: descartados.length ? TEXTOS_DA_IA.partesDescartadas : '',
+  };
+}
+
+// ───────────────────────── o que volta: o pedido de material ─────────────────────────
+
+/**
+ * Confere uma linha de pedido lida pela IA. Fica só o que passa:
+ * nome (texto com letra, sem sinal de controle, até NOME_MAXIMO letras; o resto é cortado), quantidade (número, maior
+ * que zero e menor que QUANTIDADE_LIMITE; número escrito como texto não vale), unidade (só da lista; outra vira '').
+ */
+function conferirLinha(linha, unidades, normalizarUnidade) {
+  if (!objeto(linha)) return null;
+  const nome = textoLimpo(linha.nome, NOME_MAXIMO);
+  if (!nome || !/\p{L}/u.test(nome)) return null;
+  const q = linha.quantidade;
+  if (typeof q !== 'number' || !Number.isFinite(q) || q <= 0 || q >= QUANTIDADE_LIMITE) return null;
+  const quantidade = Math.round(q * 1000) / 1000;
+  if (!(quantidade > 0)) return null;
+  let unidade = '';
+  if (typeof linha.unidade === 'string' && linha.unidade.length <= 30) {
+    const lida = typeof normalizarUnidade === 'function' ? normalizarUnidade(linha.unidade) : linha.unidade.trim();
+    if (typeof lida === 'string' && unidades.includes(lida)) unidade = lida;
+  }
+  return { nome, quantidade, unidade };
+}
+
+/**
+ * Confere o pedido de material que a IA leu (escrito, falado ou da foto da lista).
+ * - linhas: no máximo LINHAS_MAXIMAS (o resto é cortado, com aviso); cada uma por conferirLinha;
+ * - dia: só 'AAAA-MM-DD' que existe no calendário, de hoje até um ano depois; fora disso, null;
+ * - urgente: só o valor true.
+ * @param {unknown} resposta
+ * @param {{hoje?: string, unidades?: string[], normalizarUnidade?: (texto: string) => string}} [contexto]
+ *   unidades: a lista do leitor de pedido (js/telas/compras/texto.js, UNIDADES_DA_TELA);
+ *   normalizarUnidade: o mesmo leitor ('sacos' → 'saco'; unidadeConhecida).
+ * @returns {{ok: boolean, linhas: Array<{nome: string, quantidade: number, unidade: string}>, dia: string|null,
+ *   urgente: boolean, aviso: string}}
+ */
+export function validarPedido(resposta, contexto = {}) {
+  const vazio = (aviso) => ({ ok: false, linhas: [], dia: null, urgente: false, aviso });
+  if (!objeto(resposta)) return vazio(TEXTOS_DA_IA.foraDoFormato);
+  const unidades = Array.isArray(contexto.unidades) ? contexto.unidades : [];
+  const linhas = [];
+  let descartadas = 0;
+  let cortadas = false;
+  for (const bruta of Array.isArray(resposta.linhas) ? resposta.linhas.slice(0, 200) : []) {
+    const linha = conferirLinha(bruta, unidades, contexto.normalizarUnidade);
+    if (!linha) {
+      descartadas += 1;
+      continue;
+    }
+    if (linhas.length >= LINHAS_MAXIMAS) {
+      cortadas = true;
+      break;
+    }
+    linhas.push(linha);
+  }
+  if (Array.isArray(resposta.linhas) && resposta.linhas.length > 200) cortadas = true;
+  if (!linhas.length) return vazio(TEXTOS_DA_IA.semMaterial);
+  const hoje = ehDia(contexto.hoje) ? contexto.hoje : null;
+  const dia = ehDia(resposta.dia) && (!hoje || (resposta.dia >= hoje && resposta.dia <= somarDias(hoje, 366))) ? resposta.dia : null;
+  let aviso = '';
+  if (cortadas) aviso = TEXTOS_DA_IA.linhasCortadas;
+  else if (descartadas) aviso = TEXTOS_DA_IA.linhasDescartadas;
+  return { ok: true, linhas, dia, urgente: resposta.urgente === true, aviso };
+}
+
+// ───────────────────────── o que volta: a nota fiscal ─────────────────────────
+
+/**
+ * Confere os dados da nota que a IA leu da foto. O que não passa fica vazio (a pessoa digita):
+ * - numero: texto de 1 a 20 sinais (algarismos, letras, ponto, barra, traço e espaço), com pelo menos um algarismo;
+ *   número inteiro também vale (vira texto);
+ * - cnpj: só algarismos, exatamente 14 (a pontuação sai; letra no meio recusa);
+ * - data: 'AAAA-MM-DD' que existe, de 2000 até amanhã;
+ * - valor: o total em centavos, número inteiro maior que zero (texto, vírgula ou casa decimal recusam).
+ * @param {unknown} resposta
+ * @param {{hoje?: string}} [contexto]
+ * @returns {{ok: boolean, campos: {numero: string, cnpj: string, data: string, valor: number|null}, lidos: string[], aviso: string}}
+ */
+export function validarNota(resposta, contexto = {}) {
+  const campos = { numero: '', cnpj: '', data: '', valor: null };
+  if (!objeto(resposta)) return { ok: false, campos, lidos: [], aviso: TEXTOS_DA_IA.foraDoFormato };
+  const lidos = [];
+  const { numero, cnpj, data, valorCentavos } = resposta;
+  if (typeof numero === 'string') {
+    const t = textoLimpo(numero, 40);
+    if (/^[0-9A-Za-z./ -]{1,20}$/.test(t) && /\d/.test(t)) campos.numero = t;
+  } else if (Number.isSafeInteger(numero) && numero >= 0) campos.numero = String(numero);
+  if (campos.numero) lidos.push('numero');
+  if (typeof cnpj === 'string' && cnpj.length <= 30 && !/[^\d.\/\s-]/.test(cnpj)) {
+    const digitos = cnpj.replace(/\D/g, '');
+    if (/^\d{14}$/.test(digitos)) {
+      campos.cnpj = digitos;
+      lidos.push('cnpj');
+    }
+  }
+  const hoje = ehDia(contexto.hoje) ? contexto.hoje : null;
+  if (ehDia(data) && data >= '2000-01-01' && (!hoje || data <= somarDias(hoje, 1))) {
+    campos.data = data;
+    lidos.push('data');
+  }
+  if (Number.isSafeInteger(valorCentavos) && valorCentavos > 0 && valorCentavos <= VALOR_MAXIMO_DA_NOTA) {
+    campos.valor = valorCentavos;
+    lidos.push('valor');
+  }
+  if (!lidos.length) return { ok: false, campos, lidos, aviso: TEXTOS_DA_IA.notaVazia };
+  return { ok: true, campos, lidos, aviso: TEXTOS_DA_IA.notaLida };
+}

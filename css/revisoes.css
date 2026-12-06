@@ -42,7 +42,7 @@
 
 /* "Trocar o produto" dentro da folha do item. */
 .revisoes-produto { background: transparent; }
-.revisoes-produto > summary { min-height: var(--alvo); padding: 0 var(--e3); font-size: 0.98rem; }
+.revisoes-produto > summary { min-height: var(--alvo); padding: 0 var(--e3); font-size: var(--letra); }
 .revisoes-produto .recolhe-corpo { padding: 0 var(--e3) var(--e3); }
 
 .revisoes-acoes { margin-top: var(--e2); }

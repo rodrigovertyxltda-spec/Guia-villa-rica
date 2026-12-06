@@ -6,7 +6,7 @@
 /* A frase que a pessoa escreveu, no topo da tela de confirmação. */
 .frase-lida { gap: var(--e2); }
 .frase-texto {
-  font-size: 1.08rem;
+  font-size: var(--letra);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -31,7 +31,7 @@
   font-variant-numeric: tabular-nums;
 }
 .faixa-de-custo-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.faixa-de-custo-valores { font-size: 1.06rem; }
+.faixa-de-custo-valores { font-size: var(--letra); }
 .faixa-de-custo-valores strong { white-space: nowrap; }
 
 /* Dois valores lado a lado, cada um com o selo embaixo (material e mão de obra). */
@@ -45,7 +45,7 @@
   border-bottom: 1px solid var(--linha);
 }
 .par-de-valores > div { flex: 1 1 8rem; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.par-de-valores .mudo { font-size: 0.92rem; }
+.par-de-valores .mudo { font-size: var(--letra-p); }
 .cartao-corpo > .progresso { margin-top: var(--e3); }
 .cartao-corpo > .nota { margin-top: var(--e3); }
 
@@ -156,7 +156,7 @@
   object-fit: cover;
 }
 .sobre-legenda {
-  font-size: 0.9rem;
+  font-size: var(--letra-p);
   color: var(--texto-2);
   overflow-wrap: break-word;
 }
@@ -165,3 +165,43 @@
 .planta3d-figura { margin: 0; }
 .planta3d-figura img { display: block; width: 100%; height: auto; border-radius: var(--raio); background: var(--painel); }
 .planta3d-figura figcaption { margin-top: var(--e2); }
+
+/* ───────── medidas de terreno e de construção (tela "Criar obra") ───────── */
+
+/* Bloco "Terreno" ou "Construção": largura × comprimento = área, e a área logo embaixo. */
+.medidas-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--e2) var(--e4) var(--e4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-m);
+}
+.medidas-titulo { padding: 0 var(--e1); font-weight: 700; color: var(--texto); }
+.medidas-lados {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--e2);
+  align-items: end;
+}
+.medidas-lados > .campo { min-width: 0; }
+.medidas-vezes { padding-bottom: 14px; font-weight: 700; color: var(--texto-2); }
+.medidas-resultado { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.medidas-resultado:empty { display: none; }
+.medidas-bloco > .botao-texto { align-self: flex-start; padding-left: 0; }
+.medidas-perimetro { display: flex; flex-direction: column; gap: var(--e2); }
+
+/* "15 x 25 é o terreno ou a construção?" e os avisos de tamanho: botões quebram linha em 360 px. */
+.medidas-duvida { display: flex; flex-direction: column; gap: var(--e2); }
+.medidas-duvida-acoes { display: flex; flex-direction: column; gap: var(--e2); }
+.medidas-aviso { display: flex; flex-direction: column; gap: var(--e2); }
+.medidas-aviso-detalhe { display: block; margin-top: var(--e1); font-size: var(--letra-p); }
+.medidas-aviso-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.medidas-comodos { display: flex; flex-direction: column; gap: var(--e2); }
+[data-aviso-do-custo]:empty { display: none; }
+
+/* Planilha: medidas no topo. */
+[data-medidas-da-obra] .cartao-corpo > p { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.medidas-comodos-titulo { margin-top: var(--e3); }

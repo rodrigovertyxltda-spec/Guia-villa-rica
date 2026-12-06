@@ -7,6 +7,11 @@ import * as tempo from '../../tempo.js';
 import * as sessao from '../../sessao.js';
 import * as bases from '../../bases.js';
 import * as ia from '../../servicos/ia.js';
+import * as permissoes from '../../permissoes.js';
+import { verPendente, pegarPendente, esquecerPendente, anotarLeitura, moverPendentes } from '../inicio/pendentes.js';
+import { obraDoDestino } from '../inicio/obra-atual.js';
+import { marcaLidoPelaIA, linhaDePrivacidade, pensandoEm } from '../ia-selo.js';
+import { campoComVoz } from '../voz.js';
 import {
   html, botao, campo, cartao, lista, nota, secao, etiqueta, selo, aviso, copiar, dinheiro, lerDinheiro,
   data as dataNaTela, dataHora, numero, linhaValor, escolherArquivo, reduzirImagem,
@@ -25,6 +30,27 @@ import {
 
 // Arquivos escolhidos na tela e ainda não guardados na compra (foto da nota, da chegada, da devolução).
 const escolhidos = new Map();
+// O que a IA leu da nota que veio da barra de baixo, por compra: a tela da compra preenche o formulário da nota com a
+// marca "lido pela IA, confira" (a pessoa confere e toca "Guardar a nota").
+const lidasDaNota = new Map();
+
+/** A nota que veio da barra de baixo (câmera ou anexo): mostra o arquivo e, com a IA, "Ler a nota". */
+function cartaoDaNotaDaBarra(p, comIA) {
+  const lida = p.lida && p.lida.campos ? p.lida.campos : null;
+  const imagem = /^image\//.test(p.arquivo.type || '');
+  return html`<div data-nota-da-barra>${cartao({
+    titulo: 'Nota escolhida',
+    sub: `${p.nome}. Ela vai junto com a compra: depois de registrar, confira os dados da nota e guarde.`,
+    conteudo: lida ? html`<div class="pilha-p" data-nota-lida>
+        ${lida.numero ? linhaValor('Número', html`${lida.numero} ${marcaLidoPelaIA()}`) : ''}
+        ${lida.data ? linhaValor('Data', html`${dataNaTela(lida.data)} ${marcaLidoPelaIA()}`) : ''}
+      </div>` : '',
+    rodape: html`<div class="acoes">
+      ${comIA && imagem && !lida ? botao({ rotulo: 'Ler a nota', acao: 'ler-nota-da-barra', icone: 'documento', tipo: 'secundario', largo: true }) : ''}
+      ${botao({ rotulo: 'Tirar a nota', acao: 'tirar-nota-da-barra', tipo: 'texto' })}
+    </div>`,
+  })}</div>`;
+}
 
 function valorEmTexto(centavos) {
   if (typeof centavos !== 'number' || !Number.isFinite(centavos)) return '';
@@ -134,6 +160,12 @@ async function renderComprei(ctx, _obra, origemId) {
   const material = itensDeMaterial(d.itens);
   const pedeNotaEm = !notaEm && gereAObra(ctx);
   let valorTocado = false;
+  // A nota que veio da barra de baixo da tela inicial, e a linha "Obra: <nome>" com "Trocar" (a compra direta pode
+  // trocar de obra; a de uma cotação é da obra da cotação).
+  const daBarra = verPendente('nota', ctx.obraId);
+  const comIA = daBarra ? (await ia.estado()).ligada === true : false;
+  const destino = origemId ? null : await obraDoDestino(ctx, 'comprei', moverPendentes);
+  const lidaDaBarra = daBarra && daBarra.lida && daBarra.lida.campos ? daBarra.lida.campos : null;
 
   const recalcular = (form) => {
     if (valorTocado || !cotacao) return;
@@ -148,6 +180,28 @@ async function renderComprei(ctx, _obra, origemId) {
   };
 
   ctx.acoes({
+    ...(destino ? destino.acoes : {}),
+    'tirar-nota-da-barra': () => {
+      esquecerPendente('nota', ctx.obraId);
+      ctx.atualizar();
+    },
+    // A leitura da nota pela IA passa pela porta dos Tijolos do app (ação 'leituraIA'): só gasta quando a IA respondeu.
+    'ler-nota-da-barra': async (el) => {
+      const p = verPendente('nota', ctx.obraId);
+      if (!p) return;
+      el.disabled = true;
+      const r = await permissoes.lerComIA({ obra: ctx.obraId, motivo: 'Leitura da nota (IA)' }, () => ia.lerNota(p.arquivo));
+      el.disabled = false;
+      if (!r.ok) return;
+      const lida = r.resposta;
+      if (!lida || lida.ok !== true) {
+        aviso((lida && lida.aviso) || 'A IA não conseguiu ler a nota. Preencha à mão.', { tipo: 'info' });
+        return;
+      }
+      anotarLeitura('nota', ctx.obraId, { campos: lida.campos || {} });
+      aviso('A IA leu a nota. Confira cada campo.', { tipo: 'info' });
+      ctx.atualizar();
+    },
     recalcular: (el) => recalcular(el.closest('form')),
     'valor-tocado': () => { valorTocado = true; },
     'copiar-nota': acaoCopiarNota(notaEm),
@@ -259,6 +313,14 @@ async function renderComprei(ctx, _obra, origemId) {
         }
       }
       await dados.gravarVarios(pares);
+      // A nota da barra vai junto: o arquivo fica escolhido na tela da compra, onde a pessoa confere e guarda.
+      const notaDaBarra = pegarPendente('nota', ctx.obraId);
+      if (notaDaBarra) {
+        const pronto = /^image\//.test(notaDaBarra.arquivo.type || '') ? await reduzirImagem(notaDaBarra.arquivo) : notaDaBarra.arquivo;
+        const id = await dados.gravarArquivo(pronto, { nome: notaDaBarra.nome || 'Nota' });
+        escolhidos.set(`${compra.id}:nota`, { id, nome: notaDaBarra.nome || 'Nota' });
+        if (notaDaBarra.lida && notaDaBarra.lida.campos) lidasDaNota.set(compra.id, notaDaBarra.lida.campos);
+      }
       if (pedeNotaEm && (limpo(v.notaNome) || limpo(v.notaDocumento))) {
         const notaEm = { nome: limpo(v.notaNome, 120), documento: limpo(v.notaDocumento, 30) };
         const obra = await dados.alterar('obras', ctx.obraId, { notaEm });
@@ -297,6 +359,8 @@ async function renderComprei(ctx, _obra, origemId) {
       : campo({ nome: 'lojaNome', rotulo: 'Nome da loja', maximo: 120 });
   }
   return html`<div class="pilha compras" data-comprei="${proposta ? 'proposta' : (cotacao ? 'cotacao' : 'direta')}">
+    ${destino ? destino.linha : ''}
+    ${daBarra ? cartaoDaNotaDaBarra(daBarra, comIA) : ''}
     ${cotacao ? cartao({
     titulo: lojaFixa ? nomeDaLojaFixa : `Cotação nº ${cotacao.numero}`,
     sub: proposta ? `Proposta da cotação nº ${cotacao.numero}. Dá para comprar só parte: o que sobrar continua em aberto.` : 'Comprou em outra loja ou sem proposta registrada. Dá para comprar só parte.',
@@ -314,9 +378,9 @@ async function renderComprei(ctx, _obra, origemId) {
           ${campo({ nome: 'p-0', rotulo: 'Preço por unidade (R$)', modo: 'decimal', exemplo: '0,00' })}
         </div>`}
       ${cotacao ? html`<div data-mudou="recalcular">${campo({ nome: 'frete', rotulo: 'Frete (R$)', modo: 'decimal', valor: valorEmTexto(freteInicial) })}</div>` : ''}
-      <div data-mudou="valor-tocado">${campo({ nome: 'valor', rotulo: 'Valor pago (R$)', modo: 'decimal', valor: totalInicial ? valorEmTexto(totalInicial) : '', dica: 'Se negociou um valor menor, corrija aqui.', exemplo: '0,00' })}</div>
+      <div data-mudou="valor-tocado">${campo({ nome: 'valor', rotulo: 'Valor pago (R$)', modo: 'decimal', valor: totalInicial ? valorEmTexto(totalInicial) : (lidaDaBarra && lidaDaBarra.valor ? valorEmTexto(lidaDaBarra.valor) : ''), dica: lidaDaBarra && lidaDaBarra.valor && !totalInicial ? 'Lido pela IA, confira.' : 'Se negociou um valor menor, corrija aqui.', exemplo: '0,00' })}</div>
       <div class="grade-2">
-        ${campo({ tipo: 'date', nome: 'data', rotulo: 'Data da compra', valor: tempo.diaLocal() })}
+        ${campo({ tipo: 'date', nome: 'data', rotulo: 'Data da compra', valor: lidaDaBarra && lidaDaBarra.data ? lidaDaBarra.data : tempo.diaLocal() })}
         ${campo({ tipo: 'select', nome: 'fiscal', rotulo: 'Nota', opcoes: [{ valor: 'sem-nota', rotulo: 'Anexo depois' }, { valor: 'nota-outro-nome', rotulo: 'Saiu em outro nome' }] })}
       </div>
       ${pedeNotaEm ? html`<fieldset class="compras-linha-form"><legend>Em nome de quem saem as notas da obra</legend>
@@ -344,7 +408,7 @@ async function escolherEGuardar(chave, o, rotulo, onde) {
   if (!arquivo) return null;
   const pronto = /^image\//.test(arquivo.type || '') ? await reduzirImagem(arquivo) : arquivo;
   const id = await dados.gravarArquivo(pronto, { nome: arquivo.name || rotulo });
-  escolhidos.set(chave, { id, nome: arquivo.name || rotulo });
+  escolhidos.set(chave, { id, nome: arquivo.name || rotulo, tipo: pronto.type || arquivo.type || '' });
   if (onde) onde.textContent = `${rotulo}: ${arquivo.name || 'escolhida'}`;
   return id;
 }
@@ -379,6 +443,13 @@ async function renderCompra(ctx, _obra, compraId) {
   ]);
   const chaveNota = `${compra.id}:nota`;
   const chaveDevolucao = `${compra.id}:devolucao`;
+  const lida = !compra.nota ? lidasDaNota.get(compra.id) || null : null;
+  const pelaIA = (campoLido) => (lida && lida[campoLido] ? html` ${marcaLidoPelaIA()}` : '');
+  // Com a IA ligada (dentro do Claude) e uma foto escolhida: o botão "Ler a nota com a IA" (a leitura gasta pela porta
+  // dos Tijolos do app, só quando a IA respondeu); o que ela leu entra nos campos com "lido pela IA, confira".
+  const estadoDaIA = await Promise.resolve().then(() => ia.estado()).catch(() => null);
+  const escolhidaAgora = escolhidos.get(chaveNota);
+  const podeLerComIA = Boolean(estadoDaIA && estadoDaIA.ligada && estadoDaIA.imagens && escolhidaAgora && /^image\//.test(escolhidaAgora.tipo || '') && !lida);
 
   ctx.acoes({
     'copiar-nota': acaoCopiarNota(notaEm),
@@ -391,8 +462,40 @@ async function renderCompra(ctx, _obra, compraId) {
       const onde = ctx.raiz.querySelector('[data-nota-escolhida]');
       const id = await escolherEGuardar(chaveNota, { aceita: 'image/*,application/pdf' }, 'Nota', onde);
       if (!id) return;
+      lidasDaNota.delete(compra.id);
+      const e = await Promise.resolve().then(() => ia.estado()).catch(() => null);
+      if (e && e.ligada) {
+        ctx.atualizar(); // aparece o "Ler a nota com a IA" (foto) ou o aviso de PDF
+        return;
+      }
+      // Sem IA: como sempre (a leitura da nota é simulação neste link; os campos são preenchidos à mão).
       const lida = await ia.lerNota();
       if (lida && lida.aviso) aviso(lida.aviso, { tipo: 'info' });
+    },
+    'ler-nota-com-ia': async (el) => {
+      const escolhido = escolhidos.get(chaveNota);
+      const blob = escolhido ? await dados.lerArquivo(escolhido.id) : null;
+      if (!blob) return;
+      el.disabled = true;
+      const lugar = ctx.raiz.querySelector('[data-ia-pensando-nota]');
+      const vez = lugar ? pensandoEm(lugar) : null;
+      let r;
+      try {
+        r = await permissoes.lerComIA({ obra: ctx.obraId, motivo: 'Leitura da nota (IA)' },
+          () => ia.lerNota(blob, vez ? { aoComecar: vez.aoComecar, aoTerminar: vez.aoTerminar } : {}));
+      } finally {
+        if (vez) vez.aoTerminar();
+        el.disabled = false;
+      }
+      if (!r || !r.ok) return;
+      const lida = r.resposta;
+      if (!lida || lida.ok !== true) {
+        aviso((lida && lida.aviso) || 'A IA não conseguiu ler a nota. Preencha à mão.', { tipo: 'info' });
+        return;
+      }
+      lidasDaNota.set(compra.id, lida.campos || {});
+      aviso('A IA leu a nota. Confira cada campo.', { tipo: 'info' });
+      ctx.atualizar();
     },
     'guardar-nota': async (form, evento, v) => {
       const erro = form.querySelector('[data-erro]');
@@ -410,6 +513,7 @@ async function renderCompra(ctx, _obra, compraId) {
       const notaNova = { numero: limpo(v.numero, 40), cnpj: limpo(v.cnpj, 30), data: v.dataNota, valor: valorDaNota, arquivo };
       await dados.alterar('compras', compra.id, { nota: notaNova, situacaoFiscal: v.outroNome === true ? 'nota-outro-nome' : 'com-nota' });
       escolhidos.delete(chaveNota);
+      lidasDaNota.delete(compra.id);
       await sessao.registrar(ctx.obraId, 'anexou a nota', `compras/${compra.id}`);
       aviso(v.outroNome === true ? 'Nota guardada. Ela continua como pendência: saiu em outro nome.' : 'Nota guardada. A compra está com nota.', { tipo: 'ok' });
     },
@@ -472,11 +576,13 @@ async function renderCompra(ctx, _obra, compraId) {
       </div>` : ''}
       ${ctx.pode('anexarNota') ? html`<form data-acao="guardar-nota" class="pilha-p" novalidate>
         <div class="pilha-p">${botao({ rotulo: compra.nota ? 'Trocar a foto da nota' : 'Foto ou PDF da nota', acao: 'escolher-nota', icone: 'camera', tipo: 'secundario', largo: true })}<p class="mudo pequeno" data-nota-escolhida>${escolhidos.get(chaveNota) ? `Nota: ${escolhidos.get(chaveNota).nome}` : 'Aceita foto da galeria e PDF.'}</p></div>
-        ${campo({ nome: 'numero', rotulo: 'Número da nota', valor: compra.nota ? compra.nota.numero : '', maximo: 40 })}
-        ${campo({ nome: 'cnpj', rotulo: 'CNPJ da loja', modo: 'numeric', valor: compra.nota ? compra.nota.cnpj : '', maximo: 30 })}
+        ${podeLerComIA ? html`<div class="pilha-p" data-ler-nota-com-ia>${botao({ rotulo: 'Ler a nota com a IA', acao: 'ler-nota-com-ia', icone: 'documento', largo: true })}<div data-ia-pensando-nota></div>${linhaDePrivacidade()}</div>` : ''}
+        ${lida ? html`<p class="mudo pequeno" data-nota-pela-ia>Os campos marcados foram lidos pela IA ${marcaLidoPelaIA()}</p>` : ''}
+        ${campo({ nome: 'numero', rotulo: 'Número da nota', valor: compra.nota ? compra.nota.numero : (lida && lida.numero) || '', maximo: 40 })}${pelaIA('numero')}
+        ${campo({ nome: 'cnpj', rotulo: 'CNPJ da loja', modo: 'numeric', valor: compra.nota ? compra.nota.cnpj : (lida && lida.cnpj) || '', maximo: 30 })}${pelaIA('cnpj')}
         <div class="grade-2">
-          ${campo({ tipo: 'date', nome: 'dataNota', rotulo: 'Data da nota', valor: compra.nota ? compra.nota.data : compra.data })}
-          ${campo({ nome: 'valorNota', rotulo: 'Valor da nota (R$)', modo: 'decimal', valor: precos ? valorEmTexto(compra.nota ? compra.nota.valor : (Number(compra.valor) || 0)) : '', exemplo: '0,00' })}
+          ${campo({ tipo: 'date', nome: 'dataNota', rotulo: 'Data da nota', valor: compra.nota ? compra.nota.data : (lida && lida.data) || compra.data })}
+          ${campo({ nome: 'valorNota', rotulo: 'Valor da nota (R$)', modo: 'decimal', valor: precos ? valorEmTexto(compra.nota ? compra.nota.valor : ((lida && lida.valor) || Number(compra.valor) || 0)) : '', exemplo: '0,00' })}
         </div>
         ${campo({ tipo: 'checkbox', nome: 'outroNome', rotulo: 'A nota saiu em outro nome', marcado: situacao === 'nota-outro-nome' })}
         <p class="campo-erro" data-erro hidden>Escolha a foto da nota e preencha número, data e valor.</p>
@@ -490,6 +596,7 @@ async function renderCompra(ctx, _obra, compraId) {
     ${secao('Chegada', compra.recebimento
     ? html`<div class="pilha-p" data-chegada>
         <p>Chegou em <strong>${dataHora(compra.recebimento.quando)}</strong>${compra.recebimento.porNome ? html`, recebido por <strong>${compra.recebimento.porNome}</strong>` : ''}.</p>
+        ${typeof compra.recebimento.observacao === 'string' && compra.recebimento.observacao ? html`<p data-observacao-da-chegada>Observação: ${compra.recebimento.observacao}</p>` : ''}
         ${fotoDaChegada}
       </div>`
     : (ctx.pode('confirmarChegada') && compra.tipo !== 'servico'
@@ -500,7 +607,7 @@ async function renderCompra(ctx, _obra, compraId) {
     : (ctx.pode('registrarCompra')
       ? html`<form data-acao="registrar-devolucao" class="pilha-p" novalidate>
           <p class="mudo pequeno">Material errado ou com defeito: registre a troca ou a devolução, com foto e, se houve, o valor devolvido.</p>
-          ${campo({ nome: 'motivo', rotulo: 'O que aconteceu', maximo: 300 })}
+          ${campoComVoz({ nome: 'motivo', rotulo: 'O que aconteceu', maximo: 300 })}
           ${campo({ nome: 'valorDevolvido', rotulo: 'Valor devolvido (R$), se houve', modo: 'decimal', exemplo: '0,00' })}
           <div class="pilha-p">${botao({ rotulo: 'Tirar a foto', acao: 'foto-devolucao', icone: 'camera', tipo: 'secundario', largo: true })}<p class="mudo pequeno" data-devolucao-escolhida>${escolhidos.get(chaveDevolucao) ? `Foto: ${escolhidos.get(chaveDevolucao).nome}` : 'Sem a foto, a troca ou devolução não é registrada.'}</p></div>
           <p class="campo-erro" data-erro hidden>Diga o que aconteceu, tire a foto e confira o valor (no máximo o valor pago).</p>
@@ -551,7 +658,10 @@ async function renderChegada(ctx, _obra, compraId) {
       const diferencas = linhas
         .map((l, i) => ({ indice: i, descricao: l.descricao || l.codigo || 'item', comprada: Number(l.quantidade) || 0, chegou: chegou[i] }))
         .filter((x) => Math.abs(x.comprada - x.chegou) > 1e-9);
-      const pares = [{ colecao: 'compras', doc: { ...atual, recebimento: { por: quem.id, porNome: quem.nome, foto: foto.id, quando: instante, diferencas } } }];
+      // Observação da chegada (opcional, texto livre, também pelo microfone): só entra quando a pessoa escreveu.
+      const observacao = limpo(v.observacao, 300);
+      const recebimento = { por: quem.id, porNome: quem.nome, foto: foto.id, quando: instante, diferencas, ...(observacao ? { observacao } : {}) };
+      const pares = [{ colecao: 'compras', doc: { ...atual, recebimento } }];
       if (atual.cotacao) {
         const cotacao = await dados.ler('cotacoes', atual.cotacao);
         if (cotacao && vale(cotacao)) {
@@ -577,6 +687,7 @@ async function renderChegada(ctx, _obra, compraId) {
     <form data-acao="confirmar-chegada" class="pilha" novalidate>
       ${linhas.length ? linhas.map((l, i) => campo({ nome: `chegou-${i}`, rotulo: `${l.descricao || l.codigo || 'item'}: chegou quanto? (comprado ${numero(Number(l.quantidade) || 0)} ${l.unidade || ''})`, modo: 'decimal', valor: quantidadeEmTexto(Number(l.quantidade) || 0) })) : html`<p class="mudo">Compra sem itens da lista: confirme com a foto.</p>`}
       <div class="pilha-p">${botao({ rotulo: 'Tirar a foto do material', acao: 'foto-chegada', icone: 'camera', tipo: 'secundario', largo: true })}<p class="mudo pequeno" data-foto-escolhida>${escolhidos.get(chave) ? `Foto: ${escolhidos.get(chave).nome}` : 'Sem a foto, a chegada não é confirmada.'}</p></div>
+      ${campoComVoz({ tipo: 'textarea', nome: 'observacao', rotulo: 'Observação (opcional)', linhas: 2, maximo: 300, exemplo: 'Ex.: dois sacos rasgados' })}
       <p class="campo-erro" data-erro hidden>Tire a foto e confira as quantidades.</p>
       ${botao({ rotulo: 'Confirmar a chegada', envia: true, largo: true, icone: 'certo' })}
     </form>
