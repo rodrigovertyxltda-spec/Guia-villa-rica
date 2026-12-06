@@ -290,7 +290,7 @@ export async function renderArquivo(ctx) {
     titulo: 'Memória da casa',
     sub: 'Projetos finais, fotos de canos e fios, notas e garantias de todas as obras da casa.',
     rodape: html`<div class="vida-botoes">
-        ${botao({ rotulo: 'Abrir a memória da casa', href: `#casa-${obra.casa}`, tipo: 'secundario', icone: 'casa' })}
+        ${botao({ rotulo: 'Abrir a memória da casa', href: `#casa-${obra.casa}`, tipo: 'secundario', icone: 'chaveDaCasa' })}
         ${titular ? botao({ rotulo: 'Nova obra nesta casa', href: `#${rotaDaNovaObraNaCasa(obra.casa, obra.id)}`, tipo: 'texto', icone: 'mais' }) : ''}
       </div>`,
   }) : ''}

@@ -11,6 +11,7 @@ import { medicoesParaConfirmar } from '../nucleo/medicoes.js';
 import { AVISO_ESTRUTURAL } from '../nucleo/estimador.js';
 import { previstoDaObra, enderecoDaImagem } from '../nucleo/conteudo.js';
 import { tijolosDoApp } from '../nucleo/tijolos.js';
+import { tijolosDasDuasObras, NOME_DA_OBRA_DE_LAZER } from '../nucleo/calculadora.js';
 import {
   html, botao, campo, cartao, secao, lista, linhaValor, nota, progresso, selo, etiqueta, vazio, aviso,
   dinheiro, data, mes, cru, tijolosComIcone, explica,
@@ -154,6 +155,19 @@ async function renderNovaObra(ctx) {
   ];
   const semModelo = !leitura.tipo && leitura.lido.modoLivre;
   const citado = leitura.lido.citado || '';
+  // A área de lazer da calculadora (decisão do dono, 06/12/2026): outra obra na mesma casa, criada logo depois da
+  // casa, com as linhas que a calculadora mostrou (a mesma conta). Nada nasce sem o toque em "Criar obra".
+  const lazer = rascunho.lazer || null;
+  const duas = lazer ? tijolosDasDuasObras(await permissoes.contexto(null)) : null;
+  const blocoDoLazer = lazer && leitura.modelo ? html`<section class="cartao pilha-p" data-lazer-da-calculadora>
+      <h3>Área de lazer</h3>
+      <p class="mudo">Outra obra na mesma casa, com os serviços de cada item.</p>
+      <ul class="entendi-lista" data-lazer-itens>${lazer.itens.map((i) => html`<li>${i.nome}${i.tamanho ? ` ${i.tamanho}` : ''}</li>`)}</ul>
+      <p data-lazer-faixa>Fica entre ${dinheiro(lazer.faixa.minimo)} e ${dinheiro(lazer.faixa.maximo)} ${selo('exemplo', 'preço de exemplo')}</p>
+      <label class="campo campo-marca"><input type="checkbox" name="criarLazer" data-criar-lazer${lazer.criar ? html` checked` : ''}><span>Criar também a área de lazer como outra obra na mesma casa</span></label>
+      ${duas ? linhaValor('Montar a estimativa da área de lazer', duas.lazer > 0 ? tijolosComIcone(duas.lazer) : (custo.usoDoPlano ? 'incluído no plano' : 'sem custo')) : ''}
+      ${duas && !duas.cobre ? html`<div data-lazer-sem-saldo>${nota({ tipo: 'alerta', texto: 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.' })}</div>` : ''}
+    </section>` : '';
 
   const recadoDoTipo = leitura.tipo ? ''
     : html`<div class="pilha-p" data-sem-modelo>${nota({
@@ -210,6 +224,7 @@ async function renderNovaObra(ctx) {
       })}
       ${custo.ok && custo.limite ? html`<div data-limite-do-plano>${nota({ tipo: 'alerta', titulo: 'Você chegou ao limite do plano.', texto: `Esta estimativa vai usar ${tijolosDoApp(custo.custo)}. O app pergunta antes de usar.` })}</div>` : ''}
       ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}
+      ${blocoDoLazer}
       ${nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` })}
       ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true })}` : '';
 
@@ -256,6 +271,16 @@ async function renderNovaObra(ctx) {
     },
     criar: async (form, evento, valores) => {
       const enviar = form.querySelector('button[type=submit]');
+      const marcaDoLazer = form.querySelector('[data-criar-lazer]');
+      const criarLazer = Boolean(lazer && marcaDoLazer && marcaDoLazer.checked);
+      if (criarLazer) {
+        // As duas obras ou nenhuma: sem Tijolos do app para as duas, nada nasce (a pessoa desmarca e cria só a casa).
+        const agora = tijolosDasDuasObras(await permissoes.contexto(null));
+        if (agora && !agora.cobre) {
+          aviso('Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.', { tipo: 'erro' });
+          return;
+        }
+      }
       if (enviar) enviar.disabled = true;
       const parametros = parametrosDoFormulario(valores, leitura.modelo);
       let feito;
@@ -277,7 +302,16 @@ async function renderNovaObra(ctx) {
         return;
       }
       obras.esquecerRascunho();
-      aviso('Obra criada com a estimativa do app.', { tipo: 'ok' });
+      if (criarLazer) {
+        const segunda = await obras.criarObraLivreNaCasa({
+          conta: ctx.conta, casa: feito.obra.casa, origem: feito.obra.id, frase: rascunho.frase, nome: NOME_DA_OBRA_DE_LAZER,
+          padrao: lazer.padrao, linhas: lazer.linhas, lazer: true,
+        });
+        if (segunda.ok) aviso('Criadas a obra da casa e a da área de lazer, na mesma casa.', { tipo: 'ok' });
+        else if (!segunda.avisado) aviso(`A obra da casa foi criada. A área de lazer não: ${segunda.texto}`, { tipo: 'erro' });
+      } else {
+        aviso('Obra criada com a estimativa do app.', { tipo: 'ok' });
+      }
       ctx.ir(`obra-${feito.obra.id}`);
     },
   });
@@ -437,7 +471,7 @@ function blocoDaVidaDaObra(ctx) {
     sub: fechada ? 'Fechada: só para leitura. A planilha final, as garantias e o que ainda vale estão no arquivo.' : 'Esta obra é de uma casa que já teve obra: projetos finais, notas e garantias das obras anteriores.',
     rodape: html`<div class="acoes">
       ${fechada ? botao({ rotulo: 'Abrir o arquivo da obra', href: `#${rotaDaObra(obra.id, 'arquivo')}`, icone: 'cadeado', tipo: 'secundario', largo: true, dados: { caminho: 'arquivo' } }) : ''}
-      ${comCasa ? botao({ rotulo: 'Abrir a memória da casa', href: `#casa-${obra.casa}`, icone: 'casa', tipo: fechada ? 'texto' : 'secundario', largo: true, dados: { caminho: 'casa' } }) : ''}
+      ${comCasa ? botao({ rotulo: 'Abrir a memória da casa', href: `#casa-${obra.casa}`, icone: 'chaveDaCasa', tipo: fechada ? 'texto' : 'secundario', largo: true, dados: { caminho: 'casa' } }) : ''}
     </div>`,
   })}</div>`;
 }
@@ -517,8 +551,8 @@ async function renderResumo(ctx) {
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
   const telasDaObra = html`<div data-telas-da-obra>${lista([
     { titulo: 'Lista de material', sub: `${plural(r.itens, 'item', 'itens')} · ${r.estimados} estimados`, icone: 'lista', href: `#${rotaDaObra(obra.id, 'lista')}`, dados: { tela: 'lista' } },
-    { titulo: 'Locais', sub: plural(r.locais.length, 'local', 'locais'), icone: 'casa', href: `#${rotaDaObra(obra.id, 'locais')}`, dados: { tela: 'locais' } },
-    { titulo: 'Etapas', sub: plural(r.etapas.length, 'etapa', 'etapas'), icone: 'obra', href: `#${rotaDaObra(obra.id, 'etapas')}`, dados: { tela: 'etapas' } },
+    { titulo: 'Locais', sub: plural(r.locais.length, 'local', 'locais'), icone: 'pino', href: `#${rotaDaObra(obra.id, 'locais')}`, dados: { tela: 'locais' } },
+    { titulo: 'Etapas', sub: plural(r.etapas.length, 'etapa', 'etapas'), icone: 'degraus', href: `#${rotaDaObra(obra.id, 'etapas')}`, dados: { tela: 'etapas' } },
     { titulo: 'Cronograma', sub: r.fimPrevisto ? `até ${data(r.fimPrevisto)}` : 'andamento das etapas', icone: 'calendario', href: `#${rotaDaObra(obra.id, 'cronograma')}`, dados: { tela: 'cronograma' } },
     vePrecos ? { titulo: 'Orçamento', sub: 'Por etapa, por local e revisões', icone: 'moeda', href: `#${rotaDaObra(obra.id, 'orcamento')}`, dados: { tela: 'orcamento' } } : null,
     vePrecos ? { titulo: 'Planilha', sub: 'Orçado × realizado, em CSV e PDF', icone: 'documento', href: `#${rotaDaObra(obra.id, 'planilha')}`, dados: { tela: 'planilha' } } : null,
@@ -595,33 +629,33 @@ export const rotas = [
   },
   {
     padrao: /^obra-([a-z0-9]+)-lista$/, titulo: 'Lista de material', simulado: false, exemplo: 'obra', render: renderLista,
-    menu: { rotulo: 'Lista de material', sub: 'Itens por etapa, com busca e filtros', icone: 'lista', ordem: 2 },
+    menu: { rotulo: 'Lista de material', sub: 'Itens por etapa, com busca e filtros', icone: 'caderneta', ordem: 2 },
   },
   { padrao: /^obra-([a-z0-9]+)-item-([a-z0-9]+)$/, titulo: 'Item da lista', simulado: false, exemplo: 'obra', render: renderItem },
   // Planta 3D e vídeo (seção 6.2): simulação com a ilustração de exemplo (js/telas/obra/planta3d.js).
   {
     padrao: /^obra-([a-z0-9]+)-planta-3d$/, titulo: 'Planta 3D e vídeo', simulado: true, exemplo: 'ilustração de exemplo', render: renderPlanta3d,
-    menu: { rotulo: 'Planta 3D e vídeo', sub: 'Ilustração de exemplo nesta versão', icone: 'casa', ordem: 40, se: (ctx) => geraPlanta3d(ctx) && !(ctx.obra && ctx.obra.situacao === 'fechada') },
+    menu: { rotulo: 'Planta 3D e vídeo', sub: 'Ilustração de exemplo nesta versão', icone: 'cubo', ordem: 40, se: (ctx) => geraPlanta3d(ctx) && !(ctx.obra && ctx.obra.situacao === 'fechada') },
   },
   {
     padrao: /^obra-([a-z0-9]+)-locais$/, titulo: 'Locais', simulado: false, exemplo: false, render: renderLocais,
-    menu: { rotulo: 'Locais', sub: 'Cômodos, lados e partes da obra', icone: 'casa', ordem: 3 },
+    menu: { rotulo: 'Locais', sub: 'Cômodos, lados e partes da obra', icone: 'pino', ordem: 3 },
   },
   {
     padrao: /^obra-([a-z0-9]+)-etapas$/, titulo: 'Etapas', simulado: false, exemplo: 'obra', render: renderEtapas,
-    menu: { rotulo: 'Etapas', sub: 'Por local e por serviço', icone: 'obra', ordem: 4 },
+    menu: { rotulo: 'Etapas', sub: 'Por local e por serviço', icone: 'degraus', ordem: 4 },
   },
   {
     padrao: /^obra-([a-z0-9]+)-cronograma$/, titulo: 'Cronograma', simulado: false, exemplo: 'obra', render: renderCronograma,
-    menu: { rotulo: 'Cronograma', sub: 'Datas, avanço e o que começa na semana', icone: 'calendario', ordem: 5 },
+    menu: { rotulo: 'Cronograma', sub: 'Datas, avanço e o que começa na semana', icone: 'gantt', ordem: 5 },
   },
   {
     padrao: /^obra-([a-z0-9]+)-orcamento$/, titulo: 'Orçamento', simulado: false, exemplo: 'obra', render: renderOrcamento,
-    menu: { rotulo: 'Orçamento', sub: 'Por etapa, por local e revisões', icone: 'moeda', ordem: 6, se: podeVerPrecos },
+    menu: { rotulo: 'Orçamento', sub: 'Por etapa, por local e revisões', icone: 'calculadora', ordem: 6, se: podeVerPrecos },
   },
   {
     padrao: /^obra-([a-z0-9]+)-planilha$/, titulo: 'Planilha', simulado: false, exemplo: 'obra', render: renderPlanilha,
-    menu: { rotulo: 'Planilha', sub: 'Orçado × realizado, em CSV e PDF', icone: 'documento', ordem: 7, se: podeVerPrecos },
+    menu: { rotulo: 'Planilha', sub: 'Orçado × realizado, em CSV e PDF', icone: 'tabela', ordem: 7, se: podeVerPrecos },
   },
 ];
 

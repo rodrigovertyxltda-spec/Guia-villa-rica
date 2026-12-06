@@ -16,22 +16,44 @@ import * as sync from './servicos/sync.js';
 import * as precos from './servicos/precos.js';
 
 const { html } = ui;
-const TEMAS = ['escuro', 'claro'];
-const COR_DA_BARRA = { escuro: '#070A17', claro: '#F3F4FA' };
+const OPCOES_DE_TEMA = Object.freeze([
+  { valor: 'claro', rotulo: 'Claro', icone: 'sol' },
+  { valor: 'escuro', rotulo: 'Escuro', icone: 'lua' },
+  { valor: 'sistema', rotulo: 'Igual ao celular', sub: 'Segue o claro ou o escuro do celular', icone: 'celular' },
+]);
 
-/** Tema em uso: 'escuro' (padrão) ou 'claro'. */
-export function temaAtual() {
-  const t = document.documentElement.getAttribute('data-tema');
-  return TEMAS.includes(t) ? t : 'escuro';
+// Tema (cara nova, decisão do dono, 06/12/2026): claro, escuro ou igual ao celular ('sistema', o padrão). A escolha
+// fica na chave local 'goi-tema'; lib/goi-tema.js aplica antes da primeira pintura e acompanha a troca do celular.
+const TEMAS = ['claro', 'escuro', 'sistema'];
+const COR_DA_BARRA = { claro: '#ECEAE6', escuro: '#151A1B' };
+
+function escuroNoAparelho() {
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch {
+    return false;
+  }
 }
 
-/** Troca o tema e guarda a escolha neste aparelho. */
-export function definirTema(tema) {
-  const t = TEMAS.includes(tema) ? tema : 'escuro';
+/** Tema em uso na tela: 'claro' ou 'escuro'. */
+export function temaAtual() {
+  return document.documentElement.getAttribute('data-tema') === 'escuro' ? 'escuro' : 'claro';
+}
+
+/** A escolha guardada neste aparelho: 'claro', 'escuro' ou 'sistema' (igual ao celular; sem escolha, 'sistema'). */
+export function escolhaDoTema() {
+  const guardado = dados.local.ler('tema');
+  return TEMAS.includes(guardado) ? guardado : 'sistema';
+}
+
+/** Troca o tema, guarda a escolha neste aparelho e devolve o tema em uso ('claro' ou 'escuro'). */
+export function definirTema(escolha) {
+  const e = TEMAS.includes(escolha) ? escolha : 'sistema';
+  const t = e === 'sistema' ? (escuroNoAparelho() ? 'escuro' : 'claro') : e;
   document.documentElement.setAttribute('data-tema', t);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', COR_DA_BARRA[t]);
-  dados.local.gravar('tema', t);
+  dados.local.gravar('tema', e);
   return t;
 }
 
@@ -328,7 +350,7 @@ function ligarAvancado(ctx) {
 
 async function render(ctx) {
   const conta = ctx.conta;
-  const tema = temaAtual();
+  const tema = escolhaDoTema();
   const perfis = (conta && Array.isArray(conta.perfis) ? conta.perfis : []).map((p) => ({ construir: 'vou construir', profissional: 'sou profissional' }[p] || p)).join(' e ');
   const [espaco, semInternet, tabela, avancado, daIA] = await Promise.all([blocoEspaco(), blocoSemInternet(), blocoPrecos(), blocoAvancado(), blocoDaIA()]);
 
@@ -341,9 +363,8 @@ async function render(ctx) {
       rodape: ui.botao({ rotulo: 'Sair da conta', acao: 'sair', tipo: 'secundario', icone: 'sair' }),
     })) : ui.nota({ tipo: 'info', texto: 'Você ainda não entrou. Daqui dá para importar um backup deste app e voltar de onde parou.' })}
 
-    ${ui.secao('Aparência', html`<div class="opcoes grade-2" role="group" aria-label="Tema">
-      <button class="opcao" type="button" data-acao="tema" data-tema-opcao="escuro" aria-pressed="${tema === 'escuro' ? 'true' : 'false'}">${ui.icone('lua')}<span class="opcao-texto"><span>Escuro</span></span></button>
-      <button class="opcao" type="button" data-acao="tema" data-tema-opcao="claro" aria-pressed="${tema === 'claro' ? 'true' : 'false'}">${ui.icone('sol')}<span class="opcao-texto"><span>Claro</span></span></button>
+    ${ui.secao('Aparência', html`<div class="opcoes" role="group" aria-label="Tema">
+      ${OPCOES_DE_TEMA.map((o) => html`<button class="opcao" type="button" data-acao="tema" data-tema-opcao="${o.valor}" aria-pressed="${tema === o.valor ? 'true' : 'false'}">${ui.icone(o.icone)}<span class="opcao-texto"><span>${o.rotulo}</span>${o.sub ? html`<small>${o.sub}</small>` : ''}</span></button>`)}
     </div>`)}
 
     ${ui.secao('IA', ui.cartao({ conteudo: daIA }))}

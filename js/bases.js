@@ -40,6 +40,19 @@ export async function modelo(tipo) {
   return TIPOS_COM_MODELO.includes(tipo) ? lerJson(`modelos/${tipo}.json`) : null;
 }
 
+/**
+ * O resto do terreno (área de lazer da calculadora, decisão do dono, 06/12/2026): itens, tamanhos e prioridades por
+ * padrão e os modelos que não são tipo de obra sozinhos (jardim, ducha, deck): dados/lazer.json.
+ */
+export function lazer() {
+  return lerJson('lazer.json');
+}
+
+/** dados/lazer.json, ou null se não deu para ler (a calculadora segue só com a casa). */
+export function lazerOuNada() {
+  return lazer().catch(() => null);
+}
+
 /** Multiplicadores do padrão de acabamento: dados/padroes.json. */
 export function padroes() {
   return lerJson('padroes.json');

@@ -15,7 +15,8 @@
     { "campo": "construcaoComprimento", "rotulo": "Comprimento da construção", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 100 },
     { "campo": "terrenoLargura", "rotulo": "Largura do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
     { "campo": "terrenoComprimento", "rotulo": "Comprimento do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
-    { "campo": "terrenoArea", "rotulo": "Área do terreno", "tipo": "numero", "unidade": "m²", "opcional": true, "minimo": 10, "maximo": 1000000 }
+    { "campo": "terrenoArea", "rotulo": "Área do terreno", "tipo": "numero", "unidade": "m²", "opcional": true, "minimo": 10, "maximo": 1000000 },
+    { "campo": "forno", "rotulo": "Forno a lenha de alvenaria", "tipo": "sim-nao", "padrao": false }
   ],
   "medidas": {
     "terreno": { "largura": "terrenoLargura", "comprimento": "terrenoComprimento", "area": "terrenoArea" },
@@ -66,6 +67,7 @@
     { "servico": "pintura-externa", "ordem": 15, "onde": ["externa"], "medida": "paredes * 0.9" },
     { "servico": "eletrica-fiacao", "ordem": 16, "onde": ["geral"], "medida": "pontosEletricos" },
     { "servico": "churrasqueira", "ordem": 17, "onde": ["gourmet"], "medida": "churrasqueira" },
+    { "servico": "forno-lenha", "ordem": 17, "onde": ["gourmet"], "medida": "forno" },
     { "servico": "bancada-granito", "ordem": 17, "onde": ["gourmet"], "medida": "bancadaM" },
     { "servico": "cuba-cozinha", "ordem": 17, "onde": ["gourmet"], "medida": "1" },
     { "servico": "loucas-lavabo", "ordem": 17, "onde": ["lavabo"], "medida": "1" },

@@ -61,7 +61,7 @@ export async function renderInicio(ctx) {
       dados: { 'medicoes-pendentes': paraConfirmar },
     } : null,
     { titulo: 'Todas as fotos', sub: base.fotos.length === 1 ? '1 foto, por local e por data' : `${base.fotos.length} fotos, por local e por data`, icone: 'camera', href: `#${rota(ctx.obraId, 'galeria')}` },
-    { titulo: 'Canos e fios', sub: embutidos ? `Memória da casa · ${embutidos === 1 ? '1 foto' : `${embutidos} fotos`}` : 'Memória da casa', icone: 'casa', href: `#${rota(ctx.obraId, 'embutidos')}` },
+    { titulo: 'Canos e fios', sub: embutidos ? `Memória da casa · ${embutidos === 1 ? '1 foto' : `${embutidos} fotos`}` : 'Memória da casa', icone: 'tomada', href: `#${rota(ctx.obraId, 'embutidos')}` },
   ].filter(Boolean);
 
   return html`<div class="pilha" data-fotos-inicio>

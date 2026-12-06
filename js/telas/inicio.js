@@ -1,13 +1,15 @@
 // Tela inicial (decisão do dono, 06/12/2026: "calculadora de obra no alto"; "as funções em camadas podem ficar
-// escondidas, porque vai ter a IA: o cara puxa tudo no chat"):
-// - o cabeçalho na cor da marca: "Olá", o saldo pequeno dos Tijolos do app (com o olho que esconde os números), os
-//   avisos e as Configurações;
+// escondidas, porque vai ter a IA: o cara puxa tudo no chat"; cara nova "Canteiro" com a paleta "Cimento e petróleo"):
+// - o cabeçalho no fundo da tela: a marca, o saldo pequeno dos Tijolos do app, os avisos e as Configurações; embaixo,
+//   a saudação pelo relógio ("Bom dia, Ana"), a data por extenso com a etiqueta "versão de teste" e o desenho da obra;
 // - a calculadora "Quanto custa a sua obra?" (js/telas/inicio/calculadora.js), para quem pode criar obra;
 // - a grade dos 8 grupos (js/grupos.js, cada um abre 'grupo-<chave>'), só com o que o papel abre;
-// - o cartão "Sua obra agora" (js/nucleo/painel.js): gasto do mês, andamento, equipe de hoje e pedidos abertos, cada um
-//   um botão para a tela dele; para quem não vê a calculadora, ele sobe;
+// - o cartão "Sua obra agora" (js/nucleo/painel.js): a última foto da obra para quem vê as fotos (senão a fiada de
+//   tijolo), o olho que esconde os números quando o cartão mostra valor, e o gasto do mês, o andamento, a equipe de
+//   hoje e os pedidos abertos, cada um um botão para a tela dele; para quem não vê a calculadora, ele sobe;
 // - "Para hoje" (até 3, com "Ver tudo");
-// - embaixo, a barra "igual à do WhatsApp" (js/telas/inicio/barra.js), que acha e abre qualquer função.
+// - embaixo, a linha "Versão de teste" e a barra "igual à do WhatsApp" (js/telas/inicio/barra.js), que acha e abre
+//   qualquer função.
 // A lista das obras fica na rota 'obras'.
 
 import * as obras from '../obras.js';
@@ -22,7 +24,8 @@ import { obraAtualGuardada } from '../app.js';
 import { todasAsFuncoes } from '../grupos.js';
 import { painelDaObra } from '../nucleo/painel.js';
 import { SITUACOES_EM_ABERTO } from '../nucleo/pedidos.js';
-import { html, cru, botao, cartao, lista, secao, icone, aviso, nota, data, temRascunho, logo, selo, etiqueta } from '../ui.js';
+import { html, cru, botao, cartao, lista, secao, icone, aviso, nota, data, temRascunho, logo, selo, etiqueta, familiaDoIcone } from '../ui.js';
+import { veFotos, maisNovasPrimeiro } from './fotos/comum.js';
 import { formularioDaFrase, aoEnviarFrase, cartoesParaFazer } from './obra.js';
 import { comecarPedido } from './tijolos.js';
 import {
@@ -41,14 +44,32 @@ export const PARA_FAZER_NA_TELA = 3;
 const CHAVE_DO_OLHO = 'inicio-esconder-numeros';
 const ESCONDIDO = '•••';
 const ESCONDIDO_EM_REAIS = 'R$ •••';
-// Sino dos avisos (escrito aqui, não vem de fora).
-const ICONE_SINO = '<svg class="icone" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>';
+// O desenho do cabeçalho (escrito aqui, não vem de fora): guindaste, prédio em alvenaria com andaime e o sol, em traço
+// fino na cor do tema. Fica atrás do texto e não recebe toque.
+const DESENHO_DO_CABECALHO = '<svg class="cab-desenho" viewBox="0 0 170 84" width="124" height="61" aria-hidden="true" focusable="false">'
+  + '<circle cx="150" cy="22" r="9" class="cab-sol"/><g class="cab-traco"><path d="M0 83H170"/>'
+  + '<path d="M33 83V12M39 83V12M33 76l6-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6-7"/>'
+  + '<path d="M6 12h120M36 2L10 12M36 2l84 10M36 2v10M104 12v14"/><rect x="97" y="26" width="14" height="8" rx="1"/>'
+  + '<path d="M70 83V44M94 83V44M118 83V44M66 44h56M66 62h56"/>'
+  + '<path d="M70 70h24M70 76h24M82 70v6M76 76v7M88 76v7M94 70h24M94 76h24M106 70v6"/>'
+  + '<path d="M124 83V52M136 83V52M124 60h12M124 72h12M124 60l12 12M124 72l12 11"/></g></svg>';
+// Quantas fotos mais novas a tela tenta, quando o arquivo da mais nova não está neste aparelho.
+const FOTOS_PARA_TENTAR = 3;
 
 // Quantos "Para hoje" a tela inicial achou (o número no sino do cabeçalho).
 let quantosParaFazer = 0;
+// O olho fica no cartão da obra, só quando ele mostra valor. Sem o olho na tela, os números aparecem (a escolha guardada
+// volta a valer quando o olho volta): ninguém fica com o saldo escondido sem ter como mostrar.
+let olhoNaTela = true;
 
 function numerosEscondidos() {
   return dados.local.ler(CHAVE_DO_OLHO) === true;
+}
+
+/** "Bom dia, Ana" (pelo relógio do aparelho, em js/tempo.js); sem nome, só "Bom dia". */
+export function saudacaoDe(conta, instante) {
+  const nome = primeiroNomeDe(conta);
+  return `${tempo.saudacao(instante)}${nome ? `, ${nome}` : ''}`;
 }
 
 /** Texto que o olho esconde: o número real fica em data-mostra e volta ao tocar de novo. */
@@ -69,7 +90,7 @@ function rotuloDoSaldo(saldo, escondido) {
   return `Tijolos do app: ${escondido ? 'escondido' : saldo}. Abrir Tijolos`;
 }
 
-// ───────────────────────── cabeçalho (cor da marca) ─────────────────────────
+// ───────────────────────── cabeçalho ─────────────────────────
 
 /** Mostra ou esconde os números do cabeçalho e do cartão da obra (o olho). */
 function aplicarOlho(esconder) {
@@ -80,33 +101,27 @@ function aplicarOlho(esconder) {
 
 async function cabecalho({ perm }) {
   const conta = perm.conta;
-  const nome = primeiroNomeDe(conta);
-  const escondido = numerosEscondidos();
+  const escondido = numerosEscondidos() && olhoNaTela;
   const saldo = Math.max(0, Math.round(Number(perm.saldo) || 0));
   // O saldo pequeno (do mês + comprados): um toque abre Tijolos do app. Zerado, na cor de alerta.
-  const saldoPequeno = perm.pagaTijolos ? html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo, escondido)}" title="Tijolos do app">${icone('tijolo')}${escondivel(String(saldo), escondido, ' data-saldo')}</a>
-    <button class="botao-icone banco-icone saldo-olho" type="button" data-acao="olho" aria-pressed="${escondido ? 'true' : 'false'}" aria-label="${escondido ? 'Mostrar os números' : 'Esconder os números'}" title="${escondido ? 'Mostrar os números' : 'Esconder os números'}">${icone('olho')}</button>` : '';
+  const saldoPequeno = perm.pagaTijolos ? html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo, escondido)}" title="Tijolos do app">${icone('tijolos')}${escondivel(String(saldo), escondido, ' data-saldo')}</a>` : '';
   return {
-    html: html`<div class="banco" data-banco>
+    html: html`<div class="banco cab" data-banco>
+      ${cru(DESENHO_DO_CABECALHO)}
       <div class="banco-linha">
-        <div class="topo-marca banco-marca">${logo()}</div>
-        <h1 class="topo-titulo banco-ola" data-ola>${nome ? `Olá, ${nome}` : 'Olá'}</h1>
+        <div class="topo-marca banco-marca">${logo()}<span class="cab-nome">${NOME}</span></div>
         <div class="topo-lado saldo-lado">
           ${saldoPequeno}
-          <button class="botao-icone banco-icone" type="button" data-acao="ver-avisos" data-avisos="${quantosParaFazer}" aria-label="${textoDoSino(quantosParaFazer)}" title="Avisos">${cru(ICONE_SINO)}${quantosParaFazer ? html`<span class="banco-conta" data-avisos-quantos aria-hidden="true">${quantosParaFazer > 9 ? '9+' : String(quantosParaFazer)}</span>` : ''}</button>
-          ${conta ? html`<a class="botao-icone banco-icone" href="#config" aria-label="Configurações" title="Configurações">${icone('ajustes')}</a>` : ''}
+          <button class="botao-icone banco-icone" type="button" data-acao="ver-avisos" data-avisos="${quantosParaFazer}" aria-label="${textoDoSino(quantosParaFazer)}" title="Avisos">${icone('sino')}${quantosParaFazer ? html`<span class="banco-conta" data-avisos-quantos aria-hidden="true">${quantosParaFazer > 9 ? '9+' : String(quantosParaFazer)}</span>` : ''}</button>
+          ${conta ? html`<a class="botao-icone banco-icone" href="#config" aria-label="Configurações" title="Configurações">${icone('chaveDeBoca')}</a>` : ''}
         </div>
+      </div>
+      <div class="cab-ola">
+        <h1 class="banco-ola" data-ola>${saudacaoDe(conta)}</h1>
+        <p class="cab-data"><span data-dia-de-hoje>${tempo.diaPorExtenso()}</span><span class="cab-teste" data-faixa-teste>${selo('teste')}</span></p>
       </div>
     </div>`,
     acoes: {
-      olho: (el) => {
-        const esconder = !numerosEscondidos();
-        dados.local.gravar(CHAVE_DO_OLHO, esconder);
-        aplicarOlho(esconder);
-        el.setAttribute('aria-pressed', esconder ? 'true' : 'false');
-        el.setAttribute('aria-label', esconder ? 'Mostrar os números' : 'Esconder os números');
-        el.title = el.getAttribute('aria-label');
-      },
       'ver-avisos': () => {
         const bloco = document.querySelector('#tela [data-para-fazer]');
         if (!bloco) {
@@ -120,6 +135,21 @@ async function cabecalho({ perm }) {
       },
     },
   };
+}
+
+/** O olho do cartão da obra: esconde ou mostra os números do cartão e o saldo do cabeçalho. */
+function tocarNoOlho(el) {
+  const esconder = !numerosEscondidos();
+  dados.local.gravar(CHAVE_DO_OLHO, esconder);
+  aplicarOlho(esconder);
+  el.setAttribute('aria-pressed', esconder ? 'true' : 'false');
+  el.setAttribute('aria-label', esconder ? 'Mostrar os números' : 'Esconder os números');
+  el.title = el.getAttribute('aria-label');
+}
+
+function botaoDoOlho(escondido) {
+  const rotulo = escondido ? 'Mostrar os números' : 'Esconder os números';
+  return html`<button class="botao-icone painel-olho" type="button" data-acao="olho" aria-pressed="${escondido ? 'true' : 'false'}" aria-label="${rotulo}" title="${rotulo}">${icone('olho')}</button>`;
 }
 
 /** Atualiza o número do sino no cabeçalho (os cartões são contados depois do cabeçalho desenhado). */
@@ -161,8 +191,8 @@ async function avisoDoPlano() {
     sub: `${situacao.nome || 'Plano'}${situacao.antigo ? ' (plano antigo)' : ''} · vale até ${data(fim.ate)}. Depois disso as ações voltam a custar Tijolos do app; o que você registrou continua aberto.`,
     // Plano antigo (saiu da venda) não se renova: o botão leva aos planos de hoje.
     rodape: situacao.antigo
-      ? botao({ rotulo: 'Ver planos', href: '#tijolos-planos', icone: 'tijolo', largo: true })
-      : botao({ rotulo: 'Renovar o plano', acao: 'renovar-plano', icone: 'tijolo', largo: true, dados: { plano: fim.plano, periodo: situacao.periodo || 'mensal' } }),
+      ? botao({ rotulo: 'Ver planos', href: '#tijolos-planos', icone: 'tijolos', largo: true })
+      : botao({ rotulo: 'Renovar o plano', acao: 'renovar-plano', icone: 'tijolos', largo: true, dados: { plano: fim.plano, periodo: situacao.periodo || 'mensal' } }),
   })}</div>`;
 }
 
@@ -279,68 +309,129 @@ async function dadosDoPainel(c) {
   return { painel, destinos };
 }
 
-function trilho(valor, acima = false) {
-  const v = Math.max(0, Math.min(100, Math.round(Number(valor) || 0)));
-  return html`<span class="progresso-trilho painel-trilho${acima ? ' painel-acima' : ''}" aria-hidden="true"><span class="progresso-barra" data-valor="${v}"></span></span>`;
+/**
+ * A última foto da obra atual, para o alto do cartão (enxerto do júri, 06/12/2026): só para quem vê as fotos da obra,
+ * pela mesma regra da tela de Fotos (veFotos), e só com o arquivo neste aparelho. O endereço (blob:) é solto pelo app
+ * ao trocar de tela. Sem foto, o cartão mostra a fiada de tijolo.
+ * @returns {Promise<{endereco: string, quando: string}|null>}
+ */
+async function ultimaFoto(c) {
+  const ctxDaObra = c.daObra;
+  if (!ctxDaObra || !ctxDaObra.obra || ctxDaObra.obra.situacao === 'fechada' || !veFotos(ctxDaObra)) return null;
+  try {
+    const fotos = (await dados.listar('fotos', { obra: ctxDaObra.obra.id }))
+      .filter((f) => f && !f.removido && typeof f.arquivo === 'string' && dados.idValido(f.arquivo));
+    for (const f of maisNovasPrimeiro(fotos).slice(0, FOTOS_PARA_TENTAR)) {
+      const endereco = await dados.enderecoDoArquivo(f.arquivo).catch(() => null);
+      if (typeof endereco === 'string' && endereco.startsWith('blob:')) return { endereco, quando: tempo.haQuanto(f.quando || f.criadoEm) };
+    }
+  } catch (erro) {
+    console.error('Não deu para ler a última foto da obra:', erro);
+  }
+  return null;
 }
 
-function indicador({ id, rotulo, destino, valor, sub = '', barra = '', acima = false, falado }) {
+function trilho(valor, tipo, acima = false) {
+  const v = Math.max(0, Math.min(100, Math.round(Number(valor) || 0)));
+  return html`<span class="progresso-trilho painel-trilho painel-trilho-${tipo}${acima ? ' painel-acima' : ''}" aria-hidden="true"><span class="progresso-barra" data-valor="${v}"></span></span>`;
+}
+
+/** As bolinhas da equipe de hoje: cheias as que estão na obra; até 10 pessoas (mais que isso, só o número). */
+function bolinhas(equipe) {
+  const total = Math.max(0, Math.round(Number(equipe.total) || 0));
+  if (!total || total > 10) return '';
+  const naObra = Math.max(0, Math.min(total, Math.round(Number(equipe.naObra) || 0)));
+  return html`<span class="painel-gente" aria-hidden="true">${Array.from({ length: total }, (_, i) => html`<i class="${i < naObra ? 'dentro' : 'fora'}"></i>`)}</span>`;
+}
+
+function indicador({ id, rotulo, destino, valor, sub = '', barra = '', acima = false, palavra = false, falado }) {
   return html`<a class="painel-indicador${acima ? ' painel-acima' : ''}" href="${destino.href}" data-indicador="${id}" aria-label="${falado}">
     <span class="painel-rotulo">${rotulo}</span>
-    <span class="painel-valor">${valor}</span>
+    <span class="painel-valor${palavra ? ' painel-valor-palavra' : ''}">${valor}</span>
     ${sub ? html`<span class="painel-sub">${sub}</span>` : ''}
     ${barra}
   </a>`;
 }
 
-function htmlDoPainel(c, { painel, destinos }, escondido) {
+function htmlDoPainel(c, { painel, destinos }, escondido, foto) {
   const obra = c.atual.obra;
   const p = painel;
-  const selos = [obra.exemplo ? selo('exemplo', 'obra de exemplo') : '', p && p.obra.fechada ? etiqueta('fechada') : ''].filter(Boolean);
-  const topo = html`<div class="painel-topo">
+  const fechada = !p || p.obra.fechada;
+  const comValor = !fechada && Boolean(destinos.gasto && p.gasto);
+  const selos = [obra.exemplo ? selo('exemplo', 'obra de exemplo') : '', fechada ? etiqueta('fechada') : ''].filter(Boolean);
+  const comFoto = Boolean(foto) && !fechada;
+  // O nome e os botões: sobre a foto (com o véu) ou embaixo da fiada de tijolo.
+  const linhaDoNome = html`<div class="painel-topo">
       <a class="painel-nome-link" href="#obra-${obra.id}">
-        <span class="painel-titulo">Sua obra agora</span>
+        <span class="painel-titulo-linha"><span class="painel-titulo">Sua obra agora</span>${selos.length ? html`<span class="selos painel-selos">${selos}</span>` : ''}</span>
         <span class="painel-nome" data-nome-da-obra-atual>${obra.nome || 'Obra sem nome'}</span>
       </a>
       <div class="painel-botoes">
-        ${botao({ rotulo: 'Trocar', acao: 'trocar-obra', tipo: 'secundario' })}
-        <a class="painel-todas" href="#obras" data-icone="obras" aria-label="Todas as obras">Todas</a>
+        ${comValor ? botaoDoOlho(escondido) : ''}
+        ${botao({ rotulo: 'Trocar', acao: 'trocar-obra', icone: 'trocar', tipo: 'secundario' })}
       </div>
-    </div>
-    ${selos.length ? html`<div class="selos painel-selos">${selos}</div>` : ''}`;
-  if (!p || p.obra.fechada) {
-    return html`<section class="painel" data-obra-atual="${obra.id}" data-painel-da-obra data-fechada>
-      ${topo}
+    </div>`;
+  const alto = comFoto
+    ? html`<div class="painel-foto" data-foto-da-obra>
+        <img class="painel-foto-img" src="${foto.endereco}" alt="" width="480" height="120" decoding="async">
+        <span class="painel-veu" aria-hidden="true"></span>
+        ${foto.quando ? html`<span class="painel-quando" data-foto-quando>Última foto · ${foto.quando}</span>` : ''}
+        ${linhaDoNome}
+      </div>`
+    : html`<span class="fiada" aria-hidden="true" data-fiada></span>${linhaDoNome}`;
+  const todas = html`<a class="painel-todas" href="#obras" data-icone="obras" aria-label="Todas as obras"><span>Todas as obras</span>${icone('avancar')}</a>`;
+  if (fechada) {
+    return html`<section class="painel" data-obra-atual="${obra.id}" data-painel-da-obra data-fechada aria-label="Sua obra agora">
+      ${alto}
       <p class="painel-fechada" data-painel-fechada>Esta obra está fechada (no arquivo). Toque em "Trocar" para escolher outra.</p>
+      ${todas}
     </section>`;
   }
   const itens = [];
-  if (destinos.gasto && p.gasto) {
+  if (comValor) {
     const g = p.gasto;
     const valor = escondivel(g.texto, escondido, '', ESCONDIDO_EM_REAIS);
-    const sub = g.previsto ? html`de ${escondivel(g.de.replace(/^de /, ''), escondido, '', ESCONDIDO_EM_REAIS)}` : '';
+    const sub = g.previsto ? html`de ${escondivel(g.de.replace(/^de /, ''), escondido, '', ESCONDIDO_EM_REAIS)}${g.acima ? ' · acima do previsto' : ''}` : '';
     itens.push(indicador({
       id: 'gasto', rotulo: 'Gasto do mês', destino: destinos.gasto, valor, sub, acima: g.acima,
-      barra: g.previsto ? trilho(g.percentual, g.acima) : '',
+      barra: g.previsto ? trilho(g.percentual, 'gasto', g.acima) : '',
       falado: `Gasto do mês${g.acima ? ', acima do previsto' : ''}. Abrir a planilha`,
     }));
   }
+  // O número grande e, embaixo, a palavra (júri, seção 11): "42%" / "Alvenaria", "2 de 3" / "na obra", "3" / "abertos".
   if (destinos.andamento) {
+    const a = p.andamento;
+    const comNumero = a.percentual !== null;
     itens.push(indicador({
-      id: 'andamento', rotulo: 'Andamento', destino: destinos.andamento, valor: p.andamento.texto,
-      barra: p.andamento.percentual === null ? '' : trilho(p.andamento.percentual),
-      falado: `Andamento: ${p.andamento.texto}. Abrir o cronograma`,
+      id: 'andamento', rotulo: 'Andamento', destino: destinos.andamento,
+      valor: comNumero ? `${a.percentual}%` : a.texto, palavra: !comNumero,
+      sub: comNumero ? (a.percentual >= 100 ? 'Concluída' : a.etapa) : '',
+      barra: comNumero ? trilho(a.percentual, 'andamento') : '',
+      falado: `Andamento: ${a.texto}. Abrir o cronograma`,
     }));
   }
   if (destinos.equipe) {
-    itens.push(indicador({ id: 'equipe', rotulo: 'Equipe hoje', destino: destinos.equipe, valor: p.equipe.texto, falado: `Equipe hoje: ${p.equipe.texto}. Abrir a equipe` }));
+    const e = p.equipe;
+    const comNumero = !e.vazia && e.total > 0;
+    itens.push(indicador({
+      id: 'equipe', rotulo: 'Equipe hoje', destino: destinos.equipe,
+      valor: comNumero ? `${e.naObra} de ${e.total}` : e.texto, palavra: !comNumero,
+      sub: comNumero ? 'na obra' : '', barra: bolinhas(e),
+      falado: `Equipe hoje: ${e.texto}. Abrir a equipe`,
+    }));
   }
   if (destinos.pedidos) {
-    itens.push(indicador({ id: 'pedidos', rotulo: 'Pedidos', destino: destinos.pedidos, valor: p.pedidos.texto, falado: `Pedidos: ${p.pedidos.texto}. Abrir as compras` }));
+    const n = p.pedidos.abertos;
+    itens.push(indicador({
+      id: 'pedidos', rotulo: 'Pedidos', destino: destinos.pedidos,
+      valor: n > 0 ? String(n) : 'Nenhum', sub: n > 1 ? 'abertos' : 'aberto',
+      falado: `Pedidos: ${p.pedidos.texto}. Abrir as compras`,
+    }));
   }
-  return html`<section class="painel" data-obra-atual="${obra.id}" data-painel-da-obra aria-label="Sua obra agora">
-    ${topo}
+  return html`<section class="painel${comFoto ? ' painel-com-foto' : ''}" data-obra-atual="${obra.id}" data-painel-da-obra aria-label="Sua obra agora">
+    ${alto}
     ${itens.length ? html`<div class="painel-indicadores" data-indicadores="${itens.length}">${itens}</div>` : ''}
+    ${todas}
   </section>`;
 }
 
@@ -369,27 +460,39 @@ async function linhasParaHoje(c) {
   if (pendencias) {
     const qual = Number(ultima.semana) > 0 ? `A semana ${Number(ultima.semana)}` : 'A última semana';
     const quantas = pendencias === 1 ? '1 pendência' : `${pendencias} pendências`;
-    linhas.push({ titulo: `${qual} fechou com ${quantas}`, sub: obra.nome || 'Obra', icone: 'calendario', href: podeFechar.href, dados: { paraHoje: 'semana' } });
+    linhas.push({ titulo: `${qual} fechou com ${quantas}`, sub: obra.nome || 'Obra', icone: 'folhinha', href: podeFechar.href, dados: { paraHoje: 'semana' } });
   }
   const publicadas = revisoes.filter((r) => !r.removido && r.situacao === 'publicada').length;
   if (publicadas) {
-    linhas.push({ titulo: publicadas === 1 ? 'Revisão esperando a sua aprovação' : `${publicadas} revisões esperando a sua aprovação`, sub: obra.nome || 'Obra', icone: 'lapis', href: podeAprovar.href, dados: { paraHoje: 'revisao' } });
+    linhas.push({ titulo: publicadas === 1 ? 'Revisão esperando a sua aprovação' : `${publicadas} revisões esperando a sua aprovação`, sub: obra.nome || 'Obra', icone: 'carimbo', href: podeAprovar.href, dados: { paraHoje: 'revisao' } });
   }
   const semCotacao = pedidos.filter((p) => !p.removido && p.situacao === 'pedido' && SITUACOES_EM_ABERTO.includes(p.situacao)).length;
   if (semCotacao) {
-    linhas.push({ titulo: semCotacao === 1 ? 'Pedido esperando cotação' : `${semCotacao} pedidos esperando cotação`, sub: obra.nome || 'Obra', icone: 'carrinho', href: podeCotar.href, dados: { paraHoje: 'cotacao' } });
+    linhas.push({ titulo: semCotacao === 1 ? 'Pedido esperando cotação' : `${semCotacao} pedidos esperando cotação`, sub: obra.nome || 'Obra', icone: 'caminhao', href: podeCotar.href, dados: { paraHoje: 'cotacao' } });
   }
   return linhas;
 }
 
-/** "Para hoje": até 3 e "Ver tudo" quando há mais. Os cartões de hoje primeiro, depois as linhas. */
+/** Uma linha do "Para hoje": o azulejo com o símbolo da função que ela abre (na cor do grupo), o título e a seta. */
+function linhaParaHoje(l) {
+  const dadosDaLinha = l.dados && l.dados.paraHoje ? html` data-para-hoje="${l.dados.paraHoje}"` : '';
+  return html`<a class="hoje-linha" href="${l.href}"${dadosDaLinha}>
+    <span class="azulejo hoje-azulejo g-${familiaDoIcone(l.icone)}">${icone(l.icone)}</span>
+    <span class="hoje-texto"><span class="hoje-titulo">${l.titulo}</span>${l.sub ? html`<span class="hoje-sub">${l.sub}</span>` : ''}</span>
+    ${icone('avancar', 'hoje-seta')}
+  </a>`;
+}
+
+/** "Para hoje": até 3 e "Ver tudo" quando há mais. Os cartões de hoje primeiro, depois as linhas (num cartão só). */
 function blocoParaHoje(cartoes, linhas) {
-  const todos = [...cartoes, ...linhas.map((l) => lista([l]))];
-  if (!todos.length) return '';
-  const aMais = todos.length - PARA_FAZER_NA_TELA;
-  return html`<div class="para-hoje" data-para-fazer="${todos.length}">${secao('Para hoje', html`<div class="pilha-p">
-    ${todos.map((c, i) => (i < PARA_FAZER_NA_TELA ? html`<div data-para-hoje-item>${c}</div>` : html`<div data-para-hoje-item data-a-mais hidden>${c}</div>`))}
-    ${aMais > 0 ? botao({ rotulo: `Ver tudo (${todos.length})`, acao: 'ver-tudo', tipo: 'texto', largo: true }) : ''}
+  const total = cartoes.length + linhas.length;
+  if (!total) return '';
+  const aMais = total - PARA_FAZER_NA_TELA;
+  const escondido = (i) => (i < PARA_FAZER_NA_TELA ? '' : html` data-a-mais hidden`);
+  return html`<div class="para-hoje" data-para-fazer="${total}">${secao('Para hoje', html`<div class="pilha-p">
+    ${cartoes.map((c, i) => html`<div data-para-hoje-item${escondido(i)}>${c}</div>`)}
+    ${linhas.length ? html`<ul class="hoje-lista">${linhas.map((l, j) => html`<li data-para-hoje-item${escondido(cartoes.length + j)}>${linhaParaHoje(l)}</li>`)}</ul>` : ''}
+    ${aMais > 0 ? botao({ rotulo: `Ver tudo (${total})`, acao: 'ver-tudo', tipo: 'texto', largo: true }) : ''}
   </div>`)}</div>`;
 }
 
@@ -399,18 +502,19 @@ async function render(ctx) {
   // "Para hoje" (seção 7.1): fechamento da semana, material do mês e lembretes de documentação, calculados ao abrir.
   ctx.observar(['obras', 'membros', 'controle', 'fechamentos', 'fiscal']);
   // Tudo lido em paralelo, antes de desenhar: a tela aparece de uma vez, sem pular.
-  const [c, cartaoDoPlano, modelos] = await Promise.all([
-    contextoDosGrupos(), avisoDoPlano(), bases.modelos().catch(() => []), Promise.resolve().then(() => ia.estado()).catch(() => null),
+  const [c, cartaoDoPlano, modelos, lazer] = await Promise.all([
+    contextoDosGrupos(), avisoDoPlano(), bases.modelos().catch(() => []), bases.lazerOuNada(), Promise.resolve().then(() => ia.estado()).catch(() => null),
   ]);
   const { todas, minhas, trabalho, atual } = c;
   const comCalculadora = c.criaObra && modelos.length > 0;
   const entrada = comCalculadora ? entradaGuardada(modelos) : null;
   const grupos = gruposVisiveis(c);
-  const [cartoes, doPainel, linhas] = await Promise.all([
+  const [cartoes, doPainel, linhas, foto] = await Promise.all([
     // Uma vez por obra, só para quem pode agir (cada cartão confere).
     cartoesParaFazer(ctx, [...minhas, ...trabalho.map((t) => t.obra)]),
     atual ? dadosDoPainel(c) : null,
     linhasParaHoje(c),
+    atual ? ultimaFoto(c) : null,
   ]);
   const { carregando, carregandoConteudo, conteudoNovo } = avisosDoConteudo();
   const semObras = !todas.length;
@@ -418,19 +522,20 @@ async function render(ctx) {
   // que o app não tem obras. A tela diz que o conteúdo está chegando e não destaca "Vamos começar".
   const chegando = carregando && semObras;
   const escondido = numerosEscondidos();
-  const painel = atual && doPainel ? htmlDoPainel(c, doPainel, escondido) : '';
+  const painel = atual && doPainel ? htmlDoPainel(c, doPainel, escondido, foto) : '';
   const comeco = semObras && !chegando ? html`<div data-nova-obra>${cartao({
     titulo: 'Vamos começar a sua obra',
     sub: textoDeComeco(ctx),
     // Um botão principal por tela: com a calculadora no alto, é o "Calcular" dela (o começo da obra nova); sem ela,
     // "Criar obra" é o principal (não vira secundário por causa da barra de baixo).
-    rodape: html`<div class="acoes">${botao({ rotulo: 'Criar obra', href: '#nova-obra', icone: 'mais', largo: true, ...(comCalculadora ? { tipo: 'secundario' } : { dados: { principal: '' } }) })}</div>${botaoDoExemplo(false)}`,
+    rodape: html`<div class="acoes">${botao({ rotulo: 'Criar obra', href: '#nova-obra', icone: 'pa', largo: true, ...(comCalculadora ? { tipo: 'secundario' } : { dados: { principal: '' } }) })}</div>${botaoDoExemplo(false)}`,
   })}</div>` : '';
-  const faixa = html`<div class="faixa faixa-teste" data-faixa-teste>${icone('info')}<span>Versão de teste · os dados ficam só neste aparelho</span></div>`;
+  // A frase da antiga faixa de versão de teste (a etiqueta fica no cabeçalho, ao lado da data).
+  const rodapeDeTeste = html`<p class="inicio-teste" data-linha-de-teste>Versão de teste: os dados ficam só neste aparelho.</p>`;
   const grade = gradeDosGrupos(grupos);
 
   ctx.mostrar(html`<div class="pilha inicio-banco" data-inicio${comCalculadora ? cru(' data-com-calculadora') : ''}>
-    ${comCalculadora ? htmlDaCalculadora(entrada, modelos) : painel}
+    ${comCalculadora ? htmlDaCalculadora(entrada, modelos, lazer) : painel}
     ${carregandoConteudo}
     ${grade}
     ${comCalculadora ? painel : ''}
@@ -438,11 +543,15 @@ async function render(ctx) {
     ${cartaoDoPlano}
     ${blocoParaHoje(cartoes, linhas)}
     ${conteudoNovo}
-    ${faixa}
+    ${rodapeDeTeste}
   </div>`);
   const totalParaHoje = cartoes.length + linhas.length;
   marcarSino(totalParaHoje);
-  if (comCalculadora) ligarCalculadora(ctx, { modelos, entrada });
+  // Sem o olho na tela (o cartão não mostra valor), os números do cabeçalho aparecem.
+  const tinhaOlho = olhoNaTela;
+  olhoNaTela = Boolean(ctx.raiz.querySelector('[data-acao=olho]'));
+  if (tinhaOlho !== olhoNaTela && numerosEscondidos()) aplicarOlho(olhoNaTela);
+  if (comCalculadora) ligarCalculadora(ctx, { modelos, entrada, lazer });
 
   // O aviso de conteúdo novo pode chegar depois da tela (a conferência usa a rede), e a carga do pacote pode
   // terminar depois dela: a tela se refaz sozinha, menos quando a pessoa está escrevendo.
@@ -452,6 +561,7 @@ async function render(ctx) {
 
   ctx.acoes({
     ...acoesComuns(ctx),
+    olho: tocarNoOlho,
     'trocar-obra': async () => {
       const id = await escolherObra({ todas, atualId: atual ? atual.obra.id : null });
       if (id === 'nova-obra') ctx.ir('obras-nova');
@@ -524,7 +634,7 @@ async function renderObras(ctx, irParaNova = false) {
     ${blocoDeObras('Minhas obras', ativas.map((o) => linha(o)))}
     ${blocoDeObras('Obras em que trabalho', trabalho.map((t) => linha(t.obra, t.papel)),
     // A lista de todas as obras de outras pessoas, com o nome do cliente de cada uma (js/telas/pessoas/trabalho.js).
-    botao({ rotulo: 'Ver com o cliente de cada obra', href: '#obras-em-que-trabalho', tipo: 'texto', largo: true, icone: 'equipe', dados: { caminho: 'obras-em-que-trabalho' } }))}
+    botao({ rotulo: 'Ver com o cliente de cada obra', href: '#obras-em-que-trabalho', tipo: 'texto', largo: true, icone: 'martelo', dados: { caminho: 'obras-em-que-trabalho' } }))}
     ${blocoDeObras('Arquivo', fechadas.map((o) => linha(o)))}
     <div data-nova-obra>${secao(semObras && !chegando ? 'Vamos começar a sua obra' : 'Nova obra', html`${formularioDaFrase(rascunho ? rascunho.frase : '')}${chegando ? '' : botaoDoExemplo(temExemplo)}`)}</div></div>`);
 

@@ -136,7 +136,7 @@ export const rotas = [
     titulo: 'Mensagens',
     simulado: true,
     exemplo: false,
-    menu: { rotulo: 'Mensagens', icone: 'mensagem', ordem: 60, se: (ctx) => podeCotar(ctx) },
+    menu: { rotulo: 'Mensagens', icone: 'balao', ordem: 60, se: (ctx) => podeCotar(ctx) },
     render,
   },
 ];

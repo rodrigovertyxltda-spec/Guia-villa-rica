@@ -13,6 +13,7 @@ import { normalizar, PADROES } from './modelo.js';
 import { ehDia, somarDias } from './datas.js';
 import { formatarQuantidade } from './dinheiro.js';
 import { interpretar, completar, prepararFrase, marcaDaMedida, MAXIMO_DE_PERGUNTAS } from './estimador.js';
+import { conferirLazerDaIA } from './calculadora.js';
 
 /** O que entra no lugar do dado de pessoa. */
 export const REMOVIDO = '[removido]';
@@ -530,6 +531,17 @@ export function validarFrase(resposta, contexto = {}) {
   Object.assign(entendido, soltos);
   if (padrao) entendido.padrao = padrao;
   if (regras.entendido?.material === 'eucalipto') entendido.material = 'eucalipto';
+  // A área de lazer (decisão do dono, 06/12/2026): só itens da lista fechada de dados/lazer.json que a frase cita.
+  if (contexto.lazer && resposta.lazer !== undefined && resposta.lazer !== null) {
+    const lazer = conferirLazerDaIA(resposta.lazer, frase, contexto.lazer);
+    if (lazer) {
+      entendido.lazer = lazer;
+      lidosPelaIA.push('lazer');
+    } else {
+      const disse = Array.isArray(resposta.lazer) ? resposta.lazer : resposta.lazer?.itens;
+      if ((Array.isArray(disse) && disse.length) || resposta.lazer?.nada === true) descartados.push({ campo: 'lazer', motivo: 'nao-confere' });
+    }
+  }
 
   // a mesma leitura no formato de interpretar(), com as contas das regras (completar)
   const plano = { ...soltos };

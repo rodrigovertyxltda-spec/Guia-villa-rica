@@ -193,8 +193,10 @@ function listaDeModelos(modelos) {
  * O pedido que vai para o Claude para entender a frase da obra. Exportado para os testes.
  * @param {string} frase já filtrada
  * @param {object[]} modelos
+ * @param {object|null} [lazer] dados/lazer.json: com ele, a IA também diz quais itens da lista fechada da área de lazer
+ *   a frase pede (decisão do dono, 06/12/2026: a IA explica o que a pessoa disse, não sugere nada)
  */
-export function textoParaFrase(frase, modelos) {
+export function textoParaFrase(frase, modelos, lazer = null) {
   const tipos = listaDeModelos(modelos).map((m) => {
     const nosBlocos = camposDosBlocos(m);
     const partes = [`- ${m.tipo} (${m.nome}).`];
@@ -204,6 +206,9 @@ export function textoParaFrase(frase, modelos) {
     if (soltos.length) partes.push(`Campos: ${soltos.join('; ')}.`);
     return partes.join(' ');
   });
+  const itensDoLazer = lazer && Array.isArray(lazer.itens)
+    ? lazer.itens.filter((i) => i && typeof i.chave === 'string').map((i) => `${i.chave} (${i.nome})`)
+    : [];
   return [
     'Você ajuda um app de obra a entender a frase que uma pessoa escreveu ou falou sobre a obra que quer fazer, no Brasil.',
     'Responda só com um objeto JSON, sem nenhum texto fora dele.',
@@ -213,6 +218,9 @@ export function textoParaFrase(frase, modelos) {
     '- O terreno não é a construção. Medida do terreno, do lote ou do quintal vai em "terreno". Medida da construção (área construída, tamanho da casa ou do galpão) vai em "construcao". Um par "A x B" que a frase não diz se é do terreno ou da construção vai em "semMarca" e em nenhum outro lugar.',
     '- "campos": os outros campos do tipo, com número (ponto como decimal, sem unidade) ou true/false.',
     '- "padrao": "economico", "medio" ou "alto", só se a frase disser.',
+    ...(itensDoLazer.length ? [
+      `- "lazer": o que a frase pede para o resto do terreno, só desta lista: ${itensDoLazer.join('; ')}. Formato {"itens":["id"],"nada":false}; "nada": true só se a frase disser que quer só a casa. Só o que a frase diz: nunca sugira item.`,
+    ] : []),
     `- ${AVISO_DE_DADO}`,
     'Tipos:',
     ...tipos,
@@ -409,9 +417,9 @@ export async function entenderFrase(frase, modelos, opcoes = {}) {
   if (!original) return { entendido: null, ...falha(TEXTOS_DA_IA.semTexto, 'sem-texto') };
   if (!lista.length) return { entendido: null, ...falha(TEXTOS_DA_IA.semModelos, 'sem-modelos') };
   const mandada = filtrarTexto(original, opcoes.pessoas);
-  const r = await perguntar(textoParaFrase(mandada, lista), { modelTier: 'quick', nome: 'frase', opcoes });
+  const r = await perguntar(textoParaFrase(mandada, lista, opcoes.lazer || null), { modelTier: 'quick', nome: 'frase', opcoes });
   if (!r.ok) return { entendido: null, ...r };
-  const v = validarFrase(r.valor, { frase: original, fraseMandada: mandada, modelos: lista, composicoes: opcoes.composicoes });
+  const v = validarFrase(r.valor, { frase: original, fraseMandada: mandada, modelos: lista, composicoes: opcoes.composicoes, lazer: opcoes.lazer || null });
   lembrarConferencia('frase', v.ok);
   if (!v.ok) return { entendido: null, ...falha(v.aviso, 'resposta-invalida', { tentarDepois: true }) };
   return { ok: true, entendido: v.entendido, lido: v.lido, descartados: v.descartados, lidosPelaIA: v.lidosPelaIA, aviso: v.aviso };

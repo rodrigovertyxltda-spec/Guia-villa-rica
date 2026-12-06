@@ -29,7 +29,7 @@ export const rotas = [
     simulado: false,
     exemplo: false,
     render: renderMedicoes,
-    menu: { rotulo: 'Medições para confirmar', sub: 'O percentual das fotos que entra na folha', icone: 'certo', ordem: 11, se: (ctx) => ctx.pode('confirmarMedicao') },
+    menu: { rotulo: 'Medições para confirmar', sub: 'O percentual das fotos que entra na folha', icone: 'esquadro', ordem: 11, se: (ctx) => ctx.pode('confirmarMedicao') },
   },
   {
     padrao: /^obra-([a-z0-9]+)-embutidos$/,
@@ -37,6 +37,6 @@ export const rotas = [
     simulado: false,
     exemplo: false,
     render: renderEmbutidos,
-    menu: { rotulo: 'Canos e fios', sub: 'Fotos da elétrica e da hidráulica embutidas', icone: 'camera', ordem: 12, se: veFotos },
+    menu: { rotulo: 'Canos e fios', sub: 'Fotos da elétrica e da hidráulica embutidas', icone: 'tomada', ordem: 12, se: veFotos },
   },
 ];

@@ -503,7 +503,7 @@ export const rotas = [
     menu: {
       rotulo: 'Cofre',
       sub: 'Área trancada: orçamento do projeto, dados de compra e arquivos',
-      icone: 'cadeado',
+      icone: 'cofreForte',
       ordem: 65,
       se: temEntrada,
     },

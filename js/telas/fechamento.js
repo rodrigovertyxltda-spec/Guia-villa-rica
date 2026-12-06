@@ -20,7 +20,7 @@ export const rotas = [
     menu: {
       rotulo: 'Fechar a semana',
       sub: 'O que falta, cópia da planilha e relatório',
-      icone: 'calendario',
+      icone: 'folhinha',
       ordem: 10,
       se: (ctx) => quemE(ctx).prepara,
       // Obra fechada: a tela só mostra as semanas fechadas, para consulta.

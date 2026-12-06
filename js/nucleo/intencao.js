@@ -118,8 +118,11 @@ export function atalhosDoTexto(texto) {
  *   ("construir", "reformar") sem item da lista da obra (mesmo sem modelo pronto);
  * - null: nenhum dos três.
  * @param {string} texto o que a pessoa escreveu ou falou
+ * - obra também quando o texto fala da área de lazer do resto do terreno ("quero um jardim e uma ducha"; a lista
+ *   fechada de dados/lazer.json, lida por calculadora.lerLazerDaFrase) e não pede item da lista da obra (decisão do
+ *   dono, 06/12/2026): a calculadora da tela inicial recebe;
  * @param {{linhasDoPedido?: Array<{item?: string|null}>, tipoDaObra?: string|null, citado?: string,
- *   funcao?: object|null}} [leituras]
+ *   funcao?: object|null, lazer?: boolean}} [leituras]
  *   linhasDoPedido: linhas de lerPedidoEscrito; tipoDaObra e citado: da leitura da frase (interpretar); funcao: a
  *   função ou o número da obra que o texto pede (js/nucleo/comandos.js; a tela passa a primeira, ou null)
  * @returns {'obra'|'pedido'|'pergunta'|'compra'|'abrir'|null}
@@ -131,8 +134,9 @@ export function entenderIntencao(texto, leituras = {}) {
   const tipo = typeof leituras.tipoDaObra === 'string' && leituras.tipoDaObra ? leituras.tipoDaObra : null;
   const citado = typeof leituras.citado === 'string' && leituras.citado.trim() ? leituras.citado : '';
   const funcao = leituras.funcao && typeof leituras.funcao === 'object' ? leituras.funcao : null;
+  const lazer = leituras.lazer === true;
   // "quero ver a planilha", "quanto gastei esse mês?": a função ganha da pergunta, mas não do pedido nem da obra nova.
-  if (funcao && !linhas.length && !tipo) return 'abrir';
+  if (funcao && !linhas.length && !tipo && !lazer) return 'abrir';
   if (/\?$/.test(t) || COMECO_DE_PERGUNTA.test(t)) return 'pergunta';
   if (COMPRA_FEITA.test(t)) return 'compra';
   const pede = VERBO_DE_PEDIDO.test(t);
@@ -151,6 +155,8 @@ export function entenderIntencao(texto, leituras = {}) {
   // "50 metros de arame para a cerca": o tipo só aparece como destino do material e não há medida da obra.
   if (!constroi && !medida && linhas.length && tipo && temMedidaDoMaterial(t) && tipoSoComoDestino(t, tipo)) return 'pedido';
   if (tipo && (constroi || !daLista || medida)) return 'obra';
+  // "Quero um jardim e uma ducha": a área de lazer do resto do terreno (sem item da lista da obra).
+  if (lazer && !daLista) return 'obra';
   // "Quero construir um canil": palavra de obra nova sem item da lista (com ou sem modelo pronto).
   if (constroi && (citado || !daLista)) return 'obra';
   if (linhas.length) return 'pedido';

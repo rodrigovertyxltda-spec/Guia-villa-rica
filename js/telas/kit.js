@@ -6,6 +6,14 @@ import * as ui from '../ui.js';
 
 const { html } = ui;
 
+// Os desenhos de js/ui.js por papel: os 8 grupos, as funções, os tipos de obra e os glifos.
+const GRUPOS_DO_MOSTRUARIO = Object.freeze([
+  ['grupo', 'Grupos da primeira tela'],
+  ['funcao', 'Funções e lugares fixos'],
+  ['tipo', 'Tipos de obra da calculadora'],
+  ['glifo', 'Glifos (ações e conteúdo)'],
+]);
+
 async function render(ctx) {
   ctx.mostrar(html`
     ${ui.secao('Selos', html`<div class="lado">${ui.selo('simulacao')}${ui.selo('exemplo')}${ui.selo('estimado')}${ui.selo('confirmado')}${ui.selo('confirmado', 'confirmado por Ana Exemplo')}${ui.selo('simulado')}${ui.selo('teste')}${ui.etiqueta('fechada')}${ui.etiqueta('chegou', 'ok')}${ui.etiqueta('urgente', 'alerta')}${ui.etiqueta('sem nota', 'perigo')}</div>`)}
@@ -34,7 +42,7 @@ async function render(ctx) {
       ${ui.cartao({ titulo: 'Cartão em destaque', destaque: true, conteudo: html`<p class="mudo">Use para o próximo passo mais importante da tela.</p>` })}`)}
 
     ${ui.secao('Lista', ui.lista([
-      { titulo: 'Cimento CP II 50 kg', sub: 'Fundação · 10 sc', lado: ui.dinheiro(38900), selos: ui.selo('exemplo'), icone: 'carrinho', acao: 'avisar' },
+      { titulo: 'Cimento CP II 50 kg', sub: 'Fundação · 10 sc', lado: ui.dinheiro(38900), selos: ui.selo('exemplo'), icone: 'sacoDeCimento', acao: 'avisar' },
       { titulo: 'Quarto 1 · reboco', sub: 'Em andamento', lado: '60%', icone: 'camera', acao: 'avisar' },
       { titulo: 'Linha sem toque', sub: 'Só para ler', lado: ui.quantidade(12.5, 'm²') },
     ]), ui.botao({ rotulo: 'Ver tudo', acao: 'avisar', tipo: 'texto' }))}
@@ -72,9 +80,12 @@ async function render(ctx) {
       ${ui.botao({ rotulo: 'Aviso rápido', acao: 'avisar-ok', tipo: 'secundario', largo: true })}
     </div>`)}
 
-    ${ui.secao('Estado vazio', ui.vazio({ icone: 'carrinho', titulo: 'Nenhum pedido ainda', texto: 'Quando alguém pedir material, o pedido aparece aqui.', acoes: ui.botao({ rotulo: 'Pedir material', acao: 'avisar' }) }))}
+    ${ui.secao('Estado vazio', ui.vazio({ icone: 'sacoDeCimento', titulo: 'Nenhum pedido ainda', texto: 'Quando alguém pedir material, o pedido aparece aqui.', acoes: ui.botao({ rotulo: 'Pedir material', acao: 'avisar' }) }))}
 
-    ${ui.secao('Ícones', html`<div class="lado">${ui.ICONES.map((nome) => html`<span class="kit-icone" title="${nome}">${ui.icone(nome)}</span>`)}</div>`)}
+    ${ui.secao('Ícones', html`
+      ${GRUPOS_DO_MOSTRUARIO.map(([papel, titulo]) => html`<h3 class="kit-icones-titulo">${titulo}</h3>
+        <div class="kit-icones" data-kit-icones="${papel}">${ui.DESENHOS_DE_ICONES.filter((nome) => ui.papelDoIcone(nome) === papel).map((nome) => html`<span class="kit-icone" data-kit-icone="${nome}"><span class="azulejo g-${ui.familiaDoIcone(nome)}">${ui.icone(nome)}</span><span class="kit-icone-nome">${nome}</span></span>`)}</div>`)}
+      <p class="mudo pequeno" data-kit-apelidos>Nomes de antes que continuam valendo: ${Object.entries(ui.APELIDOS_DE_ICONES).map(([antes, agora]) => `${antes} → ${agora}`).join(' · ')}.</p>`)}
 
     ${ui.secao('Textos', html`
       <h1>Título 1 em Archivo</h1>
@@ -82,7 +93,7 @@ async function render(ctx) {
       <h3>Título 3 em Archivo</h3>
       <p>Texto comum em Inter Tight. <a href="#kit">Um link</a>. <strong>Texto forte.</strong></p>
       <p class="mudo">Texto secundário, para o que é detalhe.</p>
-      <p class="rotulo">Rótulo pequeno em JetBrains Mono</p>
+      <p class="rotulo">Rótulo em Inter Tight, em frase comum</p>
       <p class="cor-ok">Cor de confirmação</p><p class="cor-alerta">Cor de atenção</p><p class="cor-perigo">Cor de erro</p>`)}
     ${ui.acaoPrincipal(ui.botao({ rotulo: 'Botão principal', acao: 'avisar', largo: true }))}
   `);

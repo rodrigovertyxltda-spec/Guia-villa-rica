@@ -79,7 +79,7 @@ export const rotas = [
     simulado: false,
     exemplo: false,
     // Os guias vêm só no pacote de conteúdo: nas outras obras a entrada nem aparece (a rota abre com o recado).
-    menu: { rotulo: 'Guias', sub: 'Guias de execução do projeto', icone: 'lista', ordem: 36, se: (ctx) => Boolean(ctx.obra && ctx.obra.pacote === true) },
+    menu: { rotulo: 'Guias', sub: 'Guias de execução do projeto', icone: 'colher', ordem: 36, se: (ctx) => Boolean(ctx.obra && ctx.obra.pacote === true) },
     render: renderGuias,
   },
   { padrao: /^obra-([a-z0-9]+)-guia-([a-z0-9]+)$/, titulo: 'Guia', simulado: false, exemplo: false, render: renderGuia },

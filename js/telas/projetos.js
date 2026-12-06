@@ -10,7 +10,7 @@ export const rotas = [
     titulo: 'Projetos',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Projetos', sub: 'Pranchas por disciplina, com zoom', icone: 'documento', ordem: 34 },
+    menu: { rotulo: 'Projetos', sub: 'Pranchas por disciplina, com zoom', icone: 'prancha', ordem: 34 },
     render: renderProjetos,
   },
   { padrao: /^obra-([a-z0-9]+)-projeto-([a-z0-9]+)$/, titulo: 'Projeto', simulado: false, exemplo: false, render: renderProjeto },

@@ -24,6 +24,12 @@ const TAMANHO_DA_FRASE = 300;
 /** Serviços de uma obra montada à mão (modo livre), no máximo. */
 export const MAXIMO_DE_SERVICOS = 40;
 
+/**
+ * Serviços da obra da área de lazer criada pela calculadora (decisão do dono, 06/12/2026), no máximo: cada item
+ * (piscina, área de churrasqueira, jardim...) traz as etapas do modelo dele, então passa das 40 da obra montada à mão.
+ */
+export const MAXIMO_DE_SERVICOS_DO_LAZER = 150;
+
 // ───────────────────────── rascunho (a frase que a pessoa digitou) ─────────────────────────
 
 /** Tamanho máximo do "entendido" da IA guardado no rascunho (em caracteres de JSON). */
@@ -33,6 +39,27 @@ const TAMANHO_DO_ENTENDIDO = 4000;
 function respostasValidas(respostas) {
   const valor = respostas?.terrenoOuConstrucao;
   return ['terreno', 'construcao'].includes(valor) ? { terrenoOuConstrucao: valor } : {};
+}
+
+/**
+ * A área de lazer que a calculadora mandou para a conferência: os itens (nome e tamanho, para mostrar), as linhas que
+ * criam a obra (serviço, medida, local), a faixa, o padrão e se a pessoa quer criar. Só o que passa na conferência.
+ */
+function lazerGuardavel(lazer) {
+  if (!lazer || typeof lazer !== 'object' || Array.isArray(lazer)) return null;
+  const texto = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const itens = (Array.isArray(lazer.itens) ? lazer.itens : []).slice(0, 16)
+    .filter((i) => i && typeof i === 'object' && texto(i.nome, 80))
+    .map((i) => ({ chave: texto(i.chave, 40), nome: texto(i.nome, 80), tamanho: texto(i.tamanho, 60) }));
+  const linhas = (Array.isArray(lazer.linhas) ? lazer.linhas : []).slice(0, MAXIMO_DE_SERVICOS_DO_LAZER)
+    .filter((l) => l && typeof l.servico === 'string' && /^[a-z0-9-]{1,60}$/.test(l.servico)
+      && typeof l.medida === 'number' && Number.isFinite(l.medida) && l.medida > 0 && l.medida <= 1e6)
+    .map((l) => ({ servico: l.servico, medida: l.medida, local: texto(l.local, 60) }));
+  const centavos = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
+  const minimo = centavos(lazer.faixa?.minimo);
+  const maximo = centavos(lazer.faixa?.maximo);
+  if (!itens.length || !linhas.length || minimo === null || maximo === null) return null;
+  return { itens, linhas, faixa: { minimo, maximo }, padrao: PADROES.includes(lazer.padrao) ? lazer.padrao : 'medio', criar: lazer.criar !== false };
 }
 
 function entendidoGuardavel(entendido) {
@@ -68,6 +95,8 @@ export function guardarRascunho(rascunho) {
     guardado.entendido = entendido;
     guardado.origem = rascunho.origem === 'calculadora' ? 'calculadora' : 'ia';
   }
+  const lazer = lazerGuardavel(rascunho.lazer);
+  if (lazer) guardado.lazer = lazer;
   dados.local.gravar(CHAVE_DO_RASCUNHO, guardado);
   return lerGuardado(guardado);
 }
@@ -81,6 +110,8 @@ function lerGuardado(guardado) {
     lido.entendido = entendido;
     lido.origem = guardado.origem;
   }
+  const lazer = lazerGuardavel(guardado.lazer);
+  if (lazer) lido.lazer = lazer;
   return lido;
 }
 
@@ -205,7 +236,8 @@ export async function lerEntendido(entendido, tipoEscolhido = null, respostas = 
   const limpo = {};
   const duvidas = [];
   const medidasPresumidas = {};
-  const conhecidas = new Set(['tipo', 'terreno', 'construcao', 'semMarca', 'presumido', 'padrao', 'material']);
+  // lazer: o que a frase disse do resto do terreno (a calculadora lê; não é campo do modelo).
+  const conhecidas = new Set(['tipo', 'terreno', 'construcao', 'semMarca', 'presumido', 'padrao', 'material', 'lazer']);
 
   if (modelo) {
     const campos = new Map(modelo.campos.map((c) => [c.campo, c]));
@@ -953,8 +985,9 @@ export async function criarObraNaCasa(pedido) {
 
 /**
  * Cria obra nova na casa que já existe, pelo modo livre (serviços e medidas): o mesmo caminho de criarObraLivre.
- * @param {{conta: object, casa: string, frase?: string, nome?: string, padrao?: string,
+ * @param {{conta: object, casa: string, frase?: string, nome?: string, padrao?: string, lazer?: boolean,
  *   linhas: Array<{servico: string, medida: number, local?: string}>}} pedido
+ *   lazer: true para a área de lazer da calculadora (até MAXIMO_DE_SERVICOS_DO_LAZER linhas, uma por serviço de cada item).
  */
 export async function criarObraLivreNaCasa(pedido) {
   const conta = pedido?.conta;
@@ -964,7 +997,7 @@ export async function criarObraLivreNaCasa(pedido) {
   const servicos = composicoes?.servicos || {};
   const linhas = (pedido.linhas || [])
     .filter((l) => l && Object.hasOwn(servicos, l.servico) && typeof l.medida === 'number' && Number.isFinite(l.medida) && l.medida > 0 && l.medida <= 1e6)
-    .slice(0, MAXIMO_DE_SERVICOS)
+    .slice(0, pedido.lazer === true ? MAXIMO_DE_SERVICOS_DO_LAZER : MAXIMO_DE_SERVICOS)
     .map((l) => ({ servico: l.servico, medida: l.medida, local: limpar(l.local, 60) }));
   if (!linhas.length) return { ok: false, motivo: 'faltou', texto: 'Escolha pelo menos um serviço e informe a medida dele.' };
   const padrao = PADROES.includes(pedido.padrao) ? pedido.padrao : 'medio';

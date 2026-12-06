@@ -16,7 +16,6 @@
   min-width: 0;
   font-family: var(--fonte-rotulo);
   font-size: var(--letra-pp);
-  letter-spacing: 0.02em;
   overflow-wrap: anywhere;
 }
 .fotos-alvo {

@@ -45,7 +45,7 @@ function cartaoDaCasa(alvo) {
       ${linhaValor('Nota em nome de', notaEm && notaEm.nome ? [notaEm.nome, notaEm.documento].filter(Boolean).join(' · ') : 'não informado')}
       ${alvo.anterior ? html`<p class="mudo pequeno" data-obra-anterior="${alvo.anterior.id}">Obra anterior: ${alvo.anterior.nome || 'sem nome'}</p>` : ''}
     </div>`,
-    rodape: botao({ rotulo: 'Ver a memória da casa', href: `#casa-${casa.id}`, tipo: 'texto', icone: 'casa' }),
+    rodape: botao({ rotulo: 'Ver a memória da casa', href: `#casa-${casa.id}`, tipo: 'texto', icone: 'chaveDaCasa' }),
   });
 }
 
@@ -68,7 +68,7 @@ function cartaoDoCusto(ctx) {
 export async function renderNovaObraNaCasa(ctx, casaId, origemId = null) {
   const alvo = await obras.casaParaNovaObra(casaId, ctx.conta, origemId);
   if (!alvo.ok) {
-    ctx.mostrar(vazio({ icone: 'casa', titulo: 'Não dá para abrir obra nesta casa', texto: alvo.texto, acoes: botao({ rotulo: 'Voltar ao início', href: '#inicio', tipo: 'secundario' }) }));
+    ctx.mostrar(vazio({ icone: 'chaveDaCasa', titulo: 'Não dá para abrir obra nesta casa', texto: alvo.texto, acoes: botao({ rotulo: 'Voltar ao início', href: '#inicio', tipo: 'secundario' }) }));
     return;
   }
   const r = rascunhoDe(ctx.conta.id, casaId);

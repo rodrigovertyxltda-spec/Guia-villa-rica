@@ -25,7 +25,7 @@ export const rotas = [
     titulo: 'Pessoas e convites',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Pessoas e convites', icone: 'equipe', ordem: 30 },
+    menu: { rotulo: 'Pessoas e convites', icone: 'convite', ordem: 30 },
     render: renderPessoas,
   },
   { padrao: /^obra-([a-z0-9]+)-convidar$/, titulo: 'Convidar pessoa', simulado: false, exemplo: false, render: (ctx, obraId) => renderConvidar(ctx, obraId) },

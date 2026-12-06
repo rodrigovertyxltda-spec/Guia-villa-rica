@@ -12,7 +12,7 @@ export const rotas = [
     titulo: 'Fim da obra',
     simulado: false,
     exemplo: 'obra',
-    menu: { rotulo: 'Fim da obra', sub: 'Fechar a obra, planilha final e excluir', icone: 'cadeado', ordem: 90, se: (ctx) => ativa(ctx) && ctx.pode('fecharObra') },
+    menu: { rotulo: 'Fim da obra', sub: 'Fechar a obra, planilha final e excluir', icone: 'bandeira', ordem: 90, se: (ctx) => ativa(ctx) && ctx.pode('fecharObra') },
     render: (ctx) => renderFim(ctx),
   },
   {
@@ -20,7 +20,7 @@ export const rotas = [
     titulo: 'Arquivo da obra',
     simulado: false,
     exemplo: 'obra',
-    menu: { rotulo: 'Arquivo da obra', sub: 'Planilha final, garantias e o que ainda vale no arquivo', icone: 'cadeado', ordem: 5, se: (ctx) => fechada(ctx) },
+    menu: { rotulo: 'Arquivo da obra', sub: 'Planilha final, garantias e o que ainda vale no arquivo', icone: 'gaveteiro', ordem: 5, se: (ctx) => fechada(ctx) },
     render: (ctx) => renderArquivo(ctx),
   },
   {

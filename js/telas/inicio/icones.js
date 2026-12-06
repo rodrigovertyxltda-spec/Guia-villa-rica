@@ -4,25 +4,25 @@
 // o "Mais") e, para as abas sem menu, a mesma permissão que a tela confere. Sem buracos: a grade só tem o que aparece.
 
 import { rotas as todasAsRotas, rotaDoPapel } from '../../app.js';
-import { html, icone } from '../../ui.js';
+import { html, icone, familiaDoIcone } from '../../ui.js';
 
 /** Máximo de ícones na grade (4 por linha, 3 linhas). */
 export const MAXIMO_DE_ICONES = 12;
 
 // Os mais usados, nesta ordem. `sufixo`: o fim da rota da obra; `pode`: a conta das abas sem menu (a mesma da tela).
 const PRINCIPAIS = Object.freeze([
-  { id: 'pedir', sufixo: 'pedir', rotulo: 'Pedir material', icone: 'carrinho', pode: (c) => c.pode('pedirMaterial') },
-  { id: 'compras', sufixo: 'compras', rotulo: 'Compras', icone: 'loja', pode: (c) => c.pode('pedirMaterial') || c.pode('enviarCotacao') || c.pode('verPrecos') || c.pode('registrarCompra') || c.pode('confirmarChegada') },
-  { id: 'fotos', sufixo: 'fotos', rotulo: 'Fotos', icone: 'camera', pode: (c) => c.pode('mandarFoto') || c.pode('confirmarMedicao') },
-  { id: 'equipe', sufixo: 'equipe', rotulo: 'Equipe', icone: 'equipe', pode: (c) => ['verFolha', 'cadastrarEquipe', 'marcarPresencaOutros', 'marcarPresencaPropria', 'verProprioPagamento'].some((a) => c.pode(a)) },
-  { id: 'fechamento', sufixo: 'fechamento', rotulo: 'Fechar semana', icone: 'calendario' },
-  { id: 'notas', sufixo: 'fiscal', rotulo: 'Notas', icone: 'documento' },
-  { id: 'projetos', sufixo: 'projetos', rotulo: 'Projetos', icone: 'grade' },
-  { id: 'documentos', sufixo: 'documentos', rotulo: 'Documentos', icone: 'cadeado' },
-  { id: 'orcamento', sufixo: 'planilha', rotulo: 'Orçamento', icone: 'moeda' },
-  { id: 'consulta', sufixo: 'consulta', rotulo: 'Consulta', icone: 'info' },
-  { id: 'lista', sufixo: 'lista', rotulo: 'Lista de material', icone: 'lista' },
-  { id: 'cronograma', sufixo: 'cronograma', rotulo: 'Cronograma', icone: 'calendario' },
+  { id: 'pedir', sufixo: 'pedir', rotulo: 'Pedir material', icone: 'sacoDeCimento', pode: (c) => c.pode('pedirMaterial') },
+  { id: 'compras', sufixo: 'compras', rotulo: 'Compras', icone: 'caminhao', pode: (c) => c.pode('pedirMaterial') || c.pode('enviarCotacao') || c.pode('verPrecos') || c.pode('registrarCompra') || c.pode('confirmarChegada') },
+  { id: 'fotos', sufixo: 'fotos', rotulo: 'Fotos', icone: 'filme', pode: (c) => c.pode('mandarFoto') || c.pode('confirmarMedicao') },
+  { id: 'equipe', sufixo: 'equipe', rotulo: 'Equipe', icone: 'turma', pode: (c) => ['verFolha', 'cadastrarEquipe', 'marcarPresencaOutros', 'marcarPresencaPropria', 'verProprioPagamento'].some((a) => c.pode(a)) },
+  { id: 'fechamento', sufixo: 'fechamento', rotulo: 'Fechar semana', icone: 'folhinha' },
+  { id: 'notas', sufixo: 'fiscal', rotulo: 'Notas', icone: 'notaFiscal' },
+  { id: 'projetos', sufixo: 'projetos', rotulo: 'Projetos', icone: 'prancha' },
+  { id: 'documentos', sufixo: 'documentos', rotulo: 'Documentos', icone: 'pasta' },
+  { id: 'orcamento', sufixo: 'planilha', rotulo: 'Orçamento', icone: 'tabela' },
+  { id: 'consulta', sufixo: 'consulta', rotulo: 'Consulta', icone: 'lupa' },
+  { id: 'lista', sufixo: 'lista', rotulo: 'Lista de material', icone: 'caderneta' },
+  { id: 'cronograma', sufixo: 'cronograma', rotulo: 'Cronograma', icone: 'gantt' },
 ]);
 
 const OBRA_SIMPLES = /^\^obra-\(\[a-z0-9\]\+\)-([a-z0-9-]+)\$$/;
@@ -108,13 +108,13 @@ export async function iconesDaObra(ctx) {
  */
 export function iconesDaGrade(icones, obraId, { antes = [], maximo = MAXIMO_DE_ICONES } = {}) {
   const cabem = Math.max(0, maximo - antes.length - (obraId ? 1 : 0));
-  const mais = obraId ? [{ id: 'mais', rotulo: 'Mais', icone: 'grade', rota: `obra-${obraId}-mais` }] : [];
+  const mais = obraId ? [{ id: 'mais', rotulo: 'Mais', icone: 'pontos', rota: `obra-${obraId}-mais` }] : [];
   return [...antes, ...icones.slice(0, cabem), ...mais];
 }
 
 /** A grade de ícones (botões grandes de 4 por linha, nome em até 2 linhas). */
 export function gradeDeIcones(icones, titulo = 'Atalhos') {
   return html`<nav class="grade-de-icones" aria-label="${titulo}" data-grade-de-icones="${icones.length}">
-    ${icones.map((i) => html`<a class="icone-da-grade" href="#${i.rota}" data-icone="${i.id}" aria-label="${i.rotulo}"><span class="icone-da-grade-desenho">${icone(i.icone)}</span><span class="icone-da-grade-nome">${i.rotulo}</span></a>`)}
+    ${icones.map((i) => html`<a class="icone-da-grade" href="#${i.rota}" data-icone="${i.id}" aria-label="${i.rotulo}"><span class="icone-da-grade-desenho azulejo g-${familiaDoIcone(i.icone)}">${icone(i.icone)}</span><span class="icone-da-grade-nome">${i.rotulo}</span></a>`)}
   </nav>`;
 }

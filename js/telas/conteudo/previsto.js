@@ -99,7 +99,7 @@ async function quadroDaCasa(obra, mesDeHoje) {
       ${desembolso.length ? linhaValor('Desembolso previsto até este mês', ateHoje === null ? 'ainda não começou' : pct(ateHoje)) : ''}
       ${frentes.length ? html`<p class="mudo">Frentes de serviço previstas para ${mes(mesDeHoje)}:</p>${listaDeFrentes(frentes, mesDeHoje)}` : ''}
     </div>`,
-    rodape: botao({ rotulo: 'Ver o quadro geral da casa', href: `#casa-${casa.id}`, tipo: 'texto', icone: 'casa' }),
+    rodape: botao({ rotulo: 'Ver o quadro geral da casa', href: `#casa-${casa.id}`, tipo: 'texto', icone: 'chaveDaCasa' }),
   });
 }
 

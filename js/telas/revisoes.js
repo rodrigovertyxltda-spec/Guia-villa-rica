@@ -23,7 +23,7 @@ export const rotas = [
     titulo: 'Revisões de projeto',
     simulado: false,
     exemplo: 'obra',
-    menu: { rotulo: 'Revisões de projeto', sub: 'R00, ajustes e revisões por disciplina', icone: 'lapis', ordem: 20, se: (ctx) => ctx.papel !== 'contador' },
+    menu: { rotulo: 'Revisões de projeto', sub: 'R00, ajustes e revisões por disciplina', icone: 'carimbo', ordem: 20, se: (ctx) => ctx.papel !== 'contador' },
     render: renderRevisoes,
   },
   { padrao: /^obra-([a-z0-9]+)-revisao-([a-z0-9]+)$/, titulo: 'Revisão de projeto', simulado: false, exemplo: 'obra', render: renderRevisao },

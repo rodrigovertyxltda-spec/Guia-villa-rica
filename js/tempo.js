@@ -7,7 +7,7 @@
 // - com a página aberta: (await import('./js/tempo.js')).fixar('2026-12-04T22:00:00').
 // Acertado, o relógio continua andando a partir daquele instante. Com { parado: true }, fica parado.
 
-import { diaLocal as diaDaData, mesDoDia } from './nucleo/datas.js';
+import { diaLocal as diaDaData, mesDoDia, diasEntre, ehDia, NOMES_DOS_MESES } from './nucleo/datas.js';
 
 let deslocamento = 0;
 let parado = null;
@@ -81,6 +81,41 @@ export function horaLocal(instante) {
   const ms = lerInstante(instante);
   const d = ms === null ? data() : new Date(ms);
   return { hora: d.getHours(), minuto: d.getMinutes(), diaDaSemana: d.getDay() };
+}
+
+/**
+ * Cumprimento pelo relógio do aparelho (cara nova, 06/12/2026): "Bom dia" das 5:00 às 11:59, "Boa tarde" das 12:00
+ * às 17:59 e "Boa noite" das 18:00 às 4:59.
+ */
+export function saudacao(instante) {
+  const { hora } = horaLocal(instante);
+  if (hora >= 5 && hora < 12) return 'Bom dia';
+  if (hora >= 12 && hora < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
+const DIAS_POR_EXTENSO = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+
+/** O dia de hoje (ou de um instante) por extenso, para o cabeçalho: "Domingo, 6 de dezembro". */
+export function diaPorExtenso(instante) {
+  const ms = lerInstante(instante);
+  const d = ms === null ? data() : new Date(ms);
+  return `${DIAS_POR_EXTENSO[d.getDay()]}, ${d.getDate()} de ${NOMES_DOS_MESES[d.getMonth()]}`;
+}
+
+/**
+ * Há quanto tempo foi um dia ou instante, contado em dias do calendário do aparelho: "hoje", "ontem", "há 3 dias"
+ * (até 6 dias) ou a data ("em 2 de dezembro"). Sem data que dê para ler: ''.
+ */
+export function haQuanto(quando) {
+  const dia = typeof quando === 'string' && ehDia(quando) ? quando : (lerInstante(quando) === null ? null : diaLocal(quando));
+  if (!dia) return '';
+  const dias = diasEntre(dia, diaLocal());
+  if (dias <= 0) return 'hoje';
+  if (dias === 1) return 'ontem';
+  if (dias < 7) return `há ${dias} dias`;
+  const [, mes, d] = dia.split('-').map(Number);
+  return `em ${d} de ${NOMES_DOS_MESES[mes - 1]}`;
 }
 
 try {

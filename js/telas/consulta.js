@@ -171,7 +171,7 @@ export const rotas = [
     titulo: 'Consultar a obra',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Consultar a obra', sub: 'Busca por palavra no projeto, nos guias e na lista', icone: 'info', ordem: 38 },
+    menu: { rotulo: 'Consultar a obra', sub: 'Busca por palavra no projeto, nos guias e na lista', icone: 'lupa', ordem: 38 },
     render: renderConsulta,
   },
   {
@@ -179,7 +179,7 @@ export const rotas = [
     titulo: 'Quantitativos',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Quantitativos', sub: 'Medidas de execução de cada etapa', icone: 'grade', ordem: 35, se: (ctx) => Boolean(ctx.obra && ctx.obra.pacote === true) },
+    menu: { rotulo: 'Quantitativos', sub: 'Medidas de execução de cada etapa', icone: 'trena', ordem: 35, se: (ctx) => Boolean(ctx.obra && ctx.obra.pacote === true) },
     render: (ctx, obraId) => renderQuantitativos(ctx, obraId, null),
   },
   { padrao: /^obra-([a-z0-9]+)-quantitativos-([a-z0-9]+)$/, titulo: 'Quantitativos', simulado: false, exemplo: false, render: renderQuantitativos },

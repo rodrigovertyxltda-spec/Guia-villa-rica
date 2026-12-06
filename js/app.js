@@ -31,11 +31,11 @@ export const AREAS = Object.freeze([
 
 /** Abas da barra de baixo da obra. `areas`: arquivos de js/telas/ cujas rotas acendem a aba. */
 export const ABAS_DA_OBRA = Object.freeze([
-  { id: 'resumo', rotulo: 'Resumo', icone: 'casa', sufixo: '', areas: ['obra'] },
-  { id: 'compras', rotulo: 'Compras', icone: 'carrinho', sufixo: '-compras', areas: ['compras'] },
-  { id: 'fotos', rotulo: 'Fotos', icone: 'camera', sufixo: '-fotos', areas: ['fotos'] },
-  { id: 'equipe', rotulo: 'Equipe', icone: 'equipe', sufixo: '-equipe', areas: ['equipe'] },
-  { id: 'mais', rotulo: 'Mais', icone: 'grade', sufixo: '-mais', areas: [] },
+  { id: 'resumo', rotulo: 'Resumo', icone: 'placaDeObra', sufixo: '', areas: ['obra'] },
+  { id: 'compras', rotulo: 'Compras', icone: 'caminhao', sufixo: '-compras', areas: ['compras'] },
+  { id: 'fotos', rotulo: 'Fotos', icone: 'filme', sufixo: '-fotos', areas: ['fotos'] },
+  { id: 'equipe', rotulo: 'Equipe', icone: 'turma', sufixo: '-equipe', areas: ['equipe'] },
+  { id: 'mais', rotulo: 'Mais', icone: 'pontos', sufixo: '-mais', areas: [] },
 ]);
 
 /**
@@ -49,8 +49,8 @@ export const PARTE_DO_PAPEL = Object.freeze({
     areas: Object.freeze(['fiscal', 'mais']),
     inicio: '-fiscal',
     abas: Object.freeze([
-      Object.freeze({ id: 'fiscal', rotulo: 'Notas', icone: 'documento', sufixo: '-fiscal', areas: Object.freeze(['fiscal']) }),
-      Object.freeze({ id: 'material', rotulo: 'Material do mês', icone: 'calendario', sufixo: '-material-do-mes', areas: Object.freeze([]) }),
+      Object.freeze({ id: 'fiscal', rotulo: 'Notas', icone: 'notaFiscal', sufixo: '-fiscal', areas: Object.freeze(['fiscal']) }),
+      Object.freeze({ id: 'material', rotulo: 'Material do mês', icone: 'caixaDePapelao', sufixo: '-material-do-mes', areas: Object.freeze([]) }),
       ABAS_DA_OBRA.find((a) => a.id === 'mais'),
     ]),
   }),
@@ -788,7 +788,7 @@ async function desenharCasca() {
     // mesmo lugar. Tela sem selo e fora da obra (Configurações, por exemplo) não ganha a segunda linha: o saldo fica no
     // canto da primeira.
     const chipDoSaldo = perm.conta && perm.pagaTijolos
-      ? html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: ${perm.saldo}" title="Tijolos do app: créditos de uso do app">${ui.icone('tijolo')}<span data-saldo>${perm.saldo}</span></a>`
+      ? html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: ${perm.saldo}" title="Tijolos do app: créditos de uso do app">${ui.icone('tijolos')}<span data-saldo>${perm.saldo}</span></a>`
       : '';
     const comFaixa = Boolean(selos.length || naObra);
     elTopo().innerHTML = html`
@@ -796,14 +796,14 @@ async function desenharCasca() {
         ${noInicio
           ? html`<div class="topo-marca">${ui.logo()}</div>`
           // Um toque volta para a tela inicial, de qualquer tela (decisão do dono, 06/12/2026).
-          : html`${ui.botaoIcone({ rotulo: 'Voltar', icone: 'voltar', acao: 'voltar' })}<a class="botao-icone topo-casa" href="#inicio" aria-label="Início" title="Início" data-casa>${ui.icone('casa')}</a>`}
+          : html`${ui.botaoIcone({ rotulo: 'Voltar', icone: 'voltar', acao: 'voltar' })}<a class="botao-icone topo-casa" href="#inicio" aria-label="Início" title="Início" data-casa>${ui.icone('inicio')}</a>`}
         <div class="topo-titulos">
           ${naObra ? html`<p class="rotulo topo-obra">${perm.obra.nome || 'Obra'}</p>` : ''}
           <h1 class="topo-titulo${noInicio ? ' topo-titulo-marca' : ''}">${titulo}</h1>
         </div>
         <div class="topo-lado">
           ${comFaixa ? '' : chipDoSaldo}
-          ${noInicio && perm.conta ? html`<a class="botao-icone" href="#config" aria-label="Configurações" title="Configurações">${ui.icone('ajustes')}</a>` : ''}
+          ${noInicio && perm.conta ? html`<a class="botao-icone" href="#config" aria-label="Configurações" title="Configurações">${ui.icone('chaveDeBoca')}</a>` : ''}
         </div>
       </div>
       ${comFaixa ? html`<div class="topo-faixa">

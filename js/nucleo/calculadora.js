@@ -8,26 +8,30 @@
 // A forma do formulário sai do modelo do tipo (dados/modelos/<tipo>.json), nunca escrita à mão:
 // - "lados": o bloco da construção do modelo (casa, sobrado, galpão) ou largura, comprimento e área do próprio modelo
 //   (piscina, calçada, curral): Largura × Comprimento com a área na hora, ou "Sei só a área";
-// - "campos": os campos que o modelo pede (obrigatórios e as medidas em metros sem valor opcional), como no muro;
+// - "campos": os campos que a conta do modelo precisa e as medidas em metros sem valor opcional, como no muro;
 // - quartos, banheiros e andares com − e +, só quando o modelo tem a construção (casa e sobrado);
-// - o terreno, quando o modelo tem o bloco do terreno ("Tenho a medida do terreno": liga o aviso "não cabe").
+// - o terreno: na casa e no sobrado, sempre à vista, com o resto do terreno (decisão do dono, 06/12/2026); nos outros
+//   tipos com o bloco do terreno (o muro), "Tenho a medida do terreno". Ele liga o aviso "não cabe".
 // O que a frase da barra disse e o formulário não mostra (suítes, vagas, varanda...) fica em `extras` e entra na
 // conta, para a faixa conter o orçamento da obra criada a partir da mesma frase.
 
-import { completar, avisosDasMedidas, estimar } from './estimador.js';
+import { completar, avisosDasMedidas, estimar, montarLivre } from './estimador.js';
 import { orcamentoDaObra } from './orcamento.js';
+import { custo as custoEmTijolos, contaUsoNoPlano } from './tijolos.js';
 import { avisoDoCusto } from './referencias.js';
 import { lerQuantidade, formatarQuantidade, formatarReais } from './dinheiro.js';
 import { PADROES } from './modelo.js';
 
 /** Os atalhos de tipo, na ordem da tela. O tipo de cada um precisa existir nos modelos (senão o atalho some). */
+// Ordem pedida pelo dono (06/12/2026): Casa, Sobrado, Piscina, Área gourmet, Reforma, Muro, Outra.
 export const ATALHOS_DE_TIPO = Object.freeze([
   Object.freeze({ chave: 'casa', rotulo: 'Casa', tipo: 'casa-terrea' }),
   Object.freeze({ chave: 'sobrado', rotulo: 'Sobrado', tipo: 'sobrado' }),
+  Object.freeze({ chave: 'piscina', rotulo: 'Piscina', tipo: 'piscina' }),
+  Object.freeze({ chave: 'gourmet', rotulo: 'Área gourmet', tipo: 'area-gourmet' }),
   // Reforma: os modelos cujo tipo começa com "reforma-" (banheiro, cozinha…), escolhidos depois.
   Object.freeze({ chave: 'reforma', rotulo: 'Reforma', prefixo: 'reforma-' }),
   Object.freeze({ chave: 'muro', rotulo: 'Muro', tipo: 'muro' }),
-  Object.freeze({ chave: 'piscina', rotulo: 'Piscina', tipo: 'piscina' }),
   // Outra: todos os modelos de dados/modelos, pelo nome.
   Object.freeze({ chave: 'outra', rotulo: 'Outra' }),
 ]);
@@ -115,6 +119,10 @@ export function formaDoModelo(modelo) {
   return {
     tipo: modelo.tipo, lados, campos, quartos, banheiros, andares, terreno,
     perimetro: typeof medidas.perimetro === 'string' && defs.has(medidas.perimetro) ? medidas.perimetro : null,
+    // Casa e sobrado (a construção e o terreno no mesmo modelo): o terreno e a casa ficam à vista, e o resto do terreno
+    // pode virar área de lazer (decisão do dono, 06/12/2026).
+    casa: daCasa && Boolean(terreno),
+    terrenoArea: t && typeof t.area === 'string' && defs.has(t.area) ? t.area : null,
   };
 }
 
@@ -135,7 +143,10 @@ function numeroLido(bruto) {
 /**
  * O que a pessoa preencheu, limpo (também o que fica guardado neste aparelho).
  * @param {unknown} entrada { tipo, soArea, comTerreno, padrao, valores: { <campo do modelo>: texto } }
- * @returns {{tipo: string, soArea: boolean, comTerreno: boolean, padrao: string, valores: Record<string, string>}}
+ *   Casa e sobrado também: fundoDiferente (o fundo do terreno é diferente da frente: valores.terrenoFundo),
+ *   terrenoSoArea (só a área do terreno: valores.terrenoArea) e lazer (o resto do terreno; veja limparLazer).
+ * @returns {{tipo: string, soArea: boolean, comTerreno: boolean, padrao: string, valores: Record<string, string>,
+ *   fundoDiferente?: true, terrenoSoArea?: true, lazer?: object, extras?: object}}
  */
 export function limparEntrada(entrada) {
   const e = ehObjeto(entrada) ? entrada : {};
@@ -162,7 +173,40 @@ export function limparEntrada(entrada) {
     valores,
   };
   if (Object.keys(extras).length) limpa.extras = extras;
+  if (e.fundoDiferente === true) limpa.fundoDiferente = true;
+  if (e.terrenoSoArea === true) limpa.terrenoSoArea = true;
+  const lazer = limparLazer(e.lazer);
+  if (lazer) limpa.lazer = lazer;
   return limpa;
+}
+
+/** Como a pessoa quer o resto do terreno: não construir agora, sugerir pelo padrão ou escolher ela mesma. */
+export const MODOS_DO_LAZER = Object.freeze(['nao', 'sugerir', 'escolher']);
+
+const CHAVE_DE_ITEM = /^[a-z0-9-]{1,40}$/;
+const MAXIMO_DE_ITENS_DO_LAZER = 16;
+
+function chavesDeItens(lista) {
+  return [...new Set((Array.isArray(lista) ? lista : []).filter((c) => typeof c === 'string' && CHAVE_DE_ITEM.test(c)))].slice(0, MAXIMO_DE_ITENS_DO_LAZER);
+}
+
+/**
+ * O que a pessoa escolheu para o resto do terreno, limpo. null quando não escolheu nada (vale o que cabe: "Sugerir
+ * pelo padrão" quando cabe algum item, senão "Não construir agora").
+ * @param {unknown} bruto { modo, escolhidos, tirados, criar }
+ *   escolhidos: os itens de "Escolher eu mesmo" (lista vazia: nenhum marcado); tirados: os itens da sugestão que a
+ *   pessoa tirou no X; criar: false quando ela desmarcou "Criar também a área de lazer".
+ * @returns {null|{modo?: string, escolhidos?: string[], tirados?: string[], criar?: false}}
+ */
+export function limparLazer(bruto) {
+  if (!ehObjeto(bruto)) return null;
+  const l = {};
+  if (MODOS_DO_LAZER.includes(bruto.modo)) l.modo = bruto.modo;
+  if (Array.isArray(bruto.escolhidos)) l.escolhidos = chavesDeItens(bruto.escolhidos);
+  const tirados = chavesDeItens(bruto.tirados);
+  if (tirados.length) l.tirados = tirados;
+  if (bruto.criar === false) l.criar = false;
+  return Object.keys(l).length ? l : null;
 }
 
 /** Os campos do modelo que o formulário mostra (o resto da frase vai em `extras`). */
@@ -173,6 +217,7 @@ function camposDoFormulario(forma) {
     ...forma.campos.map((d) => d.campo),
     ...[forma.quartos, forma.banheiros, forma.andares].filter(Boolean).map((d) => d.campo),
     ...(forma.terreno ? [forma.terreno.largura, forma.terreno.comprimento] : []),
+    ...(forma.casa && forma.terrenoArea ? [forma.terrenoArea] : []),
   ].filter(Boolean));
 }
 
@@ -221,7 +266,19 @@ export function parametrosDaCalculadora(entrada, modelo) {
   }
   for (const def of forma.campos) por(def.campo);
   for (const def of [forma.quartos, forma.banheiros, forma.andares]) if (def) por(def.campo);
-  if (forma.terreno && e.comTerreno) {
+  if (forma.casa && (e.terrenoSoArea || e.fundoDiferente)) {
+    // Casa e sobrado: o terreno fica sempre à vista. Só a área: ela vale como a área do terreno. Fundo diferente da
+    // frente (trapézio): a largura que vai para o modelo é a média, (frente + fundo) ÷ 2, e a área fica a do trapézio.
+    if (e.terrenoSoArea) {
+      if (forma.terrenoArea) por(forma.terrenoArea);
+    } else {
+      por(forma.terreno.largura);
+      por(forma.terreno.comprimento);
+      const frente = numeroLido(e.valores[forma.terreno.largura]);
+      const fundo = numeroLido(e.valores.terrenoFundo);
+      if (frente && fundo) parametros[forma.terreno.largura] = Number(((frente + fundo) / 2).toFixed(2));
+    }
+  } else if (forma.terreno && (e.comTerreno || forma.casa)) {
     por(forma.terreno.largura);
     por(forma.terreno.comprimento);
     const tl = numeroLido(e.valores[forma.terreno.largura]);
@@ -330,6 +387,8 @@ export function calcularFaixa(entrada, bases) {
     area,
     total: orcamento.total,
     faixa,
+    // O mínimo e o máximo do orçamento, antes de arredondar (para somar com a área de lazer no "Total").
+    bruto: { minimo: orcamento.minimo, maximo: orcamento.maximo },
     porM2,
     avisos: avisosDasMedidas(parametros, modelo),
     avisoDoCusto: referencias ? avisoDoCusto({ tipo: modelo.tipo, padrao: conferido.parametros.padrao, total: orcamento.total, parametros: conferido.parametros }, referencias) : null,
@@ -404,10 +463,12 @@ export function entendidoDaCalculadora(entrada, modelo) {
     if (def && numero(def.campo) !== undefined) entendido[def.campo] = numero(def.campo);
   }
   if (forma.andares && !daConstrucao && numero(forma.andares.campo) !== undefined) entendido[forma.andares.campo] = numero(forma.andares.campo);
-  if (forma.terreno && e.comTerreno) {
-    const l = numero(forma.terreno.largura);
-    const c = numero(forma.terreno.comprimento);
-    if (l !== undefined || c !== undefined) entendido.terreno = Object.fromEntries(Object.entries({ largura: l, comprimento: c }).filter(([, v]) => v !== undefined));
+  if (forma.terreno && (e.comTerreno || forma.casa)) {
+    const soArea = forma.casa && e.terrenoSoArea;
+    const l = soArea ? undefined : numero(forma.terreno.largura);
+    const c = soArea ? undefined : numero(forma.terreno.comprimento);
+    const a = soArea && forma.terrenoArea ? numero(forma.terrenoArea) : undefined;
+    if (l !== undefined || c !== undefined || a !== undefined) entendido.terreno = Object.fromEntries(Object.entries({ largura: l, comprimento: c, area: a }).filter(([, v]) => v !== undefined));
     if (forma.perimetro && numero(forma.perimetro) !== undefined) entendido[forma.perimetro] = numero(forma.perimetro);
   }
   for (const x of extrasDoModelo(e, modelo)) if (entendido[x.campo] === undefined) entendido[x.campo] = x.valor;
@@ -441,7 +502,7 @@ export function fraseDaCalculadora(entrada, modelo) {
  * @param {object} [anterior] a entrada de agora (o padrão e o que não veio na frase ficam)
  * @returns {object|null} a entrada nova, ou null quando a leitura não tem tipo com modelo
  */
-export function entradaDaLeitura(leitura, anterior = {}) {
+export function entradaDaLeitura(leitura, anterior = {}, lazerLido = null) {
   if (!leitura || !leitura.modelo || !leitura.tipo) return null;
   const modelo = leitura.modelo;
   const forma = formaDoModelo(modelo);
@@ -464,5 +525,849 @@ export function entradaDaLeitura(leitura, anterior = {}) {
   }
   const comTerreno = Boolean(forma && forma.terreno && (valores[forma.terreno.largura] || valores[forma.terreno.comprimento]));
   const padrao = PADROES.includes(lido.padrao) ? lido.padrao : e.padrao;
-  return limparEntrada({ tipo: leitura.tipo, soArea, comTerreno, padrao, valores, extras });
+  const terrenoSoArea = Boolean(forma && forma.casa && forma.terrenoArea && valores[forma.terrenoArea] && !comTerreno);
+  if (forma && forma.casa && comTerreno) delete valores[forma.terrenoArea];
+  const lazer = forma && forma.casa ? lazerDaLeitura(lazerLido) : null;
+  // "Casa com piscina e churrasqueira" com o terreno: a churrasqueira é da área de lazer (outra obra), não a área
+  // gourmet dentro da casa; sem o terreno, fica como antes (dentro da casa).
+  if (lazer && (comTerreno || terrenoSoArea) && (lazer.escolhidos || []).some((c) => c === 'area-churrasqueira' || c === 'area-gourmet')) delete extras.gourmet;
+  return limparEntrada({ tipo: leitura.tipo, soArea, comTerreno, terrenoSoArea, padrao, valores, extras, ...(lazer ? { lazer } : {}) });
+}
+
+/** O que a frase disse do resto do terreno (lerLazerDaFrase) no formato da entrada. */
+function lazerDaLeitura(lido) {
+  if (!ehObjeto(lido)) return null;
+  if (lido.nada === true) return { modo: 'nao' };
+  const itens = chavesDeItens(lido.itens);
+  if (itens.length) return { modo: 'escolher', escolhidos: itens };
+  const negados = chavesDeItens(lido.negados);
+  if (negados.length) return { modo: 'sugerir', tirados: negados };
+  return null;
+}
+
+/**
+ * A frase fala só do resto do terreno ("só a casa, sem área de lazer", "casa com piscina" sem medida nenhuma): o tipo
+ * é o de agora e a frase não traz medida nem contador. Aí a casa fica como está e só a área de lazer muda
+ * (entradaDoLazerLido), em vez de a calculadora começar de novo.
+ * @param {object|null} nova entradaDaLeitura
+ * @param {object} anterior a entrada de agora
+ * @param {object|null} lazerLido lerLazerDaFrase
+ * @returns {boolean}
+ */
+export function falaSoDoLazer(nova, anterior, lazerLido) {
+  if (!ehObjeto(nova) || !ehObjeto(lazerLido)) return false;
+  const fala = chavesDeItens(lazerLido.itens).length > 0 || chavesDeItens(lazerLido.negados).length > 0 || lazerLido.nada === true;
+  if (!fala || nova.tipo !== limparEntrada(anterior).tipo) return false;
+  return !Object.values(ehObjeto(nova.valores) ? nova.valores : {}).some((v) => String(v ?? '').trim() !== '');
+}
+
+/**
+ * A calculadora com só o resto do terreno vindo da barra ("quero um jardim e uma ducha"): a casa continua como está
+ * (Casa, quando o tipo de agora não é casa nem sobrado) e os itens ficam marcados em "Escolher eu mesmo".
+ * @param {object} anterior a entrada de agora
+ * @param {object} lazerLido lerLazerDaFrase
+ * @param {object[]} modelos
+ * @returns {object|null} a entrada nova, ou null quando a frase não fala de área de lazer
+ */
+export function entradaDoLazerLido(anterior, lazerLido, modelos) {
+  const lazer = lazerDaLeitura(lazerLido);
+  if (!lazer) return null;
+  const e = limparEntrada(anterior);
+  const lista = Array.isArray(modelos) ? modelos : [];
+  const atual = lista.find((m) => m.tipo === e.tipo);
+  const forma = formaDoModelo(atual);
+  if (forma && forma.casa) return limparEntrada({ ...e, lazer });
+  const casa = lista.find((m) => m.tipo === 'casa-terrea');
+  if (!casa) return null;
+  return limparEntrada({ tipo: casa.tipo, padrao: e.padrao, valores: {}, lazer });
+}
+
+// ───────────────────────── o terreno e o resto dele (decisão do dono, 06/12/2026) ─────────────────────────
+// "O que fazer com o resto do terreno?": a área de lazer sai de dados/lazer.json (itens, tamanhos, área livre mínima e
+// prioridade por padrão), nunca de uma sugestão da IA. O tamanho de cada item é o maior da faixa do padrão que cabe no
+// fundo do terreno (depois da casa), deixando livre a folga de circulação (referência de conforto, não regra). Quando
+// não cabe tudo, o de menor prioridade sai primeiro. O custo de cada item sai do modelo dele (dados/modelos ou os
+// modelos de dados/lazer.json), pelo mesmo estimador; as etapas viram linhas "serviço, medida, local" e o total é o de
+// montarLivre com essas linhas: as mesmas que criam a obra da área de lazer (obras.criarObraLivreNaCasa). Assim a
+// faixa mostrada contém o orçamento da obra criada.
+
+/** A linha embaixo do desenho do terreno. */
+export const TEXTO_DO_CROQUI = 'Estudo de ocupação do terreno feito pelo app. Não é projeto.';
+/** "Não construir agora": a linha no lugar da área de lazer. */
+export const TEXTO_SEM_LAZER = 'Quando quiser, calcule a área de lazer aqui mesmo.';
+/** O nome da obra da área de lazer criada na mesma casa. */
+export const NOME_DA_OBRA_DE_LAZER = 'Área de lazer';
+
+const ESPACOS_INICIAIS = Object.freeze({ passagem: 1, entreItens: 0.5, divisa: 0.5, frenteDaCasa: 2, proporcaoSuposta: 2.5 });
+const QUASE = 1e-6;
+
+const arred = (n, casas = 2) => Number(Number(n).toFixed(casas));
+const meio = (n) => Math.round(n * 2) / 2;
+const meioPraBaixo = (n) => Math.floor(n * 2 + QUASE) / 2;
+const numeroPositivo = (v, inicial) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : inicial);
+
+function espacosDe(lazer) {
+  const e = ehObjeto(lazer) && ehObjeto(lazer.espacos) ? lazer.espacos : {};
+  return Object.fromEntries(Object.entries(ESPACOS_INICIAIS).map(([k, v]) => [k, numeroPositivo(e[k], v)]));
+}
+
+function folgaDe(lazer) {
+  const f = ehObjeto(lazer) && ehObjeto(lazer.folga) ? Number(lazer.folga.fracao) : NaN;
+  return Number.isFinite(f) && f >= 0 && f < 0.9 ? f : 0.3;
+}
+
+/** O arquivo dados/lazer.json tem o mínimo para a conta? */
+function lazerValido(lazer) {
+  return ehObjeto(lazer) && Array.isArray(lazer.itens) && ehObjeto(lazer.padroes);
+}
+
+/**
+ * O terreno que a pessoa deu (casa e sobrado): frente, fundo, comprimento e área. Fundo diferente da frente: trapézio,
+ * área = (frente + fundo) ÷ 2 × comprimento. Só a área: o desenho supõe a frente (suposto: true).
+ * @returns {null|{frente: number, fundo: number, comprimento: number, area: number, suposto: boolean}}
+ */
+export function terrenoDaEntrada(entrada, modelo, lazer = null) {
+  const e = limparEntrada(entrada);
+  const forma = formaDoModelo(modelo);
+  if (!forma || !forma.terreno) return null;
+  const v = e.valores;
+  if (forma.casa && e.terrenoSoArea) {
+    const area = forma.terrenoArea ? numeroLido(v[forma.terrenoArea]) : null;
+    if (!area) return null;
+    const frente = Math.max(1, meio(Math.sqrt(area / Math.max(1, espacosDe(lazer).proporcaoSuposta))));
+    return { frente, fundo: frente, comprimento: arred(area / frente), area: arred(area), suposto: true };
+  }
+  const frente = numeroLido(v[forma.terreno.largura]);
+  const comprimento = numeroLido(v[forma.terreno.comprimento]);
+  if (!frente || !comprimento) return null;
+  const fundo = forma.casa && e.fundoDiferente ? numeroLido(v.terrenoFundo) : frente;
+  if (!fundo) return null;
+  return { frente, fundo, comprimento, area: arred(((frente + fundo) / 2) * comprimento), suposto: false };
+}
+
+/**
+ * A casa no chão (projeção do térreo): largura × comprimento; no sobrado, o térreo (a área construída é ele vezes os
+ * andares). Só a área: a projeção é a área ÷ andares e o desenho supõe os lados (suposta: true).
+ * @returns {null|{largura: number, comprimento: number, projecao: number, andares: number, suposta: boolean}}
+ */
+export function casaDaEntrada(entrada, modelo) {
+  const e = limparEntrada(entrada);
+  const forma = formaDoModelo(modelo);
+  if (!forma || !forma.casa || !forma.lados) return null;
+  const v = e.valores;
+  const andares = forma.andares ? Math.max(1, Math.round(numeroLido(v[forma.andares.campo]) || Number(forma.andares.padrao) || 1)) : 1;
+  if (e.soArea) {
+    const area = numeroLido(v[forma.lados.area]);
+    if (!area) return null;
+    const projecao = area / andares;
+    const largura = Math.max(2, meio(Math.sqrt(projecao / 1.25)));
+    return { largura, comprimento: arred(projecao / largura), projecao: arred(projecao), andares, suposta: true };
+  }
+  const largura = numeroLido(v[forma.lados.largura]);
+  const comprimento = numeroLido(v[forma.lados.comprimento]);
+  if (!largura || !comprimento) return null;
+  return { largura, comprimento, projecao: arred(largura * comprimento), andares, suposta: false };
+}
+
+/** A largura do terreno a `y` metros da frente (trapézio). */
+function larguraNoFundo(terreno, y) {
+  return terreno.frente + ((terreno.fundo - terreno.frente) * y) / terreno.comprimento;
+}
+
+/**
+ * Onde a casa fica no desenho: perto da frente (um pedaço de quintal na frente, quando o terreno deixa), no meio da
+ * largura. No trapézio, a casa inteira fica dentro (a largura vale na frente e no fundo dela). null quando não cabe
+ * (nem virada).
+ */
+function colocarCasa(terreno, casa, espacos) {
+  const L = terreno.comprimento;
+  const naFrente = (c) => Math.min(espacos.frenteDaCasa, meioPraBaixo(Math.max(0, (L - c) * 0.1)));
+  const cabeEm = (w, c, y) => y + c <= L + QUASE && w <= Math.min(larguraNoFundo(terreno, y), larguraNoFundo(terreno, Math.min(y + c, L))) + QUASE;
+  const W = Math.max(terreno.frente, terreno.fundo);
+  for (const [w, c] of [[casa.largura, casa.comprimento], [casa.comprimento, casa.largura]]) {
+    for (const y of [naFrente(c), 0]) {
+      if (cabeEm(w, c, y)) return { x: arred((W - w) / 2), y, largura: w, comprimento: c };
+    }
+  }
+  return null;
+}
+
+/** O item do catálogo com o que o padrão diz dele (tamanho, parâmetros, prioridade, área livre mínima). */
+function itemDoPadrao(lazer, padrao, chave) {
+  const base = lazer.itens.find((i) => ehObjeto(i) && i.chave === chave);
+  if (!base) return null;
+  const lista = Array.isArray(lazer.padroes[padrao]) ? lazer.padroes[padrao] : [];
+  const doPadrao = lista.find((x) => ehObjeto(x) && x.item === chave) || {};
+  return {
+    chave: base.chave,
+    nome: String(base.nome || base.chave),
+    local: String(base.local || base.nome || base.chave).slice(0, 60),
+    modelo: base.modelo,
+    medidas: ehObjeto(base.medidas) ? base.medidas : {},
+    cor: typeof base.cor === 'string' ? base.cor : '',
+    tamanho: ehObjeto(doPadrao.tamanho) ? doPadrao.tamanho : (ehObjeto(base.tamanho) ? base.tamanho : {}),
+    parametros: { ...(ehObjeto(base.parametros) ? base.parametros : {}), ...(ehObjeto(doPadrao.parametros) ? doPadrao.parametros : {}) },
+    prioridade: Number(doPadrao.prioridade ?? base.prioridade) || 0,
+    areaMinimaLivre: Number(doPadrao.areaMinimaLivre ?? base.areaMinimaLivre) || 0,
+    complemento: String(doPadrao.complemento ?? base.complemento ?? ''),
+    seCouber: ehObjeto(doPadrao.seCouber) ? doPadrao.seCouber : (ehObjeto(base.seCouber) ? base.seCouber : null),
+  };
+}
+
+/** Os itens que o padrão sugere, da maior prioridade para a menor. */
+function itensDoPadrao(lazer, padrao) {
+  const lista = Array.isArray(lazer.padroes[padrao]) ? lazer.padroes[padrao] : [];
+  return lista.map((x) => (ehObjeto(x) ? itemDoPadrao(lazer, padrao, x.item) : null)).filter(Boolean)
+    .sort((a, b) => b.prioridade - a.prioridade);
+}
+
+/**
+ * Os itens de "Escolher eu mesmo", na ordem da tela (a ordem de dados/lazer.json).
+ * @returns {Array<{chave: string, nome: string}>}
+ */
+export function itensParaEscolher(lazer) {
+  if (!lazerValido(lazer)) return [];
+  return lazer.itens.filter((i) => ehObjeto(i) && typeof i.chave === 'string' && CHAVE_DE_ITEM.test(i.chave))
+    .map((i) => ({ chave: i.chave, nome: String(i.nome || i.chave) }));
+}
+
+function tamanhosPossiveis(t, passo) {
+  const faixa = (par) => (Array.isArray(par) ? [Math.min(...par), Math.max(...par)] : [Number(par), Number(par)]);
+  const [lMin, lMax] = faixa(t.largura);
+  const [cMin, cMax] = faixa(t.comprimento);
+  if (![lMin, lMax, cMin, cMax].every((n) => Number.isFinite(n) && n > 0)) return [];
+  const lista = [];
+  for (let l = lMax; l >= lMin - QUASE; l -= passo) {
+    for (let c = cMax; c >= cMin - QUASE; c -= passo) lista.push({ largura: arred(Math.min(l, c)), comprimento: arred(Math.max(l, c)) });
+  }
+  return lista.sort((a, b) => b.largura * b.comprimento - a.largura * a.comprimento || b.largura - a.largura);
+}
+
+/**
+ * Arruma retângulos no fundo do terreno em fileiras, do fundo para a frente (o maior primeiro; o lado comprido ao
+ * longo da largura quando cabe). null quando algum não cabe.
+ * @param {Array<{chave: string, w: number, c: number}>} retangulos w e c com o piso em volta (margem)
+ * @param {{x0: number, largura: number, yFrente: number, yFundo: number}} regiao em metros
+ */
+function arrumar(retangulos, regiao, entre) {
+  if (regiao.largura <= 0 || regiao.yFundo - regiao.yFrente <= 0) return retangulos.length ? null : { lugares: [], fileiras: [] };
+  const ordem = [...retangulos].sort((a, b) => Math.max(b.w, b.c) - Math.max(a.w, a.c) || b.w * b.c - a.w * a.c || String(a.chave).localeCompare(String(b.chave)));
+  const fileiras = [];
+  const lugares = [];
+  for (const r of ordem) {
+    const longo = Math.max(r.w, r.c);
+    const curto = Math.min(r.w, r.c);
+    const jeitos = [[longo, curto], [curto, longo]];
+    const atual = fileiras[fileiras.length - 1];
+    let posto = false;
+    if (atual) {
+      for (const [w, c] of jeitos) {
+        const x = atual.usado + entre;
+        if (x + w <= regiao.largura + QUASE && c <= atual.fundura + QUASE) {
+          lugares.push({ chave: r.chave, x: regiao.x0 + x, y: atual.topo - c, w, c });
+          atual.usado = x + w;
+          posto = true;
+          break;
+        }
+      }
+    }
+    if (posto) continue;
+    const topo = atual ? atual.topo - atual.fundura - entre : regiao.yFundo;
+    const jeito = jeitos.find(([w, c]) => w <= regiao.largura + QUASE && topo - c >= regiao.yFrente - QUASE);
+    if (!jeito) return null;
+    const [w, c] = jeito;
+    fileiras.push({ topo, fundura: c, usado: w });
+    lugares.push({ chave: r.chave, x: regiao.x0, y: topo - c, w, c });
+  }
+  return { lugares, fileiras };
+}
+
+/** A faixa do fundo onde os itens cabem: da casa (e da calçada em volta) até a divisa do fundo. */
+function regiaoDoFundo(terreno, casa, contorno, espacos) {
+  const yFrente = casa.y + casa.comprimento + (contorno ? contorno.largura : 0) + espacos.passagem;
+  const yFundo = terreno.comprimento - espacos.divisa;
+  const W = Math.max(terreno.frente, terreno.fundo);
+  const largura = Math.max(0, Math.min(larguraNoFundo(terreno, Math.min(yFrente, terreno.comprimento)), larguraNoFundo(terreno, terreno.comprimento)) - 2 * espacos.divisa);
+  return { x0: (W - largura) / 2, largura, yFrente, yFundo };
+}
+
+/** A calçada em volta da casa: dos lados (se der) e atrás. Fica toda dentro do terreno (no trapézio também). */
+function contornoDaCasa(terreno, casa, largura) {
+  const W = Math.max(terreno.frente, terreno.fundo);
+  const atras = casa.y + casa.comprimento + largura;
+  if (atras > terreno.comprimento + QUASE) return null;
+  const naCasa = Math.min(larguraNoFundo(terreno, casa.y), larguraNoFundo(terreno, atras));
+  if (casa.largura > naCasa + QUASE) return null;
+  const sobraDoLado = (naCasa - casa.largura) / 2;
+  const lado = sobraDoLado >= largura ? largura : (sobraDoLado >= 0.3 ? Math.floor(sobraDoLado * 10) / 10 : 0);
+  const area = 2 * lado * casa.comprimento + (casa.largura + 2 * lado) * largura;
+  const x = (W - casa.largura) / 2 - lado;
+  return {
+    largura,
+    lado,
+    area: arred(area, 1),
+    partes: [
+      ...(lado > 0 ? [{ x, y: casa.y, w: lado, c: casa.comprimento }, { x: x + lado + casa.largura, y: casa.y, w: lado, c: casa.comprimento }] : []),
+      { x, y: casa.y + casa.comprimento, w: casa.largura + 2 * lado, c: largura },
+    ],
+  };
+}
+
+/** O perímetro do terreno (o muro em volta): frente, fundo e os dois lados (no trapézio, inclinados). */
+function perimetroDoTerreno(terreno) {
+  const lado = Math.sqrt(terreno.comprimento ** 2 + ((terreno.frente - terreno.fundo) / 2) ** 2);
+  return arred(terreno.frente + terreno.fundo + 2 * lado, 1);
+}
+
+function textoDoTamanho(item) {
+  const m = (n) => formatarQuantidade(n, 2);
+  switch (item.forma) {
+    case 'lados': return `${m(item.largura)} × ${m(item.comprimento)} m`;
+    case 'fracao': return `${formatarQuantidade(item.area, 0)} m² (${m(item.largura)} × ${m(item.comprimento)} m)`;
+    case 'contorno': return `${formatarQuantidade(item.area, 0)} m²`;
+    case 'unidade': return item.quantidade > 1 ? `${item.quantidade} unidades` : '';
+    case 'perimetro': return `${formatarQuantidade(item.comprimento, 0)} m`;
+    case 'frente': return `${m(item.largura)} × ${m(item.comprimento)} m`;
+    default: return '';
+  }
+}
+
+function itemPronto(base, forma, medidas) {
+  const item = { ...base, forma, ...medidas };
+  if (item.seCouber && typeof item.area === 'number' && item.area >= Number(item.seCouber.areaMinima || Infinity)
+    && typeof item.seCouber.campo === 'string') {
+    item.parametros = { ...item.parametros, [item.seCouber.campo]: item.seCouber.valor };
+    item.complemento = [item.complemento, String(item.seCouber.complemento || '')].filter(Boolean).join(', ');
+  }
+  delete item.seCouber;
+  item.tamanhoTexto = textoDoTamanho(item);
+  return item;
+}
+
+/**
+ * Escolhe o tamanho e o lugar de cada item, na ordem da prioridade. sugerindo: só entra o item com a área livre mínima
+ * dele (os escolhidos pela pessoa entram se couberem).
+ */
+function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
+  const espacos = espacosDe(lazer);
+  const passo = numeroPositivo(lazer.passo, 0.5) || 0.5;
+  let sobra = livre * (1 - folgaDe(lazer));
+  const fixos = [];
+  let contorno = null;
+  let flexivel = null;
+  const fora = [];
+  const naoCouberam = [];
+  const regiao = () => regiaoDoFundo(terreno, casa, contorno, espacos);
+  for (const item of lista) {
+    if (sugerindo && livre < item.areaMinimaLivre) {
+      naoCouberam.push({ chave: item.chave, nome: item.nome });
+      continue;
+    }
+    const t = item.tamanho;
+    if (t.tipo === 'perimetro') {
+      fora.push(itemPronto(item, 'perimetro', { comprimento: perimetroDoTerreno(terreno), area: null }));
+    } else if (t.tipo === 'frente') {
+      const fundura = numeroPositivo(t.largura, 1.5) || 1.5;
+      fora.push(itemPronto(item, 'frente', { largura: terreno.frente, comprimento: fundura, area: arred(terreno.frente * fundura, 1) }));
+    } else if (t.tipo === 'contorno') {
+      const c = contornoDaCasa(terreno, casa, numeroPositivo(t.largura, 0.8) || 0.8);
+      const antes = contorno;
+      contorno = c;
+      const cabe = c && c.area <= sobra + QUASE && arrumar(fixos.map((f) => f.ret), regiao(), espacos.entreItens);
+      if (cabe) {
+        sobra -= c.area;
+        fora.push(itemPronto(item, 'contorno', { area: c.area, largura: c.largura, partes: c.partes }));
+      } else {
+        contorno = antes;
+        naoCouberam.push({ chave: item.chave, nome: item.nome });
+      }
+    } else if (t.tipo === 'fracao') {
+      const minimo = numeroPositivo(t.minimo, 2) || 2;
+      const alvo = Math.min(numeroPositivo(t.maximo, Infinity), Math.max(minimo, (numeroPositivo(t.fracao, 0.5)) * sobra));
+      if (alvo <= sobra + QUASE && !flexivel) {
+        flexivel = { item, alvo, minimo };
+        sobra -= alvo;
+      } else naoCouberam.push({ chave: item.chave, nome: item.nome });
+    } else if (t.tipo === 'lados' || t.tipo === 'unidade') {
+      const margem = numeroPositivo(t.margem, 0);
+      const quantidade = t.tipo === 'unidade' ? Math.max(1, Math.round(numeroPositivo(t.quantidade, 1))) : null;
+      const tamanhos = t.tipo === 'unidade'
+        ? [{ largura: numeroPositivo(t.lado, 1.5) || 1.5, comprimento: (numeroPositivo(t.lado, 1.5) || 1.5) * quantidade }]
+        : tamanhosPossiveis(t, passo);
+      let aceito = null;
+      for (const tam of tamanhos) {
+        const ret = { chave: item.chave, w: tam.largura + 2 * margem, c: tam.comprimento + 2 * margem };
+        if (ret.w * ret.c > sobra + QUASE) continue;
+        if (!arrumar([...fixos.map((f) => f.ret), ret], regiao(), espacos.entreItens)) continue;
+        aceito = { tam, ret };
+        break;
+      }
+      if (!aceito) {
+        naoCouberam.push({ chave: item.chave, nome: item.nome });
+        continue;
+      }
+      sobra -= aceito.ret.w * aceito.ret.c;
+      const medidas = t.tipo === 'unidade'
+        ? { quantidade, largura: aceito.tam.largura, comprimento: aceito.tam.comprimento, area: arred(aceito.tam.largura * aceito.tam.comprimento, 1) }
+        : { largura: aceito.tam.largura, comprimento: aceito.tam.comprimento, area: arred(aceito.tam.largura * aceito.tam.comprimento, 1) };
+      fixos.push({ item: itemPronto(item, t.tipo === 'unidade' ? 'unidade' : 'lados', { ...medidas, margem }), ret: aceito.ret });
+    } else {
+      naoCouberam.push({ chave: item.chave, nome: item.nome });
+    }
+  }
+  const arrumado = arrumar(fixos.map((f) => f.ret), regiao(), espacos.entreItens) || { lugares: [], fileiras: [] };
+  const lugarDe = new Map(arrumado.lugares.map((l) => [l.chave, l]));
+  const itens = fixos.map((f) => {
+    const l = lugarDe.get(f.item.chave);
+    const m = f.item.margem || 0;
+    return { ...f.item, lugar: { x: arred(l.x + m), y: arred(l.y + m), w: arred(l.w - 2 * m), c: arred(l.c - 2 * m), margem: m } };
+  });
+  // O jardim (parte do que sobra): no resto da última fileira ou numa fileira nova, até o tamanho dele.
+  if (flexivel) {
+    const r = regiao();
+    const ultima = arrumado.fileiras[arrumado.fileiras.length - 1];
+    const opcoes = [];
+    if (ultima) {
+      const x = ultima.usado + espacos.entreItens;
+      const w = meioPraBaixo(r.largura - x);
+      const c = meioPraBaixo(ultima.fundura);
+      if (w >= 1 && c >= 1) opcoes.push({ x: r.x0 + x, y: ultima.topo - c, w, cMax: c });
+    }
+    const topo = ultima ? ultima.topo - ultima.fundura - espacos.entreItens : r.yFundo;
+    const w = meioPraBaixo(r.largura);
+    const cMax = meioPraBaixo(topo - r.yFrente);
+    if (w >= 1 && cMax >= 1) opcoes.push({ x: r.x0, y: null, topo, w, cMax });
+    let melhor = null;
+    for (const o of opcoes) {
+      const c = Math.min(o.cMax, Math.max(1, meio(flexivel.alvo / o.w)));
+      const area = o.w * c;
+      const nota = area >= flexivel.alvo - o.w ? 2 : 1; // chega no tamanho: fica com a primeira que chega
+      if (!melhor || nota > melhor.nota || (nota === melhor.nota && area > melhor.area && nota === 1)) melhor = { o, c, area, nota };
+    }
+    if (melhor && melhor.area >= flexivel.minimo) {
+      const { o, c } = melhor;
+      const y = o.y === null ? o.topo - c : o.y + (o.cMax - c);
+      itens.push({
+        ...itemPronto(flexivel.item, 'fracao', { largura: Math.min(o.w, c), comprimento: Math.max(o.w, c), area: arred(o.w * c, 1) }),
+        lugar: { x: arred(o.x), y: arred(y), w: o.w, c, margem: 0 },
+      });
+    } else naoCouberam.push({ chave: flexivel.item.chave, nome: flexivel.item.nome });
+  }
+  const ordem = new Map(lista.map((i, n) => [i.chave, n]));
+  const todos = [...itens, ...fora].sort((a, b) => ordem.get(a.chave) - ordem.get(b.chave));
+  return { itens: todos, naoCouberam, contorno };
+}
+
+/**
+ * O resto do terreno: quanto sobra livre, a sugestão do padrão e os itens que valem agora (sugeridos sem os tirados,
+ * escolhidos pela pessoa, ou nenhum), cada um com o tamanho e o lugar no desenho. Não dá preço (custoDoLazer dá).
+ * @param {object} entrada limparEntrada
+ * @param {object} modelo o modelo da casa ou do sobrado
+ * @param {object} lazer dados/lazer.json
+ * @returns {{ok: false, motivo: 'nao-se-aplica'|'sem-dados'|'sem-terreno'|'sem-casa'|'sem-espaco', terreno?: object,
+ *   casa?: object, livre?: number}
+ *   | {ok: true, terreno: object, casa: object, livre: number, folga: number, modo: 'nao'|'sugerir'|'escolher',
+ *     escolhido: boolean, sugeridos: string[], itens: object[], naoCouberam: Array<{chave: string, nome: string}>,
+ *     tirados: string[], criar: boolean, padrao: string}}
+ *   livre: m² do terreno sem a casa (projeção do térreo). escolhido: a pessoa tocou num dos três cartões.
+ */
+export function planoDoLazer(entrada, modelo, lazer) {
+  const e = limparEntrada(entrada);
+  const forma = formaDoModelo(modelo);
+  if (!forma || !forma.casa) return { ok: false, motivo: 'nao-se-aplica' };
+  if (!lazerValido(lazer)) return { ok: false, motivo: 'sem-dados' };
+  const terreno = terrenoDaEntrada(e, modelo, lazer);
+  const casa = casaDaEntrada(e, modelo);
+  if (!terreno) return { ok: false, motivo: 'sem-terreno' };
+  if (!casa) return { ok: false, motivo: 'sem-casa', terreno };
+  const livre = arred(Math.max(0, terreno.area - casa.projecao));
+  const espacos = espacosDe(lazer);
+  const noTerreno = colocarCasa(terreno, casa, espacos);
+  if (!noTerreno || livre < 1) return { ok: false, motivo: 'sem-espaco', terreno, casa, livre };
+  const contexto = { terreno, casa: noTerreno, livre, lazer };
+  const sugestao = encaixarItens(itensDoPadrao(lazer, e.padrao), { ...contexto, sugerindo: true });
+  const sugeridos = sugestao.itens.map((i) => i.chave);
+  const escolha = e.lazer || {};
+  const modo = escolha.modo || (sugeridos.length ? 'sugerir' : 'nao');
+  let itens = [];
+  let naoCouberam = [];
+  let tirados = [];
+  let contorno = null;
+  if (modo === 'sugerir') {
+    tirados = (escolha.tirados || []).filter((c) => sugeridos.includes(c));
+    itens = sugestao.itens.filter((i) => !tirados.includes(i.chave));
+    naoCouberam = sugestao.naoCouberam;
+    contorno = itens.some((i) => i.forma === 'contorno') ? sugestao.contorno : null;
+  } else if (modo === 'escolher') {
+    const chaves = escolha.escolhidos || sugeridos;
+    const lista = chaves.map((c) => itemDoPadrao(lazer, e.padrao, c)).filter(Boolean).sort((a, b) => b.prioridade - a.prioridade);
+    const r = encaixarItens(lista, { ...contexto, sugerindo: false });
+    itens = r.itens;
+    naoCouberam = r.naoCouberam;
+    contorno = r.contorno;
+  }
+  return {
+    ok: true,
+    terreno,
+    casa: { ...casa, lugar: noTerreno },
+    livre,
+    folga: folgaDe(lazer),
+    textoDaFolga: ehObjeto(lazer.folga) && typeof lazer.folga.texto === 'string' ? lazer.folga.texto : '',
+    modo,
+    escolhido: Boolean(escolha.modo),
+    sugeridos,
+    escolhidos: modo === 'escolher' ? (escolha.escolhidos || sugeridos) : [],
+    itens,
+    naoCouberam,
+    tirados,
+    contorno,
+    criar: escolha.criar !== false,
+    padrao: e.padrao,
+  };
+}
+
+/** Os parâmetros do modelo de um item (o tamanho vai nos campos que o item diz em "medidas"). */
+function parametrosDoItem(item, padrao) {
+  const p = { tipo: item.modelo, padrao, ...item.parametros };
+  const tamanho = { area: item.area, largura: item.largura, comprimento: item.comprimento, quantidade: item.quantidade };
+  for (const [parte, campo] of Object.entries(item.medidas || {})) {
+    if (typeof campo === 'string' && typeof tamanho[parte] === 'number') p[campo] = tamanho[parte];
+  }
+  return p;
+}
+
+function faixaArredondada(minimo, maximo) {
+  return {
+    minimo: Math.max(0, Math.floor(minimo / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA),
+    maximo: Math.ceil(maximo / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA,
+  };
+}
+
+/**
+ * O custo da área de lazer: cada item pelo modelo dele (mesmo estimador), as etapas viram linhas "serviço, medida,
+ * local" (o local é o item) e o total é o de montarLivre com essas linhas, as mesmas que criam a obra.
+ * @param {object} plano planoDoLazer (ok)
+ * @param {{modelos: object[], lazer: object, composicoes: object, contexto: object, hoje: string, agora: string}} bases
+ *   modelos: os de dados/modelos; contexto: o mesmo contexto de preço da casa (tabela do mês e padrão)
+ * @returns {{ok: false, motivo: 'sem-itens'|'sem-preco', texto: string}
+ *   | {ok: true, total: number, faixa: {minimo: number, maximo: number}, bruto: {minimo: number, maximo: number},
+ *     itens: Array<object & {total: number}>, linhas: Array<{servico: string, medida: number, local: string}>,
+ *     semConta: string[]}}
+ */
+export function custoDoLazer(plano, bases) {
+  if (!plano || !plano.ok || !plano.itens.length) return { ok: false, motivo: 'sem-itens', texto: 'Nenhum item na área de lazer.' };
+  const lazer = bases.lazer || {};
+  const todos = [...(Array.isArray(bases.modelos) ? bases.modelos : []), ...(Array.isArray(lazer.modelos) ? lazer.modelos : [])];
+  let n = 0;
+  const novoId = () => `lazer${(n += 1)}`;
+  const comum = { composicoes: bases.composicoes, novoId, hoje: bases.hoje, agora: bases.agora, obra: 'calculadora-lazer', contexto: bases.contexto };
+  const linhas = [];
+  const comConta = [];
+  const semConta = [];
+  for (const item of plano.itens) {
+    const modelo = todos.find((m) => ehObjeto(m) && m.tipo === item.modelo);
+    if (!modelo) {
+      semConta.push(item.chave);
+      continue;
+    }
+    const conferido = completar(parametrosDoItem(item, plano.padrao), modelo);
+    if (conferido.naoLido.length || conferido.faltou.length || conferido.ajustado.length) {
+      semConta.push(item.chave);
+      continue;
+    }
+    let estimativa;
+    try {
+      estimativa = estimar(conferido.parametros, { ...comum, modelo });
+    } catch {
+      semConta.push(item.chave);
+      continue;
+    }
+    for (const etapa of estimativa.etapas) linhas.push({ servico: etapa.servico, medida: etapa.medida, local: item.local });
+    comConta.push(item);
+  }
+  if (!linhas.length) return { ok: false, motivo: 'sem-preco', texto: 'Sem preço de referência para a área de lazer agora.' };
+  // As linhas juntas (o mesmo serviço no mesmo item vira uma linha só), com as medidas como vão para a obra.
+  const juntas = montarLivre(linhas, { ...comum, parametros: { padrao: plano.padrao } }).parametros.servicos;
+  const montada = montarLivre(juntas, { ...comum, parametros: { padrao: plano.padrao } });
+  const orcamento = orcamentoDaObra(montada.itens, bases.contexto);
+  if (!(orcamento.total > 0)) return { ok: false, motivo: 'sem-preco', texto: 'Sem preço de referência para a área de lazer agora.' };
+  const localDe = new Map(montada.locais.map((l) => [l.nome, l.id]));
+  const itens = comConta.map((item) => {
+    const id = localDe.get(item.local);
+    const total = orcamentoDaObra(montada.itens.filter((i) => i.local === id), bases.contexto).total;
+    return { ...item, total: Math.round(total / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA };
+  });
+  return {
+    ok: true,
+    total: orcamento.total,
+    faixa: faixaArredondada(orcamento.minimo, orcamento.maximo),
+    bruto: { minimo: orcamento.minimo, maximo: orcamento.maximo },
+    itens,
+    linhas: juntas.map((l) => ({ servico: l.servico, medida: l.medida, local: l.local })),
+    semConta,
+  };
+}
+
+/** "Total: entre R$ X e R$ Y": a casa e a área de lazer somadas, arredondadas para fora. */
+export function faixaDoTotal(casa, lazer) {
+  const partes = [casa, lazer].filter((r) => r && r.ok && r.bruto);
+  if (!partes.length) return null;
+  const total = partes.reduce((s, r) => s + r.total, 0);
+  return { total, faixa: faixaArredondada(partes.reduce((s, r) => s + r.bruto.minimo, 0), partes.reduce((s, r) => s + r.bruto.maximo, 0)) };
+}
+
+// ───────────────────────── o desenho do terreno (croqui) ─────────────────────────
+
+/**
+ * O desenho do terreno visto de cima, em escala: a frente embaixo, a casa na frente, os itens no fundo. Devolve só
+ * números e textos (a tela monta o SVG, com o texto como texto).
+ * @param {object} plano planoDoLazer (ok)
+ * @param {{largura?: number, alturaMaxima?: number}} [o] o tamanho do desenho (unidades do SVG)
+ * @returns {null|{largura: number, altura: number, escala: number, lote: Array<[number, number]>, casa: object,
+ *   itens: object[], contorno: object[], calcadaDaFrente: object|null, muro: boolean, regua: object, rua: object,
+ *   suposto: boolean}}
+ *   escala: unidades do desenho por metro (igual nos dois sentidos).
+ */
+export function desenhoDoTerreno(plano, o = {}) {
+  if (!plano || !plano.ok) return null;
+  const largura = Number(o.largura) > 0 ? Number(o.largura) : 320;
+  const alturaMaxima = Number(o.alturaMaxima) > 0 ? Number(o.alturaMaxima) : 420;
+  const { terreno } = plano;
+  const W = Math.max(terreno.frente, terreno.fundo);
+  const L = terreno.comprimento;
+  const frente = plano.itens.find((i) => i.forma === 'frente');
+  const abaixo = frente ? frente.comprimento : 0;
+  const margemX = 12;
+  const topo = 12;
+  const embaixo = 34; // a rua e a régua
+  const escala = arred(Math.min((largura - 2 * margemX) / W, (alturaMaxima - topo - embaixo) / (L + abaixo)), 3);
+  const desenhadoW = W * escala;
+  const x0 = (largura - desenhadoW) / 2;
+  const px = (x) => arred(x0 + x * escala, 1);
+  const py = (y) => arred(topo + (L - y) * escala, 1);
+  const ret = (x, y, w, c) => ({ x: px(x), y: py(y + c), w: arred(w * escala, 1), h: arred(c * escala, 1) });
+  const esquerda = (y) => (W - larguraNoFundo(terreno, y)) / 2;
+  const direita = (y) => (W + larguraNoFundo(terreno, y)) / 2;
+  const lote = [[px(esquerda(0)), py(0)], [px(direita(0)), py(0)], [px(direita(L)), py(L)], [px(esquerda(L)), py(L)]];
+  const c = plano.casa.lugar;
+  const LETRA = 6.2; // largura média de uma letra no tamanho 11
+  const rotular = (r, texto) => {
+    const cabeTexto = r.w >= texto.length * LETRA + 6 && r.h >= 15;
+    return { texto, dentro: cabeTexto };
+  };
+  let numero = 0;
+  const itens = plano.itens.filter((i) => i.lugar).map((i) => {
+    const r = ret(i.lugar.x, i.lugar.y, i.lugar.w, i.lugar.c);
+    const piso = i.lugar.margem > 0 ? ret(i.lugar.x - i.lugar.margem, i.lugar.y - i.lugar.margem, i.lugar.w + 2 * i.lugar.margem, i.lugar.c + 2 * i.lugar.margem) : null;
+    numero += 1;
+    return { chave: i.chave, nome: i.nome, cor: i.cor, numero, ...r, piso, rotulo: rotular(r, i.nome), metros: { largura: i.lugar.w, comprimento: i.lugar.c } };
+  });
+  const contornoItem = plano.itens.find((i) => i.forma === 'contorno');
+  const contorno = contornoItem ? contornoItem.partes.map((p) => ({ ...ret(p.x, p.y, p.w, p.c), cor: contornoItem.cor })) : [];
+  const calcadaDaFrente = frente ? { ...ret(esquerda(0), -frente.comprimento, terreno.frente, frente.comprimento), cor: frente.cor, nome: frente.nome } : null;
+  const casaRet = ret(c.x, c.y, c.largura, c.comprimento);
+  const metrosDaRegua = [1, 2, 5, 10, 20, 50].find((m) => m * escala >= 40) || 50;
+  const baseY = py(-abaixo);
+  return {
+    largura,
+    altura: arred(baseY + embaixo, 1),
+    escala,
+    lote,
+    casa: { ...casaRet, nome: 'Casa', rotulo: rotular(casaRet, 'Casa'), metros: { largura: c.largura, comprimento: c.comprimento } },
+    itens,
+    contorno,
+    calcadaDaFrente,
+    muro: plano.itens.some((i) => i.forma === 'perimetro'),
+    regua: { x: arred(largura - margemX - metrosDaRegua * escala, 1), y: arred(baseY + 24, 1), w: arred(metrosDaRegua * escala, 1), metros: metrosDaRegua },
+    rua: { x: arred(margemX, 1), y: arred(baseY + 16, 1), texto: 'Frente (rua)' },
+    suposto: Boolean(terreno.suposto || plano.casa.suposta),
+  };
+}
+
+// ───────────────────────── a frase da barra e o resto do terreno ─────────────────────────
+
+function textoPlano(texto) {
+  return ` ${String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+}
+
+const SO_A_CASA = / (so|somente|apenas) (a |o |uma |um )?(casa|sobrado) | sem (a |uma )?(area de )?lazer | nada de lazer | nao (quero )?construir (agora|mais nada|nada) | sem nada (no|em) volta /;
+const NEGA_ANTES = /(^| )(sem|nao quero|nada de|tira|tirar|tirando|menos)( (a|o|as|os|um|uma|de))?\s*$/;
+
+/**
+ * O que a frase fala do resto do terreno, só pela lista fechada de dados/lazer.json (as "palavras" de cada item):
+ * itens pedidos, itens negados ("sem piscina") e "só a casa". Nada é sugerido aqui.
+ * @param {string} texto
+ * @param {object} lazer dados/lazer.json
+ * @returns {{itens: string[], negados: string[], nada: boolean}}
+ */
+export function lerLazerDaFrase(texto, lazer) {
+  const vazio = { itens: [], negados: [], nada: false };
+  if (!lazerValido(lazer)) return vazio;
+  const t = textoPlano(texto);
+  if (t.trim() === '') return vazio;
+  const itens = [];
+  const negados = [];
+  const ocupado = [];
+  // As palavras compridas primeiro ("area de churrasco" antes de "churrasco"): um trecho vale para um item só.
+  const palavras = [];
+  for (const item of lazer.itens) {
+    if (!ehObjeto(item) || !Array.isArray(item.palavras)) continue;
+    for (const p of item.palavras) if (typeof p === 'string' && p.trim()) palavras.push({ chave: item.chave, p: textoPlano(p).trim() });
+  }
+  palavras.sort((a, b) => b.p.length - a.p.length);
+  for (const { chave, p } of palavras) {
+    const busca = ` ${p} `;
+    let de = t.indexOf(busca);
+    while (de >= 0) {
+      const ate = de + busca.length;
+      if (!ocupado.some(([a, b]) => de < b - 1 && ate - 1 > a)) {
+        ocupado.push([de, ate]);
+        const antes = t.slice(Math.max(0, de - 24), de + 1);
+        if (NEGA_ANTES.test(antes)) {
+          if (!negados.includes(chave)) negados.push(chave);
+        } else if (!itens.includes(chave)) itens.push(chave);
+      }
+      de = t.indexOf(busca, de + 1);
+    }
+  }
+  const pedidos = itens.filter((c) => !negados.includes(c));
+  const nada = SO_A_CASA.test(t) && !pedidos.length;
+  return { itens: pedidos, negados, nada };
+}
+
+/**
+ * Confere o que a IA disse do resto do terreno: só itens da lista fechada, e só os que a frase cita pelas palavras do
+ * item (a IA explica, não sugere). "Só a casa" só vale quando a frase diz.
+ * @param {unknown} resposta { itens?: string[], nada?: boolean } ou a lista de chaves
+ * @param {string} frase
+ * @param {object} lazer
+ * @returns {null|{itens: string[], nada: boolean}}
+ */
+export function conferirLazerDaIA(resposta, frase, lazer) {
+  if (!lazerValido(lazer)) return null;
+  const bruto = Array.isArray(resposta) ? { itens: resposta } : (ehObjeto(resposta) ? resposta : null);
+  if (!bruto) return null;
+  const lido = lerLazerDaFrase(frase, lazer);
+  const conhecidos = new Set(lazer.itens.filter(ehObjeto).map((i) => i.chave));
+  const itens = chavesDeItens(bruto.itens).filter((c) => conhecidos.has(c) && lido.itens.includes(c));
+  const nada = bruto.nada === true && lido.nada;
+  if (!itens.length && !nada) return null;
+  return { itens, nada };
+}
+
+// ───────────────────────── Tijolos do app das duas obras ─────────────────────────
+
+/**
+ * Quanto custam as duas estimativas (a casa e a área de lazer, uma depois da outra), pela mesma tabela e pelas mesmas
+ * regras de js/nucleo/tijolos.js. A segunda conta o uso da primeira no plano.
+ * @param {{plano: string, usoNoCiclo: Record<string, number>, tabela: object, saldo: number}} ctx permissoes.contexto(null)
+ * @returns {null|{casa: number, lazer: number, total: number, cobre: boolean, saldo: number}}
+ */
+export function tijolosDasDuasObras(ctx) {
+  if (!ehObjeto(ctx) || !ehObjeto(ctx.tabela)) return null;
+  try {
+    const uso = ehObjeto(ctx.usoNoCiclo) ? ctx.usoNoCiclo : {};
+    const casa = custoEmTijolos('estimativa', { plano: ctx.plano, usoNoCiclo: uso }, ctx.tabela);
+    const conta = contaUsoNoPlano('estimativa', ctx.plano, ctx.tabela) ? 1 : 0;
+    const depois = { ...uso, estimativa: (Number(uso.estimativa) || 0) + conta };
+    const lazer = custoEmTijolos('estimativa', { plano: ctx.plano, usoNoCiclo: depois }, ctx.tabela);
+    const saldo = Math.max(0, Math.round(Number(ctx.saldo) || 0));
+    return { casa, lazer, total: casa + lazer, cobre: saldo >= casa + lazer, saldo };
+  } catch {
+    return null;
+  }
+}
+
+// ───────────────────────── o que vai para a obra e para o WhatsApp ─────────────────────────
+
+/**
+ * A área de lazer para o rascunho da conferência (obras.guardarRascunho): os itens com o tamanho, as linhas que criam a
+ * obra, a faixa e o padrão. null sem área de lazer.
+ */
+export function lazerParaORascunho(custo, plano) {
+  if (!custo || !custo.ok || !plano || !plano.ok) return null;
+  return {
+    itens: custo.itens.map((i) => ({ chave: i.chave, nome: i.nome, tamanho: i.tamanhoTexto })),
+    linhas: custo.linhas.map((l) => ({ ...l })),
+    faixa: { ...custo.faixa },
+    padrao: plano.padrao,
+    criar: plano.criar !== false,
+  };
+}
+
+/** A linha de um item: "Piscina 3 × 6 m, com piso em volta". */
+export function linhaDoItem(item) {
+  return [`${item.nome} ${item.tamanhoTexto}`.trim(), item.complemento].filter(Boolean).join(', ');
+}
+
+/**
+ * O resumo com a área de lazer, para o WhatsApp: a casa (resumoParaMandar), os itens com o tamanho, as faixas e o total.
+ * Sem nome, endereço nem telefone.
+ */
+export function resumoComLazer(r, custo, nomeDoApp) {
+  const daCasa = resumoParaMandar(r, nomeDoApp);
+  if (!daCasa || !custo || !custo.ok) return daCasa;
+  const linhas = daCasa.split('\n');
+  const assinatura = linhas.pop();
+  const total = faixaDoTotal(r, custo);
+  return [
+    ...linhas,
+    `Área de lazer: ${custo.itens.map((i) => linhaDoItem(i).toLocaleLowerCase('pt-BR')).join('; ')}.`,
+    `Fica entre ${formatarReais(custo.faixa.minimo)} e ${formatarReais(custo.faixa.maximo)}.`,
+    ...(total ? [`Total: entre ${formatarReais(total.faixa.minimo)} e ${formatarReais(total.faixa.maximo)}.`] : []),
+    assinatura,
+  ].join('\n');
+}
+
+// ───────────────────────── conferência de dados/lazer.json ─────────────────────────
+
+/**
+ * Confere dados/lazer.json com os modelos e as composições: cada item com modelo que existe, medidas e parâmetros que
+ * são campos do modelo, cada padrão só com itens do catálogo, cada etapa dos modelos novos com serviço que existe.
+ * @returns {string[]} os problemas (vazio: tudo certo)
+ */
+export function conferirLazer(lazer, modelos, composicoes) {
+  const problemas = [];
+  if (!lazerValido(lazer)) return ['dados/lazer.json sem itens ou padroes'];
+  if (lazer.exemplo !== true) problemas.push('falta "exemplo": true');
+  const todos = [...(Array.isArray(modelos) ? modelos : []), ...(Array.isArray(lazer.modelos) ? lazer.modelos : [])];
+  const servicos = (composicoes && composicoes.servicos) || {};
+  const chaves = new Set();
+  for (const item of lazer.itens) {
+    if (!ehObjeto(item) || !CHAVE_DE_ITEM.test(String(item.chave))) {
+      problemas.push('item sem chave');
+      continue;
+    }
+    if (chaves.has(item.chave)) problemas.push(`item repetido: ${item.chave}`);
+    chaves.add(item.chave);
+    const modelo = todos.find((m) => ehObjeto(m) && m.tipo === item.modelo);
+    if (!modelo) {
+      problemas.push(`${item.chave}: modelo "${item.modelo}" não existe`);
+      continue;
+    }
+    const campos = new Set((modelo.campos || []).map((c) => c.campo));
+    for (const campo of Object.values(item.medidas || {})) if (!campos.has(campo)) problemas.push(`${item.chave}: medida "${campo}" não é campo de ${modelo.tipo}`);
+    for (const campo of Object.keys(item.parametros || {})) if (!campos.has(campo)) problemas.push(`${item.chave}: parâmetro "${campo}" não é campo de ${modelo.tipo}`);
+    if (!Array.isArray(item.palavras) || !item.palavras.length) problemas.push(`${item.chave}: sem palavras`);
+    if (!['lados', 'fracao', 'contorno', 'unidade', 'perimetro', 'frente'].includes(item.tamanho?.tipo)) problemas.push(`${item.chave}: tamanho sem tipo`);
+  }
+  for (const [padrao, lista] of Object.entries(lazer.padroes)) {
+    if (!PADROES.includes(padrao)) problemas.push(`padrão desconhecido: ${padrao}`);
+    for (const x of Array.isArray(lista) ? lista : []) {
+      if (!chaves.has(x.item)) {
+        problemas.push(`${padrao}: item "${x.item}" fora do catálogo`);
+        continue;
+      }
+      const base = lazer.itens.find((i) => i.chave === x.item);
+      const modelo = todos.find((m) => ehObjeto(m) && m.tipo === base.modelo);
+      const campos = new Set(((modelo && modelo.campos) || []).map((c) => c.campo));
+      for (const campo of Object.keys(x.parametros || {})) if (!campos.has(campo)) problemas.push(`${padrao}/${x.item}: parâmetro "${campo}" não é campo de ${base.modelo}`);
+      if (typeof x.prioridade !== 'number') problemas.push(`${padrao}/${x.item}: sem prioridade`);
+    }
+  }
+  for (const modelo of Array.isArray(lazer.modelos) ? lazer.modelos : []) {
+    if (modelo.exemplo !== true) problemas.push(`modelo ${modelo.tipo}: falta "exemplo": true`);
+    for (const etapa of modelo.etapas || []) if (!Object.hasOwn(servicos, etapa.servico)) problemas.push(`modelo ${modelo.tipo}: serviço "${etapa.servico}" sem composição`);
+  }
+  return problemas;
 }

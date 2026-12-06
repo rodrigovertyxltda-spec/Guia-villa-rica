@@ -13,7 +13,7 @@ export const rotas = [
     titulo: 'Documentação',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Documentação', sub: 'Passos de documento, anexos e lembretes', icone: 'documento', ordem: 50 },
+    menu: { rotulo: 'Documentação', sub: 'Passos de documento, anexos e lembretes', icone: 'pasta', ordem: 50 },
     render: (ctx) => renderDocumentos(ctx),
   },
 ];

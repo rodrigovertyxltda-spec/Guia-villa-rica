@@ -48,9 +48,9 @@ async function render(ctx) {
   ctx.mostrar(html`
     ${itens.length ? secao('Desta obra', lista(itens)) : ''}
     ${secao('Do app', lista([
-      { titulo: 'Minhas obras', icone: 'obra', href: '#inicio' },
-      pagaTijolos ? { titulo: 'Tijolos do app', sub: 'Créditos de uso do app', icone: 'tijolo', href: '#tijolos' } : null,
-      { titulo: 'Configurações', sub: 'Tema, backup e uso sem internet', icone: 'ajustes', href: '#config' },
+      { titulo: 'Minhas obras', icone: 'predios', href: '#obras' },
+      pagaTijolos ? { titulo: 'Tijolos do app', sub: 'Créditos de uso do app', icone: 'tijolos', href: '#tijolos' } : null,
+      { titulo: 'Configurações', sub: 'Tema, backup e uso sem internet', icone: 'chaveDeBoca', href: '#config' },
     ].filter(Boolean)))}
     ${secao('IA', cartao({ conteudo: daIA }))}`);
   ctx.acoes(acoesDoOutroLink({ exportar: fluxoExportar }));

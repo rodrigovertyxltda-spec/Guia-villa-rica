@@ -19,38 +19,28 @@
   font-style: normal;
   font-display: swap;
 }
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
-  font-weight: 100 800;
-  font-style: normal;
-  font-display: swap;
-}
 
-/* ───────── cores e medidas ───────── */
+/* ───────── cores e medidas ─────────
+   Cara nova (decisão do dono, 06/12/2026): paleta P4 "Cimento e petróleo". Cimento queimado no fundo, azul-petróleo
+   na ação e no escolhido, amarelo de capacete na trena e no saldo, tijolo na fiada. Sem degradê: o degradê da marca
+   fica só dentro do logo. O dono pode trocar estas cores quando quiser: elas moram só aqui. */
 :root {
-  --marca-violeta: #8B3DFF;
-  --marca-azul: #2F6BFF;
-  --marca-verde: #3DDC97;
-  --degrade-marca: linear-gradient(180deg, #8B3DFF 0%, #2F6BFF 100%);
-  /* Onde há texto branco em cima, o azul do fim é um pouco mais fundo para o contraste passar de 4,5:1. */
-  --degrade-botao: linear-gradient(180deg, #8B3DFF 0%, #2B63EE 100%);
-  --sobre-marca: #FFFFFF;
-
   --fonte-titulo: 'Archivo', 'Arial Narrow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fonte-texto: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --fonte-rotulo: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Rótulo em frase comum, na letra do texto (a letra de máquina saiu do app). */
+  --fonte-rotulo: var(--fonte-texto);
 
-  /* Três tamanhos de letra no corpo (limpeza visual, 06/12/2026): texto, detalhe e rótulo (selos, letra de máquina).
+  /* Três tamanhos de letra no corpo (limpeza visual, 06/12/2026): texto, detalhe e rótulo.
      Títulos (h1, h2, h3) e números grandes ficam com os tamanhos deles. */
   --letra: 1rem;
   --letra-p: 0.88rem;
   --letra-pp: 0.75rem;
 
   --alvo: 48px;
-  --raio: 16px;
+  --raio: 20px;
   --raio-m: 12px;
   --raio-p: 8px;
+  --raio-botao: 14px;
   --e1: 4px;
   --e2: 8px;
   --e3: 12px;
@@ -63,71 +53,218 @@
   --cima-seguro: env(safe-area-inset-top, 0px);
 }
 
-/* Tema escuro: o padrão. */
+/* Tema claro: o padrão (e o do celular claro). */
 :root,
-[data-tema='escuro'] {
-  color-scheme: dark;
-  --fundo: #070A17;
-  --painel: #0E1226;
-  --painel-2: #161B36;
-  --linha: #1E2340;
-  --borda: #6C739C;
-  --texto: #EEF0FA;
-  --texto-2: #9096B4;
-  --acento: #B9A2FF;
-  --foco: #8FB0FF;
-  --ok: #3DDC97;
-  --alerta: #FFB84D;
-  --perigo: #FF8A93;
-  --sombra: 0 12px 32px rgba(0, 0, 0, 0.55);
-  --veu: rgba(3, 5, 12, 0.72);
-
-  --selo-simulacao-fundo: #231A4A;
-  --selo-simulacao-texto: #D3C4FF;
-  --selo-exemplo-fundo: #33270B;
-  --selo-exemplo-texto: #FFCB7A;
-  --selo-estimado-fundo: #152246;
-  --selo-estimado-texto: #A9C1FF;
-  --selo-confirmado-fundo: #0D2B22;
-  --selo-confirmado-texto: #3DDC97;
-
-  --nota-info-fundo: #121A3A;
-  --nota-alerta-fundo: #2B210B;
-  --nota-perigo-fundo: #2E1220;
-  --nota-ok-fundo: #0D2B22;
-}
-
-/* Tema claro: as cores exatas da marca ficam no degradê e na logo; texto e ícone usam versões mais escuras. */
 [data-tema='claro'] {
   color-scheme: light;
-  --fundo: #F3F4FA;
-  --painel: #FFFFFF;
-  --painel-2: #E9EBF5;
-  --linha: #D8DBEA;
-  --borda: #666D96;
-  --texto: #0B0E1E;
-  --texto-2: #4E5472;
-  --acento: #6B2BD9;
+  --fundo: #ECEAE6;
+  --painel: #FDFCFA;
+  --painel-2: #F2F0EC;
+  --painel-suave: #E9F2F4;
+  --linha: #DDD9D2;
+  --borda: #75726C;
+  --texto: #1F2328;
+  --texto-2: #585C62;
+  --acao: #0E5C78;
+  --acao-borda: #0E5C78;
+  --sobre-acao: #FFFFFF;
+  --acao-degrau: #073E52;
+  --acao-texto: #0D5872;
+  --sel-fundo: #DCEDF2;
+  --sel-borda: #0E5C78;
+  --sel-texto: #1F2328;
+  --campo-fundo: #FFFFFF;
+  --barra-fundo: #E1DDD6;
+  --barra-gasto: #2F7D4F;
+  --barra-andamento: #0E5C78;
+  --trena: #F2B21B;
+  --trena-marca: #1F2328;
+  --fiada: #C4583A;
+  --fiada-junta: #FDFCFA;
+  --cab-fundo: #ECEAE6;
+  --cab-texto: #1F2328;
+  --cab-texto2: #585C62;
+  --cab-traco: #CBD9DD;
+  --cab-sol: #F6D47C;
+  --cab-hover: rgba(31, 35, 40, 0.07);
+  --cab-recorte: #FFFDF8;
+  --tij-fundo: #FFF0C4;
+  --tij-borda: #9A6A00;
+  --tij-texto: #1F2328;
+  --conta-fundo: #C9480F;
+  --conta-texto: #FFFFFF;
+  --contagem-fundo: #DCEDF2;
+  --contagem-texto: #0A4659;
+  --pri-ic-cheio: #8CC7D8;
+  --marca-texto: rgba(242, 178, 27, 0.45);
+  --gente: #EE8A2A;
+  --gente-anel: #A3560C;
+  --azulejo-sombra: rgba(31, 35, 40, 0.08);
+  --ic-recorte: #FFFDF8;
   --foco: #1F55D6;
   --ok: #0B6B45;
   --alerta: #7A4E00;
   --perigo: #B3261E;
-  --sombra: 0 12px 32px rgba(11, 14, 30, 0.18);
-  --veu: rgba(11, 14, 30, 0.5);
+  --sombra: 0 8px 24px rgba(40, 40, 45, 0.10);
+  --sombra-cartao: 0 1px 0 #DDD9D2;
+  --borda-cartao: 0 solid transparent;
+  --veu: rgba(31, 35, 40, 0.5);
 
   --selo-simulacao-fundo: #EFE8FF;
   --selo-simulacao-texto: #5B21C4;
-  --selo-exemplo-fundo: #FFF1D6;
-  --selo-exemplo-texto: #6E4600;
-  --selo-estimado-fundo: #E3ECFF;
-  --selo-estimado-texto: #1A4BC2;
+  --selo-exemplo-fundo: #FFEDC2;
+  --selo-exemplo-texto: #6B4500;
+  --selo-estimado-fundo: #E2EAF8;
+  --selo-estimado-texto: #1E4A99;
   --selo-confirmado-fundo: #DDF5EA;
   --selo-confirmado-texto: #0A5F3D;
 
-  --nota-info-fundo: #E3ECFF;
-  --nota-alerta-fundo: #FFF1D6;
+  --nota-info-fundo: #E2EAF8;
+  --nota-alerta-fundo: #FFEDC2;
   --nota-perigo-fundo: #FDE7E9;
   --nota-ok-fundo: #DDF5EA;
+
+  /* Cores dos grupos: azulejo, miolo chapado e detalhe dos símbolos. */
+  --az-obras: #FBE8BB; --cheio-obras: #F2B21B; --x-obras: #C9480F;
+  --az-material: #F4DBD4; --cheio-material: #CC5B3A; --x-material: #F2B21B;
+  --az-equipe: #FBE3CC; --cheio-equipe: #EE8A2A; --x-equipe: #F2B21B;
+  --az-dinheiro: #D5E9DE; --cheio-dinheiro: #3F9C68; --x-dinheiro: #F2B21B;
+  --az-fotos: #D5E9F4; --cheio-fotos: #3E9CCB; --x-fotos: #F2B21B;
+  --az-projetos: #DAE3F4; --cheio-projetos: #2F64C2; --x-projetos: #F2B21B;
+  --az-papeis: #DAD9D7; --cheio-papeis: #A6A49F; --x-papeis: #F2B21B;
+  --az-mais: #EAE1FB; --cheio-mais: #8A5BE6; --x-mais: #F2B21B;
+  --az-tipo: #F2F0EC; --cheio-tipo: #E4E0D8; --x-tipo: #C4583A;
+  --cheio-tijolo: #CC5B3A; --x-tijolo: #F2B21B;
+  --cheio-neutro: #F2B21B; --x-neutro: #C9480F;
+}
+
+/* Tema escuro: o petróleo continua petróleo (sem neon). */
+[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #151A1B;
+  --painel: #1F2527;
+  --painel-2: #293032;
+  --painel-suave: #1A2E33;
+  --linha: #353D40;
+  --borda: #8C979A;
+  --texto: #EFF1EF;
+  --texto-2: #B3BDBF;
+  --acao: #1C7A94;
+  --acao-borda: #1C7A94;
+  --sobre-acao: #FFFFFF;
+  --acao-degrau: #0E4556;
+  --acao-texto: #7FD0E4;
+  --sel-fundo: #123C47;
+  --sel-borda: #5CBAD3;
+  --sel-texto: #EFF1EF;
+  --campo-fundo: #191E20;
+  --barra-fundo: #353D40;
+  --barra-gasto: #5CC48A;
+  --barra-andamento: #5CBAD3;
+  --trena: #F2B21B;
+  --trena-marca: #151A1B;
+  --fiada: #A84B31;
+  --fiada-junta: #1F2527;
+  --cab-fundo: #151A1B;
+  --cab-texto: #EFF1EF;
+  --cab-texto2: #B3BDBF;
+  --cab-traco: #2A3B40;
+  --cab-sol: #4A3B16;
+  --cab-hover: rgba(255, 255, 255, 0.07);
+  --cab-recorte: #1F2328;
+  --tij-fundo: #3D2E0B;
+  --tij-borda: #F2B21B;
+  --tij-texto: #EFF1EF;
+  --conta-fundo: #F07A3A;
+  --conta-texto: #0F1416;
+  --contagem-fundo: #123C47;
+  --contagem-texto: #A9E2F0;
+  --pri-ic-cheio: #8CC7D8;
+  --marca-texto: rgba(242, 178, 27, 0.30);
+  --gente: #EE8A2A;
+  --gente-anel: transparent;
+  --azulejo-sombra: rgba(0, 0, 0, 0);
+  --ic-recorte: #1F2328;
+  --foco: #8FB0FF;
+  --ok: #5CC48A;
+  --alerta: #FFB84D;
+  --perigo: #FF8A93;
+  --sombra: 0 0 0 transparent;
+  --sombra-cartao: none;
+  --borda-cartao: 1px solid #353D40;
+  --veu: rgba(0, 0, 0, 0.6);
+
+  --selo-simulacao-fundo: #2A1D4D;
+  --selo-simulacao-texto: #D3C4FF;
+  --selo-exemplo-fundo: #3D2E0B;
+  --selo-exemplo-texto: #FFD27A;
+  --selo-estimado-fundo: #1B2742;
+  --selo-estimado-texto: #A9C1FF;
+  --selo-confirmado-fundo: #0D2B22;
+  --selo-confirmado-texto: #5CC48A;
+
+  --nota-info-fundo: #1B2742;
+  --nota-alerta-fundo: #3D2E0B;
+  --nota-perigo-fundo: #3A1A1E;
+  --nota-ok-fundo: #12301F;
+
+  --az-obras: #57481B; --cheio-obras: #F2B21B; --x-obras: #C9480F;
+  --az-material: #4C2E24; --cheio-material: #CC5B3A; --x-material: #F2B21B;
+  --az-equipe: #563C20; --cheio-equipe: #EE8A2A; --x-equipe: #F2B21B;
+  --az-dinheiro: #224434; --cheio-dinheiro: #3F9C68; --x-dinheiro: #F2B21B;
+  --az-fotos: #224453; --cheio-fotos: #3E9CCB; --x-fotos: #F2B21B;
+  --az-projetos: #1E3354; --cheio-projetos: #2F64C2; --x-projetos: #F2B21B;
+  --az-papeis: #404343; --cheio-papeis: #A6A49F; --x-papeis: #F2B21B;
+  --az-mais: #3A2F5C; --cheio-mais: #8A5BE6; --x-mais: #F2B21B;
+  --az-tipo: #2A2D31; --cheio-tipo: #7E7B74; --x-tipo: #C4583A;
+  --cheio-tijolo: #CC5B3A; --x-tijolo: #F2B21B;
+  --cheio-neutro: #F2B21B; --x-neutro: #F07A3A;
+}
+
+/* Nomes de antes, ligados às cores novas (as telas de outras áreas continuam certas sem mudar). */
+:root,
+[data-tema='claro'],
+[data-tema='escuro'] {
+  --acento: var(--acao-texto);
+  --amarelo: var(--trena);
+  --sobre-marca: var(--sobre-acao);
+  --degrade-botao: var(--acao);
+  --degrade-marca: var(--barra-andamento);
+  --marca-violeta: var(--acao);
+}
+
+/* ───────── ícones em camadas (js/ui.js) ─────────
+   O contorno é a cor do texto em volta (currentColor); miolo e detalhe vêm da família. */
+.ic { --ic-linha: currentColor; --ic-d: var(--ic-recorte); }
+.ic .ic-f { fill: var(--ic-cheio); }
+.ic .ic-b { fill: var(--ic-b, var(--ic-x)); }
+.ic .ic-x { fill: var(--ic-x); }
+.ic .ic-d { fill: var(--ic-d); }
+.ic .ic-s,
+.ic .ic-si,
+.ic .ic-sl { fill: none; stroke: var(--ic-linha); stroke-width: var(--ic-traco, 2); stroke-linecap: round; stroke-linejoin: round; }
+.ic .ic-k { fill: var(--ic-linha); }
+.fam-util, .g-util { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); }
+.fam-obras, .g-obras { --az: var(--az-obras); --ic-cheio: var(--cheio-obras); --ic-x: var(--x-obras); }
+.fam-material, .g-material { --az: var(--az-material); --ic-cheio: var(--cheio-material); --ic-x: var(--x-material); }
+.fam-equipe, .g-equipe { --az: var(--az-equipe); --ic-cheio: var(--cheio-equipe); --ic-x: var(--x-equipe); }
+.fam-dinheiro, .g-dinheiro { --az: var(--az-dinheiro); --ic-cheio: var(--cheio-dinheiro); --ic-x: var(--x-dinheiro); }
+.fam-fotos, .g-fotos { --az: var(--az-fotos); --ic-cheio: var(--cheio-fotos); --ic-x: var(--x-fotos); }
+.fam-projetos, .g-projetos { --az: var(--az-projetos); --ic-cheio: var(--cheio-projetos); --ic-x: var(--x-projetos); }
+.fam-papeis, .g-papeis { --az: var(--az-papeis); --ic-cheio: var(--cheio-papeis); --ic-x: var(--x-papeis); }
+.fam-mais, .g-mais { --az: var(--az-mais); --ic-cheio: var(--cheio-mais); --ic-x: var(--x-mais); }
+.fam-tijolo, .g-tijolo { --ic-cheio: var(--cheio-tijolo); --ic-x: var(--x-tijolo); }
+.fam-tipo, .g-tipo { --az: var(--az-tipo); --ic-cheio: var(--cheio-tipo); --ic-x: var(--x-tipo); }
+.ic[data-ic='tipoPiscina'] { --ic-x: var(--cheio-fotos); }
+/* Azulejo: o quadradinho na cor do grupo atrás do símbolo (glifo fica no cinza do painel). */
+.azulejo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--az, var(--painel-2));
+  color: var(--texto);
+  box-shadow: inset 0 -2px 0 var(--azulejo-sombra);
 }
 
 /* ───────── base ───────── */
@@ -167,9 +304,9 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--fonte-titulo);
-  font-stretch: 112%;
+  font-stretch: 110%;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.12;
   letter-spacing: -0.01em;
 }
 h1 { font-size: 1.5rem; }
@@ -230,13 +367,11 @@ svg {
 .cor-alerta { color: var(--alerta); }
 .cor-perigo { color: var(--perigo); }
 
-/* Rótulo pequeno, em letra de máquina. */
+/* Rótulo: em frase comum, na letra do texto (sem letra de máquina, sem caixa alta). */
 .rotulo {
   font-family: var(--fonte-rotulo);
-  font-size: var(--letra-pp);
+  font-size: var(--letra-p);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--texto-2);
 }
 
@@ -287,12 +422,6 @@ svg {
   border-bottom: 1px solid var(--linha);
   padding-top: var(--cima-seguro);
 }
-.topo::before {
-  content: '';
-  display: block;
-  height: 3px;
-  background: linear-gradient(90deg, #8B3DFF 0%, #2F6BFF 100%);
-}
 .topo:empty { display: none; }
 
 .topo-linha {
@@ -322,7 +451,6 @@ svg {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  letter-spacing: 0.02em;
 }
 /* Título da tela: até duas linhas (em 360 px sobram uns 210 px ao lado dos botões); o que passar disso some. */
 .topo-titulo {
@@ -394,13 +522,14 @@ svg {
   gap: 6px;
   min-height: 44px;
   padding: 0 var(--e3);
-  border: 1.5px solid var(--borda);
+  border: 2px solid var(--borda);
   border-radius: 999px;
   background: var(--painel);
   color: var(--texto);
   font-family: var(--fonte-rotulo);
-  font-size: var(--letra-pp);
-  font-weight: 600;
+  font-size: var(--letra-p);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
   white-space: nowrap;
   position: relative;
@@ -411,8 +540,8 @@ svg {
   position: absolute;
   inset: -4px 0;
 }
-.chip .icone { width: 18px; height: 18px; }
-.chip-tijolos .icone { color: var(--acento); }
+.chip .icone { width: 20px; height: 20px; }
+.chip-tijolos { background: var(--tij-fundo); border: 1.5px solid var(--tij-borda); color: var(--tij-texto); }
 
 .tela {
   flex: 1 1 auto;
@@ -467,17 +596,15 @@ svg {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.barra-item[aria-current='page'] { color: var(--texto); }
-.barra-item[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 22%;
-  right: 22%;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: linear-gradient(90deg, #8B3DFF 0%, #2F6BFF 100%);
+/* Aba da obra: o símbolo na cor do grupo; a ativa ganha a pílula do escolhido atrás do símbolo. */
+.barra-item .icone {
+  width: 56px;
+  height: 32px;
+  padding: 4px 16px;
+  border-radius: 999px;
 }
+.barra-item[aria-current='page'] { color: var(--acao-texto); font-weight: 700; }
+.barra-item[aria-current='page'] .icone { background: var(--sel-fundo); color: var(--texto); }
 .barra-item:focus-visible { outline-offset: -3px; }
 
 /* Faixas de aviso do app inteiro. */
@@ -487,26 +614,19 @@ svg {
   gap: var(--e2);
   padding: var(--e2) var(--e4);
   font-family: var(--fonte-rotulo);
-  font-size: var(--letra-pp);
+  font-size: var(--letra-p);
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   border-radius: var(--raio-p);
 }
 .faixa .icone { width: 18px; height: 18px; }
 .faixa-teste {
   background: var(--selo-exemplo-fundo);
   color: var(--selo-exemplo-texto);
-  border: 1px solid currentColor;
 }
 .faixa-memoria {
   background: var(--nota-alerta-fundo);
   color: var(--alerta);
   border-radius: 0;
-  text-transform: none;
-  letter-spacing: 0;
-  font-family: var(--fonte-texto);
-  font-size: var(--letra-p);
 }
 
 /* ───────── selos ───────── */
@@ -516,19 +636,18 @@ svg {
   align-items: center;
   gap: 6px;
 }
-/* Selo: pequeno e calmo (limpeza visual): letra de máquina em caixa baixa, sem borda, fundo leve. Continua visível
-   (critério 18), só não grita mais. */
+/* Selo: pequeno e calmo (limpeza visual): pílula sem borda, fundo leve, letra do texto. Continua visível
+   (critério 18), só não grita. */
 .selo {
   display: inline-flex;
   align-items: center;
-  min-height: 20px;
+  min-height: 22px;
   padding: 1px 8px;
   border: 0;
   border-radius: 999px;
   font-family: var(--fonte-rotulo);
   font-size: var(--letra-pp);
-  font-weight: 600;
-  letter-spacing: 0;
+  font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
   vertical-align: middle;
@@ -553,8 +672,8 @@ svg {
   min-height: var(--alvo);
   min-width: var(--alvo);
   padding: 10px 18px;
-  border: 1.5px solid transparent;
-  border-radius: var(--raio-m);
+  border: 2px solid transparent;
+  border-radius: var(--raio-botao);
   background: none;
   font-family: var(--fonte-texto);
   font-size: var(--letra);
@@ -562,19 +681,20 @@ svg {
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
-  transition: transform 0.08s ease, filter 0.12s ease;
   -webkit-user-select: none;
   user-select: none;
 }
-.botao:active { transform: scale(0.98); }
 .botao-largo { width: 100%; }
+/* Botão principal: petróleo cheio, com o degrau embaixo (afunda ao tocar). */
 .botao-primario {
-  background: var(--degrade-botao);
-  color: var(--sobre-marca);
+  background: var(--acao);
+  border-color: var(--acao-borda);
+  color: var(--sobre-acao);
+  box-shadow: 0 3px 0 var(--acao-degrau);
 }
 .botao-primario:hover { filter: brightness(1.08); }
 .botao-secundario {
-  background: var(--painel-2);
+  background: var(--painel);
   border-color: var(--borda);
   color: var(--texto);
 }
@@ -585,10 +705,23 @@ svg {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Botão de perigo: nunca cheio (não se confunde com o principal). */
 .botao-perigo {
-  background: var(--nota-perigo-fundo);
+  background: var(--painel);
   border-color: var(--perigo);
   color: var(--perigo);
+}
+/* Ícones nos botões com texto: família neutra; no principal, sobre o petróleo; no de perigo, só o traço. */
+.botao .icone { width: 22px; height: 22px; }
+.botao .ic { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); }
+.botao-primario .ic { --ic-cheio: var(--pri-ic-cheio); --ic-x: var(--trena); }
+.botao-perigo .ic { --ic-cheio: transparent; --ic-d: transparent; }
+.botao-icone .ic,
+.botao-icone.ic { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); }
+@media (prefers-reduced-motion: no-preference) {
+  .botao { transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease; }
+  .botao:active { transform: scale(0.97); }
+  .botao-primario:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--acao-degrau); }
 }
 .botao:disabled,
 .botao[aria-disabled='true'] {
@@ -630,7 +763,8 @@ svg {
 /* ───────── cartões ───────── */
 .cartao {
   background: var(--painel);
-  border: 1px solid var(--linha);
+  border: var(--borda-cartao);
+  box-shadow: var(--sombra-cartao);
   border-radius: var(--raio);
   padding: var(--e4);
   display: flex;
@@ -639,11 +773,8 @@ svg {
   min-width: 0;
 }
 .cartao-destaque {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--painel), var(--painel)) padding-box,
-    var(--degrade-marca) border-box;
-  border: 1.5px solid transparent;
+  background: var(--sel-fundo);
+  border: 2px solid var(--sel-borda);
 }
 .cartao-topo {
   display: flex;
@@ -667,7 +798,7 @@ svg {
 /* Número grande dentro de um cartão. */
 .numero-grande {
   font-family: var(--fonte-titulo);
-  font-stretch: 112%;
+  font-stretch: 110%;
   font-weight: 800;
   font-size: 1.7rem;
   line-height: 1.1;
@@ -680,7 +811,8 @@ svg {
   margin: 0;
   padding: 0;
   background: var(--painel);
-  border: 1px solid var(--linha);
+  border: var(--borda-cartao);
+  box-shadow: var(--sombra-cartao);
   border-radius: var(--raio);
   overflow: hidden;
 }
@@ -701,16 +833,11 @@ svg {
 }
 .lista-toque:hover { background: var(--painel-2); }
 .lista-toque:focus-visible { outline-offset: -3px; }
+/* Azulejo de 42 px com o símbolo na cor do grupo da função. */
 .lista-icone {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: var(--raio-m);
-  background: var(--painel-2);
-  color: var(--acento);
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
 }
 /* Texto e valor ao lado: em tela estreita, quando o texto ficaria com menos de 140 px, o valor desce
    para a linha de baixo em vez de espremer o título. A seta continua à direita. */
@@ -730,7 +857,7 @@ svg {
   min-width: 0;
 }
 /* A palavra só quebra no meio quando não cabe sozinha na linha (o corpo da página usa "anywhere"). */
-.lista-titulo { font-weight: 600; overflow-wrap: break-word; }
+.lista-titulo { font-weight: 700; overflow-wrap: break-word; }
 .lista-sub { color: var(--texto-2); font-size: var(--letra-p); overflow-wrap: break-word; }
 .lista-texto .selos { margin-top: 2px; }
 /* Valor e selos à direita, um embaixo do outro: o lado esquerdo fica só com o título e uma linha de detalhe. */
@@ -803,9 +930,9 @@ svg {
   width: 100%;
   min-height: var(--alvo);
   padding: 10px 14px;
-  border: 1.5px solid var(--borda);
+  border: 2px solid var(--borda);
   border-radius: var(--raio-m);
-  background: var(--painel-2);
+  background: var(--campo-fundo);
   color: var(--texto);
   font-size: var(--letra);
   line-height: 1.3;
@@ -839,15 +966,15 @@ select.entrada {
   height: 26px;
   flex: none;
   margin: 0;
-  accent-color: var(--marca-violeta);
+  accent-color: var(--acao);
 }
 
 /* Código grande, mostrado na tela (entrada simulada, por exemplo). */
 .codigo-grande {
-  font-family: var(--fonte-rotulo);
+  font-family: var(--fonte-titulo);
   font-size: 1.9rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
   text-align: center;
   padding: var(--e3);
   border: 1.5px dashed var(--borda);
@@ -872,22 +999,24 @@ select.entrada {
   flex: none;
   min-height: var(--alvo);
   padding: 0 var(--e4);
-  border: 1.5px solid var(--borda);
+  border: 2px solid var(--borda);
   border-radius: 999px;
-  background: var(--painel);
+  background: var(--campo-fundo);
   color: var(--texto);
   font-weight: 600;
   font-size: var(--letra);
   white-space: nowrap;
 }
 .aba[aria-selected='true'] {
-  background: var(--degrade-botao);
-  border-color: transparent;
-  color: var(--sobre-marca);
+  background: var(--sel-fundo);
+  border-color: var(--sel-borda);
+  color: var(--sel-texto);
 }
 .aba-contagem {
   font-family: var(--fonte-rotulo);
   font-size: var(--letra-pp);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ───────── barra de progresso ───────── */
@@ -902,17 +1031,16 @@ select.entrada {
 .progresso-rotulo { color: var(--texto-2); }
 .progresso-valor { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: auto; }
 .progresso-trilho {
-  height: 12px;
+  height: 10px;
   border-radius: 999px;
-  background: var(--painel-2);
-  border: 1px solid var(--borda);
+  background: var(--barra-fundo);
   overflow: hidden;
 }
 .progresso-barra {
   width: 0;
   height: 100%;
   border-radius: 999px;
-  background: var(--degrade-marca);
+  background: var(--barra-andamento);
   transition: width 0.3s ease;
 }
 /* A largura da barra, de 0 a 100: a política de segurança da página não aceita style="" no HTML. */
@@ -941,17 +1069,13 @@ select.entrada {
   padding: var(--e5) var(--e4);
   text-align: center;
 }
+/* Estado vazio: o símbolo da função em azulejo de 56 px na cor do grupo. */
 .vazio-icone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 56px;
   height: 56px;
-  border-radius: var(--raio);
-  background: var(--painel-2);
-  color: var(--acento);
+  border-radius: 18px;
 }
-.vazio-icone .icone { width: 28px; height: 28px; }
+.vazio-icone .icone { width: 32px; height: 32px; }
 .vazio h2 { font-size: 1.1rem; }
 .vazio p { max-width: 34ch; }
 .vazio-acoes {
@@ -1188,7 +1312,7 @@ select.entrada {
   gap: var(--e3);
   min-height: 60px;
   padding: var(--e3) var(--e4);
-  border: 1.5px solid var(--borda);
+  border: 2px solid var(--borda);
   border-radius: var(--raio-m);
   background: var(--painel);
   color: var(--texto);
@@ -1197,12 +1321,10 @@ select.entrada {
 }
 .opcao[aria-pressed='true'],
 .opcao[aria-checked='true'] {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--painel-2), var(--painel-2)) padding-box,
-    var(--degrade-marca) border-box;
+  border-color: var(--sel-borda);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
 }
-.opcao .icone { color: var(--acento); }
 .opcao-texto { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0; }
 .opcao-texto small { font-weight: 400; font-size: var(--letra-p); color: var(--texto-2); }
 
@@ -1225,18 +1347,23 @@ select.entrada {
   .folha-painel::before { display: none; }
 }
 
-/* Mostruário (#kit). */
-.kit-icone {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--raio-p);
-  background: var(--painel);
-  border: 1px solid var(--linha);
-  color: var(--texto);
+/* Mostruário (#kit): cada símbolo no azulejo da família, com o nome embaixo. */
+.kit-icones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: var(--e3) var(--e1);
 }
+.kit-icones-titulo { font-size: 1rem; margin-top: var(--e2); }
+.kit-icone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+.kit-icone .azulejo { width: 44px; height: 44px; border-radius: 14px; }
+.kit-icone-nome { font-size: var(--letra-pp); color: var(--texto-2); overflow-wrap: anywhere; }
 
 /* Bloco que abre e fecha (Configurações › Avançado). */
 .recolhe {

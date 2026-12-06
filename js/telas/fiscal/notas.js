@@ -205,10 +205,10 @@ async function renderNotas(ctx) {
   });
 
   const linksDoContador = [
-    { titulo: 'Material do mês', sub: 'PDF e CSV com notas, folha e pendências', icone: 'documento', href: `#${rotaFiscal(ctx.obraId, 'material-do-mes')}` },
-    { titulo: 'Estimativa de impostos', sub: 'Quem faz é o contador', icone: 'moeda', href: `#${rotaFiscal(ctx.obraId, 'estimativa-de-impostos')}` },
-    ctx.pode('convidar') ? { titulo: 'Convidar o contador', sub: 'Ele vê só as notas, a folha e o material do mês', icone: 'pessoa', href: `#obra-${ctx.obraId}-convidar` } : null,
-    { titulo: 'Falar com um contador', sub: 'Contadores de exemplo da rede', icone: 'mensagem', href: `#${rotaFiscal(ctx.obraId, 'contadores')}`, selos: selo('simulacao') },
+    { titulo: 'Material do mês', sub: 'PDF e CSV com notas, folha e pendências', icone: 'caixaDePapelao', href: `#${rotaFiscal(ctx.obraId, 'material-do-mes')}` },
+    { titulo: 'Estimativa de impostos', sub: 'Quem faz é o contador', icone: 'porcento', href: `#${rotaFiscal(ctx.obraId, 'estimativa-de-impostos')}` },
+    ctx.pode('convidar') ? { titulo: 'Convidar o contador', sub: 'Ele vê só as notas, a folha e o material do mês', icone: 'convite', href: `#obra-${ctx.obraId}-convidar` } : null,
+    { titulo: 'Falar com um contador', sub: 'Contadores de exemplo da rede', icone: 'contador', href: `#${rotaFiscal(ctx.obraId, 'contadores')}`, selos: selo('simulacao') },
   ].filter(Boolean);
 
   return html`<div class="pilha fiscal" data-fiscal="${mes}">
@@ -240,7 +240,7 @@ export const rotas = [
     menu: {
       rotulo: 'Notas e contador',
       sub: 'Em nome de quem, compras, material do mês',
-      icone: 'documento',
+      icone: 'notaFiscal',
       ordem: 40,
       se: (ctx) => ctx.pode('verFiscal') || ctx.pode('verCartaoNota'),
     },

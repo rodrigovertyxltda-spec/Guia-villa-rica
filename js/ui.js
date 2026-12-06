@@ -239,57 +239,477 @@ export function etiqueta(texto, tom = 'neutro') {
 }
 
 // ───────────────────────── ícones ─────────────────────────
+// Cara nova (decisão do dono, 06/12/2026): ícones "de obra", um símbolo diferente para cada grupo e cada função.
+// Grade de 24, traço de 2, um objeto e no máximo um detalhe. Cada desenho tem camadas, desenhadas nesta ordem:
+//   b  atrás (cor do detalhe)          f  miolo chapado (cor da família)     d  recorte de dentro
+//   x  detalhe de fora (destaque)      s  contorno                           si linhas de dentro
+//   sl linhas na cor do contorno       k  pontos e peças cheias na cor do contorno
+//   fs, xs, ds = o mesmo desenho preenchido e contornado. rot = giro do desenho (toque de "feito à mão").
+// As cores ficam no CSS (css/base.css, ".ic" e ".fam-<família>"): o contorno é a cor do texto (currentColor), então um
+// ícone pequeno no meio de qualquer tela continua legível; o miolo e o detalhe vêm da família por variável CSS.
+// Família: o grupo da primeira tela (obras, material, equipe, dinheiro, fotos, projetos, papeis, mais), 'tijolo',
+// 'tipo' (tipos de obra da calculadora) ou 'util' (glifos de ação e de conteúdo e os ícones neutros do cabeçalho).
+// Papel: 'grupo' (os 8 da grade), 'funcao' (um por função e lugar fixo), 'tipo' (tipo de obra) ou 'glifo'.
 
-const DESENHOS = {
-  voltar: '<path d="M15 5l-7 7 7 7"/>',
-  avancar: '<path d="M9 5l7 7-7 7"/>',
-  fechar: '<path d="M6 6l12 12M18 6L6 18"/>',
-  mais: '<path d="M12 5v14M5 12h14"/>',
-  menos: '<path d="M5 12h14"/>',
-  certo: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  casa: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
-  carrinho: '<path d="M3 4h2.5l2.2 10.5h9.6L19.5 7H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
-  camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.2"/>',
-  equipe: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16.5 14.2c2.2.2 3.6 1.7 4 4.3"/>',
-  grade: '<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>',
-  olho: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
-  tijolo: '<path d="M3 6h18v12H3z"/><path d="M3 12h18M9 6v6M15 12v6"/>',
-  ajustes: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
-  alerta: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>',
-  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.3"/>',
-  copiar: '<path d="M9 9h10v11H9z"/><path d="M5 15V4h10"/>',
-  enviar: '<path d="M4 12l16-7-6 16-3-6.5z"/>',
-  compartilhar: '<path d="M12 15V4M8 7.5L12 4l4 3.5"/><path d="M5 12v8h14v-8"/>',
-  baixar: '<path d="M12 4v11M8 11.5l4 3.5 4-3.5"/><path d="M5 19h14"/>',
-  lixeira: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/>',
-  lapis: '<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/>',
-  documento: '<path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 12h6M9 16h6"/>',
-  calendario: '<path d="M4 6h16v14H4z"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/>',
-  relogio: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  loja: '<path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 20v-5h4v5"/>',
-  moeda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.9-1.4-1.4-2.5-1.4-1.5 0-2.6.8-2.6 2 0 2.9 5.4 1.4 5.4 4.3 0 1.2-1.2 2.1-2.8 2.1-1.2 0-2.2-.5-2.8-1.5M12 6v1.8M12 16.2V18"/>',
-  mensagem: '<path d="M4 5h16v11H9l-5 4z"/>',
-  cadeado: '<path d="M6 11h12v9H6z"/><path d="M8.5 11V8a3.5 3.5 0 017 0v3"/>',
-  semSinal: '<path d="M4 4l16 16"/><path d="M8.5 15.5a5 5 0 017 0M5 12a10 10 0 014-2.4M19 12a10 10 0 00-5-2.8"/><circle cx="12" cy="19" r=".8"/>',
-  pessoa: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.8 3.2-6 7-6s6.3 2.2 7 6"/>',
-  obra: '<path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M9 20v-6h6v6M9 10h6"/>',
-  lista: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".9"/><circle cx="4" cy="12" r=".9"/><circle cx="4" cy="18" r=".9"/>',
-  grafico: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
-  sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
-  lua: '<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/>',
-  sair: '<path d="M10 4H5v16h5M14 8l4 4-4 4M9 12h9"/>',
-  recarregar: '<path d="M19 12a7 7 0 11-2.2-5.1M19 4.5V8h-3.5"/>',
-  pontos: '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>',
-};
+const s = (fam, papel, camadas) => Object.freeze({ fam, papel, ...camadas });
 
-/** Ícone de linha, em SVG, na cor do texto. nomes: ver DESENHOS neste arquivo. */
-export function icone(nome, classe = '') {
-  const desenho = Object.hasOwn(DESENHOS, nome) ? DESENHOS[nome] : DESENHOS.info;
-  return cru(`<svg class="icone ${esc(classe)}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${desenho}</svg>`);
+const DESENHOS = Object.freeze({
+  // Os 8 grupos da primeira tela.
+  guindaste: s('obras', 'grupo', { // guindaste com a carga
+    fs: '<path d="M6.4 8h3.4v13H6.4z"/><path d="M2.6 8h3.2v2.8H2.6z"/>',
+    s: '<path d="M3.5 21.2h9.4M2.4 8h19.2M8.1 8V3M8.1 3L3.2 8M8.1 3l11.6 5M17.1 8v3.4"/>',
+    xs: '<rect x="14.6" y="11.4" width="5" height="4.2" rx=".8"/>',
+  }),
+  carrinhoDeMao: s('material', 'grupo', { // carrinho de mão com areia
+    x: '<path d="M5 8.6c1-2.6 3.2-4 6-4s4.6 1.6 5.4 4z"/>',
+    fs: '<path d="M2.8 8.6h14.6l-2.6 6.2H6z"/><circle cx="6.6" cy="18.4" r="2.5"/>',
+    s: '<path d="M11.4 14.8l9.8-3.6M14.6 14.8l1.3 4.6M7.4 14.8l-.4 1.2"/>',
+    si: '<path d="M4.6 8.6h11"/>',
+  }),
+  capacete: s('equipe', 'grupo', { // capacete com o rebite
+    fs: '<path d="M4.6 15.4a7.4 7.4 0 0 1 14.8 0z"/><rect x="2.6" y="15.4" width="18.8" height="3.2" rx="1.2"/>',
+    d: '<circle cx="12" cy="12.4" r="1.8"/>',
+    si: '<path d="M12 8.4v1.6"/>',
+  }),
+  cofrinho: s('dinheiro', 'grupo', { // cofrinho com a moeda caindo
+    fs: '<path d="M3.6 13.2a7.6 5.6 0 1 0 15.2 0a7.6 5.6 0 1 0-15.2 0z"/><rect x="18.2" y="11.4" width="2.8" height="3.6" rx="1"/><path d="M7.2 8.6l1-3.2 3 1.8z"/>',
+    s: '<path d="M7.4 18.4v2.4M14.8 18.4v2.4"/>',
+    si: '<path d="M10.2 10h3.6"/>',
+    k: '<circle cx="15.6" cy="11.6" r="1"/>',
+    xs: '<circle cx="11.9" cy="3.6" r="2"/>',
+  }),
+  fotoRevelada: s('fotos', 'grupo', { // foto revelada, inclinada, com a casinha
+    rot: -7,
+    fs: '<rect x="4.4" y="3" width="15.2" height="18" rx="1.4"/>',
+    d: '<rect x="6.8" y="5.4" width="10.4" height="10" rx=".4"/>',
+    k: '<path d="M8.6 15.4v-3.2l3.4-2.9 3.4 2.9v3.2z"/>',
+  }),
+  plantaEnrolada: s('projetos', 'grupo', { // planta baixa com o rolo de um lado
+    fs: '<path d="M5 4.4h15.4a1 1 0 0 1 1 1v14.2a1 1 0 0 1-1 1H5z"/>',
+    xs: '<rect x="2.6" y="2.6" width="4.8" height="17.8" rx="2.4"/>',
+    s: '<circle cx="5" cy="5.2" r=".8"/>',
+    si: '<path d="M10.4 8.4h7.4v8.2h-7.4zM14.2 8.4v3.8M10.4 12.6h1.8"/>',
+  }),
+  prancheta: s('papeis', 'grupo', { // prancheta com a folha
+    fs: '<rect x="4.6" y="4.2" width="14.8" height="17.6" rx="2"/>',
+    d: '<rect x="7" y="7.6" width="10" height="11.8" rx=".6"/>',
+    xs: '<rect x="8.8" y="2.4" width="6.4" height="3.8" rx="1"/>',
+    sl: '<path d="M9.2 11h5.6M9.2 14h5.6M9.2 17h3.2"/>',
+  }),
+  caixaDeFerramentas: s('mais', 'grupo', { // caixa de ferramentas
+    fs: '<rect x="2.8" y="9.4" width="18.4" height="11" rx="1.6"/>',
+    s: '<path d="M8.6 9.4V6.6a1 1 0 0 1 1-1h4.8a1 1 0 0 1 1 1v2.8"/>',
+    si: '<path d="M2.8 13.6h7.2M14 13.6h7.2"/>',
+    d: '<rect x="10.2" y="12" width="3.6" height="3.4" rx=".6"/>',
+  }),
+
+  // Obras.
+  predios: s('obras', 'funcao', { // Minhas obras: dois prédios, o baixo com a laje amarela por cima
+    fs: '<rect x="2.8" y="3.4" width="9.2" height="17.8" rx=".8"/><rect x="12" y="10.6" width="9.2" height="10.6" rx=".8"/>',
+    d: '<rect x="5.2" y="6.4" width="1.8" height="2" rx=".3"/><rect x="7.8" y="6.4" width="1.8" height="2" rx=".3"/><rect x="5.2" y="10.6" width="1.8" height="2" rx=".3"/><rect x="7.8" y="10.6" width="1.8" height="2" rx=".3"/><rect x="5.2" y="14.8" width="1.8" height="2" rx=".3"/><rect x="7.8" y="14.8" width="1.8" height="2" rx=".3"/>',
+    xs: '<rect x="11" y="7.6" width="11.2" height="3" rx=".8"/>',
+    s: '<path d="M1.6 21.2h20.8"/>',
+  }),
+  pa: s('obras', 'funcao', { // Nova obra: pá fincada no chão
+    fs: '<path d="M8 12.4h8v4.2c0 2.6-1.8 4.4-4 5.4-2.2-1-4-2.8-4-5.4z"/>',
+    s: '<path d="M12 12.4V4.8M2.6 17.4h3.6M17.8 17.4h3.6"/>',
+    xs: '<rect x="8.8" y="2.2" width="6.4" height="2.6" rx="1.3"/>',
+  }),
+  martelo: s('obras', 'funcao', { // Obras em que trabalho: martelo
+    rot: 40,
+    xs: '<rect x="10.4" y="9.4" width="3.2" height="12.4" rx="1.4"/>',
+    fs: '<path d="M4.2 4.2h12.4l3.6 1.6v1.8l-3.6 1.6H4.2a1 1 0 0 1-1-1V5.2a1 1 0 0 1 1-1z"/>',
+  }),
+  lampada: s('obras', 'funcao', { // Obra de exemplo: a lâmpada de obra pendurada no fio
+    s: '<path d="M12 1.2v4.2"/>',
+    fs: '<circle cx="12" cy="15.6" r="6"/>',
+    xs: '<rect x="9.2" y="5.4" width="5.6" height="5" rx=".8"/>',
+    sl: '<path d="M9.2 7.9h5.6"/>',
+    si: '<path d="M9.6 16.2c.8-1.4 1.6-1.4 2.4 0s1.6 1.4 2.4 0"/>',
+  }),
+  placaDeObra: s('obras', 'funcao', { // Resumo da obra: placa de obra nos dois postes
+    fs: '<rect x="2.8" y="3.4" width="18.4" height="11.6" rx="1"/>',
+    d: '<path d="M2.8 7V4.4a1 1 0 0 1 1-1h16.4a1 1 0 0 1 1 1V7z"/>',
+    s: '<path d="M7 15v6.6M17 15v6.6"/>',
+    si: '<path d="M6.2 10.2h7.4M6.2 12.4h11.6"/>',
+  }),
+
+  // Material.
+  sacoDeCimento: s('material', 'funcao', { // Pedir material: saco de cimento
+    fs: '<path d="M5.4 3.4c2.2.9 11 .9 13.2 0l-.9 4 .9 13.2c-2.2.9-11 .9-13.2 0l.9-13.2z"/>',
+    si: '<path d="M6.4 7.4c2 .6 9.2.6 11.2 0"/>',
+    d: '<rect x="8" y="10.4" width="8" height="6.2" rx=".8"/>',
+  }),
+  caminhao: s('material', 'funcao', { // Compras e cotações: caminhão do depósito
+    fs: '<rect x="2.4" y="5.4" width="11.6" height="11" rx=".8"/><path d="M14 8.6h4.2l3.4 4.2v3.6H14z"/>',
+    d: '<path d="M15.6 10.2h2l1.8 2.4h-3.8z"/>',
+    k: '<circle cx="6.6" cy="17.8" r="2.3"/><circle cx="17.4" cy="17.8" r="2.3"/>',
+  }),
+  caderneta: s('material', 'funcao', { // Lista de material: caderneta de espiral
+    fs: '<rect x="5" y="4.6" width="14.4" height="17" rx="1.6"/>',
+    s: '<path d="M8.4 2.6v4M12.2 2.6v4M16 2.6v4"/>',
+    si: '<path d="M8.2 11h8M8.2 14.4h8M8.2 17.8h5"/>',
+  }),
+  deposito: s('material', 'funcao', { // Lojas: depósito com toldo listrado
+    fs: '<rect x="4" y="10.6" width="16" height="10.4"/>',
+    s: '<path d="M4.4 6.4V3.4h15.2v3"/>',
+    xs: '<path d="M2.8 6.4h18.4l-1 4.4H3.8z"/>',
+    si: '<path d="M7.4 6.4l-.4 4.4M12 6.4v4.4M16.6 6.4l.4 4.4"/>',
+    d: '<rect x="10" y="14.2" width="4" height="6.8"/>',
+  }),
+  trena: s('material', 'funcao', { // Quantitativos: trena com a fita amarela
+    fs: '<rect x="2.6" y="6.4" width="12.6" height="12.6" rx="3.4"/>',
+    si: '<circle cx="8.9" cy="12.7" r="2.6"/>',
+    xs: '<rect x="15.2" y="14.6" width="6.4" height="4.4"/>',
+    sl: '<path d="M17.6 14.6v1.6M19.8 14.6v1.6"/>',
+    s: '<path d="M21.6 13.6v6.4"/>',
+  }),
+
+  // Equipe.
+  turma: s('equipe', 'funcao', { // Equipe: duas pessoas, a da frente de capacete
+    fs: '<circle cx="17.2" cy="7.6" r="2.6"/><path d="M15 17.6c.3-3 1.2-4.6 2.2-4.6 1.8 0 3.2 1.6 3.6 4.6z"/><circle cx="9" cy="10.2" r="3.2"/><path d="M2.4 21.4c.5-4 3.1-6.2 6.6-6.2s6.1 2.2 6.6 6.2z"/>',
+    xs: '<path d="M5.4 9.4a3.6 3.6 0 0 1 7.2 0z"/>',
+    sl: '<path d="M4.6 9.4h8.8"/>',
+  }),
+  cracha: s('equipe', 'funcao', { // Presenças: crachá
+    s: '<path d="M10.2 2.4l1.8 5 1.8-5"/>',
+    fs: '<rect x="5" y="6" width="14" height="16" rx="2"/>',
+    d: '<rect x="9.8" y="8" width="4.4" height="1.8" rx=".9"/>',
+    si: '<circle cx="12" cy="13.4" r="2.2"/><path d="M8.6 19.4c.6-1.8 1.8-2.8 3.4-2.8s2.8 1 3.4 2.8"/>',
+  }),
+  envelope: s('equipe', 'funcao', { // Pagamentos e folha: envelope de pagamento com a nota
+    b: '<rect x="6" y="2.8" width="12" height="8" rx=".6"/>',
+    s: '<path d="M6 6.4V2.8h12v3.6M10.6 4.6h2.8"/>',
+    fs: '<rect x="2.8" y="6.4" width="18.4" height="13.4" rx="1.4"/>',
+    si: '<path d="M3.6 7.4l8.4 6 8.4-6"/>',
+  }),
+  folhinha: s('equipe', 'funcao', { // Fechar a semana: folhinha com o visto
+    fs: '<rect x="3.4" y="4.8" width="17.2" height="16" rx="2"/>',
+    d: '<path d="M3.4 9.4V6.8a2 2 0 0 1 2-2h13.2a2 2 0 0 1 2 2v2.6z"/>',
+    s: '<path d="M8 2.6v4M16 2.6v4"/>',
+    si: '<path d="M8.6 14.8l2.4 2.4 4.4-4.6"/>',
+  }),
+  despertador: s('equipe', 'funcao', { // Dia do fechamento: despertador
+    xs: '<path d="M3 7.6a3.2 3.2 0 0 1 4.6-4.4z"/><path d="M21 7.6a3.2 3.2 0 0 0-4.6-4.4z"/>',
+    fs: '<circle cx="12" cy="13.2" r="7.6"/>',
+    d: '<circle cx="12" cy="13.2" r="5.2"/>',
+    s: '<path d="M7 19.4l-1.8 2.2M17 19.4l1.8 2.2"/>',
+    sl: '<path d="M12 10v3.4l2.4 1.4"/>',
+  }),
+
+  // Dinheiro.
+  calculadora: s('dinheiro', 'funcao', { // Orçamento: calculadora
+    fs: '<rect x="4.8" y="2.6" width="14.4" height="18.8" rx="2.4"/>',
+    d: '<rect x="7.4" y="5.2" width="9.2" height="4" rx=".8"/>',
+    si: '<path d="M8.6 13.2h.01M12 13.2h.01M15.4 13.2h.01M8.6 17h.01M12 17h.01M15.4 17h.01"/>',
+  }),
+  tabela: s('dinheiro', 'funcao', { // Planilha: tabela com a primeira coluna marcada
+    fs: '<rect x="2.8" y="3.8" width="18.4" height="16.4" rx="1.4"/>',
+    d: '<path d="M8.8 3.8v16.4H4.2a1.4 1.4 0 0 1-1.4-1.4V5.2a1.4 1.4 0 0 1 1.4-1.4z"/>',
+    si: '<path d="M2.8 9.2h18.4M2.8 14.6h18.4M8.8 3.8v16.4M14.8 3.8v16.4"/>',
+  }),
+  curva: s('dinheiro', 'funcao', { // Cronograma previsto: a curva do previsto com o ponto
+    f: '<path d="M5.6 20.6v-3c4.6 0 5.6-11 13-11v14z"/>',
+    s: '<path d="M3.4 3.4v17.2h17.2M5.6 17.6c4.6 0 5.6-11 13-11"/>',
+    xs: '<circle cx="18.6" cy="6.6" r="2"/>',
+  }),
+  notaFiscal: s('dinheiro', 'funcao', { // Notas e contador: nota com o picote
+    fs: '<path d="M5.4 2.6h13.2v18.8l-2.2-1.5-2.2 1.5-2.2-1.5-2.2 1.5-2.2-1.5-2.2 1.5z"/>',
+    si: '<path d="M8.4 7h7.2M8.4 10.4h7.2M8.4 13.8h4"/>',
+  }),
+  caixaDePapelao: s('dinheiro', 'funcao', { // Material do mês: caixa de papelão com a fita
+    fs: '<rect x="3.4" y="8.6" width="17.2" height="12.4" rx=".8"/>',
+    s: '<path d="M3.4 8.6l2.2-4.4h12.8l2.2 4.4"/>',
+    d: '<rect x="10.2" y="8.6" width="3.6" height="5"/>',
+  }),
+  porcento: s('dinheiro', 'funcao', { // Estimativa de impostos: folha com o sinal de por cento
+    fs: '<path d="M6.4 2.6h8.4l4.4 4.4v13a1.4 1.4 0 0 1-1.4 1.4H6.4A1.4 1.4 0 0 1 5 20V4a1.4 1.4 0 0 1 1.4-1.4z"/>',
+    xs: '<path d="M14.8 2.6V7h4.4z"/>',
+    d: '<circle cx="9.6" cy="11" r="1.7"/><circle cx="14.4" cy="17" r="1.7"/>',
+    si: '<path d="M15 10.2l-6 7.6"/>',
+  }),
+  contador: s('dinheiro', 'funcao', { // Falar com um contador: pessoa de gravata
+    fs: '<circle cx="12" cy="7.2" r="3.8"/><path d="M3.8 21.4c.6-4.6 3.8-7.4 8.2-7.4s7.6 2.8 8.2 7.4z"/>',
+    xs: '<path d="M12 14.2l-1.8 1.8 1.8 4.8 1.8-4.8z"/>',
+  }),
+  cofreForte: s('dinheiro', 'funcao', { // Cofre: cofre-forte com o segredo
+    fs: '<rect x="3" y="3.6" width="18" height="15.6" rx="2"/>',
+    s: '<path d="M6.4 19.2v2.2M17.6 19.2v2.2"/>',
+    d: '<circle cx="12" cy="11.4" r="3.6"/>',
+    sl: '<path d="M12 11.4l1.8-1.8"/>',
+  }),
+
+  // Fotos.
+  camera: s('fotos', 'funcao', { // Tirar foto: câmera
+    fs: '<path d="M2.8 8.2a1.6 1.6 0 0 1 1.6-1.6h3l1.6-2.4h6l1.6 2.4h3a1.6 1.6 0 0 1 1.6 1.6v10a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6z"/>',
+    d: '<circle cx="12" cy="13" r="3.8"/>',
+    sl: '<circle cx="12" cy="13" r="1.4"/>',
+  }),
+  filme: s('fotos', 'funcao', { // Fotos da obra: tira de filme
+    fs: '<rect x="2.4" y="4.6" width="19.2" height="14.8" rx="1.4"/>',
+    d: '<rect x="4.6" y="8.6" width="6.4" height="6.8" rx=".4"/><rect x="13" y="8.6" width="6.4" height="6.8" rx=".4"/>',
+    k: '<rect x="4.4" y="5.8" width="1.6" height="1.4" rx=".3"/><rect x="8.2" y="5.8" width="1.6" height="1.4" rx=".3"/><rect x="12" y="5.8" width="1.6" height="1.4" rx=".3"/><rect x="15.8" y="5.8" width="1.6" height="1.4" rx=".3"/><rect x="4.4" y="16.8" width="1.6" height="1.4" rx=".3"/><rect x="8.2" y="16.8" width="1.6" height="1.4" rx=".3"/><rect x="12" y="16.8" width="1.6" height="1.4" rx=".3"/><rect x="15.8" y="16.8" width="1.6" height="1.4" rx=".3"/>',
+  }),
+  pilhaDeFotos: s('fotos', 'funcao', { // Todas as fotos: a pilha de fotos, a de cima com o sol
+    s: '<path d="M6.6 5.4V3.6a1 1 0 0 1 1-1h12.8a1 1 0 0 1 1 1v12.8a1 1 0 0 1-1 1h-1.8"/>',
+    fs: '<rect x="2.6" y="6.6" width="14.8" height="14.8" rx="1"/>',
+    d: '<rect x="4.8" y="8.8" width="10.4" height="8.2" rx=".4"/>',
+    xs: '<circle cx="12.4" cy="11.4" r="1.6"/>',
+    sl: '<path d="M4.8 16.6l3.4-3.4 3.4 3.4"/>',
+  }),
+  esquadro: s('fotos', 'funcao', { // Medições para confirmar: esquadro com as marcas
+    fs: '<path d="M3.2 2.6h4.6v13.6h13.6v4.6H4.4a1.2 1.2 0 0 1-1.2-1.2z"/>',
+    xs: '<rect x="3.2" y="16.2" width="4.6" height="4.6" rx=".6"/>',
+    si: '<path d="M7.8 6.2H5.6M7.8 9.4H5.6M7.8 12.6H5.6M11.2 16.2v2.2M14.4 16.2v2.2M17.6 16.2v2.2"/>',
+  }),
+  tomada: s('fotos', 'funcao', { // Canos e fios: tomada de três pinos
+    fs: '<rect x="3" y="3" width="18" height="18" rx="4.4"/>',
+    d: '<circle cx="12" cy="12" r="6.2"/>',
+    k: '<circle cx="9.5" cy="10.8" r="1.25"/><circle cx="14.5" cy="10.8" r="1.25"/><circle cx="12" cy="15" r="1.25"/>',
+  }),
+
+  // Projetos.
+  prancha: s('projetos', 'funcao', { // Projetos: folha de projeto com o carimbo no canto
+    fs: '<rect x="2.4" y="4.2" width="19.2" height="15.6" rx="1"/>',
+    d: '<rect x="14.2" y="14" width="7.4" height="5.8"/>',
+    si: '<path d="M5.4 7.6h6.4v8.6H5.4zM8.6 7.6v3.4M5.4 12.6h2"/>',
+    xs: '<rect x="15.8" y="15.6" width="4.2" height="1.4" rx=".4"/>',
+  }),
+  cubo: s('projetos', 'funcao', { // Planta 3D e vídeo: cubo
+    fs: '<path d="M12 2.6l8.6 4.8v9.4L12 21.6l-8.6-4.8V7.4z"/>',
+    d: '<path d="M12 2.6l8.6 4.8L12 12.2 3.4 7.4z"/>',
+    si: '<path d="M12 12.2v9.4M3.4 7.4L12 12.2l8.6-4.8"/>',
+  }),
+  carimbo: s('projetos', 'funcao', { // Revisões de projeto: carimbo
+    fs: '<circle cx="12" cy="5" r="2.6"/><rect x="10.4" y="7.2" width="3.2" height="4.4"/><rect x="4.6" y="11.4" width="14.8" height="4.4" rx="1"/>',
+    x: '<rect x="3.6" y="18.4" width="16.8" height="2.8" rx="1.4"/>',
+  }),
+  pino: s('projetos', 'funcao', { // Locais: pino de lugar
+    fs: '<path d="M12 21s-6.8-6.4-6.8-11.4a6.8 6.8 0 0 1 13.6 0C18.8 14.6 12 21 12 21z"/>',
+    d: '<circle cx="12" cy="9.6" r="2.6"/>',
+    s: '<path d="M7.6 21.6h8.8"/>',
+  }),
+  degraus: s('projetos', 'funcao', { // Etapas: degraus, o do meio é a etapa de agora
+    fs: '<path d="M2.6 21.4V16h5.2v-5.2H13V5.6h8.4v15.8z"/>',
+    d: '<rect x="7.8" y="10.8" width="5.2" height="10.6"/>',
+  }),
+  gantt: s('projetos', 'funcao', { // Cronograma: barras no tempo
+    s: '<path d="M3.4 3.4v17.2h17.2"/>',
+    fs: '<rect x="6.4" y="5" width="7.6" height="3.4" rx="1.2"/><rect x="13" y="15.2" width="7" height="3.4" rx="1.2"/>',
+    xs: '<rect x="9.4" y="10.1" width="8.6" height="3.4" rx="1.2"/>',
+  }),
+  colher: s('projetos', 'funcao', { // Guias: colher de pedreiro
+    fs: '<path d="M3 21.4l1.8-9.2 7.4 7.4z"/>',
+    s: '<path d="M8.5 15.9l2.6-2.6"/>',
+    xs: '<path d="M10.8 11.2L19.4 2.6a1.7 1.7 0 0 1 2.4 2.4L13.2 13.6a1.7 1.7 0 0 1-2.4-2.4z"/>',
+  }),
+
+  // Papéis.
+  pasta: s('papeis', 'funcao', { // Documentação: pasta com o papel saindo
+    b: '<rect x="6.4" y="3" width="11.6" height="8" rx=".6"/>',
+    s: '<path d="M6.4 6.6V3h11.6v3.6"/>',
+    fs: '<path d="M2.6 7.4A1.4 1.4 0 0 1 4 6h4.6l1.8 2.2H20a1.4 1.4 0 0 1 1.4 1.4v10a1.4 1.4 0 0 1-1.4 1.4H4a1.4 1.4 0 0 1-1.4-1.4z"/>',
+  }),
+  gaveteiro: s('papeis', 'funcao', { // Arquivo da obra: gaveteiro
+    fs: '<rect x="4.4" y="2.6" width="15.2" height="18.8" rx="1.4"/>',
+    si: '<path d="M4.4 8.9h15.2M4.4 15.1h15.2M10.2 5.8h3.6M10.2 12h3.6M10.2 18.2h3.6"/>',
+  }),
+  bandeira: s('papeis', 'funcao', { // Fim da obra: bandeira na cumeeira
+    fs: '<path d="M2.6 21.2l7.6-6.4 7.6 6.4z"/>',
+    s: '<path d="M10.2 14.8V2.8"/>',
+    xs: '<path d="M10.2 3.2h9.4l-2.4 3.2 2.4 3.2h-9.4z"/>',
+  }),
+  chaveDaCasa: s('papeis', 'funcao', { // Memória da casa: chave com a cabeça de casinha
+    fs: '<path d="M2.6 11.2L7.4 7l4.8 4.2v6.6H2.6z"/>',
+    s: '<path d="M12.2 13.6h9.2M18.6 13.6v3.4M15.8 13.6v2.4"/>',
+    d: '<rect x="6.2" y="13.4" width="2.4" height="4.4" rx=".4"/>',
+  }),
+
+  // Mais.
+  convite: s('mais', 'funcao', { // Pessoas e convites: pessoa com o mais
+    fs: '<circle cx="9.4" cy="7.8" r="3.6"/><path d="M2.8 20.6c.6-4 3.2-6.4 6.6-6.4s6 2.4 6.6 6.4z"/>',
+    xs: '<circle cx="18.4" cy="8.6" r="3.6"/>',
+    si: '<path d="M18.4 6.9v3.4M16.7 8.6h3.4"/>',
+  }),
+  lupa: s('mais', 'funcao', { // Consultar a obra: lupa
+    d: '<circle cx="10.2" cy="10.2" r="5.6"/>',
+    s: '<circle cx="10.2" cy="10.2" r="6.6"/>',
+    xs: '<path d="M16.3 14.1l5.2 5.2a1.6 1.6 0 0 1-2.3 2.3l-5.2-5.2z"/>',
+    sl: '<path d="M7 9.4a3.4 3.4 0 0 1 2.4-2.4"/>',
+  }),
+  balao: s('mais', 'funcao', { // Mensagens: balão de conversa
+    fs: '<path d="M4.2 4.6h15.6a1.8 1.8 0 0 1 1.8 1.8v9.2a1.8 1.8 0 0 1-1.8 1.8H10.4l-4.8 3.8v-3.8H4.2a1.8 1.8 0 0 1-1.8-1.8V6.4a1.8 1.8 0 0 1 1.8-1.8z"/>',
+    d: '<circle cx="7.8" cy="11" r="1.3"/><circle cx="12" cy="11" r="1.3"/><circle cx="16.2" cy="11" r="1.3"/>',
+  }),
+  balde: s('mais', 'funcao', { // Mais desta obra: balde de massa, com a alça
+    fs: '<path d="M5 9.4h14l-1.5 10.4a1.6 1.6 0 0 1-1.6 1.4H8.1a1.6 1.6 0 0 1-1.6-1.4z"/>',
+    xs: '<path d="M6 9.4c.4-1.8 1.8-2.8 3.2-2.4.8-1.3 3-1.6 4.2-.4 1.4-.7 3.6.2 4.6 2.8z"/>',
+    s: '<path d="M4.2 11.6C2.6 6.2 6.4 2.8 12 2.8s9.4 3.4 7.8 8.8"/>',
+    si: '<path d="M6.2 14.2h11.6"/>',
+  }),
+  tijolos: s('tijolo', 'funcao', { // Tijolos do app: tijolos empilhados, o de cima com os furos
+    fs: '<rect x="2.4" y="14.2" width="9.4" height="6.2" rx=".8"/><rect x="12.2" y="14.2" width="9.4" height="6.2" rx=".8"/><rect x="7.3" y="7.4" width="9.4" height="6.2" rx=".8"/>',
+    si: '<path d="M10 10.5h.01M12 10.5h.01M14 10.5h.01"/>',
+  }),
+  chaveDeBoca: s('mais', 'funcao', { // Configurações: chave de boca
+    rot: -45,
+    fs: '<path d="M3.6 10.4H14.2A4.4 4.4 0 0 1 21.6 9.6L19 10.6V13.4L21.6 14.4A4.4 4.4 0 0 1 14.2 13.6H3.6A1.6 1.6 0 0 1 3.6 10.4Z"/>',
+    si: '<path d="M5.6 12h.01"/>',
+  }),
+  sino: s('util', 'funcao', { // Avisos: sino (neutro, no cabeçalho)
+    s: '<path d="M12 2.6v2"/>',
+    fs: '<path d="M5.6 16.6V11a6.4 6.4 0 0 1 12.8 0v5.6l1.6 2.2H4z"/>',
+    xs: '<circle cx="12" cy="20.8" r="1.8"/>',
+  }),
+
+  // Tipos de obra da calculadora.
+  tipoCasa: s('tipo', 'tipo', { // casa térrea com telhado
+    fs: '<rect x="4.6" y="10.6" width="14.8" height="10.2"/>',
+    xs: '<path d="M2.2 11.4L12 4.2l9.8 7.2z"/>',
+    d: '<rect x="10.2" y="14.6" width="3.6" height="6.2"/>',
+  }),
+  tipoSobrado: s('tipo', 'tipo', { // dois andares
+    fs: '<rect x="5.4" y="9" width="13.2" height="12"/>',
+    xs: '<path d="M3.6 9.4L12 3l8.4 6.4z"/>',
+    si: '<path d="M5.4 15h13.2"/>',
+    d: '<rect x="10.4" y="17" width="3.2" height="4"/>',
+  }),
+  tipoReforma: s('tipo', 'tipo', { // rolo de pintura
+    xs: '<rect x="2.8" y="3.4" width="14.4" height="5.6" rx="1.6"/>',
+    s: '<path d="M17.2 6.2h2.6v5.4H12v3.2"/>',
+    fs: '<rect x="10" y="14.4" width="4" height="7.2" rx="1.2"/>',
+  }),
+  tipoGourmet: s('tipo', 'tipo', { // churrasqueira de alvenaria com a chaminé
+    xs: '<path d="M10 2.6h4v4.2h-4z"/>',
+    s: '<path d="M5.4 11.2L8.6 6.8h6.8l3.2 4.4"/>',
+    fs: '<rect x="3.4" y="11.2" width="17.2" height="9.8" rx=".6"/>',
+    d: '<rect x="7" y="13.8" width="10" height="4.6" rx=".6"/>',
+    si: '<path d="M7 16.1h10"/>',
+  }),
+  tipoMuro: s('tipo', 'tipo', { // muro de blocos com a capa
+    fs: '<rect x="2.4" y="7.4" width="19.2" height="12.6" rx=".6"/>',
+    xs: '<rect x="1.6" y="4.6" width="20.8" height="2.8" rx=".6"/>',
+    si: '<path d="M2.4 11.6h19.2M2.4 15.8h19.2M8.8 7.4v4.2M15.2 7.4v4.2M5.6 11.6v4.2M12 11.6v4.2M18.4 11.6v4.2M8.8 15.8V20M15.2 15.8V20"/>',
+  }),
+  tipoPiscina: s('tipo', 'tipo', { // escada de piscina e a água (detalhe azul)
+    s: '<path d="M8.2 16V6.4a2.2 2.2 0 0 0-4.4 0M16.2 16V6.4a2.2 2.2 0 0 0-4.4 0M8.2 9h8M8.2 12.6h8"/>',
+    xs: '<path d="M2.2 17c1.7 0 1.7 1.4 3.3 1.4s1.7-1.4 3.3-1.4 1.7 1.4 3.3 1.4 1.6-1.4 3.2-1.4 1.7 1.4 3.3 1.4 1.6-1.4 3.2-1.4v4.6H2.2z"/>',
+  }),
+  tipoOutra: s('tipo', 'tipo', { // galpão
+    fs: '<path d="M2.8 21V11.4C2.8 6.8 7 3.6 12 3.6s9.2 3.2 9.2 7.8V21z"/>',
+    d: '<rect x="8.2" y="13.4" width="7.6" height="7.6"/>',
+    sl: '<path d="M8.2 13.4l7.6 7.6M15.8 13.4l-7.6 7.6"/>',
+  }),
+
+  // Glifos (ações e conteúdo): traço na cor do texto; os que têm miolo ganham o amarelo neutro.
+  inicio: s('util', 'glifo', { s: '<path d="M3.6 11L12 4l8.4 7M6 9.4v10.8h12V9.4"/>', si: '<path d="M10 20.2v-5h4v5"/>' }),
+  voltar: s('util', 'glifo', { s: '<path d="M14.6 5l-7 7 7 7"/>' }),
+  avancar: s('util', 'glifo', { s: '<path d="M9.4 5l7 7-7 7"/>' }),
+  fechar: s('util', 'glifo', { s: '<path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6"/>' }),
+  mais: s('util', 'glifo', { s: '<path d="M12 5v14M5 12h14"/>' }),
+  menos: s('util', 'glifo', { s: '<path d="M5 12h14"/>' }),
+  certo: s('util', 'glifo', { s: '<path d="M4.8 12.6l4.6 4.6 9.8-10"/>' }),
+  trocar: s('util', 'glifo', { s: '<path d="M4 8.4h14.4M15 5l3.4 3.4L15 11.8M20 15.6H5.6M9 12.2l-3.4 3.4L9 19"/>' }),
+  olho: s('util', 'glifo', { fs: '<path d="M2.4 12S6 5.6 12 5.6 21.6 12 21.6 12 18 18.4 12 18.4 2.4 12 2.4 12z"/>', d: '<circle cx="12" cy="12" r="3.4"/>', k: '<circle cx="12" cy="12" r="1.5"/>' }),
+  alerta: s('util', 'glifo', { fs: '<path d="M12 3.2l9.6 16.8H2.4z"/>', si: '<path d="M12 9.4v4.8M12 17h.01"/>' }),
+  info: s('util', 'glifo', { s: '<circle cx="12" cy="12" r="8.6"/>', si: '<path d="M12 11v5.4M12 7.8h.01"/>' }),
+  copiar: s('util', 'glifo', { fs: '<rect x="9" y="9" width="11" height="11.4" rx="1.2"/>', s: '<path d="M5 15V4.6a1 1 0 0 1 1-1h9.6"/>' }),
+  enviar: s('util', 'glifo', { fs: '<path d="M2.8 11.2L21 3.6l-6.6 17.2-3.2-6.8z"/>', si: '<path d="M11.2 14L21 3.6"/>' }),
+  compartilhar: s('util', 'glifo', { s: '<path d="M12 14.6V3.6M8.2 7.2L12 3.6l3.8 3.6M5 11.4v8.8h14v-8.8"/>' }),
+  baixar: s('util', 'glifo', { s: '<path d="M12 3.6v11M8 11l4 3.8 4-3.8M4.6 19.8h14.8"/>' }),
+  lixeira: s('util', 'glifo', { fs: '<path d="M6.6 7.2l1 13.2h8.8l1-13.2z"/>', s: '<path d="M4.4 7.2h15.2M9.6 7.2V4.2h4.8v3"/>' }),
+  lapis: s('util', 'glifo', { rot: -45, fs: '<rect x="3" y="10" width="13.2" height="4" rx=".6"/>', s: '<path d="M16.2 10l4.8 2-4.8 2"/>', k: '<path d="M19.4 11.3l1.6.7-1.6.7z"/>' }),
+  relogio: s('util', 'glifo', { s: '<circle cx="12" cy="12" r="8.6"/>', si: '<path d="M12 7.4V12l3.2 2"/>' }),
+  semSinal: s('util', 'glifo', { s: '<path d="M4 4l16 16M8.4 15.4a5 5 0 0 1 7.2 0M5 12a10 10 0 0 1 4.2-2.4M19 12a10 10 0 0 0-5.2-2.8"/>', k: '<circle cx="12" cy="19" r="1.1"/>' }),
+  pessoa: s('util', 'glifo', { s: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.4c.7-3.8 3.2-6 7-6s6.3 2.2 7 6"/>' }),
+  sol: s('util', 'glifo', { fs: '<circle cx="12" cy="12" r="4"/>', s: '<path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/>' }),
+  lua: s('util', 'glifo', { fs: '<path d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2z"/>' }),
+  sair: s('util', 'glifo', { s: '<path d="M13.6 3.6H5v16.8h8.6M10.4 12h10M17 8.6l3.4 3.4-3.4 3.4"/>' }),
+  recarregar: s('util', 'glifo', { s: '<path d="M19 12a7 7 0 1 1-2.2-5.1M19.2 4.4V8h-3.6"/>' }),
+  pontos: s('util', 'glifo', { k: '<circle cx="5.4" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.6" cy="12" r="1.8"/>' }),
+  clipe: s('util', 'glifo', { s: '<path d="M16.4 7.4l-7.2 7.2a1.8 1.8 0 0 0 2.6 2.6l7.4-7.4a3.7 3.7 0 0 0-5.2-5.2L6.6 12a5.6 5.6 0 0 0 7.9 7.9l5.3-5.3"/>' }),
+  microfone: s('util', 'glifo', { fs: '<rect x="9" y="2.8" width="6" height="11.4" rx="3"/>', s: '<path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 17.8v3.4"/>' }),
+  cadeado: s('util', 'glifo', { fs: '<rect x="5.2" y="10.6" width="13.6" height="10" rx="1.6"/>', s: '<path d="M8.4 10.6V7.8a3.6 3.6 0 0 1 7.2 0v2.8"/>', si: '<path d="M12 14.4v2.4"/>' }),
+  folha: s('util', 'glifo', { s: '<path d="M6 3.4h8l4.4 4.4v12.8H6zM14 3.4v4.4h4.4"/>', si: '<path d="M9 12.4h6M9 16h6"/>' }),
+  data: s('util', 'glifo', { s: '<rect x="3.6" y="5" width="16.8" height="15.6" rx="2"/><path d="M8 2.8v4M16 2.8v4M3.6 10h16.8"/>', k: '<rect x="7.2" y="13.2" width="3.2" height="3.2" rx=".6"/>' }),
+  moeda: s('util', 'glifo', { s: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>' }),
+  lista: s('util', 'glifo', { s: '<path d="M9 6h11M9 12h11M9 18h11"/>', k: '<circle cx="4.6" cy="6" r="1.3"/><circle cx="4.6" cy="12" r="1.3"/><circle cx="4.6" cy="18" r="1.3"/>' }),
+  grafico: s('util', 'glifo', { s: '<path d="M4 3.6v16.8h16.4M8.6 16.4v-4M13 16.4V8.4M17.4 16.4v-6"/>' }),
+  celular: s('util', 'glifo', { s: '<rect x="6.4" y="2.6" width="11.2" height="18.8" rx="2.2"/>', si: '<path d="M10.6 18.2h2.8"/>' }),
+});
+
+// Nomes de antes (os 39 de hoje e os provisórios das telas de grupo) continuam valendo: cada um abre o desenho novo
+// que tomou o lugar dele (seção 7.6 da especificação). Assim nenhuma tela fica com ícone quebrado.
+const APELIDOS = Object.freeze({
+  casa: 'inicio', carrinho: 'sacoDeCimento', equipe: 'turma', grade: 'pontos', tijolo: 'tijolos', ajustes: 'chaveDeBoca',
+  documento: 'folha', calendario: 'data', loja: 'deposito', mensagem: 'balao', obra: 'placaDeObra',
+  pontosDaObra: 'balde', fotos: 'fotoRevelada', planta: 'plantaEnrolada', listaDeObras: 'predios', maleta: 'martelo',
+  recibo: 'notaFiscal', cedula: 'envelope', agenda: 'despertador', planilha: 'tabela', imagem: 'filme',
+  galeria: 'pilhaDeFotos', cano: 'tomada', livro: 'colher', caixaArquivo: 'gaveteiro', obras: 'guindaste',
+});
+
+const CAMADAS = ['b', 'f', 'd', 'x', 's', 'si', 'sl', 'k'];
+const corpos = new Map();
+
+function corpoDoDesenho(nome) {
+  let corpo = corpos.get(nome);
+  if (corpo !== undefined) return corpo;
+  const i = DESENHOS[nome];
+  const dentro = {
+    b: i.b || '',
+    f: (i.fs || '') + (i.f || ''),
+    d: (i.d || '') + (i.ds || ''),
+    x: (i.x || '') + (i.xs || ''),
+    s: (i.fs || '') + (i.s || '') + (i.xs || '') + (i.ds || ''),
+    si: i.si || '',
+    sl: i.sl || '',
+    k: i.k || '',
+  };
+  corpo = CAMADAS.map((c) => (dentro[c] ? `<g class="ic-${c}">${dentro[c]}</g>` : '')).join('');
+  if (i.rot) corpo = `<g transform="rotate(${i.rot} 12 12)">${corpo}</g>`;
+  corpos.set(nome, corpo);
+  return corpo;
 }
 
-/** Nomes dos ícones que existem. */
-export const ICONES = Object.freeze(Object.keys(DESENHOS));
+/** O nome do desenho que o ícone usa: o próprio, o novo de um nome de antes, ou null quando não existe. */
+export function nomeDoIcone(nome) {
+  if (typeof nome !== 'string') return null;
+  if (Object.hasOwn(DESENHOS, nome)) return nome;
+  if (Object.hasOwn(APELIDOS, nome)) return APELIDOS[nome];
+  return null;
+}
+
+/** A família de cor do ícone (o grupo da primeira tela, 'tijolo', 'tipo' ou 'util'). */
+export function familiaDoIcone(nome) {
+  const chave = nomeDoIcone(nome);
+  return chave ? DESENHOS[chave].fam : 'util';
+}
+
+/** O papel do desenho: 'grupo', 'funcao', 'tipo' ou 'glifo' (null quando o nome não existe). */
+export function papelDoIcone(nome) {
+  const chave = nomeDoIcone(nome);
+  return chave ? DESENHOS[chave].papel : null;
+}
+
+/**
+ * Ícone em SVG, em camadas (decorativo: aria-hidden). nomes: ver DESENHOS e APELIDOS neste arquivo.
+ * Nome que não existe cai no glifo "info", sem aviso; o atributo data-ic-falta marca o nome pedido (os testes olham).
+ */
+export function icone(nome, classe = '') {
+  const chave = nomeDoIcone(nome);
+  const usado = chave || 'info';
+  const falta = chave ? '' : ` data-ic-falta="${esc(nome)}"`;
+  return cru(`<svg class="icone ic fam-${DESENHOS[usado].fam}${classe ? ` ${esc(classe)}` : ''}" data-ic="${usado}"${falta} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">${corpoDoDesenho(usado)}</svg>`);
+}
+
+/** Os desenhos que existem (um símbolo por nome; o mostruário #kit mostra todos). */
+export const DESENHOS_DE_ICONES = Object.freeze(Object.keys(DESENHOS));
+
+/** Os nomes de antes que continuam valendo, com o desenho novo de cada um. */
+export const APELIDOS_DE_ICONES = APELIDOS;
+
+/** Todos os nomes que icone() entende: os desenhos e os nomes de antes (nenhum nome sumiu). */
+export const ICONES = Object.freeze([...DESENHOS_DE_ICONES, ...Object.keys(APELIDOS)]);
 
 /** Logo VLR em SVG. As letras usam a cor do texto; a barra usa o degradê da marca. */
 export function logo(classe = '') {
@@ -358,7 +778,7 @@ export function lista(itens) {
     const fim = comLado || comSelo
       ? html`<span class="lista-fim">${comSelo ? html`<span class="selos">${i.selos}</span>` : ''}${comLado ? html`<span class="lista-lado">${i.lado}</span>` : ''}</span>`
       : '';
-    const dentro = html`${i.icone ? html`<span class="lista-icone">${icone(i.icone)}</span>` : ''}
+    const dentro = html`${i.icone ? html`<span class="lista-icone azulejo g-${familiaDoIcone(i.icone)}">${icone(i.icone)}</span>` : ''}
       <span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">${i.titulo}</span>${i.sub ? html`<span class="lista-sub">${i.sub}</span>` : ''}</span>
       ${fim}</span>
       ${i.acao || i.href ? html`<span class="lista-seta">${icone('avancar')}</span>` : ''}`;
@@ -422,7 +842,7 @@ export function progresso(o) {
  * @param {{icone?: string, titulo: string, texto?: string, acoes?: Trecho|Trecho[]}} o
  */
 export function vazio(o) {
-  return html`<div class="vazio"><div class="vazio-icone">${icone(o.icone || 'obra')}</div><h2>${o.titulo}</h2>${o.texto ? html`<p class="mudo">${o.texto}</p>` : ''}${o.acoes ? html`<div class="vazio-acoes">${o.acoes}</div>` : ''}</div>`;
+  return html`<div class="vazio"><div class="vazio-icone azulejo g-${familiaDoIcone(o.icone || 'obra')}">${icone(o.icone || 'obra')}</div><h2>${o.titulo}</h2>${o.texto ? html`<p class="mudo">${o.texto}</p>` : ''}${o.acoes ? html`<div class="vazio-acoes">${o.acoes}</div>` : ''}</div>`;
 }
 
 /**
@@ -541,7 +961,7 @@ export function secao(titulo, conteudo, lado) {
 export function tijolosComIcone(n, texto) {
   const q = Math.round(Number(n) || 0);
   const escrito = texto !== undefined && texto !== null ? texto : (q === 1 ? '1 Tijolo do app' : `${numero(q, 0)} Tijolos do app`);
-  return html`<span class="tijolos-com-icone">${icone('tijolo')}<span>${escrito}</span></span>`;
+  return html`<span class="tijolos-com-icone">${icone('tijolos')}<span>${escrito}</span></span>`;
 }
 
 export function linhaValor(rotulo, valor, selos) {
@@ -914,7 +1334,7 @@ export function abrirFolhaDeTrava(trava) {
   const aberta = folha({
     titulo: trava.titulo,
     conteudo: html`<div class="pilha" data-folha-de-trava="${trava.aguardando ? 'aguardando' : 'comprar'}">
-      <p class="folha-texto tijolos-texto-com-icone">${icone('tijolo')}<span>${trava.texto}</span></p>
+      <p class="folha-texto tijolos-texto-com-icone">${icone('tijolos')}<span>${trava.texto}</span></p>
       ${trava.aguardando ? html`<p>${etiqueta('aguardando o titular', 'alerta')}</p>` : ''}
       <div class="folha-acoes">
         ${botoes}
@@ -940,7 +1360,7 @@ export function confirmarGasto(o) {
   const f = folha({
     titulo: o.titulo,
     conteudo: html`<div class="pilha" data-confirmar-gasto>
-      <p class="folha-texto tijolos-texto-com-icone">${icone('tijolo')}<span>${o.texto || ''}</span></p>
+      <p class="folha-texto tijolos-texto-com-icone">${icone('tijolos')}<span>${o.texto || ''}</span></p>
       <div class="folha-acoes">
         ${botao({ rotulo: o.sim || 'Usar', acao: 'usar-tijolos', tipo: 'primario', largo: true })}
         ${botao({ rotulo: o.nao || 'Agora não', acao: 'nao-usar', tipo: 'secundario', largo: true })}

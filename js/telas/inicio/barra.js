@@ -33,6 +33,7 @@ import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
 import { entenderIntencao, atalhosDoTexto } from '../../nucleo/intencao.js';
+import { lerLazerDaFrase } from '../../nucleo/calculadora.js';
 import { painelDaObra } from '../../nucleo/painel.js';
 import { obraUsaExemplo } from '../../nucleo/orcamento.js';
 import {
@@ -75,9 +76,6 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   soFoto: 'Com o seu papel, aqui vai foto (do material ou da obra). PDF de nota, de projeto e de documento fica com quem cuida disso.',
 });
 
-// Desenho do clipe do anexo (escrito aqui, não vem de fora).
-const ICONE_CLIPE = '<svg class="icone" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11.5l-7.8 7.8a5 5 0 01-7.1-7.1l8.5-8.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4L15 6.9"/></svg>';
-
 const ID_DO_CAMPO = 'barra-texto';
 const LINHAS_DO_CAMPO = 4;
 
@@ -93,7 +91,7 @@ function htmlDaBarra() {
     <div class="zap-pensando" data-barra-pensando></div>
     <div class="zap-linhas" data-barra-linhas>${linhaDaVoz()}<span data-barra-privacidade></span></div>
     <div class="zap-linha">
-      <button class="zap-botao" type="button" data-acao="barra-anexo" aria-label="Anexar arquivo" title="Anexar arquivo">${cru(ICONE_CLIPE)}</button>
+      <button class="zap-botao" type="button" data-acao="barra-anexo" aria-label="Anexar arquivo" title="Anexar arquivo">${icone('clipe')}</button>
       <div class="zap-campo">
         <label class="so-leitor" for="${ID_DO_CAMPO}">${TEXTOS_DA_BARRA.campo}</label>
         <textarea class="zap-texto" id="${ID_DO_CAMPO}" name="mensagem" rows="1" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="${TEXTOS_DA_BARRA.campo}"></textarea>
@@ -315,8 +313,8 @@ function semPermissao(ctx, todas) {
 
 function botoesSemObra(todas) {
   return html`<div class="folha-acoes">
-    ${todas.length ? botao({ rotulo: 'Escolher a obra', acao: 'trocar', icone: 'obra', largo: true }) : ''}
-    ${botao({ rotulo: 'Criar obra', acao: 'criar-obra', icone: 'mais', tipo: todas.length ? 'secundario' : 'primario', largo: true })}
+    ${todas.length ? botao({ rotulo: 'Escolher a obra', acao: 'trocar', icone: 'trocar', largo: true }) : ''}
+    ${botao({ rotulo: 'Criar obra', acao: 'criar-obra', icone: 'pa', tipo: todas.length ? 'secundario' : 'primario', largo: true })}
   </div>`;
 }
 
@@ -370,19 +368,22 @@ export async function entenderTexto(texto, o) {
   const ctx = c.daObra;
   const itens = ctx ? (await lerDaObra(ctx.obraId, ['itens'])).itens : [];
   const hoje = tempo.diaLocal();
-  const catalogo = await bases.materiaisOuNada();
+  const [catalogo, lazer] = await Promise.all([bases.materiaisOuNada(), bases.lazerOuNada()]);
   const [leituraDaObra, pedido] = await Promise.all([obras.lerFrase(texto), Promise.resolve(lerPedidoEscrito(texto, itens, hoje, catalogo))]);
+  // O resto do terreno (área de lazer, decisão do dono, 06/12/2026): só a lista fechada de dados/lazer.json.
+  const doLazer = lazer ? lerLazerDaFrase(texto, lazer) : { itens: [], negados: [], nada: false };
+  const falaDeLazer = doLazer.itens.length > 0 || doLazer.nada;
   // A função do app ou o número da obra que o texto pede (regras do app, js/nucleo/comandos.js).
   const obrasDaPessoa = obrasParaComando(c);
   const comando = lerComando(texto, COMANDOS, obrasDaPessoa);
   const numero = perguntaDeNumero(texto);
   const funcao = numero || comando.funcoes[0] || null;
-  let tipo = entenderIntencao(texto, { linhasDoPedido: pedido.linhas, tipoDaObra: leituraDaObra.lido.tipo, citado: leituraDaObra.lido.citado, funcao });
+  let tipo = entenderIntencao(texto, { linhasDoPedido: pedido.linhas, tipoDaObra: leituraDaObra.lido.tipo, citado: leituraDaObra.lido.citado, funcao, lazer: falaDeLazer });
   // O texto cita uma obra da pessoa pelo nome ("a planilha da Casa da Rua 3", "quanto gastei na Casa da Rua 3?") e
   // pede uma função ou um número dela: o "casa" do nome não é obra nova.
   if (comando.obra && funcao && !pedido.linhas.length && (tipo === 'obra' || tipo === 'pergunta')) tipo = 'abrir';
   const podePedir = Boolean(ctx && ctx.pode('pedirMaterial'));
-  const resultado = { tipo, texto, leituraDaObra, entendidoDaIA: null, linhas: pedido.linhas, paraQuando: pedido.paraQuando, urgente: pedido.urgente, leitura: LEITURA.regras, aviso: '' };
+  const resultado = { tipo, texto, leituraDaObra, entendidoDaIA: null, linhas: pedido.linhas, paraQuando: pedido.paraQuando, urgente: pedido.urgente, leitura: LEITURA.regras, aviso: '', falaDeLazer };
   const iaLigada = await iaLigadaAgora();
 
   // Abrir uma função ou pergunta de número (e a pergunta ou o texto que as regras não entenderam): com a IA ligada,
@@ -434,7 +435,7 @@ export async function entenderTexto(texto, o) {
     };
     if (tipo === 'obra') {
       const [modelos, composicoes, pessoas] = await Promise.all([bases.modelos(), bases.composicoes(), nomesDasPessoasDaConta()]);
-      const r = await ia.entenderFrase(texto, modelos, { composicoes, pessoas, ...ganchos });
+      const r = await ia.entenderFrase(texto, modelos, { composicoes, pessoas, lazer, ...ganchos });
       if (r && r.ok && r.entendido) {
         resultado.entendidoDaIA = r.entendido;
         resultado.leituraDaObra = await obras.lerEntendido(r.entendido);
@@ -922,7 +923,8 @@ async function seguirOpcao(opcao, o) {
  */
 function preencherCalculadora(resultado, o) {
   const calculadora = document.querySelector('#tela [data-calculadora]');
-  if (!calculadora || !resultado.leituraDaObra || !resultado.leituraDaObra.modelo) return false;
+  // Sem tipo de obra, a calculadora ainda recebe a área de lazer ("quero um jardim e uma ducha").
+  if (!calculadora || !resultado.leituraDaObra || (!resultado.leituraDaObra.modelo && !resultado.falaDeLazer)) return false;
   const reler = resultado.entendidoDaIA
     ? (respostas) => obras.lerEntendido(resultado.entendidoDaIA, null, respostas)
     : (respostas) => obras.lerFrase(resultado.texto, null, respostas);
@@ -1009,7 +1011,7 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
       <p class="mudo" data-entendi-texto>${texto}</p>
       ${lista([
     podePedir ? { titulo: 'Pedir material', sub: 'Vira um pedido para conferir', icone: 'carrinho', acao: 'escolha-pedir' } : null,
-    { titulo: 'Criar obra', sub: 'O texto vira a frase da obra', icone: 'obra', acao: 'escolha-obra' },
+    { titulo: 'Criar obra', sub: 'O texto vira a frase da obra', icone: 'pa', acao: 'escolha-obra' },
     podePerguntar ? { titulo: 'Perguntar', sub: 'Procura na obra: projeto, guias e lista', icone: 'info', acao: 'escolha-perguntar' } : null,
     ...(resultado.atalhos || []).map((a) => ({ titulo: a.rotulo, sub: 'Abre a tela da obra', icone: a.icone, acao: 'ir-atalho', dados: { rota: a.rota } })),
   ].filter(Boolean))}

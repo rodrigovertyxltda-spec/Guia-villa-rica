@@ -1,0 +1,706 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "observacao": "O que fazer com o resto do terreno (decisão do dono, 06/12/2026): itens de área de lazer sugeridos pelo padrão da casa, com o tamanho de cada um. Tamanhos e itens são referência de conforto, pensados com bom senso de mestre de obras, para estimar o custo e desenhar o estudo de ocupação do terreno. Não é projeto nem regra: quem decide é a pessoa, com o profissional dela.",
+  "campos": "folga: fração do espaço livre que fica livre para circular (referência de conforto). itens: a lista fechada do que a calculadora conhece; modelo: o tipo de obra que dá o custo (dados/modelos ou os modelos deste arquivo); medidas: o campo do modelo que recebe cada medida do tamanho; palavras: como a pessoa fala (sem acento). padroes: para cada padrão de acabamento, os itens sugeridos com tamanho, parâmetros do modelo, área livre mínima para caber e prioridade (quando não cabe tudo, sai primeiro o de menor prioridade). tamanho.tipo: lados (largura e comprimento de mínimo a máximo, em metros; margem é o piso em volta que o item já traz), fracao (parte do espaço que sobra, com mínimo e máximo em m²), contorno (faixa em volta da casa), perimetro (em volta do terreno), frente (faixa na frente do terreno, fora dele), unidade (peça pequena, com o lado do quadrado que ocupa). espacos: distâncias do desenho em metros (passagem entre a casa e o fundo, entre um item e outro, da divisa; frenteDaCasa: o máximo de espaço desenhado na frente da casa; proporcaoSuposta: quando a pessoa dá só a área do terreno, o desenho supõe o comprimento igual à frente vezes esse número).",
+  "folga": {
+    "fracao": 0.3,
+    "texto": "Uns 30% do espaço livre ficam livres para circular. É referência de conforto, não regra."
+  },
+  "espacos": {
+    "texto": "Distâncias do desenho, em metros (referência de conforto para o estudo, não regra).",
+    "passagem": 1,
+    "entreItens": 0.5,
+    "divisa": 0.5,
+    "frenteDaCasa": 2,
+    "proporcaoSuposta": 2.5
+  },
+  "passo": 0.5,
+  "itens": [
+    {
+      "chave": "area-churrasqueira",
+      "nome": "Área de churrasqueira coberta",
+      "local": "Área de churrasqueira",
+      "modelo": "area-gourmet",
+      "medidas": {
+        "area": "area"
+      },
+      "cor": "telha",
+      "palavras": [
+        "churrasqueira",
+        "churrasqueirinha",
+        "area de churrasco",
+        "espaco de churrasco",
+        "quiosque"
+      ],
+      "tamanho": {
+        "tipo": "lados",
+        "largura": [
+          3,
+          4
+        ],
+        "comprimento": [
+          3,
+          5
+        ]
+      },
+      "parametros": {
+        "churrasqueira": true,
+        "bancada": 2,
+        "banheiros": 0
+      },
+      "areaMinimaLivre": 20,
+      "prioridade": 70,
+      "complemento": "com churrasqueira, bancada e pia"
+    },
+    {
+      "chave": "area-gourmet",
+      "nome": "Área gourmet",
+      "local": "Área gourmet",
+      "modelo": "area-gourmet",
+      "medidas": {
+        "area": "area"
+      },
+      "cor": "telha",
+      "palavras": [
+        "area gourmet",
+        "espaco gourmet",
+        "gourmet",
+        "forno a lenha",
+        "forno de pizza",
+        "forno de barro"
+      ],
+      "tamanho": {
+        "tipo": "lados",
+        "largura": [
+          5,
+          6
+        ],
+        "comprimento": [
+          6,
+          7
+        ]
+      },
+      "parametros": {
+        "churrasqueira": true,
+        "forno": true,
+        "bancada": 4,
+        "banheiros": 1
+      },
+      "areaMinimaLivre": 70,
+      "prioridade": 75,
+      "complemento": "com churrasqueira, forno, bancada e cozinha de apoio"
+    },
+    {
+      "chave": "piscina",
+      "nome": "Piscina",
+      "local": "Piscina",
+      "modelo": "piscina",
+      "medidas": {
+        "largura": "largura",
+        "comprimento": "comprimento"
+      },
+      "cor": "agua",
+      "palavras": [
+        "piscina",
+        "piscininha",
+        "prainha"
+      ],
+      "tamanho": {
+        "tipo": "lados",
+        "largura": [
+          3,
+          3.5
+        ],
+        "comprimento": [
+          5,
+          7
+        ],
+        "margem": 1.2
+      },
+      "parametros": {},
+      "areaMinimaLivre": 60,
+      "prioridade": 90,
+      "complemento": "com piso em volta"
+    },
+    {
+      "chave": "jardim",
+      "nome": "Jardim",
+      "local": "Jardim",
+      "modelo": "jardim",
+      "medidas": {
+        "area": "area"
+      },
+      "cor": "grama",
+      "palavras": [
+        "jardim",
+        "jardinzinho",
+        "gramado",
+        "grama",
+        "paisagismo",
+        "canteiro",
+        "canteiros"
+      ],
+      "tamanho": {
+        "tipo": "fracao",
+        "fracao": 0.5,
+        "minimo": 8,
+        "maximo": 120
+      },
+      "parametros": {
+        "canteiro": 0.2,
+        "iluminacao": false
+      },
+      "areaMinimaLivre": 10,
+      "prioridade": 60,
+      "complemento": "de grama com canteiro"
+    },
+    {
+      "chave": "ducha",
+      "nome": "Ducha",
+      "local": "Ducha",
+      "modelo": "ducha",
+      "medidas": {
+        "quantidade": "quantidade"
+      },
+      "cor": "agua-clara",
+      "palavras": [
+        "ducha",
+        "duchinha",
+        "chuveirao",
+        "chuveiro de piscina",
+        "chuveiro externo"
+      ],
+      "tamanho": {
+        "tipo": "unidade",
+        "quantidade": 1,
+        "lado": 1.5
+      },
+      "parametros": {},
+      "areaMinimaLivre": 10,
+      "prioridade": 40,
+      "complemento": "externa, com base de piso"
+    },
+    {
+      "chave": "deck",
+      "nome": "Deck de madeira",
+      "local": "Deck",
+      "modelo": "deck",
+      "medidas": {
+        "area": "area"
+      },
+      "cor": "madeira",
+      "palavras": [
+        "deck",
+        "deque",
+        "deck de madeira"
+      ],
+      "tamanho": {
+        "tipo": "lados",
+        "largura": [
+          3,
+          4
+        ],
+        "comprimento": [
+          4,
+          6
+        ]
+      },
+      "parametros": {},
+      "areaMinimaLivre": 40,
+      "prioridade": 45,
+      "complemento": ""
+    },
+    {
+      "chave": "calcada-em-volta",
+      "nome": "Calçada em volta da casa",
+      "local": "Calçada em volta da casa",
+      "modelo": "calcada",
+      "medidas": {
+        "area": "area"
+      },
+      "cor": "calcada",
+      "palavras": [
+        "calcada em volta",
+        "calcada em torno",
+        "calcada lateral",
+        "passeio em volta",
+        "piso em volta da casa"
+      ],
+      "tamanho": {
+        "tipo": "contorno",
+        "largura": 0.8
+      },
+      "parametros": {},
+      "areaMinimaLivre": 15,
+      "prioridade": 80,
+      "complemento": "de 80 cm"
+    },
+    {
+      "chave": "garagem",
+      "nome": "Garagem coberta",
+      "local": "Garagem coberta",
+      "modelo": "garagem",
+      "medidas": {
+        "area": "area"
+      },
+      "cor": "concreto",
+      "palavras": [
+        "garagem",
+        "abrigo de carro",
+        "abrigo para carro",
+        "vaga coberta",
+        "cobertura de carro"
+      ],
+      "tamanho": {
+        "tipo": "lados",
+        "largura": [
+          3,
+          3.5
+        ],
+        "comprimento": [
+          5,
+          6
+        ]
+      },
+      "parametros": {
+        "vagas": 1,
+        "comodo": false,
+        "banheiros": 0
+      },
+      "areaMinimaLivre": 25,
+      "prioridade": 85,
+      "complemento": "para 1 carro"
+    },
+    {
+      "chave": "muro",
+      "nome": "Muro em volta do terreno",
+      "local": "Muro do terreno",
+      "modelo": "muro",
+      "medidas": {
+        "comprimento": "comprimento"
+      },
+      "cor": "muro",
+      "palavras": [
+        "muro",
+        "murar",
+        "fechar o terreno",
+        "fechamento do terreno",
+        "murada"
+      ],
+      "tamanho": {
+        "tipo": "perimetro"
+      },
+      "parametros": {
+        "altura": 2
+      },
+      "areaMinimaLivre": 0,
+      "prioridade": 95,
+      "complemento": "de 2 m de altura"
+    },
+    {
+      "chave": "calcada-frente",
+      "nome": "Calçada da frente",
+      "local": "Calçada da frente",
+      "modelo": "calcada",
+      "medidas": {
+        "area": "area"
+      },
+      "cor": "calcada",
+      "palavras": [
+        "calcada da frente",
+        "passeio da frente",
+        "calcada de fora",
+        "passeio publico"
+      ],
+      "tamanho": {
+        "tipo": "frente",
+        "largura": 1.5
+      },
+      "parametros": {},
+      "areaMinimaLivre": 0,
+      "prioridade": 90,
+      "complemento": ""
+    }
+  ],
+  "padroes": {
+    "economico": [
+      {
+        "item": "calcada-em-volta",
+        "prioridade": 80,
+        "tamanho": {
+          "tipo": "contorno",
+          "largura": 0.8
+        },
+        "complemento": "de 80 cm",
+        "areaMinimaLivre": 15
+      },
+      {
+        "item": "area-churrasqueira",
+        "prioridade": 70,
+        "tamanho": {
+          "tipo": "lados",
+          "largura": [
+            3,
+            3.5
+          ],
+          "comprimento": [
+            3,
+            4
+          ]
+        },
+        "parametros": {
+          "churrasqueira": true,
+          "bancada": 1.5,
+          "banheiros": 0
+        },
+        "areaMinimaLivre": 25
+      },
+      {
+        "item": "jardim",
+        "prioridade": 60,
+        "tamanho": {
+          "tipo": "fracao",
+          "fracao": 0.5,
+          "minimo": 8,
+          "maximo": 80
+        },
+        "parametros": {
+          "canteiro": 0.15,
+          "iluminacao": false
+        },
+        "complemento": "de grama com um canteiro",
+        "areaMinimaLivre": 10
+      },
+      {
+        "item": "ducha",
+        "prioridade": 40,
+        "areaMinimaLivre": 15
+      }
+    ],
+    "medio": [
+      {
+        "item": "piscina",
+        "prioridade": 90,
+        "tamanho": {
+          "tipo": "lados",
+          "largura": [
+            3,
+            3.5
+          ],
+          "comprimento": [
+            5,
+            7
+          ],
+          "margem": 1.2
+        },
+        "complemento": "com calçada em volta",
+        "areaMinimaLivre": 60
+      },
+      {
+        "item": "area-churrasqueira",
+        "prioridade": 80,
+        "tamanho": {
+          "tipo": "lados",
+          "largura": [
+            4,
+            4
+          ],
+          "comprimento": [
+            4,
+            5
+          ]
+        },
+        "parametros": {
+          "churrasqueira": true,
+          "bancada": 2.5,
+          "banheiros": 0
+        },
+        "seCouber": {
+          "campo": "banheiros",
+          "valor": 1,
+          "areaMinima": 18,
+          "complemento": "mais um banheirinho"
+        },
+        "areaMinimaLivre": 30
+      },
+      {
+        "item": "jardim",
+        "prioridade": 60,
+        "tamanho": {
+          "tipo": "fracao",
+          "fracao": 0.6,
+          "minimo": 10,
+          "maximo": 150
+        },
+        "parametros": {
+          "canteiro": 0.25,
+          "iluminacao": false
+        },
+        "complemento": "de grama com canteiros",
+        "areaMinimaLivre": 10
+      },
+      {
+        "item": "ducha",
+        "prioridade": 40,
+        "areaMinimaLivre": 60
+      }
+    ],
+    "alto": [
+      {
+        "item": "piscina",
+        "prioridade": 90,
+        "tamanho": {
+          "tipo": "lados",
+          "largura": [
+            4,
+            5
+          ],
+          "comprimento": [
+            8,
+            10
+          ],
+          "margem": 1.5
+        },
+        "parametros": {
+          "prainha": true
+        },
+        "complemento": "com prainha e piso em volta",
+        "areaMinimaLivre": 120
+      },
+      {
+        "item": "area-gourmet",
+        "prioridade": 85,
+        "tamanho": {
+          "tipo": "lados",
+          "largura": [
+            5,
+            5.5
+          ],
+          "comprimento": [
+            6,
+            7
+          ]
+        },
+        "parametros": {
+          "churrasqueira": true,
+          "forno": true,
+          "bancada": 4,
+          "banheiros": 1
+        },
+        "areaMinimaLivre": 70
+      },
+      {
+        "item": "jardim",
+        "prioridade": 60,
+        "tamanho": {
+          "tipo": "fracao",
+          "fracao": 0.7,
+          "minimo": 15,
+          "maximo": 300
+        },
+        "parametros": {
+          "canteiro": 0.3,
+          "iluminacao": true
+        },
+        "complemento": "com paisagismo e iluminação",
+        "areaMinimaLivre": 15
+      },
+      {
+        "item": "deck",
+        "prioridade": 50,
+        "tamanho": {
+          "tipo": "lados",
+          "largura": [
+            3,
+            4
+          ],
+          "comprimento": [
+            4,
+            6
+          ]
+        },
+        "areaMinimaLivre": 60
+      },
+      {
+        "item": "ducha",
+        "prioridade": 40,
+        "areaMinimaLivre": 40
+      }
+    ]
+  },
+  "modelos": [
+    {
+      "exemplo": true,
+      "aviso": "exemplo, a revisar por engenheiro",
+      "tipo": "jardim",
+      "nome": "Jardim",
+      "campos": [
+        {
+          "campo": "area",
+          "rotulo": "Área do jardim",
+          "tipo": "numero",
+          "unidade": "m²",
+          "obrigatorio": true,
+          "minimo": 2,
+          "maximo": 3000
+        },
+        {
+          "campo": "canteiro",
+          "rotulo": "Parte em canteiro (de 0 a 0,6)",
+          "tipo": "numero",
+          "padrao": 0.2,
+          "minimo": 0,
+          "maximo": 0.6
+        },
+        {
+          "campo": "iluminacao",
+          "rotulo": "Iluminação de jardim",
+          "tipo": "sim-nao",
+          "padrao": false
+        }
+      ],
+      "derivados": {
+        "areaCanteiro": "area * canteiro",
+        "areaGrama": "area - areaCanteiro",
+        "pontosDeLuz": "se(iluminacao, teto(area / 12) + 1, 0)"
+      },
+      "locais": [
+        {
+          "chave": "jardim",
+          "nome": "Jardim",
+          "tipo": "externo"
+        }
+      ],
+      "etapas": [
+        {
+          "servico": "limpeza-terreno",
+          "ordem": 1,
+          "onde": [
+            "jardim"
+          ],
+          "medida": "area"
+        },
+        {
+          "servico": "iluminacao-jardim",
+          "ordem": 2,
+          "onde": [
+            "jardim"
+          ],
+          "medida": "pontosDeLuz"
+        },
+        {
+          "servico": "plantio-grama",
+          "ordem": 3,
+          "onde": [
+            "jardim"
+          ],
+          "medida": "areaGrama"
+        },
+        {
+          "servico": "canteiro-plantas",
+          "ordem": 3,
+          "onde": [
+            "jardim"
+          ],
+          "medida": "areaCanteiro"
+        }
+      ]
+    },
+    {
+      "exemplo": true,
+      "aviso": "exemplo, a revisar por engenheiro",
+      "tipo": "ducha",
+      "nome": "Ducha externa",
+      "campos": [
+        {
+          "campo": "quantidade",
+          "rotulo": "Quantas duchas",
+          "tipo": "inteiro",
+          "obrigatorio": true,
+          "padrao": 1,
+          "minimo": 1,
+          "maximo": 4
+        }
+      ],
+      "derivados": {
+        "base": "quantidade * 1.5"
+      },
+      "locais": [
+        {
+          "chave": "ducha",
+          "nome": "Ducha",
+          "tipo": "externo"
+        }
+      ],
+      "etapas": [
+        {
+          "servico": "contrapiso",
+          "ordem": 1,
+          "onde": [
+            "ducha"
+          ],
+          "medida": "base"
+        },
+        {
+          "servico": "ducha-externa",
+          "ordem": 2,
+          "onde": [
+            "ducha"
+          ],
+          "medida": "quantidade"
+        },
+        {
+          "servico": "piso-externo",
+          "ordem": 3,
+          "onde": [
+            "ducha"
+          ],
+          "medida": "base"
+        }
+      ]
+    },
+    {
+      "exemplo": true,
+      "aviso": "exemplo, a revisar por engenheiro",
+      "tipo": "deck",
+      "nome": "Deck de madeira",
+      "campos": [
+        {
+          "campo": "area",
+          "rotulo": "Área do deck",
+          "tipo": "numero",
+          "unidade": "m²",
+          "obrigatorio": true,
+          "minimo": 2,
+          "maximo": 200
+        }
+      ],
+      "locais": [
+        {
+          "chave": "deck",
+          "nome": "Deck",
+          "tipo": "externo"
+        }
+      ],
+      "etapas": [
+        {
+          "servico": "compactacao",
+          "ordem": 1,
+          "onde": [
+            "deck"
+          ],
+          "medida": "area"
+        },
+        {
+          "servico": "deck-madeira",
+          "ordem": 2,
+          "onde": [
+            "deck"
+          ],
+          "medida": "area"
+        }
+      ]
+    }
+  ]
+}

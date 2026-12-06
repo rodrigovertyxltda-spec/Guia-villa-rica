@@ -34,7 +34,7 @@ async function renderCasa(ctx, casaId) {
   const obras = emOrdem([...vistas.values()]);
   if (!casa || casa.removido || !obras.length) {
     ctx.mostrar(vazio({
-      icone: 'casa',
+      icone: 'chaveDaCasa',
       titulo: 'Casa não encontrada',
       texto: 'Ela pode ter sido apagada deste aparelho, ou você não participa de nenhuma obra dela.',
       acoes: botao({ rotulo: 'Ir para as minhas obras', href: '#inicio', tipo: 'secundario' }),
@@ -99,7 +99,7 @@ export const rotas = [
     titulo: 'Casa',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Casa', sub: 'Memória da casa: projetos, fotos, notas e garantias', icone: 'casa', ordem: 70, rota: (obra) => (obra.casa ? `casa-${obra.casa}` : null) },
+    menu: { rotulo: 'Casa', sub: 'Memória da casa: projetos, fotos, notas e garantias', icone: 'chaveDaCasa', ordem: 70, rota: (obra) => (obra.casa ? `casa-${obra.casa}` : null) },
     render: renderCasa,
   },
   {
@@ -107,7 +107,7 @@ export const rotas = [
     titulo: 'Previsto',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Cronograma previsto', sub: 'Previsto × realizado, mês a mês', icone: 'grafico', ordem: 5.5, se: (ctx) => Boolean(ctx.obra && previstoDaObra(ctx.obra).length) },
+    menu: { rotulo: 'Cronograma previsto', sub: 'Previsto × realizado, mês a mês', icone: 'curva', ordem: 5.5, se: (ctx) => Boolean(ctx.obra && previstoDaObra(ctx.obra).length) },
     render: renderPrevisto,
   },
   { padrao: /^conteudo-atualizar$/, titulo: 'Conteúdo novo', simulado: false, exemplo: false, render: renderAtualizar },

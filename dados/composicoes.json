@@ -912,6 +912,113 @@
         { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.08 }
       ]
     },
+    "forno-lenha": {
+      "nome": "Forno a lenha de alvenaria",
+      "disciplina": "arquitetura",
+      "unidade": "un",
+      "oQueMedir": "quantidade de fornos",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 85,
+      "diasPorUnidade": 4,
+      "insumos": [
+        { "codigo": "tijolo-refratario", "descricao": "Tijolo refratário", "unidade": "un", "categoria": "material", "porUnidade": 220 },
+        { "codigo": "tijolo-macico", "descricao": "Tijolo maciço", "unidade": "un", "categoria": "material", "porUnidade": 300 },
+        { "codigo": "argamassa-refrataria", "descricao": "Argamassa refratária (saco de 25 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 4 },
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 3 },
+        { "codigo": "cal", "descricao": "Cal hidratada (saco de 20 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.25 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 4 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 4 }
+      ]
+    },
+    "ducha-externa": {
+      "nome": "Ducha externa",
+      "disciplina": "hidraulica",
+      "unidade": "un",
+      "oQueMedir": "quantidade de duchas",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 92,
+      "diasPorUnidade": 1,
+      "insumos": [
+        { "codigo": "coluna-ducha", "descricao": "Ducha externa de coluna", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "tubo-agua", "descricao": "Tubo de PVC para água", "unidade": "m", "categoria": "material", "porUnidade": 8 },
+        { "codigo": "conexao-pvc", "descricao": "Conexão de PVC", "unidade": "un", "categoria": "material", "porUnidade": 6 },
+        { "codigo": "registro", "descricao": "Registro", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.05 },
+        { "codigo": "mo-encanador", "descricao": "Encanador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.5 }
+      ]
+    },
+    "iluminacao-jardim": {
+      "nome": "Iluminação de jardim",
+      "disciplina": "eletrica",
+      "unidade": "ponto",
+      "oQueMedir": "quantidade de luminárias de jardim",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 91,
+      "diasPorUnidade": 0.15,
+      "insumos": [
+        { "codigo": "luminaria-jardim", "descricao": "Luminária de jardim (espeto)", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "cabo-pp", "descricao": "Cabo PP para área externa", "unidade": "m", "categoria": "material", "porUnidade": 6 },
+        { "codigo": "eletroduto", "descricao": "Eletroduto corrugado", "unidade": "m", "categoria": "material", "porUnidade": 6 },
+        { "codigo": "mo-eletricista", "descricao": "Eletricista", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.15 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.1 }
+      ]
+    },
+    "deck-madeira": {
+      "nome": "Deck de madeira",
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área do deck",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 94,
+      "diasPorUnidade": 0.12,
+      "insumos": [
+        { "codigo": "deck-regua", "descricao": "Régua de madeira para deck", "unidade": "m²", "categoria": "material", "porUnidade": 1.1 },
+        { "codigo": "pontalete", "descricao": "Pontalete de madeira", "unidade": "m", "categoria": "material", "porUnidade": 3 },
+        { "codigo": "parafuso", "descricao": "Parafuso com bucha", "unidade": "un", "categoria": "material", "porUnidade": 25 },
+        { "codigo": "stain", "descricao": "Stain (preservativo para madeira)", "unidade": "L", "categoria": "material", "porUnidade": 0.25 },
+        { "codigo": "mo-carpinteiro", "descricao": "Carpinteiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.12 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.08 }
+      ]
+    },
+    "plantio-grama": {
+      "nome": "Grama em placas",
+      "disciplina": "paisagismo",
+      "unidade": "m²",
+      "oQueMedir": "área de grama",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 96,
+      "diasPorUnidade": 0.02,
+      "insumos": [
+        { "codigo": "terra-vegetal", "descricao": "Terra vegetal", "unidade": "m³", "categoria": "material", "porUnidade": 0.05 },
+        { "codigo": "grama-placa", "descricao": "Grama em placas", "unidade": "m²", "categoria": "material", "porUnidade": 1.05 },
+        { "codigo": "mo-jardineiro", "descricao": "Jardineiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.025 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.02 }
+      ]
+    },
+    "canteiro-plantas": {
+      "nome": "Canteiro com plantas",
+      "disciplina": "paisagismo",
+      "unidade": "m²",
+      "oQueMedir": "área de canteiro",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 96,
+      "diasPorUnidade": 0.1,
+      "insumos": [
+        { "codigo": "terra-vegetal", "descricao": "Terra vegetal", "unidade": "m³", "categoria": "material", "porUnidade": 0.15 },
+        { "codigo": "muda-planta", "descricao": "Muda de planta para canteiro", "unidade": "un", "categoria": "material", "porUnidade": 3 },
+        { "codigo": "mo-jardineiro", "descricao": "Jardineiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.12 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.05 }
+      ]
+    },
     "churrasqueira": {
       "nome": "Churrasqueira de alvenaria",
       "disciplina": "arquitetura",

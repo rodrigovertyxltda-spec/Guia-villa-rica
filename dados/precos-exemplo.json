@@ -130,7 +130,16 @@
       "borda-atermica": { "descricao": "Borda atérmica", "unidade": "m", "preco": 9000, "categoria": "material", "grupo": "acabamento" },
       "manta-asfaltica": { "descricao": "Manta asfáltica", "unidade": "m²", "preco": 3600, "categoria": "material", "grupo": "material básico" },
       "primer-asfaltico": { "descricao": "Primer asfáltico", "unidade": "L", "preco": 2200, "categoria": "material", "grupo": "material básico" },
-      "piso-antiderrapante": { "descricao": "Piso cerâmico antiderrapante", "unidade": "m²", "preco": 5600, "categoria": "material", "grupo": "acabamento" }
+      "piso-antiderrapante": { "descricao": "Piso cerâmico antiderrapante", "unidade": "m²", "preco": 5600, "categoria": "material", "grupo": "acabamento" },
+      "grama-placa": { "descricao": "Grama em placas", "unidade": "m²", "preco": 1200, "categoria": "material", "grupo": "agropecuária" },
+      "terra-vegetal": { "descricao": "Terra vegetal", "unidade": "m³", "preco": 12000, "categoria": "material", "grupo": "material básico" },
+      "muda-planta": { "descricao": "Muda de planta para canteiro", "unidade": "un", "preco": 1500, "categoria": "material", "grupo": "agropecuária" },
+      "luminaria-jardim": { "descricao": "Luminária de jardim (espeto)", "unidade": "un", "preco": 6500, "categoria": "material", "grupo": "elétrica" },
+      "cabo-pp": { "descricao": "Cabo PP para área externa", "unidade": "m", "preco": 650, "categoria": "material", "grupo": "elétrica" },
+      "coluna-ducha": { "descricao": "Ducha externa de coluna", "unidade": "un", "preco": 45000, "categoria": "material", "grupo": "hidráulica" },
+      "deck-regua": { "descricao": "Régua de madeira para deck", "unidade": "m²", "preco": 16000, "categoria": "material", "grupo": "madeira e telhado" },
+      "stain": { "descricao": "Stain (preservativo para madeira)", "unidade": "L", "preco": 4500, "categoria": "material", "grupo": "tintas" },
+      "mo-jardineiro": { "descricao": "Jardineiro", "unidade": "dia", "preco": 20000, "categoria": "mao-de-obra" }
     },
     "2026-12": {
       "cimento": { "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "preco": 4000, "categoria": "material", "grupo": "material básico" },
@@ -257,7 +266,16 @@
       "borda-atermica": { "descricao": "Borda atérmica", "unidade": "m", "preco": 9000, "categoria": "material", "grupo": "acabamento" },
       "manta-asfaltica": { "descricao": "Manta asfáltica", "unidade": "m²", "preco": 3700, "categoria": "material", "grupo": "material básico" },
       "primer-asfaltico": { "descricao": "Primer asfáltico", "unidade": "L", "preco": 2200, "categoria": "material", "grupo": "material básico" },
-      "piso-antiderrapante": { "descricao": "Piso cerâmico antiderrapante", "unidade": "m²", "preco": 5600, "categoria": "material", "grupo": "acabamento" }
+      "piso-antiderrapante": { "descricao": "Piso cerâmico antiderrapante", "unidade": "m²", "preco": 5600, "categoria": "material", "grupo": "acabamento" },
+      "grama-placa": { "descricao": "Grama em placas", "unidade": "m²", "preco": 1250, "categoria": "material", "grupo": "agropecuária" },
+      "terra-vegetal": { "descricao": "Terra vegetal", "unidade": "m³", "preco": 12500, "categoria": "material", "grupo": "material básico" },
+      "muda-planta": { "descricao": "Muda de planta para canteiro", "unidade": "un", "preco": 1500, "categoria": "material", "grupo": "agropecuária" },
+      "luminaria-jardim": { "descricao": "Luminária de jardim (espeto)", "unidade": "un", "preco": 6500, "categoria": "material", "grupo": "elétrica" },
+      "cabo-pp": { "descricao": "Cabo PP para área externa", "unidade": "m", "preco": 680, "categoria": "material", "grupo": "elétrica" },
+      "coluna-ducha": { "descricao": "Ducha externa de coluna", "unidade": "un", "preco": 46000, "categoria": "material", "grupo": "hidráulica" },
+      "deck-regua": { "descricao": "Régua de madeira para deck", "unidade": "m²", "preco": 16500, "categoria": "material", "grupo": "madeira e telhado" },
+      "stain": { "descricao": "Stain (preservativo para madeira)", "unidade": "L", "preco": 4600, "categoria": "material", "grupo": "tintas" },
+      "mo-jardineiro": { "descricao": "Jardineiro", "unidade": "dia", "preco": 20500, "categoria": "mao-de-obra" }
     }
   }
 }

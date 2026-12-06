@@ -1,154 +1,243 @@
 /* Estilos da área "inicio". O kit comum fica em base.css.
-   Tela inicial "como app de banco" e barra de baixo "como o WhatsApp" (decisão do dono, 06/12/2026). */
+   Cara nova "Canteiro" com a paleta "Cimento e petróleo" (decisão do dono, 06/12/2026): o cabeçalho no fundo da tela
+   com o desenho da obra, a calculadora com a fita da trena, os grupos em azulejos, o cartão da obra com a foto (ou a
+   fiada de tijolo) e a barra de baixo "como o WhatsApp". Toda cor vem das variáveis de base.css. */
 
-/* ───────── cabeçalho da tela inicial (cor da marca) ───────── */
-/* Uma linha só: marca, "Olá", saldo pequeno dos Tijolos do app, olho, sino e ajustes. Não fica grudado no alto. */
+/* ───────── cabeçalho da tela inicial ───────── */
+/* Linha 1: a marca, o saldo pequeno dos Tijolos do app, o sino e a chave das Configurações. Linha 2: a saudação.
+   Linha 3: a data e a etiqueta "versão de teste". O desenho fica atrás, no canto de baixo. Não fica grudado no alto. */
 .topo.topo-proprio {
   position: relative;
-  background: var(--degrade-botao);
-  color: var(--sobre-marca);
+  background: var(--cab-fundo);
+  color: var(--cab-texto);
   border-bottom: 0;
 }
 .topo.topo-proprio::before { display: none; }
 
 .banco {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: var(--e2);
-  padding: var(--e1) var(--e2) var(--e1) var(--e3);
-  color: #FFFFFF;
+  padding: 6px 12px 10px 16px;
+  color: var(--cab-texto);
+  --ic-linha: var(--cab-texto);
 }
-.banco :focus-visible { outline-color: #FFFFFF; }
+.cab-desenho {
+  position: absolute;
+  z-index: 0;
+  right: -6px;
+  bottom: 2px;
+  width: 124px;
+  height: 61px;
+  pointer-events: none;
+}
+.cab-desenho .cab-traco { fill: none; stroke: var(--cab-traco); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cab-desenho .cab-sol { fill: var(--cab-sol); }
 .banco-linha {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: var(--e2);
+  gap: 4px;
   min-height: 52px;
 }
-.banco-marca { padding-left: var(--e1); }
-.banco .logo { color: #FFFFFF; height: 24px; }
-/* O "l" do desenho é o degradê da marca: no fundo da marca ele fica branco. */
-.banco .logo rect { fill: #FFFFFF; }
-/* Sem reticências: com o saldo grande ou o nome comprido, o "Olá" desce para a segunda linha em vez de cortar. */
-.banco-ola {
+.banco-marca {
   flex: 1 1 0;
   min-width: 0;
-  color: #FFFFFF;
-  display: block;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 0;
 }
+.banco .logo { flex: none; height: 20px; width: auto; color: var(--cab-texto); }
+.cab-nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.saldo-lado { gap: 2px; }
 .banco-icone {
   position: relative;
-  color: #FFFFFF;
+  width: 44px;
+  height: 44px;
+  color: var(--cab-texto);
 }
-.banco-icone:hover { background: rgba(7, 10, 23, 0.22); }
+.banco-icone:hover { background: var(--cab-hover); }
+.banco-icone .ic { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); --ic-d: var(--cab-recorte); }
+.banco-icone .icone { width: 24px; height: 24px; }
 /* Quantas coisas há para fazer, em cima do sino. */
 .banco-conta {
   position: absolute;
-  top: 4px;
-  right: 2px;
-  min-width: 20px;
-  height: 20px;
+  top: 3px;
+  right: 1px;
+  min-width: 19px;
+  height: 19px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #FFFFFF;
-  color: #4A1FB8;
-  font-family: var(--fonte-rotulo);
-  font-size: var(--letra-pp);
-  font-weight: 700;
-  line-height: 20px;
+  background: var(--conta-fundo);
+  color: var(--conta-texto);
+  box-shadow: 0 0 0 2px var(--cab-fundo);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 19px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Saldo pequeno dos Tijolos do app (decisão do dono, 06/12/2026): ícone do tijolo e o número, ao lado do olho.
-   Fundo mais escuro que o da marca (o texto branco fica mais legível); saldo zero em cor de alerta. */
-.saldo-lado { gap: 2px; }
+/* Saldo pequeno dos Tijolos do app: o tijolo e o número numa pílula amarela clara; saldo zero na cor de alerta. */
 .saldo-botao {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0 12px 0 10px;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: 2px;
+  padding: 0 10px 0 7px;
   border-radius: 999px;
-  background: rgba(7, 10, 23, 0.3);
-  color: #FFFFFF;
-  font-family: var(--fonte-titulo);
-  font-size: var(--letra);
+  background: var(--tij-fundo);
+  color: var(--tij-texto);
+  box-shadow: inset 0 0 0 1.5px var(--tij-borda);
+  font-size: 15px;
   font-weight: 800;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  --ic-linha: var(--tij-texto);
 }
-.saldo-botao:hover { background: rgba(7, 10, 23, 0.42); }
 .saldo-botao .icone { width: 20px; height: 20px; flex: none; }
-.saldo-botao.saldo-zerado { background: #FFE2A8; color: #3D2600; }
-.saldo-botao.saldo-zerado:focus-visible { outline-color: #FFE2A8; }
-.saldo-olho[aria-pressed='true'] { background: rgba(7, 10, 23, 0.3); }
+.saldo-botao.saldo-zerado { background: var(--nota-alerta-fundo); box-shadow: inset 0 0 0 1.5px var(--alerta); }
 
-/* ───────── calculadora "Quanto custa a sua obra?" (cor da marca) ───────── */
+.cab-ola { position: relative; z-index: 1; padding-top: 2px; }
+.banco-ola {
+  display: block;
+  margin: 0;
+  font-size: 27px;
+  line-height: 1.12;
+  color: var(--cab-texto);
+  overflow-wrap: anywhere;
+}
+.cab-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--cab-texto2);
+}
+.cab-teste { display: inline-flex; }
+.cab-teste .selo { min-height: 22px; padding: 0 8px; font-size: 12px; }
+
+/* ───────── calculadora "Quanto custa a sua obra?" (o chamariz) ───────── */
 .calc {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--e2);
-  padding: var(--e3);
+  gap: var(--e3);
+  padding: 24px var(--e4) var(--e4);
+  overflow: hidden;
+  border: var(--borda-cartao);
   border-radius: var(--raio);
-  background: var(--degrade-botao);
-  color: #FFFFFF;
+  background: var(--painel);
+  color: var(--texto);
+  box-shadow: 0 1px 0 var(--linha), var(--sombra);
 }
-.calc :focus-visible { outline-color: #FFFFFF; }
+/* A fita da trena: amarela, com as marquinhas pequenas a cada 6 px e as grandes a cada 30 px (só enfeite). */
+.calc-trena {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 11px;
+  background:
+    repeating-linear-gradient(90deg, var(--trena-marca) 0 1.5px, transparent 1.5px 30px) 0 0 / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, var(--trena-marca) 0 1px, transparent 1px 6px) 0 0 / 100% 4px no-repeat,
+    var(--trena);
+}
 .calc-titulo {
   margin: 0;
-  font-family: var(--fonte-titulo);
-  font-size: 1.15rem;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #FFFFFF;
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--texto);
 }
+.calc-sub { margin-top: -8px; font-size: 15px; line-height: 1.35; color: var(--texto-2); }
+.calc:has([data-calc-saida]) .calc-sub { display: none; }
 .calc-form,
 .calc-form [data-calc-miolo] {
   display: flex;
   flex-direction: column;
-  gap: var(--e2);
+  gap: var(--e3);
 }
 .calc-form [data-calc-duvida]:empty { display: none; }
 .calc-rotulo {
-  font-size: var(--letra-pp);
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.01em;
-  color: #FFFFFF;
+  color: var(--texto-2);
 }
+/* Os tipos (são 7): uma fila só de pílulas que corre de lado dentro do cartão, até a borda, para o "Calcular" caber
+   sem rolar a tela em 390 × 844. A fila corre sozinha; a página não ganha rolagem lateral. */
 .calc-tipos {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  display: flex;
+  gap: var(--e2);
+  margin: 0 calc(-1 * var(--e4));
+  padding: 2px var(--e4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding: 0 var(--e4);
+  scrollbar-width: none;
 }
+.calc-tipos::-webkit-scrollbar { display: none; }
 .calc-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 var(--e2);
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  padding: 0 12px;
+  border: 2px solid var(--borda);
   border-radius: 999px;
-  background: rgba(7, 10, 23, 0.22);
-  color: #FFFFFF;
+  background: var(--campo-fundo);
+  color: var(--texto);
   font-family: var(--fonte-texto);
-  font-size: var(--letra-p);
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 650;
   line-height: 1.1;
+  white-space: nowrap;
 }
-.calc-chip:hover { background: rgba(7, 10, 23, 0.34); }
-.calc-chip[aria-pressed='true'] { background: #FFFFFF; border-color: #FFFFFF; color: #3A139E; }
+.calc-chip:hover { background: var(--painel-2); }
+.calc-chip[aria-pressed='true'] { background: var(--sel-fundo); border-color: var(--sel-borda); color: var(--sel-texto); }
+.calc-tipo { flex: none; padding: 0 12px 0 9px; }
+.calc-tipo .icone { width: 20px; height: 20px; flex: none; }
 .calc-campo {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
-.calc-numero,
-.calc .entrada { padding: 8px 12px; }
+.calc .entrada {
+  min-height: 48px;
+  padding: 8px 12px;
+  border-width: 2px;
+  border-radius: var(--raio-m);
+  background: var(--campo-fundo);
+}
+.calc .calc-numero {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.calc .calc-numero::placeholder { font-size: 15px; font-weight: 500; color: var(--texto-2); opacity: 1; }
+.calc-bloco-un { font-size: 14px; color: var(--texto-2); }
 .calc-medidas {
   display: flex;
   flex-wrap: wrap;
@@ -169,12 +258,15 @@
   min-height: 48px;
   display: flex;
   align-items: center;
-  font-weight: 700;
+  font-size: 20px;
+  color: var(--texto-2);
 }
 .calc-area {
   margin: 0;
   min-width: 0;
+  font-size: 15px;
   font-weight: 700;
+  color: var(--texto);
   font-variant-numeric: tabular-nums;
 }
 .calc-area:empty { display: none; }
@@ -184,89 +276,118 @@
   padding: 0 var(--e1);
   border: 0;
   background: none;
-  color: #FFFFFF;
+  color: var(--acao-texto);
   font: inherit;
-  font-size: var(--letra-p);
+  font-size: 15px;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Quartos e banheiros: a caixa de 48 px com − e + de 44 px e o número no meio. */
 .calc-contadores {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: 4px var(--e2);
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 4px 10px;
 }
 .calc-contador {
   display: grid;
   grid-template-columns: 44px minmax(28px, 1fr) 44px;
+  grid-template-rows: 1fr auto;
   align-items: center;
+  min-height: 48px;
+  border: 2px solid var(--borda);
+  border-radius: var(--raio-m);
+  background: var(--campo-fundo);
+}
+.calc-contador > [data-acao=calc-menos] { grid-column: 1; grid-row: 1 / span 2; }
+.calc-contador > [data-acao=calc-mais] { grid-column: 3; grid-row: 1 / span 2; }
+.calc-contador-valor {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
 }
 .calc-contador-nome {
-  grid-column: 1 / -1;
-  font-size: var(--letra-pp);
-  font-weight: 700;
-  line-height: 1.2;
-  margin-bottom: 4px;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  padding-bottom: 3px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--texto-2);
 }
 .calc-passo {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50%;
-  background: rgba(7, 10, 23, 0.22);
-  color: #FFFFFF;
-  font-size: 1.3rem;
-  font-weight: 700;
-  line-height: 1;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--texto);
 }
-.calc-passo:disabled { opacity: 0.5; cursor: not-allowed; }
-.calc-contador-valor {
-  text-align: center;
-  font-family: var(--fonte-titulo);
-  font-size: 1.1rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
+.calc-passo:hover { background: var(--painel-2); }
+.calc-passo .icone { width: 22px; height: 22px; }
+.calc-passo:disabled { opacity: 0.45; cursor: not-allowed; }
+/* Padrão: o rótulo e os três botões na mesma linha, como um segmento. */
 .calc-padroes {
   display: grid;
   grid-template-columns: auto repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
+.calc-padroes .calc-rotulo { margin-right: 8px; }
+.calc-padrao { border-radius: var(--raio-m); padding: 0 6px; }
 .calc-terreno { display: flex; flex-direction: column; gap: 4px; }
-.calc-extras { margin: 0; font-size: var(--letra-p); line-height: 1.35; overflow-wrap: anywhere; }
-.calc-marca { color: #FFFFFF; font-size: var(--letra-p); font-weight: 600; gap: var(--e2); }
-.calc-marca input { width: 22px; height: 22px; accent-color: #FFFFFF; }
-/* "Calcular": botão branco com a letra na cor da marca (o degradê sobre o degradê sumiria). */
-.calc .calc-acoes .botao-primario { background: #FFFFFF; color: #3A139E; }
-.calc .calc-acoes .botao-primario:hover { filter: brightness(0.96); }
+.calc-extras { margin: 0; font-size: var(--letra-p); line-height: 1.35; color: var(--texto-2); overflow-wrap: anywhere; }
+.calc-marca { min-height: 46px; color: var(--texto); font-size: 15px; font-weight: 650; gap: var(--e2); }
+.calc-marca input { width: 22px; height: 22px; accent-color: var(--acao); }
+/* "Calcular": o botão principal largo, com o degrau. Com o resultado à mostra ele sai (o principal vira "Criar"). */
+.calc .calc-acoes .botao-primario { min-height: 54px; font-size: 18px; font-weight: 750; }
+.calc:has([data-calc-saida]) .calc-acoes { display: none; }
 .calc-resultado:empty { display: none; }
-/* O resultado e a dúvida ficam num quadro do tema (as notas e os botões com o contraste de sempre). */
+/* O resultado e a dúvida, dentro do cartão. */
 .calc-saida,
 .calc-duvida {
   display: flex;
   flex-direction: column;
-  gap: var(--e2);
-  padding: var(--e3);
-  border-radius: var(--raio-m);
-  background: var(--painel);
+  gap: var(--e3);
   color: var(--texto);
 }
+.calc-duvida { padding: var(--e3); border-radius: var(--raio-m); background: var(--painel-suave); }
 .calc-saida p,
 .calc-duvida p { margin: 0; overflow-wrap: anywhere; }
+/* A faixa de preço com o marca-texto amarelo em cada valor (o "tchan" do resultado). */
 .calc-faixa {
   font-family: var(--fonte-titulo);
-  font-size: 1.15rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-stretch: 110%;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--texto);
 }
-.calc-faixa strong { white-space: nowrap; }
-.calc-por-m2 { font-weight: 600; }
+.calc-fica { font-family: var(--fonte-texto); font-stretch: 100%; font-size: 15px; font-weight: 600; color: var(--texto-2); }
+.calc-faixa .v {
+  white-space: nowrap;
+  font-weight: 800;
+  background: linear-gradient(transparent 60%, var(--marca-texto) 60% 92%, transparent 92%);
+}
+.calc-por-m2 { font-size: 16px; font-weight: 600; }
 .calc-area-usada,
 .calc-linha,
-.calc-custo { font-size: var(--letra-p); line-height: 1.35; }
-.calc-linha { color: var(--texto-2); }
+.calc-custo { font-size: 13.5px; line-height: 1.4; }
+.calc-linha,
+.calc-area-usada { color: var(--texto-2); }
 .calc-avisos { display: flex; flex-direction: column; gap: 4px; }
 .calc-aviso,
 .calc-custo-falta {
@@ -280,112 +401,143 @@
 }
 .calc-botoes { display: flex; flex-direction: column; gap: var(--e2); }
 
-/* ───────── "Sua obra agora" ───────── */
-.painel {
+/* Casa e sobrado: o terreno e a casa à vista, um embaixo do outro (decisão do dono, 06/12/2026). */
+.calc-medidas-casa { flex-direction: column; align-items: stretch; gap: var(--e2); }
+.calc-bloco {
   display: flex;
   flex-direction: column;
-  gap: var(--e2);
-  padding: var(--e2) var(--e3) var(--e3);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: var(--painel);
+  gap: 4px;
+  padding: var(--e2) var(--e3) 0;
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
 }
-.painel-topo {
-  display: flex;
-  align-items: center;
-  gap: var(--e2);
-}
-.painel-nome-link {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 48px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  color: var(--texto);
-  text-decoration: none;
-}
-.painel-titulo {
-  font-size: var(--letra-pp);
-  font-weight: 700;
-  color: var(--texto-2);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-.painel-nome {
+.calc-bloco-nome {
+  margin: 0;
   font-family: var(--fonte-titulo);
-  font-size: var(--letra);
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
   line-height: 1.2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  color: var(--texto);
 }
-.painel-botoes { flex: none; display: flex; align-items: center; gap: 4px; }
-.painel-botoes .botao { padding: 8px 12px; }
-.painel-todas {
+.calc-bloco .calc-area { font-size: var(--letra-p); }
+/* Casa: o nome e "Sei só a área" na mesma linha (o toque de 44 px entra no respiro de cima do bloco). */
+.calc-bloco[data-calc-bloco='casa'] { padding-bottom: var(--e2); }
+.calc-bloco-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--e2);
+  margin-top: calc(-1 * var(--e2));
+}
+.calc-bloco-topo .calc-link { margin-left: auto; padding: 0 4px; font-size: 14px; }
+/* Terreno: a área à esquerda e "O fundo é diferente da frente" à direita, na mesma linha. */
+.calc-area-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--e2); }
+.calc-area-linha .calc-link { padding: 0 4px; font-size: 14px; }
+
+/* O resto do terreno: "Sobram uns N m² livres no terreno. O que fazer com esse espaço?" */
+.calc-form [data-calc-lazer]:empty { display: none; }
+.calc-lazer { display: flex; flex-direction: column; gap: var(--e2); }
+.calc-lazer-titulo { margin: 0; font-weight: 700; line-height: 1.3; color: var(--texto); }
+.calc-lazer-nota { margin: 0; font-size: var(--letra-p); line-height: 1.35; color: var(--texto-2); overflow-wrap: anywhere; }
+.calc-modos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.calc-modo {
+  min-height: 52px;
+  padding: 4px 6px;
+  border: 2px solid var(--borda);
+  border-radius: var(--raio-m);
+  background: var(--campo-fundo);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.calc-modo:hover { background: var(--painel-2); }
+.calc-modo[aria-pressed='true'] { background: var(--sel-fundo); border-color: var(--sel-borda); color: var(--sel-texto); }
+.calc-escolher { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 var(--e2); }
+.calc-item-marca { display: flex; align-items: center; gap: var(--e2); min-height: 44px; line-height: 1.2; cursor: pointer; }
+.calc-item-marca input { flex: none; }
+.calc-item-marca span { min-width: 0; overflow-wrap: anywhere; }
+
+/* O resultado com a casa, a área de lazer e o total. */
+.calc-parte { font-weight: 700; line-height: 1.3; }
+.calc-parte strong,
+.calc-total strong { white-space: nowrap; }
+.calc-lazer-resultado { display: flex; flex-direction: column; gap: var(--e2); padding-top: var(--e2); border-top: 1px solid var(--linha); }
+.calc-itens { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.calc-item { display: flex; align-items: center; gap: var(--e2); min-width: 0; }
+.calc-item-texto { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.calc-item-mais { font-size: var(--letra-p); color: var(--texto-2); }
+.calc-tirar {
+  flex: none;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0 var(--e2);
-  color: var(--acento);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.painel-selos { margin: 0; }
-.painel-fechada { margin: 0; color: var(--texto); line-height: 1.4; }
-.painel-indicadores {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--e2);
-}
-.painel-indicador {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  min-height: 72px;
-  padding: var(--e2) var(--e3);
+  padding: 0;
   border: 1px solid var(--linha);
-  border-radius: var(--raio-m);
+  border-radius: 50%;
   background: var(--painel-2);
   color: var(--texto);
-  text-decoration: none;
 }
-.painel-indicador:hover { border-color: var(--borda); }
-.painel-rotulo {
-  font-size: var(--letra-pp);
-  font-weight: 700;
-  color: var(--texto-2);
-}
-.painel-valor {
+.calc-tirar .icone { width: 18px; height: 18px; }
+.calc-total {
+  padding-top: var(--e2);
+  border-top: 1px solid var(--linha);
   font-family: var(--fonte-titulo);
   font-size: 1.05rem;
   font-weight: 800;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
 }
-.painel-sub { font-size: var(--letra-pp); color: var(--texto-2); line-height: 1.25; overflow-wrap: anywhere; }
-.painel-trilho { height: 8px; margin-top: 4px; }
-.painel-indicador.painel-acima .painel-valor { color: var(--alerta); }
-.painel-trilho.painel-acima .progresso-barra { background: var(--alerta); }
+.calc-criar-lazer { font-size: var(--letra-p); line-height: 1.3; }
 
-/* ───────── "Para hoje" ───────── */
-.para-hoje .secao { gap: var(--e2); }
+/* O desenho do terreno: papel claro nos dois temas, cores fixas, letra escura (o texto do SVG é texto). */
+.calc-croqui {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: var(--e2);
+  border-radius: var(--raio-m);
+  background: #FBF8F1;
+  color: #1B1B1B;
+}
+.calc-croqui p { color: #1B1B1B; }
+.croqui { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; color: #1B1B1B; }
+.croqui-texto { fill: currentColor; font-family: var(--fonte-texto); font-size: 11px; font-weight: 700; }
+.croqui-numero { font-size: 12px; }
+.croqui-rua { font-weight: 600; }
+.croqui-lote { fill: #EEF3E2; stroke: #4A4A4A; stroke-width: 1.5; }
+.croqui-lote.croqui-muro { stroke: #6B4A2F; stroke-width: 4; }
+.croqui-regua { stroke: #1B1B1B; stroke-width: 2; }
+.croqui rect { stroke: #5A5A5A; stroke-width: 0.8; }
+.croqui .croqui-casa { fill: #C9D3E6; stroke: #3A4A6B; stroke-width: 1.5; }
+.croqui .croqui-piso { fill: #E4E1D9; stroke: #9A958A; }
+.croqui .croqui-agua { fill: #9FD3F0; }
+.croqui .croqui-agua-clara { fill: #CBE9F7; }
+.croqui .croqui-telha { fill: #F0C2A0; }
+.croqui .croqui-grama { fill: #B5DDA8; }
+.croqui .croqui-madeira { fill: #DCC19A; }
+.croqui .croqui-calcada { fill: #D9D6CF; }
+.croqui .croqui-concreto { fill: #C9CCD1; }
+.croqui-legenda { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--letra-p); line-height: 1.3; }
+.croqui-legenda li { display: flex; align-items: flex-start; gap: 6px; min-width: 0; overflow-wrap: anywhere; color: #1B1B1B; }
+.croqui-cor { flex: none; width: 14px; height: 14px; margin-top: 2px; border: 1px solid #5A5A5A; border-radius: 3px; background: #D9D6CF; }
+.croqui-cor.croqui-agua { background: #9FD3F0; }
+.croqui-cor.croqui-agua-clara { background: #CBE9F7; }
+.croqui-cor.croqui-telha { background: #F0C2A0; }
+.croqui-cor.croqui-grama { background: #B5DDA8; }
+.croqui-cor.croqui-madeira { background: #DCC19A; }
+.croqui-cor.croqui-concreto { background: #C9CCD1; }
+.croqui-cor.croqui-muro { background: #8C6E54; }
+.croqui-linha { margin: 0; font-size: var(--letra-pp); font-weight: 600; line-height: 1.35; color: #1B1B1B; }
 
-/* ───────── grade de ícones (4 por linha, também em 360 px) ───────── */
+/* ───────── grade dos 8 grupos (4 por linha, também em 360 px) ───────── */
 .grade-de-icones {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--e2) var(--e1);
+  gap: 12px 4px;
 }
 .icone-da-grade {
   display: flex;
@@ -395,32 +547,24 @@
   gap: 6px;
   min-width: 44px;
   min-height: 44px;
-  padding: 4px 2px 6px;
+  padding: 2px 0 4px;
   border-radius: var(--raio-m);
   color: var(--texto);
   text-align: center;
   text-decoration: none;
 }
-.icone-da-grade:hover .icone-da-grade-desenho { filter: brightness(1.1); }
-.icone-da-grade:active { transform: scale(0.97); }
 .icone-da-grade:focus-visible { outline-offset: 2px; }
 .icone-da-grade-desenho {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
-  background: var(--painel-2);
-  border: 1px solid var(--linha);
-  color: var(--acento);
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
 }
-.icone-da-grade-desenho .icone { width: 26px; height: 26px; }
+.icone-da-grade-desenho .icone { width: 24px; height: 24px; }
 /* O nome em até duas linhas. */
 .icone-da-grade-nome {
   max-width: 100%;
-  font-size: var(--letra-pp);
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 650;
   line-height: 1.2;
   overflow: hidden;
   overflow-wrap: break-word;
@@ -431,6 +575,211 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+.grade-dos-grupos .icone-da-grade-nome { -webkit-line-clamp: 1; line-clamp: 1; }
+
+/* ───────── "Sua obra agora" ───────── */
+.painel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--borda-cartao);
+  border-radius: var(--raio);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+}
+/* A fiada de tijolo no alto do cartão (sem foto). */
+.fiada {
+  display: block;
+  height: 12px;
+  background:
+    linear-gradient(var(--fiada-junta), var(--fiada-junta)) 0 5px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 22px, var(--fiada-junta) 22px 24px) 0 0 / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 10px, var(--fiada-junta) 10px 12px, transparent 12px 24px) 0 7px / 100% 5px no-repeat,
+    var(--fiada);
+}
+.painel-topo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e3) var(--e3) 10px var(--e4);
+}
+.painel-nome-link {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.painel-titulo-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.painel-titulo { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+.painel-selos { margin: 0; }
+.painel-nome {
+  font-family: var(--fonte-titulo);
+  font-stretch: 110%;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.painel-botoes { flex: none; display: flex; align-items: center; gap: 2px; }
+.painel-botoes .botao { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 15px; }
+.painel-botoes .botao .icone { width: 20px; height: 20px; }
+.painel-olho { width: 44px; height: 44px; }
+/* Com foto: a última foto da obra numa faixa de 120 px, o véu por cima e o nome em branco. */
+.painel-foto {
+  position: relative;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 40px;
+  background: #1F2328;
+}
+.painel-foto-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.painel-veu {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(20, 14, 10, 0) 20%, rgba(20, 14, 10, 0.72) 100%);
+}
+.painel-quando {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.painel-foto .painel-topo { padding-top: 0; }
+.painel-foto .painel-nome-link { color: #FFFFFF; }
+.painel-foto .painel-titulo { color: #F1EEE8; }
+.painel-foto .painel-nome { font-size: 22px; color: #FFFFFF; }
+.painel-foto .painel-olho { color: #FFFFFF; }
+.painel-foto .painel-olho:hover { background: rgba(255, 255, 255, 0.16); }
+.painel-foto .painel-olho .ic { --ic-cheio: transparent; --ic-d: transparent; }
+.painel-foto .painel-botoes .botao-secundario { border-color: transparent; background: rgba(255, 252, 247, 0.95); color: #1F2328; }
+.painel-foto .painel-botoes .botao-secundario .ic { --ic-linha: #1F2328; }
+.painel-foto :focus-visible { outline-color: #FFFFFF; }
+.painel-fechada { margin: 0; padding: 0 var(--e4) var(--e3); color: var(--texto); line-height: 1.4; }
+/* Os indicadores: 2 por linha; com 3, o primeiro ocupa a linha toda; com 1, a largura toda. */
+.painel-indicadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e2);
+  padding: 0 var(--e3) var(--e3);
+}
+.painel-indicadores[data-indicadores='3'] > :first-child,
+.painel-indicadores[data-indicadores='1'] > * { grid-column: 1 / -1; }
+.painel-com-foto .painel-indicadores { padding-top: var(--e3); }
+.painel-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px 12px;
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  color: var(--texto);
+  text-decoration: none;
+}
+.painel-indicador:hover { box-shadow: inset 0 0 0 2px var(--borda); }
+.painel-rotulo { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+.painel-valor {
+  font-family: var(--fonte-titulo);
+  font-stretch: 110%;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+/* Sem número (sem etapas, equipe vazia): a palavra fica menor que o número. */
+.painel-valor-palavra { font-size: 17px; font-weight: 750; }
+.painel-sub { font-size: 13.5px; color: var(--texto-2); line-height: 1.25; overflow-wrap: anywhere; }
+.painel-trilho { height: 7px; margin-top: 6px; border: 0; border-radius: 999px; background: var(--barra-fundo); }
+.painel-trilho .progresso-barra { border-radius: 999px; }
+.painel-trilho-gasto .progresso-barra { background: var(--barra-gasto); }
+.painel-trilho-andamento .progresso-barra { background: var(--barra-andamento); }
+.painel-trilho.painel-acima .progresso-barra { background: var(--perigo); }
+/* A equipe de hoje: uma bolinha por pessoa (cheia quem está na obra). */
+.painel-gente { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 7px; }
+.painel-gente i { width: 11px; height: 11px; border-radius: 50%; }
+.painel-gente i.dentro { background: var(--gente); box-shadow: inset 0 0 0 1.5px var(--gente-anel); }
+.painel-gente i.fora { background: none; box-shadow: inset 0 0 0 1.5px var(--borda); }
+/* "Todas as obras": a linha de baixo do cartão. */
+.painel-todas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  min-height: 44px;
+  padding: 0 var(--e3) 0 var(--e4);
+  border-top: 1px solid var(--linha);
+  color: var(--acao-texto);
+  font-weight: 700;
+  text-decoration: none;
+}
+.painel-todas:hover { background: var(--painel-2); }
+.painel-todas .icone { width: 20px; height: 20px; }
+
+/* ───────── "Para hoje" ───────── */
+.para-hoje .secao { gap: var(--e2); }
+.para-hoje .secao-topo h2 { font-size: 19px; }
+.hoje-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: var(--borda-cartao);
+  border-radius: var(--raio);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+}
+.hoje-lista:not(:has(> li:not([hidden]))) { display: none; }
+.hoje-lista > li + li { border-top: 1px solid var(--linha); }
+.hoje-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 60px;
+  padding: var(--e2) var(--e3);
+  color: var(--texto);
+  text-decoration: none;
+}
+.hoje-linha:hover { background: var(--painel-2); }
+.hoje-linha:focus-visible { outline-offset: -3px; }
+.hoje-azulejo { width: 38px; height: 38px; border-radius: 11px; }
+.hoje-azulejo .icone { width: 22px; height: 22px; }
+.hoje-texto { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.hoje-titulo { font-size: 15.5px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.hoje-sub { font-size: 13.5px; line-height: 1.3; color: var(--texto-2); overflow-wrap: anywhere; }
+.hoje-seta { flex: none; width: 20px; height: 20px; color: var(--texto-2); }
+
+/* A frase da versão de teste, no fim da primeira tela. */
+.inicio-teste { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--texto-2); text-align: center; }
 
 /* ───────── Resumo da obra: números no alto ───────── */
 .resumo-numeros {
@@ -449,7 +798,8 @@
 .barra.barra-zap {
   display: block;
   bottom: var(--teclado, 0px);
-  padding: var(--e2) var(--e2) calc(var(--e2) + var(--baixo-seguro));
+  padding: var(--e2) var(--e2) calc(10px + var(--baixo-seguro));
+  border-top: 1px solid var(--linha);
   background: var(--painel);
 }
 .barra.barra-zap[hidden] { display: none; }
@@ -498,14 +848,28 @@
   color: var(--texto);
 }
 .zap-botao:hover { background: var(--painel-2); }
-.zap .voz-botao { border: 1.5px solid var(--borda); background: var(--painel-2); }
-.zap .voz-botao[aria-pressed='true'] { border-color: transparent; background: var(--degrade-botao); color: var(--sobre-marca); }
+/* Clipe e câmera na barra: só o traço (o miolo colorido fica para os azulejos). */
+.zap-botao .ic { --ic-cheio: transparent; --ic-d: transparent; }
+/* O microfone: redondo, 48 px, na cor da ação, com o traço branco. */
+.zap .voz-botao {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border: 0;
+  background: var(--acao);
+  color: var(--sobre-acao);
+  box-shadow: inset 0 0 0 2px var(--acao-borda);
+}
+.zap .voz-botao:hover { filter: brightness(1.08); }
+.zap .voz-botao[aria-pressed='true'] { background: var(--acao-degrau); color: var(--sobre-acao); }
 .zap-voz { display: inline-flex; flex: none; }
 .zap-enviar,
 .zap-enviar:hover {
-  background: var(--degrade-botao);
-  color: var(--sobre-marca);
+  background: var(--acao);
+  color: var(--sobre-acao);
 }
+.zap-enviar .ic { --ic-linha: var(--sobre-acao); --ic-cheio: var(--pri-ic-cheio); --ic-x: var(--trena); }
 .zap-campo {
   flex: 1 1 0;
   min-width: 0;
@@ -514,13 +878,13 @@
   display: block;
   width: 100%;
   min-height: 44px;
-  padding: 10px 14px;
-  border: 1.5px solid var(--borda);
+  padding: 10px 12px;
+  border: 2px solid var(--borda);
   border-radius: 22px;
-  background: var(--fundo);
+  background: var(--campo-fundo);
   color: var(--texto);
   font: inherit;
-  font-size: var(--letra);
+  font-size: 15.5px;
   line-height: 1.35;
   resize: none;
   overflow-y: auto;
@@ -539,7 +903,7 @@
   margin: 0 0 var(--e2);
   padding: var(--e3);
   overflow-y: auto;
-  border: 1.5px solid var(--borda);
+  border: 2px solid var(--borda);
   border-radius: 18px 18px 18px 6px;
   background: var(--fundo);
   color: var(--texto);
@@ -657,27 +1021,33 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + var(--e3));
 }
 
-/* ───────── grade dos 8 grupos e tela de cada grupo (js/telas/grupo.js) ───────── */
-.grade-dos-grupos { gap: var(--e1); }
-.grade-dos-grupos .icone-da-grade-nome { -webkit-line-clamp: 1; line-clamp: 1; }
-.grupo-obra { margin: 0; overflow-wrap: anywhere; }
+/* ───────── tela de cada grupo (js/telas/grupo.js) ───────── */
+.grupo-cab { display: flex; align-items: center; gap: 14px; padding: 4px 2px 2px; }
+.grupo-cab-azulejo { width: 56px; height: 56px; border-radius: 18px; }
+.grupo-cab-azulejo .icone { width: 32px; height: 32px; }
+.grupo-cab-texto { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.grupo-cab-nome { font-size: 26px; line-height: 1.12; overflow-wrap: anywhere; }
+.grupo-cab-sub,
+.grupo-obra { margin: 0; font-size: 14.5px; line-height: 1.35; color: var(--texto-2); overflow-wrap: anywhere; }
+.grupo-obra strong { color: var(--texto); }
 .grupo-lista {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--linha);
+  overflow: hidden;
+  border: var(--borda-cartao);
   border-radius: var(--raio);
   background: var(--painel);
-  overflow: hidden;
+  box-shadow: var(--sombra-cartao);
 }
 .grupo-lista > li + li { border-top: 1px solid var(--linha); }
 .grupo-funcao {
   display: flex;
   align-items: center;
-  gap: var(--e3);
+  gap: 14px;
   width: 100%;
-  min-height: 60px;
-  padding: var(--e2) var(--e3);
+  min-height: 68px;
+  padding: 10px 12px 10px 14px;
   border: 0;
   background: none;
   color: var(--texto);
@@ -687,34 +1057,75 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
 }
 .grupo-funcao:hover { background: var(--painel-2); }
 .grupo-funcao:focus-visible { outline-offset: -3px; }
-.grupo-funcao-icone {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--raio-m);
-  background: var(--painel-2);
-  border: 1px solid var(--linha);
-  color: var(--acento);
-}
-.grupo-funcao-icone .icone { width: 22px; height: 22px; }
-.grupo-funcao-texto { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.grupo-funcao-nome { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-.grupo-funcao-sub { font-size: var(--letra-p); color: var(--texto-2); line-height: 1.3; overflow-wrap: anywhere; }
+.grupo-funcao-icone { width: 42px; height: 42px; border-radius: 13px; }
+.grupo-funcao-icone .icone { width: 24px; height: 24px; }
+.grupo-funcao-texto { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.grupo-funcao-nome { font-size: 16.5px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.grupo-funcao-sub { font-size: 14px; color: var(--texto-2); line-height: 1.3; overflow-wrap: anywhere; }
 .grupo-funcao-seta { flex: none; color: var(--texto-2); display: flex; }
 .grupo-funcao-seta .icone { width: 20px; height: 20px; }
+/* "Não achou?": escreva ou fale na barra de baixo; os exemplos põem a frase no campo. */
+.nao-achou {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e3);
+  padding: 14px;
+  border-radius: var(--raio);
+  background: var(--painel-suave);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.nao-achou-icone { flex: none; width: 24px; height: 24px; margin-top: 1px; color: var(--acao); }
+.nao-achou-texto { flex: 1 1 0; min-width: 0; }
+.nao-achou-texto strong { font-weight: 700; }
+.nao-achou-exemplos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--e2); }
+.nao-achou-exemplo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+}
+.nao-achou-exemplo:hover { border-color: var(--borda); }
 
-/* Em 360 px: menos folga para "Escreva ou fale o que precisa" caber numa linha (os botões seguem com 44 px). */
-@media (max-width: 380px) {
-  /* O cabeçalho numa linha só também em 360 px: menos folga entre a marca, o "Olá" e os botões. */
-  .banco { padding-left: var(--e2); padding-right: var(--e1); }
-  .banco-linha { gap: var(--e1); }
-  .banco .logo { height: 20px; }
-  .banco-ola { font-size: 1.05rem; }
-  .saldo-botao { padding: 0 8px 0 6px; gap: 4px; }
-  .saldo-lado { gap: 0; }
+/* ───────── toque (só para quem não pediu menos movimento) ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  .icone-da-grade-desenho,
+  .calc-chip,
+  .calc-modo,
+  .hoje-linha,
+  .grupo-funcao,
+  .painel-indicador,
+  .nao-achou-exemplo { transition: transform 0.12s ease, background-color 0.15s ease; }
+  .icone-da-grade:active .icone-da-grade-desenho { transform: scale(0.94); }
+  .calc-chip:active,
+  .calc-modo:active,
+  .hoje-linha:active,
+  .grupo-funcao:active,
+  .painel-indicador:active,
+  .nao-achou-exemplo:active { transform: scale(0.97); }
+  .calc-saida { animation: calc-sobe 0.28s ease-out; }
+  .calc-trena { transform-origin: left; animation: trena-desenrola 0.45s ease-out; }
+  @keyframes calc-sobe { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes trena-desenrola { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* Em 360 px: menos folga para tudo caber (os alvos seguem com 44 px). */
+@media (max-width: 374px) {
+  .banco { padding-left: 12px; padding-right: 8px; }
+  .banco-ola { font-size: 24px; }
+  .cab-desenho { width: 104px; height: 51px; }
+  .calc { padding-left: var(--e3); padding-right: var(--e3); }
+  .calc-titulo { font-size: 20px; }
+  .calc-tipos { gap: 6px; }
+  .calc-chip { font-size: 14px; }
+  .calc-tipo { gap: 4px; padding: 0 8px 0 6px; }
+  .calc-faixa { font-size: 24px; }
   .barra.barra-zap { padding-left: var(--e1); padding-right: var(--e1); }
   .zap-linha { gap: 2px; }
   .zap-texto { padding-left: 12px; padding-right: 8px; }

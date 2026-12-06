@@ -81,7 +81,7 @@ export async function renderEmbutidos(ctx) {
   const grupos = await fotosDeEmbutidosDaCasa(ctx.obra.casa || null, { obras });
   const variasObras = obras.length > 1;
   const enderecos = await enderecosDasFotos(grupos.flatMap((g) => g.fotos.map((f) => f.foto)));
-  const linkDaCasa = ctx.obra.casa ? botao({ rotulo: 'Ver a casa', href: `#casa-${ctx.obra.casa}`, tipo: 'texto', icone: 'casa' }) : '';
+  const linkDaCasa = ctx.obra.casa ? botao({ rotulo: 'Ver a casa', href: `#casa-${ctx.obra.casa}`, tipo: 'texto', icone: 'chaveDaCasa' }) : '';
   if (!grupos.length) {
     return vazio({
       icone: 'camera',
