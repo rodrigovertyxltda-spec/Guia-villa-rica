@@ -11,8 +11,18 @@
     { "campo": "vagas", "rotulo": "Vagas de carro", "tipo": "inteiro", "padrao": 1, "minimo": 0, "maximo": 6 },
     { "campo": "comodo", "rotulo": "Cômodo fechado (edícula)", "tipo": "sim-nao", "padrao": false },
     { "campo": "banheiros", "rotulo": "Banheiros", "tipo": "inteiro", "padrao": 0, "minimo": 0, "maximo": 2 },
-    { "campo": "peDireito", "rotulo": "Altura das paredes", "tipo": "numero", "unidade": "m", "padrao": 2.8, "minimo": 2.4, "maximo": 4 }
+    { "campo": "peDireito", "rotulo": "Altura das paredes", "tipo": "numero", "unidade": "m", "padrao": 2.8, "minimo": 2.4, "maximo": 4 },
+    { "campo": "construcaoLargura", "rotulo": "Largura da construção", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 100 },
+    { "campo": "construcaoComprimento", "rotulo": "Comprimento da construção", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 100 },
+    { "campo": "terrenoLargura", "rotulo": "Largura do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
+    { "campo": "terrenoComprimento", "rotulo": "Comprimento do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
+    { "campo": "terrenoArea", "rotulo": "Área do terreno", "tipo": "numero", "unidade": "m²", "opcional": true, "minimo": 10, "maximo": 1000000 }
   ],
+  "medidas": {
+    "terreno": { "largura": "terrenoLargura", "comprimento": "terrenoComprimento", "area": "terrenoArea" },
+    "construcao": { "largura": "construcaoLargura", "comprimento": "construcaoComprimento", "area": "area" },
+    "parSozinho": "construcao"
+  },
   "perguntas": [
     { "campo": "area", "texto": "Qual é a área construída, em m²?" },
     { "campo": "vagas", "texto": "Quantos carros?" }

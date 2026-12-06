@@ -47,6 +47,7 @@ function cartaoDaNotaDaBarra(p, comIA) {
       </div>` : '',
     rodape: html`<div class="acoes">
       ${comIA && imagem && !lida ? botao({ rotulo: 'Ler a nota', acao: 'ler-nota-da-barra', icone: 'documento', tipo: 'secundario', largo: true }) : ''}
+      ${comIA && imagem && !lida ? linhaDePrivacidade() : ''}
       ${botao({ rotulo: 'Tirar a nota', acao: 'tirar-nota-da-barra', tipo: 'texto' })}
     </div>`,
   })}</div>`;
@@ -378,9 +379,9 @@ async function renderComprei(ctx, _obra, origemId) {
           ${campo({ nome: 'p-0', rotulo: 'Preço por unidade (R$)', modo: 'decimal', exemplo: '0,00' })}
         </div>`}
       ${cotacao ? html`<div data-mudou="recalcular">${campo({ nome: 'frete', rotulo: 'Frete (R$)', modo: 'decimal', valor: valorEmTexto(freteInicial) })}</div>` : ''}
-      <div data-mudou="valor-tocado">${campo({ nome: 'valor', rotulo: 'Valor pago (R$)', modo: 'decimal', valor: totalInicial ? valorEmTexto(totalInicial) : (lidaDaBarra && lidaDaBarra.valor ? valorEmTexto(lidaDaBarra.valor) : ''), dica: lidaDaBarra && lidaDaBarra.valor && !totalInicial ? 'Lido pela IA, confira.' : 'Se negociou um valor menor, corrija aqui.', exemplo: '0,00' })}</div>
+      <div data-mudou="valor-tocado">${campo({ nome: 'valor', rotulo: 'Valor pago (R$)', modo: 'decimal', valor: totalInicial ? valorEmTexto(totalInicial) : (lidaDaBarra && lidaDaBarra.valor ? valorEmTexto(lidaDaBarra.valor) : ''), dica: lidaDaBarra && lidaDaBarra.valor && !totalInicial ? 'Lido pela IA, confira.' : 'Se negociou um valor menor, corrija aqui.', exemplo: '0,00' })}${lidaDaBarra && lidaDaBarra.valor && !totalInicial ? html` ${marcaLidoPelaIA()}` : ''}</div>
       <div class="grade-2">
-        ${campo({ tipo: 'date', nome: 'data', rotulo: 'Data da compra', valor: lidaDaBarra && lidaDaBarra.data ? lidaDaBarra.data : tempo.diaLocal() })}
+        <div>${campo({ tipo: 'date', nome: 'data', rotulo: 'Data da compra', valor: lidaDaBarra && lidaDaBarra.data ? lidaDaBarra.data : tempo.diaLocal(), ...(lidaDaBarra && lidaDaBarra.data ? { dica: 'Lido pela IA, confira.' } : {}) })}${lidaDaBarra && lidaDaBarra.data ? html` ${marcaLidoPelaIA()}` : ''}</div>
         ${campo({ tipo: 'select', nome: 'fiscal', rotulo: 'Nota', opcoes: [{ valor: 'sem-nota', rotulo: 'Anexo depois' }, { valor: 'nota-outro-nome', rotulo: 'Saiu em outro nome' }] })}
       </div>
       ${pedeNotaEm ? html`<fieldset class="compras-linha-form"><legend>Em nome de quem saem as notas da obra</legend>
@@ -581,8 +582,8 @@ async function renderCompra(ctx, _obra, compraId) {
         ${campo({ nome: 'numero', rotulo: 'Número da nota', valor: compra.nota ? compra.nota.numero : (lida && lida.numero) || '', maximo: 40 })}${pelaIA('numero')}
         ${campo({ nome: 'cnpj', rotulo: 'CNPJ da loja', modo: 'numeric', valor: compra.nota ? compra.nota.cnpj : (lida && lida.cnpj) || '', maximo: 30 })}${pelaIA('cnpj')}
         <div class="grade-2">
-          ${campo({ tipo: 'date', nome: 'dataNota', rotulo: 'Data da nota', valor: compra.nota ? compra.nota.data : (lida && lida.data) || compra.data })}
-          ${campo({ nome: 'valorNota', rotulo: 'Valor da nota (R$)', modo: 'decimal', valor: precos ? valorEmTexto(compra.nota ? compra.nota.valor : ((lida && lida.valor) || Number(compra.valor) || 0)) : '', exemplo: '0,00' })}
+          <div>${campo({ tipo: 'date', nome: 'dataNota', rotulo: 'Data da nota', valor: compra.nota ? compra.nota.data : (lida && lida.data) || compra.data })}${pelaIA('data')}</div>
+          <div>${campo({ nome: 'valorNota', rotulo: 'Valor da nota (R$)', modo: 'decimal', valor: precos ? valorEmTexto(compra.nota ? compra.nota.valor : ((lida && lida.valor) || Number(compra.valor) || 0)) : '', exemplo: '0,00' })}${precos ? pelaIA('valor') : ''}</div>
         </div>
         ${campo({ tipo: 'checkbox', nome: 'outroNome', rotulo: 'A nota saiu em outro nome', marcado: situacao === 'nota-outro-nome' })}
         <p class="campo-erro" data-erro hidden>Escolha a foto da nota e preencha número, data e valor.</p>

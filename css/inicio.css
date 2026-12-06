@@ -243,6 +243,19 @@
   line-height: 1.3;
   color: var(--texto);
 }
+/* Linhas pequenas acima do campo: quem transcreve a voz e, com a IA ligada, para onde vai o que se manda. */
+.zap-linhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--e2);
+  margin: 0 var(--e2) var(--e1);
+}
+.zap-linhas .voz-linha,
+.zap-linhas .ia-privacidade { margin: 0; font-size: var(--letra-p); color: var(--texto-2); }
+.zap-linhas:not(:has(.voz-linha:not([hidden]), .ia-privacidade)) { display: none; }
+/* "Pensando..." da IA e o "Parar" (js/telas/ia-selo.js), acima do campo. */
+.zap-pensando { margin: 0 var(--e2); }
+.zap-pensando:empty { display: none; }
 .zap-linha {
   display: flex;
   align-items: flex-end;

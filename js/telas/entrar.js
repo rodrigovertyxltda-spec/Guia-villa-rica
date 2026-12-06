@@ -2,7 +2,7 @@
 // A entrada pelo número do celular continua aqui, como simulação: o código aparece na tela.
 // Faz parte da casca do app. O serviço por trás é js/servicos/auth.js.
 
-import { html, botao, campo, logo, selo, nota, celular as formatarCelular } from '../ui.js';
+import { html, botao, campo, logo, selo, nota, focar, celular as formatarCelular } from '../ui.js';
 import * as auth from '../servicos/auth.js';
 import { NOME, COMPLEMENTO } from '../marca.js';
 
@@ -89,7 +89,7 @@ async function render(ctx) {
       </div>`);
     }
     const primeiro = ctx.raiz.querySelector('input');
-    if (primeiro) primeiro.focus({ preventScroll: true });
+    focar(primeiro);
   }
 
   ctx.acoes({

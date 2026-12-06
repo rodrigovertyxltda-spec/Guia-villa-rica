@@ -282,7 +282,8 @@ async function render(ctx) {
   const comeco = semObras && !chegando ? html`<div data-nova-obra>${cartao({
     titulo: 'Vamos começar a sua obra',
     sub: textoDeComeco(ctx),
-    rodape: html`<div class="acoes">${botao({ rotulo: 'Criar obra', href: '#nova-obra', icone: 'mais', largo: true })}</div>${botaoDoExemplo(false)}`,
+    // Sem obra, "Criar obra" é o botão principal da tela (não vira secundário por causa da barra de baixo).
+    rodape: html`<div class="acoes">${botao({ rotulo: 'Criar obra', href: '#nova-obra', icone: 'mais', largo: true, dados: { principal: '' } })}</div>${botaoDoExemplo(false)}`,
   })}</div>` : '';
   const faixa = html`<div class="faixa faixa-teste" data-faixa-teste>${icone('info')}<span>Versão de teste · os dados ficam só neste aparelho</span></div>`;
 

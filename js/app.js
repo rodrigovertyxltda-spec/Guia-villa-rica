@@ -509,7 +509,7 @@ function devolverFoco(foco) {
   });
   if (candidatos.length !== 1) return; // sem campo igual, ou mais de um: não adivinha
   const el = candidatos[0];
-  el.focus({ preventScroll: true });
+  if (!ui.focar(el)) return;
   try {
     if (foco.selecao && typeof el.setSelectionRange === 'function') el.setSelectionRange(Math.min(foco.selecao[0], el.value.length), Math.min(foco.selecao[1], el.value.length));
   } catch { /* tipo de campo sem seleção */ }

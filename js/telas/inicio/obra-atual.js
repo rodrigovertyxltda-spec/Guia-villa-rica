@@ -55,9 +55,15 @@ export async function obrasEmOrdem() {
   return { todas: [...ativas, ...trabalho.map((t) => ({ obra: t.obra, papel: t.papel })), ...fechadas], minhas, trabalho };
 }
 
-/** A obra atual entre as obras: a guardada (se ainda existe) ou a primeira aberta na ordem de hoje. */
+/**
+ * A obra atual entre as obras: a guardada (se ainda existe e está aberta) ou a primeira aberta na ordem de hoje. Fechada
+ * (no arquivo), a guardada só fica atual quando não há nenhuma aberta.
+ */
 export function escolherAtual(todas, guardada) {
-  return todas.find((t) => t.obra.id === guardada) || todas.find((t) => t.obra.situacao !== 'fechada') || todas[0] || null;
+  const aberta = (t) => t.obra.situacao !== 'fechada';
+  const daGuardada = todas.find((t) => t.obra.id === guardada) || null;
+  if (daGuardada && aberta(daGuardada)) return daGuardada;
+  return todas.find(aberta) || daGuardada || todas[0] || null;
 }
 
 /** A obra atual da conta que entrou ({obra, papel} ou null) e a lista de onde ela saiu. */

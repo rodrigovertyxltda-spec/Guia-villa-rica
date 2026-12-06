@@ -112,7 +112,10 @@ export async function lerFrase(frase, tipoEscolhido = null, respostas = {}) {
     // Com o tipo trocado à mão, valem só as medidas que a frase disse, lidas como desse tipo (o terreno continua
     // terreno); o resto é o valor inicial do modelo novo.
     const doTipo = interpretar(frase, modelos, composicoes, { ...opcoes, tipo });
-    lido = { ...lido, entendido: doTipo.entendido, perguntas: doTipo.perguntas, duvidas: doTipo.duvidas, medidasPresumidas: doTipo.medidasPresumidas };
+    lido = {
+      ...lido, entendido: doTipo.entendido, perguntas: doTipo.perguntas, duvidas: doTipo.duvidas, medidasPresumidas: doTipo.medidasPresumidas,
+      doTerreno: doTipo.doTerreno,
+    };
   }
   return leituraDoTipo(lido, tipo, modelos);
 }

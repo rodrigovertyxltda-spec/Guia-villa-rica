@@ -16,19 +16,20 @@ import * as bases from '../../bases.js';
 import * as tempo from '../../tempo.js';
 import * as ia from '../../servicos/ia.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
-import { entenderIntencao } from '../../nucleo/intencao.js';
+import { entenderIntencao, atalhosDoTexto } from '../../nucleo/intencao.js';
 import { html, cru, botao, lista, nota, folha, aviso, escolherArquivo, icone, ligar } from '../../ui.js';
-import { botaoDoMicrofone } from '../voz.js';
+import { botaoDoMicrofone, linhaDaVoz } from '../voz.js';
 import { lerPedidoEscrito, linhasDaIA } from '../compras/texto.js';
 import { lerDaObra, textoDaLinha } from '../compras/comum.js';
 import { entenderComIA, LEITURA } from '../compras/organizado.js';
-import { prepararPedido, nomesDasPessoasDaObra } from '../compras/pedidos.js';
+import { prepararPedido, nomesDasPessoasDaObra, nomesDasPessoasDaConta } from '../compras/pedidos.js';
 import { perguntarNaConsulta } from '../consulta.js';
 import { numeroDeTela } from '../obra/medidas.js';
 import { tipoDoArquivo } from '../revisoes/acoes.js';
 import { obraAtual, escolherObra } from './obra-atual.js';
-import { contextoDaObra } from './icones.js';
+import { contextoDaObra, iconesDaObra } from './icones.js';
 import { guardarPendente } from './pendentes.js';
+import { pensandoEm, linhaDePrivacidade, TEXTO_TENTAR } from '../ia-selo.js';
 
 /** Textos da barra (os mesmos nos testes). */
 export const TEXTOS_DA_BARRA = Object.freeze({
@@ -40,6 +41,9 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   pensando: 'Pensando...',
   semObra: 'Escolha a obra antes, ou crie uma.',
   papel: 'O seu papel nesta obra não faz isso.',
+  fechada: 'Esta obra está fechada. Escolha outra obra.',
+  fechadaSemOutra: 'Esta obra está fechada. Para isso, crie uma obra nova.',
+  soFoto: 'Com o seu papel, aqui vai foto (do material ou da obra). PDF de nota, de projeto e de documento fica com quem cuida disso.',
 });
 
 // Desenho do clipe do anexo (escrito aqui, não vem de fora).
@@ -54,6 +58,8 @@ function htmlDaBarra() {
   return html`<form class="zap" data-acao="barra-enviar" data-voz-grupo novalidate>
     <p class="zap-estado" data-barra-estado role="status" aria-live="polite" hidden></p>
     <p class="voz-estado zap-estado" data-voz-estado role="status" aria-live="polite" hidden></p>
+    <div class="zap-pensando" data-barra-pensando></div>
+    <div class="zap-linhas" data-barra-linhas>${linhaDaVoz()}<span data-barra-privacidade></span></div>
     <div class="zap-linha">
       <button class="zap-botao" type="button" data-acao="barra-anexo" aria-label="Anexar arquivo" title="Anexar arquivo">${cru(ICONE_CLIPE)}</button>
       <div class="zap-campo">
@@ -148,6 +154,14 @@ export function desenharBarra(barra, info) {
     }
   });
   acompanharAltura(barra);
+  // Com a IA ligada, a linha de privacidade: o que se manda pela barra vai para o Claude.
+  iaLigadaAgora().then((ligada) => {
+    const lugar = barra.querySelector('[data-barra-privacidade]');
+    if (ligada && lugar && lugar.isConnected) lugar.innerHTML = linhaDePrivacidade().toString();
+  });
+  // Saindo da tela, a pergunta à IA que ainda não voltou para (a trava "uma por vez" do js/servicos/ia.js solta).
+  const saida = new AbortController();
+  barra.addEventListener('barra-saiu', () => saida.abort(), { once: true });
   let ocupada = false;
   const vez = async (fn) => {
     if (ocupada) return;
@@ -166,7 +180,7 @@ export function desenharBarra(barra, info) {
         campo.focus();
         return;
       }
-      await entenderTexto(texto, { barra, ir });
+      await entenderTexto(texto, { barra, ir, sinal: saida.signal });
     }),
     'barra-camera': () => {
       // A câmera abre direto do toque (sem esperar nada antes).
@@ -196,15 +210,31 @@ async function obraDaPergunta() {
   return { atual, todas, perm, ctx };
 }
 
+/** Há outra obra aberta para onde trocar (a folha "Trocar" só lista as abertas). */
+function temOutraAberta(ctx, todas) {
+  return todas.some((t) => t.obra.situacao !== 'fechada' && (!ctx || t.obra.id !== ctx.obraId));
+}
+
 function linhaDaObra(ctx, todas) {
   if (!ctx) {
     return html`<div class="obra-do-destino" data-obra-da-pergunta="">${nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.semObra })}</div>`;
   }
-  const abertas = todas.filter((t) => t.obra.situacao !== 'fechada').length;
   return html`<div class="obra-do-destino" data-obra-da-pergunta="${ctx.obraId}">
     <p class="obra-do-destino-nome"><span class="mudo">Obra:</span> <strong>${ctx.obra.nome || 'Obra sem nome'}</strong></p>
-    ${abertas > 1 || !ctx ? botao({ rotulo: 'Trocar', acao: 'trocar', tipo: 'texto' }) : ''}
+    ${temOutraAberta(ctx, todas) ? botao({ rotulo: 'Trocar', acao: 'trocar', tipo: 'texto' }) : ''}
   </div>`;
+}
+
+/**
+ * Por que a pessoa não pode fazer isto nesta obra: obra fechada (com "Trocar" na linha da obra, ou "Criar obra" sem
+ * outra aberta) ou o papel dela.
+ */
+function semPermissao(ctx, todas) {
+  if (ctx && ctx.obra.situacao === 'fechada') {
+    if (temOutraAberta(ctx, todas)) return nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.fechada });
+    return html`${nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.fechadaSemOutra })}<div class="folha-acoes">${botao({ rotulo: 'Criar obra', acao: 'criar-obra', icone: 'mais', largo: true })}</div>`;
+  }
+  return nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.papel });
 }
 
 function botoesSemObra(todas) {
@@ -247,6 +277,11 @@ async function iaLigadaAgora() {
   }
 }
 
+/** Alguma linha é material conhecido: item da lista da obra ou material do catálogo que o leitor não pediu para conferir. */
+function temMaterialConhecido(linhas) {
+  return Array.isArray(linhas) && linhas.some((l) => l && ((typeof l.item === 'string' && l.item) || (typeof l.material === 'string' && l.material && !l.confira)));
+}
+
 /**
  * Entende o texto e abre "Entendi assim". Exportada para os testes.
  * @param {string} texto
@@ -263,21 +298,36 @@ export async function entenderTexto(texto, o) {
   const resultado = { tipo, texto, leituraDaObra, entendidoDaIA: null, linhas: pedido.linhas, paraQuando: pedido.paraQuando, urgente: pedido.urgente, leitura: LEITURA.regras, aviso: '' };
 
   // Com a IA ligada: a frase da obra e o pedido vão para a IA (já sem CPF, telefone, e-mail, Pix e nome de pessoa).
+  // "Pensando..." na barra e, depois de 3 s, o "Parar" (parar acaba sem aviso: as regras leem).
   if (await iaLigadaAgora()) {
     if (o.barra) mostrarEstado(o.barra, TEXTOS_DA_BARRA.pensando);
+    const lugar = o.barra ? () => o.barra.querySelector('[data-barra-pensando]') : null;
+    const vez = lugar ? pensandoEm(lugar) : null;
+    const ganchos = {
+      ...(o.sinal ? { sinal: o.sinal } : {}),
+      ...(vez ? {
+        aoComecar: (p) => {
+          mostrarEstado(o.barra, '');
+          vez.aoComecar(p);
+        },
+        aoTerminar: vez.aoTerminar,
+      } : {}),
+    };
     if (tipo === 'obra') {
-      const [modelos, composicoes] = await Promise.all([bases.modelos(), bases.composicoes()]);
-      const r = await ia.entenderFrase(texto, modelos, { composicoes });
+      const [modelos, composicoes, pessoas] = await Promise.all([bases.modelos(), bases.composicoes(), nomesDasPessoasDaConta()]);
+      const r = await ia.entenderFrase(texto, modelos, { composicoes, pessoas, ...ganchos });
       if (r && r.ok && r.entendido) {
         resultado.entendidoDaIA = r.entendido;
         resultado.leituraDaObra = await obras.lerEntendido(r.entendido);
         resultado.leitura = LEITURA.ia;
       } else if (r && r.aviso) {
         resultado.aviso = r.aviso;
+        resultado.tentarDepois = Boolean(r.tentarDepois);
       }
     } else if ((tipo === 'pedido' || tipo === null) && podePedir) {
       const pessoas = await nomesDasPessoasDaObra(ctx.obraId);
-      const r = await entenderComIA(texto, itens, pessoas, { catalogo });
+      if (o.barra) mostrarEstado(o.barra, '');
+      const r = await entenderComIA(texto, itens, pessoas, { catalogo, ...(lugar ? { lugar } : {}), ...(o.sinal ? { sinal: o.sinal } : {}) });
       if (r.ok) {
         resultado.linhas = linhasDaIA(r.linhas, itens, catalogo).map((l) => ({ ...l, iaSimulada: r.simulado }));
         if (!resultado.paraQuando && r.dia) resultado.paraQuando = r.dia;
@@ -287,10 +337,19 @@ export async function entenderTexto(texto, o) {
         resultado.tipo = tipo;
       } else if (tipo === 'pedido' && r.aviso) {
         resultado.aviso = r.aviso;
+        resultado.tentarDepois = Boolean(r.tentarDepois);
       }
     }
     if (o.barra) mostrarEstado(o.barra, '');
   }
+  // Sem saber o que é: atalhos para as telas da obra de que o texto fala ("fechar a semana", "pagar o pedreiro"),
+  // só as que o papel da pessoa abre.
+  if (!resultado.tipo && ctx) {
+    const ids = atalhosDoTexto(texto);
+    resultado.atalhos = ids.length ? (await iconesDaObra(ctx)).filter((i) => ids.includes(i.id)) : [];
+  }
+  // Saiu da tela enquanto a IA pensava: não abre nada por cima da outra tela.
+  if (o.sinal && o.sinal.aborted) return;
   abrirEntendi(resultado, { atual, todas, ctx, o });
 }
 
@@ -308,16 +367,24 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
   // A Consulta é de quem abre a obra inteira (o contador vê só a parte dele).
   const podePerguntar = Boolean(ctx && ctx.papel !== 'contador');
   const comIA = resultado.leitura === LEITURA.ia;
-  const linhaDaLeitura = html`<p class="mudo pequeno" data-entendi-leitura>${comIA ? 'Lido pela IA, confira.' : `${resultado.aviso ? `${resultado.aviso} ` : ''}${LEITURA.regras}`}</p>`;
+  // Falha passageira da IA ("tente de novo depois"): o botão "Tentar de novo" pergunta outra vez, com o mesmo texto.
+  const tentar = !comIA && resultado.aviso && resultado.tentarDepois
+    ? html`<div class="folha-acoes" data-entendi-tentar>${botao({ rotulo: TEXTO_TENTAR, acao: 'tentar-ia', tipo: 'secundario', largo: true })}</div>`
+    : '';
+  const linhaDaLeitura = html`<p class="mudo pequeno" data-entendi-leitura>${comIA ? 'Lido pela IA, confira.' : `${resultado.aviso ? `${resultado.aviso} ` : ''}${LEITURA.regras}`}</p>${tentar}`;
   let corpo;
   if (tipo === 'obra') {
     const { nome, partes } = resumoDaObraNova(resultado.leituraDaObra);
+    // O texto também deu material conhecido (da lista da obra ou do catálogo, não só a frase inteira como linha solta):
+    // "É um pedido" leva as linhas para o pedido.
+    const ehPedido = podePedir && temMaterialConhecido(resultado.linhas);
     corpo = html`<div class="pilha-p" data-entendi="obra">
       <p class="rotulo">Obra nova</p>
       <p class="forte" data-entendi-resumo>${nome}</p>
       ${partes.length ? html`<ul class="entendi-lista">${partes.map((p) => html`<li>${p}</li>`)}</ul>` : ''}
       ${linhaDaLeitura}
       <div class="folha-acoes">${botao({ rotulo: 'Conferir e criar a obra', acao: 'ir-obra', icone: 'avancar', largo: true })}</div>
+      ${ehPedido ? html`<div class="folha-acoes" data-entendi-e-pedido>${botao({ rotulo: 'É um pedido', acao: 'e-pedido', icone: 'carrinho', tipo: 'secundario', largo: true })}</div>` : ''}
     </div>`;
   } else if (tipo === 'pedido') {
     corpo = html`<div class="pilha-p" data-entendi="pedido">
@@ -328,7 +395,21 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
       ${linhaDaLeitura}
       ${!ctx ? botoesSemObra(todas) : (podePedir
     ? html`<div class="folha-acoes">${botao({ rotulo: 'Conferir o pedido', acao: 'ir-pedido', icone: 'avancar', largo: true })}</div>`
-    : nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.papel }))}
+    : semPermissao(ctx, todas))}
+      ${ctx && resultado.leituraDaObra?.lido?.tipo
+    ? html`<div class="folha-acoes" data-entendi-e-obra>${botao({ rotulo: 'É uma obra nova', acao: 'escolha-obra', icone: 'obra', tipo: 'secundario', largo: true })}</div>`
+    : ''}
+    </div>`;
+  } else if (tipo === 'compra') {
+    // Compra já feita: vai para "Comprei" (registrar com a nota), não vira pedido.
+    const podeComprar = Boolean(ctx && ctx.pode('registrarCompra'));
+    corpo = html`<div class="pilha-p" data-entendi="compra">
+      ${linhaDaObra(ctx, todas)}
+      <p class="rotulo">Compra feita</p>
+      <p class="forte" data-entendi-compra>${texto}</p>
+      ${!ctx ? botoesSemObra(todas) : (podeComprar
+    ? html`<div class="folha-acoes">${botao({ rotulo: 'Registrar em "Comprei"', acao: 'ir-comprei', icone: 'avancar', largo: true })}</div>`
+    : semPermissao(ctx, todas))}
     </div>`;
   } else if (tipo === 'pergunta') {
     corpo = html`<div class="pilha-p" data-entendi="pergunta">
@@ -337,7 +418,7 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
       <p class="forte" data-entendi-pergunta>${texto}</p>
       ${!ctx ? botoesSemObra(todas) : (podePerguntar
     ? html`<div class="folha-acoes">${botao({ rotulo: 'Procurar na obra', acao: 'ir-consulta', icone: 'avancar', largo: true })}</div>`
-    : nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.papel }))}
+    : semPermissao(ctx, todas))}
     </div>`;
   } else {
     corpo = html`<div class="pilha-p" data-entendi="escolher">
@@ -348,6 +429,7 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
     podePedir ? { titulo: 'Pedir material', sub: 'Vira um pedido para conferir', icone: 'carrinho', acao: 'escolha-pedir' } : null,
     { titulo: 'Criar obra', sub: 'O texto vira a frase da obra', icone: 'obra', acao: 'escolha-obra' },
     podePerguntar ? { titulo: 'Perguntar', sub: 'Procura na obra: projeto, guias e lista', icone: 'info', acao: 'escolha-perguntar' } : null,
+    ...(resultado.atalhos || []).map((a) => ({ titulo: a.rotulo, sub: 'Abre a tela da obra', icone: a.icone, acao: 'ir-atalho', dados: { rota: a.rota } })),
   ].filter(Boolean))}
     </div>`;
   }
@@ -357,6 +439,11 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
       ${botao({ rotulo: 'Voltar', acao: 'fechar-entendi', tipo: 'secundario', largo: true })}</div>`,
     acoes: {
       'fechar-entendi': () => f.fechar(null),
+      'tentar-ia': async () => {
+        if (!tentar) return;
+        f.fechar(null);
+        await entenderTexto(texto, o);
+      },
       trocar: async () => {
         f.fechar(null);
         await trocarEDepois(todas, atual ? atual.obra.id : null, () => entenderTexto(texto, o), ir);
@@ -374,6 +461,25 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
         f.fechar(null);
         await prepararPedido(ctx.obraId, { linhas: resultado.linhas, paraQuando: resultado.paraQuando, urgente: resultado.urgente, leitura: resultado.leitura });
         ir(`obra-${ctx.obraId}-pedir`);
+      },
+      // Lido como obra nova, mas a pessoa diz que é pedido: as linhas que as regras leram vão para o pedido (a IA, se
+      // estava ligada, leu a frase como obra; as linhas são das regras).
+      'e-pedido': async () => {
+        if (!ctx || !podePedir || !temMaterialConhecido(resultado.linhas)) return;
+        f.fechar(null);
+        await prepararPedido(ctx.obraId, { linhas: resultado.linhas, paraQuando: resultado.paraQuando, urgente: resultado.urgente, leitura: LEITURA.regras });
+        ir(`obra-${ctx.obraId}-pedir`);
+      },
+      'ir-comprei': () => {
+        if (!ctx || !ctx.pode('registrarCompra')) return;
+        f.fechar(null);
+        ir(`obra-${ctx.obraId}-comprei`);
+      },
+      'ir-atalho': (el) => {
+        const rota = el.dataset.rota;
+        if (!(resultado.atalhos || []).some((a) => a.rota === rota)) return;
+        f.fechar(null);
+        ir(rota);
       },
       'ir-consulta': () => {
         if (!ctx) return;
@@ -435,8 +541,13 @@ export async function perguntarArquivo(arquivo, o) {
   const endereco = imagem ? URL.createObjectURL(arquivo) : null;
   const nome = String(arquivo.name || (imagem ? 'foto' : 'arquivo.pdf')).slice(0, 120);
   let semOpcao = '';
+  // PDF para quem só manda foto (o executor, o construtor): explica e deixa escolher uma foto, em vez de uma folha sem saída.
+  const soFoto = Boolean(ctx && !opcoes.length && pdf && ctx.obra.situacao !== 'fechada'
+    && opcoesDoArquivo(ctx, { type: 'image/jpeg' }, { camera: false }).length > 0);
   if (!ctx) semOpcao = botoesSemObra(todas);
-  else if (!opcoes.length) semOpcao = nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.papel });
+  else if (soFoto) {
+    semOpcao = html`${nota({ tipo: 'info', texto: TEXTOS_DA_BARRA.soFoto })}<div class="folha-acoes">${botao({ rotulo: 'Escolher uma foto', acao: 'escolher-foto', icone: 'camera', largo: true })}</div>`;
+  } else if (!opcoes.length) semOpcao = semPermissao(ctx, todas);
   const f = folha({
     titulo: imagem && o.camera ? TEXTOS_DA_BARRA.foto : TEXTOS_DA_BARRA.arquivo,
     aoFechar: () => {
@@ -457,6 +568,13 @@ export async function perguntarArquivo(arquivo, o) {
       'criar-obra': () => {
         f.fechar(null);
         o.ir('nova-obra');
+      },
+      'escolher-foto': () => {
+        if (!soFoto) return;
+        // O seletor abre direto do toque; a folha fecha e a foto escolhida volta para a pergunta "O que é este arquivo?".
+        const escolha = escolherArquivo({ aceita: 'image/*' });
+        f.fechar(null);
+        return escolha.then((foto) => (foto ? perguntarArquivo(foto, { ...o, camera: false }) : null));
       },
       'tipo-do-arquivo': (el) => {
         const tipo = el.dataset.tipo;

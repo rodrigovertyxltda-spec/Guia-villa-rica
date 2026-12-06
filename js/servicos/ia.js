@@ -135,7 +135,8 @@ async function perguntar(texto, { modelTier, imagens, nome, opcoes = {} }) {
     const pedido = {
       modelTier,
       signal: controle.signal,
-      ...(imagens ? { images: imagens } : {}),
+      // A foto vai sem o nome do arquivo do aparelho (o nome pode ter CPF, nome de pessoa, e-mail): só os bytes e o tipo.
+      ...(imagens ? { images: imagens.map((foto) => (foto instanceof Blob ? new Blob([foto], { type: foto.type }) : foto)) } : {}),
       ...(repetir.has(nome) || opcoes.deNovo === true ? { cache: false } : {}),
     };
     const parado = new Promise((resolver) => {
@@ -345,7 +346,7 @@ export async function entenderPedido(texto, nomesDaListaDaObra, opcoes = {}) {
   const nomes = nomesParaIA(nomesDaListaDaObra);
   const r = await perguntar(textoParaPedido(mandado, nomes, hoje), { modelTier: 'quick', nome: 'pedido', opcoes });
   if (!r.ok) return semPedido(r);
-  const v = validarPedido(r.valor, { hoje, unidades: UNIDADES_DA_TELA, normalizarUnidade: unidadeConhecida });
+  const v = validarPedido(r.valor, { hoje, unidades: UNIDADES_DA_TELA, normalizarUnidade: unidadeConhecida, texto: mandado });
   lembrarConferencia('pedido', v.ok);
   if (!v.ok) return semPedido(falha(v.aviso, 'resposta-invalida', { tentarDepois: true }));
   return v;

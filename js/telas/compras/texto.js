@@ -600,6 +600,7 @@ const PALAVRAS_VAZIAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'para', 'p
 
 // Como a obra chama o material: o nome falado acha o item da lista mesmo com outra palavra.
 // "Tijolo" é o bloco cerâmico de vedação (material, nunca os Tijolos do app).
+// A primeira palavra precisa estar no item; as outras só desempatam ("tijolo" não é o "Piso cerâmico").
 const SINONIMOS = Object.freeze({
   tijolo: ['bloco', 'ceramico'],
   ferro: ['aco'],
@@ -649,7 +650,7 @@ export function acharItemPeloNome(nome, itens) {
         continue;
       }
       const outros = SINONIMOS[t];
-      if (outros && outros.some((s) => doItem.has(s))) {
+      if (outros && doItem.has(outros[0])) {
         nota += 1;
         extra += outros.filter((s) => doItem.has(s)).length * 0.1;
       }
@@ -1182,8 +1183,14 @@ export function validarLinhasDaIA(linhas) {
     let q = null;
     if (typeof l.quantidade === 'number') q = l.quantidade;
     else if (typeof l.quantidade === 'string' && l.quantidade.trim().length <= 20) q = lerQuantidade(l.quantidade.trim());
-    if (q === null || !Number.isFinite(q) || q <= 0 || q > QUANTIDADE_MAXIMA) continue;
     const unidade = typeof l.unidade === 'string' ? unidadeConhecida(l.unidade.slice(0, 30)) : '';
+    // quantidade null: a conferência da IA viu que o número não estava no texto; a linha fica para a pessoa escrever
+    if (l.quantidade === null) {
+      saida.push({ nome, quantidade: null, unidade });
+      if (saida.length >= LINHAS_MAXIMAS) break;
+      continue;
+    }
+    if (q === null || !Number.isFinite(q) || q <= 0 || q > QUANTIDADE_MAXIMA) continue;
     saida.push({ nome, quantidade: arredondarQuantidade(q), unidade });
     if (saida.length >= LINHAS_MAXIMAS) break;
   }

@@ -79,6 +79,15 @@ function areaCalculada(leitura, nome) {
   return null;
 }
 
+// O comprimento do muro (ou da cerca) que saiu do perímetro do terreno: a frase não diz esse número, a conta diz.
+function dicaDoPerimetro(leitura) {
+  const { terreno } = blocosDoModelo(leitura.modelo);
+  const largura = terreno && leitura.parametros[terreno.largura];
+  const comprimento = terreno && leitura.parametros[terreno.comprimento];
+  if (!(largura > 0 && comprimento > 0)) return '';
+  return `Perímetro do terreno: 2 × (${medidaDeTela(largura)} + ${medidaDeTela(comprimento)}) = ${medidaDeTela(2 * (largura + comprimento))} m. Confira.`;
+}
+
 /**
  * Um campo do modelo na tela de confirmação, com a dica de onde o valor veio.
  * @param {object} def campo do modelo
@@ -96,8 +105,10 @@ export function campoDoModelo(def, leitura, extra = {}) {
   const ajustado = veioDaFrase && (leitura.ajustado || []).includes(def.campo);
   const unidade = def.unidade ? ` ${def.unidade}` : '';
   const calculada = !veioDaFrase && areaCalculada(leitura, def.campo);
+  const doPerimetro = (leitura.medidasPresumidas || {})[def.campo] === 'perimetro' && dicaDoPerimetro(leitura);
   let dica;
   if (faltou) dica = 'O app não achou na frase. Informe para continuar.';
+  else if (doPerimetro && !(leitura.ajustado || []).includes(def.campo)) dica = doPerimetro;
   else if (ajustado) dica = `${daIa ? 'A IA leu' : 'Sua frase dizia'} ${numeroDeTela(leitura.lido.entendido[def.campo])}${unidade}, mas ${obras.faixaDoCampo(def)}. Confira.`;
   else if (veioDaFrase) dica = daIa ? 'Lido pela IA, confira.' : 'Lido da sua frase.';
   else if (calculada) dica = calculada.andares ? 'Térreo vezes os andares. Confira.' : 'Largura vezes comprimento. Confira.';
@@ -260,6 +271,11 @@ export function ligarMedidas(ctx, form, leitura) {
   const caixaDoBloco = (qual) => form.querySelector(`[data-bloco="${qual}"]`);
 
   for (const el of form.querySelectorAll('[data-bloco][data-so-area] [data-lados] input')) el.disabled = true;
+  // A área que saiu de largura × comprimento (data-da-conta): se um lado for apagado, ela sai junto, em vez de ficar
+  // um número velho que ninguém digitou.
+  for (const bloco of Object.values(blocos)) {
+    if (bloco && ler(bloco.largura) && ler(bloco.comprimento) && entrada(bloco.area)) entrada(bloco.area).dataset.daConta = '';
+  }
 
   function contarBloco(qual) {
     const bloco = blocos[qual];
@@ -269,11 +285,19 @@ export function ligarMedidas(ctx, form, leitura) {
     const comprimento = ler(bloco.comprimento);
     const saida = caixa.querySelector('[data-resultado]');
     if (saida) saida.textContent = textoDoResultado(bloco, largura, comprimento);
-    if (!(largura && comprimento)) return;
-    const andares = bloco.andares ? (ler(bloco.andares) || 1) : 1;
     const area = entrada(bloco.area);
     if (!area) return;
+    if (!(largura && comprimento)) {
+      if (area.hasAttribute('data-da-conta')) {
+        area.value = '';
+        delete area.dataset.daConta;
+        trocarDica(area, 'Informe a largura e o comprimento, ou a área.');
+      }
+      return;
+    }
+    const andares = bloco.andares ? (ler(bloco.andares) || 1) : 1;
     area.value = medidaDeTela(largura * comprimento * andares);
+    area.dataset.daConta = '';
     trocarDica(area, bloco.andares ? 'Térreo vezes os andares. Confira.' : 'Largura vezes comprimento. Confira.');
   }
 
@@ -303,6 +327,7 @@ export function ligarMedidas(ctx, form, leitura) {
     if (saida) saida.textContent = '';
     // O número agora é o que a pessoa digitou: a dica de onde ele veio (frase, conta, valor inicial) sai.
     const area = entrada(bloco.area);
+    if (area) delete area.dataset.daConta;
     const dica = area?.closest('.campo')?.querySelector('.campo-dica');
     if (dica) {
       dica.remove();
@@ -405,6 +430,11 @@ export function ligarMedidas(ctx, form, leitura) {
     if (rotulo) rotulo.textContent = soArea ? 'Informar largura e comprimento' : 'Sei só a área';
     if (soArea) focar(blocos[qual].area);
     else {
+      // Voltando aos lados: com os dois lados, a área sai de novo da conta; com um lado só, ele é velho e sai.
+      const bloco = blocos[qual];
+      if (!(ler(bloco.largura) && ler(bloco.comprimento))) {
+        for (const nome of [bloco.largura, bloco.comprimento]) if (entrada(nome)) entrada(nome).value = '';
+      }
       contarBloco(qual);
       focar(blocos[qual].largura);
     }

@@ -162,7 +162,7 @@ export async function renderDocumentos(ctx) {
   ctx.mostrar(html`<div class="pilha documentos" data-documentos="${ctx.obraId}">
     ${daBarra ? avisoDoPendente(daBarra, 'Toque em "Anexar o documento" no passo certo: o arquivo entra nele.') : ''}
     ${fechada ? nota({ tipo: 'info', titulo: 'Obra no arquivo.', texto: 'A documentação fica só para consulta.' }) : ''}
-    <p class="explica">Marque a situação de cada passo, anexe o documento e escolha um dia para o app lembrar.</p>
+    ${cuida && !fechada ? html`<p class="explica" data-explica-documentos>Marque a situação de cada passo, anexe o documento e escolha um dia para o app lembrar.</p>` : ''}
     ${progresso({ valor: total ? (feitos / total) * 100 : 0, rotulo: 'Passos feitos', detalhe: `${feitos} de ${total}` })}
     ${!cuida && !fechada ? html`<p class="mudo pequeno" data-so-leitura>Quem muda a situação, anexa e marca lembrete é o titular ou o consultor da obra.</p>` : ''}
     <div class="pilha" data-passos>${passos.map(cartaoDoPasso)}</div>

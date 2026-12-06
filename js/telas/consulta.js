@@ -6,7 +6,7 @@
 import * as dados from '../dados.js';
 import { buscarNoConteudo } from '../nucleo/conteudo.js';
 import { html, botao, etiqueta, nota, icone } from '../ui.js';
-import { botaoDoMicrofone } from './voz.js';
+import { botaoDoMicrofone, linhaDaVoz } from './voz.js';
 import { rotaDaObra, contagem } from './conteudo/comum.js';
 import { renderQuantitativos } from './conteudo/quantitativos.js';
 
@@ -91,15 +91,23 @@ function blocoDeResultados(titulo, resultados, ctx, mapas, marca) {
 function desenharResultados(pergunta, conteudo, ctx, mapas) {
   const texto = String(pergunta || '').trim();
   if (!texto) {
-    return html`<p class="mudo" data-sem-pergunta>Escreva uma ou mais palavras: o app mostra o que tem todas elas. Por exemplo: o nome de uma peça, de um material ou de um lugar da obra.</p>`;
+    return html`<p class="mudo" data-sem-pergunta>Escreva uma ou mais palavras: o app mostra primeiro o que tem todas elas. Por exemplo: o nome de uma peça, de um material ou de um lugar da obra.</p>`;
   }
   const opcoes = { obra: ctx.obra.id };
-  const doProjeto = buscarNoConteudo(conteudo, texto, { ...opcoes, tipos: ['guia', 'fato', 'projeto'] });
-  const daLista = buscarNoConteudo(conteudo, texto, { ...opcoes, tipos: ['item', 'quantitativo'] });
+  let doProjeto = buscarNoConteudo(conteudo, texto, { ...opcoes, tipos: ['guia', 'fato', 'projeto'] });
+  let daLista = buscarNoConteudo(conteudo, texto, { ...opcoes, tipos: ['item', 'quantitativo'] });
+  // Nada com todas as palavras: mostra o que tem a maioria delas, dizendo isso.
+  let comParte = false;
   if (!doProjeto.length && !daLista.length) {
-    return html`<div data-nada-achado>${nota({ tipo: 'info', titulo: 'Nada encontrado.', texto: 'Só aparece o que tem todas as palavras. Tente uma palavra só ou outro jeito de escrever.' })}</div>`;
+    doProjeto = buscarNoConteudo(conteudo, texto, { ...opcoes, tipos: ['guia', 'fato', 'projeto'], parte: true });
+    daLista = buscarNoConteudo(conteudo, texto, { ...opcoes, tipos: ['item', 'quantitativo'], parte: true });
+    comParte = doProjeto.length + daLista.length > 0;
+  }
+  if (!doProjeto.length && !daLista.length) {
+    return html`<div data-nada-achado>${nota({ tipo: 'info', titulo: 'Nada encontrado.', texto: 'Tente uma palavra só ou outro jeito de escrever.' })}</div>`;
   }
   return html`<p class="so-leitor">${contagem(doProjeto.length + daLista.length, 'resultado', 'resultados')}</p>
+    ${comParte ? html`<p class="mudo" data-com-parte>Nada tem todas as palavras. Estes têm parte delas.</p>` : ''}
     ${blocoDeResultados('No projeto e nos guias', doProjeto, ctx, mapas, 'projeto')}
     ${blocoDeResultados('Na lista de material e nas etapas', daLista, ctx, mapas, 'lista')}`;
 }
@@ -123,6 +131,7 @@ async function renderConsulta(ctx, obraId) {
         ${botaoDoMicrofone('pergunta-da-obra')}
         ${botao({ rotulo: 'Consultar', envia: true })}
       </div>
+      ${linhaDaVoz()}
       <p class="voz-estado" data-voz-estado role="status" aria-live="polite" hidden></p>
       <p class="mudo pequeno">Busca por palavra no projeto, nos guias e na lista de material, sem internet.</p>
     </form>

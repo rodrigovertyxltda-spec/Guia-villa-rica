@@ -592,6 +592,9 @@ const PALAVRAS_VAZIAS = new Set([
   'estao', 'este', 'esse', 'essa', 'isso', 'isto', 'aquele', 'aquela', 'meu', 'minha', 'seu', 'sua',
   'sobre', 'entre', 'ate', 'mas', 'nem', 'tambem', 'muito', 'mais', 'fazer', 'faz', 'faco', 'feito',
   'preciso', 'precisa', 'quero', 'ver', 'saber', 'ele', 'ela', 'eles', 'elas', 'voce', 'the',
+  // Palavras de pergunta falada ("onde fica o registro?", "qual o tamanho do quarto?", "quantos sacos tem na lista?").
+  'fica', 'ficam', 'tamanho', 'lista', 'tenho', 'temos', 'tinha', 'existe', 'existem', 'pode', 'posso', 'deve',
+  'devo', 'dizer', 'diz', 'cade', 'achar', 'acho',
 ]);
 
 const PEDACO = /[a-z0-9]+(?:-[a-z0-9]+)*/g;
@@ -850,8 +853,9 @@ const valido = (documento) => ehObjeto(documento) && documento.removido !== true
  * @param {{fatos?: object[], guias?: object[], projetos?: object[], itens?: object[],
  *   etapas?: object[], locais?: object[], obras?: object[]}} conteudo registros do app
  * @param {string} texto a pergunta
- * @param {{obra?: string|null, limite?: number, tipos?: string[]}} [opcoes] obra: id da obra, para buscar só nela;
- *   tipos: só estes tipos de resultado (lista vazia ou ausente: todos)
+ * @param {{obra?: string|null, limite?: number, tipos?: string[], parte?: boolean}} [opcoes] obra: id da obra, para
+ *   buscar só nela; tipos: só estes tipos de resultado (lista vazia ou ausente: todos); parte: aceita o que tem pelo
+ *   menos a metade das palavras (a tela usa quando nada tem todas)
  * @returns {Array<{tipo: 'guia'|'fato'|'projeto'|'item'|'quantitativo', id: string, titulo: string, trecho: string,
  *   referencias: string[], pontos: number}>} no quantitativo, `id` é o id da etapa;
  *   `referencias` só traz código de projeto: nos guias, só os que estão em `projetos`
@@ -894,19 +898,24 @@ export function buscarNoConteudo(conteudo, texto, opcoes = {}) {
   const camposDeOnde = (lugar) => [[doNome(lugar.etapa), 4], [doNome(lugar.local), 4], [doNome(lugar.obra), 2]];
 
   const resultados = [];
-  /** Soma os pontos dos campos; devolve null quando falta alguma palavra da pergunta. */
+  // Com `parte`, basta a metade das palavras (arredondada para cima); quem tem todas fica na frente.
+  const minimo = opcoes && opcoes.parte === true ? Math.max(1, Math.ceil(procuradas.length / 2)) : procuradas.length;
+  /** Soma os pontos dos campos; devolve null quando faltam palavras da pergunta (mais que o permitido). */
   const qualidade = (campos) => {
     const prontos = campos.map(([valor, peso]) => [valor instanceof Set ? valor : palavrasDoTexto(valor), peso]);
     let soma = 0;
+    let achadas = 0;
     for (const procurada of procuradas) {
       let melhor = 0;
       for (const [palavras, peso] of prontos) {
         const como = achou(procurada, palavras);
         if (como) melhor = Math.max(melhor, peso + (como === 2 ? 2 : 0));
       }
-      if (melhor === 0) return null;
+      if (melhor > 0) achadas += 1;
+      else if (minimo === procuradas.length) return null;
       soma += melhor;
     }
+    if (achadas < minimo) return null;
     return Math.min(99, Math.round((soma / procuradas.length / 12) * 99));
   };
   const entra = (tipo, id, campos, montar) => {

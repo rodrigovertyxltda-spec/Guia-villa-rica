@@ -123,7 +123,8 @@ export function textoDoErroDoClaude(codigo, semRede = false) {
 
 // Erros que tiram o caminho desta visita (não pergunta de novo; o próximo toque vai pelo caminho seguinte).
 const NAVEGADOR_FORA = new Set(['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported']);
-const CLAUDE_FORA = new Set(['not_granted', 'unavailable', 'no_gesture']);
+// no_gesture não tira o Claude: o próximo toque tenta de novo (o start() sai direto do toque).
+const CLAUDE_FORA = new Set(['not_granted', 'unavailable']);
 
 // ───────────────────────── estado da página ─────────────────────────
 
@@ -281,6 +282,8 @@ function usarTeclado(s, texto = TEXTOS.teclado) {
 }
 
 function terminar(s) {
+  if (s.relogio) clearTimeout(s.relogio);
+  s.relogio = null;
   if (ativa !== s) return;
   ativa = null;
   desenharBotao(s, false);
@@ -319,6 +322,9 @@ function comecarPeloClaude(s) {
   });
 }
 
+/** Depois do "Parar", quanto o app espera o 'idle' do Claude (o último pedaço firme pode chegar no 'finishing'). */
+const ESPERA_DO_FIM_MS = 2000;
+
 function pararPeloClaude(s) {
   let fim;
   try {
@@ -326,7 +332,12 @@ function pararPeloClaude(s) {
   } catch {
     fim = null;
   }
-  Promise.resolve(fim).catch(() => null).then(() => terminar(s));
+  // A sessão fica até o 'idle' (o onFinal que chega no 'finishing' ainda entra no campo), com um tempo de segurança.
+  // Sem nenhum estado do Claude até aqui, acaba quando o stop() volta.
+  s.relogio = setTimeout(() => terminar(s), ESPERA_DO_FIM_MS);
+  Promise.resolve(fim).catch(() => null).then(() => {
+    if (!s.viuAtivo) terminar(s);
+  });
 }
 
 function comecarPeloNavegador(s, R) {
@@ -392,10 +403,23 @@ export function pararDeOuvir() {
   else terminar(s);
 }
 
+/** Para a sessão cujo campo saiu da página (a folha fechou), sem linha nenhuma: não há onde mostrar. */
+function largarSessao(s) {
+  if (s.relogio) clearTimeout(s.relogio);
+  s.relogio = null;
+  try {
+    if (s.caminho === 'claude' && ditado) ditado.stop();
+    else if (typeof s.parar === 'function') s.parar();
+  } catch { /* já parou */ }
+  if (ativa === s) ativa = null;
+}
+
 function aoTocar(evento) {
   const botao = evento.target instanceof Element ? evento.target.closest('[data-voz-botao]') : null;
   if (!botao || botao.disabled) return;
   evento.preventDefault();
+  // Sessão de um campo que já saiu da página: larga e segue com este toque.
+  if (ativa && !ativa.botao.isConnected) largarSessao(ativa);
   // O toque no botão de quem está ouvindo para a fala (e em outro botão também: um microfone por vez).
   if (ativa) {
     pararDeOuvir();
@@ -432,6 +456,11 @@ if (temPagina) {
   document.addEventListener('click', aoTocar);
   // Trocou de tela: a fala para (o campo saiu da página).
   window.addEventListener('hashchange', () => pararDeOuvir());
+  // A folha com o campo fechou: a fala para (js/ui.js avisa antes de tirar a folha da página).
+  document.addEventListener('folha-fechando', (evento) => {
+    const caixa = evento.detail && evento.detail.caixa;
+    if (ativa && caixa instanceof Element && caixa.contains(ativa.botao)) largarSessao(ativa);
+  });
   pedirDitado();
 }
 
@@ -452,9 +481,18 @@ export function botaoDoMicrofone(alvo) {
   return botaoHtml(alvo);
 }
 
-function linhasHtml() {
+/**
+ * Só a linha fixa "A voz é transcrita pelo…" (atualizada quando o caminho muda). Usada pela barra de baixo, que já
+ * tem a linha de estado dela.
+ * @returns {import('../ui.js').Trecho}
+ */
+export function linhaDaVoz() {
   const linha = linhaDoCaminho(caminhoDaVoz());
-  return html`<p class="voz-linha" data-voz-linha${linha ? '' : cru(' hidden')}>${linha}</p><p class="voz-estado" data-voz-estado role="status" aria-live="polite" hidden></p>`;
+  return html`<p class="voz-linha" data-voz-linha${linha ? '' : cru(' hidden')}>${linha}</p>`;
+}
+
+function linhasHtml() {
+  return html`${linhaDaVoz()}<p class="voz-estado" data-voz-estado role="status" aria-live="polite" hidden></p>`;
 }
 
 /**

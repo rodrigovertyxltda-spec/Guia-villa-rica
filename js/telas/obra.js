@@ -36,6 +36,7 @@ import { cartoesDeLembrete } from './documentos/lembretes.js';
 import { gastoEOrcado } from '../nucleo/gasto-do-mes.js';
 import { iconesDaObra, iconesDaGrade, gradeDeIcones } from './inicio/icones.js';
 import { desenharBarra } from './inicio/barra.js';
+import { nomesDasPessoasDaConta } from './compras/pedidos.js';
 import * as ia from '../servicos/ia.js';
 import * as bases from '../bases.js';
 import { campoComVoz } from './voz.js';
@@ -90,8 +91,8 @@ async function lerFrasePelaIA(form, frase) {
   const lugar = form.querySelector('[data-ia-pensando-frase]') || form;
   const vez = pensandoEm(lugar);
   try {
-    const [modelos, composicoes] = await Promise.all([bases.modelos(), bases.composicoes()]);
-    const r = await ia.entenderFrase(frase, modelos, { composicoes, aoComecar: vez.aoComecar, aoTerminar: vez.aoTerminar });
+    const [modelos, composicoes, pessoas] = await Promise.all([bases.modelos(), bases.composicoes(), nomesDasPessoasDaConta()]);
+    const r = await ia.entenderFrase(frase, modelos, { composicoes, pessoas, aoComecar: vez.aoComecar, aoTerminar: vez.aoTerminar });
     if (r && r.ok && r.entendido) return r.entendido;
     avisoDaFrase = { frase, aviso: r && !r.cancelado && r.aviso ? r.aviso : '' };
     return null;
@@ -169,10 +170,21 @@ async function renderNovaObra(ctx) {
     texto: 'Isso ficou fora da estimativa. Incluir como serviço à parte chega na próxima etapa do app.',
   })}</div>` : '';
 
+  // Tipo sem medidas de terreno (piscina, calçada, laje, reformas...): o terreno que a frase citou não entra em campo
+  // nenhum. A linha diz isso, para nada sumir calado. O terreno nunca vira a medida da obra. Lido pela IA, quem diz o
+  // que é do terreno são as regras do app, lendo a mesma frase.
+  const semBlocoDoTerreno = Boolean(leitura.modelo) && !leitura.modelo.medidas?.terreno;
+  const doTerreno = !semBlocoDoTerreno ? []
+    : Array.isArray(leitura.lido.doTerreno) ? leitura.lido.doTerreno
+      : rascunho.frase ? (await obras.lerFrase(rascunho.frase, leitura.tipo)).lido.doTerreno || [] : [];
+  const terrenoFora = semBlocoDoTerreno && doTerreno.length > 0
+    ? html`<p class="mudo pequeno" data-terreno-fora>O terreno que a frase cita não entra na estimativa deste tipo de obra.</p>` : '';
+
   const corpo = leitura.modelo ? html`
       ${leitura.lido.origem === 'ia'
     ? html`<div data-lido-pela-ia>${nota({ tipo: 'info', texto: 'Lido pela IA, confira cada campo antes de criar a obra.' })}</div>`
     : linhaDasRegras(avisoDaFrase && avisoDaFrase.frase === rascunho.frase ? avisoDaFrase.aviso : '')}
+      ${terrenoFora}
       ${duvidaDeMedida(leitura)}
       ${blocosDeMedidas(leitura)}
       ${leitura.campos.filter((def) => !nosBlocos.has(def.campo)).map((def) => campoDoModelo(def, leitura))}

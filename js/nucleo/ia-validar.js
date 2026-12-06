@@ -12,7 +12,7 @@
 import { normalizar, PADROES } from './modelo.js';
 import { ehDia, somarDias } from './datas.js';
 import { formatarQuantidade } from './dinheiro.js';
-import { interpretar, completar, prepararFrase, MAXIMO_DE_PERGUNTAS } from './estimador.js';
+import { interpretar, completar, prepararFrase, marcaDaMedida, MAXIMO_DE_PERGUNTAS } from './estimador.js';
 
 /** O que entra no lugar do dado de pessoa. */
 export const REMOVIDO = '[removido]';
@@ -138,9 +138,23 @@ function trocarChavePix(texto) {
     .replace(/\b(pix)\b(\s+)([^\s,;]{4,})/giu, (trecho, pix, espaco, chave) => (/[\d@.+-]/.test(chave) && chave !== REMOVIDO ? `${pix}${espaco}${REMOVIDO}` : trecho));
 }
 
+// Número em algarismos ou por extenso, para achar valor em dinheiro ("R$ 1.500,00", "mil e quinhentos reais").
+const NUMERO_FALADO = '(?:\\d[\\d.,]*|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|[cq]uatorze|catorze'
+  + '|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento'
+  + '|duzent[oa]s|trezent[oa]s|quatrocent[oa]s|quinhent[oa]s|seiscent[oa]s|setecent[oa]s|oitocent[oa]s|novecent[oa]s|mil|milh(?:[aã]o|[oõ]es))';
+const VALOR_EM_REAIS = new RegExp(`(?<![\\p{L}\\d])${NUMERO_FALADO}(?:\\s+(?:e\\s+)?${NUMERO_FALADO})*\\s*(?:reais|real|centavos?|contos?|pilas?)(?![\\p{L}])`, 'giu');
+// Logo depois de pagar, custar, valor, preço ou diária, o número é dinheiro: sai (a palavra fica).
+const DEPOIS_DE_PAGAR = /(?<![\p{L}])((?:pagu?ei|pagamos|pagou|pago|paga|pagar|pagamento|adiantei|adiantamento|valor|pre[cç]o|custou|custaram|custa|custam|cobrou|cobra|cobrei|di[aá]ria)(?:\s+(?:de|do|da|foi|é|era|ficou|em|por))*\s*)(?:R\$\s*)?\d[\d.,]*/giu;
+// Senha, código e PIN: o que vem depois (com ":", "=" ou "é", até umas palavras adiante; ou o primeiro número até
+// três palavras adiante) sai.
+const DEPOIS_DA_SENHA = /(?<![\p{L}])(senhas?|c[oó]digos?|pin)(?![\p{L}])([^,;:=\n\d]{0,40}?)(\s*(?:[:=]|(?<![\p{L}])(?:[eé]|fica|vale)(?![\p{L}]))\s*)([^\s,;]+)/giu;
+const NUMERO_DEPOIS_DA_SENHA = /(?<![\p{L}])(senhas?|c[oó]digos?|pin)(?![\p{L}])((?:\s+[^\s\d,;]+){0,3}?\s+)([^\s,;]*\d[^\s,;]*)/giu;
+
 /**
  * Tira do texto o que nunca vai para a IA: e-mail, chave Pix, CNPJ, CPF, telefone (8 algarismos ou mais, com ou sem
- * espaço, ponto, traço, parênteses e +55) e cada palavra do nome das pessoas da obra. Tudo vira "[removido]".
+ * espaço, ponto, traço, parênteses e +55), valor em dinheiro ("R$ 1.500,00", "350 reais", "1.500,00", o número logo
+ * depois de "paguei", "valor", "diária"), o que vem depois de senha, código ou PIN e cada palavra do nome das pessoas
+ * da obra. Tudo vira "[removido]".
  * Ficam: quantidade, medida ("15 x 25", "2,5 m") e data ("12/12/2026", "2026-12-12"). Corta em TEXTO_MAXIMO.
  * @param {unknown} texto
  * @param {unknown} [pessoas] nomes de quem é da equipe ou da obra
@@ -155,6 +169,14 @@ export function filtrarTexto(texto, pessoas = []) {
   // chave aleatória do Pix (formato de UUID)
   t = t.replace(/\b[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}\b/gi, REMOVIDO);
   t = trocarChavePix(t);
+  // senha, código e PIN
+  t = t.replace(DEPOIS_DA_SENHA, (trecho, palavra, meio, sinal) => `${palavra}${meio}${sinal}${REMOVIDO}`);
+  t = t.replace(NUMERO_DEPOIS_DA_SENHA, (trecho, palavra, espaco, valor) => (valor === REMOVIDO ? trecho : `${palavra}${espaco}${REMOVIDO}`));
+  // valor em dinheiro: R$, "reais"/"centavos", milhar com centavos ("1.500,00") e o número logo depois de pagar
+  t = t.replace(/R\$\s*\d[\d.,]*/giu, REMOVIDO);
+  t = t.replace(VALOR_EM_REAIS, REMOVIDO);
+  t = t.replace(/(?<![\d.,])\d{1,3}(?:\.\d{3})+,\d{2}(?![\d])/g, REMOVIDO);
+  t = t.replace(DEPOIS_DE_PAGAR, (trecho, antes) => `${antes}${REMOVIDO}`);
   // CNPJ (com a barra) e CPF escritos com pontuação
   t = t.replace(/\b\d{2}\.?\d{3}\.?\d{3}\s*\/\s*\d{4}\s*-?\s*\d{2}\b/g, REMOVIDO);
   t = t.replace(/\b\d{3}\.\d{3}\.\d{3}\s*-\s*\d{2}\b/g, REMOVIDO);
@@ -221,8 +243,6 @@ export function numerosDaFrase(frase) {
 
 // ───────────────────────── o que volta: a frase da obra ─────────────────────────
 
-const MARCA_DO_TERRENO = /\b(?:terrenos?|lotes?|quintal|quintais)\b/;
-const MARCA_DA_CONSTRUCAO = /\b(?:construc(?:ao|oes)|construid[oa]s?|edificac(?:ao|oes)|edificad[oa]s?)\b/;
 const PALAVRAS_DO_PADRAO = Object.freeze({
   economico: /\b(?:economic[oa]|simples|popular|baixo padrao|padrao baixo)\b/,
   medio: /\b(?:medio|normal)\b/,
@@ -274,39 +294,69 @@ function numeroNaFaixa(valor, def) {
     && !(def && typeof def.maximo === 'number' && valor > def.maximo);
 }
 
-// O par "A x B" (ou "A por B") está escrito assim na frase?
-function parNaFrase(textoPreparado, a, b) {
+// Onde o par "A x B" (ou "A por B") está escrito na frase: cada achado (vazio quando não está).
+function achadosDoPar(textoPreparado, a, b) {
   const numero = (n) => String(n).replace('.', '\\.');
   const meio = '\\s*m?\\s*(?:x|por)\\s*';
-  const ida = new RegExp(`(?<![\\d.])${numero(a)}${meio}${numero(b)}(?![\\d])`);
-  const volta = new RegExp(`(?<![\\d.])${numero(b)}${meio}${numero(a)}(?![\\d])`);
-  return ida.test(textoPreparado) || volta.test(textoPreparado);
+  const ida = new RegExp(`(?<![-\\d.])${numero(a)}${meio}${numero(b)}(?![\\d])`, 'g');
+  const volta = new RegExp(`(?<![-\\d.])${numero(b)}${meio}${numero(a)}(?![\\d])`, 'g');
+  return [...textoPreparado.matchAll(ida), ...(a === b ? [] : [...textoPreparado.matchAll(volta)])];
+}
+
+// O par "A x B" (ou "A por B") está escrito assim na frase?
+function parNaFrase(textoPreparado, a, b) {
+  return achadosDoPar(textoPreparado, a, b).length > 0;
+}
+
+// Onde a área (o número sozinho, fora de um par) está escrita na frase.
+function achadosDaArea(textoPreparado, area) {
+  const numero = String(area).replace('.', '\\.');
+  return [...textoPreparado.matchAll(new RegExp(`(?<![-\\d.]|\\d\\s*(?:x|por)\\s*)${numero}(?![\\d])(?!\\s*m?\\s*(?:x|por)\\s*\\d)`, 'g'))];
 }
 
 /**
  * Um bloco (terreno ou construção) que a IA leu. Só vale quando: os números estão na frase, o par está escrito como
- * par, cada número está na faixa do campo e a frase marca de quem é a medida (terreno, lote, quintal; construção,
- * construída, edificação). Galpão: par sem marca de terreno é a construção (como nas regras).
+ * par, cada número está na faixa do campo e a marca de quem é a medida (terreno, lote, quintal; construção,
+ * construída, edificação) está junto do número: logo depois, ou antes dele no mesmo pedaço da frase (até a vírgula),
+ * a mais perto ganha. A palavra "construção" em outro lugar da frase não basta. Galpão: par sem marca é a construção
+ * (como nas regras). A construção nunca é o terreno: par, área ou produto iguais aos do terreno saem, a não ser que a
+ * frase diga a medida duas vezes ("terreno de 10 x 20 e construção de 10 x 20").
+ * @param {'terreno'|'construcao'} nome
+ * @param {object} [doTerreno] o terreno já lido (pelas regras ou pela IA), para conferir a construção
  */
-function blocoDaIA(nome, bruto, modelo, numeros, textoPreparado) {
+function blocoDaIA(nome, bruto, modelo, numeros, textoPreparado, doTerreno = {}) {
   const bloco = modelo.medidas?.[nome];
   if (!bloco || !objeto(bruto)) return null;
   const defs = new Map(modelo.campos.map((c) => [c.campo, c]));
-  const marcado = nome === 'terreno'
-    ? MARCA_DO_TERRENO.test(textoPreparado)
-    : MARCA_DA_CONSTRUCAO.test(textoPreparado) || (modelo.medidas.parSozinho === 'construcao' && !MARCA_DO_TERRENO.test(textoPreparado));
-  if (!marcado) return null;
+  const parSozinho = nome === 'construcao' && modelo.medidas.parSozinho === 'construcao';
+  const marcaBate = (achado) => {
+    const marca = marcaDaMedida(achado, Number.POSITIVE_INFINITY);
+    return marca === nome || (parSozinho && marca === null);
+  };
   const naFrase = (v) => numeros.some((n) => igual(n, v));
   const saida = {};
   const { largura, comprimento, area } = bruto;
+  const tL = Number(doTerreno.largura) || 0;
+  const tC = Number(doTerreno.comprimento) || 0;
+  const tA = Number(doTerreno.area) || (tL * tC) || 0;
   if (largura !== undefined || comprimento !== undefined) {
     if (!numeroNaFaixa(largura, defs.get(bloco.largura)) || !numeroNaFaixa(comprimento, defs.get(bloco.comprimento))) return null;
-    if (!naFrase(largura) || !naFrase(comprimento) || !parNaFrase(textoPreparado, largura, comprimento)) return null;
+    if (!naFrase(largura) || !naFrase(comprimento)) return null;
+    const achados = achadosDoPar(textoPreparado, largura, comprimento);
+    if (!achados.some(marcaBate)) return null;
+    const mesmoDoTerreno = nome === 'construcao' && tL > 0 && tC > 0
+      && ((igual(largura, tL) && igual(comprimento, tC)) || (igual(largura, tC) && igual(comprimento, tL)));
+    if (mesmoDoTerreno && achados.length < 2) return null;
+    if (nome === 'construcao' && tA > 0 && igual(largura * comprimento, tA) && achados.length < 2) return null;
     saida.largura = largura;
     saida.comprimento = comprimento;
   }
   if (area !== undefined && area !== null) {
-    if (numeroNaFaixa(area, defs.get(bloco.area)) && naFrase(area)) saida.area = area;
+    if (numeroNaFaixa(area, defs.get(bloco.area)) && naFrase(area)) {
+      const achados = achadosDaArea(textoPreparado, area);
+      const doTerrenoTambem = nome === 'construcao' && tA > 0 && igual(area, tA) && achados.length < 2;
+      if (achados.some(marcaBate) && !doTerrenoTambem) saida.area = area;
+    }
   }
   return Object.keys(saida).length ? saida : null;
 }
@@ -401,10 +451,22 @@ export function validarFrase(resposta, contexto = {}) {
   // 2. campos soltos que a IA leu: valem mais que os das regras quando passam na conferência
   const campos = objeto(resposta.campos) ? resposta.campos : {};
   const foraDaFaixa = [];
+  // O terreno nunca vira medida da obra: número que as regras leram como do terreno ("lote de 250 m²", "terreno de
+  // 12 x 30") não entra em campo de medida (m ou m²), a não ser que as regras também tenham lido o mesmo número para a obra.
+  const doTerreno = Array.isArray(regras.doTerreno) ? regras.doTerreno : [];
+  const camposDoTerreno = new Set(Object.values(medidas.terreno || {}));
+  const daObra = Object.entries(regras.entendido || {})
+    .filter(([campo, valor]) => typeof valor === 'number' && !camposDoTerreno.has(campo))
+    .map(([, valor]) => valor);
+  const soDoTerreno = (valor) => typeof valor === 'number' && doTerreno.some((n) => igual(n, valor)) && !daObra.some((n) => igual(n, valor));
   for (const [campo, valor] of Object.entries(campos).slice(0, 60)) {
     const def = defs.get(campo);
     if (!def || nosBlocos.has(campo)) continue; // campo a mais (ou do bloco, que só vale em terreno/construcao)
     const mesmo = soltos[campo] !== undefined && (soltos[campo] === valor || (typeof valor === 'number' && igual(soltos[campo], valor)));
+    if (!mesmo && (def.unidade === 'm' || def.unidade === 'm²') && soDoTerreno(valor)) {
+      descartados.push({ campo, motivo: 'terreno' });
+      continue;
+    }
     const r = conferirCampo(def, valor, numeros, preparada);
     if (!r.ok && r.motivo === 'fora-da-faixa') {
       // fora da faixa do campo ("30 quartos"): sai, mesmo que as regras tenham lido igual, e vai para `faltou`
@@ -430,7 +492,7 @@ export function validarFrase(resposta, contexto = {}) {
     if (!medidas[nome] || resposta[nome] === undefined || resposta[nome] === null) continue;
     if (duvidas.length) descartados.push({ campo: nome, motivo: 'duvida' }); // par sem marca: a pessoa decide
     else if (!Object.keys(destino).length) {
-      const lido = blocoDaIA(nome, resposta[nome], modelo, numeros, preparada);
+      const lido = blocoDaIA(nome, resposta[nome], modelo, numeros, preparada, terreno);
       if (lido) {
         Object.assign(destino, lido);
         lidosPelaIA.push(nome);
@@ -533,14 +595,17 @@ export function validarFrase(resposta, contexto = {}) {
  * nome (texto com letra, sem sinal de controle, até NOME_MAXIMO letras; o resto é cortado), quantidade (número, maior
  * que zero e menor que QUANTIDADE_LIMITE; número escrito como texto não vale), unidade (só da lista; outra vira '').
  */
-function conferirLinha(linha, unidades, normalizarUnidade) {
+function conferirLinha(linha, unidades, normalizarUnidade, ditos = null) {
   if (!objeto(linha)) return null;
   const nome = textoLimpo(linha.nome, NOME_MAXIMO);
   if (!nome || !/\p{L}/u.test(nome)) return null;
   const q = linha.quantidade;
   if (typeof q !== 'number' || !Number.isFinite(q) || q <= 0 || q >= QUANTIDADE_LIMITE) return null;
-  const quantidade = Math.round(q * 1000) / 1000;
+  let quantidade = Math.round(q * 1000) / 1000;
   if (!(quantidade > 0)) return null;
+  // Pedido escrito ou falado: a quantidade só vale se o número está no texto. A que a IA inventou ("preciso de
+  // cimento" → 50) fica vazia, para a pessoa escrever.
+  if (ditos && !ditos.some((n) => igual(n, quantidade))) quantidade = null;
   let unidade = '';
   if (typeof linha.unidade === 'string' && linha.unidade.length <= 30) {
     const lida = typeof normalizarUnidade === 'function' ? normalizarUnidade(linha.unidade) : linha.unidade.trim();
@@ -549,13 +614,33 @@ function conferirLinha(linha, unidades, normalizarUnidade) {
   return { nome, quantidade, unidade };
 }
 
+// As quantidades que o texto do pedido diz: os números (algarismos e por extenso, "um saco" = 1), o meio ("meio saco" = 0,5,
+// "2 sacos e meio" = 2,5) e as dúzias ("meia dúzia" = 6, "2 dúzias" = 24).
+function quantidadesDoTexto(texto) {
+  const numeros = numerosDaFrase(texto);
+  const preparado = prepararFrase(texto);
+  const saida = [...numeros];
+  if (/\b(?:um|uma|hum)\b/.test(preparado)) saida.push(1);
+  if (/\bmei[oa]\b/.test(preparado)) {
+    saida.push(0.5, 1.5);
+    for (const n of numeros) saida.push(n + 0.5);
+  }
+  if (/\bduzias?\b/.test(preparado)) {
+    saida.push(12);
+    if (/\bmeia\s+duzia\b/.test(preparado)) saida.push(6);
+    for (const n of numeros) saida.push(n * 12);
+  }
+  return saida;
+}
+
 /**
  * Confere o pedido de material que a IA leu (escrito, falado ou da foto da lista).
- * - linhas: no máximo LINHAS_MAXIMAS (o resto é cortado, com aviso); cada uma por conferirLinha;
+ * - linhas: no máximo LINHAS_MAXIMAS (o resto é cortado, com aviso); cada uma por conferirLinha; com `texto` (o pedido
+ *   escrito ou falado, como foi para a IA), a quantidade que não está no texto vem null (a pessoa escreve);
  * - dia: só 'AAAA-MM-DD' que existe no calendário, de hoje até um ano depois; fora disso, null;
  * - urgente: só o valor true.
  * @param {unknown} resposta
- * @param {{hoje?: string, unidades?: string[], normalizarUnidade?: (texto: string) => string}} [contexto]
+ * @param {{hoje?: string, unidades?: string[], normalizarUnidade?: (texto: string) => string, texto?: string}} [contexto]
  *   unidades: a lista do leitor de pedido (js/telas/compras/texto.js, UNIDADES_DA_TELA);
  *   normalizarUnidade: o mesmo leitor ('sacos' → 'saco'; unidadeConhecida).
  * @returns {{ok: boolean, linhas: Array<{nome: string, quantidade: number, unidade: string}>, dia: string|null,
@@ -565,11 +650,12 @@ export function validarPedido(resposta, contexto = {}) {
   const vazio = (aviso) => ({ ok: false, linhas: [], dia: null, urgente: false, aviso });
   if (!objeto(resposta)) return vazio(TEXTOS_DA_IA.foraDoFormato);
   const unidades = Array.isArray(contexto.unidades) ? contexto.unidades : [];
+  const ditos = typeof contexto.texto === 'string' ? quantidadesDoTexto(contexto.texto) : null;
   const linhas = [];
   let descartadas = 0;
   let cortadas = false;
   for (const bruta of Array.isArray(resposta.linhas) ? resposta.linhas.slice(0, 200) : []) {
-    const linha = conferirLinha(bruta, unidades, contexto.normalizarUnidade);
+    const linha = conferirLinha(bruta, unidades, contexto.normalizarUnidade, ditos);
     if (!linha) {
       descartadas += 1;
       continue;

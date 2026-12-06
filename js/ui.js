@@ -677,6 +677,35 @@ function camadaDeCima() {
 }
 
 /** Quantas folhas estão abertas agora. */
+/**
+ * Pode pôr o foco num campo sem a pessoa ter tocado? Dentro do Claude (ou de outra moldura), antes do primeiro toque,
+ * não: o visualizador barra o foco sem toque e acusa erro no console (focus-without-user-activation). Fora dele, ou
+ * depois do primeiro toque, pode.
+ * @returns {boolean}
+ */
+export function podeFocarSozinho() {
+  try {
+    const ativacao = typeof navigator !== 'undefined' ? navigator.userActivation : undefined;
+    if (!ativacao || ativacao.hasBeenActive) return true;
+    const emMoldura = window.self !== window.top;
+    const comClaude = Boolean(window.claude && typeof window.claude.use === 'function');
+    return !(emMoldura || comClaude);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Põe o foco no elemento quando pode (podeFocarSozinho). Devolve se pôs.
+ * @param {Element|null|undefined} el
+ * @param {FocusOptions} [opcoes]
+ */
+export function focar(el, opcoes = { preventScroll: true }) {
+  if (!el || typeof el.focus !== 'function' || !podeFocarSozinho()) return false;
+  el.focus(opcoes);
+  return true;
+}
+
 export function folhasNaTela() {
   return folhasAbertas.length;
 }
@@ -725,9 +754,11 @@ export function folha(o) {
       try {
         if (typeof caixa.close === 'function' && caixa.open) caixa.close();
       } catch { /* já fechada */ }
+      // Quem cuida de algo dentro da folha (o microfone de js/telas/voz.js) fica sabendo antes de ela sair da página.
+      document.dispatchEvent(new CustomEvent('folha-fechando', { detail: { caixa } }));
       caixa.remove();
       if (!folhasAbertas.length) document.documentElement.classList.remove('com-folha');
-      if (antes && typeof antes.focus === 'function' && document.contains(antes)) antes.focus({ preventScroll: true });
+      if (antes && document.contains(antes)) focar(antes);
       if (typeof o.aoFechar === 'function') o.aoFechar(valor);
       resolver(valor);
     },
@@ -757,7 +788,7 @@ export function folha(o) {
   // Aviso que já estava na tela (o de versão nova, por exemplo) sobe junto, para continuar visível e tocável.
   if (caixaDeAvisos && caixaDeAvisos.childElementCount) recolocarAvisos();
   const primeiro = corpo.querySelector('[autofocus], input:not([type=hidden]), select, textarea') || corpo.querySelector('button, a[href]');
-  if (primeiro) primeiro.focus({ preventScroll: true });
+  focar(primeiro);
   return controle;
 }
 

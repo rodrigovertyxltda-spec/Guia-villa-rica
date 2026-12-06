@@ -27,8 +27,6 @@ export const LEITURA = Object.freeze({
 /** A linha ao lado do "Parar" enquanto a IA lê (o "Pensando..." fica na linha da leitura). */
 const TEXTO_LENDO = 'A IA está lendo.';
 
-/** Quanto tempo a tela espera a IA antes de seguir pelas regras do app. */
-export const ESPERA_DA_IA_MS = 60000;
 
 // ───────────────────────── as linhas na tela ─────────────────────────
 
@@ -218,14 +216,18 @@ function limparAviso(texto) {
  * @param {unknown} r
  * @param {string} [hoje] dia de hoje (tempo.diaLocal())
  * @returns {{ok: boolean, linhas: Array<{nome: string, quantidade: number, unidade: string}>, aviso: string,
- *   simulado: boolean, dia: string|null, urgente: boolean}}
+ *   simulado: boolean, dia: string|null, urgente: boolean, cancelado?: true, tentarDepois?: true}}
+ *   cancelado: a pessoa parou (a tela não avisa); tentarDepois: falha passageira (a tela mostra "Tentar de novo").
  */
 export function conferirRespostaDaIA(r, hoje = '') {
   const nada = { linhas: [], dia: null, urgente: false };
   if (!r || typeof r !== 'object' || Array.isArray(r)) return { ok: false, ...nada, aviso: 'A IA não respondeu direito.', simulado: false };
   const aviso = limparAviso(r.aviso);
   const simulado = r.simulado === true;
-  if (r.ok !== true) return { ok: false, ...nada, aviso: aviso || 'A IA não conseguiu ler.', simulado };
+  // A pessoa tocou "Parar": sem aviso (o contrato do Claude: cancelado não avisa).
+  if (r.cancelado === true) return { ok: false, ...nada, aviso: '', simulado, cancelado: true };
+  const tentar = r.tentarDepois === true ? { tentarDepois: true } : {};
+  if (r.ok !== true) return { ok: false, ...nada, aviso: aviso || 'A IA não conseguiu ler.', simulado, ...tentar };
   const linhas = validarLinhasDaIA(r.linhas);
   if (!linhas.length) return { ok: false, ...nada, aviso: aviso || 'A IA não achou item com quantidade.', simulado };
   const dia = typeof r.dia === 'string' && ehDia(r.dia) && ehDia(hoje) && r.dia >= hoje && r.dia <= somarDias(hoje, 366) ? r.dia : null;
@@ -233,29 +235,24 @@ export function conferirRespostaDaIA(r, hoje = '') {
 }
 
 /**
- * Chama a IA com o tempo de espera da tela. A IA recebe o sinal de parar (quando o tempo acaba, a pergunta é
- * cancelada) e, com `o.lugar`, o "Pensando..." com o botão "Parar" aparece ali (js/telas/ia-selo.js).
- * @param {(extra: {sinal?: AbortSignal, aoComecar?: Function, aoTerminar?: Function}) => Promise<object>} fn
+ * Chama a IA. O app não tem relógio próprio (o contrato do Claude): enquanto ela pensa, "Pensando..." e, com
+ * `o.lugar`, o botão "Parar" aparece ali (js/telas/ia-selo.js); parar cancela a pergunta, sem aviso.
+ * @param {(extra: {aoComecar?: Function, aoTerminar?: Function}) => Promise<object>} fn
  * @param {{lugar?: HTMLElement|null, catalogo?: object|null}} [o] catalogo: dados/materiais.json (os nomes vão junto)
  */
 async function chamarIA(fn, o = {}) {
-  let relogio = null;
-  const controle = typeof AbortController === 'function' ? new AbortController() : null;
   const vez = o.lugar ? pensandoEm(o.lugar, { texto: TEXTO_LENDO }) : null;
-  const extra = { sinal: controle ? controle.signal : undefined, ...(vez ? { aoComecar: vez.aoComecar, aoTerminar: vez.aoTerminar } : {}) };
+  const extra = {
+    ...(vez ? { aoComecar: vez.aoComecar, aoTerminar: vez.aoTerminar } : {}),
+    // Sinal da tela (ex.: a barra saiu): a pergunta para e a trava "uma por vez" do js/servicos/ia.js solta.
+    ...(o.sinal ? { sinal: o.sinal } : {}),
+  };
   try {
-    const espera = new Promise((resolver) => {
-      relogio = setTimeout(() => {
-        if (controle) controle.abort();
-        resolver({ ok: false, aviso: 'A IA demorou para responder.' });
-      }, ESPERA_DA_IA_MS);
-    });
-    const r = await Promise.race([Promise.resolve().then(() => fn(extra)), espera]);
+    const r = await Promise.resolve().then(() => fn(extra));
     return conferirRespostaDaIA(r, tempo.diaLocal());
   } catch {
     return { ok: false, linhas: [], dia: null, urgente: false, aviso: 'Não deu para usar a IA agora.', simulado: false };
   } finally {
-    if (relogio) clearTimeout(relogio);
     if (vez) vez.aoTerminar();
   }
 }

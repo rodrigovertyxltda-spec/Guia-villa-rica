@@ -95,11 +95,16 @@ export async function saldoSeparadoDe(contaId) {
 /**
  * O dia em que entram os próximos Tijolos do app do mês: no plano que não acumula, o começo do ciclo seguinte (no
  * último ciclo, o dia depois do fim do plano, quando os grátis voltam); sem plano, o começo do ciclo grátis seguinte;
- * no plano antigo (que acumula), null.
+ * no plano antigo (que acumula), o dia depois do fim do plano, quando os grátis do mês começam (null sem grátis).
  */
 function proximaRenovacao(o) {
   if (o.plano !== 'nenhum') {
-    if (!regras.tijolosVencem(o.plano, o.tabela) || !o.ciclo) return null;
+    if (!regras.tijolosVencem(o.plano, o.tabela)) {
+      if (!regras.tijolosGratisPorMes(o.tabela)) return null;
+      const fim = [o.ciclo && o.ciclo.valeAte, o.assinatura && o.assinatura.ate].find((d) => ehDia(d));
+      return fim ? somarDias(fim, 1) : null;
+    }
+    if (!o.ciclo) return null;
     if (o.ciclo.renovaEm) return o.ciclo.renovaEm;
     return ehDia(o.ciclo.valeAte) ? somarDias(o.ciclo.valeAte, 1) : null;
   }

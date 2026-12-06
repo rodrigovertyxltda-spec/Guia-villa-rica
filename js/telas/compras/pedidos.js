@@ -18,7 +18,7 @@ import {
   esperaItens, itensDoPedidoPorFoto, fotosDoPedido,
 } from '../../nucleo/pedidos.js';
 import { campoComVoz } from '../voz.js';
-import { linhaDePrivacidade } from '../ia-selo.js';
+import { linhaDePrivacidade, TEXTO_TENTAR } from '../ia-selo.js';
 import {
   rota, lerDaObra, lerDaMesmaObra, quemAge, exigir, podeCotar, itensDeMaterial, opcoesDeItens, lojasConhecidas, lojasPadrao, etiquetaDoPedido,
   etiquetaDaCotacao, resumoDasLinhas, textoDaLinha, naoAchado, semAcesso, abasDeCompras, veListaDeCompras, emAberto,
@@ -30,7 +30,7 @@ import {
   lerFotoComIA, LEITURA,
 } from './organizado.js';
 import {
-  miniaturas, fotosParaTela, abrirFotoGrande, prepararFoto, acaoVerFoto, FOTOS_POR_PEDIDO,
+  miniaturas, fotosParaTela, abrirFotoGrande, prepararFoto, acaoVerFoto, FOTOS_POR_PEDIDO, TEXTO_FOTO_NAO_ABRIU,
 } from './fotos-do-pedido.js';
 import { devolverCotacoesSemResposta, numeroInicialDaCotacao } from './envio.js';
 import { cartaoDaNota, notaEmDaObra, acaoCopiarNota } from './compra.js';
@@ -176,7 +176,7 @@ export async function prepararPedido(obraId, o = {}) {
   for (const arquivo of Array.isArray(o.fotos) ? o.fotos : []) {
     if (r.fotos.length >= FOTOS_POR_PEDIDO) break;
     const pronta = await prepararFoto(arquivo);
-    if (!pronta) continue;
+    if (!pronta || pronta.naoAbriu) continue;
     contadorDeFotos += 1;
     r.fotos.push({ chave: `f${contadorDeFotos}`, blob: pronta.blob, nome: pronta.nome, endereco: URL.createObjectURL(pronta.blob) });
   }
@@ -215,6 +215,15 @@ function porLinhaNo(lista, linha) {
   else lista.push({ ...linha });
 }
 
+// O contrário de porLinhaNo: tira a quantidade que entrou (e a linha, quando não sobra nada).
+function tirarLinhaDe(lista, linha) {
+  const i = lista.findIndex((l) => (l.item && l.item === linha.item) || (!l.item && !linha.item && l.descricao === linha.descricao && l.unidade === linha.unidade));
+  if (i < 0) return;
+  const igual = lista[i];
+  if (typeof igual.quantidade === 'number' && typeof linha.quantidade === 'number' && igual.quantidade - linha.quantidade > 1e-9) igual.quantidade -= linha.quantidade;
+  else lista.splice(i, 1);
+}
+
 // As fotos do rascunho (ainda não gravadas): miniatura, "Tirar" e, com a IA ligada, "Ler a foto".
 function fotosDoRascunho(r, comLeitura) {
   const fotos = r.fotos.map((f) => ({ id: f.chave, endereco: f.endereco }));
@@ -236,6 +245,20 @@ export async function nomesDasPessoasDaObra(obraId) {
       dados.listar('membros', { obra: obraId, removidos: true }),
     ]);
     return [...equipe, ...membros].map((p) => p && p.nome).filter((nome) => typeof nome === 'string' && nome.trim());
+  } catch {
+    return [];
+  }
+}
+
+// Os nomes das pessoas de todas as obras da conta (equipe e quem foi chamado, inclusive quem saiu): para a frase da
+// obra, que ainda não tem obra (tela Obras) ou que fala de outra (barra do início). Só para tirar do texto da IA.
+export async function nomesDasPessoasDaConta() {
+  try {
+    const [equipe, membros] = await Promise.all([
+      dados.listar('equipe', { removidos: true }),
+      dados.listar('membros', { removidos: true }),
+    ]);
+    return [...new Set([...equipe, ...membros].map((p) => p && p.nome).filter((nome) => typeof nome === 'string' && nome.trim()))];
   } catch {
     return [];
   }
@@ -265,6 +288,15 @@ function acoesDoOrganizado(ctx, o) {
     for (const l of linhas) porLinhaNo(r.linhas, l);
     desenharLinhas();
   };
+  // A IA falhou de um jeito passageiro: "Tentar de novo" (o mesmo texto de ia-selo.js avisoDaIA). As linhas que as
+  // regras puseram ficam guardadas para sair se a pessoa tentar de novo.
+  // O aviso em si já está na linha da leitura; aqui fica só o botão.
+  let lidoSemIA = null;
+  let tentandoDeNovo = false;
+  const mostrarFalhaDaIA = (resposta) => {
+    const lugar = ctx.raiz.querySelector('[data-ia-falha-pedido]');
+    if (lugar) lugar.innerHTML = resposta ? botao({ rotulo: TEXTO_TENTAR, acao: 'tentar-ia-pedido', tipo: 'secundario' }).toString() : '';
+  };
   return {
     desenharLinhas,
     mostrarLeitura,
@@ -284,6 +316,13 @@ function acoesDoOrganizado(ctx, o) {
         form.elements.quantidade.defaultValue = '';
         aviso(`${textoDaLinha({ ...item, quantidade })}: no pedido.`, { tipo: 'ok' });
       },
+      'tentar-ia-pedido': () => {
+        const form = ctx.raiz.querySelector('form[data-acao=por-texto]');
+        mostrarFalhaDaIA(null);
+        if (!form || typeof form.requestSubmit !== 'function') return;
+        tentandoDeNovo = true;
+        form.requestSubmit();
+      },
       'por-texto': async (form, evento, valores) => {
         const texto = String(valores.texto || '').trim();
         if (!texto) {
@@ -298,29 +337,48 @@ function acoesDoOrganizado(ctx, o) {
         let linhas = lido.linhas;
         let leitura = LEITURA.regras;
         let pelaIA = false;
+        let falhaDaIA = null;
+        if (tentandoDeNovo && lidoSemIA) {
+          // "Tentar de novo": sai do pedido o que as regras puseram da última vez, para não dobrar.
+          for (const l of lidoSemIA) tirarLinhaDe(r.linhas, l);
+          desenharLinhas();
+        }
+        tentandoDeNovo = false;
+        lidoSemIA = null;
+        mostrarFalhaDaIA(null);
         if (o.iaLigada && iaEntendePedido()) {
           const pessoas = await nomesDasPessoasDaObra(ctx.obraId);
           mostrarLeitura(LEITURA.pensando);
           const resposta = await entenderComIA(texto, itens, pessoas, { lugar: ctx.raiz.querySelector('[data-ia-pensando-pedido]'), catalogo });
           if (resposta.ok) {
             linhas = linhasDaIA(resposta.linhas, itens, catalogo).map((l) => ({ ...l, iaSimulada: resposta.simulado }));
-            leitura = LEITURA.ia;
+            // O aviso da conferência (linhas cortadas ou descartadas) aparece junto da leitura.
+            leitura = resposta.aviso ? `${LEITURA.ia} ${resposta.aviso}` : LEITURA.ia;
             pelaIA = true;
             if (!lido.paraQuando && resposta.dia) lido.paraQuando = resposta.dia;
             if (resposta.urgente) lido.urgente = true;
-          } else {
+          } else if (resposta.tentarDepois) {
+            // Falha passageira: as regras leem agora; o texto fica no campo e "Tentar de novo" pergunta à IA outra vez.
             leitura = `${resposta.aviso} ${LEITURA.regras}`;
+            falhaDaIA = resposta;
+          } else {
+            // Parou ("Parar"): sem aviso; as regras leem.
+            leitura = resposta.cancelado ? LEITURA.regras : `${resposta.aviso} ${LEITURA.regras}`;
           }
         }
         mostrarLeitura(leitura);
+        mostrarFalhaDaIA(falhaDaIA);
         if (!linhas.length) {
           aviso('Não entendi o pedido. Fale ou escreva o número, a unidade e o nome: "10 sacos de cimento".', { tipo: 'erro' });
           return;
         }
         porNoPedido(linhas);
         if (o.depoisDeLer) o.depoisDeLer(lido);
-        form.elements.texto.value = '';
-        form.elements.texto.defaultValue = '';
+        if (falhaDaIA) lidoSemIA = linhas.map((l) => ({ ...l }));
+        else {
+          form.elements.texto.value = '';
+          form.elements.texto.defaultValue = '';
+        }
         const fora = linhas.filter((l) => l.foraDaLista).length;
         let frase = pelaIA ? 'A IA leu o pedido. Confira cada linha.' : 'Entendi o pedido.';
         if (fora) frase = `${pelaIA ? 'A IA leu o pedido.' : 'Entendi.'} ${fora === 1 ? '1 item não está' : `${fora} itens não estão`} na lista da obra.`;
@@ -380,19 +438,26 @@ async function renderPedir(ctx, _obra, itemId) {
       if (!arquivos.length) return;
       if (arquivos.length > cabem) aviso(`Até ${FOTOS_POR_PEDIDO} fotos por pedido: ${cabem === 1 ? 'entrou 1' : `entraram ${cabem}`}.`, { tipo: 'info' });
       let entraram = 0;
+      let naoAbriram = 0;
+      let naoSaoFoto = 0;
       for (const arquivo of arquivos.slice(0, cabem)) {
         const pronta = await prepararFoto(arquivo);
-        if (!pronta) continue;
+        if (!pronta) naoSaoFoto += 1;
+        else if (pronta.naoAbriu) naoAbriram += 1;
+        if (!pronta || pronta.naoAbriu) continue;
         contadorDeFotos += 1;
         r.fotos.push({ chave: `f${contadorDeFotos}`, blob: pronta.blob, nome: pronta.nome, endereco: URL.createObjectURL(pronta.blob) });
         entraram += 1;
       }
       if (!entraram) {
-        aviso('Escolha uma foto (imagem).', { tipo: 'erro' });
+        aviso(naoAbriram ? TEXTO_FOTO_NAO_ABRIU : 'Escolha uma foto (imagem).', { tipo: 'erro' });
         return;
       }
       desenharFotos();
-      aviso(entraram === 1 ? 'Foto anexada ao pedido.' : `${entraram} fotos anexadas ao pedido.`, { tipo: 'ok' });
+      const fora = naoAbriram + naoSaoFoto;
+      const anexadas = entraram === 1 ? 'Foto anexada ao pedido.' : `${entraram} fotos anexadas ao pedido.`;
+      // Arquivo que ficou de fora (não é foto, ou não abriu): a pessoa fica sabendo quantos.
+      aviso(fora ? `${anexadas} ${fora === 1 ? '1 arquivo ficou de fora' : `${fora} arquivos ficaram de fora`} (não é foto ou não abriu).` : anexadas, { tipo: fora ? 'info' : 'ok' });
     },
     'tirar-foto': (el) => {
       const i = r.fotos.findIndex((f) => f.chave === el.dataset.foto);
@@ -416,11 +481,11 @@ async function renderPedir(ctx, _obra, itemId) {
       const resposta = await lerFotoComIA(f.blob, itens, { obra: ctx.obraId }, { lugar: ctx.raiz.querySelector('[data-ia-pensando-pedido]'), catalogo });
       if (!resposta.ok) {
         organizado.mostrarLeitura('');
-        if (!resposta.avisado) aviso(resposta.aviso || 'A IA não conseguiu ler a foto.', { tipo: 'erro' });
+        if (!resposta.avisado && !resposta.cancelado) aviso(resposta.aviso || 'A IA não conseguiu ler a foto.', { tipo: 'erro' });
         return;
       }
       organizado.porNoPedido(linhasDaIA(resposta.linhas, itens, catalogo).map((l) => ({ ...l, iaSimulada: resposta.simulado })));
-      organizado.mostrarLeitura(LEITURA.ia);
+      organizado.mostrarLeitura(resposta.aviso ? `${LEITURA.ia} ${resposta.aviso}` : LEITURA.ia);
       aviso('A IA leu a foto. Confira cada linha.', { tipo: 'info' });
     },
     'fazer-pedido': async (form, evento, valores) => {
@@ -465,6 +530,7 @@ async function renderPedir(ctx, _obra, itemId) {
         ${botao({ rotulo: 'Entender e pôr no pedido', envia: true, tipo: 'secundario', largo: true })}
         <p class="mudo pequeno" data-leitura role="status"${r.leitura ? '' : cru(' hidden')}>${r.leitura}</p>
         <div data-ia-pensando-pedido></div>
+        <div data-ia-falha-pedido></div>
         ${comIA ? linhaDePrivacidade() : ''}
       </form>`,
   })}
@@ -655,11 +721,11 @@ async function montagemDosItens(ctx, pedido, fotos) {
       const resposta = await lerFotoComIA(blob, itens, { obra: ctx.obraId }, { lugar: ctx.raiz.querySelector('[data-ia-pensando-pedido]'), catalogo });
       if (!resposta.ok) {
         organizado.mostrarLeitura('');
-        if (!resposta.avisado) aviso(resposta.aviso || 'A IA não conseguiu ler a foto.', { tipo: 'erro' });
+        if (!resposta.avisado && !resposta.cancelado) aviso(resposta.aviso || 'A IA não conseguiu ler a foto.', { tipo: 'erro' });
         return;
       }
       organizado.porNoPedido(linhasDaIA(resposta.linhas, itens, catalogo).map((l) => ({ ...l, iaSimulada: resposta.simulado })));
-      organizado.mostrarLeitura(LEITURA.ia);
+      organizado.mostrarLeitura(resposta.aviso ? `${LEITURA.ia} ${resposta.aviso}` : LEITURA.ia);
       aviso('A IA leu a foto. Confira cada linha.', { tipo: 'info' });
     },
     'montar-itens': async () => {
@@ -696,6 +762,7 @@ async function montagemDosItens(ctx, pedido, fotos) {
       ${botao({ rotulo: 'Entender e pôr no pedido', envia: true, tipo: 'secundario', largo: true })}
       <p class="mudo pequeno" data-leitura role="status"${m.leitura ? '' : cru(' hidden')}>${m.leitura}</p>
       <div data-ia-pensando-pedido></div>
+      <div data-ia-falha-pedido></div>
       ${comIA ? linhaDePrivacidade() : ''}
     </form>
     ${material.length ? html`<form data-acao="por-item" class="pilha-p" novalidate>
