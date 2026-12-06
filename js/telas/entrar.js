@@ -39,7 +39,7 @@ async function render(ctx) {
   function desenhar() {
     if (estado.passo === 'nome') {
       ctx.mostrar(html`<div class="porta">
-        ${topo('Para começar, diga como você se chama.', false)}
+        ${topo('Para começar, diga como você se chama.')}
         <form class="pilha" data-acao="comecar" novalidate>
           ${campo({ rotulo: 'Seu nome', nome: 'nome', tipo: 'text', valor: estado.nome, completar: 'name', maximo: 80, erro: estado.erro })}
           ${botao({ rotulo: 'Começar', envia: true, largo: true })}

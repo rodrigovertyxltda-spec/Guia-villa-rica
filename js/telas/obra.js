@@ -22,9 +22,13 @@ import { renderLocais, renderEtapas } from './obra/locais.js';
 import { renderCronograma } from './obra/cronograma.js';
 import { renderOrcamento } from './obra/orcamento.js';
 import { renderPlanilha, documentos as documentosDaPlanilha } from './obra/planilha.js';
-import { renderNovaObraLivre } from './obra/livre.js';
+import { renderNovaObraLivre, camposDaNotaEm } from './obra/livre.js';
+import { renderPlanta3d, geraPlanta3d } from './obra/planta3d.js';
 import { cartaoEstimadoConfirmado, rotaDaRevisao, tituloDaRevisao } from './revisoes/comum.js';
 import { lerEquipe, folhaDaObra, fimDoPeriodo, rotaDaRemessa } from './equipe/comum.js';
+import { cartaoDoFechamento } from './fechamento/aviso.js';
+import { cartaoDoMaterialDoMes } from './fiscal/material.js';
+import { cartoesDeLembrete } from './documentos/lembretes.js';
 
 export const FRASE_DE_EXEMPLO = 'casa térrea de 80 m², 2 quartos, padrão médio';
 
@@ -148,6 +152,7 @@ async function renderNovaObra(ctx) {
         ${campo({ rotulo: 'UF', nome: 'uf', tipo: 'select', valor: '', opcoes: [{ valor: '', rotulo: 'UF' }, ...UFS.map((uf) => ({ valor: uf, rotulo: uf }))] })}
       </div>
       <p class="campo-dica">Toda cidade usa a mesma tabela de preços nesta versão. ${selo('exemplo')}</p>
+      ${camposDaNotaEm({ nome: ctx.conta?.nome || '' })}
       ${cartao({
         conteudo: html`
           ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
@@ -198,7 +203,10 @@ async function renderNovaObra(ctx) {
       for (const [nome, valor] of Object.entries(valores)) if (nome.startsWith('p-')) parametros[nome.slice(2)] = valor;
       let feito;
       try {
-        feito = await obras.criarObra({ conta: ctx.conta, frase: rascunho.frase, nome: valores.nome, cidade: valores.cidade, uf: valores.uf, parametros });
+        feito = await obras.criarObra({
+          conta: ctx.conta, frase: rascunho.frase, nome: valores.nome, cidade: valores.cidade, uf: valores.uf, parametros,
+          notaEm: { nome: valores.notaNome, documento: valores.notaDocumento },
+        });
       } finally {
         if (enviar && (!feito || !feito.ok)) enviar.disabled = false;
       }
@@ -274,7 +282,32 @@ function cartaoSobreAObra(obra) {
 }
 
 /**
+ * Cartões de lembrete calculados quando a tela abre (seção 7.1), para a tela inicial e para o Resumo: fechamento da
+ * semana (no dia e na hora escolhidos e depois, até fechar), material do mês (no começo do mês) e os lembretes de
+ * documentação na data digitada. Cada cartão confere sozinho se quem está agindo pode agir.
+ * Um cartão que não conseguiu ser montado não derruba a tela: fica de fora, com o erro no console.
+ * @param {object} ctx contexto da tela
+ * @param {object[]} obras as obras (só as abertas entram)
+ * @param {{lembretes?: boolean}} [o] lembretes: false deixa de fora os lembretes de documentação
+ * @returns {Promise<Array>} trechos prontos (vazio quando não há nada)
+ */
+export async function cartoesParaFazer(ctx, obras, { lembretes = true } = {}) {
+  const semCartao = (qual) => (erro) => {
+    console.error(`Não deu para montar o cartão de ${qual}:`, erro);
+    return '';
+  };
+  const abertas = (obras || []).filter((o) => o && !o.removido && o.situacao !== 'fechada');
+  const porObra = await Promise.all(abertas.map((o) => Promise.all([
+    cartaoDoFechamento(ctx, o).catch(semCartao('fechamento')),
+    cartaoDoMaterialDoMes(ctx, o).catch(semCartao('material do mês')),
+  ])));
+  const deDocumentos = lembretes ? await cartoesDeLembrete(ctx).catch(semCartao('lembrete')) : '';
+  return [...porObra.flat(), deDocumentos].filter(Boolean);
+}
+
+/**
  * "Para fazer" do Resumo: só o que quem está agindo pode resolver (ninguém vê aviso de coisa que não pode fazer).
+ * - fechamento da semana, material do mês e lembretes de documentação (cartoesParaFazer, seção 7.1);
  * - medições para confirmar (seção 5.7): quem confirma medição (titular e consultor);
  * - revisão publicada esperando aprovação (seção 5.3): quem aprova (o titular);
  * - remessa do dia (seção 5.6, "no dia do pagamento, quem paga vê a remessa"): quem paga a equipe e vê a folha,
@@ -325,12 +358,35 @@ async function avisosDoResumo(ctx, r) {
       }
     }
   }
-  return itens.length ? html`<div data-avisos-do-resumo>${secao('Para fazer', lista(itens))}</div>` : '';
+  const cartoes = await cartoesParaFazer(ctx, [obra]);
+  if (!itens.length && !cartoes.length) return '';
+  return html`<div data-avisos-do-resumo>${secao('Para fazer', html`<div class="pilha-p">${cartoes}${itens.length ? lista(itens) : ''}</div>`)}</div>`;
+}
+
+/**
+ * Ligações da vida da obra no Resumo (seção 5.10): obra fechada leva ao arquivo; obra de uma casa com obra anterior
+ * (ou já fechada) leva à memória da casa.
+ */
+function blocoDaVidaDaObra(ctx) {
+  const { obra } = ctx;
+  const fechada = obra.situacao === 'fechada';
+  const comCasa = Boolean(obra.casa) && (fechada || Boolean(obra.obraAnterior));
+  if (!fechada && !comCasa) return '';
+  return html`<div data-vida-da-obra>${cartao({
+    titulo: fechada ? 'Obra no arquivo' : 'Memória da casa',
+    sub: fechada ? 'Fechada: só para leitura. A planilha final, as garantias e o que ainda vale estão no arquivo.' : 'Esta obra é de uma casa que já teve obra: projetos finais, notas e garantias das obras anteriores.',
+    rodape: html`<div class="acoes">
+      ${fechada ? botao({ rotulo: 'Abrir o arquivo da obra', href: `#${rotaDaObra(obra.id, 'arquivo')}`, icone: 'cadeado', tipo: 'secundario', largo: true, dados: { caminho: 'arquivo' } }) : ''}
+      ${comCasa ? botao({ rotulo: 'Abrir a memória da casa', href: `#casa-${obra.casa}`, icone: 'casa', tipo: fechada ? 'texto' : 'secundario', largo: true, dados: { caminho: 'casa' } }) : ''}
+    </div>`,
+  })}</div>`;
 }
 
 async function renderResumo(ctx) {
   // Além da obra, o Resumo ouve o que muda os avisos (medições, revisões, folha) e o estimado × confirmado.
-  ctx.observar(['obras', 'itens', 'etapas', 'locais', 'revisoes', 'historico', 'tijolos', 'medicoes', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos']);
+  // Os cartões de "Para fazer" ouvem também o fechamento, o material do mês e as compras (a documentação, o cartão
+  // dos lembretes ouve sozinho).
+  ctx.observar(['obras', 'itens', 'etapas', 'locais', 'revisoes', 'historico', 'tijolos', 'medicoes', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fechamentos', 'fiscal', 'compras']);
   const { obra } = ctx;
   const [r, aguardando] = await Promise.all([obras.resumoDaObra(obra), blocoAguardando(ctx)]);
   const avisos = await avisosDoResumo(ctx, r);
@@ -427,6 +483,7 @@ async function renderResumo(ctx) {
       <p class="mudo">${[parametrosDaObra(obra), lugar].filter(Boolean).join(' · ')}</p>
       <div class="selos">${obra.exemplo ? selo('exemplo', 'obra de exemplo') : ''}${obra.situacao === 'fechada' ? etiqueta('fechada') : ''}</div>
     </header>
+    ${blocoDaVidaDaObra(ctx)}
     ${aguardando}
     ${avisos}
     ${semItens ? vazio({ icone: 'obra', titulo: 'Esta obra ainda não tem lista', texto: 'A lista de material e as etapas aparecem aqui.' }) : html`
@@ -466,6 +523,11 @@ export const rotas = [
     menu: { rotulo: 'Lista de material', sub: 'Itens por etapa, com busca e filtros', icone: 'lista', ordem: 2 },
   },
   { padrao: /^obra-([a-z0-9]+)-item-([a-z0-9]+)$/, titulo: 'Item da lista', simulado: false, exemplo: 'obra', render: renderItem },
+  // Planta 3D e vídeo (seção 6.2): simulação com a ilustração de exemplo (js/telas/obra/planta3d.js).
+  {
+    padrao: /^obra-([a-z0-9]+)-planta-3d$/, titulo: 'Planta 3D e vídeo', simulado: true, exemplo: 'ilustração de exemplo', render: renderPlanta3d,
+    menu: { rotulo: 'Planta 3D e vídeo', sub: 'Ilustração de exemplo nesta versão', icone: 'casa', ordem: 40, se: (ctx) => geraPlanta3d(ctx) && !(ctx.obra && ctx.obra.situacao === 'fechada') },
+  },
   {
     padrao: /^obra-([a-z0-9]+)-locais$/, titulo: 'Locais', simulado: false, exemplo: false, render: renderLocais,
     menu: { rotulo: 'Locais', sub: 'Cômodos, lados e partes da obra', icone: 'casa', ordem: 3 },

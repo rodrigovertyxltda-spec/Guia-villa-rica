@@ -3,7 +3,7 @@
 
 import { vale, porId, rotulo, SELO_SIMULADO } from './modelo.js';
 import { arredondar, formatarReais, valorParaCsv } from './dinheiro.js';
-import { ehMes, mesDoInstante, diaDoInstante, formatarDia, formatarMesCurto } from './datas.js';
+import { ehMes, ehDia, mesDoInstante, diaDoInstante, formatarDia, formatarMesCurto, somarMeses } from './datas.js';
 import { montarCsv, dinheiro } from './csv.js';
 import { situacaoDoRecibo, AVISO_PAGAR_PESSOAS } from './folha.js';
 import { mascararCpf } from './privacidade.js';
@@ -29,6 +29,12 @@ export const TIPOS_DE_AVISO_FISCAL = Object.freeze(['nota-incompleta', 'valor-da
 
 /** Observação da nota de serviço que veio anexada a um pagamento: o valor dela já está na folha. */
 export const CONTA_NA_FOLHA = 'conta na folha';
+
+/** Marca da obra de exemplo no material (tela, PDF e CSV): os registros dela são de exemplo. */
+export const OBRA_DE_EXEMPLO = 'obra de exemplo';
+
+/** Título do dossiê da obra: os meses juntos, no fim da obra. */
+export const TITULO_DO_DOSSIE = 'Dossiê da obra para o contador';
 
 /**
  * @typedef {object} RegistroDeNota
@@ -291,6 +297,7 @@ export function materialDoMes(dados, mes, opcoes = {}) {
     cabecalho: CABECALHO_DO_MATERIAL,
     aviso: AVISO_PAGAR_PESSOAS,
     obra: { id: dados.obra?.id ?? null, nome: dados.obra?.nome ?? '' },
+    exemplo: dados.obra?.exemplo === true,
     mes,
     cpfMascarado,
     notaEm: { nome: dados.obra?.notaEm?.nome ?? '', documento: dados.obra?.notaEm?.documento ?? '' },
@@ -310,31 +317,47 @@ export function materialDoMes(dados, mes, opcoes = {}) {
 
 /**
  * Documento da coleção `fiscal` para guardar o material gerado de um mês.
+ * Além do contrato ({id, obra, mes, totais, pendencias, arquivos}), guarda os avisos, quando foi gerado (`geradoEm`)
+ * e como o CPF saiu nos arquivos (`cpf`: 'inteiro' ou 'mascarado'), para ninguém reabrir um arquivo com CPF que não
+ * poderia ver.
  * @param {ReturnType<typeof materialDoMes>} material
- * @param {{novoId: () => string, agora: string, arquivos?: {pdf: string|null, csv: string|null}}} opcoes
+ * @param {{novoId?: () => string, id?: string, agora: string, arquivos?: {pdf: string|null, csv: string|null}}} opcoes
+ *   id: id fixo do documento (um por obra e mês: idDoMaterialDoMes); sem ele, usa novoId()
  * @returns {import('./modelo.js').FiscalDoMes}
  */
 export function documentoFiscal(material, opcoes) {
   return {
-    id: opcoes.novoId(),
+    id: opcoes.id ?? opcoes.novoId(),
     obra: material.obra.id,
     mes: material.mes,
     totais: { ...material.totais, acumulado: { ...material.acumulado } },
     pendencias: material.pendencias.map((p) => ({ ...p })),
     avisos: (material.avisos || []).map((a) => ({ ...a })),
     arquivos: { pdf: opcoes.arquivos?.pdf ?? null, csv: opcoes.arquivos?.csv ?? null },
+    cpf: material.cpfMascarado ? 'mascarado' : 'inteiro',
+    geradoEm: opcoes.agora,
     criadoEm: opcoes.agora,
   };
 }
 
 /**
- * O material do mês em CSV: ponto e vírgula, valores em pt-BR, campos escapados.
- * A primeira linha é o cabeçalho fixo. O arquivo leva CPF: o nome dele nunca pode levar.
- * @param {ReturnType<typeof materialDoMes>} material
- * @param {{bom?: boolean}} [opcoes]
+ * Número da nota na planilha: só algarismos ("00123") vira "nº 00123", para o programa de planilha não abrir como
+ * número e perder os zeros da frente. Número com letra ou sinal já abre como texto e vai como está.
+ * @param {string|null|undefined} numero
  * @returns {string}
  */
-export function materialDoMesCsv(material, opcoes = {}) {
+export function numeroDaNotaNoCsv(numero) {
+  const texto = String(numero ?? '').trim();
+  return /^\d+$/.test(texto) ? `nº ${texto}` : texto;
+}
+
+/**
+ * As linhas do material do mês, célula por célula (o CSV de um mês e cada mês do dossiê).
+ * As quatro primeiras linhas são o cabeçalho fixo, a obra, o mês e em nome de quem saem as notas; a quinta é vazia.
+ * @param {ReturnType<typeof materialDoMes>} material
+ * @returns {import('./csv.js').Celula[][]}
+ */
+export function linhasDoMaterialDoMes(material) {
   const m = material;
   const observacao = (registro) => [
     registro.contaNaFolha ? CONTA_NA_FOLHA : '',
@@ -342,13 +365,13 @@ export function materialDoMesCsv(material, opcoes = {}) {
     registro.simulado ? SELO_SIMULADO : '',
   ].filter(Boolean).join('; ');
   const linhaDaNota = (n) => [
-    formatarDia(n.data), n.lojaNome, n.cnpj, n.numero, formatarDia(n.dataDaNota), rotulo('situacaoFiscal', n.situacaoFiscal),
+    formatarDia(n.data), n.lojaNome, n.cnpj, numeroDaNotaNoCsv(n.numero), formatarDia(n.dataDaNota), rotulo('situacaoFiscal', n.situacaoFiscal),
     dinheiro(n.valor), observacao(n),
   ];
   const cabecalhoDeNota = ['Data da compra', 'Loja', 'CNPJ da loja', 'Número da nota', 'Data da nota', 'Situação', 'Valor', 'Observação'];
-  const linhas = [
+  return [
     [m.cabecalho],
-    ['Obra', m.obra.nome],
+    ['Obra', m.obra.nome, ...(m.exemplo ? [OBRA_DE_EXEMPLO] : [])],
     ['Mês', formatarMesCurto(m.mes)],
     ['Notas em nome de', m.notaEm.nome, m.notaEm.documento],
     [],
@@ -407,5 +430,183 @@ export function materialDoMesCsv(material, opcoes = {}) {
     ['Pagamentos da equipe (valor pago)', dinheiro(m.totais.pagamentos), dinheiro(m.acumulado.pagamentos)],
     ['Vales e adiantamentos', dinheiro(m.totais.vales), dinheiro(m.acumulado.vales)],
   ];
+}
+
+/**
+ * O material do mês em CSV: ponto e vírgula, valores em pt-BR, campos escapados.
+ * A primeira linha é o cabeçalho fixo. O arquivo leva CPF: o nome dele nunca pode levar.
+ * @param {ReturnType<typeof materialDoMes>} material
+ * @param {{bom?: boolean}} [opcoes]
+ * @returns {string}
+ */
+export function materialDoMesCsv(material, opcoes = {}) {
+  return montarCsv(linhasDoMaterialDoMes(material), opcoes);
+}
+
+/**
+ * Algum registro do material foi feito em "ver como"? O PDF e a tela levam "simulado neste aparelho".
+ * @param {ReturnType<typeof materialDoMes>} material
+ * @returns {boolean}
+ */
+export function temRegistroSimulado(material) {
+  const listas = [material.notasDeMaterial, material.notasDeServico, material.comprasSemNota, material.folha, material.vales];
+  return listas.some((lista) => (lista || []).some((r) => r && r.simulado === true));
+}
+
+// ───────────────────────── geração, arquivos e lembrete ─────────────────────────
+
+/**
+ * Id do documento `fiscal` de um mês (um por obra e mês). O que é gerado em "ver como" fica em outro documento, com
+ * "-simulado" no fim: a simulação não troca o material de verdade.
+ * @param {string} obraId
+ * @param {string} mes 'AAAA-MM'
+ * @param {{simulado?: boolean}} [opcoes]
+ * @returns {string}
+ */
+export function idDoMaterialDoMes(obraId, mes, opcoes = {}) {
+  if (!ehMes(mes)) throw new Error(`mês inválido: ${String(mes)}`);
+  return `material-${String(obraId)}-${mes}${opcoes.simulado === true ? '-simulado' : ''}`;
+}
+
+/**
+ * Nome do arquivo do material do mês: só o mês, nenhum dado de pessoa ('material-do-mes-2027-03.pdf').
+ * @param {string} mes
+ * @param {'pdf'|'csv'} formato
+ * @returns {string}
+ */
+export function nomeDoArquivoDoMaterial(mes, formato) {
+  if (!ehMes(mes)) throw new Error(`mês inválido: ${String(mes)}`);
+  return `material-do-mes-${mes}.${formato === 'csv' ? 'csv' : 'pdf'}`;
+}
+
+/**
+ * Nome do arquivo do dossiê: só os meses ('dossie-da-obra-2027-01-a-2027-03.pdf').
+ * @param {{de: string|null, ate: string|null}} dossie
+ * @param {'pdf'|'csv'} formato
+ * @returns {string}
+ */
+export function nomeDoArquivoDoDossie(dossie, formato) {
+  const meses = dossie && ehMes(dossie.de) && ehMes(dossie.ate) ? `-${dossie.de}-a-${dossie.ate}` : '';
+  return `dossie-da-obra${meses}.${formato === 'csv' ? 'csv' : 'pdf'}`;
+}
+
+/** Quantos meses, no máximo, o seletor do material do mês lista (do mais novo para trás). */
+const MESES_NO_SELETOR = 240;
+
+/**
+ * Meses que dá para escolher em "Gerar material do mês": todos os meses do primeiro com registro até o atual, sem
+ * buraco (o contador pode pedir o mês sem nada para fechar a sequência), mais o mês anterior e o atual, do mais novo
+ * para o mais antigo.
+ * @param {{hoje: string, meses?: string[]}} o hoje: 'AAAA-MM-DD'; meses: mesesComRegistro()
+ * @returns {string[]}
+ */
+export function mesesParaEscolher(o) {
+  const lista = new Set((o?.meses || []).filter(ehMes));
+  if (ehDia(o?.hoje)) {
+    const atual = o.hoje.slice(0, 7);
+    lista.add(atual);
+    lista.add(somarMeses(atual, -1));
+    let mes = [...lista].sort()[0];
+    for (let volta = 0; mes < atual && volta < MESES_NO_SELETOR; volta += 1) {
+      lista.add(mes);
+      mes = somarMeses(mes, 1);
+    }
+  }
+  return [...lista].sort().reverse().slice(0, MESES_NO_SELETOR);
+}
+
+/**
+ * O mês que o material oferece por padrão: o anterior ao de hoje.
+ * @param {string} hoje 'AAAA-MM-DD'
+ * @returns {string}
+ */
+export function mesPadraoDoMaterial(hoje) {
+  if (!ehDia(hoje)) throw new Error(`dia inválido: ${String(hoje)}`);
+  return somarMeses(hoje.slice(0, 7), -1);
+}
+
+/**
+ * Lembrete do começo do mês: "Gerar material do mês" do mês anterior. Aparece quando o mês anterior tem registro
+ * e o material dele ainda não foi gerado depois que o mês acabou (gerado no meio do mês não conta: podem ter entrado
+ * compras depois). O que foi gerado em "ver como" não conta (é simulação).
+ * @param {{hoje: string, meses?: string[], gerados?: {mes: string, geradoEm?: string, criadoEm?: string, removido?: boolean,
+ *   simulado?: boolean}[]}} o hoje: 'AAAA-MM-DD'; meses: mesesComRegistro(); gerados: documentos da coleção fiscal da obra
+ * @returns {{mes: string}|null}
+ */
+export function avisoDoMaterialDoMes(o) {
+  if (!ehDia(o?.hoje)) return null;
+  const mes = mesPadraoDoMaterial(o.hoje);
+  if (!(o.meses || []).includes(mes)) return null;
+  const inicioDoMes = `${o.hoje.slice(0, 7)}-01`;
+  const feito = (o.gerados || []).some((g) => g && g.mes === mes && g.removido !== true && g.simulado !== true
+    && (diaDoInstante(g.geradoEm || g.criadoEm) ?? '') >= inicioDoMes);
+  return feito ? null : { mes };
+}
+
+// ───────────────────────── dossiê da obra ─────────────────────────
+
+/**
+ * Dossiê da obra para o contador: o material de todos os meses com registro, juntos, e os totais da obra.
+ * Os totais da obra são o acumulado do último mês (a soma de todos os meses).
+ * @param {Parameters<typeof materialDoMes>[0]} dados
+ * @param {{cpf?: 'inteiro'|'mascarado'}} [opcoes] o mesmo modo de CPF do material do mês
+ * @returns {{cabecalho: string, aviso: string, titulo: string, obra: {id: string|null, nome: string}, exemplo: boolean,
+ *   notaEm: {nome: string, documento: string}, cpfMascarado: boolean, de: string|null, ate: string|null,
+ *   meses: ReturnType<typeof materialDoMes>[], totais: Totais, pendencias: object[], avisos: object[]}}
+ */
+export function dossieDaObra(dados, opcoes = {}) {
+  const meses = mesesComRegistro(dados).map((mes) => materialDoMes(dados, mes, opcoes));
+  const ultimo = meses.length ? meses[meses.length - 1] : null;
+  const comMes = (lista, mes) => lista.map((x) => ({ ...x, mes }));
+  return {
+    cabecalho: CABECALHO_DO_MATERIAL,
+    aviso: AVISO_PAGAR_PESSOAS,
+    titulo: TITULO_DO_DOSSIE,
+    obra: { id: dados.obra?.id ?? null, nome: dados.obra?.nome ?? '' },
+    exemplo: dados.obra?.exemplo === true,
+    notaEm: { nome: dados.obra?.notaEm?.nome ?? '', documento: dados.obra?.notaEm?.documento ?? '' },
+    cpfMascarado: opcoes.cpf === 'mascarado',
+    de: meses.length ? meses[0].mes : null,
+    ate: ultimo ? ultimo.mes : null,
+    meses,
+    totais: ultimo ? { ...ultimo.acumulado } : totalizar({ compras: [], folha: [], vales: [] }),
+    pendencias: meses.flatMap((m) => comMes(m.pendencias, m.mes)),
+    avisos: meses.flatMap((m) => comMes(m.avisos, m.mes)),
+  };
+}
+
+/**
+ * O dossiê em CSV: o cabeçalho fixo, os totais da obra, um resumo por mês e, depois, o material de cada mês
+ * (as mesmas linhas do CSV do mês, sem repetir o cabeçalho).
+ * @param {ReturnType<typeof dossieDaObra>} dossie
+ * @param {{bom?: boolean}} [opcoes]
+ * @returns {string}
+ */
+export function dossieCsv(dossie, opcoes = {}) {
+  const d = dossie;
+  const t = d.totais;
+  const linhas = [
+    [d.cabecalho],
+    [d.titulo],
+    ['Obra', d.obra.nome, ...(d.exemplo ? [OBRA_DE_EXEMPLO] : [])],
+    ['Meses', d.de ? `${formatarMesCurto(d.de)} a ${formatarMesCurto(d.ate)}` : 'nenhum mês com registro'],
+    ['Notas em nome de', d.notaEm.nome, d.notaEm.documento],
+    [],
+    ['Totais da obra', 'Total'],
+    ['Total de material', dinheiro(t.material)],
+    ['Total de serviço', dinheiro(t.servico)],
+    ['Total da folha', dinheiro(t.folha)],
+    ['Total da obra', dinheiro(t.total)],
+    ['Pendências', String(d.pendencias.length)],
+    [],
+    ['Por mês', 'Total de material', 'Total de serviço', 'Total da folha', 'Total do mês', 'Pendências'],
+    ...d.meses.map((m) => [
+      formatarMesCurto(m.mes), dinheiro(m.totais.material), dinheiro(m.totais.servico), dinheiro(m.totais.folha), dinheiro(m.totais.total),
+      String(m.pendencias.length),
+    ]),
+  ];
+  for (const m of d.meses) {
+    linhas.push([], [`Mês ${formatarMesCurto(m.mes)}`], ...linhasDoMaterialDoMes(m).slice(5));
+  }
   return montarCsv(linhas, opcoes);
 }

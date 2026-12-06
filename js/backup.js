@@ -198,7 +198,9 @@ async function conteudoDaEntrada(arquivo, entrada, tipo = '') {
   if (local.length < 30 || v.getUint32(0, true) !== 0x04034B50) throw new Error(`entrada quebrada no .zip: ${entrada.nome}`);
   const inicio = entrada.posicao + 30 + v.getUint16(26, true) + v.getUint16(28, true);
   const bruto = arquivo.slice(inicio, inicio + entrada.comprimido, tipo);
-  if (entrada.metodo === 0) return bruto;
+  // Cópia na memória, não um pedaço do .zip: guardado no banco, o pedaço continuaria apontando para o arquivo
+  // escolhido, e as fotos sumiriam quando o .zip fosse apagado (aba anônima, por exemplo).
+  if (entrada.metodo === 0) return new Blob([await bruto.arrayBuffer()], { type: tipo });
   if (entrada.metodo === 8 && typeof DecompressionStream === 'function') {
     const aberto = bruto.stream().pipeThrough(new DecompressionStream('deflate-raw'));
     return new Blob([await new Response(aberto).blob()], { type: tipo });
@@ -313,7 +315,13 @@ export async function ler(arquivo) {
     console.error('Não deu para conferir os Tijolos do backup:', erro);
   }
 
-  async function aplicar(o = {}) {
+  // Na mesma fila da sincronização: uma volta que esteja recebendo do servidor termina antes da troca, e o que ela
+  // trouxe não cai no banco novo (achado da conferência do Marco 3).
+  function aplicar(o = {}) {
+    return dados.emOrdemNoAparelho(dados.FILA_DA_SINCRONIZACAO, () => aplicarAgora(o));
+  }
+
+  async function aplicarAgora(o = {}) {
     const total = manifesto.length + 1;
     let feitos = 0;
     let comDefeito = 0;

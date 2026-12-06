@@ -57,16 +57,66 @@ export const CAMPOS_QUE_SAEM_VAZIOS = Object.freeze({
 });
 
 /**
- * true para o documento que a sincronização não envia nem recebe: o que é só deste aparelho (ficaNoAparelho)
- * e as coleções com dados de pessoas.
+ * Coleções que a sincronização envia mas não aceita de fora nesta entrega: os Tijolos do app (o saldo é da conta
+ * deste aparelho; um movimento vindo do servidor passaria por cima das travas de gasto e de liberação).
  */
-export function naoSincroniza(colecao, doc) {
-  return ficaNoAparelho(colecao, doc) || COLECOES_DE_PESSOAS.includes(colecao);
+export const COLECOES_QUE_NAO_ENTRAM = Object.freeze(['tijolos']);
+
+/**
+ * true para o registro do histórico que fala de uma pessoa da equipe, de um membro ou de um pagamento: o alvo é de
+ * uma coleção de pessoas (pagamentos/…, vales/…, presencas/…, equipe/…, combinados/…, membros/…, fiscal/…). O texto
+ * dele traz nome e valor ("marcou pago: <nome>, R$ …"), então ele fica no aparelho como as pessoas.
+ */
+export function historicoDePessoa(colecao, doc) {
+  if (colecao !== 'historico' || !doc || typeof doc.alvo !== 'string') return false;
+  return COLECOES_DE_PESSOAS.includes(doc.alvo.split('/')[0]);
 }
 
-/** Cópia que vai para a fila de envio: sem os campos só do aparelho e com os campos pessoais vazios. */
-function copiaParaEnviar(colecao, doc) {
-  const limpo = semCamposDoAparelho(colecao, doc);
+/**
+ * true para o documento que a sincronização não envia nem recebe: o que é só deste aparelho (ficaNoAparelho),
+ * as coleções com dados de pessoas e o histórico que fala delas (historicoDePessoa).
+ */
+export function naoSincroniza(colecao, doc) {
+  return ficaNoAparelho(colecao, doc) || COLECOES_DE_PESSOAS.includes(colecao) || historicoDePessoa(colecao, doc);
+}
+
+/** Texto da pendência de pagamento da equipe na cópia que sai: sem nome, sem valor e sem a pessoa. */
+export const PENDENCIA_DE_PAGAMENTO_QUE_SAI = Object.freeze({
+  tipo: 'pagamento', texto: 'Pagamento da equipe a fazer', textoSimples: 'Pagamento da equipe a fazer', alvo: null,
+});
+
+/**
+ * O fechamento da semana na cópia que sai: a pendência de pagamento vai sem nome, valor nem pessoa, e o gasto da
+ * semana vai sem a parte da equipe (pagamentos, vales, ajustes e o total, que com uma pessoa só seria a folha dela).
+ * No aparelho o documento continua inteiro.
+ */
+function fechamentoQueSai(doc) {
+  let copia = doc;
+  if (Array.isArray(doc.pendencias) && doc.pendencias.some((p) => p && p.tipo === 'pagamento')) {
+    copia = { ...copia, pendencias: doc.pendencias.map((p) => (p && p.tipo === 'pagamento' ? { ...PENDENCIA_DE_PAGAMENTO_QUE_SAI } : p)) };
+  }
+  const gasto = doc.resumo && typeof doc.resumo === 'object' ? doc.resumo.gastoDaSemana : null;
+  if (gasto && typeof gasto === 'object') {
+    const semEquipe = { ...gasto, pagamentos: null, vales: null, total: null };
+    if (Object.hasOwn(gasto, 'ajustes')) semEquipe.ajustes = null;
+    copia = { ...copia, resumo: { ...doc.resumo, gastoDaSemana: semEquipe } };
+  }
+  return copia;
+}
+
+/**
+ * Campos que saem mudados (fechamentoQueSai): no que chega de fora, vale o que já está neste aparelho, como nos
+ * campos que saem vazios.
+ */
+export const CAMPOS_QUE_SAEM_MUDADOS = Object.freeze({ fechamentos: Object.freeze(['pendencias', 'resumo']) });
+
+/**
+ * Cópia que vai para a fila de envio: sem os campos só do aparelho, com os campos pessoais vazios e, no fechamento,
+ * sem nome e valor da equipe. A sincronização compara o enviado com o atual por esta mesma cópia.
+ */
+export function copiaParaEnviar(colecao, doc) {
+  let limpo = semCamposDoAparelho(colecao, doc);
+  if (colecao === 'fechamentos' && limpo && typeof limpo === 'object') limpo = fechamentoQueSai(limpo);
   const vazios = CAMPOS_QUE_SAEM_VAZIOS[colecao];
   if (!vazios) return limpo;
   const copia = { ...limpo };
@@ -1063,12 +1113,33 @@ export async function espaco() {
 /**
  * Documentos que ainda não foram enviados: [{ colecao, doc }].
  * Nunca traz o que é só deste aparelho (controle de carga e o que veio do cofre), mesmo que a marca de
- * envio tenha chegado ligada por um backup antigo, nem as coleções com dados de pessoas (COLECOES_DE_PESSOAS).
- * Em obras e casas, `notaEm` vai vazio.
+ * envio tenha chegado ligada por um backup antigo, nem as coleções com dados de pessoas (COLECOES_DE_PESSOAS), nem o
+ * histórico que fala delas. Em obras e casas, `notaEm` vai vazio; no fechamento, sem nome e valor da equipe
+ * (copiaParaEnviar).
  */
 export async function pendentes() {
   const registros = await (await abrir()).pendentes();
   return registros.filter((r) => !naoSincroniza(r.c, r.d)).map((r) => ({ colecao: r.c, doc: copiaParaEnviar(r.c, r.d) }));
+}
+
+/**
+ * Põe de novo na fila de envio tudo o que sincroniza (servidor novo: ele começa sem nada daqui). Não muda
+ * atualizadoEm nem o conteúdo; só a marca _pend. Um documento por vez, cada um na sua transação.
+ * @returns {Promise<number>} quantos documentos voltaram para a fila
+ */
+export async function marcarTudoParaEnviar() {
+  const motor = await abrir();
+  const chaves = (await motor.todos()).filter((r) => r.d && !r.d._pend && !naoSincroniza(r.c, r.d)).map((r) => r.k);
+  let marcados = 0;
+  for (let i = 0; i < chaves.length; i += 200) {
+    // Lido e gravado na mesma transação: o que mudou entre a lista e aqui não volta para trás.
+    const feitos = await motor.transformarVarios(chaves.slice(i, i + 200), (atuais) => atuais
+      .filter((atual) => atual && !atual.d._pend && !naoSincroniza(atual.c, atual.d))
+      .map((atual) => registroDe(atual.c, { ...atual.d, _pend: true })));
+    marcados += feitos.length;
+  }
+  if (marcados) avisar([{ colecao: 'tudo', id: '', obra: null }], 'sincronizacao');
+  return marcados;
 }
 
 /**
@@ -1095,15 +1166,16 @@ export async function receber(colecao, doc) {
   if (!doc || !idValido(doc.id)) return false;
   // O que é só deste aparelho também não entra por aqui: servidor nenhum grava controle de carga nem dado do cofre.
   // Nem dados de pessoas: nesta entrega eles não sincronizam em nenhum sentido.
-  if (naoSincroniza(colecao, doc)) return false;
+  if (naoSincroniza(colecao, doc) || COLECOES_QUE_NAO_ENTRAM.includes(colecao)) return false;
   const limpo = { ...semCamposDoAparelho(colecao, structuredClone(doc)), _pend: false, removido: doc.removido === true, simulado: doc.simulado === true };
   let gravou = false;
   await (await abrir()).transformar(`${colecao}/${doc.id}`, (atual) => {
     if (atual && atual.d._pend) return null;
     gravou = true;
     // O que é só deste aparelho dentro do documento (dados de compra da casa) continua como está aqui; o campo que
-    // sai vazio (notaEm) também: o vazio que vem de fora não apaga o que a pessoa escreveu aqui.
-    for (const campo of [...(CAMPOS_SO_DO_APARELHO[colecao] || []), ...Object.keys(CAMPOS_QUE_SAEM_VAZIOS[colecao] || {})]) {
+    // sai vazio (notaEm) ou mudado (a lista e o gasto do fechamento) também: o que vem de fora não apaga o daqui.
+    const daqui = [...(CAMPOS_SO_DO_APARELHO[colecao] || []), ...Object.keys(CAMPOS_QUE_SAEM_VAZIOS[colecao] || {}), ...(CAMPOS_QUE_SAEM_MUDADOS[colecao] || [])];
+    for (const campo of daqui) {
       if (atual && Object.hasOwn(atual.d, campo)) limpo[campo] = atual.d[campo];
     }
     return registroDe(colecao, limpo);
@@ -1179,10 +1251,21 @@ export const CHAVES_QUE_FICAM = Object.freeze([
 ]);
 
 /**
+ * Nome da fila da sincronização (emOrdemNoAparelho): a volta de envio e chegada, "apagar os dados" e "importar
+ * backup" usam a mesma, para o que chega do servidor nunca cair no banco que acabou de ser apagado ou trocado.
+ */
+export const FILA_DA_SINCRONIZACAO = `${PREFIXO}sync`;
+
+/**
  * Apaga os dados do usuário neste aparelho: documentos, arquivos e chaves "goi-*" (uma a uma).
  * Não toca em nada que não seja deste app. A cópia do app para uso sem internet continua.
+ * Espera a volta de sincronização que estiver no meio (FILA_DA_SINCRONIZACAO). Não chame de dentro dela.
  */
-export async function apagarTudo() {
+export function apagarTudo() {
+  return emOrdemNoAparelho(FILA_DA_SINCRONIZACAO, apagarAgora);
+}
+
+async function apagarAgora() {
   const motor = await abrir();
   await motor.limparDocs();
   await motor.limparArquivos();

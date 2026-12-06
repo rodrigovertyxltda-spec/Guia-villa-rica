@@ -68,7 +68,7 @@ function dataHoraAgora() {
  * Começa um PDF A4 em pé.
  * @param {{titulo: string, exemplo: boolean, subtitulo?: string, obra?: string, simulado?: boolean}} o
  *   titulo: nome do documento; obra: nome da obra; simulado: true se tem ação feita em "ver como".
- *   exemplo (obrigatório, true ou false): true quando o documento traz algum número calculado com preço
+ *   exemplo (sempre presente, true ou false): true quando o documento traz algum número calculado com preço
  *   ou índice de exemplo (a faixa passa a ser a de demonstração). Em documento de obra, use o `exemplo`
  *   do orçamento (orcamentoDaObra) ou da planilha: obra do pacote sem preço de exemplo fica false.
  * @returns {Promise<object>} o documento, com as funções abaixo. Todas devolvem o próprio documento, menos finalizar().

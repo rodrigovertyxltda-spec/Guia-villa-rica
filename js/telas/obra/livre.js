@@ -13,6 +13,20 @@ import { html, cru, botao, campo, cartao, nota, linhaValor, etiqueta, selo, avis
 // A obra é gravada por obras.criarObraLivre (js/obras.js), o mesmo caminho de obras.criarObra.
 const { MAXIMO_DE_SERVICOS } = obras;
 
+/**
+ * Em nome de quem saem as notas (seção 5.9): nome e CPF ou CNPJ, perguntados ao criar a obra (pela frase e no modo
+ * livre). O nome já vem com o da conta. Os dois campos se chamam notaNome e notaDocumento.
+ * @param {{nome?: string, documento?: string}} valor
+ */
+export function camposDaNotaEm(valor) {
+  return html`<fieldset class="pilha-p" data-nota-em-da-obra-nova>
+    <legend class="forte">Em nome de quem saem as notas</legend>
+    <p class="campo-dica">A loja põe na nota o nome e o CPF ou CNPJ que você informar aqui. Dá para trocar depois em Notas e contador.</p>
+    ${campo({ rotulo: 'Nome', nome: 'notaNome', valor: valor?.nome || '', maximo: 120, completar: 'name' })}
+    ${campo({ rotulo: 'CPF ou CNPJ', nome: 'notaDocumento', valor: valor?.documento || '', maximo: 30, modo: 'numeric' })}
+  </fieldset>`;
+}
+
 // ───────────────────────── tela ─────────────────────────
 
 // O que a pessoa já escolheu, enquanto o app está aberto (some ao criar a obra ou ao trocar de conta).
@@ -20,7 +34,7 @@ let rascunho = null;
 
 function rascunhoDaConta(contaId) {
   if (!rascunho || rascunho.conta !== contaId) {
-    rascunho = { conta: contaId, linhas: [{ servico: '', medida: '', local: '' }], nome: '', cidade: '', uf: '', padrao: 'medio' };
+    rascunho = { conta: contaId, linhas: [{ servico: '', medida: '', local: '' }], nome: '', cidade: '', uf: '', padrao: 'medio', notaEm: null };
   }
   return rascunho;
 }
@@ -37,6 +51,7 @@ function lerFormulario(form, r) {
   r.cidade = String(valores.cidade ?? '').slice(0, 80);
   r.uf = UFS.includes(valores.uf) ? valores.uf : '';
   r.padrao = PADROES.includes(valores.padrao) ? valores.padrao : 'medio';
+  r.notaEm = { nome: String(valores.notaNome ?? '').slice(0, 120), documento: String(valores.notaDocumento ?? '').slice(0, 30) };
   return r;
 }
 
@@ -83,6 +98,7 @@ export async function renderNovaObraLivre(ctx) {
         ${campo({ rotulo: 'UF', nome: 'uf', tipo: 'select', valor: r.uf, opcoes: [{ valor: '', rotulo: 'UF' }, ...UFS.map((uf) => ({ valor: uf, rotulo: uf }))] })}
       </div>
       <p class="campo-dica">Toda cidade usa a mesma tabela de preços nesta versão. ${selo('exemplo')}</p>
+      ${camposDaNotaEm(r.notaEm || { nome: ctx.conta?.nome || '' })}
       ${cartao({
         conteudo: html`
           ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
@@ -135,6 +151,7 @@ export async function renderNovaObraLivre(ctx) {
           cidade: r.cidade,
           uf: r.uf,
           padrao: r.padrao,
+          notaEm: r.notaEm,
           linhas: escolhidas.map((l) => ({ servico: l.servico, medida: lerQuantidade(l.medida), local: l.local })),
         });
       } finally {

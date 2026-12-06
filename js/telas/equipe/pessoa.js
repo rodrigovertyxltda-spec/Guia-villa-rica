@@ -152,7 +152,8 @@ async function renderPessoa(ctx, obraId, pessoaId) {
     titulo: dinheiro(v.valor),
     sub: `${dataCurta(v.dia)} · ${saldoDoVale(v) > 0 ? (Number(v.descontado) > 0 ? `falta descontar ${dinheiro(saldoDoVale(v))}` : 'ainda não descontado') : 'já descontado'}`,
     selos: seloSimulado(v),
-    acao: Number(v.descontado) > 0 ? undefined : 'tocar-vale',
+    // Apagar o vale é de quem paga a equipe, com a obra aberta e a pessoa na equipe (obra fechada é só leitura).
+    acao: Number(v.descontado) > 0 || !ctx.pode('pagarEquipe') || removida ? undefined : 'tocar-vale',
     dados: { id: v.id },
   }))) : html`<p class="mudo">Nenhum vale.</p>`}
       ${ctx.pode('pagarEquipe') && !removida ? botao({ rotulo: 'Lançar vale', acao: 'lancar-vale', tipo: 'secundario', icone: 'mais', largo: true }) : ''}

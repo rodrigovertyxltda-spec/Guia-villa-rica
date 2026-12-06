@@ -9,7 +9,7 @@ import * as pagamentos from '../servicos/pagamentos.js';
 import { ROTULOS } from '../nucleo/modelo.js';
 import { RESUMO_DOS_TIPOS } from '../nucleo/estimador.js';
 import { html, botao, cartao, lista, secao, selo, etiqueta, icone, aviso, nota, data, temRascunho } from '../ui.js';
-import { formularioDaFrase, aoEnviarFrase } from './obra.js';
+import { formularioDaFrase, aoEnviarFrase, cartoesParaFazer } from './obra.js';
 import { comecarPedido } from './tijolos.js';
 
 const NOME_DO_TIPO = Object.freeze({ ...Object.fromEntries(RESUMO_DOS_TIPOS.map((t) => [t.tipo, t.nome])), livre: 'Obra montada por serviços' });
@@ -89,12 +89,16 @@ function blocoDeObras(titulo, linhas, rodape = '') {
 }
 
 async function render(ctx) {
-  ctx.observar(['obras', 'membros', 'controle']);
+  // "Para fazer" (seção 7.1): fechamento da semana, material do mês e lembretes de documentação, calculados ao abrir.
+  ctx.observar(['obras', 'membros', 'controle', 'fechamentos', 'fiscal']);
   // A busca vale enquanto a pessoa está nesta tela. Voltando de outra tela, a lista aparece inteira.
   if (!raizAnterior || !raizAnterior.isConnected) busca = '';
   raizAnterior = ctx.raiz;
 
   const [{ minhas, trabalho }, cartaoDoPlano] = await Promise.all([sessao.obrasDaConta(), avisoDoPlano()]);
+  // Uma vez por obra, só para quem pode agir (cada cartão confere).
+  const cartoes = await cartoesParaFazer(ctx, [...minhas, ...trabalho.map((t) => t.obra)]);
+  const paraFazer = cartoes.length ? html`<div data-para-fazer>${secao('Para fazer', html`<div class="pilha-p">${cartoes}</div>`)}</div>` : '';
   const ativas = emOrdem(minhas.filter((o) => o.situacao !== 'fechada'));
   const fechadas = emOrdem(minhas.filter((o) => o.situacao === 'fechada'));
   const primeiroNome = String(ctx.conta.nome || '').trim().split(/\s+/)[0] || '';
@@ -140,7 +144,7 @@ async function render(ctx) {
       <p class="mudo centro">Uma casa inventada, já com pessoas e registros, para conhecer o app. Não gasta Tijolos do app.</p>
     </div>`;
 
-  ctx.mostrar(html`${faixa}${ola}${cartaoDoPlano}${carregandoConteudo}${chamada}${conteudoNovo}${campoDaBusca}
+  ctx.mostrar(html`${faixa}${ola}${cartaoDoPlano}${paraFazer}${carregandoConteudo}${chamada}${conteudoNovo}${campoDaBusca}
     ${blocoDeObras('Minhas obras', ativas.map((o) => linhaDaObra(o)))}
     ${blocoDeObras('Obras em que trabalho', trabalho.map((t) => linhaDaObra(t.obra, t.papel)),
     // A lista de todas as obras de outras pessoas, com o nome do cliente de cada uma (js/telas/pessoas/trabalho.js).

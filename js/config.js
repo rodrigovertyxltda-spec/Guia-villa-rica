@@ -1,7 +1,6 @@
 // Tela de Configurações: conta, tema, backup, espaço usado, uso sem internet, tabela de preços (simulação),
 // bloco Avançado (sincronização) e "apagar os dados".
-// Faz parte da casca do app. O bloco Avançado só mostra o que js/servicos/sync.js oferece:
-// a etapa da sincronização troca aquele serviço e completa o bloco aqui.
+// Faz parte da casca do app. O bloco Avançado (sincronização) só fala com js/servicos/sync.js.
 
 import * as dados from './dados.js';
 import * as ui from './ui.js';
@@ -197,17 +196,127 @@ function blocoPrecos() {
     ${ui.botao({ rotulo: 'Simular virada do mês da tabela', acao: 'virar-mes', tipo: 'secundario', largo: true })}`;
 }
 
+// ───────────────────────── Avançado: sincronização (js/servicos/sync.js) ─────────────────────────
+// O endereço e a chave ficam só neste aparelho e não entram no backup. A chave nunca volta para a tela.
+// A parte viva (situação da fila e botões) se redesenha sozinha quando a sincronização avisa que mudou.
+
+function situacaoDoSync(estado) {
+  const erro = estado.ligada && estado.ultimo && typeof estado.ultimo.erro === 'string' && estado.ultimo.erro ? estado.ultimo.erro : '';
+  return html`
+    <p data-sync-estado>${estado.texto}</p>
+    <div>
+      ${ui.linhaValor('Sincronização', estado.ligada ? 'ligada' : 'desligada')}
+      ${estado.ligada ? ui.linhaValor('Na fila', estado.pendentes ? `${estado.pendentes} para enviar` : 'nada para enviar') : ''}
+      ${estado.endereco ? ui.linhaValor('Último envio', estado.ultimoEnvio ? ui.dataHora(estado.ultimoEnvio) : 'nenhum ainda') : ''}
+    </div>
+    ${erro ? html`<div data-sync-erro>${ui.nota({ tipo: 'alerta', texto: erro })}</div>` : ''}`;
+}
+
+function marcaDosBotoes(estado) {
+  return [estado.endereco ? 1 : 0, estado.temChave ? 1 : 0, estado.ligada ? 1 : 0].join('');
+}
+
+function botoesDoSync(estado) {
+  const pronto = Boolean(estado.endereco && estado.temChave);
+  return html`
+    ${ui.botao({ rotulo: 'Testar o servidor', acao: 'testar-sync', tipo: 'secundario', largo: true, desligado: !pronto })}
+    ${estado.ligada
+      ? html`${ui.botao({ rotulo: 'Sincronizar agora', acao: 'sincronizar-agora', icone: 'recarregar', largo: true })}
+        ${ui.botao({ rotulo: 'Desligar a sincronização', acao: 'desligar-sync', tipo: 'secundario', largo: true })}`
+      : ui.botao({ rotulo: 'Ligar a sincronização', acao: 'ligar-sync', largo: true, desligado: !pronto })}
+    ${pronto ? '' : html`<p class="mudo pequeno">Salve o endereço e a chave para testar e ligar.</p>`}`;
+}
+
 async function blocoAvancado() {
   const [estado, cfg] = await Promise.all([sync.estado(), Promise.resolve(sync.configuracao())]);
   return html`
-    <p data-sync-estado>${estado.texto}</p>
     ${ui.nota({ tipo: 'alerta', texto: 'Use só um servidor criado para este app.' })}
+    <div class="pilha" data-sync-vivo>
+      <div class="pilha-p" data-sync-situacao role="status">${situacaoDoSync(estado)}</div>
+      <div class="pilha-p" data-sync-botoes="${marcaDosBotoes(estado)}">${botoesDoSync(estado)}</div>
+      <div data-sync-resposta></div>
+    </div>
     <form class="pilha" data-acao="salvar-sync" novalidate>
-      ${ui.campo({ rotulo: 'Endereço do servidor', nome: 'endereco', tipo: 'url', modo: 'url', valor: cfg.endereco, dica: 'Deixe vazio para guardar só neste aparelho.' })}
-      ${ui.campo({ rotulo: 'Chave do servidor', nome: 'chave', tipo: 'password', completar: 'off', dica: cfg.temChave ? 'Já existe uma chave guardada.' : 'A chave fica só neste aparelho e não entra no backup.' })}
-      ${ui.botao({ rotulo: 'Salvar e testar', envia: true, tipo: 'secundario', largo: true, desligado: !sync.implementada })}
-      ${sync.implementada ? '' : html`<p class="mudo pequeno">A sincronização chega em uma próxima etapa. Por enquanto, tudo fica guardado só neste aparelho.</p>`}
-    </form>`;
+      ${ui.campo({ rotulo: 'Endereço do servidor', nome: 'endereco', tipo: 'url', modo: 'url', valor: cfg.endereco, dica: 'Nesta versão, só o servidor de exemplo: http://localhost:8768 ou http://127.0.0.1:8768. Deixe vazio e salve para guardar só neste aparelho.' })}
+      ${ui.campo({ rotulo: 'Chave do servidor', nome: 'chave', tipo: 'password', completar: 'off', dica: cfg.temChave ? 'Já existe uma chave guardada neste aparelho. Escreva outra só para trocar.' : 'A chave fica só neste aparelho e não entra no backup.' })}
+      ${ui.botao({ rotulo: 'Salvar e testar', envia: true, tipo: 'secundario', largo: true })}
+    </form>
+    <p class="mudo pequeno">O servidor de exemplo guarda tudo na memória e não separa pessoas: quem tem a chave recebe tudo. Os dados das pessoas (contas, equipe, presenças, vales, pagamentos) e em nome de quem saem as notas não são enviados.</p>`;
+}
+
+/** Mostra a resposta de um botão do bloco, em texto simples. */
+function respostaDoSync(raiz, tipo, texto) {
+  const lugar = raiz.querySelector('[data-sync-resposta]');
+  if (lugar) lugar.innerHTML = html`<div data-sync-resposta-tipo="${tipo}">${ui.nota({ tipo, texto })}</div>`.toString();
+}
+
+/** Redesenha só a parte viva do bloco (o formulário e o que a pessoa digitou ficam como estão). */
+async function redesenharSync(raiz) {
+  const vivo = raiz.querySelector('[data-sync-vivo]');
+  if (!vivo) return;
+  const estado = await sync.estado();
+  const situacao = vivo.querySelector('[data-sync-situacao]');
+  if (situacao) situacao.innerHTML = situacaoDoSync(estado).toString();
+  const botoes = vivo.querySelector('[data-sync-botoes]');
+  const marca = marcaDosBotoes(estado);
+  if (botoes && botoes.dataset.syncBotoes !== marca) {
+    botoes.dataset.syncBotoes = marca;
+    botoes.innerHTML = botoesDoSync(estado).toString();
+  }
+}
+
+/** Liga o bloco Avançado na tela: ações e redesenho quando a sincronização muda. */
+function ligarAvancado(ctx) {
+  const cancelar = sync.aoMudar(() => {
+    redesenharSync(ctx.raiz).catch((erro) => console.warn('Não deu para mostrar a situação da sincronização:', erro));
+  });
+  ctx.aoSair(cancelar);
+  const raiz = ctx.raiz;
+  const testarAgora = async () => {
+    const r = await sync.testar();
+    respostaDoSync(raiz, r.ok ? 'ok' : 'alerta', r.texto);
+    await redesenharSync(raiz);
+    return r;
+  };
+  return {
+    'salvar-sync': async (form, evento, valores) => {
+      const r = await sync.configurar({ endereco: valores.endereco, chave: valores.chave });
+      if (!r.ok) {
+        respostaDoSync(raiz, 'alerta', r.texto || sync.TEXTOS.enderecoNaoLiberado);
+        return;
+      }
+      const chave = form.querySelector('[name=chave]');
+      if (chave) chave.value = '';
+      const vivo = raiz.querySelector('[data-sync-bloco]');
+      if (vivo) vivo.innerHTML = (await blocoAvancado()).toString();
+      if (r.esquecido) {
+        respostaDoSync(raiz, 'ok', 'Servidor esquecido. Tudo fica guardado só neste aparelho.');
+        return;
+      }
+      if (!sync.configuracao().temChave) {
+        respostaDoSync(raiz, 'alerta', sync.TEXTOS.faltaChave);
+        return;
+      }
+      await testarAgora();
+    },
+    'testar-sync': () => testarAgora(),
+    'ligar-sync': async () => {
+      const r = await sync.configurar({ ligada: true });
+      respostaDoSync(raiz, r.ok ? 'ok' : 'alerta', r.ok ? 'Sincronização ligada. A fila vai para o servidor agora.' : r.texto);
+      await redesenharSync(raiz);
+    },
+    'desligar-sync': async () => {
+      await sync.configurar({ ligada: false });
+      respostaDoSync(raiz, 'info', 'Sincronização desligada. O que mudar daqui em diante fica guardado só neste aparelho.');
+      await redesenharSync(raiz);
+    },
+    'sincronizar-agora': async () => {
+      const r = await sync.sincronizar();
+      if (r.ok) respostaDoSync(raiz, 'ok', `Pronto. Enviados: ${r.enviados}. Recebidos: ${r.recebidos}.`);
+      else respostaDoSync(raiz, 'alerta', r.texto || 'A sincronização está desligada.');
+      await redesenharSync(raiz);
+    },
+  };
 }
 
 async function render(ctx) {
@@ -243,7 +352,7 @@ async function render(ctx) {
       <summary>Avançado</summary>
       <div class="recolhe-corpo">
         <h3>Sincronização</h3>
-        ${avancado}
+        <div class="pilha" data-sync-bloco>${avancado}</div>
       </div>
     </details>
 
@@ -278,11 +387,7 @@ async function render(ctx) {
         ui.aviso(r.motivo === 'ultimo-mes' ? 'A tabela de exemplo não tem um mês seguinte.' : 'A tabela de preços de exemplo ainda não foi carregada.', { tipo: 'info' });
       }
     },
-    'salvar-sync': async (form, evento, valores) => {
-      const r = await sync.configurar({ endereco: valores.endereco, chave: valores.chave });
-      ui.aviso(r.ok ? 'Servidor guardado.' : 'A sincronização chega em uma próxima etapa.', { tipo: r.ok ? 'ok' : 'info' });
-      if (r.ok) ctx.atualizar();
-    },
+    ...ligarAvancado(ctx),
   });
 }
 

@@ -583,11 +583,25 @@ export function aPagarSubstituidos(pagamentos, pagamento) {
 }
 
 /**
+ * Percentual do combinado que de fato saiu: o valor já pago ÷ o valor combinado, com duas casas. Se a área ou o
+ * valor mudaram depois de um "pago", o percentual guardado (`percentualPago`) já não diz o que saiu; o valor pago diz.
+ * Combinado sem valor (zero): o percentual guardado.
+ * @param {Combinado} combinado
+ * @returns {number}
+ */
+function percentualQueSaiu(combinado) {
+  const total = valorCombinado(combinado);
+  if (!(total > 0)) return limitarPercentual(combinado.percentualPago ?? 0);
+  return duasCasas(limitarPercentual((valorJaPago(combinado) / total) * 100));
+}
+
+/**
  * Confere as etapas de um combinado por empreitada ou por m² antes de gravar (combinado novo ou mudado):
  * - etapa que já está em outro combinado ATIVO por medição (empreitada ou m²) da mesma pessoa: recusa
  *   (as duas linhas pagariam a mesma medição);
  * - etapa de um combinado ENCERRADO da mesma pessoa que já pagou parte da medição: só com as mesmas etapas
- *   dele, e o combinado novo começa com o percentual já pago (o trecho medido e pago não é pago de novo).
+ *   dele, e o combinado novo começa com o percentual que de fato saiu (valor pago ÷ valor combinado; o trecho
+ *   medido e pago não é pago de novo, nem quando a área ou o valor mudaram depois do "pago").
  * Diária e fixo não têm etapas: sempre ok.
  * @param {{forma: string, etapas?: string[], pessoa: string}} combinado o que vai ser gravado
  * @param {Combinado[]} combinados todos os combinados da obra
@@ -604,12 +618,13 @@ export function conferirEtapasDoCombinado(combinado, combinados, opcoes = {}) {
   if (ativos.length) return { ok: false, motivo: 'etapa-em-outro-combinado', etapas: [...new Set(ativos)] };
   let percentualPago = 0;
   const parciais = [];
-  for (const c of outros.filter((o) => o.ativo === false && limitarPercentual(o.percentualPago ?? 0) > 0)) {
+  const jaPagouAlgo = (o) => limitarPercentual(o.percentualPago ?? 0) > 0 || (Number.isSafeInteger(o.valorPago) && o.valorPago > 0);
+  for (const c of outros.filter((o) => o.ativo === false && jaPagouAlgo(o))) {
     const comum = emComum(c);
     if (!comum.length) continue;
     const mesmas = new Set(c.etapas || []);
     if (mesmas.size === etapas.size && [...etapas].every((e) => mesmas.has(e))) {
-      percentualPago = Math.max(percentualPago, limitarPercentual(c.percentualPago));
+      percentualPago = Math.max(percentualPago, percentualQueSaiu(c));
     } else {
       parciais.push(...comum);
     }

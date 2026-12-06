@@ -5,7 +5,7 @@
   "moeda": "BRL",
   "valorDoTijolo": 10,
   "boasVindas": 100,
-  "mensagemBoasVindas": "Seus 100 Tijolos do app dão para o orçamento da sua obra, para 10 cotações pelo seu WhatsApp e, quando chegarem ao app (em breve), para o material do mês e 4 fechamentos de sexta.",
+  "mensagemBoasVindas": "Seus 100 Tijolos do app dão para o orçamento da sua obra, para 10 cotações pelo seu WhatsApp, para o material do mês e para 4 fechamentos de sexta.",
   "acoes": {
     "estimativa": {
       "custo": 20,
@@ -110,12 +110,12 @@
       "logoNoRelatorio": false,
       "incluso": [
         "Para quem toca 1 obra",
-        "Cotação pelo seu WhatsApp sem gastar Tijolos do app; fechamento de toda sexta, material do mês e vídeo com as fotos também sem gastar (em breve)",
+        "Cotação pelo seu WhatsApp, fechamento de toda sexta e material do mês sem gastar Tijolos do app; vídeo com as fotos também sem gastar (em breve)",
         "5 cotações enviadas pelo app por ciclo, até 3 lojas cada",
         "3 orçamentos de obra nova (estimativas) por ciclo",
         "1 leitura de projeto por ciclo, até 10 páginas cada (em breve)",
         "50 Tijolos do app a cada ciclo (no anual, 12 ciclos)",
-        "Planta 3D: 50 Tijolos do app (em breve)",
+        "Planta 3D: 50 Tijolos do app",
         "Passou do limite: como quem não tem plano (cotação pelo app: 30 Tijolos do app)",
         "Uso justo por ciclo: 60 perguntas, 40 notas por foto, 150 fotos com sugestão de avanço (em breve)",
         "Limites e uso justo renovam a cada 30 dias desde a liberação do plano"
@@ -142,12 +142,12 @@
       "logoNoRelatorio": true,
       "incluso": [
         "Para quem toca várias obras",
-        "Cotação pelo seu WhatsApp sem gastar Tijolos do app; fechamento de toda sexta, material do mês e vídeo com as fotos também sem gastar (em breve)",
+        "Cotação pelo seu WhatsApp, fechamento de toda sexta e material do mês sem gastar Tijolos do app; vídeo com as fotos também sem gastar (em breve)",
         "15 cotações enviadas pelo app por ciclo, até 3 lojas cada",
         "10 orçamentos de obra nova (estimativas) por ciclo",
         "2 leituras de projeto por ciclo, até 10 páginas cada (em breve)",
         "200 Tijolos do app a cada ciclo (no anual, 12 ciclos)",
-        "2 plantas 3D por ciclo (em breve)",
+        "2 plantas 3D por ciclo",
         "Relatório da semana com a sua logo, para mandar ao cliente (em breve)",
         "Passou do limite: como quem não tem plano (cotação pelo app: 30 Tijolos do app)",
         "Uso justo por ciclo: 120 perguntas, 80 notas por foto, 250 fotos com sugestão de avanço (em breve)",

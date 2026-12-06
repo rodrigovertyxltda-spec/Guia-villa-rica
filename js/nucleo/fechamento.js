@@ -139,35 +139,213 @@ export function diaDoPrimeiroLancamento(lancamentos) {
 }
 
 /**
+ * Dia em que a obra começa a contar para o fechamento: semana de antes dele não é oferecida nem cobrada.
+ * - Obra comum: o dia em que a obra foi criada (criadoEm).
+ * - Obra de exemplo (obra.exemplo): mostra uma obra que já está andando. Ela é carregada hoje, mas o início previsto
+ *   e os lançamentos dela (compra, presença, pedido, foto) vêm com datas de antes do carregamento: vale o mais cedo
+ *   desses dias, para a semana dela fechar no dia em que for carregada, como a de uma obra em andamento.
+ * A obra do pacote conta a partir do primeiro lançamento (veja deveAvisarFechamento).
+ * @param {Obra} obra
+ * @param {{pedidos?: object[], compras?: object[], presencas?: object[], fotos?: object[]}|null} [lancamentos]
+ * @returns {string|null}
+ */
+export function diaDoComecoDaObra(obra, lancamentos) {
+  const criada = diaDoInstante(obra?.criadoEm);
+  if (obra?.exemplo !== true) return criada;
+  const dias = [criada, ehDia(obra.inicioPrevisto) ? obra.inicioPrevisto : null];
+  for (const doc of listaDeLancamentos(lancamentos)) {
+    dias.push(diaDoInstante(doc.data) || diaDoInstante(doc.dia) || diaDoInstante(doc.quando) || diaDoInstante(doc.criadoEm));
+  }
+  return dias.filter(Boolean).reduce((cedo, dia) => (cedo === null || dia < cedo ? dia : cedo), null);
+}
+
+/**
+ * Dia da semana (0 = domingo … 6 = sábado) e hora ('HH:MM') do fechamento da obra. O titular escolhe
+ * (obras.diaFechamento e obras.horaFechamento); sem escolha, ou com valor que não vale, fica sexta, 16h.
+ * @param {Obra} obra
+ * @returns {{dia: number, hora: string}}
+ */
+export function momentoDoFechamento(obra) {
+  const dia = Number.isInteger(obra?.diaFechamento) && obra.diaFechamento >= 0 && obra.diaFechamento <= 6
+    ? obra.diaFechamento : DIA_DE_FECHAMENTO_PADRAO;
+  return { dia, hora: horaValida(obra?.horaFechamento) ? obra.horaFechamento : HORA_DE_FECHAMENTO_PADRAO };
+}
+
+/**
+ * A hora é 'HH:MM', de 00:00 a 23:59?
+ * @param {unknown} hora
+ * @returns {boolean}
+ */
+export function horaValida(hora) {
+  return typeof hora === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora);
+}
+
+/**
+ * Dia e hora do aparelho como as regras do fechamento pedem: { hoje: 'AAAA-MM-DD', hora: 'HH:MM' }.
+ * @param {string} hoje o dia local (tempo.diaLocal())
+ * @param {{hora: number, minuto: number}} horaLocal tempo.horaLocal()
+ */
+export function agoraDoFechamento(hoje, horaLocal) {
+  const doisDigitos = (n) => String(Number(n) || 0).padStart(2, '0');
+  return { hoje, hora: `${doisDigitos(horaLocal?.hora)}:${doisDigitos(horaLocal?.minuto)}` };
+}
+
+/**
+ * O dia de fechamento mais recente que já chegou, contando a hora: na sexta antes das 16h ainda vale a sexta
+ * anterior; a partir das 16h, a sexta de hoje.
+ * @param {Obra} obra
+ * @param {{hoje: string, hora: string}} agora dia e hora ('HH:MM') do aparelho
+ * @returns {string}
+ */
+export function diaMarcadoMaisRecente(obra, agora) {
+  const { dia, hora } = momentoDoFechamento(obra);
+  const diaMarcado = diaDaSemanaAnterior(agora.hoje, dia);
+  return diaMarcado === agora.hoje && String(agora.hora ?? '') < hora ? somarDias(diaMarcado, -7) : diaMarcado;
+}
+
+/**
  * Diz se o app deve mostrar o aviso de fechar a semana: no dia e na hora que o titular
  * escolheu (padrão: sexta, 16h) e em todo dia depois dele, até alguém fechar.
  * A obra do pacote de conteúdo (obra.pacote) só entra no aviso depois do primeiro lançamento (pedido, compra,
  * presença ou foto): obra que veio pronta e ainda não foi usada não cobra fechamento de ninguém, e as
- * semanas de antes do primeiro lançamento não ficam devendo.
+ * semanas de antes do primeiro lançamento não ficam devendo. A obra de exemplo conta do dia em que começou
+ * (diaDoComecoDaObra), não do dia em que foi carregada.
  * @param {Obra} obra
  * @param {Fechamento[]} fechamentos
  * @param {{hoje: string, hora: string}} agora dia e hora ('HH:MM') do aparelho
  * @param {{pedidos?: object[], compras?: object[], presencas?: object[], fotos?: object[]}} [lancamentos]
- *   o que a obra já tem; só é olhado na obra do pacote (sem ele, a obra do pacote não avisa)
+ *   o que a obra já tem; só é olhado na obra do pacote (sem ele, a obra do pacote não avisa) e na de exemplo
  * @returns {{avisar: boolean, diaMarcado: string, atrasado: boolean}}
  */
 export function deveAvisarFechamento(obra, fechamentos, agora, lancamentos) {
-  const diaFechamento = Number.isInteger(obra?.diaFechamento) ? obra.diaFechamento : DIA_DE_FECHAMENTO_PADRAO;
-  const horaMarcada = /^\d{2}:\d{2}$/.test(obra?.horaFechamento ?? '') ? obra.horaFechamento : HORA_DE_FECHAMENTO_PADRAO;
-  let diaMarcado = diaDaSemanaAnterior(agora.hoje, diaFechamento);
-  if (diaMarcado === agora.hoje && String(agora.hora ?? '') < horaMarcada) diaMarcado = somarDias(diaMarcado, -7);
+  const diaMarcado = diaMarcadoMaisRecente(obra, agora);
   const resposta = { avisar: false, diaMarcado, atrasado: agora.hoje > diaMarcado };
   if (obra?.situacao === 'fechada') return resposta;
-  let criada = diaDoInstante(obra?.criadoEm);
+  let criada = diaDoComecoDaObra(obra, lancamentos);
   if (obra?.pacote === true) {
     if (!temLancamento(lancamentos)) return resposta;
     // Para a obra do pacote, a conta começa no primeiro lançamento, não no dia em que o pacote foi carregado.
     criada = diaDoPrimeiroLancamento(lancamentos) || criada;
   }
   if (criada && criada > diaMarcado) return resposta;
-  const ultimo = ultimoFechamento(fechamentos);
-  if (ultimo && ehDia(ultimo.ate) && ultimo.ate >= diaMarcado) return resposta;
+  if (semanaJaFechada(fechamentos, diaMarcado)) return resposta;
   return { ...resposta, avisar: true };
+}
+
+/**
+ * O último fechamento já cobre o dia marcado? Cobre quando foi fechado nele ou depois dele, e também quando a semana
+ * que ele fechou (o dia marcado dele, `diaMarcado`) tem menos de 7 dias até este: o titular que muda o dia do
+ * fechamento (de sexta para sábado, por exemplo) não fecha nem paga duas semanas em menos de uma semana.
+ */
+export function semanaJaFechada(fechamentos, diaMarcado) {
+  const ultimo = ultimoFechamento(fechamentos);
+  if (!ultimo) return false;
+  if (ehDia(ultimo.ate) && ultimo.ate >= diaMarcado) return true;
+  return ehDia(ultimo.diaMarcado) && ehDia(diaMarcado) && ultimo.diaMarcado > somarDias(diaMarcado, -7);
+}
+
+/**
+ * Chave do gasto de Tijolos do app do fechamento: uma por obra e por semana (o dia marcado que a semana fecha).
+ * Com a mesma chave o débito acontece uma vez só (js/permissoes.js, gastar).
+ * @param {string} obraId
+ * @param {string} diaMarcado
+ * @returns {string}
+ */
+export function alvoDoFechamento(obraId, diaMarcado) {
+  return `fechamentos/${obraId}/${diaMarcado}`;
+}
+
+/**
+ * A semana que o toque em "Atualizar planilha" fecha agora.
+ * - A semana é a do dia marcado mais recente (dia e hora): na sexta a partir das 16h, a que termina hoje; no
+ *   sábado e na segunda (ninguém fechou), ainda a de sexta.
+ * - Se o último fechamento já cobre esse dia, a semana já foi fechada: fechar de novo não grava outra cópia e
+ *   não gasta. A próxima fecha no dia marcado seguinte.
+ * - `desde` é o instante do último fechamento: o lançamento que chega depois dele entra na semana aberta, com a
+ *   data real (mesmo que a data seja de um dia da semana fechada).
+ * @param {Obra} obra
+ * @param {Fechamento[]} fechamentos
+ * @param {{hoje: string, hora: string}} agora
+ * @param {{pedidos?: object[], compras?: object[], presencas?: object[], fotos?: object[]}|null} [lancamentos]
+ *   o que a obra já tem; só é olhado na obra de exemplo (diaDoComecoDaObra)
+ * - `antesDaObra`: o dia marcado mais recente é de antes da obra existir (obra criada na segunda, sexta antes das
+ *   16h): não há semana para fechar ainda; a primeira fecha em `proximoDia`. A obra de exemplo conta do dia em que
+ *   começou (início previsto e lançamentos com data de antes do carregamento), não do dia em que foi carregada.
+ * @returns {{semana: number, periodo: {de: string, ate: string, primeiro: boolean}, diaMarcado: string,
+ *   proximoDia: string, jaFechada: boolean, antesDaObra: boolean, ultimo: Fechamento|null, alvo: string, desde: string|null}}
+ */
+export function semanaParaFechar(obra, fechamentos, agora, lancamentos) {
+  const diaMarcado = diaMarcadoMaisRecente(obra, agora);
+  const ultimo = ultimoFechamento(fechamentos);
+  const criada = diaDoComecoDaObra(obra, lancamentos);
+  return {
+    semana: proximaSemana(fechamentos),
+    periodo: periodoDoFechamento(fechamentos, agora.hoje),
+    diaMarcado,
+    proximoDia: somarDias(diaMarcado, 7),
+    jaFechada: semanaJaFechada(fechamentos, diaMarcado),
+    antesDaObra: Boolean(!ultimo && obra?.pacote !== true && criada && criada > diaMarcado),
+    ultimo,
+    alvo: alvoDoFechamento(obra?.id ?? '', diaMarcado),
+    desde: ultimo?.fechadoEm ?? null,
+  };
+}
+
+function instante(texto) {
+  const ms = typeof texto === 'string' ? Date.parse(texto) : NaN;
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/**
+ * O lançamento entra na semana aberta? Com fechamento anterior (`desde`) e com a hora em que o lançamento chegou,
+ * vale a chegada: o que chegou depois do último fechamento entra, mesmo com data de um dia da semana fechada
+ * (semana fechada não é reaberta); o que chegou antes já entrou na semana dele. Sem essas horas, vale a data.
+ */
+function entraNaSemana(dia, chegada, periodo, desde) {
+  const fechou = instante(desde);
+  const chegou = instante(chegada);
+  if (fechou !== null && chegou !== null) return chegou > fechou;
+  return noPeriodo(dia, periodo);
+}
+
+/**
+ * Compras, pagamentos pagos, vales e fotos que entram na semana aberta (veja entraNaSemana).
+ * No primeiro fechamento da obra (sem `desde`), o dinheiro (compras, pagamentos e vales) entra todo, qualquer que
+ * seja a data: o que foi lançado com data de antes dos últimos 7 dias não fica fora de todas as semanas (a soma dos
+ * "gastos da semana" fecha com o total gasto). As fotos continuam pela data.
+ * @param {{compras?: object[], pagamentos?: object[], vales?: object[], fotos?: object[]}} dados
+ * @param {{de: string, ate: string}} periodo
+ * @param {string|null} [desde] instante do último fechamento
+ * @returns {{compras: object[], pagamentos: object[], vales: object[], fotos: object[]}}
+ */
+export function lancamentosDaSemana(dados, periodo, desde = null) {
+  const primeira = instante(desde) === null;
+  // Primeira semana: o que já chegou entra, qualquer que seja a data; o que não tem hora de chegada, até o fim do
+  // período (pela data, como antes: o que tem data depois dele fica para a semana seguinte, sem contar duas vezes).
+  const doDinheiro = (chegada) => (primeira ? { de: null, ate: instante(chegada) === null ? periodo.ate : null } : periodo);
+  return {
+    compras: (dados?.compras || []).filter((c) => vale(c) && entraNaSemana(diaDoInstante(c.data), c.criadoEm, doDinheiro(c.criadoEm), desde)),
+    pagamentos: (dados?.pagamentos || []).filter((p) => vale(p) && p.situacao === 'pago'
+      && entraNaSemana(diaDoInstante(p.pagoEm), p.pagoEm, doDinheiro(p.pagoEm), desde)),
+    vales: (dados?.vales || []).filter((v) => vale(v) && entraNaSemana(diaDoInstante(v.dia), v.criadoEm, doDinheiro(v.criadoEm), desde)),
+    fotos: (dados?.fotos || []).filter((f) => vale(f) && entraNaSemana(diaDoInstante(f.quando), f.criadoEm ?? f.quando, periodo, desde)),
+  };
+}
+
+// Período aberto nas duas pontas: o que já foi escolhido por lancamentosDaSemana passa inteiro pelas contas.
+const TODO_O_PERIODO = Object.freeze({ de: null, ate: null });
+
+/** Total gasto guardado no último fechamento (0 sem fechamento). */
+function totalGastoAte(fechamentos) {
+  const ultimo = ultimoFechamento(fechamentos);
+  if (!ultimo) return 0;
+  const guardado = ultimo.resumo && Number.isFinite(ultimo.resumo.totalGasto) ? ultimo.resumo.totalGasto : ultimo.planilha?.resumo?.realizado;
+  return Number(guardado) || 0;
+}
+
+function desdeDe(dados, opcoes) {
+  if (opcoes && opcoes.desde !== undefined) return opcoes.desde;
+  return ultimoFechamento(dados?.fechamentos)?.fechadoEm ?? null;
 }
 
 function pendencia(tipo, texto, alvo, extra = {}) {
@@ -242,10 +420,10 @@ function pendenciasDeRevisao(dados, contexto, comSelo) {
   });
 }
 
-/** 6. Itens comprados acima do preço de mercado, nas compras do período. */
-function pendenciasDePrecoAcima(dados, contexto, periodo, comSelo) {
+/** 6. Itens comprados acima do preço de mercado, nas compras que entram na semana. */
+function pendenciasDePrecoAcima(dados, contexto, daSemana, comSelo) {
   if (!contexto) return [];
-  return itensCompradosAcimaDoPreco(dados, contexto, periodo).map((achado) => pendencia(
+  return itensCompradosAcimaDoPreco({ ...dados, compras: daSemana.compras }, contexto, TODO_O_PERIODO).map((achado) => pendencia(
     'preco-acima',
     `${achado.descricao}: pago ${formatarReais(achado.precoPago)} por ${achado.unidade}, referência ${formatarReais(achado.precoDeReferencia)}${comSelo}`,
     achado.compra,
@@ -254,8 +432,8 @@ function pendenciasDePrecoAcima(dados, contexto, periodo, comSelo) {
 }
 
 /** 7. Etapas em andamento sem foto na semana. */
-function pendenciasDeFoto(dados, periodo, locais) {
-  return etapasSemFotoNaSemana(dados.etapas, dados.fotos, periodo).map((etapa) => pendencia(
+function pendenciasDeFoto(dados, daSemana, locais) {
+  return etapasSemFotoNaSemana(dados.etapas, daSemana.fotos, TODO_O_PERIODO).map((etapa) => pendencia(
     'etapa-sem-foto', `Sem foto na semana: ${rotuloDaEtapa(etapa, locais)}`, etapa.id,
   ));
 }
@@ -293,8 +471,9 @@ function pendenciasDeMaterial(dados, periodo, locais) {
  *   equipe?: object[], combinados?: object[], presencas?: object[], vales?: object[], pagamentos?: object[],
  *   compras?: object[], cotacoes?: object[], propostas?: object[], revisoes?: object[], fotos?: object[],
  *   fechamentos?: Fechamento[]}} dados
- * @param {{hoje: string, agora: string, contexto?: ContextoDePreco, periodo?: {de: string, ate: string}}} opcoes
- *   hoje: dia do fechamento; agora: instante ISO (para a regra das 2 horas)
+ * @param {{hoje: string, agora: string, contexto?: ContextoDePreco, periodo?: {de: string, ate: string}, desde?: string|null}} opcoes
+ *   hoje: dia do fechamento; agora: instante ISO (para a regra das 2 horas); desde: instante do último fechamento
+ *   (padrão: o fechadoEm do último de dados.fechamentos): compra e foto que chegaram depois dele entram na semana
  * @returns {Array<Pendencia & {textoSimples: string, pessoa?: string, itens?: object[]}>}
  */
 export function pendenciasDaSemana(dados, opcoes) {
@@ -305,14 +484,15 @@ export function pendenciasDaSemana(dados, opcoes) {
   const etapas = porId(dados.etapas);
   const nomeDaEtapa = (id) => (etapas.has(id) ? rotuloDaEtapa(etapas.get(id), locais) : 'etapa');
   const comSelo = contexto?.exemplo !== false ? ` (${SELO_PRECO_DE_EXEMPLO})` : '';
+  const daSemana = lancamentosDaSemana(dados, periodo, desdeDe(dados, opcoes));
   return [
     ...pendenciasDeMedicao(dados, nomeDaEtapa),
     ...pendenciasDePagamento(dados, ateDaFolha, ehDia(opcoes.hoje) ? opcoes.hoje : undefined),
     ...pendenciasDeCompraSemNota(dados),
     ...pendenciasDeCotacao(dados, opcoes.agora),
     ...pendenciasDeRevisao(dados, contexto, comSelo),
-    ...pendenciasDePrecoAcima(dados, contexto, periodo, comSelo),
-    ...pendenciasDeFoto(dados, periodo, locais),
+    ...pendenciasDePrecoAcima(dados, contexto, daSemana, comSelo),
+    ...pendenciasDeFoto(dados, daSemana, locais),
     ...pendenciasDeMaterial(dados, periodo, locais),
   ];
 }
@@ -346,8 +526,9 @@ export function congelarPlanilha(planilha) {
 
 /**
  * Documento do fechamento da semana, numerado (semana 1, semana 2…), com a lista e a cópia da planilha.
+ * `diaMarcado`: o dia marcado da semana que este fechamento fecha (veja semanaJaFechada).
  * @param {{obra: Obra, fechamentos: Fechamento[], pendencias: Pendencia[], planilha: object,
- *   hoje: string, agora: string, novoId: () => string, periodo?: {de: string, ate: string}}} dados
+ *   hoje: string, agora: string, novoId: () => string, periodo?: {de: string, ate: string}, diaMarcado?: string}} dados
  * @returns {Fechamento}
  */
 export function montarFechamento(dados) {
@@ -358,6 +539,7 @@ export function montarFechamento(dados) {
     semana: proximaSemana(dados.fechamentos),
     de: periodo.de,
     ate: periodo.ate,
+    diaMarcado: ehDia(dados.diaMarcado) ? dados.diaMarcado : null,
     pendencias: JSON.parse(JSON.stringify(dados.pendencias || [])),
     planilha: congelarPlanilha(dados.planilha),
     relatorio: null,
@@ -368,24 +550,33 @@ export function montarFechamento(dados) {
 
 /**
  * Números do relatório da semana: gasto da semana, total gasto × orçado, andamento e fotos do período.
- * @param {object} dados os mesmos de planilha(), mais `fotos`
+ * O gasto e as fotos da semana seguem a mesma regra da lista (veja lancamentosDaSemana): o que chegou depois do
+ * último fechamento entra na semana aberta, com a data real.
+ * @param {object} dados os mesmos de planilha(), mais `fotos` e, se houver, `fechamentos`
  * @param {{de: string, ate: string}} periodo
  * @param {ContextoDePreco} contexto
- * @returns {{periodo: {de: string, ate: string}, gastoDaSemana: {compras: number, pagamentos: number, vales: number, total: number},
+ * @param {{desde?: string|null}} [opcoes] desde: instante do último fechamento (padrão: o de dados.fechamentos)
+ * `gastoDaSemana.ajustes`: o que mudou no total gasto por causa de semanas já fechadas (devolução registrada depois,
+ * vale apagado, compra corrigida): total gasto de agora − total gasto do último fechamento − total da semana. Com
+ * ele, a soma das semanas (total + ajustes) fecha com o total gasto.
+ * @returns {{periodo: {de: string, ate: string}, gastoDaSemana: {compras: number, pagamentos: number, vales: number, total: number, ajustes: number},
  *   totalGasto: number, orcado: number, saldo: number, avanco: number, percentualConfirmado: number,
  *   fotos: object[], exemplo: boolean, selo: string}}
  */
-export function resumoDaSemana(dados, periodo, contexto) {
+export function resumoDaSemana(dados, periodo, contexto, opcoes = {}) {
   const p = montarPlanilha(dados, contexto);
+  const daSemana = lancamentosDaSemana(dados, periodo, desdeDe(dados, opcoes));
+  const gasto = gastoDoPeriodo(daSemana, TODO_O_PERIODO);
   return {
     periodo: { de: periodo.de, ate: periodo.ate },
-    gastoDaSemana: gastoDoPeriodo(dados, periodo),
+    gastoDaSemana: { ...gasto, ajustes: (Number(p.resumo.realizado) || 0) - totalGastoAte(dados?.fechamentos) - gasto.total },
     totalGasto: p.resumo.realizado,
     orcado: p.resumo.orcado,
     saldo: p.resumo.saldo,
     avanco: p.resumo.avanco,
     percentualConfirmado: p.resumo.percentualConfirmado,
-    fotos: (dados.fotos || []).filter((f) => vale(f) && FOTOS_DE_ANDAMENTO.includes(f.tipo) && noPeriodo(diaDoInstante(f.quando), periodo)),
+    fotos: daSemana.fotos.filter((f) => FOTOS_DE_ANDAMENTO.includes(f.tipo))
+      .sort((a, b) => String(a.quando ?? '').localeCompare(String(b.quando ?? ''))),
     exemplo: p.exemplo,
     selo: p.selo,
   };

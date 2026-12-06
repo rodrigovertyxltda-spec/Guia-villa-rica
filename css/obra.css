@@ -160,3 +160,8 @@
   color: var(--texto-2);
   overflow-wrap: break-word;
 }
+
+/* Planta 3D e vídeo (simulação): a ilustração de exemplo ocupa a largura do cartão. */
+.planta3d-figura { margin: 0; }
+.planta3d-figura img { display: block; width: 100%; height: auto; border-radius: var(--raio); background: var(--painel); }
+.planta3d-figura figcaption { margin-top: var(--e2); }

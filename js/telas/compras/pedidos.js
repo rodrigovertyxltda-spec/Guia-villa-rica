@@ -297,6 +297,9 @@ async function renderPedido(ctx, _obra, pedidoId) {
     : [];
   // Seção 5.12: sem servidor, o pedido fica guardado só neste aparelho; com servidor, a fila de envio.
   const guardado = await sync.estado().catch(() => null);
+  // Quem tem "ver o cartão da nota" vê o cartão enquanto o material não chegou: é com ele que se pede a nota no balcão.
+  const notaEm = ctx.pode('verCartaoNota') && ['pedido', 'cotando', 'comprado'].includes(visao.situacao) ? await notaEmDaObra(ctx.obra, ctx) : null;
+  if (notaEm) ctx.acoes({ 'copiar-nota': acaoCopiarNota(notaEm) });
 
   ctx.acoes({
     'cancelar-pedido': async () => {
@@ -342,6 +345,7 @@ async function renderPedido(ctx, _obra, pedidoId) {
   }) : ''}
     ${chegadasDiferentes.length ? html`<div class="pilha-p" data-chegou-diferente>${chegadasDiferentes.map((c) => nota({ tipo: 'alerta', titulo: 'Chegou diferente do comprado.', texto: textoDasDiferencas(c.recebimento.diferencas) }))}
       ${gestor ? chegadasDiferentes.map((c, i) => botao({ rotulo: chegadasDiferentes.length === 1 ? 'Ver a compra' : `Ver a compra (${i + 1})`, href: `#${rota(ctx, 'compra', c.id)}`, tipo: 'secundario', largo: true })) : ''}</div>` : ''}
+    ${notaEm ? html`<div data-nota-em-pedido>${secao('Nota da compra', cartaoDaNota(ctx, notaEm))}</div>` : ''}
     ${aChegar.length ? secao('Chegou?', html`<div class="pilha-p">${aChegar.map((c, i) => botao({ rotulo: aChegar.length === 1 ? 'Confirmar a chegada' : `Confirmar a chegada (${i + 1})`, href: `#${rota(ctx, 'chegada', c.id)}`, largo: true, icone: 'camera' }))}</div>`) : ''}
     ${ctx.pode('cancelarPedido') && emAberto(pedido) ? botao({ rotulo: 'Cancelar o pedido', acao: 'cancelar-pedido', tipo: 'perigo', largo: true }) : ''}
   </div>`;

@@ -7,6 +7,8 @@ import * as dados from './dados.js';
 import * as sessao from './sessao.js';
 import { ACOES, pode as podeNoPapel, valeNoArquivo } from './nucleo/papeis.js';
 import * as regras from './nucleo/tijolos.js';
+import { semanaJaFechada, diaMarcadoMaisRecente, agoraDoFechamento } from './nucleo/fechamento.js';
+import { ehDia } from './nucleo/datas.js';
 import * as tempo from './tempo.js';
 import { abrirFolhaDeTrava, aviso, confirmarGasto } from './ui.js';
 
@@ -342,7 +344,11 @@ export function gastar(acao, onde = {}, extras = {}) {
       if (typeof extras.custoAceito === 'number' && d.custo > extras.custoAceito) {
         return { ...d, ok: false, motivo: 'custo-mudou', texto: TEXTOS['custo-mudou'], movimento: null, repetido: false };
       }
-      if (!d.acaoTijolos || (!d.custo && !d.contaUso)) {
+      // Sem custo (no plano) e sem alvo, nada vai para o extrato. Com alvo, vai um movimento de 0 Tijolos do app com
+      // a chave: é ele que, na mesma transação, impede duas abas de fazer a mesma coisa duas vezes (dois fechamentos
+      // da mesma semana) e que faz a mesma coisa feita no plano não ser cobrada depois que o plano acaba (o mesmo
+      // mês do material) (achados da conferência do Marco 3).
+      if (!d.acaoTijolos || (!d.custo && !d.contaUso && !onde.alvo)) {
         if (junto.length) await dados.gravarVarios(junto);
         return { ...d, movimento: null, repetido: false };
       }
@@ -352,7 +358,7 @@ export function gastar(acao, onde = {}, extras = {}) {
         obra: onde.obra || extras.obraDoGasto || null,
         tipo: 'gasto',
         acao: d.acaoTijolos,
-        quantidade: -d.custo,
+        quantidade: d.custo ? -d.custo : 0,
         motivo: onde.motivo,
         alvo: onde.alvo,
         quemNome: ctx.atuante ? ctx.atuante.nome : (ctx.conta ? ctx.conta.nome || '' : ''),
@@ -608,11 +614,34 @@ export async function aguardandoTitular(obraId) {
 }
 
 /**
- * O alvo ("colecao/id") ainda espera a ação? Registro apagado não espera; cotação só espera enquanto está pronta.
+ * A semana do fechamento (alvo "fechamentos/<obra>/<dia marcado>") ainda espera? Não espera quando a obra foi
+ * fechada ou excluída, quando a semana já foi fechada (com plano, sem gasto, ou por outra pessoa) e quando o dia
+ * marcado ficou para trás (a semana seguinte já chegou: fechar agora é outra semana).
+ */
+async function semanaAindaEspera(obraId, dia) {
+  let obra;
+  try {
+    obra = await dados.ler('obras', obraId);
+  } catch {
+    return true;
+  }
+  if (!obra) return true;
+  if (obra.removido === true || obra.situacao === 'fechada') return false;
+  const fechamentos = (await dados.listar('fechamentos', { obra: obraId })).filter((f) => !f.removido);
+  if (semanaJaFechada(fechamentos, dia)) return false;
+  return diaMarcadoMaisRecente(obra, agoraDoFechamento(tempo.diaLocal(), tempo.horaLocal())) <= dia;
+}
+
+/**
+ * O alvo ("colecao/id") ainda espera a ação? Registro apagado não espera; cotação só espera enquanto está pronta;
+ * material do mês já gerado não espera; a semana do fechamento, veja semanaAindaEspera.
  * Alvo que não se acha neste aparelho (ou que não é registro) continua esperando: na dúvida, o titular vê.
  */
 async function alvoAindaEspera(alvo) {
-  const [, colecao, id] = /^([a-zA-Z]+)\/([a-z0-9]+)$/.exec(typeof alvo === 'string' ? alvo : '') || [];
+  const texto = typeof alvo === 'string' ? alvo : '';
+  const [, obraDaSemana, diaDaSemana] = /^fechamentos\/([a-z0-9]+)\/([^/]+)$/.exec(texto) || [];
+  if (obraDaSemana && ehDia(diaDaSemana)) return semanaAindaEspera(obraDaSemana, diaDaSemana);
+  const [, colecao, id] = /^([a-zA-Z]+)\/([a-z0-9][a-z0-9-]*)$/.exec(texto) || [];
   if (!colecao) return true;
   let doc;
   try {
@@ -623,5 +652,6 @@ async function alvoAindaEspera(alvo) {
   if (!doc) return true;
   if (doc.removido === true) return false;
   if (colecao === 'cotacoes') return doc.situacao === 'pronta';
+  if (colecao === 'fiscal') return false;
   return true;
 }

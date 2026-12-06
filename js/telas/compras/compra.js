@@ -260,7 +260,11 @@ async function renderComprei(ctx, _obra, origemId) {
       }
       await dados.gravarVarios(pares);
       if (pedeNotaEm && (limpo(v.notaNome) || limpo(v.notaDocumento))) {
-        await dados.alterar('obras', ctx.obraId, { notaEm: { nome: limpo(v.notaNome, 120), documento: limpo(v.notaDocumento, 30) } });
+        const notaEm = { nome: limpo(v.notaNome, 120), documento: limpo(v.notaDocumento, 30) };
+        const obra = await dados.alterar('obras', ctx.obraId, { notaEm });
+        // A casa sem nota fica com esta também (como em Notas e contador): a obra nova na mesma casa herda dela.
+        const casa = obra && dados.idValido(obra.casa) ? await dados.ler('casas', obra.casa) : null;
+        if (casa && !casa.removido && !(casa.notaEm && (casa.notaEm.nome || casa.notaEm.documento))) await dados.alterar('casas', casa.id, { notaEm });
       }
       await sessao.registrar(ctx.obraId, 'registrou compra', `compras/${compra.id}`);
       aviso('Compra registrada.', { tipo: 'ok' });
@@ -498,7 +502,7 @@ async function renderCompra(ctx, _obra, compraId) {
           <p class="mudo pequeno">Material errado ou com defeito: registre a troca ou a devolução, com foto e, se houve, o valor devolvido.</p>
           ${campo({ nome: 'motivo', rotulo: 'O que aconteceu', maximo: 300 })}
           ${campo({ nome: 'valorDevolvido', rotulo: 'Valor devolvido (R$), se houve', modo: 'decimal', exemplo: '0,00' })}
-          <div class="pilha-p">${botao({ rotulo: 'Tirar a foto', acao: 'foto-devolucao', icone: 'camera', tipo: 'secundario', largo: true })}<p class="mudo pequeno" data-devolucao-escolhida>${escolhidos.get(chaveDevolucao) ? `Foto: ${escolhidos.get(chaveDevolucao).nome}` : 'A foto é obrigatória.'}</p></div>
+          <div class="pilha-p">${botao({ rotulo: 'Tirar a foto', acao: 'foto-devolucao', icone: 'camera', tipo: 'secundario', largo: true })}<p class="mudo pequeno" data-devolucao-escolhida>${escolhidos.get(chaveDevolucao) ? `Foto: ${escolhidos.get(chaveDevolucao).nome}` : 'Sem a foto, a troca ou devolução não é registrada.'}</p></div>
           <p class="campo-erro" data-erro hidden>Diga o que aconteceu, tire a foto e confira o valor (no máximo o valor pago).</p>
           ${botao({ rotulo: 'Registrar troca ou devolução', envia: true, tipo: 'secundario', largo: true })}
         </form>`
@@ -519,6 +523,9 @@ async function renderChegada(ctx, _obra, compraId) {
   }
   const linhas = compra.itens || [];
   const chave = `${compra.id}:chegada`;
+  // A nota costuma vir junto com o material: quem tem "ver o cartão da nota" confere em nome de quem ela devia vir.
+  const notaEm = ctx.pode('verCartaoNota') ? await notaEmDaObra(ctx.obra, ctx) : null;
+  if (notaEm) ctx.acoes({ 'copiar-nota': acaoCopiarNota(notaEm) });
 
   ctx.acoes({
     'foto-chegada': async () => {
@@ -566,9 +573,10 @@ async function renderChegada(ctx, _obra, compraId) {
 
   return html`<div class="pilha compras" data-chegada-form>
     ${nota({ tipo: 'info', texto: 'Confira a quantidade de cada item e tire a foto do material que chegou.' })}
+    ${notaEm ? html`<div data-nota-em-chegada>${secao('A nota veio em nome de quem?', cartaoDaNota(ctx, notaEm))}</div>` : ''}
     <form data-acao="confirmar-chegada" class="pilha" novalidate>
       ${linhas.length ? linhas.map((l, i) => campo({ nome: `chegou-${i}`, rotulo: `${l.descricao || l.codigo || 'item'}: chegou quanto? (comprado ${numero(Number(l.quantidade) || 0)} ${l.unidade || ''})`, modo: 'decimal', valor: quantidadeEmTexto(Number(l.quantidade) || 0) })) : html`<p class="mudo">Compra sem itens da lista: confirme com a foto.</p>`}
-      <div class="pilha-p">${botao({ rotulo: 'Tirar a foto do material', acao: 'foto-chegada', icone: 'camera', tipo: 'secundario', largo: true })}<p class="mudo pequeno" data-foto-escolhida>${escolhidos.get(chave) ? `Foto: ${escolhidos.get(chave).nome}` : 'A foto é obrigatória.'}</p></div>
+      <div class="pilha-p">${botao({ rotulo: 'Tirar a foto do material', acao: 'foto-chegada', icone: 'camera', tipo: 'secundario', largo: true })}<p class="mudo pequeno" data-foto-escolhida>${escolhidos.get(chave) ? `Foto: ${escolhidos.get(chave).nome}` : 'Sem a foto, a chegada não é confirmada.'}</p></div>
       <p class="campo-erro" data-erro hidden>Tire a foto e confira as quantidades.</p>
       ${botao({ rotulo: 'Confirmar a chegada', envia: true, largo: true, icone: 'certo' })}
     </form>

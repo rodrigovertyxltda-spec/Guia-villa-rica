@@ -14,13 +14,13 @@
     {
       "tipo": "alvara",
       "nome": "Alvará de construção",
-      "oQueE": "É a licença da prefeitura para a obra, dada a partir do projeto apresentado.",
+      "oQueE": "É a licença da prefeitura para a obra.",
       "quemEmite": "Prefeitura da cidade onde fica a obra."
     },
     {
       "tipo": "art-rrt",
       "nome": "ART ou RRT",
-      "oQueE": "É o documento em que o profissional registra a responsabilidade técnica pelo projeto ou pela execução. ART é a do engenheiro e RRT é a do arquiteto.",
+      "oQueE": "É o registro da responsabilidade técnica pela obra: ART é a do engenheiro e RRT é a do arquiteto.",
       "quemEmite": "O próprio profissional, no conselho dele: CREA para engenheiros, CAU para arquitetos."
     },
     {
@@ -44,7 +44,7 @@
     {
       "tipo": "certidao-inss",
       "nome": "Certidão do INSS da obra",
-      "oQueE": "É a certidão que mostra a situação da obra cadastrada perante a Previdência Social.",
+      "oQueE": "É a certidão que mostra a situação da obra perante a Receita Federal.",
       "quemEmite": "Receita Federal."
     },
     {

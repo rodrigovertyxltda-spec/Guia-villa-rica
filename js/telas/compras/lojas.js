@@ -12,7 +12,7 @@ import { vale } from '../../nucleo/modelo.js';
 import { numeroDoLink } from '../../whatsapp.js';
 import { origemDaOferta, placarDeIndicacoes, RAIO_PADRAO_KM, RAIO_AMPLIADO_KM } from '../../nucleo/pedidos.js';
 import {
-  rota, lerDaObra, quemAge, exigir, gereAObra, limpo, naoAchado, semAcesso, abasDeCompras, semFornecedoresDoCofre,
+  rota, lerDaObra, quemAge, exigir, gereAObra, podeCotar, limpo, naoAchado, semAcesso, abasDeCompras, semFornecedoresDoCofre,
 } from './comum.js';
 
 /** Categorias de loja (as mesmas da rede e da tabela de preços). */
@@ -21,6 +21,8 @@ export const CATEGORIAS = Object.freeze([
   'estrutura metálica', 'locação e entulho', 'agropecuária',
 ]);
 
+// A loja da rede de exemplo não traz preço: o que é de exemplo é o cadastro (seção 6.2).
+const CADASTRO_DE_EXEMPLO = 'cadastro de exemplo';
 const ESCOLHA_CREDENCIADAS = Object.freeze([
   { valor: 'perguntar', rotulo: 'Perguntar na hora de enviar' },
   { valor: 'sempre', rotulo: 'Sempre incluir' },
@@ -83,13 +85,17 @@ async function renderLojas(ctx) {
   }
   const [lojas, { compras }] = await Promise.all([lojasSalvas(ctx.obra), lerDaObra(ctx.obraId, ['compras'])]);
   const gestor = gereAObra(ctx);
+  // Mudar a escolha das credenciadas passa pela mesma porta da cotação: com a obra fechada (arquivo), o formulário some.
+  // Só o papel e a obra (podeCotar): a trava da primeira compra é da cotação pelo app, não da lista de lojas, que a
+  // cotação pelo WhatsApp também usa.
+  const mudaCredenciadas = gestor && podeCotar(ctx);
   const placar = placarDeIndicacoes({ fornecedores: lojas, compras });
   const escolha = ['sempre', 'perguntar', 'nunca'].includes(ctx.obra && ctx.obra.lojasCredenciadas) ? ctx.obra.lojasCredenciadas : 'perguntar';
   const raio = Number(ctx.obra && ctx.obra.raioKm) === RAIO_AMPLIADO_KM ? RAIO_AMPLIADO_KM : RAIO_PADRAO_KM;
 
   ctx.acoes({
     credenciadas: async (form, evento, v) => {
-      if (!gestor || !(await exigir(ctx, 'enviarCotacao'))) return;
+      if (!mudaCredenciadas || !(await exigir(ctx, 'enviarCotacao'))) return;
       const nova = ['sempre', 'perguntar', 'nunca'].includes(v.escolha) ? v.escolha : 'perguntar';
       const km = Number(v.raio) === RAIO_AMPLIADO_KM ? RAIO_AMPLIADO_KM : RAIO_PADRAO_KM;
       await dados.alterar('obras', ctx.obraId, { lojasCredenciadas: nova, raioKm: km });
@@ -103,7 +109,7 @@ async function renderLojas(ctx) {
     .map((l) => ({
       titulo: l.nome || 'Loja',
       sub: subDaLoja(l),
-      selos: [l.origem === 'indicado' ? etiqueta('indicada', 'neutro') : '', l.exemplo ? selo('exemplo') : ''],
+      selos: [l.origem === 'indicado' ? etiqueta('indicada', 'neutro') : '', l.exemplo ? selo('exemplo', CADASTRO_DE_EXEMPLO) : ''],
       href: gestor ? `#${rota(ctx, 'loja', l.id)}` : undefined,
       icone: 'loja',
     }));
@@ -120,7 +126,7 @@ async function renderLojas(ctx) {
     sub: `${p.lojas === 1 ? '1 loja indicada' : `${p.lojas} lojas indicadas`} · ${p.cotacoesGanhas === 1 ? '1 cotação ganha' : `${p.cotacoesGanhas} cotações ganhas`}`,
     icone: 'pessoa',
   })))}</div>`) : ''}
-    ${gestor ? secao('Lojas credenciadas', html`<form data-acao="credenciadas" class="pilha-p" data-credenciadas novalidate>
+    ${mudaCredenciadas ? secao('Lojas credenciadas', html`<form data-acao="credenciadas" class="pilha-p" data-credenciadas novalidate>
       <p class="mudo pequeno">Lojas da rede perto da obra. Nesta versão são de exemplo, sem telefone: só dá para simular a resposta.</p>
       ${campo({ tipo: 'select', nome: 'escolha', rotulo: 'Incluir nas cotações', valor: escolha, opcoes: ESCOLHA_CREDENCIADAS })}
       ${campo({ tipo: 'select', nome: 'raio', rotulo: 'Até que distância da obra', valor: String(raio), opcoes: [{ valor: String(RAIO_PADRAO_KM), rotulo: `${RAIO_PADRAO_KM} km` }, { valor: String(RAIO_AMPLIADO_KM), rotulo: `${RAIO_AMPLIADO_KM} km` }] })}
@@ -213,8 +219,17 @@ async function renderLoja(ctx, _obra, lojaId) {
       ctx.ir(rota(ctx, 'lojas'));
     },
   });
+  const cartaoDaLoja = cartao({ titulo: loja.nome || 'Loja', sub: subDaLoja(loja), selos: loja.exemplo ? selo('exemplo', CADASTRO_DE_EXEMPLO) : '' });
+  // Mudar a loja passa pela porta da cotação (o papel; sem Tijolos do app também vale): com a obra fechada
+  // (arquivo), a tela mostra só o cartão.
+  if (!podeCotar(ctx)) {
+    return html`<div class="pilha compras" data-loja="${loja.id}" data-so-leitura>
+      ${cartaoDaLoja}
+      ${ctx.obra && ctx.obra.situacao === 'fechada' ? nota({ tipo: 'info', texto: 'Esta obra está fechada. No arquivo só dá para ver e completar o que faltou.' }) : ''}
+    </div>`;
+  }
   return html`<div class="pilha compras" data-loja="${loja.id}">
-    ${cartao({ titulo: loja.nome || 'Loja', sub: subDaLoja(loja), selos: loja.exemplo ? selo('exemplo') : '' })}
+    ${cartaoDaLoja}
     <form data-acao="mudar-loja" class="pilha" novalidate>
       ${camposDaLoja(loja)}
       ${campo({ nome: 'avaliacao', rotulo: 'Sua nota para a loja (1 a 5)', modo: 'decimal', valor: Number(loja.avaliacao) > 0 ? numero(Number(loja.avaliacao), 1) : '', maximo: 3 })}
@@ -238,7 +253,9 @@ async function renderBuscarLoja(ctx) {
     lojasSalvas(ctx.obra),
   ]);
   const jaSalvas = new Set(salvas.map((f) => f.credenciadaDe).filter(Boolean));
-  const gestor = gereAObra(ctx);
+  // Salvar na lista passa pela porta da cotação: com a obra fechada (arquivo), o botão some. Antes da primeira compra
+  // ele fica (podeCotar: só o papel e a obra).
+  const gestor = gereAObra(ctx) && podeCotar(ctx);
 
   ctx.acoes({
     'filtrar-rede': (el) => {
@@ -275,7 +292,7 @@ async function renderBuscarLoja(ctx) {
   });
 
   const linhas = daRede.map((l) => html`<li class="compras-rede" data-credenciada="${l.id}">
-    <p class="forte">${l.nome || 'Loja'} ${selo('exemplo')}</p>
+    <p class="forte">${l.nome || 'Loja'} ${selo('exemplo', CADASTRO_DE_EXEMPLO)}</p>
     <p class="mudo pequeno">${(l.categorias || []).join(', ')}</p>
     <p class="pequeno">${[`${numero(Number(l.distanciaKm) || 0, 1)} km`, avaliacaoEmTexto(l), Number(l.prazoDias) > 0 ? `entrega em ${l.prazoDias} ${Number(l.prazoDias) === 1 ? 'dia' : 'dias'}` : '', Number(l.pedidoMinimo) > 0 && ctx.pode('verPrecos') ? `pedido mínimo ${dinheiro(l.pedidoMinimo)}` : ''].filter(Boolean).join(' · ')}</p>
     ${jaSalvas.has(l.id) ? etiqueta('na sua lista', 'ok') : (gestor ? botao({ rotulo: 'Salvar na minha lista', acao: 'salvar-na-lista', dados: { id: l.id }, tipo: 'secundario', icone: 'mais' }) : '')}

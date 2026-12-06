@@ -1,16 +1,18 @@
-// Fiscal: notas, pendências e o material do mês para o contador.
-// ESQUELETO: esta área ainda não foi construída. A etapa dela troca este arquivo inteiro,
-// mantendo o formato de "rotas" descrito no README ("Como criar uma tela").
+// Área fiscal: "Notas e contador", material do mês (PDF e CSV), dossiê da obra, estimativa de impostos e contadores
+// de exemplo. As telas ficam em js/telas/fiscal/; este arquivo junta as rotas e o que as outras áreas usam:
+// - cartaoDoMaterialDoMes(ctx, obra): o cartão do começo do mês, para a tela inicial e para o Resumo da obra;
+// - naoEDaSuaFuncao(ctx, obra): a tela "Esta parte não é da sua função" do contador, com "Abrir Notas e contador";
+// - gerarDossieDaObra(obraId): PDF e CSV de todos os meses juntos, para a área de fim da obra;
+// - gerarMaterial(ctx, mes) e arquivoJaGerado(obraId, mes, formato).
+// Regra 8: nada aqui calcula imposto, prazo, multa ou obrigação.
 
-import { emConstrucao } from '../ui.js';
+import { rotas as rotasDasNotas } from './fiscal/notas.js';
+import { rotas as rotasDoMaterial, documentos as documentosDoMaterial } from './fiscal/material.js';
+import { rotas as rotasDaEstimativa } from './fiscal/estimativa.js';
 
-export const rotas = [
-  {
-    padrao: /^obra-([a-z0-9]+)-fiscal$/,
-    titulo: 'Notas e contador',
-    simulado: false,
-    exemplo: false,
-    menu: { rotulo: 'Notas e contador', icone: 'documento', ordem: 40 },
-    render: () => emConstrucao('Notas e contador'),
-  },
-];
+export { cartaoDoMaterialDoMes, gerarDossieDaObra, gerarMaterial, arquivoJaGerado } from './fiscal/material.js';
+export { naoEDaSuaFuncao } from './fiscal/comum.js';
+
+export const rotas = [...rotasDasNotas, ...rotasDoMaterial, ...rotasDaEstimativa];
+
+export const documentos = [...documentosDoMaterial];

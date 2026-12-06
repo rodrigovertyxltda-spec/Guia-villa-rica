@@ -2,6 +2,8 @@
 // geral do cronograma previsto (desembolso previsto mês a mês e frentes de serviço), quando existem. Só percentual.
 // Também o cronograma previsto de cada obra do pacote (js/telas/conteudo/previsto.js) e a tela
 // "Atualizar o conteúdo da obra" (js/telas/conteudo/atualizar.js).
+// Marco 3: a memória da casa (js/telas/vida/memoria.js): projetos finais, fotos de canos e fios, notas e garantias
+// de todas as obras da casa, e o caminho para abrir obra nova na mesma casa.
 
 import * as dados from '../dados.js';
 import * as sessao from '../sessao.js';
@@ -13,6 +15,7 @@ import { contagem, compararTexto, pct } from './conteudo/comum.js';
 import { numerosDoGrafico, blocoDoGrafico, ligarGrafico } from './conteudo/grafico.js';
 import { renderPrevisto, desembolsoDaCasa, frentesDaCasa, listaDeFrentes, ROTULOS_DA_CASA, SITUACAO } from './conteudo/previsto.js';
 import { renderAtualizar } from './conteudo/atualizar.js';
+import { memoriaDaCasa } from './vida/memoria.js';
 
 function emOrdem(obras) {
   const ordem = (o) => (Number.isFinite(o.ordem) ? o.ordem : Number.MAX_SAFE_INTEGER);
@@ -20,7 +23,7 @@ function emOrdem(obras) {
 }
 
 async function renderCasa(ctx, casaId) {
-  ctx.observar(['casas', 'obras', 'etapas']);
+  ctx.observar(['casas', 'obras', 'etapas', 'documentos']);
   const [casa, { minhas, trabalho }] = await Promise.all([
     dados.idValido(casaId) ? dados.ler('casas', casaId) : null,
     sessao.obrasDaConta(),
@@ -62,7 +65,8 @@ async function renderCasa(ctx, casaId) {
   const numeros = desembolso.length ? numerosDoGrafico(desembolso, realizadoDaObra(todas), mesDeHoje) : null;
   const podeAtualizar = casa.pacote === true && obras.some((o) => o.titular === (ctx.conta && ctx.conta.id));
   const novidade = podeAtualizar && conteudo.estado().atualizacao;
-  const lugar = [casa.cidade, casa.uf].filter(Boolean).join(' · ');
+  const lugar = [casa.endereco, [casa.cidade, casa.uf].filter(Boolean).join(' · ')].filter(Boolean).join(' · ');
+  const memoria = await memoriaDaCasa(ctx, casa, obras);
 
   ctx.mostrar(html`<div class="pilha conteudo-casa" data-casa="${casa.id}">
     <header>
@@ -79,6 +83,7 @@ async function renderCasa(ctx, casaId) {
   }) : ''}
     ${frentes.length ? html`<div data-frentes>${secao('Frentes de serviço', html`<p class="mudo">Quanto de cada frente está previsto em cada mês.</p>${listaDeFrentes(frentes, mesDeHoje)}`)}</div>` : ''}
     ${podeAtualizar ? botao({ rotulo: novidade ? 'Ver o conteúdo novo da obra' : 'Conferir se tem conteúdo novo', href: '#conteudo-atualizar', tipo: novidade ? 'primario' : 'texto', icone: 'recarregar', largo: Boolean(novidade) }) : ''}
+    ${memoria}
   </div>`);
 
   const grafico = ctx.raiz.querySelector('[data-grafico=casa]');
@@ -94,7 +99,7 @@ export const rotas = [
     titulo: 'Casa',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Casa', sub: 'As obras da casa e o quadro geral', icone: 'casa', ordem: 70, rota: (obra) => (obra.casa ? `casa-${obra.casa}` : null) },
+    menu: { rotulo: 'Casa', sub: 'Memória da casa: projetos, fotos, notas e garantias', icone: 'casa', ordem: 70, rota: (obra) => (obra.casa ? `casa-${obra.casa}` : null) },
     render: renderCasa,
   },
   {

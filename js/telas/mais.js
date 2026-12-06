@@ -1,8 +1,10 @@
 // "Mais": a quinta aba da obra. Lista as áreas que não têm aba própria.
 // Faz parte da casca do app. Para uma área aparecer aqui, a rota dela declara `menu`
 // (veja "Como criar uma tela" no README). Não é preciso editar este arquivo.
+// Papel com parte própria (o contador, js/app.js PARTE_DO_PAPEL) só vê aqui as entradas da parte dele.
+// Com a obra fechada, a entrada pode trocar de nome (`menu.noArquivo: { rotulo, sub }`) ou sumir (`se`).
 
-import { rotas as todasAsRotas } from '../app.js';
+import { rotas as todasAsRotas, rotaDoPapel } from '../app.js';
 import { html, lista, secao } from '../ui.js';
 
 const OBRA_SIMPLES = /^\^obra-\(\[a-z0-9\]\+\)-([a-z0-9-]+)\$$/;
@@ -17,6 +19,7 @@ async function render(ctx) {
   const itens = [];
   for (const def of await todasAsRotas()) {
     if (!def.menu || typeof def.menu.rotulo !== 'string') continue;
+    if (!rotaDoPapel(def, ctx.papel)) continue;
     let mostra = true;
     try {
       if (typeof def.menu.se === 'function') mostra = def.menu.se(ctx) === true;
@@ -26,7 +29,14 @@ async function render(ctx) {
     }
     const rota = mostra ? destino(def, ctx.obra) : null;
     if (!rota || !/^[a-z0-9-]+$/.test(rota)) continue;
-    itens.push({ ordem: typeof def.menu.ordem === 'number' ? def.menu.ordem : 100, titulo: def.menu.rotulo, sub: def.menu.sub, icone: def.menu.icone || 'avancar', href: `#${rota}` });
+    const noArquivo = ctx.obra && ctx.obra.situacao === 'fechada' && def.menu.noArquivo && typeof def.menu.noArquivo.rotulo === 'string' ? def.menu.noArquivo : null;
+    itens.push({
+      ordem: typeof def.menu.ordem === 'number' ? def.menu.ordem : 100,
+      titulo: noArquivo ? noArquivo.rotulo : def.menu.rotulo,
+      sub: noArquivo ? noArquivo.sub : def.menu.sub,
+      icone: def.menu.icone || 'avancar',
+      href: `#${rota}`,
+    });
   }
   itens.sort((a, b) => a.ordem - b.ordem || a.titulo.localeCompare(b.titulo, 'pt-BR'));
 

@@ -14,6 +14,7 @@ import { entrarSoComNome } from './servicos/auth.js';
 import { nomeDoPapel } from './nucleo/papeis.js';
 import { obraUsaExemplo } from './nucleo/orcamento.js';
 import * as tempo from './tempo.js';
+import * as sync from './servicos/sync.js';
 
 const { html } = ui;
 
@@ -23,7 +24,7 @@ export const EXEMPLO_PELA_OBRA = 'obra';
 /** Arquivos de js/telas/ que o app carrega, nesta ordem. Um arquivo com erro não derruba os outros. */
 export const AREAS = Object.freeze([
   'inicio', 'entrar', 'obra', 'compras', 'mensagens', 'fotos', 'equipe', 'revisoes', 'pessoas',
-  'fechamento', 'fiscal', 'documentos', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
+  'fechamento', 'fiscal', 'documentos', 'vida', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
 ]);
 
 /** Abas da barra de baixo da obra. `areas`: arquivos de js/telas/ cujas rotas acendem a aba. */
@@ -35,12 +36,43 @@ export const ABAS_DA_OBRA = Object.freeze([
   { id: 'mais', rotulo: 'Mais', icone: 'grade', sufixo: '-mais', areas: [] },
 ]);
 
+/**
+ * Papéis que, dentro da obra, só abrem uma parte do app (seção 4). O contador "vê só a parte fiscal e os fechamentos do
+ * mês" (o material do mês, seção 5.9): fora das áreas da lista, a rota da obra mostra "Esta parte não é da sua função"
+ * com "Abrir Notas e contador"; o Resumo da obra abre a parte dele (`inicio`); o "Mais" e a barra de baixo só levam
+ * ao que ele pode (`abas`).
+ */
+export const PARTE_DO_PAPEL = Object.freeze({
+  contador: Object.freeze({
+    areas: Object.freeze(['fiscal', 'mais']),
+    inicio: '-fiscal',
+    abas: Object.freeze([
+      Object.freeze({ id: 'fiscal', rotulo: 'Notas', icone: 'documento', sufixo: '-fiscal', areas: Object.freeze(['fiscal']) }),
+      Object.freeze({ id: 'material', rotulo: 'Material do mês', icone: 'calendario', sufixo: '-material-do-mes', areas: Object.freeze([]) }),
+      ABAS_DA_OBRA.find((a) => a.id === 'mais'),
+    ]),
+  }),
+});
+
+/** A rota é da parte que o papel abre dentro da obra? (Papel sem parte própria abre todas.) */
+export function rotaDoPapel(def, papel) {
+  const parte = papel ? PARTE_DO_PAPEL[papel] : null;
+  return !parte || Boolean(def && parte.areas.includes(def.area));
+}
+
+/** Abas da barra de baixo para o papel (o contador tem as dele). */
+export function abasDoPapel(papel) {
+  const parte = papel ? PARTE_DO_PAPEL[papel] : null;
+  return parte ? parte.abas : ABAS_DA_OBRA;
+}
+
 const FORMATO_ROTA = /^[a-z0-9-]*$/;
 const ROTA_DE_OBRA = /^obra-([a-z0-9]+)(?:-|$)/;
 const ROTA_DE_CONVITE = /^convite-[a-z0-9]+-[a-z]+$/;
 
 // aoAbrir: funções que as áreas pedem para rodar uma vez quando o app abre (depois da primeira tela).
-const registro = { rotas: [], documentos: [], aoAbrir: [] };
+// foraDaFuncao: a tela "Esta parte não é da sua função" (exportada pela área fiscal como naoEDaSuaFuncao).
+const registro = { rotas: [], documentos: [], aoAbrir: [], foraDaFuncao: null };
 let carregado = null;
 
 const elTopo = () => document.getElementById('topo');
@@ -129,6 +161,7 @@ function carregarTelas() {
         for (const def of r.value.rotas || []) registrarRota(area, def);
         for (const def of r.value.documentos || []) registrarDocumento(area, def);
         if (typeof r.value.aoAbrir === 'function') registro.aoAbrir.push({ area, fn: r.value.aoAbrir });
+        if (typeof r.value.naoEDaSuaFuncao === 'function' && !registro.foraDaFuncao) registro.foraDaFuncao = r.value.naoEDaSuaFuncao;
       });
     });
   }
@@ -328,7 +361,7 @@ async function navegar(opcoes = {}) {
     if (minhaVez !== vez) return;
   }
 
-  const achada = acharRota(rota);
+  let achada = acharRota(rota);
   const obraId = (ROTA_DE_OBRA.exec(rota) || [])[1] || null;
 
   // 4. "Ver como" vale só dentro da obra em que foi ligado: sair dela (outra obra, início, Tijolos…) encerra.
@@ -362,6 +395,10 @@ async function navegar(opcoes = {}) {
     return;
   }
 
+  // Papel com parte própria (o contador): o Resumo da obra abre a parte dele, no mesmo endereço.
+  const parte = perm && perm.obra && perm.atuante && perm.papel ? PARTE_DO_PAPEL[perm.papel] : null;
+  if (parte && rota === `obra-${obraId}`) achada = acharRota(`obra-${obraId}${parte.inicio}`) || achada;
+
   anotarNaPilha(rota);
   const def = achada ? achada.def : null;
   const raiz = novaRaiz();
@@ -381,6 +418,10 @@ async function navegar(opcoes = {}) {
       saida = telaDeRecado({ icone: 'obra', titulo: 'Obra não encontrada', texto: 'Ela pode ter sido apagada deste aparelho.' });
     } else if (obraId && !perm.atuante) {
       saida = telaDeRecado({ icone: 'cadeado', titulo: 'Você não participa desta obra', texto: 'Peça o convite ao titular da obra.' });
+    } else if (obraId && !rotaDoPapel(def, perm.papel)) {
+      saida = registro.foraDaFuncao
+        ? registro.foraDaFuncao(ctx, perm.obra)
+        : telaDeRecado({ icone: 'cadeado', titulo: 'Esta parte não é da sua função', texto: 'Ela fica com outras pessoas da obra.', rotulo: 'Voltar para a obra', rota: `obra-${obraId}` });
     } else {
       saida = await def.render(ctx, ...achada.grupos);
     }
@@ -621,14 +662,15 @@ function montarContexto({ rota, def, grupos, raiz, perm, obraId, minhaVez, rolag
 
 // ───────────────────────── cabeçalho e barra ─────────────────────────
 
-function abaAtiva(def, rota, obraId) {
+function abaAtiva(def, rota, obraId, abas = ABAS_DA_OBRA) {
   if (!def) return 'mais';
-  if (def.aba && ABAS_DA_OBRA.some((a) => a.id === def.aba)) return def.aba;
-  if (rota === `obra-${obraId}`) return 'resumo';
-  const porArea = ABAS_DA_OBRA.find((a) => a.areas.includes(def.area));
-  if (porArea && porArea.id !== 'resumo') return porArea.id;
-  if (porArea && porArea.id === 'resumo') return 'resumo';
-  return 'mais';
+  if (def.aba && abas.some((a) => a.id === def.aba)) return def.aba;
+  if (rota === `obra-${obraId}` && abas.some((a) => a.id === 'resumo')) return 'resumo';
+  // A aba cujo endereço é exatamente o da tela (a do material do mês do contador, por exemplo) vence a da área.
+  const exata = abas.find((a) => a.sufixo && rota === `obra-${obraId}${a.sufixo}`);
+  if (exata) return exata.id;
+  const porArea = abas.find((a) => a.areas.includes(def.area));
+  return porArea ? porArea.id : 'mais';
 }
 
 async function desenharCasca() {
@@ -693,8 +735,9 @@ async function desenharCasca() {
 
   const barra = elBarra();
   if (naObra && !semCasca) {
-    const ativa = abaAtiva(def, rota, obraId);
-    barra.innerHTML = html`<div class="barra-dentro">${ABAS_DA_OBRA.map((a) => html`<a class="barra-item" href="#obra-${obraId}${a.sufixo}" data-aba="${a.id}"${a.id === ativa ? ui.cru(' aria-current="page"') : ''}>${ui.icone(a.icone)}<span>${a.rotulo}</span></a>`)}</div>`.toString();
+    const abas = abasDoPapel(perm.papel);
+    const ativa = abaAtiva(def, rota, obraId, abas);
+    barra.innerHTML = html`<div class="barra-dentro">${abas.map((a) => html`<a class="barra-item" href="#obra-${obraId}${a.sufixo}" data-aba="${a.id}"${a.id === ativa ? ui.cru(' aria-current="page"') : ''}>${ui.icone(a.icone)}<span>${a.rotulo}</span></a>`)}</div>`.toString();
     barra.hidden = false;
     elApp().classList.add('com-barra');
   } else {
@@ -924,6 +967,8 @@ export async function iniciar() {
   // sai ou depois de 2 segundos, o que vier primeiro.
   await Promise.race([primeiraTela.catch(() => {}), new Promise((resolver) => { setTimeout(resolver, 2000); })]);
   ligarServiceWorker();
+  // Sincronização: só faz alguma coisa com o servidor ligado em Configurações › Avançado (desligada por padrão).
+  sync.iniciar();
   dados.pedirPersistencia();
   await primeiraTela;
   rodarAoAbrir();

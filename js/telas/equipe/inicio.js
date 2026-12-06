@@ -193,7 +193,7 @@ async function renderEquipe(ctx, obraId) {
     icone: 'cadeado',
     titulo: 'Esta parte não é da sua função',
     texto: contador ? 'A folha do mês para o contador fica em Fiscal, no material do mês.' : 'A equipe e a folha são de quem toca a obra.',
-    acoes: contador ? botao({ rotulo: 'Abrir Fiscal', href: `#obra-${obraId}-fiscal`, tipo: 'secundario' }) : botao({ rotulo: 'Voltar para a obra', href: `#obra-${obraId}`, tipo: 'secundario' }),
+    acoes: contador ? botao({ rotulo: 'Abrir Notas e contador', href: `#obra-${obraId}-fiscal`, tipo: 'secundario' }) : botao({ rotulo: 'Voltar para a obra', href: `#obra-${obraId}`, tipo: 'secundario' }),
   });
 }
 

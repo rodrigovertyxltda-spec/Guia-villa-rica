@@ -1,1 +1,41 @@
-/* Estilos da área "fechamento". O kit comum fica em base.css. */
+/* Estilos da área "fechamento". O kit comum fica em base.css.
+   Celular primeiro (360 px): nada corta texto, nada passa da largura, alvos de toque de 48 px. */
+
+.fechamento { min-width: 0; }
+
+/* Lista do que falta: um grupo por tipo (medições, pagamentos, compras sem nota…). */
+.fechamento-pendencias { gap: var(--e4); }
+.fechamento-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  min-width: 0;
+}
+.fechamento-grupo-titulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+.fechamento-grupo-titulo .mudo { font-weight: 400; }
+/* O texto de cada pendência pode vir de fora (nome de loja, de pessoa): quebra em qualquer ponto se precisar. */
+.fechamento-pendencias .lista-titulo { font-weight: 500; overflow-wrap: anywhere; }
+.fechamento-pendencias .lista-lado {
+  font-weight: 600;
+  color: var(--acento);
+  white-space: nowrap;
+}
+
+.fechamento-nada {
+  margin: 0;
+  padding: var(--e3) var(--e4);
+  border: 1px dashed var(--linha);
+  border-radius: var(--raio-m);
+  color: var(--texto-2);
+}
+
+.fechamento-preco { margin: 0; }
+
+/* Cartão do aviso (tela inicial e Resumo da obra). */
+.fechamento-aviso { min-width: 0; }
+.fechamento-aviso p { margin: 0; overflow-wrap: anywhere; }

@@ -1,1 +1,46 @@
 /* Estilos da área "fiscal". O kit comum fica em base.css. */
+
+.fiscal { min-width: 0; }
+.fiscal .lista-titulo,
+.fiscal .lista-sub,
+.fiscal-itens li,
+.fiscal-nota-em { overflow-wrap: anywhere; }
+
+.fiscal-nota-em { margin: 0; }
+
+.fiscal-subtitulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.fiscal-escolha-mes { max-width: 100%; }
+
+.fiscal-itens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.fiscal-custo { margin: 0; }
+.fiscal-custo-linha {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1);
+}
+
+/* A frase fixa da estimativa de impostos: o texto é o da regra 8, com a primeira letra maiúscula na tela. */
+.fiscal-frase {
+  margin: 0;
+  padding: var(--e4);
+  border-radius: var(--raio);
+  background: var(--painel);
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.fiscal-frase::first-letter { text-transform: uppercase; }

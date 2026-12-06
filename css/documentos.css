@@ -1,1 +1,92 @@
-/* Estilos da área "documentos". O kit comum fica em base.css. */
+/* Estilos da área "documentos": a documentação da obra e os cartões de lembrete, e também as telas do fim da obra,
+   do arquivo, da obra nova na mesma casa e da memória da casa (js/telas/vida/), que ficam aqui enquanto o index.html
+   não liga um css/vida.css. O kit comum fica em base.css. */
+
+.documentos-passo .cartao-corpo p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.documentos-passo .rotulo {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.documentos-avisos {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.documentos-avisos li + li {
+  margin-top: 2px;
+}
+
+.documentos-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.documentos-botoes > .botao {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.documentos-arquivo {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.documentos-lembretes .cartao-titulos h3 {
+  overflow-wrap: anywhere;
+}
+
+/* Fim da obra, arquivo, obra nova na mesma casa e memória da casa (js/telas/vida/). */
+
+.vida .lista-titulo,
+.vida .lista-sub,
+.vida-memoria .lista-titulo,
+.vida-memoria .lista-sub {
+  overflow-wrap: anywhere;
+}
+
+.vida-parte + .vida-parte {
+  border-top: 1px solid var(--linha);
+  padding-top: 8px;
+}
+
+.vida-parte-titulo,
+.vida-grupo {
+  font-size: 1rem;
+  margin: 0 0 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.vida-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.vida-botoes > .botao {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vida-memoria {
+  border-top: 1px solid var(--linha);
+  padding-top: 16px;
+}
+
+.vida-memoria-titulo {
+  margin: 0;
+}
+
+.vida-memoria .fotos-grade {
+  margin: 0;
+}
