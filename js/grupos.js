@@ -44,6 +44,7 @@ export const GRUPOS = Object.freeze([
       f({ id: 'lista', nome: 'Lista de material', sub: 'Tudo o que a obra vai usar', icone: 'caderneta', sufixo: 'lista', palavras: ['lista de material', 'lista de materiais', 'lista da obra'] }),
       f({ id: 'lojas', nome: 'Lojas', sub: 'As lojas da obra e as indicadas', icone: 'deposito', sufixo: 'lojas', pode: ['verLoja', 'indicarLoja'], palavras: ['lojas', 'loja', 'fornecedor', 'fornecedores'] }),
       f({ id: 'quantitativos', nome: 'Quantitativos', sub: 'Quantidades do projeto', icone: 'trena', sufixo: 'quantitativos', palavras: ['quantitativos', 'quantitativo', 'quantidades do projeto'] }),
+      f({ id: 'quantidades-pela-planta', nome: 'Quantidades pela planta', sub: 'A lista de material pela planta escolhida', icone: 'plantaComRegua', sufixo: 'quantidades-pela-planta', pode: ['ajustarQuantidade'], palavras: ['quantidades pela planta', 'atualizar quantidades', 'recalcular pela planta'] }),
     ]),
   }),
   Object.freeze({
@@ -62,6 +63,7 @@ export const GRUPOS = Object.freeze([
     palavras: Object.freeze(['dinheiro', 'financeiro', 'financas', 'custos']),
     funcoes: Object.freeze([
       f({ id: 'orcamento', nome: 'Orçamento', sub: 'O total da obra e por etapa', icone: 'calculadora', sufixo: 'orcamento', palavras: ['orcamento', 'ver orcamento', 'orcamento da obra', 'quanto vai custar', 'custo da obra'] }),
+      f({ id: 'detalhar', nome: 'Detalhar a obra', sub: 'Perguntas que deixam o preço mais certo', icone: 'balaoPergunta', sufixo: 'detalhar', pode: ['verPrecos', 'ajustarQuantidade', 'aprovarRevisao', 'publicarRevisao'], aberta: true, palavras: ['detalhar minha obra', 'detalhar a obra', 'detalhar obra', 'melhorar o orcamento', 'preco muito por cima'] }),
       f({ id: 'planilha', nome: 'Planilha', sub: 'Gasto × orçado, para baixar em PDF', icone: 'tabela', sufixo: 'planilha', gasto: true, palavras: ['planilha', 'ver a planilha', 'planilha da obra', 'planilha em pdf', 'gasto', 'gastos', 'gastei', 'quanto gastei', 'gasto do mes', 'quanto ja gastei', 'gastou'] }),
       f({ id: 'previsto', nome: 'Cronograma previsto', sub: 'Previsto × realizado, mês a mês', icone: 'curva', sufixo: 'previsto', palavras: ['previsto', 'previsto e realizado', 'cronograma previsto'] }),
       f({ id: 'fiscal', nome: 'Notas e contador', sub: 'As notas da obra', icone: 'notaFiscal', sufixo: 'fiscal', palavras: ['nota fiscal', 'notas fiscais', 'notas', 'notas da obra', 'cupom fiscal'] }),
@@ -87,7 +89,9 @@ export const GRUPOS = Object.freeze([
     palavras: Object.freeze([]),
     funcoes: Object.freeze([
       f({ id: 'projetos', nome: 'Projetos', sub: 'As pranchas da obra', icone: 'prancha', sufixo: 'projetos', palavras: ['projeto', 'projetos', 'pranchas', 'planta baixa'] }),
-      f({ id: 'planta-3d', nome: 'Planta 3D e vídeo', sub: 'A obra em 3D', icone: 'cubo', sufixo: 'planta-3d', palavras: ['planta 3d', '3d', 'video da obra'] }),
+      f({ id: 'planta', nome: 'Planta', sub: 'Estudo grátis e a planta completa', icone: 'compasso', sufixo: 'planta', palavras: ['planta da casa', 'planta do app', 'estudo da planta', 'planta completa'] }),
+      // Fora do MVP: só com a chave planta3d de dados/instalacao.json ligada (campo `parte`, js/instalacao.js).
+      f({ id: 'planta-3d', nome: 'Planta 3D e vídeo', sub: 'A obra em 3D', icone: 'cubo', sufixo: 'planta-3d', parte: 'planta3d', palavras: ['planta 3d', '3d', 'video da obra'] }),
       f({ id: 'revisoes', nome: 'Revisões de projeto', sub: 'O que mudou e quem aprovou', icone: 'carimbo', sufixo: 'revisoes', palavras: ['revisao', 'revisoes', 'revisao de projeto'] }),
       f({ id: 'locais', nome: 'Locais', sub: 'Cômodos e partes da obra', icone: 'pino', sufixo: 'locais', palavras: ['locais', 'comodos'] }),
       f({ id: 'etapas', nome: 'Etapas', sub: 'O que fazer, em ordem', icone: 'degraus', sufixo: 'etapas', palavras: ['etapas', 'etapa', 'andamento'] }),
@@ -174,4 +178,64 @@ export function acharFuncao(texto) {
   // O grupo só ganha quando nenhuma função apareceu ("dinheiro", "material").
   if (!melhor) for (const g of GRUPOS) for (const p of g.palavras) tentar(p, { tipo: 'grupo', grupo: g.chave });
   return melhor ? melhor.achado : null;
+}
+
+// ───────────────────────── o símbolo de cada tela ─────────────────────────
+// Cara nova no app inteiro (decisão do dono, 06/12/2026): o cabeçalho de toda tela mostra, ao lado do título, o
+// símbolo da função que ela abre, na cor do grupo, o mesmo da grade, da tela de grupo e do menu "Mais". A tela de uma
+// função usa o símbolo da função; as telas de dentro dela (um pedido, uma cotação, uma pessoa da equipe) usam o da
+// função de onde vieram. Puro: recebe a fonte da expressão da rota (def.padrao.source) e a área.
+
+const OBRA = '\\^obra-\\(\\[a-z0-9\\]\\+\\)';
+const SIMBOLO_DO_TRECHO = Object.freeze([
+  [new RegExp(`^${OBRA}-(pedir|pedido)`), 'sacoDeCimento'],
+  [new RegExp(`^${OBRA}-(lojas|loja|nova-loja|buscar-loja)`), 'deposito'],
+  [new RegExp(`^${OBRA}-(item-|lista\\$)`), 'caderneta'],
+  [new RegExp(`^${OBRA}-(galeria|foto-)`), 'pilhaDeFotos'],
+  [new RegExp(`^${OBRA}-fotografar-embutidos`), 'tomada'],
+  [new RegExp(`^${OBRA}-fotografar`), 'camera'],
+  [new RegExp(`^${OBRA}-(remessa|equipe-pagamento)`), 'envelope'],
+  [new RegExp(`^${OBRA}-(quantitativos)`), 'trena'],
+  [new RegExp(`^${OBRA}-(convidar|convite|pessoa-)`), 'convite'],
+  [new RegExp(`^${OBRA}-(cofre)`), 'cofreForte'],
+  [new RegExp(`^${OBRA}-imagem-`), 'cubo'],
+  [/^\^casa-.*nova-obra/, 'pa'],
+  [/^\^(nova-obra|obras-nova)/, 'pa'],
+  [/^\^convite-/, 'convite'],
+  [/^\^tijolos/, 'tijolos'],
+]);
+
+const SIMBOLO_DA_AREA = Object.freeze({
+  obra: 'placaDeObra', compras: 'caminhao', mensagens: 'balao', fotos: 'filme', equipe: 'turma', revisoes: 'carimbo',
+  pessoas: 'convite', fechamento: 'folhinha', fiscal: 'notaFiscal', documentos: 'pasta', vida: 'bandeira',
+  tijolos: 'tijolos', casa: 'chaveDaCasa', projetos: 'prancha', guias: 'colher', consulta: 'lupa', cofre: 'cofreForte',
+  mais: 'balde', config: 'chaveDeBoca',
+});
+
+let simboloDasFuncoes = null;
+
+/**
+ * O símbolo da tela (nome de js/ui.js) pela fonte da expressão da rota e pela área do arquivo; null quando a tela não
+ * tem um (entrar, mostruário, conteúdo novo, a primeira tela, que tem o cabeçalho dela).
+ * @param {string} fonte def.padrao.source ("^obra-([a-z0-9]+)-pedir$")
+ * @param {string} [area] o arquivo de js/telas/ ("compras")
+ * @param {string} [menu] o símbolo do menu "Mais" da rota, quando houver
+ */
+export function simboloDaRota(fonte, area, menu) {
+  const f = String(fonte || '');
+  if (!simboloDasFuncoes) {
+    simboloDasFuncoes = new Map();
+    for (const g of GRUPOS) {
+      simboloDasFuncoes.set(`^grupo-${g.chave}$`, g.icone);
+      for (const fn of g.funcoes) {
+        if (fn.rota) simboloDasFuncoes.set(`^${fn.rota}$`, fn.icone);
+        if (fn.sufixo) simboloDasFuncoes.set(`^obra-([a-z0-9]+)-${fn.sufixo}$`, fn.icone);
+      }
+    }
+    simboloDasFuncoes.set('^obra-([a-z0-9]+)$', 'placaDeObra');
+  }
+  if (simboloDasFuncoes.has(f)) return simboloDasFuncoes.get(f);
+  for (const [expressao, nome] of SIMBOLO_DO_TRECHO) if (expressao.test(f)) return nome;
+  if (menu) return menu;
+  return (area && Object.hasOwn(SIMBOLO_DA_AREA, area)) ? SIMBOLO_DA_AREA[area] : null;
 }

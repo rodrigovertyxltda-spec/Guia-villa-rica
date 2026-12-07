@@ -20,7 +20,8 @@ function linha(ctx, membro, contas) {
     titulo: nome,
     sub,
     selos: [etiquetaDaSituacao(membro), eu ? etiqueta('você') : '', ...selosDeSimulacao(membro)].filter(Boolean),
-    icone: 'pessoa',
+    avatar: nome,
+    avatarGrupo: 'mais',
     href: membro.id && podeVerPessoa(ctx, membro) ? `#${rotaDaPessoa(ctx.obraId, membro.id)}` : undefined,
     dados: { membro: membro.id || 'titular', papel: membro.papel, situacao: situacaoDe(membro) },
   };

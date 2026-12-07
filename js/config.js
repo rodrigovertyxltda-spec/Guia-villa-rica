@@ -351,7 +351,10 @@ function ligarAvancado(ctx) {
 async function render(ctx) {
   const conta = ctx.conta;
   const tema = escolhaDoTema();
-  const perfis = (conta && Array.isArray(conta.perfis) ? conta.perfis : []).map((p) => ({ construir: 'vou construir', profissional: 'sou profissional' }[p] || p)).join(' e ');
+  // O perfil só aparece quando a pessoa respondeu (a conta com celular escolhe na entrada). A conta só com o nome nasce
+  // com o padrão "vou construir" sem ter sido perguntada: não mostra (conferência da junção A1, 07/12/2026).
+  const perguntouPerfil = Boolean(conta && conta.celular);
+  const perfis = (perguntouPerfil && Array.isArray(conta.perfis) ? conta.perfis : []).map((p) => ({ construir: 'vou construir', profissional: 'sou profissional' }[p] || p)).join(' e ');
   const [espaco, semInternet, tabela, avancado, daIA] = await Promise.all([blocoEspaco(), blocoSemInternet(), blocoPrecos(), blocoAvancado(), blocoDaIA()]);
 
   ctx.mostrar(html`
@@ -361,22 +364,22 @@ async function render(ctx) {
         ${ui.linhaValor('Celular', ui.celular(conta.celular) || 'não informado')}
         ${perfis ? ui.linhaValor('Perfil', perfis) : ''}`,
       rodape: ui.botao({ rotulo: 'Sair da conta', acao: 'sair', tipo: 'secundario', icone: 'sair' }),
-    })) : ui.nota({ tipo: 'info', texto: 'Você ainda não entrou. Daqui dá para importar um backup deste app e voltar de onde parou.' })}
+    }), undefined, 'pessoa') : ui.nota({ tipo: 'info', texto: 'Você ainda não entrou. Daqui dá para importar um backup deste app e voltar de onde parou.' })}
 
     ${ui.secao('Aparência', html`<div class="opcoes" role="group" aria-label="Tema">
       ${OPCOES_DE_TEMA.map((o) => html`<button class="opcao" type="button" data-acao="tema" data-tema-opcao="${o.valor}" aria-pressed="${tema === o.valor ? 'true' : 'false'}">${ui.icone(o.icone)}<span class="opcao-texto"><span>${o.rotulo}</span>${o.sub ? html`<small>${o.sub}</small>` : ''}</span></button>`)}
-    </div>`)}
+    </div>`, undefined, 'sol')}
 
-    ${ui.secao('IA', ui.cartao({ conteudo: daIA }))}
+    ${ui.secao('IA', ui.cartao({ conteudo: daIA }), undefined, 'info')}
 
     ${ui.secao('Backup', ui.cartao({
       conteudo: html`<p class="mudo">Guarde uma cópia de tudo em um arquivo, ou traga de volta uma cópia guardada.</p>`,
       rodape: html`${ui.botao({ rotulo: 'Exportar backup', acao: 'exportar', icone: 'baixar' })}${ui.botao({ rotulo: 'Importar backup', acao: 'importar', tipo: 'secundario' })}`,
-    }))}
+    }), undefined, 'baixar')}
 
-    ${ui.secao('Neste aparelho', ui.cartao({ conteudo: html`<div class="pilha">${blocoDoAparelho()}${semInternet}${espaco}</div>` }))}
+    ${ui.secao('Neste aparelho', ui.cartao({ conteudo: html`<div class="pilha">${blocoDoAparelho()}${semInternet}${espaco}</div>` }), undefined, 'celular')}
 
-    ${ui.secao('Tabela de preços', ui.cartao({ selos: [ui.selo('simulacao'), ui.selo('exemplo')], conteudo: html`<div class="pilha">${tabela}</div>` }))}
+    ${ui.secao('Tabela de preços', ui.cartao({ selos: [ui.selo('simulacao'), ui.selo('exemplo')], conteudo: html`<div class="pilha">${tabela}</div>` }), undefined, 'tabela')}
 
     <details class="recolhe" data-avancado>
       <summary>Avançado</summary>
@@ -389,9 +392,9 @@ async function render(ctx) {
     ${ui.secao('Apagar', ui.cartao({
       conteudo: html`<p class="mudo">Apaga as obras, pessoas, fotos e notas deste app, neste aparelho.</p>`,
       rodape: ui.botao({ rotulo: 'Apagar os dados', acao: 'apagar', tipo: 'perigo', icone: 'lixeira' }),
-    }))}
+    }), undefined, 'lixeira')}
 
-    <p class="mudo pequeno centro">${marca.ASSINATURA} · versão de teste · <a href="#kit">mostruário</a></p>
+    <p class="mudo pequeno centro" data-rodape-config>${marca.ASSINATURA} · versão de teste</p>
   `);
 
   ctx.acoes({

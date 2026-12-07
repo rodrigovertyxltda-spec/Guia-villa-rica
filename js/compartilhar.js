@@ -19,6 +19,7 @@ export const TEXTOS_DO_ARQUIVO = Object.freeze({
   espere: 'Muitos arquivos de uma vez. Espere um pouco e tente de novo.',
   grande: 'O arquivo é grande demais para salvar por aqui. Abra o app no navegador ou no computador para salvar.',
   defeito: 'Não deu para salvar este arquivo por aqui. Abra o app no navegador ou no computador para salvar.',
+  emZip: 'Este tipo de arquivo não sai sozinho por aqui: ele foi salvo dentro de um .zip. Abra o .zip para usar o arquivo.',
 });
 
 let downloadsFora = false; // a página do Claude disse que não dá (unavailable, not_granted...): não tenta de novo nesta visita
@@ -125,11 +126,8 @@ async function entregarPeloClaude(o) {
   };
   const dl = downloadsFora ? null : await ia.capacidadeDoClaude('downloads');
   if (!dl || typeof dl.save !== 'function') return falhou(TEXTOS_DO_ARQUIVO.semDownloadsNoClaude);
-  try {
-    await dl.save({ filename: nome, data: o.blob });
-    return { como: 'baixado' };
-  } catch (erro) {
-    const codigo = erro && typeof erro.code === 'string' ? erro.code : '';
+  const codigoDe = (erro) => (erro && typeof erro.code === 'string' ? erro.code : '');
+  const respostaDoErro = (codigo) => {
     if (codigo === 'declined' || codigo === 'cancelled') return { como: 'desistiu' };
     if (codigo === 'rate_limited') return falhou(TEXTOS_DO_ARQUIVO.espere);
     if (codigo === 'too_large') return falhou(TEXTOS_DO_ARQUIVO.grande);
@@ -137,6 +135,29 @@ async function entregarPeloClaude(o) {
     // host_unavailable, unavailable, not_granted e o que não se conhece: não tenta de novo nesta visita.
     downloadsFora = true;
     return falhou(TEXTOS_DO_ARQUIVO.semDownloadsNoClaude);
+  };
+  try {
+    await dl.save({ filename: nome, data: o.blob });
+    return { como: 'baixado' };
+  } catch (erro) {
+    const codigo = codigoDe(erro);
+    // Tipo de arquivo que a página não aceita (o .dxf da planta, por exemplo): vai uma vez dentro de um .zip, que ela
+    // aceita. O .zip é o mesmo do backup (sem compressão); o arquivo dentro dele fica igual, com o mesmo nome.
+    if (codigo !== 'rejected_extension' || nome.endsWith('.zip')) return respostaDoErro(codigo);
+    let zip;
+    try {
+      const { montarZip } = await import('./backup.js');
+      zip = await montarZip([{ nome, blob: o.blob }]);
+    } catch {
+      return respostaDoErro(codigo);
+    }
+    try {
+      await dl.save({ filename: `${nome}.zip`, data: zip });
+      if (o.avisar !== false) aviso(TEXTOS_DO_ARQUIVO.emZip, { tipo: 'info' });
+      return { como: 'baixado', zip: true, texto: TEXTOS_DO_ARQUIVO.emZip };
+    } catch (deNovo) {
+      return respostaDoErro(codigoDe(deNovo));
+    }
   }
 }
 

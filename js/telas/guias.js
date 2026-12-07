@@ -18,10 +18,10 @@ async function renderGuias(ctx, obraId) {
   const guias = await guiasDaObra(obraId);
   if (!guias.length) {
     ctx.mostrar(vazio({
-      icone: 'lista',
+      icone: 'colher',
       titulo: 'Esta obra não tem guias',
       texto: 'Os guias de execução vêm com o projeto da obra. Para achar uma informação, use "Consultar a obra".',
-      acoes: botao({ rotulo: 'Consultar a obra', href: `#${rotaDaObra(obraId, 'consulta')}`, tipo: 'secundario', icone: 'info' }),
+      acoes: botao({ rotulo: 'Consultar a obra', href: `#${rotaDaObra(obraId, 'consulta')}`, tipo: 'secundario', icone: 'lupa' }),
     }));
     return;
   }
@@ -42,7 +42,7 @@ async function renderGuia(ctx, obraId, guiaId) {
   const guia = dados.idValido(guiaId) ? await dados.ler('guias', guiaId) : null;
   if (!guia || guia.removido || guia.obra !== obraId) {
     ctx.mostrar(vazio({
-      icone: 'lista',
+      icone: 'colher',
       titulo: 'Guia não encontrado',
       texto: 'Ele pode ter saído desta obra.',
       acoes: botao({ rotulo: 'Ver os guias da obra', href: `#${rotaDaObra(obraId, 'guias')}`, tipo: 'secundario' }),

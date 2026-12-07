@@ -26,7 +26,7 @@ export async function renderLocais(ctx, obraId) {
   ctx.observar(['locais', 'etapas', 'itens']);
   const { locais, etapas, ativos, mapaDeEtapas } = await lerDaObra(ctx.obra);
   if (!locais.length) {
-    ctx.mostrar(vazio({ icone: 'obra', titulo: 'Esta obra ainda não tem locais', texto: 'Os locais (cômodos, lados ou partes) aparecem aqui quando a obra tem a lista.' }));
+    ctx.mostrar(vazio({ icone: 'pino', titulo: 'Esta obra ainda não tem locais', texto: 'Os locais (cômodos, lados ou partes) aparecem aqui quando a obra tem a lista.', acoes: botao({ rotulo: 'Voltar para a obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'placaDeObra' }) }));
     return;
   }
   const { etapasDoLocal, itensDoLocal } = contarPorLocal(etapas, ativos, mapaDeEtapas);
@@ -39,12 +39,12 @@ export async function renderLocais(ctx, obraId) {
       sub: [rotuloDoTipoDeLocal(local.tipo), plural(etapasDoLocal.get(local.id) || 0, 'etapa', 'etapas'), plural(itensDoLocal.get(local.id) || 0, 'item', 'itens')].filter(Boolean).join(' · '),
       // cômodo com a área que a estimativa deu a ele (obra antiga não tem: fica sem)
       lado: typeof local.area === 'number' && local.area > 0 ? `${medidaDeTela(local.area)} m²` : undefined,
-      icone: local.tipo === 'comodo' ? 'casa' : 'obra',
+      icone: 'pino',
       acao: 'ver-local',
       dados: { id: local.id, tipo: local.tipo || '', area: typeof local.area === 'number' && local.area > 0 ? medidaDeTela(local.area) : undefined },
       selos: local.simulado ? selo('simulado') : '',
     })))}</div>
-    <div class="acoes">${botao({ rotulo: 'Ver todas as etapas', href: `#${rotaDaObra(obraId, 'etapas')}`, tipo: 'secundario', icone: 'calendario', largo: true })}</div>`);
+    <div class="acoes">${botao({ rotulo: 'Ver todas as etapas', href: `#${rotaDaObra(obraId, 'etapas')}`, tipo: 'secundario', icone: 'degraus', largo: true })}</div>`);
 
   ctx.acoes({
     'ver-local': (el) => {
@@ -71,7 +71,7 @@ export async function renderEtapas(ctx, obraId) {
   ctx.observar(['locais', 'etapas']);
   const { locais, etapas, mapaDeLocais } = await lerDaObra(ctx.obra);
   if (!etapas.length) {
-    ctx.mostrar(vazio({ icone: 'calendario', titulo: 'Esta obra ainda não tem etapas', texto: 'As etapas aparecem aqui quando a obra tem a lista.' }));
+    ctx.mostrar(vazio({ icone: 'degraus', titulo: 'Esta obra ainda não tem etapas', texto: 'As etapas aparecem aqui quando a obra tem a lista.', acoes: botao({ rotulo: 'Voltar para a obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'placaDeObra' }) }));
     return;
   }
   let estado = estadoDasEtapas(obraId);

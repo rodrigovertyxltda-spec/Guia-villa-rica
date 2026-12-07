@@ -253,7 +253,7 @@ export function textoDoPeriodo(periodo) {
 /** Tela de "não achei" (rota com id que não existe, ou de outra obra). */
 export function naoAchado(ctx, titulo) {
   return vazio({
-    icone: 'alerta',
+    icone: 'turma',
     titulo,
     texto: 'Pode ter sido apagado deste aparelho.',
     acoes: botao({ rotulo: 'Voltar para a equipe', href: `#${rotaDaEquipe(ctx.obraId)}`, tipo: 'secundario' }),
@@ -263,7 +263,7 @@ export function naoAchado(ctx, titulo) {
 /** Tela de "esta parte não é da sua função". */
 export function semAcesso(ctx, texto) {
   return vazio({
-    icone: 'cadeado',
+    icone: 'turma',
     titulo: 'Esta parte não é da sua função',
     texto,
     acoes: botao({ rotulo: 'Voltar para a equipe', href: `#${rotaDaEquipe(ctx.obraId)}`, tipo: 'secundario' }),

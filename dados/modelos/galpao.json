@@ -10,6 +10,7 @@
     { "campo": "comprimento", "rotulo": "Comprimento", "tipo": "numero", "unidade": "m", "minimo": 4, "maximo": 300 },
     { "campo": "area", "rotulo": "Área do galpão", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 16, "maximo": 18000 },
     { "campo": "peDireito", "rotulo": "Altura livre", "tipo": "numero", "unidade": "m", "padrao": 5, "minimo": 3, "maximo": 12 },
+    { "campo": "areaPatio", "rotulo": "Área do pátio calçado em volta", "tipo": "numero", "unidade": "m²", "opcional": true, "padrao": 0, "minimo": 0, "maximo": 100000 },
     { "campo": "terrenoLargura", "rotulo": "Largura do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
     { "campo": "terrenoComprimento", "rotulo": "Comprimento do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
     { "campo": "terrenoArea", "rotulo": "Área do terreno", "tipo": "numero", "unidade": "m²", "opcional": true, "minimo": 10, "maximo": 1000000 }
@@ -38,17 +39,20 @@
     { "chave": "eixo", "nome": "Eixo {n}", "tipo": "eixo", "quantos": "eixos", "valores": { "areaLocal": "area / eixos" } },
     { "chave": "cobertura", "nome": "Cobertura", "tipo": "parte" },
     { "chave": "fechamento", "nome": "Fechamento lateral", "tipo": "parte" },
-    { "chave": "chao", "nome": "Chão do galpão", "tipo": "parte" }
+    { "chave": "chao", "nome": "Chão do galpão", "tipo": "parte" },
+    { "chave": "patio", "nome": "Pátio em volta", "tipo": "externo" }
   ],
   "etapas": [
     { "servico": "servicos-preliminares", "ordem": 1, "onde": ["geral"], "medida": "min(area * 1.2, 160)" },
     { "servico": "limpeza-terreno", "ordem": 1, "onde": ["geral"], "medida": "max(0, terrenoArea - area * 1.2)" },
-    { "servico": "galpao-fundacao", "ordem": 2, "onde": ["eixo"], "medida": "areaLocal" },
-    { "servico": "estrutura-metalica", "ordem": 3, "onde": ["eixo"], "medida": "areaLocal" },
+    { "servico": "galpao-fundacao", "ordem": 2, "onde": ["eixo"], "medida": "areaLocal * (1 + 0.04 * (peDireito - 5))" },
+    { "servico": "estrutura-metalica", "ordem": 3, "onde": ["eixo"], "medida": "areaLocal * (1 + 0.08 * (peDireito - 5))" },
     { "servico": "telha-metalica", "ordem": 4, "onde": ["cobertura"], "medida": "cobertura" },
     { "servico": "alvenaria-bloco", "ordem": 5, "onde": ["fechamento"], "medida": "fechamentoBaixo" },
     { "servico": "fechamento-metalico", "ordem": 6, "onde": ["fechamento"], "medida": "fechamentoAlto" },
     { "servico": "piso-concreto", "ordem": 7, "onde": ["chao"], "medida": "area" },
+    { "servico": "compactacao", "ordem": 7, "onde": ["patio"], "medida": "areaPatio" },
+    { "servico": "piso-concreto", "ordem": 7, "onde": ["patio"], "medida": "areaPatio" },
     { "servico": "eletrica-tubulacao", "ordem": 8, "onde": ["geral"], "medida": "pontosEletricos" },
     { "servico": "portao", "ordem": 8, "onde": ["fechamento"], "medida": "1" },
     { "servico": "eletrica-fiacao", "ordem": 9, "onde": ["geral"], "medida": "pontosEletricos" },

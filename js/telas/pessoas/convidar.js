@@ -105,7 +105,7 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
   const jaNaObra = pedida ? base.membros.find((m) => participa(m) && m.equipe === pedida.id) || null : null;
   if (jaNaObra) {
     return vazio({
-      icone: 'pessoa',
+      icone: 'convite',
       titulo: 'Esta pessoa já está na obra',
       texto: `${nomeDe(jaNaObra)} já tem convite para esta obra.`,
       acoes: botao({ rotulo: 'Ver o convite', href: `#${rotaDaPessoa(obraId, jaNaObra.id)}`, tipo: 'secundario' }),
@@ -113,7 +113,7 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
   }
   if (soEquipe && !livres.length) {
     return vazio({
-      icone: 'equipe',
+      icone: 'turma',
       titulo: 'Cadastre a pessoa na equipe primeiro',
       texto: 'Você convida só pessoas da sua equipe. Todas as pessoas cadastradas já estão no app, ou a equipe ainda está vazia.',
       acoes: botao({ rotulo: 'Ir para a equipe', href: `#obra-${obraId}-equipe`, tipo: 'secundario' }),

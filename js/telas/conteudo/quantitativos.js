@@ -32,21 +32,20 @@ export async function renderQuantitativos(ctx, obraId, etapaId) {
   if (etapaId) {
     const etapa = etapas.find((e) => e.id === etapaId);
     if (!etapa) {
-      ctx.mostrar(vazio({ icone: 'obra', titulo: 'Etapa não encontrada', texto: 'Ela pode ter saído desta obra.', acoes: voltar }));
+      ctx.mostrar(vazio({ icone: 'trena', titulo: 'Etapa não encontrada', texto: 'Ela pode ter saído desta obra.', acoes: voltar }));
       return;
     }
     const local = nomeDoLocal(localDoId.get(etapa.local));
     const medidas = linhas(etapa);
     ctx.mostrar(html`<div class="pilha conteudo-quantitativos" data-quantitativos-da-etapa="${etapa.id}">
       <header><h2>${etapa.nome || 'Etapa'}</h2>${local ? html`<p class="mudo">${local}</p>` : ''}</header>
-      ${medidas.length ? lista(medidas) : vazio({ icone: 'obra', titulo: 'Esta etapa não tem quantitativos', texto: 'As medidas de execução vêm com o projeto da obra.' })}
-      ${voltar}
+      ${medidas.length ? html`${lista(medidas)}${voltar}` : vazio({ icone: 'trena', titulo: 'Esta etapa não tem quantitativos', texto: 'As medidas de execução vêm com o projeto da obra.', acoes: voltar })}
     </div>`);
     return;
   }
 
   if (!comMedidas.length) {
-    ctx.mostrar(vazio({ icone: 'obra', titulo: 'Esta obra não tem quantitativos', texto: 'As medidas de execução de cada etapa vêm com o projeto da obra.' }));
+    ctx.mostrar(vazio({ icone: 'trena', titulo: 'Esta obra não tem quantitativos', texto: 'As medidas de execução de cada etapa vêm com o projeto da obra.', acoes: botao({ rotulo: 'Ver a lista de material', href: `#${rotaDaObra(obraId, 'lista')}`, tipo: 'secundario', icone: 'caderneta' }) }));
     return;
   }
   comMedidas.sort((a, b) => compararTexto(nomeDoLocal(localDoId.get(a.local)), nomeDoLocal(localDoId.get(b.local)))

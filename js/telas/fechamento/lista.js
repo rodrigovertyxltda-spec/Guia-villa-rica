@@ -283,6 +283,7 @@ function cartaoDeAtualizar(ctx, obra, semana, quem) {
   return html`<div data-atualizar-planilha="aberta" data-trava="${falta ? d.motivo : ''}">${cartao({
     titulo: 'Atualizar planilha',
     sub: 'Fecha a semana',
+    icone: 'tabela',
     conteudo: html`<p>Guarda a cópia da planilha desta semana (semana ${semana.semana}), numerada, e gera o relatório em PDF. Nenhum número muda.</p>
       ${comoFunciona(html`<ul class="como-funciona-lista">
         <li>Dá para fechar com pendência: o que ficar em aberto passa para a semana seguinte.</li>
@@ -298,7 +299,7 @@ function cartaoDeAtualizar(ctx, obra, semana, quem) {
 function secaoDasSemanas(obraId, fechamentos) {
   const fechadas = semanasFechadas(fechamentos);
   if (!fechadas.length) {
-    return secao('Semanas fechadas', html`<p class="mudo" data-semanas-fechadas="0">Nenhuma semana fechada ainda. A primeira cópia da planilha nasce no primeiro toque em "Atualizar planilha".</p>`);
+    return secao('Semanas fechadas', html`<p class="mudo" data-semanas-fechadas="0">Nenhuma semana fechada ainda. A primeira cópia da planilha nasce no primeiro toque em "Atualizar planilha".</p>`, undefined, 'folhinha');
   }
   return secao('Semanas fechadas', html`<div data-semanas-fechadas="${fechadas.length}">${lista(fechadas.map((f) => ({
     titulo: `Semana ${f.semana}`,
@@ -308,7 +309,7 @@ function secaoDasSemanas(obraId, fechamentos) {
     icone: 'calendario',
     href: `#${rotaDaSemana(obraId, f.semana)}`,
     dados: { semana: f.semana },
-  })))}</div>`);
+  })))}</div>`, undefined, 'folhinha');
 }
 
 export async function renderFechamento(ctx, obraId) {
@@ -340,8 +341,8 @@ export async function renderFechamento(ctx, obraId) {
     ${arquivada ? '' : secao('Dia do fechamento', html`<div class="pilha-p" data-dia-do-fechamento>
       ${linhaValor('Aviso', textoDoMomento(obra))}
       <p class="mudo pequeno">O aviso aparece dentro do app, no dia e na hora marcados, e volta nos dias seguintes até alguém fechar.</p>
-      ${quem.titular ? botao({ rotulo: 'Mudar o dia e a hora', href: `#${rotaDoDia(obraId)}`, tipo: 'texto', icone: 'relogio', largo: true }) : ''}
-    </div>`)}
+      ${quem.titular ? botao({ rotulo: 'Mudar o dia e a hora', href: `#${rotaDoDia(obraId)}`, tipo: 'texto', icone: 'despertador', largo: true }) : ''}
+    </div>`, undefined, 'despertador')}
     ${guardado && guardado.texto ? html`<p class="mudo pequeno" data-guardado>${guardado.texto}</p>` : ''}
   </div>`);
 

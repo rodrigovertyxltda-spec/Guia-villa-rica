@@ -12,6 +12,8 @@ import {
 import { NOMES_ACOES } from '../../nucleo/papeis.js';
 import { rotulo } from '../../nucleo/modelo.js';
 import { disciplinasDaObra } from '../../nucleo/revisoes.js';
+import { vale } from '../../nucleo/modelo.js';
+import { estadoDoEstudo, cartaoDoEstudo, ligarEstudo } from '../revisoes/estudo.js';
 import {
   PAPEIS_COM_DISCIPLINA, acoesDoPapel, chavesDePermissao, oQuePode, papelEDisciplinas, participa, situacaoDe, trocarPermissao,
 } from './regras.js';
@@ -141,11 +143,21 @@ export async function renderPessoa(ctx, obraId, membroId) {
     acoes.push(botao({ rotulo: situacao === 'convidado' ? 'Cancelar o convite' : 'Cortar o acesso', acao: 'cortar', icone: 'cadeado', tipo: 'perigo', largo: true }));
   }
 
+  // Marco 5: na pessoa arquiteto ou engenheiro, o titular manda o estudo da planta (PDF e DXF) para começar o projeto.
+  // estadoDoEstudo devolve null para quem não é o titular e em obra sem planta; aí o cartão nem aparece.
+  let estudo = null;
+  let obraDoEstudo = null;
+  if (ativo && (membro.papel === 'arquiteto' || membro.papel === 'engenheiro')) {
+    obraDoEstudo = ctx.obra && ctx.obra.id === obraId ? ctx.obra : await dados.ler('obras', obraId);
+    if (obraDoEstudo) estudo = await estadoDoEstudo(ctx, obraDoEstudo, (await dados.listar('revisoes', { obra: obraId })).filter(vale));
+  }
+
   ctx.mostrar(html`<div class="pilha pessoas" data-pessoa="${membro.id}" data-situacao="${situacao}">
     ${cartao({ titulo: nome, sub: papelEDisciplinas(membro), selos: [etiquetaDaSituacao(membro), souEu ? etiqueta('você') : '', ...selosDeSimulacao(membro)].filter(Boolean), conteudo: dadosDaPessoa })}
     ${await disciplinas(ctx, membro, podeAjustar)}
     ${permissoes}
     ${acoes.length ? html`<div class="acoes" data-acoes-da-pessoa>${acoes}</div>` : ''}
+    ${estudo ? cartaoDoEstudo({ obra: obraDoEstudo, estado: estudo }) : ''}
     ${gestor ? html`<div data-historico-da-pessoa>${secao('Histórico', await historicoDa(ctx, membro))}</div>` : ''}
     ${botao({ rotulo: 'Ver as pessoas da obra', href: `#${rotaDasPessoas(obraId)}`, tipo: 'secundario', largo: true })}
   </div>`);
@@ -226,5 +238,6 @@ export async function renderPessoa(ctx, obraId, membroId) {
       aviso(r.gravou ? (convidado ? 'Convite cancelado.' : `Acesso de ${nome} cortado.`) : 'Esta pessoa já não participava da obra.', { tipo: r.gravou ? 'ok' : 'info' });
     },
   });
+  if (estudo) ligarEstudo(ctx, obraDoEstudo, estudo);
   return undefined;
 }

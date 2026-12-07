@@ -70,10 +70,10 @@ async function renderCompras(ctx) {
   const cartao = notaEm ? html`<div data-nota-em-compras>${cartaoDaNota(ctx, notaEm)}</div>` : '';
   if (!pede && !gestor && !veListaDeCompras(ctx)) {
     return html`<div class="pilha compras" data-compras-sem-lista>${vazio({
-      icone: 'documento',
+      icone: 'notaFiscal',
       titulo: 'As compras chegam pela parte fiscal',
       texto: 'Para você, as notas e as compras do mês estão na parte fiscal da obra.',
-      acoes: ctx.pode('verFiscal') ? botao({ rotulo: 'Abrir a parte fiscal', href: `#${rota(ctx, 'fiscal')}`, tipo: 'secundario' }) : '',
+      acoes: ctx.pode('verFiscal') ? botao({ rotulo: 'Abrir a parte fiscal', href: `#${rota(ctx, 'fiscal')}`, tipo: 'secundario' }) : botao({ rotulo: 'Voltar para a obra', href: `#obra-${ctx.obraId}`, tipo: 'secundario' }),
     })}${cartao}</div>`;
   }
   if (gestor) await devolverCotacoesSemResposta(ctx.obraId);
@@ -130,19 +130,19 @@ async function renderCompras(ctx) {
   // Um botão principal ("Pedir material", embaixo, no lugar de sempre); "Comprei", "Indicar loja" e "Mensagens" ficam
   // como botões menores no alto.
   const botoes = [];
-  if (ctx.pode('registrarCompra')) botoes.push(botao({ rotulo: 'Comprei', href: `#${rota(ctx, 'comprei')}`, icone: 'carrinho', tipo: 'secundario' }));
+  if (ctx.pode('registrarCompra')) botoes.push(botao({ rotulo: 'Comprei', href: `#${rota(ctx, 'comprei')}`, icone: 'caminhao', tipo: 'secundario' }));
   if (ctx.pode('indicarLoja') && !ctx.pode('verLoja')) botoes.push(botao({ rotulo: 'Indicar loja', href: `#${rota(ctx, 'nova', 'loja')}`, icone: 'loja', tipo: 'secundario' }));
   if (gestor) botoes.push(botao({ rotulo: 'Mensagens', href: `#${rota(ctx, 'mensagens')}`, icone: 'mensagem', tipo: 'secundario' }));
 
   return html`<div class="pilha compras" data-compras>
     ${abasDeCompras(ctx, 'pedidos')}
     ${botoes.length ? html`<div class="acoes-lado">${botoes}</div>` : ''}
-    ${avisos.length ? html`<div data-para-resolver="${avisos.length}">${secao('Para resolver', lista(avisos))}</div>` : ''}
+    ${avisos.length ? html`<div data-para-resolver="${avisos.length}">${secao('Para resolver', lista(avisos), undefined, 'bandeira')}</div>` : ''}
     ${cartao}
     ${secao('Pedidos em aberto', abertos.length
     ? lista(abertos.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes)))
-    : html`<p class="mudo">Nenhum pedido em aberto.</p>`)}
-    ${fechados.length ? secao('Comprados', lista(fechados.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes)))) : ''}
+    : vazio({ icone: 'sacoDeCimento', titulo: 'Nenhum pedido em aberto', texto: pede ? 'Falta material? Fale ou escreva o pedido, como no WhatsApp: o app organiza.' : 'Quando alguém pedir material, o pedido aparece aqui.', pequeno: true, acoes: botao({ rotulo: 'Ver a lista de material', href: `#obra-${ctx.obraId}-lista`, tipo: 'secundario', icone: 'caderneta' }) }), undefined, 'sacoDeCimento')}
+    ${fechados.length ? secao('Comprados', lista(fechados.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes))), undefined, 'caixaDePapelao') : ''}
     ${cancelados.length ? html`<details class="recolhe"><summary>Cancelados (${cancelados.length})</summary><div class="recolhe-corpo">${lista(cancelados.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes)))}</div></details>` : ''}
   </div>
   ${pede ? acaoPrincipal(botao({ rotulo: 'Pedir material', href: `#${rota(ctx, 'pedir')}`, icone: 'mais', largo: true })) : ''}`;
@@ -525,6 +525,7 @@ async function renderPedir(ctx, _obra, itemId) {
     ${!material.length ? nota({ tipo: 'info', texto: 'A lista de material da obra está vazia. Fale ou escreva o pedido: ele entra como item fora da lista.' }) : ''}
     ${cartao({
     titulo: 'Fale ou escreva o pedido',
+    icone: 'balao',
     conteudo: html`<form data-acao="por-texto" class="pilha-p" novalidate>
         ${campoComVoz({ tipo: 'textarea', nome: 'texto', rotulo: 'O que você precisa?', linhas: 2, maximo: 500, valor: textoDaBarra, exemplo: '10 sacos de cimento para amanhã', dica: 'Quantidade, unidade e nome. O que não estiver na lista da obra entra como item fora da lista.' })}
         ${botao({ rotulo: 'Entender e pôr no pedido', envia: true, tipo: 'secundario', largo: true })}
@@ -536,6 +537,7 @@ async function renderPedir(ctx, _obra, itemId) {
   })}
     ${material.length ? cartao({
     titulo: 'Da lista da obra',
+    icone: 'caderneta',
     conteudo: html`<form data-acao="por-item" class="pilha-p" novalidate>
         ${campo({ tipo: 'select', nome: 'item', rotulo: 'Item', valor: escolhido ? escolhido.id : '', opcoes: [{ valor: '', rotulo: 'Escolha um item' }, ...opcoesDeItens(material, etapas, locais)] })}
         ${campo({ nome: 'quantidade', rotulo: 'Quantidade', modo: 'decimal', exemplo: '10' })}
@@ -545,6 +547,7 @@ async function renderPedir(ctx, _obra, itemId) {
   }) : ''}
     ${cartao({
     titulo: 'Foto da lista ou do material',
+    icone: 'camera',
     conteudo: html`<div class="pilha-p" data-fotos-do-pedido>
         <div data-lugar-das-fotos>${fotosDoRascunho(r, leFoto)}</div>
         ${botao({ rotulo: 'Anexar foto da lista ou do material', acao: 'anexar-foto', icone: 'camera', tipo: 'secundario', largo: true })}
@@ -555,7 +558,7 @@ async function renderPedir(ctx, _obra, itemId) {
       <div data-lugar-das-linhas>${linhasOrganizadas(r.linhas)}</div>
       ${listaDeUnidades()}
       ${botao({ rotulo: 'Adicionar item', acao: 'adicionar-item', icone: 'mais', tipo: 'texto' })}
-    </div>`)}
+    </div>`, undefined, 'caderneta')}
     <form data-acao="fazer-pedido" class="pilha-p" novalidate>
       ${campo({ tipo: 'date', nome: 'paraQuando', rotulo: 'Para quando', valor: r.paraQuando })}
       ${campo({ tipo: 'checkbox', nome: 'urgente', rotulo: 'Urgente: para hoje', marcado: r.urgente })}
@@ -686,7 +689,7 @@ async function renderPedido(ctx, _obra, pedidoId) {
   })}
     ${fotos.length || faltam ? html`<div data-fotos-no-pedido>${secao(fotos.length + faltam === 1 ? 'Foto do pedido' : 'Fotos do pedido', miniaturas(fotos, { faltam }))}</div>` : ''}
     ${montar}
-    ${gestor && (pedido.alertas || []).length && emAberto(pedido) ? secao('Alertas para quem compra', html`<div class="pilha-p" data-alertas>${pedido.alertas.map((a) => nota({ tipo: 'alerta', texto: a.texto }))}<p class="mudo pequeno">O alerta não segura o envio da cotação.</p></div>`) : ''}
+    ${gestor && (pedido.alertas || []).length && emAberto(pedido) ? secao('Alertas para quem compra', html`<div class="pilha-p" data-alertas>${pedido.alertas.map((a) => nota({ tipo: 'alerta', texto: a.texto }))}<p class="mudo pequeno">O alerta não segura o envio da cotação.</p></div>`, undefined, 'bandeira') : ''}
     ${gestor && cotacao ? cartao({
     titulo: `Cotação nº ${cotacao.numero}`,
     selos: [etiquetaDaCotacao(cotacao.situacao), cotacao.situacao === 'pronta' && !(cotacao.lojas || []).length ? etiqueta('sem loja', 'alerta') : ''],
@@ -694,8 +697,8 @@ async function renderPedido(ctx, _obra, pedidoId) {
   }) : ''}
     ${chegadasDiferentes.length ? html`<div class="pilha-p" data-chegou-diferente>${chegadasDiferentes.map((c) => nota({ tipo: 'alerta', titulo: 'Chegou diferente do comprado.', texto: textoDasDiferencas(c.recebimento.diferencas) }))}
       ${gestor ? chegadasDiferentes.map((c, i) => botao({ rotulo: chegadasDiferentes.length === 1 ? 'Ver a compra' : `Ver a compra (${i + 1})`, href: `#${rota(ctx, 'compra', c.id)}`, tipo: 'secundario', largo: true })) : ''}</div>` : ''}
-    ${notaEm ? html`<div data-nota-em-pedido>${secao('Nota da compra', cartaoDaNota(ctx, notaEm))}</div>` : ''}
-    ${aChegar.length ? secao('Chegou?', html`<div class="pilha-p">${aChegar.map((c, i) => botao({ rotulo: aChegar.length === 1 ? 'Confirmar a chegada' : `Confirmar a chegada (${i + 1})`, href: `#${rota(ctx, 'chegada', c.id)}`, largo: true, icone: 'camera' }))}</div>`) : ''}
+    ${notaEm ? html`<div data-nota-em-pedido>${secao('Nota da compra', cartaoDaNota(ctx, notaEm), undefined, 'notaFiscal')}</div>` : ''}
+    ${aChegar.length ? secao('Chegou?', html`<div class="pilha-p">${aChegar.map((c, i) => botao({ rotulo: aChegar.length === 1 ? 'Confirmar a chegada' : `Confirmar a chegada (${i + 1})`, href: `#${rota(ctx, 'chegada', c.id)}`, largo: true, icone: 'camera' }))}</div>`, undefined, 'caminhao') : ''}
     ${ctx.pode('cancelarPedido') && emAberto(pedido) ? botao({ rotulo: 'Cancelar o pedido', acao: 'cancelar-pedido', tipo: 'perigo', largo: true }) : ''}
   </div>`;
 }
@@ -775,7 +778,7 @@ async function montagemDosItens(ctx, pedido, fotos) {
     ${listaDeUnidades()}
     ${botao({ rotulo: 'Adicionar item', acao: 'adicionar-item', icone: 'mais', tipo: 'texto' })}
     ${botao({ rotulo: 'Pôr os itens e preparar a cotação', acao: 'montar-itens', largo: true, icone: 'certo' })}
-  </div>`)}</div>`;
+  </div>`, undefined, 'caderneta')}</div>`;
 }
 
 /** "Cimento: comprado 10, chegou 7; Areia: comprado 2, chegou 3." */

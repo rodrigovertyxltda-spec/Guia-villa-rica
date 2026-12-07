@@ -5,38 +5,72 @@
 
 import * as bases from '../../bases.js';
 import * as obras from '../../obras.js';
+import * as precos from '../../servicos/precos.js';
+import * as tempo from '../../tempo.js';
 import { servicosDoModoLivre, AVISO_ESTRUTURAL } from '../../nucleo/estimador.js';
 import { lerQuantidade, formatarQuantidade } from '../../nucleo/dinheiro.js';
-import { UFS, PADROES, ROTULOS, SELO_REFERENCIA } from '../../nucleo/modelo.js';
-import { html, cru, botao, campo, cartao, nota, linhaValor, etiqueta, selo, aviso, tijolosComIcone } from '../../ui.js';
+import { PADROES, ROTULOS, SELO_REFERENCIA } from '../../nucleo/modelo.js';
+import { faixaDosServicos } from '../../nucleo/calculadora.js';
+import { html, cru, botao, campo, cartao, nota, linhaValor, etiqueta, aviso, tijolosComIcone, dinheiro, selo } from '../../ui.js';
 
 // A obra é gravada por obras.criarObraLivre (js/obras.js), o mesmo caminho de obras.criarObra.
+// Cidade, UF e em nome de quem saem as notas não entram aqui: o app pergunta na primeira compra (Comprei) ou em Notas
+// (conferência da junção A1, 07/12/2026).
 const { MAXIMO_DE_SERVICOS } = obras;
 
-/**
- * Em nome de quem saem as notas (seção 5.9): nome e CPF ou CNPJ, perguntados ao criar a obra (pela frase e no modo
- * livre). O nome já vem com o da conta. Os dois campos se chamam notaNome e notaDocumento.
- * @param {{nome?: string, documento?: string}} valor
- */
-export function camposDaNotaEm(valor) {
-  return html`<fieldset class="pilha-p" data-nota-em-da-obra-nova>
-    <legend class="forte">Em nome de quem saem as notas</legend>
-    <p class="campo-dica">A loja põe na nota o nome e o CPF ou CNPJ que você informar aqui. Dá para trocar depois em Notas e contador.</p>
-    ${campo({ rotulo: 'Nome', nome: 'notaNome', valor: valor?.nome || '', maximo: 120, completar: 'name' })}
-    ${campo({ rotulo: 'CPF ou CNPJ', nome: 'notaDocumento', valor: valor?.documento || '', maximo: 30, modo: 'numeric' })}
-  </fieldset>`;
+// ───────────────────────── tela ─────────────────────────
+
+// Ver quanto fica é de graça, como na calculadora (achado da conferência da junção A2, 07/12/2026): a faixa dos
+// serviços aparece ao vivo, antes de "Criar obra"; os Tijolos do app só saem ao criar a obra.
+const TEXTO_SEM_FAIXA = 'Escolha o serviço e ponha a medida para ver quanto fica.';
+const TEXTO_FAIXA_DE_GRACA = 'Ver quanto fica é de graça. Os Tijolos do app só saem ao criar a obra.';
+
+/** A faixa dos serviços escolhidos (o mesmo contexto de preço de obras.criarObraLivre). Não grava nada. */
+async function faixaDaTela(r) {
+  const linhas = r.linhas
+    .filter((l) => l.servico)
+    .map((l) => ({ servico: l.servico, medida: lerQuantidade(l.medida) }))
+    .filter((l) => l.medida > 0);
+  if (!linhas.length) return { ok: false, motivo: 'faltou' };
+  const [composicoes, mes, tabela] = await Promise.all([bases.composicoes(), precos.mesAtual(), precos.tabelaInteira()]);
+  const contexto = await bases.contextoDaObra({ padrao: r.padrao, tabelaPrecos: { regiao: tabela.regiao, mes } });
+  return faixaDosServicos(linhas, { composicoes, contexto, padrao: r.padrao, hoje: tempo.diaLocal(), agora: tempo.agora() });
 }
 
-// ───────────────────────── tela ─────────────────────────
+/** O cartão da faixa: "Fica entre R$ X e R$ Y" e a parte da mão de obra (texto como texto). */
+function htmlDaFaixa(f) {
+  if (!f || !f.ok) {
+    const texto = f && f.motivo === 'sem-preco' ? 'Sem preço de referência para esses serviços agora.' : TEXTO_SEM_FAIXA;
+    return html`<p class="calc-linha" data-livre-sem-faixa>${texto}</p>`;
+  }
+  return html`<p class="calc-faixa" data-livre-faixa-valor><span class="calc-fica">Fica entre </span><strong class="v" data-livre-minimo="${f.faixa.minimo}">${dinheiro(f.faixa.minimo)}</strong> e <strong class="v" data-livre-maximo="${f.faixa.maximo}">${dinheiro(f.faixa.maximo)}</strong></p>
+    ${f.maoDeObra ? html`<p class="calc-parte" data-livre-mao-de-obra>Só a mão de obra: entre <strong>${dinheiro(f.maoDeObra.minimo)}</strong> e <strong>${dinheiro(f.maoDeObra.maximo)}</strong></p>` : ''}
+    <p class="calc-linha" data-livre-linha>${f.linha} ${selo('exemplo', 'preço de exemplo')}</p>
+    <p class="calc-linha" data-livre-de-graca>${TEXTO_FAIXA_DE_GRACA}</p>`;
+}
 
 // O que a pessoa já escolheu, enquanto o app está aberto (some ao criar a obra ou ao trocar de conta).
 let rascunho = null;
 
 function rascunhoDaConta(contaId) {
   if (!rascunho || rascunho.conta !== contaId) {
-    rascunho = { conta: contaId, linhas: [{ servico: '', medida: '', local: '' }], nome: '', cidade: '', uf: '', padrao: 'medio', notaEm: null };
+    rascunho = { conta: contaId, linhas: [{ servico: '', medida: '', local: '' }], nome: '', padrao: 'medio' };
   }
   return rascunho;
+}
+
+/**
+ * O serviço e a medida ditos na barra ("contrapiso de 30 m²", lerServicoDaFrase) já marcados na tela "Por serviços"
+ * (conferência da junção A1, 07/12/2026). Sem a medida, o campo fica vazio e a tela põe o foco nele.
+ * @param {string|null} contaId
+ * @param {{codigo: string, medida: number|null, local?: string}} servico
+ */
+export function prepararObraLivre(contaId, servico) {
+  if (!servico || typeof servico.codigo !== 'string' || !servico.codigo) return;
+  const medida = Number(servico.medida) > 0 ? String(servico.medida).replace('.', ',').slice(0, 12) : '';
+  rascunho = null;
+  const r = rascunhoDaConta(contaId);
+  r.linhas = [{ servico: servico.codigo, medida, local: String(servico.local || '').slice(0, 60) }];
 }
 
 /** Lê o formulário para o rascunho (antes de redesenhar a tela). */
@@ -48,10 +82,7 @@ function lerFormulario(form, r) {
     local: String(valores[`local-${i}`] ?? '').slice(0, 60),
   }));
   r.nome = String(valores.nome ?? '').slice(0, 80);
-  r.cidade = String(valores.cidade ?? '').slice(0, 80);
-  r.uf = UFS.includes(valores.uf) ? valores.uf : '';
   r.padrao = PADROES.includes(valores.padrao) ? valores.padrao : 'medio';
-  r.notaEm = { nome: String(valores.notaNome ?? '').slice(0, 120), documento: String(valores.notaDocumento ?? '').slice(0, 30) };
   return r;
 }
 
@@ -63,6 +94,8 @@ export async function renderNovaObraLivre(ctx) {
   const frase = obras.rascunho()?.frase || '';
   const custo = ctx.permissao('estimativa');
   const temEstrutural = r.linhas.some((l) => porCodigo.get(l.servico)?.estrutural);
+  // A faixa é do preço de referência (como a calculadora da primeira tela): nada da obra de ninguém entra nela.
+  const faixa = await faixaDaTela(r);
 
   const linhaDoServico = (l, i) => {
     const s = porCodigo.get(l.servico);
@@ -90,15 +123,10 @@ export async function renderNovaObraLivre(ctx) {
     <form class="pilha" data-acao="criar-livre" data-modo-livre novalidate>
       <div class="pilha" data-servicos-escolhidos="${r.linhas.length}">${r.linhas.map(linhaDoServico)}</div>
       ${r.linhas.length < MAXIMO_DE_SERVICOS ? botao({ rotulo: 'Adicionar outro serviço', acao: 'mais-servico', tipo: 'secundario', icone: 'mais', largo: true }) : ''}
+      <section class="cartao pilha-p" data-livre-faixa aria-live="polite">${htmlDaFaixa(faixa)}</section>
       ${temEstrutural ? nota({ tipo: 'alerta', titulo: 'Estrutura:', texto: `${AVISO_ESTRUTURAL}. O app dá só quantidade global.` }) : ''}
       ${campo({ rotulo: 'Nome da obra', nome: 'nome', valor: r.nome, exemplo: 'Obra montada por serviços', maximo: 80 })}
       ${campo({ rotulo: 'Padrão de acabamento', nome: 'padrao', tipo: 'select', valor: r.padrao, opcoes: PADROES.map((p) => ({ valor: p, rotulo: ROTULOS.padrao?.[p] || p })) })}
-      <div class="dupla">
-        ${campo({ rotulo: 'Cidade', nome: 'cidade', valor: r.cidade, maximo: 80, completar: 'address-level2' })}
-        ${campo({ rotulo: 'UF', nome: 'uf', tipo: 'select', valor: r.uf, opcoes: [{ valor: '', rotulo: 'UF' }, ...UFS.map((uf) => ({ valor: uf, rotulo: uf }))] })}
-      </div>
-      <p class="campo-dica">Toda cidade usa a mesma tabela de preços nesta versão. ${selo('exemplo')}</p>
-      ${camposDaNotaEm(r.notaEm || { nome: ctx.conta?.nome || '' })}
       ${cartao({
         conteudo: html`
           ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
@@ -112,6 +140,29 @@ export async function renderNovaObraLivre(ctx) {
     ${botao({ rotulo: 'Voltar para a frase', href: '#nova-obra', tipo: 'texto', icone: 'voltar' })}`);
 
   const form = () => ctx.raiz.querySelector('form[data-modo-livre]');
+  // A faixa ao vivo: cada número digitado refaz a conta (a última resposta vale; uma conta antiga não passa por cima).
+  let vezDaFaixa = 0;
+  const refazerFaixa = async () => {
+    const f = form();
+    const caixa = ctx.raiz.querySelector('[data-livre-faixa]');
+    if (!f || !caixa) return;
+    lerFormulario(f, r);
+    vezDaFaixa += 1;
+    const minha = vezDaFaixa;
+    const nova = await faixaDaTela(r);
+    if (minha !== vezDaFaixa || !caixa.isConnected) return;
+    caixa.innerHTML = htmlDaFaixa(nova).toString();
+  };
+  const formulario = form();
+  if (formulario) {
+    formulario.addEventListener('input', (evento) => {
+      const alvo = evento.target;
+      if (alvo instanceof HTMLInputElement && /^medida-\d+$/.test(alvo.name)) refazerFaixa();
+    });
+    formulario.addEventListener('change', (evento) => {
+      if (evento.target instanceof HTMLSelectElement && evento.target.name === 'padrao') refazerFaixa();
+    });
+  }
   ctx.acoes({
     servico: () => {
       lerFormulario(form(), r);
@@ -148,10 +199,7 @@ export async function renderNovaObraLivre(ctx) {
           conta: ctx.conta,
           frase,
           nome: r.nome,
-          cidade: r.cidade,
-          uf: r.uf,
           padrao: r.padrao,
-          notaEm: r.notaEm,
           linhas: escolhidas.map((l) => ({ servico: l.servico, medida: lerQuantidade(l.medida), local: l.local })),
         });
       } finally {

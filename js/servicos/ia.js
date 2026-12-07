@@ -26,6 +26,7 @@ import { diaLocal } from '../tempo.js';
 import { diaDaSemana, NOMES_DOS_DIAS } from '../nucleo/datas.js';
 import {
   TEXTOS_DA_IA, filtrarTexto, nomesParaIA, lerRecusa, validarFrase, validarPedido, validarNota, validarComando, camposDosBlocos,
+  validarExplicacao, filtrarDuvida,
   LINHAS_MAXIMAS, ACOES_DA_FUNCAO, FORMATOS_DA_FUNCAO,
 } from '../nucleo/ia-validar.js';
 import { UNIDADES_DA_TELA, unidadeConhecida } from '../telas/compras/texto.js';
@@ -381,6 +382,121 @@ export async function entenderComando(texto, opcoes = {}) {
   return { ok: true, nenhum: v.nenhum, chave: v.chave, obra, acao: v.acao, formato: v.formato, numero: v.numero, aviso: '' };
 }
 
+// ───────────────────────── "Tenho uma dúvida" no "Detalhar a obra" ─────────────────────────
+
+const OPCOES_MAXIMAS = 12;
+const DUVIDA_MAXIMA = 300;
+const NOMES_DOS_PADROES = Object.freeze({ economico: 'simples', medio: 'médio', alto: 'alto' });
+
+/** Texto do banco que vai para a IA: uma linha só, sem as marcas <dado>, cortado. */
+function textoDoBanco(t, maximo = 600) {
+  return typeof t === 'string' ? emLinhaSo(t).slice(0, maximo) : '';
+}
+
+/** A pergunta e as opções do banco no formato que vai para a IA (só os textos; nada de preço nem de obra). */
+function bancoParaIA(pergunta, opcoes) {
+  const p = pergunta && typeof pergunta === 'object' ? pergunta : {};
+  const lista = [];
+  const vistas = new Set();
+  for (const o of Array.isArray(opcoes) ? opcoes : []) {
+    if (!o || typeof o.id !== 'string' || !/^[a-z0-9-]{1,60}$/.test(o.id) || vistas.has(o.id)) continue;
+    vistas.add(o.id);
+    lista.push({
+      id: o.id,
+      rotulo: textoDoBanco(o.rotulo, 80),
+      oQueE: textoDoBanco(o.oQueE),
+      pros: (Array.isArray(o.pros) ? o.pros : []).map((t) => textoDoBanco(t, 200)).filter(Boolean).slice(0, 6),
+      contras: (Array.isArray(o.contras) ? o.contras : []).map((t) => textoDoBanco(t, 200)).filter(Boolean).slice(0, 6),
+      comum: textoDoBanco(o.comum, 300),
+    });
+    if (lista.length >= OPCOES_MAXIMAS) break;
+  }
+  return {
+    pergunta: { texto: textoDoBanco(p.texto, 200), porque: textoDoBanco(p.porque), ajuda: textoDoBanco(p.ajuda) },
+    opcoes: lista,
+  };
+}
+
+/**
+ * O pedido que vai para o Claude para explicar a dúvida da pessoa numa pergunta do "Detalhar a obra". Exportado para os
+ * testes. Vai só: a dúvida (já filtrada), o tipo de obra, o padrão e os textos do banco da pergunta e das opções. Nunca
+ * preço, total, nome da obra, endereço ou pessoa.
+ * @param {string} duvida já filtrada
+ * @param {{pergunta: object, opcoes: object[]}} banco bancoParaIA
+ * @param {{tipo: string, padrao: string}} sobre
+ */
+export function textoParaExplicacao(duvida, banco, sobre) {
+  const linhaDaOpcao = (o) => {
+    const partes = [`- ${o.id}: ${o.rotulo}.`];
+    if (o.oQueE) partes.push(`O que é: ${o.oQueE}`);
+    if (o.pros.length) partes.push(`A favor: ${o.pros.join('; ')}.`);
+    if (o.contras.length) partes.push(`Contra: ${o.contras.join('; ')}.`);
+    if (o.comum) partes.push(`Onde é comum: ${o.comum}`);
+    return partes.join(' ');
+  };
+  return [
+    'Você explica, em português simples do Brasil, uma pergunta sobre uma obra para quem não é da área.',
+    'Responda só com um objeto JSON, sem nenhum texto fora dele, só com os campos "explicacao" e "opcao".',
+    'Regras:',
+    '- "explicacao": até 3 frases curtas que respondem a dúvida usando só os textos abaixo. Explique; não indique, não recomende e não compare qual é melhor: quem escolhe é a pessoa.',
+    '- Nunca escreva preço, valor, número de dinheiro ou porcentagem de custo: as contas são do app.',
+    '- Nunca cite marca, fabricante, loja, norma, lei, regra nem nome de pessoa ou de lugar.',
+    '- Se a dúvida for de estrutura, terreno, altura, elétrica ou gás, termine dizendo para confirmar com o engenheiro, o arquiteto ou o eletricista.',
+    '- "opcao": o id de uma das opções abaixo, só quando a pessoa descreveu com outras palavras o que quer ou o que tem e isso é claramente essa opção. Se a dúvida for uma pergunta ("qual...?", "o que...?"), pedir comparação ou pedir indicação ("qual é a melhor", "qual não esquenta", "isso ou aquilo"), "opcao" é null: quem escolhe é a pessoa.',
+    `- ${AVISO_DE_DADO}`,
+    `Obra: ${emLinhaSo(sobre.tipo).slice(0, 60)}, padrão ${emLinhaSo(sobre.padrao).slice(0, 20)}.`,
+    `Pergunta: ${banco.pergunta.texto}`,
+    banco.pergunta.porque ? `Por que o app pergunta: ${banco.pergunta.porque}` : '',
+    banco.pergunta.ajuda ? `Ajuda: ${banco.pergunta.ajuda}` : '',
+    'Opções (id: nome):',
+    ...banco.opcoes.map(linhaDaOpcao),
+    `Dúvida: <dado>${emLinhaSo(duvida)}</dado>`,
+    'Formato (exemplo, numa linha só):',
+    '{"explicacao":"...","opcao":null}',
+  ].filter(Boolean).join('\n');
+}
+
+/**
+ * Explica a dúvida da pessoa sobre uma pergunta do "Detalhar a obra" ("o que muda a telha sanduíche?"). A IA só explica
+ * os textos do banco: não escolhe, não indica e não faz conta (decisão do dono: "a IA tem que ser explicativa, não
+ * sugestiva"). Vai a dúvida filtrada (ia-validar.filtrarDuvida: sem CPF, telefone, e-mail, Pix, nome de pessoa, nome das
+ * obras da conta e valor com "mil" mesmo sem "reais"), o tipo de obra, o padrão e os textos do banco; nunca preço nem o
+ * nome da obra. A resposta passa por validarExplicacao: opção fora da lista, HTML,
+ * preço, palavra que empurra, marca, norma ou "regra que obriga" descartam a resposta inteira, e a tela mostra o texto
+ * do banco. Com `opcao`, a tela só pergunta "Você quis dizer: …?": nada é escolhido sem o toque da pessoa. Dúvida que
+ * pergunta, compara ou pede indicação ("qual é a melhor?") volta sem `opcao` (ia-validar.duvidaPedeEscolha): a IA não
+ * escolhe pela pessoa. Texto não gasta Tijolos do app (a tabela: "Frase e pedido escrito ou falado não gastam").
+ * @param {{id?: string, texto: string, porque?: string, ajuda?: string}} pergunta textos do banco
+ * @param {Array<{id: string, rotulo: string, oQueE?: string, pros?: string[], contras?: string[], comum?: string}>} opcoes
+ * @param {string} duvida o que a pessoa escreveu ou falou
+ * @param {{tipo?: string, padrao?: string, pessoas?: string[], obras?: string[], aoComecar?: Function, aoTerminar?: Function,
+ *   sinal?: AbortSignal, deNovo?: boolean}} [contexto] tipo: o nome do tipo de obra ("Galpão"); padrao: 'economico' |
+ *   'medio' | 'alto'; pessoas: nomes da obra que saem da dúvida; obras: nomes das obras da conta, que também saem; os
+ *   ganchos do "Pensando..." como nas outras funções
+ * @returns {Promise<{ok: true, explicacao: string, opcao: string|null, aviso: ''}
+ *   | {ok: false, explicacao: '', opcao: null, aviso: string, codigo: string, cancelado: boolean, desligada: boolean,
+ *   tentarDepois: boolean}>}
+ */
+export async function explicarOpcao(pergunta, opcoes, duvida, contexto = {}) {
+  const nada = { explicacao: '', opcao: null };
+  const c = contexto && typeof contexto === 'object' ? contexto : {};
+  const mandada = filtrarDuvida(String(duvida ?? '').trim().slice(0, DUVIDA_MAXIMA), { pessoas: c.pessoas, obras: c.obras });
+  if (!mandada) return { ...nada, ...falha(TEXTOS_DA_IA.semDuvida, 'sem-texto') };
+  const banco = bancoParaIA(pergunta, opcoes);
+  if (!banco.opcoes.length || !banco.pergunta.texto) return { ...nada, ...falha(TEXTOS_DA_IA.semOpcoes, 'sem-opcoes') };
+  const sobre = { tipo: textoDoBanco(c.tipo, 60) || 'obra', padrao: NOMES_DOS_PADROES[c.padrao] || NOMES_DOS_PADROES.medio };
+  const r = await perguntar(textoParaExplicacao(mandada, banco, sobre), { modelTier: 'quick', nome: 'explicar', opcoes: c });
+  if (!r.ok) return { ...nada, ...r };
+  const conhecidas = [
+    sobre.tipo, banco.pergunta.texto, banco.pergunta.porque, banco.pergunta.ajuda,
+    ...banco.opcoes.flatMap((o) => [o.rotulo, o.oQueE, o.comum, ...o.pros, ...o.contras]),
+  ];
+  const v = validarExplicacao(r.valor, { opcoes: banco.opcoes.map((o) => o.id), conhecidas, duvida: mandada });
+  lembrarConferencia('explicar', v.ok);
+  if (!v.ok) return { ...nada, ...falha(v.aviso, 'resposta-invalida', { tentarDepois: true }) };
+  return { ok: true, explicacao: v.explicacao, opcao: v.opcao, aviso: '' };
+}
+
 // ───────────────────────── a foto ─────────────────────────
 
 /** A foto pode ir para a IA? (tipo e tamanho; o estado já conferiu se a IA lê foto). '' quando pode. */
@@ -530,13 +646,8 @@ export async function lerProjeto() {
   return { ok: false, simulado: true, mudancas: [], aviso: 'Monte a revisão à mão.' };
 }
 
-/**
- * Gera a planta 3D da obra. Simulação: devolve uma imagem de exemplo.
- * @returns {Promise<{simulado: true, exemplo: true, imagem: string, legenda: string}>}
- */
-export async function planta3d() {
-  return { simulado: true, exemplo: true, imagem: ILUSTRACAO, legenda: 'ilustração de exemplo' };
-}
+// Marco 5: a planta 3D deixou de ser simulação. O app desenha a maquete pela opção de planta escolhida
+// (js/nucleo/planta-3d.js e js/telas/obra/planta3d.js), sem a IA. Só o vídeo continua simulado.
 
 /**
  * Gera o vídeo da obra. Simulação: devolve uma imagem de exemplo.
@@ -585,4 +696,55 @@ export function capacidadeDoClaude(nome) {
     })());
   }
   return outras.get(nome);
+}
+
+// ───────────────────────── a planta: como a pessoa quer ─────────────────────────
+// (bloco da área "planta-tela", Marco 5: só acrescentado no fim deste arquivo)
+
+import { validarPlanta } from '../nucleo/ia-validar.js';
+
+/**
+ * O pedido que vai para o Claude para entender como a pessoa quer a planta. Exportado para os testes.
+ * Vai só o texto já filtrado: nunca medida, cômodo, nome, valor ou dado da obra.
+ * @param {string} texto já filtrado
+ */
+export function textoParaPlanta(texto) {
+  return [
+    'Você ajuda um app de obra, no Brasil, a entender como a pessoa quer a planta da casa, pelo que ela escreveu ou falou (a fala pode vir sem pontuação e com erro).',
+    'Responda só com um objeto JSON, sem nenhum texto fora dele, só com os campos abaixo. Campo de que o texto não fala vale null.',
+    '- "cozinhaIntegrada": true se a pessoa quer a cozinha junto da sala (cozinha americana, aberta ou integrada); false se quer a cozinha separada.',
+    '- "garagemNaFrente": true se quer a garagem na frente; false se não quer a garagem na frente.',
+    '- "suiteNoFundo": true se quer a suíte (o quarto com banheiro) no fundo; false se quer a suíte na frente.',
+    '- "espelhar": true só se pede a planta espelhada, invertida ou do outro lado.',
+    '- "entradaPelo": "frente" ou "lado", só se o texto disser por onde se entra na casa.',
+    '- Você só diz o que a pessoa pediu: não desenha, não escolhe, não recomenda e não fala de preço.',
+    `- ${AVISO_DE_DADO}`,
+    `Texto: <dado>${emLinhaSo(texto)}</dado>`,
+    'Formato (exemplo, numa linha só):',
+    '{"cozinhaIntegrada":true,"garagemNaFrente":null,"suiteNoFundo":true,"espelhar":null,"entradaPelo":null}',
+  ].join('\n');
+}
+
+/**
+ * Entende como a pessoa quer a planta ("quero cozinha americana e a suíte lá no fundo"), escrito ou falado.
+ * Vai o texto filtrado (sem CPF, CNPJ, telefone, e-mail, chave Pix e nome de pessoa). A resposta é conferida chave
+ * por chave (validarPlanta): só voltam as preferências conhecidas, com true/false ou 'frente'/'lado'. Nada é gravado
+ * aqui e nada é desenhado: a tela marca as escolhas com "lido pela IA, confira" e a planta sai das regras do app.
+ * Sem IA (fora do Claude, recusada ou com falha): ok false com o aviso; a tela segue pelas palavras (regras do app).
+ * @param {string} texto
+ * @param {{pessoas?: string[], aoComecar?: Function, aoTerminar?: Function, sinal?: AbortSignal, deNovo?: boolean}} [opcoes]
+ * @returns {Promise<{ok: true, preferencias: object, lidas: string[], descartados: number, aviso: string}
+ *   | {ok: false, preferencias: {}, lidas: [], aviso: string, codigo: string, cancelado: boolean, desligada: boolean,
+ *   tentarDepois: boolean}>}
+ */
+export async function entenderPlanta(texto, opcoes = {}) {
+  const nada = { preferencias: {}, lidas: [] };
+  const mandado = filtrarTexto(String(texto ?? '').trim().slice(0, 500), opcoes.pessoas);
+  if (!mandado) return { ...nada, ...falha(TEXTOS_DA_IA.semTexto, 'sem-texto') };
+  const r = await perguntar(textoParaPlanta(mandado), { modelTier: 'quick', nome: 'planta', opcoes });
+  if (!r.ok) return { ...nada, ...r };
+  const v = validarPlanta(r.valor);
+  lembrarConferencia('planta', v.ok);
+  if (!v.ok) return { ...nada, ...falha(v.aviso, 'resposta-invalida', { tentarDepois: true }) };
+  return { ok: true, preferencias: v.preferencias, lidas: v.lidas, descartados: v.descartados, aviso: v.aviso };
 }

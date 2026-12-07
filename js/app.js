@@ -7,7 +7,7 @@ import * as ui from './ui.js';
 import * as sessao from './sessao.js';
 import * as permissoes from './permissoes.js';
 import * as acesso from './acesso.js';
-import { lerInstalacao } from './instalacao.js';
+import { lerInstalacao, parteLigada } from './instalacao.js';
 import * as conteudo from './conteudo.js';
 import * as aparelho from './aparelho.js';
 import { entrarSoComNome } from './servicos/auth.js';
@@ -17,6 +17,7 @@ import * as tempo from './tempo.js';
 import './compartilhar.js'; // o texto para copiar quando o WhatsApp não abre dentro do Claude
 import * as marca from './marca.js';
 import * as sync from './servicos/sync.js';
+import { simboloDaRota } from './grupos.js';
 
 const { html } = ui;
 
@@ -27,7 +28,7 @@ export const EXEMPLO_PELA_OBRA = 'obra';
 export const AREAS = Object.freeze([
   'inicio', 'entrar', 'obra', 'compras', 'mensagens', 'fotos', 'equipe', 'revisoes', 'pessoas',
   'fechamento', 'fiscal', 'documentos', 'vida', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
-  'fontes', 'estilos',
+  'fontes', 'estilos', 'detalhar',
 ]);
 
 /** Abas da barra de baixo da obra. `areas`: arquivos de js/telas/ cujas rotas acendem a aba. */
@@ -96,7 +97,8 @@ const ROTA_DE_CONVITE = /^convite-[a-z0-9]+-[a-z]+$/;
 
 // aoAbrir: funções que as áreas pedem para rodar uma vez quando o app abre (depois da primeira tela).
 // foraDaFuncao: a tela "Esta parte não é da sua função" (exportada pela área fiscal como naoEDaSuaFuncao).
-const registro = { rotas: [], documentos: [], aoAbrir: [], foraDaFuncao: null };
+// blocos: partes simuladas dentro de uma tela que não é simulada (o vídeo por IA dentro da tela da planta 3D, Marco 5).
+const registro = { rotas: [], documentos: [], blocos: [], aoAbrir: [], foraDaFuncao: null };
 let carregado = null;
 
 const elTopo = () => document.getElementById('topo');
@@ -187,6 +189,20 @@ function registrarDocumento(area, def) {
   registro.documentos.push({ ...def, area, simulado: def.simulado === true, exemplo: marcaDeExemplo(def.exemplo) });
 }
 
+/**
+ * Parte simulada (ou de exemplo) dentro de uma tela de verdade: { id, titulo, rota (o padrão da rota onde fica),
+ * seletor (o elemento que leva o selo), simulado, exemplo }. Entra na lista única de simulados (critério 18).
+ */
+function registrarBloco(area, def) {
+  const ok = def && typeof def.id === 'string' && typeof def.titulo === 'string' && def.rota instanceof RegExp
+    && typeof def.seletor === 'string' && def.seletor;
+  if (!ok) {
+    console.error(`Bloco simulado inválido em js/telas/${area}.js: precisa de id, titulo, rota (RegExp) e seletor.`, def);
+    return;
+  }
+  registro.blocos.push({ ...def, area, simulado: def.simulado === true, exemplo: marcaDeExemplo(def.exemplo) });
+}
+
 function carregarTelas() {
   if (!carregado) {
     const fontes = [...AREAS.map((a) => ({ area: a, caminho: `./telas/${a}.js` })), { area: 'config', caminho: './config.js' }];
@@ -199,6 +215,7 @@ function carregarTelas() {
         }
         for (const def of r.value.rotas || []) registrarRota(area, def);
         for (const def of r.value.documentos || []) registrarDocumento(area, def);
+        for (const def of r.value.blocos || []) registrarBloco(area, def);
         if (typeof r.value.aoAbrir === 'function') registro.aoAbrir.push({ area, fn: r.value.aoAbrir });
         if (typeof r.value.naoEDaSuaFuncao === 'function' && !registro.foraDaFuncao) registro.foraDaFuncao = r.value.naoEDaSuaFuncao;
       });
@@ -220,17 +237,22 @@ export async function documentos() {
 }
 
 /**
- * Lista única do que é simulado ou usa dado de exemplo: rotas e geradores de documento.
+ * Lista única do que é simulado ou usa dado de exemplo: rotas, geradores de documento e blocos dentro de uma tela.
  * O teste percorre esta lista conferindo o selo em cada um.
- * @returns {Promise<{tipo: 'rota'|'documento', id: string, titulo: string, simulado: boolean, exemplo: boolean|string, area: string}[]>}
+ * @returns {Promise<{tipo: 'rota'|'documento'|'bloco', id: string, titulo: string, simulado: boolean, exemplo: boolean|string,
+ *   area: string, rota?: string, seletor?: string}[]>}
  *   para rota, `id` é o texto do padrão (padrao.source). `exemplo` pode ser true, um texto para o selo
- *   ou 'obra' (a marca aparece conforme a obra aberta: js/nucleo/orcamento.js, obraUsaExemplo).
+ *   ou 'obra' (a marca aparece conforme a obra aberta: js/nucleo/orcamento.js, obraUsaExemplo). Para bloco, `rota` é
+ *   o padrão da tela onde ele fica e `seletor`, o elemento que leva o selo.
  */
 export async function simulados() {
   await carregarTelas();
   return [
     ...registro.rotas.filter((r) => r.simulado || r.exemplo).map((r) => ({ tipo: 'rota', id: r.padrao.source, titulo: r.titulo, simulado: r.simulado, exemplo: r.exemplo, area: r.area })),
     ...registro.documentos.filter((d) => d.simulado || d.exemplo).map((d) => ({ tipo: 'documento', id: d.id, titulo: d.titulo, simulado: d.simulado, exemplo: d.exemplo, area: d.area })),
+    ...registro.blocos.filter((b) => b.simulado || b.exemplo).map((b) => ({
+      tipo: 'bloco', id: b.id, titulo: b.titulo, simulado: b.simulado, exemplo: b.exemplo, area: b.area, rota: b.rota.source, seletor: b.seletor,
+    })),
   ];
 }
 
@@ -300,6 +322,8 @@ export function atualizar() {
 
 function acharRota(rota) {
   for (const def of registro.rotas) {
+    // Tela de uma parte desligada na instalação (a Planta 3D fora do MVP): como se não existisse.
+    if (def.parte && !parteLigada(def.parte)) continue;
     const m = def.padrao.exec(rota);
     if (m) return { def, grupos: m.slice(1) };
   }
@@ -545,7 +569,7 @@ function mostrarEsperaDoConteudo(rota) {
   esconderBarra();
   delete elTela().dataset.rota; // a tela anterior (a de entrar, por exemplo) já saiu
   const raiz = novaRaiz();
-  raiz.innerHTML = html`<div data-espera-do-conteudo role="status">${ui.vazio({ icone: 'obra', titulo: 'Carregando o conteúdo da obra…', texto: 'Só na primeira vez. Pode levar alguns segundos.' })}</div>`.toString();
+  raiz.innerHTML = html`<div data-espera-do-conteudo role="status">${ui.vazio({ icone: 'obra', titulo: 'Carregando o conteúdo da obra…', texto: 'Só na primeira vez. Pode levar alguns segundos.', semAcao: true })}</div>`.toString();
   trocarRaiz(raiz, 0);
 }
 
@@ -735,9 +759,18 @@ function abaAtiva(def, rota, obraId, abas = ABAS_DA_OBRA) {
   return porArea ? porArea.id : 'mais';
 }
 
+/**
+ * Sem pulo na abertura (achado M-3 da conferência do Painel da obra): lib/goi-tema.js guarda a altura do cabeçalho da
+ * tela inicial antes do primeiro desenho; o primeiro cabeçalho de verdade tira a reserva.
+ */
+function tirarReservaDoTopo() {
+  document.documentElement.removeAttribute('data-reserva-topo');
+}
+
 async function desenharCasca() {
   if (!atual || !atual.perm) {
     elTopo().innerHTML = '';
+    tirarReservaDoTopo();
     esconderBarra();
     return;
   }
@@ -774,6 +807,7 @@ async function desenharCasca() {
   elTopo().classList.toggle('topo-proprio', Boolean(proprio));
   if (semCasca) {
     elTopo().innerHTML = html`${modoMemoria}`.toString();
+    tirarReservaDoTopo();
   } else if (proprio) {
     let feito = null;
     try {
@@ -783,6 +817,7 @@ async function desenharCasca() {
     }
     if (!atual || atual.rota !== rota) return;
     elTopo().innerHTML = html`${feito ? feito.html : ''}${modoMemoria}`.toString();
+    tirarReservaDoTopo();
     if (feito && feito.acoes) ui.ligar(elTopo(), feito.acoes);
   } else {
     // Limpeza visual (06/12/2026): a primeira linha fica só com voltar, início e o título (cabe numa linha em 360 px);
@@ -793,12 +828,16 @@ async function desenharCasca() {
       ? html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: ${perm.saldo}" title="Tijolos do app: créditos de uso do app">${ui.icone('tijolos')}<span data-saldo>${perm.saldo}</span></a>`
       : '';
     const comFaixa = Boolean(selos.length || naObra);
+    // Cara nova (06/12/2026): o símbolo da função da tela, na cor do grupo, ao lado do título (o mesmo da grade, da tela
+    // de grupo e do menu "Mais"). A primeira tela tem o cabeçalho dela; a de entrar e as sem função não têm símbolo.
+    const simbolo = def && !noInicio ? simboloDaRota(def.padrao.source, def.area, def.menu && def.menu.icone) : null;
     elTopo().innerHTML = html`
       <div class="topo-linha">
         ${noInicio
           ? html`<div class="topo-marca">${ui.logo()}</div>`
           // Um toque volta para a tela inicial, de qualquer tela (decisão do dono, 06/12/2026).
           : html`${ui.botaoIcone({ rotulo: 'Voltar', icone: 'voltar', acao: 'voltar' })}<a class="botao-icone topo-casa" href="#inicio" aria-label="Início" title="Início" data-casa>${ui.icone('inicio')}</a>`}
+        ${simbolo ? html`<span class="topo-simbolo azulejo g-${ui.familiaDoIcone(simbolo)}" data-simbolo-da-tela="${simbolo}">${ui.icone(simbolo)}</span>` : ''}
         <div class="topo-titulos">
           ${naObra ? html`<p class="rotulo topo-obra">${perm.obra.nome || 'Obra'}</p>` : ''}
           <h1 class="topo-titulo${noInicio ? ' topo-titulo-marca' : ''}">${titulo}</h1>
@@ -817,6 +856,7 @@ async function desenharCasca() {
       </div>` : ''}
       ${persona}
       ${modoMemoria}`.toString();
+    tirarReservaDoTopo();
   }
 
   const barra = elBarra();

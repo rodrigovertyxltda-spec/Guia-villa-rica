@@ -12,7 +12,7 @@ function renderEstimativa(ctx) {
   return html`<div class="pilha fiscal" data-estimativa-de-impostos>
     <p class="fiscal-frase" data-aviso-estimativa>${AVISO_ESTIMATIVA_DE_IMPOSTOS}</p>
     ${ctx.pode('convidar')
-    ? botao({ rotulo: 'Convidar o contador', href: `#obra-${ctx.obraId}-convidar`, icone: 'pessoa', largo: true, dados: { 'convidar-contador': '1' } })
+    ? botao({ rotulo: 'Convidar o contador', href: `#obra-${ctx.obraId}-convidar`, icone: 'convite', largo: true, dados: { 'convidar-contador': '1' } })
     : ''}
     ${botao({ rotulo: 'Voltar para Notas e contador', href: `#${rotaFiscal(ctx.obraId)}`, tipo: 'texto', largo: true })}
   </div>`;
@@ -27,11 +27,12 @@ async function renderContadores(ctx) {
     ? lista(contadores.map((c) => ({
       titulo: c.nome || 'Contador de exemplo',
       sub: [c.especialidade, typeof c.distanciaKm === 'number' ? `a ${c.distanciaKm} km` : ''].filter(Boolean).join(' · '),
-      icone: 'pessoa',
+      avatar: c.nome || '',
+      avatarGrupo: 'dinheiro',
       selos: selo('simulacao', 'exemplo'),
     })))
     : html`<p class="mudo">Nenhum contador de exemplo.</p>`}
-    ${ctx.pode('convidar') ? botao({ rotulo: 'Convidar o seu contador', href: `#obra-${ctx.obraId}-convidar`, icone: 'pessoa', tipo: 'secundario', largo: true }) : ''}
+    ${ctx.pode('convidar') ? botao({ rotulo: 'Convidar o seu contador', href: `#obra-${ctx.obraId}-convidar`, icone: 'convite', tipo: 'secundario', largo: true }) : ''}
     ${botao({ rotulo: 'Voltar para Notas e contador', href: `#${rotaFiscal(ctx.obraId)}`, tipo: 'texto', largo: true })}
   </div>`;
 }

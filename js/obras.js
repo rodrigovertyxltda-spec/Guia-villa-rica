@@ -9,7 +9,7 @@ import * as bases from './bases.js';
 import * as precos from './servicos/precos.js';
 import * as tempo from './tempo.js';
 import {
-  interpretar, completar, estimar, montarLivre, camposDoModelo, registrosDoExemplo, avisosDasMedidas, TIPOS_COM_MODELO,
+  interpretar, completar, montarLivre, camposDoModelo, registrosDoExemplo, avisosDasMedidas, TIPOS_COM_MODELO,
 } from './nucleo/estimador.js';
 import { orcamentoDaObra, orcadoPorEtapa, obraUsaExemplo } from './nucleo/orcamento.js';
 import { avancoDaObra, fimPrevistoDaObra } from './nucleo/cronograma.js';
@@ -17,6 +17,10 @@ import { DIA_DE_FECHAMENTO_PADRAO } from './nucleo/datas.js';
 import { UFS, PADROES } from './nucleo/modelo.js';
 import { formatarQuantidade, lerQuantidade } from './nucleo/dinheiro.js';
 import { avisoDoCusto } from './nucleo/referencias.js';
+import {
+  estimarComEscolhas, orcamentoComEscolhas, detalhesGuardaveis, escolhasDaObra, camposDasRespostas, campoDigitadoVence, mesmasRespostas,
+  mesmaLista,
+} from './nucleo/detalhes.js';
 
 const CHAVE_DO_RASCUNHO = 'rascunho-da-obra';
 const TAMANHO_DA_FRASE = 300;
@@ -97,6 +101,9 @@ export function guardarRascunho(rascunho) {
   }
   const lazer = lazerGuardavel(rascunho.lazer);
   if (lazer) guardado.lazer = lazer;
+  // As escolhas do "Detalhar a obra" que vieram da calculadora ({ versao, respostas }): a obra nasce com elas.
+  const detalhes = detalhesGuardaveis(rascunho.detalhes);
+  if (detalhes) guardado.detalhes = detalhes;
   dados.local.gravar(CHAVE_DO_RASCUNHO, guardado);
   return lerGuardado(guardado);
 }
@@ -112,13 +119,18 @@ function lerGuardado(guardado) {
   }
   const lazer = lazerGuardavel(guardado.lazer);
   if (lazer) lido.lazer = lazer;
+  const detalhes = detalhesGuardaveis(guardado.detalhes);
+  if (detalhes) lido.detalhes = detalhes;
   return lido;
 }
 
 /** De onde pode vir o "entendido" guardado no rascunho. */
 const ORIGENS_DO_ENTENDIDO = Object.freeze(['ia', 'calculadora']);
 
-/** @returns {{frase: string, tipo: string|null, respostas?: object, entendido?: object, origem?: 'ia'|'calculadora'}|null} */
+/**
+ * @returns {{frase: string, tipo: string|null, respostas?: object, entendido?: object, origem?: 'ia'|'calculadora',
+ *   detalhes?: {versao: number, respostas: Record<string, string>}}|null} detalhes: as escolhas do "Detalhar a obra"
+ */
 export function rascunho() {
   const guardado = dados.local.ler(CHAVE_DO_RASCUNHO);
   if (!guardado || typeof guardado.frase !== 'string' || !guardado.frase.trim()) return null;
@@ -355,14 +367,89 @@ function limpar(texto, maximo) {
   return String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, maximo);
 }
 
+const SEM_O_BANCO = 'Não deu para ler as perguntas do "Detalhar a obra". Confira a internet e tente de novo.';
+
+/**
+ * Os parâmetros do pedido com as escolhas do "Detalhar a obra": parametros.detalhes, ou pedido.detalhes quando a
+ * tela manda as escolhas à parte. completar() guarda só o formato { versao, respostas }.
+ * @param {{parametros?: object, detalhes?: unknown}} pedido
+ * @returns {object}
+ */
+function parametrosDoPedido(pedido) {
+  const parametros = pedido?.parametros && typeof pedido.parametros === 'object' ? pedido.parametros : {};
+  if (parametros.detalhes !== undefined || pedido?.detalhes === undefined) return parametros;
+  return { ...parametros, detalhes: pedido.detalhes };
+}
+
+/**
+ * A estimativa com as escolhas guardadas em parametros.detalhes (a mesma conta da calculadora e da conversa:
+ * js/nucleo/detalhes.js). Obra sem escolhas: a estimativa de sempre. Com escolhas e sem o banco de perguntas: null,
+ * para a obra não nascer com um preço diferente do que a pessoa viu.
+ * @param {object} parametros já conferidos (completar)
+ * @param {object} outras bases do estimador (composicoes, modelo, novoId, hoje, agora, obra, contexto)
+ * @returns {Promise<object|null>}
+ */
+async function estimarComAsEscolhas(parametros, outras) {
+  const comEscolhas = detalhesGuardaveis(parametros?.detalhes) !== null;
+  const banco = comEscolhas ? await bases.detalhesOuNada() : null;
+  if (comEscolhas && !banco) return null;
+  return estimarComEscolhas(parametros, { ...outras, detalhes: banco });
+}
+
+const temValor = (v) => v !== undefined && v !== null && v !== '';
+
+/**
+ * O número que a pessoa deixou na conferência vence a resposta do "Detalhar a obra" (detalhes.campoDigitadoVence):
+ * a resposta cujo campo não bate com o que veio da tela sai das escolhas, e a obra nasce com o número que a pessoa
+ * viu e confirmou (achado da conferência, 06/12/2026). Sem escolhas ou sem o banco, nada muda.
+ * @param {Record<string, unknown>} entrada os parâmetros como vieram da tela (antes de completar)
+ * @param {Record<string, unknown>} parametros já conferidos (completar)
+ * @param {object} modelo
+ * @returns {Promise<{parametros: Record<string, unknown>, tiradas: object[]}>}
+ */
+async function campoDaConferenciaVence(entrada, parametros, modelo) {
+  const guardados = detalhesGuardaveis(parametros?.detalhes);
+  if (!guardados) return { parametros, tiradas: [] };
+  const banco = await bases.detalhesOuNada();
+  if (!banco) return { parametros, tiradas: [] };
+  const digitados = Object.keys(entrada || {}).filter((c) => c !== 'detalhes' && c !== 'tipo' && temValor(entrada[c]));
+  const r = campoDigitadoVence(modelo, parametros, guardados.respostas, parametros.padrao, banco, digitados);
+  if (!r.tiradas.length) return { parametros, tiradas: [] };
+  const novos = { ...parametros };
+  if (Object.keys(r.respostas).length) novos.detalhes = { versao: guardados.versao, respostas: r.respostas };
+  else delete novos.detalhes;
+  return { parametros: novos, tiradas: r.tiradas };
+}
+
+/**
+ * Os campos que as respostas do "Detalhar a obra" mudam (pé-direito, altura do muro, fundura da piscina...), para a
+ * conferência mostrar o número da resposta e marcar "Da sua resposta" (detalhes.camposDasRespostas). Só os campos do
+ * modelo. Vazio sem escolhas ou sem o banco.
+ * @param {object} modelo
+ * @param {Record<string, unknown>} parametros os da conferência
+ * @param {{versao: number, respostas: Record<string, string>}} detalhes
+ * @returns {Promise<Record<string, {valor: number|boolean, pergunta: string, opcao: string, rotulo: string}>>}
+ */
+export async function camposDasEscolhas(modelo, parametros, detalhes) {
+  const guardados = detalhesGuardaveis(detalhes);
+  if (!guardados || !modelo) return {};
+  const banco = await bases.detalhesOuNada();
+  if (!banco) return {};
+  const campos = camposDasRespostas(modelo, { ...parametros, tipo: modelo.tipo }, guardados.respostas, parametros?.padrao, banco);
+  const doModelo = new Set((modelo.campos || []).map((c) => c.campo));
+  return Object.fromEntries(Object.entries(campos).filter(([campo]) => doModelo.has(campo)));
+}
+
 /**
  * Cria a obra pela estimativa: gasta os Tijolos da ação "estimativa" e grava, em uma transação só,
  * a casa, a obra, o titular, os locais, as etapas, os itens e a R00 de cada disciplina.
  * Se a gravação falhar, os Tijolos voltam para a conta.
- * @param {{conta: object, frase?: string, nome?: string, cidade?: string, uf?: string, parametros: object}} pedido
- *   parametros: { tipo, …medidas, padrao } como saíram da tela de confirmação.
+ * @param {{conta: object, frase?: string, nome?: string, cidade?: string, uf?: string, parametros: object, detalhes?: object}} pedido
+ *   parametros: { tipo, …medidas, padrao, detalhes? } como saíram da tela de confirmação. detalhes: as escolhas do
+ *   "Detalhar a obra" ({ versao, respostas }), em parametros.detalhes ou à parte em pedido.detalhes; ficam guardadas na
+ *   obra e entram no preço pela mesma conta da calculadora (js/nucleo/detalhes.js).
  * @returns {Promise<{ok: true, obra: object, estimativa: object, gasto: object}
- *   | {ok: false, motivo: 'sem-conta'|'sem-modelo'|'nao-lido'|'faltou'|'fora-da-faixa'|'tijolos'|string, texto: string,
+ *   | {ok: false, motivo: 'sem-conta'|'sem-modelo'|'nao-lido'|'faltou'|'fora-da-faixa'|'sem-banco'|'tijolos'|string, texto: string,
  *     faltou?: string[], campos?: string[], folha?: object|null, avisado?: boolean}>}
  *   Número ilegível ou fora da faixa do modelo recusa antes de gastar Tijolos (campos: os que a pessoa precisa corrigir).
  *   avisado: a folha de trava (sem Tijolos) ou o aviso da recusa já apareceu na tela (permissoes.fazerComCusto).
@@ -372,7 +459,8 @@ export async function criarObra(pedido) {
   if (!conta || !dados.idValido(conta.id)) return { ok: false, motivo: 'sem-conta', texto: 'Entre na sua conta para criar a obra.' };
   const modelo = await bases.modelo(pedido.parametros?.tipo);
   if (!modelo) return { ok: false, motivo: 'sem-modelo', texto: 'Escolha o tipo de obra.' };
-  const conferido = completar(pedido.parametros, modelo);
+  const entrada = parametrosDoPedido(pedido);
+  const conferido = completar(entrada, modelo);
   const definicao = (campo) => modelo.campos.find((c) => c.campo === campo);
   // Número que não deu para ler ou fora da faixa do modelo não vira outro número escondido: a obra não nasce e a
   // pessoa vê o que corrigir (achado da conferência do Marco 1).
@@ -398,7 +486,9 @@ export async function criarObra(pedido) {
   const obraId = dados.novoId();
   const tabelaPrecos = { regiao: (await precos.tabelaInteira()).regiao, mes };
   const contexto = await bases.contextoDaObra({ padrao: conferido.parametros.padrao, tabelaPrecos });
-  const estimativa = estimar(conferido.parametros, {
+  // O número da conferência vence a resposta da conversa: a obra nasce com o que a pessoa viu e confirmou.
+  const { parametros: conciliados, tiradas } = await campoDaConferenciaVence(entrada, conferido.parametros, modelo);
+  const estimativa = await estimarComAsEscolhas(conciliados, {
     composicoes: await bases.composicoes(),
     modelo,
     novoId: dados.novoId,
@@ -407,8 +497,9 @@ export async function criarObra(pedido) {
     obra: obraId,
     contexto,
   });
+  if (!estimativa) return { ok: false, motivo: 'sem-banco', texto: SEM_O_BANCO };
 
-  return gravarObraNova({
+  const feito = await gravarObraNova({
     obraId,
     conta,
     estimativa,
@@ -420,32 +511,41 @@ export async function criarObra(pedido) {
     padrao: estimativa.parametros.padrao,
     historico: 'criou a obra pela estimativa do app',
   });
+  return feito.ok && tiradas.length ? { ...feito, escolhasTiradas: tiradas } : feito;
 }
 
 /**
  * Prévia do custo, para a tela de conferência (antes de criar, sem gravar nada e sem gastar): monta a estimativa
  * com os parâmetros da tela, soma pela tabela de preços e compara com a referência de custo por m² do tipo e do padrão
  * (dados/referencias.json). Referência, nunca regra: o aviso não trava nada.
+ * Com as escolhas do "Detalhar a obra" (detalhes), a conta é a mesma de criarObra: o aviso aparece antes de gastar,
+ * não só na obra criada (achado da conferência das contas, 06/12/2026).
  * @param {Record<string, unknown>} parametros { tipo, …medidas, padrao } como estão na tela
+ * @param {{versao: number, respostas: Record<string, string>}|null} [detalhes] as escolhas que vão com a obra
  * @returns {Promise<{total: number, aviso: object|null, campo: string|null}|null>} null quando ainda falta medida ou não
  *   deu para montar. campo: o campo da base do custo (área, pessoas, comprimento), para o atalho "Mudar …".
  */
-export async function previaDoCusto(parametros) {
+export async function previaDoCusto(parametros, detalhes = null) {
   try {
     const modelo = await bases.modelo(parametros?.tipo);
     if (!modelo) return null;
-    const conferido = completar(parametros, modelo);
+    const entrada = parametrosDoPedido({ parametros, ...(detalhes ? { detalhes } : {}) });
+    const conferido = completar(entrada, modelo);
     if (conferido.naoLido.length || conferido.faltou.length || conferido.ajustado.length) return null;
     const mes = await precos.mesAtual();
     const tabelaPrecos = { regiao: (await precos.tabelaInteira()).regiao, mes };
     const contexto = await bases.contextoDaObra({ padrao: conferido.parametros.padrao, tabelaPrecos });
+    const { parametros: conciliados } = await campoDaConferenciaVence(entrada, conferido.parametros, modelo);
     let n = 0;
-    const estimativa = estimar(conferido.parametros, {
+    const estimativa = await estimarComAsEscolhas(conciliados, {
       composicoes: await bases.composicoes(), modelo, novoId: () => `previa${(n += 1)}`, hoje: tempo.diaLocal(), agora: tempo.agora(), obra: 'previa', contexto,
     });
-    const total = orcamentoDaObra(estimativa.itens, contexto).total;
+    if (!estimativa) return null;
+    const total = orcamentoComEscolhas(estimativa, contexto).total;
     const referencias = await bases.referencias().catch(() => null);
-    const aviso = referencias ? avisoDoCusto({ tipo: estimativa.tipo, padrao: conferido.parametros.padrao, total, parametros: conferido.parametros }, referencias) : null;
+    // Com as escolhas do "Detalhar a obra" (o muro de 3 m, o portão): as medidas que a estimativa usou.
+    const usados = estimativa.parametros || conferido.parametros;
+    const aviso = referencias ? avisoDoCusto({ tipo: estimativa.tipo, padrao: usados.padrao, total, parametros: usados }, referencias) : null;
     // O campo que a pessoa muda para corrigir: o primeiro nome da base do tipo ("area", "pessoas", "comprimento * altura").
     const base = String(referencias?.custoPorM2?.tipos?.[estimativa.tipo]?.base || '');
     const campo = (base.match(/[A-Za-z]+/) || [null])[0];
@@ -512,9 +612,10 @@ export async function criarObraLivre(pedido) {
  */
 async function gravarObraNova({ obraId, conta, estimativa, pedido, frase, tabelaPrecos, tipo, area, padrao, historico }) {
   const uf = UFS.includes(pedido.uf) ? pedido.uf : '';
-  // Em nome de quem saem as notas (seção 5.9): o que a pessoa informou na confirmação; sem nome, o da conta.
+  // Em nome de quem saem as notas (seção 5.9): só o que veio no pedido. A tela de criar não pergunta mais; vazio, o
+  // Comprei pergunta na primeira compra e Notas tem "Informar os dados da nota" (conferência da junção A1, 07/12/2026).
   const notaEm = {
-    nome: limpar(pedido.notaEm?.nome, TAMANHO_DO_NOME_DA_NOTA) || conta.nome || '',
+    nome: limpar(pedido.notaEm?.nome, TAMANHO_DO_NOME_DA_NOTA),
     documento: limpar(pedido.notaEm?.documento, TAMANHO_DO_DOCUMENTO_DA_NOTA),
   };
   const casa = {
@@ -606,24 +707,43 @@ export async function carregarObraDeExemplo(conta) {
 // ───────────────────────── resumo ─────────────────────────
 
 /**
+ * As escolhas do "Detalhar a obra" guardadas na obra (obra.parametros.detalhes), aplicadas de novo pela regra do banco
+ * (detalhes.escolhasDaObra): a faixa por serviço, os avisos e as linhas de "preço aproximado" e "sem preço de
+ * referência". null para obra sem escolhas, sem modelo, ou quando o banco não deu para ler (aí a faixa é a de sempre).
+ * Quem mostra é a tela, só para quem pode ver preços.
+ * @param {object} obra documento da obra
+ * @returns {Promise<ReturnType<typeof escolhasDaObra>>}
+ */
+export async function escolhasGuardadas(obra) {
+  if (!detalhesGuardaveis(obra?.parametros?.detalhes)) return null;
+  const tipo = obra.parametros.tipo ?? obra.tipo;
+  const [modelo, banco] = await Promise.all([bases.modelo(tipo).catch(() => null), bases.detalhesOuNada()]);
+  if (!modelo || !banco) return null;
+  return escolhasDaObra(obra, { modelo, detalhes: banco });
+}
+
+/**
  * Números do resumo da obra: orçamento, faixa, quanto está confirmado, avanço e contagens.
+ * A faixa usa as escolhas do "Detalhar a obra" guardadas na obra (`escolhas`): a mesma da calculadora e da conversa.
  * @param {object} obra documento da obra
  * @returns {Promise<{orcamento: object, exemplo: boolean, mes: string|null, contexto: object, locais: object[], etapas: object[],
  *   listaDeItens: object[], itens: number, materiais: number, maoDeObra: number, estimados: number, revisoes: object[], avanco: number,
- *   inicioPrevisto: string|null, fimPrevisto: string|null, temEstrutural: boolean}>}
+ *   inicioPrevisto: string|null, fimPrevisto: string|null, temEstrutural: boolean, escolhas: object|null}>}
  */
 export async function resumoDaObra(obra) {
-  const [locais, etapas, itens, revisoes, contexto] = await Promise.all([
+  const [locais, etapas, itens, revisoes, contexto, escolhas] = await Promise.all([
     dados.listar('locais', { obra: obra.id, ordem: 'ordem' }),
     dados.listar('etapas', { obra: obra.id, ordem: 'ordem' }),
     dados.listar('itens', { obra: obra.id }),
     dados.listar('revisoes', { obra: obra.id }),
     bases.contextoDaObra(obra),
+    escolhasGuardadas(obra),
   ]);
   const ativos = itens.filter((i) => i.ativo !== false);
-  const orcamento = orcamentoDaObra(itens, contexto);
+  const orcamento = orcamentoDaObra(itens, contexto, { etapas, faixas: escolhas?.faixas });
   return {
     orcamento,
+    escolhas,
     exemplo: obraUsaExemplo(obra),
     mes: contexto.mes,
     contexto,
@@ -641,6 +761,265 @@ export async function resumoDaObra(obra) {
     fimPrevisto: fimPrevistoDaObra(etapas),
     temEstrutural: etapas.some((e) => e.estrutural === true),
   };
+}
+
+// ───────────────────────── "Detalhar a obra" numa obra já criada ─────────────────────────
+// Decisão (tela "Detalhar a obra", 06/12/2026): "Aplicar no orçamento" estima a obra de novo com as escolhas, pela
+// mesma conta de criar a obra (estimarComEscolhas) e pela mesma porta de custo ('estimativa'). Só troca a lista da obra
+// quando nada mexeu nela depois da estimativa: sem revisão nem ajuste, sem preço informado, sem item confirmado, sem
+// compra, pedido, cotação, pagamento, medição, foto ou combinado, e com as etapas sem andamento. Assim nada que alguém
+// fez some calado. Obra que já andou: a tela avisa o que achou e oferece só guardar as escolhas
+// (obras.detalhesGuardados), sem mexer no orçamento; o orçamento dessa obra muda por revisão, como sempre.
+
+/** Registros que, quando a obra tem, mostram que ela já andou depois da estimativa: [coleção, um, vários]. */
+const REGISTROS_QUE_MEXEM = Object.freeze([
+  ['compras', 'compra registrada', 'compras registradas'],
+  ['pedidos', 'pedido de material', 'pedidos de material'],
+  ['cotacoes', 'cotação', 'cotações'],
+  ['pagamentos', 'pagamento', 'pagamentos'],
+  ['medicoes', 'medição', 'medições'],
+  ['fotos', 'foto', 'fotos'],
+  ['combinados', 'combinado com a equipe', 'combinados com a equipe'],
+]);
+
+/**
+ * O que já mexeu na obra depois da estimativa (função pura: recebe os documentos da obra já lidos). Cada linha diz o
+ * que foi achado, para o aviso da tela. Vazio: a lista da obra ainda é a da estimativa e pode ser trocada.
+ * @param {{revisoes?: object[], itens?: object[], etapas?: object[], compras?: object[], pedidos?: object[],
+ *   cotacoes?: object[], pagamentos?: object[], medicoes?: object[], fotos?: object[], combinados?: object[]}} lido
+ * @returns {{mexido: boolean, linhas: Array<{chave: string, quantos: number, texto: string}>}}
+ */
+export function oQueJaMexeu(lido = {}) {
+  const linhas = [];
+  const por = (chave, quantos, um, varios) => {
+    if (quantos > 0) linhas.push({ chave, quantos, texto: `${quantos} ${quantos === 1 ? um : varios}` });
+  };
+  const revisoes = (lido.revisoes || []).filter(valido).filter((r) => r.tipo !== 'estimativa');
+  por('revisoes', revisoes.length, 'revisão ou ajuste do orçamento', 'revisões ou ajustes do orçamento');
+  const itens = (lido.itens || []).filter(valido);
+  por('precos', itens.filter((i) => typeof i.precoInformado === 'number').length, 'preço informado à mão', 'preços informados à mão');
+  por('confirmados', itens.filter((i) => i.origem === 'confirmado').length, 'item confirmado pelo projeto', 'itens confirmados pelo projeto');
+  por('retirados', itens.filter((i) => i.ativo === false).length, 'item retirado da lista', 'itens retirados da lista');
+  const etapas = (lido.etapas || []).filter(valido).filter((e) => (Number(e.percentual) || 0) > 0 || (e.situacao && e.situacao !== 'nao-iniciada'));
+  por('etapas', etapas.length, 'etapa com andamento', 'etapas com andamento');
+  for (const [colecao, um, varios] of REGISTROS_QUE_MEXEM) por(colecao, (lido[colecao] || []).filter(valido).length, um, varios);
+  return { mexido: linhas.length > 0, linhas };
+}
+
+/** O que a tela e aplicarEscolhasNaObra dizem quando as escolhas já são as do orçamento. */
+export const JA_NO_ORCAMENTO = 'Estas escolhas já estão no orçamento.';
+
+/**
+ * O que a tela e aplicarEscolhasNaObra dizem quando as respostas são outras, mas o orçamento ficaria igual (as opções
+ * que "já estão na conta"): o mesmo total, a mesma faixa e a mesma lista de material.
+ */
+export const NAO_MUDA_O_ORCAMENTO = 'Estas escolhas não mudam o orçamento: o total, a faixa e a lista de material ficam iguais.';
+
+/** Uma marca curta das respostas (para a chave do gasto: a mesma aplicação não é paga duas vezes). */
+function marcaDasRespostas(respostas) {
+  const texto = JSON.stringify(Object.keys(respostas).sort().map((k) => [k, respostas[k]]));
+  let h = 5381;
+  for (let i = 0; i < texto.length; i += 1) h = ((h * 33) ^ texto.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+/** Lê a obra inteira que a aplicação precisa (a obra, a casa e o que pode ter mexido). */
+async function lerParaAplicar(obraId) {
+  const obra = await dados.ler('obras', obraId);
+  if (!obra || obra.removido) return null;
+  const daObra = (colecao) => dados.listar(colecao, { obra: obraId });
+  const colecoes = ['locais', 'etapas', 'itens', 'revisoes', ...REGISTROS_QUE_MEXEM.map(([c]) => c)];
+  const listas = await Promise.all(colecoes.map(daObra));
+  const lido = Object.fromEntries(colecoes.map((c, i) => [c, listas[i]]));
+  const casa = obra.casa ? await dados.ler('casas', obra.casa) : null;
+  return { obra, casa, lido };
+}
+
+/** Os parâmetros da obra sem a frase e sem as escolhas (a base da conversa e da nova estimativa). */
+export function parametrosSemEscolhas(obra) {
+  const p = obra && obra.parametros && typeof obra.parametros === 'object' ? { ...obra.parametros } : {};
+  delete p.frase;
+  delete p.detalhes;
+  if (!p.tipo && obra && obra.tipo) p.tipo = obra.tipo;
+  if (!p.padrao && obra && obra.padrao) p.padrao = obra.padrao;
+  return p;
+}
+
+/**
+ * As escolhas que a conversa abre numa obra: as guardadas sem aplicar (detalhesGuardados) ou as que estão no orçamento
+ * (parametros.detalhes). null sem escolha.
+ */
+export function escolhasDaConversa(obra) {
+  return detalhesGuardaveis(obra?.detalhesGuardados) || detalhesGuardaveis(obra?.parametros?.detalhes);
+}
+
+/** A nova estimativa da obra com as escolhas (sem gravar). null sem modelo, sem banco ou com medida que não fecha. */
+async function estimarDeNovo(obra, detalhes, novoId) {
+  const tipo = obra.parametros?.tipo ?? obra.tipo;
+  const modelo = await bases.modelo(tipo).catch(() => null);
+  if (!modelo) return null;
+  const conferido = completar({ ...parametrosSemEscolhas(obra), detalhes }, modelo);
+  if (conferido.naoLido.length || conferido.faltou.length || conferido.ajustado.length) return null;
+  const contexto = await bases.contextoDaObra(obra);
+  const estimativa = await estimarComAsEscolhas(conferido.parametros, {
+    composicoes: await bases.composicoes(), modelo, novoId, hoje: tempo.diaLocal(), agora: tempo.agora(), obra: obra.id, contexto,
+    inicioPrevisto: obra.inicioPrevisto ?? undefined,
+  });
+  return estimativa ? { estimativa, contexto } : null;
+}
+
+/**
+ * Antes de aplicar: o orçamento de agora e o que fica com as escolhas (centavos), e o que já mexeu na obra. Não grava
+ * nada e não gasta nada. A tela mostra os dois totais e, com a obra mexida, o aviso (e não oferece trocar a lista).
+ * @param {string} obraId
+ * @param {{versao: number, respostas: Record<string, string>}} detalhes
+ * @returns {Promise<{ok: true, antes: {total: number, minimo: number, maximo: number},
+ *   depois: {total: number, minimo: number, maximo: number}, mexido: ReturnType<typeof oQueJaMexeu>, semMudanca: boolean,
+ *   mesmasEscolhas: boolean} | {ok: false, motivo: string, texto: string}>} semMudanca: aplicar não mudaria nada no
+ *   orçamento (a tela não oferece "Aplicar": nada a cobrar), porque as respostas são as mesmas (mesmasEscolhas) ou
+ *   porque o total, a faixa e a lista de material ficam iguais (mesmasEscolhas false: a tela oferece só guardar)
+ */
+export async function previaDaAplicacao(obraId, detalhes) {
+  const guardados = detalhesGuardaveis(detalhes);
+  if (!guardados) return { ok: false, motivo: 'sem-escolhas', texto: 'Responda pelo menos uma pergunta.' };
+  const lidos = await lerParaAplicar(obraId);
+  if (!lidos) return { ok: false, motivo: 'sem-obra', texto: 'Obra não encontrada.' };
+  const { obra, lido } = lidos;
+  let n = 0;
+  const novo = await estimarDeNovo(obra, guardados, () => `aplicar${(n += 1)}`);
+  if (!novo) return { ok: false, motivo: 'sem-banco', texto: SEM_O_BANCO };
+  const conta = await antesEDepois(obra, lido, novo);
+  const mesmasEscolhas = await jaEstaoNoOrcamento(obra, guardados);
+  return {
+    ok: true,
+    antes: conta.antes,
+    depois: conta.depois,
+    mexido: oQueJaMexeu(lido),
+    semMudanca: mesmasEscolhas || conta.igual,
+    mesmasEscolhas,
+  };
+}
+
+/**
+ * O orçamento de agora (a lista gravada, com a faixa das escolhas que estão no orçamento) e o da estimativa nova, e se
+ * aplicar mudaria alguma coisa: `igual` quando o total, o mínimo, o máximo e a lista de material (locais, etapas e
+ * itens, sem olhar os ids: detalhes.mesmaLista) ficam os mesmos.
+ */
+async function antesEDepois(obra, lido, novo) {
+  const atuais = await escolhasGuardadas(obra);
+  const agora = orcamentoDaObra(lido.itens, novo.contexto, { etapas: lido.etapas, faixas: atuais?.faixas });
+  const depois = orcamentoComEscolhas(novo.estimativa, novo.contexto);
+  const antes = { total: agora.total, minimo: agora.minimo, maximo: agora.maximo };
+  const comEscolhas = { total: depois.total, minimo: depois.minimo, maximo: depois.maximo };
+  const igual = antes.total === comEscolhas.total && antes.minimo === comEscolhas.minimo && antes.maximo === comEscolhas.maximo
+    && mesmaLista({ locais: lido.locais, etapas: lido.etapas, itens: lido.itens }, novo.estimativa);
+  return { antes, depois: comEscolhas, igual };
+}
+
+/**
+ * As escolhas já são as do orçamento da obra (as mesmas respostas de obra.parametros.detalhes; pular é o mesmo que não
+ * responder)? Aí não há o que aplicar e nada é cobrado (achado da conferência das contas, 06/12/2026). Respostas
+ * diferentes ainda podem dar o mesmo orçamento: quem decide aplicar olha também antesEDepois.
+ */
+async function jaEstaoNoOrcamento(obra, guardados) {
+  const banco = await bases.detalhesOuNada();
+  if (!banco) return false;
+  const tipo = obra.parametros?.tipo ?? obra.tipo;
+  return mesmasRespostas(banco, tipo, guardados.respostas, obra.parametros?.detalhes?.respostas || {});
+}
+
+/** Quem pode aplicar ou guardar: a pessoa de verdade (fora do "ver como"), na obra aberta, com o papel da ação. */
+async function portaDasEscolhas(obraId, aplicar) {
+  if (sessao.emVerComo()) return { ok: false, motivo: 'ver-como', texto: 'No "ver como" nada é gravado.' };
+  const perm = await permissoes.contexto(obraId);
+  if (!perm.obra || perm.obra.removido) return { ok: false, motivo: 'sem-obra', texto: 'Obra não encontrada.' };
+  if (perm.obra.situacao === 'fechada') return { ok: false, motivo: 'obra-fechada', texto: 'A obra está fechada: só leitura.' };
+  const pode = aplicar
+    ? perm.pode('verPrecos') && perm.pode('aprovarRevisao')
+    : ['verPrecos', 'ajustarQuantidade', 'aprovarRevisao', 'publicarRevisao'].some((a) => perm.pode(a));
+  if (!pode) return { ok: false, motivo: 'papel', texto: aplicar ? 'Quem aplica no orçamento é o titular da obra.' : 'Esta parte não está liberada para você nesta obra.' };
+  return { ok: true, perm };
+}
+
+/**
+ * Aplica as escolhas no orçamento da obra: estima de novo com elas e troca a lista (locais, etapas, itens e a R00 de
+ * cada disciplina), tudo na MESMA transação do gasto da estimativa (permissoes.fazerComCusto 'estimativa', a porta de
+ * sempre; sem Tijolos do app nada muda). Os documentos de antes não são apagados: ficam com removido: true.
+ * Só com a obra sem nada mexido (oQueJaMexeu): com algo mexido, não muda nada e devolve motivo 'mexida' com as linhas.
+ * @param {string} obraId
+ * @param {{versao: number, respostas: Record<string, string>}} detalhes
+ * @param {{confirmar?: Function, custoAceito?: number, mostrar?: boolean}} [opcoes] como em fazerComCusto
+ * @returns {Promise<{ok: true, total: number, gasto: object} | {ok: false, motivo: string, texto: string,
+ *   linhas?: object[], avisado?: boolean}>}
+ */
+export async function aplicarEscolhasNaObra(obraId, detalhes, opcoes = {}) {
+  const guardados = detalhesGuardaveis(detalhes);
+  if (!guardados) return { ok: false, motivo: 'sem-escolhas', texto: 'Responda pelo menos uma pergunta.' };
+  const porta = await portaDasEscolhas(obraId, true);
+  if (!porta.ok) return porta;
+  const lidos = await lerParaAplicar(obraId);
+  if (!lidos) return { ok: false, motivo: 'sem-obra', texto: 'Obra não encontrada.' };
+  const { obra, casa, lido } = lidos;
+  // As mesmas escolhas que já estão no orçamento: nada muda, nada é cobrado.
+  if (await jaEstaoNoOrcamento(obra, guardados)) return { ok: false, motivo: 'sem-mudanca', texto: JA_NO_ORCAMENTO };
+  const novo = await estimarDeNovo(obra, guardados, dados.novoId);
+  // Respostas outras, mas o mesmo orçamento (as opções que "já estão na conta"): também nada muda e nada é cobrado
+  // (achado da reconferência das contas, 07/12/2026). A mesma conta da prévia (antesEDepois).
+  if (novo && (await antesEDepois(obra, lido, novo)).igual) return { ok: false, motivo: 'sem-mudanca', texto: NAO_MUDA_O_ORCAMENTO };
+  const mexido = oQueJaMexeu(lido);
+  if (mexido.mexido) {
+    return { ok: false, motivo: 'mexida', texto: 'A obra já mudou depois da estimativa. O orçamento não foi trocado.', linhas: mexido.linhas };
+  }
+  if (!novo) return { ok: false, motivo: 'sem-banco', texto: SEM_O_BANCO };
+  const { estimativa } = novo;
+  const agora = tempo.agora();
+  const sai = (colecao) => (lido[colecao] || []).filter(valido).map((doc) => ({ colecao, doc: { ...doc, removido: true, removidoEm: agora } }));
+  const obraNova = {
+    ...obra,
+    area: estimativa.area ?? obra.area ?? null,
+    inicioPrevisto: estimativa.inicioPrevisto ?? obra.inicioPrevisto ?? null,
+    parametros: { ...estimativa.parametros, frase: obra.parametros?.frase ?? '' },
+  };
+  delete obraNova.detalhesGuardados;
+  const r00 = (lido.revisoes || []).filter(valido).map((r) => r.id).sort().join('.');
+  const gasto = await permissoes.fazerComCusto('estimativa', {
+    obra: obraId,
+    motivo: `Estimativa com as escolhas: ${obra.nome}`,
+    alvo: `obras/${obraId}/detalhar/${marcaDasRespostas(estimativa.escolhas?.respostas || guardados.respostas)}-${marcaDasRespostas({ r00 })}`,
+  }, null, {
+    ...opcoes,
+    junto: [
+      ...sai('itens'), ...sai('etapas'), ...sai('locais'), ...sai('revisoes'),
+      ...estimativa.locais.map((doc) => ({ colecao: 'locais', doc })),
+      ...estimativa.etapas.map((doc) => ({ colecao: 'etapas', doc })),
+      ...estimativa.itens.map((doc) => ({ colecao: 'itens', doc })),
+      ...estimativa.revisoes.map((doc) => ({ colecao: 'revisoes', doc })),
+      { colecao: 'obras', doc: obraNova },
+      ...(casa && !casa.removido ? [{ colecao: 'casas', doc: { ...casa, locais: estimativa.locais.map((l) => ({ nome: l.nome, tipo: l.tipo })) } }] : []),
+    ],
+    obraDoGasto: obraId,
+  });
+  if (!gasto.ok) return { ok: false, motivo: gasto.motivo || 'tijolos', texto: gasto.texto || 'Não deu para aplicar agora.', avisado: gasto.avisado === true };
+  if (gasto.repetido) return { ok: false, motivo: 'repetido', texto: 'Estas escolhas já foram aplicadas.' };
+  await sessao.registrar(obraId, 'aplicou as escolhas do "Detalhar a obra" no orçamento', `obras/${obraId}`);
+  return { ok: true, total: orcamentoComEscolhas(estimativa, novo.contexto).total, gasto };
+}
+
+/**
+ * Guarda as escolhas na obra sem mexer no orçamento (obras.detalhesGuardados = { versao, respostas, guardadoEm }): a
+ * conversa abre com elas da próxima vez, e quem aplica vê o que foi respondido. Não gasta nada.
+ * @param {string} obraId
+ * @param {{versao: number, respostas: Record<string, string>}} detalhes
+ * @returns {Promise<{ok: boolean, motivo?: string, texto: string}>}
+ */
+export async function guardarEscolhasNaObra(obraId, detalhes) {
+  const guardados = detalhesGuardaveis(detalhes);
+  if (!guardados) return { ok: false, motivo: 'sem-escolhas', texto: 'Responda pelo menos uma pergunta.' };
+  const porta = await portaDasEscolhas(obraId, false);
+  if (!porta.ok) return porta;
+  await dados.alterar('obras', obraId, { detalhesGuardados: { ...guardados, guardadoEm: tempo.agora() } });
+  await sessao.registrar(obraId, 'guardou as escolhas do "Detalhar a obra", sem mudar o orçamento', `obras/${obraId}`);
+  return { ok: true, texto: 'Escolhas guardadas. O orçamento não mudou.' };
 }
 
 // ───────────────────────── fim da obra e vida da casa (seção 5.10) ─────────────────────────
@@ -951,7 +1330,8 @@ export async function criarObraNaCasa(pedido) {
   if (!alvo.ok) return { ok: false, motivo: 'casa', texto: alvo.texto };
   const modelo = await bases.modelo(pedido.parametros?.tipo);
   if (!modelo) return { ok: false, motivo: 'sem-modelo', texto: 'Escolha o tipo de obra.' };
-  const conferido = completar(pedido.parametros, modelo);
+  const entrada = parametrosDoPedido(pedido);
+  const conferido = completar(entrada, modelo);
   const definicao = (campo) => modelo.campos.find((c) => c.campo === campo);
   if (conferido.naoLido.length) {
     const nomes = conferido.naoLido.map((campo) => definicao(campo)?.rotulo || campo);
@@ -974,13 +1354,16 @@ export async function criarObraNaCasa(pedido) {
   const obraId = dados.novoId();
   const tabelaPrecos = { regiao: (await precos.tabelaInteira()).regiao, mes };
   const contexto = await bases.contextoDaObra({ padrao: conferido.parametros.padrao, tabelaPrecos });
-  const estimativa = estimar(conferido.parametros, {
+  const { parametros: conciliados, tiradas } = await campoDaConferenciaVence(entrada, conferido.parametros, modelo);
+  const estimativa = await estimarComAsEscolhas(conciliados, {
     composicoes: await bases.composicoes(), modelo, novoId: dados.novoId, hoje: tempo.diaLocal(), agora: tempo.agora(), obra: obraId, contexto,
   });
-  return gravarObraNaCasa({
+  if (!estimativa) return { ok: false, motivo: 'sem-banco', texto: SEM_O_BANCO };
+  const feito = await gravarObraNaCasa({
     obraId, conta, alvo, estimativa, pedido, frase, tabelaPrecos, tipo: estimativa.tipo, area: estimativa.area, padrao: estimativa.parametros.padrao,
     historico: 'criou a obra na mesma casa, pela estimativa do app',
   });
+  return feito.ok && tiradas.length ? { ...feito, escolhasTiradas: tiradas } : feito;
 }
 
 /**

@@ -12,6 +12,7 @@ import * as tempo from '../../tempo.js';
 import {
   novaRevisao, comMudanca, mudancaAltera, mudancaInclui, mudancaRetira, mudancaConfirma,
   publicarRevisao, aprovarRevisao, recusarRevisao, proximoNumero, nomeDaRevisao, produtoTrocado,
+  viraProjetoDaObra, ehDeArquitetura,
 } from '../../nucleo/revisoes.js';
 import { vale, itemAtivo } from '../../nucleo/modelo.js';
 import { tamanho } from '../../ui.js';
@@ -27,10 +28,11 @@ const UNIDADE_MAXIMA = 20;
 const MOTIVO_MAXIMO = 500;
 const VOLTAS = 3;
 
-/** Tipo do arquivo de projeto pelo tipo e pelo nome: 'imagem', 'pdf', 'dwg' ou null (não aceito). */
+/** Tipo do arquivo de projeto pelo tipo e pelo nome: 'imagem', 'pdf', 'dwg', 'dxf' ou null (não aceito). */
 export function tipoDoArquivo(arquivo) {
   const tipo = String(arquivo?.type || '').toLowerCase();
   const nome = String(arquivo?.name || arquivo?.nome || '').toLowerCase();
+  if (/\.dxf$/.test(nome) || /dxf/.test(tipo)) return 'dxf';
   if (/\.dwg$/.test(nome) || /dwg|acad|autocad/.test(tipo)) return 'dwg';
   if (tipo === 'application/pdf' || (/\.pdf$/.test(nome) && (!tipo || tipo === 'application/octet-stream'))) return 'pdf';
   if (tipo.startsWith('image/')) return 'imagem';
@@ -40,7 +42,7 @@ export function tipoDoArquivo(arquivo) {
 /** Recusa de um arquivo antes de gravar: tipo errado, vazio ou acima de 20 MB. null quando pode gravar. */
 export function recusaDoArquivo(arquivo) {
   if (!(arquivo instanceof Blob)) return 'Escolha um arquivo.';
-  if (!tipoDoArquivo(arquivo)) return 'Anexe o projeto em PDF, DWG ou imagem.';
+  if (!tipoDoArquivo(arquivo)) return 'Anexe o projeto em PDF, DWG, DXF ou imagem.';
   if (arquivo.size <= 0) return 'Este arquivo está vazio. Escolha outro.';
   if (arquivo.size > LIMITE_DO_ARQUIVO) {
     // Arredondado, o tamanho pode empatar com o limite ("tem 20 MB e passa de 20 MB"): aí o tamanho não aparece.
@@ -118,7 +120,7 @@ export async function montarRascunho({ obra, disciplina }) {
 }
 
 /**
- * Anexa (ou troca) o arquivo do projeto no rascunho: PDF, DWG ou imagem, até 20 MB. Acima disso, recusa com aviso
+ * Anexa (ou troca) o arquivo do projeto no rascunho: PDF, DWG, DXF ou imagem, até 20 MB. Acima disso, recusa com aviso
  * antes de gravar qualquer coisa.
  * @returns {Promise<{ok: true, revisao: object} | {ok: false, texto: string}>}
  */
@@ -344,6 +346,9 @@ export async function aprovar({ obra, revisaoId, marca = null }) {
     return { ok: false, recalcular: true, texto: 'Outra revisão foi aprovada agora. O impacto foi recalculado: confira e toque em "Aprovar" de novo.' };
   }
   await sessao.registrar(obra.id, `aprovou a revisão ${tituloDaRevisao(revisao)}`, `revisoes/${revisaoId}`);
+  if (viraProjetoDaObra(revisao)) {
+    await sessao.registrar(obra.id, `a revisão ${tituloDaRevisao(revisao)} virou o projeto da obra`, `revisoes/${revisaoId}`);
+  }
   return { ok: true, revisao: r.docs[0], impacto: feito.revisao.impacto };
 }
 
@@ -382,4 +387,25 @@ export async function descartarRascunho({ obra, revisaoId }) {
   if (!novo) return { ok: false, texto: 'Esta revisão já foi publicada.' };
   if (conferido.revisao.arquivo) await dados.apagarArquivo(conferido.revisao.arquivo);
   return { ok: true };
+}
+
+/**
+ * Marca (ou desmarca) o rascunho como "projeto da obra": aprovado com arquivo, ele passa a ser o projeto da obra
+ * mesmo fora da disciplina de arquitetura (a de arquitetura já vira sozinha). Só o autor, no rascunho.
+ * @returns {Promise<{ok: true, revisao: object} | {ok: false, texto: string}>}
+ */
+export async function marcarProjetoDaObra({ obra, revisaoId, marcado }) {
+  const conferido = await rascunhoDoAutor(obra, revisaoId);
+  if (!conferido.ok) return conferido;
+  if (ehDeArquitetura(conferido.revisao.disciplina)) return { ok: true, revisao: conferido.revisao };
+  const valor = marcado === true;
+  const novo = await dados.alterar('revisoes', revisaoId, (atual) => {
+    if (!vale(atual) || atual.situacao !== 'rascunho') return null;
+    const copia = { ...atual };
+    if (valor) copia.projetoDaObra = true;
+    else delete copia.projetoDaObra;
+    return copia;
+  });
+  if (!novo) return { ok: false, texto: 'Esta revisão já foi publicada e não muda mais.' };
+  return { ok: true, revisao: novo };
 }

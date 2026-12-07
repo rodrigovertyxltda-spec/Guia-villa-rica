@@ -13,15 +13,17 @@ import { entregarArquivo } from '../../compartilhar.js';
 import { html, cru, cartao, lista, secao, botao, nota, linhaValor, progresso, selo, dinheiro, mes } from '../../ui.js';
 import { lerDaObra, seloDePreco, semPermissaoDeValores, rotaDoItem } from './comum.js';
 import { medidasDaObra } from './medidas.js';
+import { painelDaObra } from '../../nucleo/painel.js';
 import * as bases from '../../bases.js';
 import { avisoDoCusto } from '../../nucleo/referencias.js';
+import { escolhasGuardadas } from '../../obras.js';
 
 /** Linhas de item desenhadas de cada vez dentro de uma etapa da planilha. */
 const LINHAS_POR_VEZ = 40;
 
 /** Monta a planilha de uma obra (lê tudo o que ela precisa). */
 async function montar(obra) {
-  const lido = await lerDaObra(obra, { pessoas: true });
+  const [lido, escolhas] = await Promise.all([lerDaObra(obra, { pessoas: true }), escolhasGuardadas(obra)]);
   const p = planilha({
     obra,
     locais: lido.locais,
@@ -31,6 +33,8 @@ async function montar(obra) {
     pagamentos: lido.pagamentos,
     combinados: lido.combinados,
     vales: lido.vales,
+    // a faixa de custo com as escolhas do "Detalhar a obra": a mesma do Resumo e do Orçamento
+    faixas: escolhas?.faixas,
   }, lido.contexto);
   // Algum registro feito em "ver como" entra no arquivo: o PDF ganha a marca "simulado neste aparelho".
   const simulado = [...lido.itens, ...lido.compras, ...lido.pagamentos, ...lido.vales].some((d) => d && d.simulado === true);
@@ -212,6 +216,23 @@ export async function renderPlanilha(ctx, obraId) {
     rodape: html`<p class="mudo pequeno">Compra e pagamento nunca mudam o orçamento: aparecem ao lado, como realizado.</p>`,
   });
 
+  // "Este mês": os mesmos números do cartão "Sua obra agora" da tela inicial (achados da conferência do Painel da obra:
+  // o dono confere de onde vem o "Gasto do mês" e o "de R$ ..." do previsto). A mesma conta (js/nucleo/painel.js), com
+  // a mão de obra só para quem vê a folha, como no cartão.
+  const doMes = painelDaObra({
+    obra, hoje: tempo.diaLocal(), compras: lido.compras, pagamentos: lido.pagamentos, vales: lido.vales, etapas: lido.etapas,
+    locais: lido.locais, itens: lido.itens, contexto: lido.contexto, podeVerValores: true, comMaoDeObra: ctx.pode('verFolha'),
+  });
+  const g = doMes && doMes.gasto;
+  const esteMes = g ? cartao({
+    titulo: `Este mês (${mes(tempo.diaLocal().slice(0, 7))})`,
+    conteudo: html`<div data-planilha-do-mes>
+      ${html`<div data-gasto-do-mes="${String(g.valor)}">${linhaValor('Gasto deste mês', dinheiro(g.valor))}</div>`}
+      ${g.previsto ? html`<div data-previsto-do-mes="${String(g.previsto)}">${linhaValor('Previsto para este mês, pelo cronograma', dinheiro(g.previsto), seloExemplo)}</div>` : ''}
+    </div>`,
+    rodape: html`<p class="mudo pequeno">${ctx.pode('verFolha') ? 'Compras com data no mês, pagamentos da equipe pagos no mês e vales dados no mês.' : 'Compras com data no mês.'}${g.previsto ? ' O previsto reparte o orçado de cada etapa pelos dias dela no cronograma.' : ''} É o mesmo número da tela inicial.</p>`,
+  }) : '';
+
   const arquivos = cartao({
     titulo: 'Arquivos da planilha',
     conteudo: html`
@@ -238,6 +259,7 @@ export async function renderPlanilha(ctx, obraId) {
     ${caixaDoAvisoDoCusto}
     ${cartaoDeMedidas}
     ${resumo}
+    ${esteMes}
     ${p.exemplo ? '' : nota({ tipo: 'info', texto: 'Esta obra não tem tabela de preços: vale o preço que alguém da obra informou.' })}
     ${arquivos}
     ${secao('Por etapa', html`<div class="pilha-p" data-etapas-da-planilha="${etapasComItens.length}">${etapasComItens.map(grupo)}</div>`, seloExemplo || cru(''))}

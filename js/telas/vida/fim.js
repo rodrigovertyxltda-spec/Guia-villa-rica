@@ -103,8 +103,8 @@ function secaoDoContador(ctx, obra, { comMaterial = true } = {}) {
   return html`<div data-para-o-contador="${obra.id}">${secao('Para o contador', html`<div class="pilha-p">
     ${lista([
     // No arquivo, o material do mês já tem o botão "Gerar de novo o material do mês" logo acima.
-    comMaterial ? { titulo: 'Material do mês', sub: 'Notas, folha e pendências de um mês, em PDF e CSV', icone: 'documento', href: `#obra-${obra.id}-material-do-mes`, dados: { caminho: 'material-do-mes' } } : null,
-    { titulo: 'Notas e contador', sub: 'Em nome de quem saem as notas e as compras do mês', icone: 'documento', href: `#obra-${obra.id}-fiscal`, dados: { caminho: 'fiscal' } },
+    comMaterial ? { titulo: 'Material do mês', sub: 'Notas, folha e pendências de um mês, em PDF e CSV', icone: 'caixaDePapelao', href: `#obra-${obra.id}-material-do-mes`, dados: { caminho: 'material-do-mes' } } : null,
+    { titulo: 'Notas e contador', sub: 'Em nome de quem saem as notas e as compras do mês', icone: 'notaFiscal', href: `#obra-${obra.id}-fiscal`, dados: { caminho: 'fiscal' } },
   ].filter(Boolean))}
     <div class="pilha-p" data-dossie-no-fim>
       <p class="mudo">Dossiê da obra: os meses da obra juntos, em PDF e CSV. Os meses já gerados não gastam de novo.</p>
@@ -222,7 +222,7 @@ export async function renderFim(ctx) {
     : html`<p class="mudo" data-motivo-de-nao-excluir>${exclusao.texto}</p>`}
     </div>`)}
   </div>
-  ${acaoPrincipal(botao({ rotulo: 'Fechar a obra', acao: 'fechar-obra', icone: 'cadeado', largo: true }))}`);
+  ${acaoPrincipal(botao({ rotulo: 'Fechar a obra', acao: 'fechar-obra', icone: 'bandeira', largo: true }))}`);
 }
 
 // ───────────────────────── arquivo ─────────────────────────
@@ -232,10 +232,10 @@ export async function renderArquivo(ctx) {
   const obra = ctx.obra;
   if (obra.situacao !== 'fechada') {
     ctx.mostrar(vazio({
-      icone: 'obra',
+      icone: 'gaveteiro',
       titulo: 'Esta obra está aberta',
       texto: 'O arquivo guarda as obras fechadas.',
-      acoes: souTitular(ctx) ? botao({ rotulo: 'Ir para o fim da obra', href: `#${rotaDoFim(obra.id)}`, tipo: 'secundario' }) : '',
+      acoes: souTitular(ctx) ? botao({ rotulo: 'Ir para o fim da obra', href: `#${rotaDoFim(obra.id)}`, tipo: 'secundario' }) : botao({ rotulo: 'Voltar para a obra', href: `#obra-${obra.id}`, tipo: 'secundario' }),
     }));
     return;
   }

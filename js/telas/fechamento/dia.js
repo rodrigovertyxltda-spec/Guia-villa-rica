@@ -24,7 +24,7 @@ export async function renderDia(ctx, obraId) {
   const atual = momentoDoFechamento(obra);
   if (!quem.titular || obra.situacao === 'fechada') {
     ctx.mostrar(vazio({
-      icone: 'relogio',
+      icone: 'despertador',
       titulo: 'Fechamento: ' + textoDoMomento(obra),
       texto: obra.situacao === 'fechada' ? 'A obra está no arquivo.' : 'Só o titular escolhe o dia e a hora do fechamento.',
       acoes: botao({ rotulo: 'Voltar', href: quem.prepara ? `#${rotaDoFechamento(obraId)}` : `#obra-${obraId}`, tipo: 'secundario', icone: 'voltar' }),

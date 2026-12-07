@@ -50,3 +50,31 @@
 
 /* Valor da linha (impacto de cada mudança) não estoura a tela. */
 .revisoes .lista-lado { overflow-wrap: anywhere; }
+
+/* Marco 5: "Este é o projeto da obra" no rascunho do profissional (alvo de toque inteiro na linha). */
+.revisoes-marca {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--alvo);
+  padding: 0 var(--e2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--texto);
+  cursor: pointer;
+}
+.revisoes-marca input {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--acento);
+}
+.revisoes-marca span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.revisoes-marca:focus-within { outline: 2px solid var(--foco); outline-offset: 2px; }
+
+/* Quantidades pela planta: um bloco por etapa e cômodo, com a medida da planta em cima. */
+.revisoes-grupo-planta { display: flex; flex-direction: column; gap: var(--e1); min-width: 0; }
+.revisoes-grupo-planta + .revisoes-grupo-planta { margin-top: var(--e3); padding-top: var(--e3); border-top: 1px solid var(--linha); }
+.revisoes-grupo-planta > p { margin: 0; overflow-wrap: anywhere; }

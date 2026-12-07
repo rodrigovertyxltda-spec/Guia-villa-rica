@@ -66,6 +66,11 @@ export const TEXTOS_DA_IA = Object.freeze({
   linhasDescartadas: 'Algumas linhas que a IA leu não passaram na conferência.',
   semFuncoes: 'Não há função do app para procurar agora.',
   funcaoDesconhecida: 'A IA respondeu uma função que o app não tem.',
+  semDuvida: 'Escreva ou fale a dúvida primeiro.',
+  semOpcoes: 'Não há opções para a IA explicar agora.',
+  explicacaoVazia: 'A IA não explicou nada. Veja o texto do app.',
+  explicacaoRecusada: 'A explicação da IA não passou na conferência. Veja o texto do app.',
+  opcaoDesconhecida: 'A IA citou uma opção que não está na pergunta. Veja o texto do app.',
 });
 
 /** Códigos de recusa que desligam a IA até a página recarregar (sem perguntar de novo). */
@@ -167,6 +172,8 @@ export function filtrarTexto(texto, pessoas = []) {
   let t = String(texto ?? '')
     .slice(0, TEXTO_MAXIMO)
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+/g, ' ');
+  // valor em reais ("R$ 5.432,10", "500 reais", "5 mil reais"): o dinheiro da pessoa não vai para a IA
+  t = tirarValoresEmReais(t);
   // e-mail
   t = t.replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*/gu, REMOVIDO);
   // chave aleatória do Pix (formato de UUID)
@@ -191,6 +198,69 @@ export function filtrarTexto(texto, pessoas = []) {
   const nomes = palavrasDosNomes(pessoas);
   if (nomes.size) t = t.replace(/[\p{L}\p{M}\p{N}]+/gu, (palavra) => (nomes.has(normalizar(palavra)) ? REMOVIDO : palavra));
   return t.replace(/\[removido\](?:[\s.,-]*\[removido\])+/g, REMOVIDO).replace(/[ \t]+/g, ' ').trim();
+}
+
+/** A letra sem acento e minúscula ("É" → "e"), para achar o nome digitado de outro jeito. */
+const semAcento = (letra) => letra.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+// Valor com "mil"/"milhão" sem "reais" ("deu 450 mil", "uns quinhentos mil"): na dúvida do "Detalhar a obra" é dinheiro.
+const VALOR_EM_MIL = new RegExp(`(?<![\\p{L}\\d.,])${NUMERO_FALADO}(?:\\s+(?:e\\s+)?${NUMERO_FALADO})*\\s*(?:mil|milh(?:[aã]o|[oõ]es)|bilh(?:[aã]o|[oõ]es))(?![\\p{L}])`, 'giu');
+
+/**
+ * A dúvida do "Detalhar a obra" como vai para a IA (achado da conferência das regras, 06/12/2026): o filtro de sempre
+ * (filtrarTexto: nome de pessoa, e-mail, CPF, telefone, Pix, R$), mais o nome inteiro das obras da conta (com ou sem
+ * acento, maiúscula ou minúscula) e valor com "mil" ou "milhão" mesmo sem "reais" ("o orçamento deu 450 mil").
+ * @param {unknown} texto
+ * @param {{pessoas?: unknown, obras?: unknown}} [nomes] pessoas: como em filtrarTexto; obras: nomes das obras
+ * @returns {string}
+ */
+export function filtrarDuvida(texto, nomes = {}) {
+  let t = filtrarTexto(texto, nomes && nomes.pessoas);
+  const obras = [...new Set((Array.isArray(nomes && nomes.obras) ? nomes.obras : []).slice(0, 500)
+    .filter((n) => typeof n === 'string').map((n) => n.replace(/\s+/g, ' ').trim()).filter((n) => n.length >= 3)
+    // nome só de palavra comum ("Casa", "Obra de exemplo") não sai: não diz de quem é e a dúvida perderia o sentido
+    .filter((n) => (normalizar(n).match(/[\p{L}\p{N}]+/gu) || []).some((p) => !PALAVRAS_QUE_FICAM.has(p))))]
+    .sort((a, b) => b.length - a.length);
+  for (const nome of obras) {
+    const alvo = [...nome].map(semAcento).join('');
+    for (let vez = 0; vez < 20; vez += 1) {
+      const letras = [...t];
+      let normal = '';
+      const origem = [];
+      letras.forEach((letra, i) => {
+        for (const n of semAcento(letra)) {
+          normal += n;
+          origem.push(i);
+        }
+      });
+      const limite = (i) => i < 0 || i >= normal.length || !/[\p{L}\p{N}]/u.test(normal[i]);
+      let achou = -1;
+      for (let i = normal.indexOf(alvo); i >= 0; i = normal.indexOf(alvo, i + 1)) {
+        if (limite(i - 1) && limite(i + alvo.length)) {
+          achou = i;
+          break;
+        }
+      }
+      if (achou < 0) break;
+      const comeco = origem[achou];
+      const fim = origem[achou + alvo.length - 1] + 1;
+      t = letras.slice(0, comeco).join('') + REMOVIDO + letras.slice(fim).join('');
+    }
+  }
+  t = t.replace(VALOR_EM_MIL, REMOVIDO);
+  return t.replace(/\[removido\](?:[\s.,-]*\[removido\])+/g, REMOVIDO).replace(/[ \t]+/g, ' ').trim();
+}
+
+/**
+ * Troca valor em reais por "[removido]" (achado da conferência do Painel da obra): "R$ 5.432,10", "R$5 mil",
+ * "500 reais", "5 mil reais", "1.234,56 real". Quantidade e medida sem "R$" nem "reais" ficam ("3 sacos", "8 x 10").
+ * @param {string} texto
+ * @returns {string}
+ */
+export function tirarValoresEmReais(texto) {
+  const numero = '\\d(?:[\\d.,]*\\d)?(?:\\s*(?:mil|milh(?:ão|ao|ões|oes)|k)\\b)?';
+  return String(texto ?? '')
+    .replace(new RegExp(`R\\$\\s*${numero}`, 'giu'), REMOVIDO)
+    .replace(new RegExp(`(?<![\\p{L}\\p{N}])${numero}\\s*(?:de\\s+)?(?:reais|real|conto|contos|pila|pilas)(?![\\p{L}\\p{N}])`, 'giu'), REMOVIDO);
 }
 
 /**
@@ -795,4 +865,369 @@ export function validarComando(resposta, contexto = {}) {
   }
   const nenhum = chave === null && numero === null;
   return { ok: true, nenhum, chave, obra: nenhum ? null : posicao, acao: nenhum ? 'abrir' : acaoFinal, formato: nenhum ? null : formatoFinal, numero, aviso: '' };
+}
+
+// ───────────────────────── "Tenho uma dúvida" no "Detalhar a obra" ─────────────────────────
+// Decisão do dono (06/12/2026): "o banco de dados e a minha métrica de pensamento fazem as contas e a logística; a IA tem
+// que ser explicativa, não sugestiva". A IA só explica os textos do banco: nada de preço, marca, norma, regra, nem
+// empurrar uma opção. Se a resposta tropeça em qualquer uma dessas, sai inteira e a tela mostra o texto do banco.
+
+/** Tamanho máximo da explicação que a tela mostra (em letras). */
+export const EXPLICACAO_MAXIMA = 400;
+/** Os únicos campos que a resposta pode ter. */
+export const CAMPOS_DA_EXPLICACAO = Object.freeze(['explicacao', 'opcao']);
+
+// Preço ou número com cara de dinheiro: R$, reais, centavos, "mil" depois de número, milhar com ponto, "12,90" sem
+// unidade de medida depois, e porcentagem na mesma frase que preço, custo, caro ou barato.
+const TEM_PRECO = [
+  /R\$/i,
+  /(?<![\p{L}])(reais|centavos?|conto|contos|pila|pilas)(?![\p{L}])/iu,
+  /\d\s*mil(?![\p{L}])/iu,
+  /(?<![\d.,])\d{1,3}(?:\.\d{3})+(?![\d])/,
+  /(?<![\d.,])\d+,\d{2}(?![\d])(?!\s*(?:m²|m³|m2|m3|mm|cm|m|kg|t|l|metros?|cent[ií]metros?|mil[ií]metros?)(?![\p{L}]))/iu,
+];
+const PORCENTO = /\d\s*(?:%|por\s*cento)/iu;
+// Preço sem "R$" (achado da conferência das regras, 06/12/2026): número logo depois de verbo de preço ("custa 80",
+// "sai a 95", "fica uns 15"), número por unidade ("80 o metro"), gíria com número ("80 paus"), mil e milhão por
+// extenso ("quinze mil a mais") e porcentagem que não seja parte de uma medida ("uns 10% do galpão", "30% de
+// inclinação" passam; "15% acima", "15% no total", "15% do total" não). Número seguido de unidade é medida.
+const UNIDADE_DEPOIS = String.raw`(?!\s*(?:m²|m³|m2|m3|mm|cm|km|m|kg|t|l|kwh|kw|kva|v|w|graus?|°|metros?|cent[ií]metros?|mil[ií]metros?|quil[oô]metros?|quilos?|litros?|toneladas?|anos?|meses|m[eê]s|dias?|horas?|semanas?|vezes|x|pessoas?|quartos?|banheiros?|vagas?|andares|andar|pavimentos?|camadas?|dem[aã]os|fios?|r[eé]guas?|lados?|carros?|cent[ií]metros?)(?![\p{L}]))`;
+const PRECO_SEM_REAIS = [
+  new RegExp(String.raw`(?<![\p{L}])(?:custa|custam|custar|custaria|sai|saem|sair|sairia|fica|ficam|ficaria|paga|pagam|pagar|pago|paguei|cobra|cobram|cobrar)\s+(?:(?:uns|umas|cerca\s+de|em\s+torno\s+de|por\s+volta\s+de|perto\s+de|a|por|em|s[oó]|apenas|mais\s+de|menos\s+de|quase|at[eé]|de)\s+)*\d+(?:[.,]\d+)?(?!\d|[.,]\d)${UNIDADE_DEPOIS}`, 'iu'),
+  /(?<![\p{L}\p{N}.,])\d+(?:[.,]\d+)?\s+(?:o|a|por|cada)\s+(?:metro|m²|m2|m³|m3|quilo|kg|saco|unidade|pe[cç]a|milheiro|barra|lata|telha|bloco|tijolo)(?![\p{L}])/iu,
+  /\d\s*(?:paus|pratas?|pilas?|contos?|mangos?|merr[eé]is|real)(?![\p{L}])/iu,
+  /(?<![\p{L}])(?:mil|milh[aã]o|milh[oõ]es|bilh[aã]o|bilh[oõ]es)(?![\p{L}])(?!\s+(?:litros?|metros?|quilos?|tijolos?|blocos?|telhas?|pe[cç]as?|unidades?|watts?|kg|l|m²|m2|m))/iu,
+];
+// Porcentagem que é medida: "uns 10% do galpão", "30% de inclinação" (não "do total", "do preço", "da obra").
+const PORCENTO_DE_MEDIDA = /\d\s*(?:%|por\s*cento)\s+(?:de|do|da|dos|das)\s+(?!(?:pre[cç]o|valor|custo|total|or[cç]amento|gasto|conta|obra|dinheiro)(?![\p{L}]))/iu;
+
+/** Uma porcentagem da frase não é medida ("15% acima", "15% no total", "15% do total")? */
+function porcentoDePreco(frase) {
+  const achadas = frase.match(new RegExp(PORCENTO.source, 'giu')) || [];
+  if (!achadas.length) return false;
+  const deMedida = frase.match(new RegExp(PORCENTO_DE_MEDIDA.source, 'giu')) || [];
+  return deMedida.length < achadas.length;
+}
+const FALA_DE_PRECO = /(?<![\p{L}])(pre[cç]o|custo|custa|custam|caro|cara|caros|caras|barato|barata|baratos|baratas|valor|gasto|gastar|or[cç]amento)(?![\p{L}])/iu;
+// Conta de preço por proporção ("custa o dobro", "3 vezes mais cara"): a conta é do app. "Dobro" e "metade" passam só
+// quando o próprio banco mandado diz ("Custa o dobro em portão").
+const VEZES = /(?<![\p{L}\p{N}])(?:\d+(?:,\d+)?|duas|tr[eê]s|quatro|cinco|dez)\s*(?:x|vez|vezes)(?![\p{L}])/iu;
+const PROPORCAO = /(?<![\p{L}])(dobro|triplo|qu[aá]druplo|metade)(?![\p{L}])/giu;
+
+// Empurrar uma opção: a IA explica, a pessoa escolhe.
+const EMPURRA = [
+  /recomend/iu,
+  /(?<![\p{L}])(sugiro|sugerimos|sugeriria|sugest[aã]o|aconselh\p{L}*)(?![\p{L}])/iu,
+  /(?<![\p{L}])(eu\s+)?escolheria(?![\p{L}])/iu,
+  /(?<![\p{L}])(eu\s+(?:iria|faria|usaria|ficaria|pegaria))(?![\p{L}])/iu,
+  /vale\s+(mais\s+)?a\s+pena/iu,
+  /(?<![\p{L}])compensa[mr]?(?![\p{L}])/iu,
+  /(?<![\p{L}])(o|a)\s+melhor\s+(?:[eé]|seria|op[cç][aã]o|escolha|sa[ií]da|caminho)(?![\p{L}])/iu,
+  /melhor\s+(op[cç][aã]o|escolha)/iu,
+  // "é melhor", "seria melhor", "melhor usar", "melhor ficar com..."
+  /(?<![\p{L}])(?:[eé]|seria)\s+(?:bem\s+|muito\s+)?melhor(?![\p{L}])/iu,
+  /(?<![\p{L}])melhor\s+(?:usar|ficar|fazer|escolher|pegar|ir|colocar|optar|comprar|deixar|botar|p[oô]r|trocar|investir)(?![\p{L}])/iu,
+  /(?<![\p{L}])(o|a)\s+ideal\s+(?:[eé]|seria)(?![\p{L}])/iu,
+  /(?<![\p{L}])(indicad[oa]s?|adequad[oa]s?)(?![\p{L}])/iu,
+  /(?<![\p{L}])cert[oa]s?\s+(?:para|pra)\s+(?:voc[eê]|o\s+senhor|a\s+senhora|a\s+sua|o\s+seu|sua|seu)(?![\p{L}])/iu,
+  /(?<![\p{L}])seu\s+caso(?![\p{L}])/iu,
+  /(?<![\p{L}])(prefira|opte|escolha\s+(?:a|o|pela|pelo)|fique\s+com|v[aá]\s+de|deveria\s+(?:escolher|usar|ficar|ir))(?![\p{L}])/iu,
+  /(?<![\p{L}])voc[eê]\s+(?:deve|devia|deveria|tem\s+que|tem\s+de)\s+(?:escolher|ficar|optar|preferir|pegar)(?![\p{L}])/iu,
+  /no\s+seu\s+lugar/iu,
+  // Juízo sobre uma opção (achado da conferência das regras, 06/12/2026): "a melhor de todas", "a escolha certa", "a
+  // ideal", "a mais sensata", "superior às outras", "ganha de longe", "se fosse eu", "indicaria", "fica a dica",
+  // "pode ir na", "sem medo", "não tem erro", "a pedida", "nem pense", "disparado".
+  /(?<![\p{L}])(?:o|a|os|as)\s+melhor(?:es)?(?![\p{L}])/iu,
+  /(?<![\p{L}])melhor(?:es)?\s+de\s+(?:todas?|todos|longe)(?![\p{L}])/iu,
+  /(?<![\p{L}])(?:o|a|os|as)\s+(?:mais\s+)?(?:sensat[oa]s?|vantajos[oa]s?|acertad[oa]s?|espert[oa]s?|inteligentes?|apropriad[oa]s?|recomendad[oa]s?|aconselh\p{L}*|cert[oa]s?|corret[oa]s?|perfeit[oa]s?)(?![\p{L}])/iu,
+  /(?<![\p{L}])(?:escolha|op[cç][aã]o|alternativa|sa[ií]da)\s+(?:mais\s+)?(?:cert[oa]|ideal|corret[oa]|acertad[oa]|perfeit[oa]|sensat[oa]|segur[oa]|inteligente|vantajos[oa]|espert[oa]|interessante)(?![\p{L}])/iu,
+  /(?<![\p{L}])(?:ideal|ideais)(?![\p{L}])/iu,
+  /(?<![\p{L}])superior(?:es)?\s+(?:[aà]s?|aos?)(?![\p{L}])/iu,
+  /(?<![\p{L}])ganha(?:m)?\s+(?:de\s+(?:longe|lavada|todas?|todos)|d[ao]s?\s+(?:outr|demais))/iu,
+  /(?<![\p{L}])se\s+(?:fosse|for|f[oô]ssemos)\s+(?:eu|comigo|n[oó]s)(?![\p{L}])/iu,
+  /(?<![\p{L}])(?:indicaria|indicar[ií]amos|pegaria|optaria|preferiria|apostaria|compraria)(?![\p{L}])/iu,
+  /(?<![\p{L}])(?:fica\s+a\s+dica|a\s+dica\s+[eé]|minha\s+dica|dica\s*:)/iu,
+  /(?<![\p{L}])(?:pode|podes|d[aá]\s+pra|d[aá]\s+para)\s+ir\s+(?:na|no|de|com)(?![\p{L}])/iu,
+  /(?<![\p{L}])sem\s+medo(?![\p{L}])/iu,
+  /(?<![\p{L}])n[aã]o\s+tem\s+(?:erro|como\s+errar)(?![\p{L}])/iu,
+  /(?<![\p{L}])a\s+pedida(?![\p{L}])/iu,
+  /(?<![\p{L}])nem\s+pens\p{L}*/iu,
+  /(?<![\p{L}])disparad[oa]s?(?![\p{L}])/iu,
+  /(?<![\p{L}])(?:esque[cç]a|fuja)(?![\p{L}])/iu,
+];
+
+// Verbo de mandar escolher no começo da frase (ou depois de vírgula): "Use a telha térmica", "Pegue a de barro",
+// "Para o calor, escolha a térmica". "Se você escolher a laje" não conta (o verbo não abre a frase). "Usa" e "Fica com"
+// ficam de fora: o próprio banco abre frase assim para descrever ("Usa peças maiores de porcelanato", "Fica com visual
+// de pedra"), e a IA repetindo o banco tem de passar.
+const MANDA_ESCOLHER = new Set([
+  'use', 'pegue', 'escolha', 'fique', 'va', 'opte', 'coloque', 'faca', 'prefira', 'compre', 'instale', 'adote', 'aposte',
+  'invista', 'evite', 'troque', 'ponha', 'bote', 'considere',
+]);
+// "Não use a de fibrocimento", "Nem coloque manta": negação mais verbo de mandar também manda (achado da conferência).
+const LIGA_A_FRASE = new Set(['e', 'entao', 'mas', 'ai', 'logo', 'assim', 'so', 'agora', 'portanto', 'nao', 'nem']);
+// "Vai na térmica", "Vai de bloco": "vai" abrindo a frase com "na/no/de/com" manda; "Vai em cima da madeira" descreve.
+const DEPOIS_DO_VAI = new Set(['na', 'no', 'nas', 'nos', 'de', 'com', 'nessa', 'nesse', 'pela', 'pelo']);
+
+function mandaEscolher(texto) {
+  for (const trecho of texto.split(/[.!?;:,\n]+/)) {
+    const palavras = (trecho.match(/[\p{L}\p{N}]+/gu) || []).map((p) => normalizar(p));
+    let i = 0;
+    while (i < palavras.length - 1 && LIGA_A_FRASE.has(palavras[i])) i += 1;
+    const verbo = palavras[i];
+    if (!verbo) continue;
+    if (MANDA_ESCOLHER.has(verbo)) return true;
+    if (verbo === 'vai' && DEPOIS_DO_VAI.has(palavras[i + 1])) return true;
+  }
+  return false;
+}
+
+function contaDePreco(bruto, conhecidas) {
+  return bruto.split(/(?<=[.!?;])\s+/).some((frase) => {
+    if (!FALA_DE_PRECO.test(frase)) return false;
+    if (VEZES.test(frase)) return true;
+    return [...frase.matchAll(PROPORCAO)].some((m) => !conhecidas.has(normalizar(m[1])));
+  });
+}
+
+// Norma, lei e regra que obriga: o app não escreve regra (regra 8), nem palavra que diga que algo é exigido.
+const NORMA = [
+  /(?<![\p{L}])(nbr|abnt|iso|inmetro|norma|normas|normativa|lei|leis|decreto|portaria|resolu[cç][aã]o|c[oó]digo\s+de\s+obras)(?![\p{L}])/iu,
+  /obrigat[oó]ri/iu,
+  /(?<![\p{L}])(exigid[oa]s?|proibid[oa]s?)\s+por(?![\p{L}])/iu,
+  // Quem exige e o que acontece se não fizer (achado da conferência das regras): a explicação não fala disso.
+  /(?<![\p{L}])(?:exig\p{L}*|proib\p{L}*|legisla\p{L}*|prefeituras?|alvar[aá]s?|licen[cç]as?|multas?|multad[oa]s?|embarg\p{L}*|bombeiros?|fiscaliza\p{L}*|fiscal|fiscais|habite-se|cart[oó]rios?)(?![\p{L}])/iu,
+];
+
+// Marcação, link e endereço de e-mail: a explicação entra como texto, mas nem chega a ir para a tela.
+const MARCACAO = /[<>]|https?:|www\.|[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+\.[\p{L}]|[\p{L}\p{N}-]+\.(?:com|net|org|br|io|app|site|online|shop|store)(?![\p{L}])/iu;
+const SIMBOLO_DE_MARCA = /[®™©]/u;
+
+/** As palavras dos textos que foram para a IA (sem acento, minúsculas): a régua do que é nome "conhecido". */
+function palavrasConhecidas(textos) {
+  const saida = new Set();
+  for (const t of Array.isArray(textos) ? textos : []) {
+    if (typeof t !== 'string') continue;
+    for (const p of t.match(/[\p{L}\p{N}]+/gu) || []) saida.add(normalizar(p));
+  }
+  return saida;
+}
+
+// Palavras comuns de começo de frase (sem acento): a primeira palavra da frase passa se é uma destas ou se estava nos
+// textos mandados. Qualquer outra com maiúscula no começo pode ser marca ("Zentrix faz a telha...").
+const COMECO_DE_FRASE = new Set([
+  // artigos, pronomes e palavras de apontar
+  'o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas', 'ele', 'ela', 'eles', 'elas', 'isso', 'isto', 'esse', 'essa',
+  'esses', 'essas', 'este', 'esta', 'estes', 'estas', 'aquele', 'aquela', 'aqueles', 'aquelas', 'aquilo', 'voce',
+  'voces', 'quem', 'que', 'qual', 'quais', 'cada', 'todo', 'toda', 'todos', 'todas', 'nenhum', 'nenhuma', 'algum',
+  'alguma', 'alguns', 'algumas', 'outro', 'outra', 'outros', 'outras', 'ambos', 'ambas', 'seu', 'sua', 'seus', 'suas',
+  'nosso', 'nossa', 'tudo', 'nada', 'muito', 'muita', 'muitos', 'muitas', 'pouco', 'pouca', 'poucos', 'poucas',
+  'quanto', 'quanta', 'quantos', 'quantas', 'mesmo', 'mesma',
+  // preposições e contrações
+  'de', 'do', 'da', 'dos', 'das', 'em', 'no', 'na', 'nos', 'nas', 'num', 'numa', 'para', 'pra', 'pro', 'por', 'pelo',
+  'pela', 'pelos', 'pelas', 'com', 'sem', 'sob', 'sobre', 'entre', 'ate', 'apos', 'desde', 'contra', 'ao', 'aos',
+  'dessa', 'desse', 'dessas', 'desses', 'nesse', 'nessa', 'nesses', 'nessas', 'neste', 'nesta', 'deste', 'desta',
+  'naquele', 'naquela', 'daquele', 'daquela', 'conforme', 'durante', 'perto', 'longe', 'dentro', 'fora', 'embaixo',
+  'acima', 'abaixo',
+  // ligação e advérbios
+  'e', 'mas', 'ou', 'porque', 'pois', 'quando', 'como', 'se', 'embora', 'enquanto', 'entao', 'logo', 'assim', 'porem',
+  'caso', 'ja', 'tambem', 'ainda', 'so', 'apenas', 'mais', 'menos', 'bem', 'mal', 'sim', 'nao', 'nem', 'onde',
+  'depois', 'antes', 'agora', 'hoje', 'sempre', 'nunca', 'aqui', 'ali', 'la', 'alem', 'inclusive', 'normalmente',
+  'geralmente', 'quase', 'tanto', 'tanta', 'portanto', 'resumindo', 'basicamente', 'olha', 'veja', 'note',
+  'repare', 'exemplo', 'tipo', 'sobretudo', 'principalmente', 'claro', 'certo', 'ok',
+  // verbos comuns ("É" fica igual a "e", acima)
+  'sao', 'foi', 'era', 'eram', 'sera', 'seria', 'tem', 'ha', 'fica', 'ficam', 'vai', 'vao', 'pode', 'podem',
+  'serve', 'servem', 'faz', 'fazem', 'da', 'dao', 'deixa', 'deixam', 'precisa', 'precisam', 'pede', 'pedem', 'ajuda',
+  'ajudam', 'segura', 'seguram', 'protege', 'protegem', 'funciona', 'funcionam', 'existe', 'existem', 'significa',
+  'quer', 'querem', 'esquenta', 'aguenta', 'leva', 'levam', 'muda', 'mudam', 'entra', 'entram', 'vem', 'sai', 'saem',
+  'chama', 'chamam', 'chamado', 'chamada', 'trata', 'parece', 'parecem', 'costuma', 'costumam', 'depende', 'dependem',
+  'mostra', 'diz', 'dizem', 'conta', 'contam', 'passa', 'passam', 'cobre', 'cobrem', 'evita', 'evitam', 'dura',
+  'duram', 'pesa', 'pesam', 'custa', 'custam', 'gasta', 'gastam', 'tira', 'tiram', 'aumenta', 'aumentam', 'diminui',
+  'diminuem', 'reduz', 'reduzem', 'melhora', 'piora', 'esta', 'estao', 'tinha', 'havia', 'existia',
+  // mandar confirmar com o profissional (o banco termina assim o que é de estrutura, terreno, altura, elétrica e gás)
+  'confirme', 'confira', 'consulte', 'pergunte', 'fale', 'converse', 'chame',
+]);
+
+/** A palavra (sem acento) estava nos textos mandados, ou no singular ("Telhas" → "telha")? */
+function conhecida(palavra, conhecidas) {
+  const n = normalizar(palavra);
+  return conhecidas.has(n) || (n.length > 3 && n.endsWith('s') && conhecidas.has(n.slice(0, -1)));
+}
+
+/**
+ * Palavra com cara de nome próprio (marca, fabricante, pessoa, lugar) que não estava nos textos mandados: começa com
+ * maiúscula no meio da frase, ou é sigla toda em maiúsculas, ou abre a frase sem ser palavra comum de começo de frase
+ * ("Zentrix faz a telha..."). O app não tem lista de marcas: a régua é o que foi mandado.
+ */
+function nomeDeFora(texto, conhecidas) {
+  const frases = texto.split(/(?<=[.!?:;])\s+|\n+/);
+  for (const frase of frases) {
+    const palavras = frase.match(/[\p{L}\p{N}]+/gu) || [];
+    for (let i = 0; i < palavras.length; i += 1) {
+      const p = palavras[i];
+      if (!/^\p{Lu}/u.test(p) || conhecida(p, conhecidas)) continue;
+      const sigla = p.length >= 2 && p === p.toUpperCase() && /\p{L}/u.test(p);
+      if (sigla || i > 0 || !COMECO_DE_FRASE.has(normalizar(p))) return true;
+    }
+  }
+  return false;
+}
+
+// Marca em minúscula (achado da conferência das regras, 06/12/2026): "telha tipo xyz", "da marca xyz", "(xyz)" e
+// "a telha da xyz", quando a palavra não estava nos textos mandados. O app não tem lista de marcas: a régua é o que foi
+// mandado mais as palavras comuns.
+const ANTES_DA_MARCA = new Set(['marca', 'marcas', 'fabricante', 'fabricantes', 'tipo', 'modelo', 'linha']);
+const PECA = new Set([
+  'telha', 'telhas', 'bloco', 'blocos', 'tijolo', 'tijolos', 'tinta', 'tintas', 'cano', 'canos', 'tubo', 'tubos', 'piso',
+  'pisos', 'janela', 'janelas', 'porta', 'portas', 'manta', 'mantas', 'cimento', 'argamassa', 'porcelanato', 'ceramica',
+  'rejunte', 'forro', 'fio', 'fios', 'cabo', 'cabos', 'disjuntor', 'registro', 'torneira', 'chuveiro', 'vaso', 'louca',
+  'loucas', 'vidro', 'perfil', 'prego', 'parafuso', 'caixa', 'laje', 'placa', 'placas', 'impermeabilizante', 'massa',
+]);
+const LUGAR_COMUM = new Set([
+  'casa', 'obra', 'frente', 'fundo', 'fundos', 'lado', 'sala', 'cozinha', 'quarto', 'quartos', 'banheiro', 'garagem',
+  'galpao', 'piscina', 'parede', 'paredes', 'teto', 'chao', 'telhado', 'laje', 'muro', 'area', 'pia', 'janela', 'porta',
+  'entrada', 'saida', 'cima', 'baixo', 'meio', 'canto', 'cor', 'loja', 'regiao', 'cidade', 'rede', 'agua', 'luz', 'chuva',
+  'sol', 'rua', 'varanda', 'escada', 'calcada', 'gourmet', 'servico', 'lavanderia', 'sobrado', 'ampliacao', 'reforma',
+  'cobertura', 'cerca', 'curral', 'fossa', 'esgoto', 'sombra', 'noite', 'dia', 'tarde', 'manha', 'frio', 'calor',
+]);
+
+function marcaEmMinuscula(texto, conhecidas) {
+  const deFora = (p) => p && !conhecida(p, conhecidas) && !COMECO_DE_FRASE.has(normalizar(p)) && !LUGAR_COMUM.has(normalizar(p)) && /\p{L}/u.test(p);
+  for (const m of texto.matchAll(/\(\s*([\p{L}\p{N}-]+)\s*\)/gu)) if (deFora(m[1])) return true;
+  const palavras = texto.match(/[\p{L}\p{N}]+/gu) || [];
+  for (let i = 0; i < palavras.length - 1; i += 1) {
+    const n = normalizar(palavras[i]);
+    if (ANTES_DA_MARCA.has(n) && deFora(palavras[i + 1])) return true;
+    if (PECA.has(n) && (normalizar(palavras[i + 1]) === 'da' || normalizar(palavras[i + 1]) === 'do') && deFora(palavras[i + 2])) return true;
+  }
+  return false;
+}
+
+// A dúvida pede para escolher ou comparar ("qual é a melhor?", "qual não esquenta?", "térmica ou fibrocimento"): aí a
+// opção que a IA achar seria a IA escolhendo pela pessoa. O "Você quis dizer" só vale quando a pessoa DESCREVEU o que
+// quer ou o que tem ("quero a que tem isolante no meio").
+const PEDE_ESCOLHA = [
+  /\?/,
+  /^\s*(?:qual|quais|o\s+que|oque|como|por\s*que|porque|pq|devo|deveria|vale|compensa|ser[aá]|quanto|quantos|quanta|quantas|onde|[eé]\s+melhor)(?![\p{L}])/iu,
+  /(?<![\p{L}])(?:melhor|melhores|pior|piores|diferen[cç]as?|compar\p{L}*|recomend\p{L}*|indic\p{L}*|suger\p{L}*|sugir\p{L}*|sugest\p{L}*|aconselh\p{L}*|escolho|escolher|escolheria|devo|deveria|vale\s+a\s+pena|compensa|n[aã]o\s+sei|ajud\p{L}*|ou)(?![\p{L}])/iu,
+  // Pede para o app escolher sem "?" (achado da conferência das regras): "escolhe pra mim", "decide você", "tanto faz",
+  // "qualquer uma", "quero a mais barata", "a que esquenta menos", "manda a que...".
+  /(?<![\p{L}])(?:escolh\p{L}*|decid\p{L}*|decis\p{L}*|tanto\s+faz|(?:pra|para|por)\s+mim|qualquer|quaisquer|menos|manda|mande)(?![\p{L}])/iu,
+  /(?<![\p{L}])(?:o|a|os|as)\s+mais\s+\p{L}+/iu,
+  /(?<![\p{L}])(?:o|a|os|as)\s+que\s+(?:menos|mais|n[aã]o)(?![\p{L}])/iu,
+];
+
+/**
+ * A dúvida pede para o app escolher ou comparar (pergunta, "qual", "melhor", "ou"...)? Então a resposta da IA não traz
+ * opção nenhuma: a pessoa lê a explicação e escolhe tocando no cartão.
+ * @param {string} duvida
+ */
+export function duvidaPedeEscolha(duvida) {
+  const t = typeof duvida === 'string' ? duvida : '';
+  return PEDE_ESCOLHA.some((r) => r.test(t));
+}
+
+/** O texto até a última frase inteira que cabe em `maximo` letras ('' se nem a primeira frase cabe). */
+function ateAUltimaFrase(texto, maximo) {
+  if (texto.length <= maximo) return texto;
+  const parte = texto.slice(0, maximo + 1);
+  let fim = -1;
+  for (const m of parte.matchAll(/[.!?](?=\s|$)/gu)) if (m.index < maximo) fim = m.index;
+  return fim > 0 ? texto.slice(0, fim + 1).trim() : '';
+}
+
+/**
+ * A explicação da IA pode aparecer? Para quem não vê preço (critério 4), explicação com número não aparece: a tela
+ * mostra o texto do banco (achado da conferência das regras, 06/12/2026: preço escrito de um jeito que o validador
+ * não pega não chega a quem não pode ver).
+ * @param {unknown} resposta o que explicarOpcao devolveu
+ * @param {boolean} verValores a pessoa vê preço nesta obra
+ * @returns {boolean}
+ */
+export function explicacaoParaMostrar(resposta, verValores) {
+  if (!resposta || !resposta.ok || typeof resposta.explicacao !== 'string') return false;
+  return verValores || !/\d/.test(resposta.explicacao);
+}
+
+/**
+ * Confere a explicação que a IA deu para a dúvida da pessoa numa pergunta do "Detalhar a obra".
+ * Vale só {explicacao, opcao}: explicacao é texto curto; opcao é null ou o id de uma das opções mandadas (a tela
+ * pergunta "Você quis dizer: …?" e só escolhe com o toque da pessoa). Recusa a resposta inteira (e a tela mostra o texto
+ * do banco): campo a mais, opção fora da lista, marcação ou link, preço (R$, reais, número com cara de dinheiro, conta
+ * de proporção como "custa o dobro"), palavra que empurra uma opção ("recomendo", "eu escolheria", "vale mais a pena",
+ * "o melhor é", "é melhor", "a mais indicada", "compensa", "no seu caso", "Use a...", "Pegue a..."), norma ou lei,
+ * palavra que diz que algo é exigido, marca (®, ™ ou nome com maiúscula que não estava nos textos mandados, também
+ * abrindo a frase). Com a dúvida que pede escolha ou comparação (duvidaPedeEscolha), a opção sai (fica null).
+ * @param {unknown} resposta o JSON que a IA devolveu
+ * @param {{opcoes?: string[], conhecidas?: string[], duvida?: string}} [contexto] opcoes: os ids mandados; conhecidas:
+ *   os textos mandados; duvida: o que a pessoa perguntou (como foi mandado)
+ * @returns {{ok: true, explicacao: string, opcao: string|null, aviso: ''} | {ok: false, aviso: string, motivo: string}}
+ *   motivo (para os testes): 'formato' | 'vazia' | 'longa' | 'opcao' | 'marcacao' | 'preco' | 'empurra' | 'norma' | 'marca'
+ */
+export function validarExplicacao(resposta, contexto = {}) {
+  const recusa = (motivo, aviso = TEXTOS_DA_IA.explicacaoRecusada) => ({ ok: false, aviso, motivo });
+  if (!objeto(resposta)) return recusa('formato', TEXTOS_DA_IA.foraDoFormato);
+  if (Object.keys(resposta).some((campo) => !CAMPOS_DA_EXPLICACAO.includes(campo))) return recusa('formato', TEXTOS_DA_IA.foraDoFormato);
+  const ids = Array.isArray(contexto.opcoes) ? contexto.opcoes.filter((id) => typeof id === 'string') : [];
+  const opcao = resposta.opcao === undefined ? null : resposta.opcao;
+  if (opcao !== null && (typeof opcao !== 'string' || !ids.includes(opcao))) return recusa('opcao', TEXTOS_DA_IA.opcaoDesconhecida);
+  if (typeof resposta.explicacao !== 'string') return recusa('formato', TEXTOS_DA_IA.foraDoFormato);
+  const bruto = resposta.explicacao;
+  if (MARCACAO.test(bruto)) return recusa('marcacao');
+  const inteira = textoLimpo(bruto, Number.MAX_SAFE_INTEGER);
+  if (!inteira || !/\p{L}/u.test(inteira)) return recusa('vazia', TEXTOS_DA_IA.explicacaoVazia);
+  // Texto comprido: corta na última frase inteira que cabe (nunca no meio da frase); sem frase inteira, recusa.
+  const explicacao = ateAUltimaFrase(inteira, EXPLICACAO_MAXIMA);
+  if (!explicacao) return recusa('longa');
+  const conhecidas = palavrasConhecidas(contexto.conhecidas);
+  if (TEM_PRECO.some((r) => r.test(bruto)) || PRECO_SEM_REAIS.some((r) => r.test(bruto))) return recusa('preco');
+  if (bruto.split(/(?<=[.!?;])\s+/).some((frase) => (PORCENTO.test(frase) && FALA_DE_PRECO.test(frase)) || porcentoDePreco(frase))) return recusa('preco');
+  if (contaDePreco(bruto, conhecidas)) return recusa('preco');
+  if (EMPURRA.some((r) => r.test(bruto)) || mandaEscolher(bruto)) return recusa('empurra');
+  if (NORMA.some((r) => r.test(bruto))) return recusa('norma');
+  if (SIMBOLO_DE_MARCA.test(bruto) || nomeDeFora(bruto, conhecidas) || marcaEmMinuscula(bruto, conhecidas)) return recusa('marca');
+  return { ok: true, explicacao, opcao: duvidaPedeEscolha(contexto.duvida) ? null : opcao, aviso: '' };
+}
+
+// ───────────────────────── o que volta: como a pessoa quer a planta ─────────────────────────
+
+/** As preferências de planta que valem sim ou não (as mesmas de gerarPlantas, js/nucleo/planta.js). */
+export const PREFERENCIAS_DA_PLANTA = Object.freeze(['cozinhaIntegrada', 'garagemNaFrente', 'suiteNoFundo', 'espelhar']);
+/** Por onde é a entrada da casa: os únicos valores de "entradaPelo". */
+export const ENTRADAS_DA_PLANTA = Object.freeze(['frente', 'lado']);
+/** Texto de quando a IA não achou nenhuma preferência de planta no que a pessoa escreveu ou falou. */
+export const SEM_PREFERENCIA_DA_PLANTA = 'A IA não achou no texto nada sobre a planta.';
+
+/**
+ * Confere como a IA entendeu o pedido da planta ("quero cozinha americana e a suíte no fundo").
+ * Só passam as chaves conhecidas: as de PREFERENCIAS_DA_PLANTA com true ou false, e "entradaPelo" com um valor de
+ * ENTRADAS_DA_PLANTA. null (ou a chave ausente) é "o texto não diz". Chave desconhecida, texto no lugar de sim/não,
+ * número, lista, objeto ou valor fora da lista são descartados (contam em `descartados`). Nada de texto da IA passa
+ * adiante: a saída só tem true, false, 'frente' ou 'lado'. A IA não desenha nem escolhe a opção (só entende o
+ * pedido): a planta sai das regras do app.
+ * @param {unknown} resposta o JSON que a IA devolveu ({...} ou {preferencias: {...}})
+ * @returns {{ok: true, preferencias: object, lidas: string[], descartados: number, aviso: string}
+ *   | {ok: false, aviso: string, descartados?: number}}
+ *   lidas: as chaves que vieram da IA (a tela marca "lido pela IA, confira" nelas)
+ */
+export function validarPlanta(resposta) {
+  if (!objeto(resposta)) return { ok: false, aviso: TEXTOS_DA_IA.foraDoFormato };
+  const fonte = objeto(resposta.preferencias) ? resposta.preferencias : resposta;
+  const preferencias = {};
+  const lidas = [];
+  let descartados = 0;
+  for (const [chave, valor] of Object.entries(fonte)) {
+    if (valor === null || valor === undefined) continue;
+    if (PREFERENCIAS_DA_PLANTA.includes(chave) && typeof valor === 'boolean') {
+      preferencias[chave] = valor;
+      lidas.push(chave);
+    } else if (chave === 'entradaPelo' && typeof valor === 'string' && ENTRADAS_DA_PLANTA.includes(valor)) {
+      preferencias.entradaPelo = valor;
+      lidas.push(chave);
+    } else if (!(chave === 'preferencias' && fonte === resposta)) {
+      descartados += 1;
+    }
+  }
+  if (!lidas.length) return { ok: false, aviso: descartados ? TEXTOS_DA_IA.partesDescartadas : SEM_PREFERENCIA_DA_PLANTA, descartados };
+  return { ok: true, preferencias, lidas, descartados, aviso: descartados ? TEXTOS_DA_IA.partesDescartadas : '' };
 }

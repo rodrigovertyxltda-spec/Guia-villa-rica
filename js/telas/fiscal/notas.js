@@ -14,7 +14,7 @@ import { materialDoMes, mesesComRegistro, mesesParaEscolher, avisoDoMaterialDoMe
 import { cartaoDaNota, notaEmDaObra, acaoCopiarNota } from '../compras/compra.js';
 import {
   rotaFiscal, veFiscal, veValores, modoDoCpf, abreACompra, lerRegistros, lerGerados, selosDaObra, etiquetaFiscal, nomeDoTipo,
-  mesPorExtenso, escolhaDoMes, textoDoItem, semFuncao,
+  mesNaFrase, escolhaDoMes, textoDoItem, semFuncao,
 } from './comum.js';
 import { gerarDossieDaObra, blocoDeArquivos, enviarArquivo } from './material.js';
 
@@ -213,21 +213,21 @@ async function renderNotas(ctx) {
 
   return html`<div class="pilha fiscal" data-fiscal="${mes}">
     ${selosDaObra(ctx.obra).length ? html`<div class="selos">${selosDaObra(ctx.obra)}</div>` : ''}
-    ${secao('Em nome de quem saem as notas', secaoDaNota(ctx, notaEm))}
-    ${lembrete ? html`<div data-lembrete-do-material="${lembrete.mes}">${nota({ tipo: 'alerta', titulo: 'Material do mês', texto: `O material de ${mesPorExtenso(lembrete.mes)} ainda não foi gerado.` })}</div>` : ''}
+    ${secao('Em nome de quem saem as notas', secaoDaNota(ctx, notaEm), undefined, 'notaFiscal')}
+    ${lembrete ? html`<div data-lembrete-do-material="${lembrete.mes}">${nota({ tipo: 'alerta', titulo: 'Material do mês', texto: `O material de ${mesNaFrase(lembrete.mes)} ainda não foi gerado.` })}</div>` : ''}
     ${secao('Compras do mês', html`<div class="pilha">
       ${escolhaDoMes(meses, mes, 'trocar-mes-das-notas')}
       <p class="mudo pequeno">A compra entra no mês da data da compra.${abreACompra(ctx) ? ' Toque na compra para anexar a foto e os dados da nota.' : ''}</p>
       ${SITUACOES.map((s) => listaDaSituacao(ctx, comprasDoMes, s, comValor))}
-    </div>`)}
+    </div>`, undefined, 'caixaDePapelao')}
     ${secao(`Avisos fiscais (${avisos.length})`, avisos.length
     ? html`<ul class="fiscal-itens" data-avisos-fiscais="${avisos.length}">${avisos.map((a) => html`<li data-tipo="${a.tipo}" data-alvo="${a.alvo}">${textoDoItem(a, material, comValor)}</li>`)}</ul>`
     : html`<p class="mudo" data-sem-avisos>Nenhum aviso no mês.</p>`)}
     ${fechada ? secao('Dossiê da obra', html`<div class="pilha-p" data-dossie>
       <p class="mudo">Os meses da obra juntos, em PDF e CSV, para o contador. Os meses já gerados não gastam de novo.</p>
       ${blocoDeArquivos({ qual: 'dossie', pronto: dossieDaTela(ctx), rotulo: dossieDaTela(ctx) ? 'Gerar o dossiê de novo' : 'Gerar o dossiê da obra' })}
-    </div>`) : ''}
-    ${secao('Contador', lista(linksDoContador))}
+    </div>`, undefined, 'pasta') : ''}
+    ${secao('Contador', lista(linksDoContador), undefined, 'contador')}
   </div>`;
 }
 

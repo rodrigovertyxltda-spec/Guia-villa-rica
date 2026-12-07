@@ -16,9 +16,10 @@ import { extrato, contexto, tabelaDeTijolos } from '../permissoes.js';
 import {
   tabelaDeCustos, limitesDoPlanoNaTela, usoDoPlanoNaTela, textoDoMovimento, detalheDoMovimento, mensagemDeBoasVindas,
   TEXTO_VALOR_A_DEFINIR, DIAS_DO_PERIODO, DIAS_DO_CICLO, assinaturaDoPedido, trocaDePlano, planoVigente,
-  textoDoSaldoDoMes, textoDoSaldoComprado, tijolosGratisPorMes,
+  textoDoSaldoDoMes, textoDoSaldoComprado, tijolosGratisPorMes, parteDaAcao, textoComAsPartes,
 } from '../nucleo/tijolos.js';
 import * as tempo from '../tempo.js';
+import { parteLigada } from '../instalacao.js';
 import {
   html, botao, campo, cartao, secao, lista, linhaValor, nota, vazio, etiqueta, aviso, numero,
   dinheiro, data, dataHora, rotaDaTrava, esquecerRotaDaTrava, tijolosComIcone, comoFunciona, recadoJaLido,
@@ -42,6 +43,8 @@ const FORA_DA_TABELA = Object.freeze({
   plano: 'Esse plano não está mais à venda. Escolha outro.',
 });
 
+// ações pagas uma vez por obra (a tela de planos diz "por obra" ao lado do nome)
+const POR_OBRA = new Set(['projeto', 'planta3d']);
 const AVISO_DO_TIJOLO = 'Tijolos do app são créditos de uso do app: só pagam recursos do próprio app. Não pagam loja nem equipe e não passam de uma pessoa para outra.';
 const AVISO_SEM_COBRANCA = 'Nesta versão nada é cobrado: o app não movimenta dinheiro. Pix e cartão chegam em uma versão nova; até lá, o pedido é liberado pela senha de liberação.';
 const AVISO_DAS_CONDICOES = 'Condições a validar antes da venda.';
@@ -91,6 +94,20 @@ function custoNaTela(n) {
 /** Custo na tela: com Tijolos do app, com o ícone; "sem custo" e "a definir", só o texto. */
 function custoComIcone(n) {
   return typeof n === 'number' && n > 0 ? tijolosComIcone(n) : custoNaTela(n);
+}
+
+/**
+ * A ação aparece na loja? A Planta 3D e os vídeos dependem da chave planta3d de dados/instalacao.json (fora do MVP,
+ * junção A2): desligada, somem da tabela de custos, do cartão do plano, do uso do plano e das plantas da obra.
+ */
+function naLoja(acao) {
+  const parte = parteDaAcao(acao);
+  return !parte || parteLigada(parte);
+}
+
+/** Um texto da tabela (regra, condição, o que entra no plano) sem falar da parte desligada (textosSemParte). */
+function textoDaLoja(texto, tabela) {
+  return textoComAsPartes(String(texto), tabela, parteLigada);
 }
 
 /** Marca "em breve" (etiqueta com o contraste normal do texto). */
@@ -152,11 +169,11 @@ function textoDoPlano(s, { comTabela = true } = {}) {
 
 /** Condições da tabela, com o aviso de que ainda vão ser validadas antes da venda. */
 function secaoDasCondicoes(tabela) {
-  const condicoes = Array.isArray(tabela && tabela.condicoes) ? tabela.condicoes.map(String) : [];
+  const condicoes = Array.isArray(tabela && tabela.condicoes) ? tabela.condicoes.map((t) => textoDaLoja(t, tabela)) : [];
   return secao('Condições', html`<div class="pilha-p" data-condicoes>
     ${nota({ tipo: 'alerta', titulo: AVISO_DAS_CONDICOES, texto: 'Ainda podem mudar. Nesta versão nada é cobrado.' })}
     ${condicoes.length ? html`<ul class="tijolos-incluso">${condicoes.map((t) => html`<li>${t}</li>`)}</ul>` : html`<p class="mudo">Condições a definir.</p>`}
-  </div>`);
+  </div>`, undefined, 'prancheta');
 }
 
 // ───────────────────────── #tijolos: saldo, uso do plano, custos, extrato, regras ─────────────────────────
@@ -165,7 +182,7 @@ function secaoDasCondicoes(tabela) {
 function blocoDoUso(situacao, tabela, perm) {
   const ciclo = perm.ciclo;
   if (situacao.plano === 'nenhum' || !ciclo) return '';
-  const linhas = usoDoPlanoNaTela(situacao.plano, tabela, perm.usoNoCiclo, ciclo);
+  const linhas = usoDoPlanoNaTela(situacao.plano, tabela, perm.usoNoCiclo, ciclo).filter((l) => naLoja(l.acao));
   const qual = ciclo.total && ciclo.total > 1 ? `Ciclo ${ciclo.numero} de ${ciclo.total}` : 'Ciclo do plano';
   return html`<div class="tijolos-uso" data-uso-do-plano data-ciclo="${ciclo.numero}">
     <p class="rotulo">${qual}: ${data(ciclo.inicio)} a ${data(ciclo.fim)}</p>
@@ -239,7 +256,7 @@ async function renderInicio(ctx) {
   ctx.observar(['tijolos', 'contas']);
   const [perm, movimentos, situacao, planos] = await Promise.all([contexto(null), extrato(ctx.conta.id), pagamentos.situacao(), pagamentos.planos()]);
   const { tabela, saldo } = perm;
-  const custos = tabelaDeCustos(tabela);
+  const custos = tabelaDeCustos(tabela).filter((c) => naLoja(c.acao));
   const usoJusto = usoJustoDosPlanos(planos, tabela);
   const inteiro = extratoInteiroDa === ctx.conta.id;
   const visiveis = inteiro ? movimentos : movimentos.slice(0, LINHAS_DO_EXTRATO);
@@ -248,6 +265,7 @@ async function renderInicio(ctx) {
   const cartaoDoSaldo = cartao({
     destaque: true,
     titulo: 'Seu saldo',
+    icone: 'tijolos',
     sub: 'O saldo é a soma do extrato.',
     conteudo: html`<p class="numero-grande tijolos-saldo" data-saldo-da-loja="${saldo}">${comIcone(tijolos(saldo))}</p>
       ${linhasDoSaldo(perm)}
@@ -277,7 +295,7 @@ async function renderInicio(ctx) {
       <li><div class="lista-item" data-acao-de-custo="ver-e-registrar"><span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">Ver a obra e registrar o dia a dia</span>
         <span class="lista-sub">Compra feita, foto, presença, pagamento, backup e reabrir um arquivo já gerado</span></span>
         <span class="lista-lado">sem custo</span></span></div></li>
-    </ul>`);
+    </ul>`, undefined, 'tabela');
 
   const linhas = visiveis.map((m) => {
     const detalhe = detalheDoMovimento(m, tabela);
@@ -293,9 +311,9 @@ async function renderInicio(ctx) {
     ? botao({ rotulo: 'Ver o extrato inteiro', acao: 'extrato-inteiro', tipo: 'texto', largo: true }) : '';
   const secaoDoExtrato = secao('Extrato', movimentos.length
     ? html`<div data-extrato>${lista(linhas)}</div>${verTudo}`
-    : vazio({ icone: 'tijolo', titulo: 'Nenhum movimento ainda', texto: 'Os Tijolos do app que entram e saem aparecem aqui.' }));
+    : vazio({ icone: 'tijolos', titulo: 'Nenhum movimento ainda', texto: 'Os Tijolos do app que entram e saem aparecem aqui.', pequeno: true, acoes: botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario' }) }), undefined, 'tijolos');
 
-  const regras = Array.isArray(tabela.regras) ? tabela.regras.map(String) : [];
+  const regras = Array.isArray(tabela.regras) ? tabela.regras.map((t) => textoDaLoja(t, tabela)) : [];
   // As regras e a explicação maior ficam em "Como funciona?", fechado.
   const comoFuncionam = comoFunciona(html`
     <p>Com plano, o que diz "sem gastar" sai sem gastar Tijolos do app até o uso justo do ciclo; depois, gasta como sem plano.</p>
@@ -326,6 +344,12 @@ async function renderComprar(ctx) {
     gratis ? `Sem plano, todo mês entram ${tijolos(gratis)} grátis, que não acumulam.` : '',
     plano ? `Com o ${plano.nome}, entram ${tijolos(plano.tijolosPorMes)} a cada ciclo de ${DIAS_DO_CICLO} dias${gratis ? ' no lugar deles' : ''}, e o dia a dia sai sem gastar, com uso justo.` : 'Com um plano, o dia a dia sai sem gastar, com uso justo.',
   ].filter(Boolean).join(' ');
+  // Marco 5: o que as plantas da obra custam, com o texto da tabela (a primeira frase da descrição de cada uma:
+  // "Planta completa com PDF, DXF e PNG: 30 Tijolos do app por obra" e "Planta 3D: 50 Tijolos do app por obra").
+  // A planta 3D só aparece com a chave planta3d ligada (fora do MVP, js/instalacao.js).
+  const plantas = tabelaDeCustos(tabela).filter((c) => ACOES_DAS_PLANTAS.includes(c.acao) && c.descricao && !c.emBreve && naLoja(c.acao))
+    .sort((a, b) => ACOES_DAS_PLANTAS.indexOf(a.acao) - ACOES_DAS_PLANTAS.indexOf(b.acao))
+    .map((c) => ({ acao: c.acao, texto: String(c.descricao).split('. ')[0].replace(/\.$/, '') }));
   ctx.mostrar(html`
     <p class="mudo">Escolha quantos Tijolos do app você quer. Depois vem o resumo do pedido e o pagamento.</p>
     ${avulsos.length ? secao('Tijolos do app avulsos', html`<div data-avulsos>${lista(avulsos.map((a) => ({
@@ -336,9 +360,13 @@ async function renderComprar(ctx) {
     acao: 'escolher-avulso',
     dados: { item: a.id },
   })))}</div>
-      <p class="mudo pequeno">Preços sugeridos. Tijolos do app comprados não vencem. O app gasta primeiro os do mês e depois os comprados.</p>`) : vazio({ icone: 'tijolo', titulo: 'Nenhum pacote de Tijolos do app à venda agora' })}
+      <p class="mudo pequeno">Preços sugeridos. Tijolos do app comprados não vencem. O app gasta primeiro os do mês e depois os comprados.</p>`, undefined, 'tijolos') : vazio({ icone: 'tijolos', titulo: 'Nenhum pacote de Tijolos do app à venda agora', pequeno: true, acoes: botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario' }) })}
+    ${plantas.length ? secao('Plantas da obra', html`<div class="pilha-p" data-plantas-por-obra>
+      <ul class="tijolos-incluso">${plantas.map((p) => html`<li data-planta-por-obra="${p.acao}">${comIcone(p.texto)}</li>`)}</ul>
+      <p class="mudo pequeno">Sempre em Tijolos do app, com ou sem plano. Abrir de novo, trocar de opção ou mudar as medidas não gasta outra vez.</p>
+    </div>`, undefined, 'compasso') : ''}
     ${secao('Assinatura', html`<div class="pilha-p"><p class="mudo" data-texto-da-assinatura>${textoDaAssinatura}</p>
-      ${botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario', largo: true })}</div>`)}
+      ${botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario', largo: true })}</div>`, undefined, 'cofrinho')}
     ${nota({ tipo: 'info', texto: AVISO_DO_TIJOLO })}`);
 
   ctx.acoes({
@@ -355,13 +383,16 @@ async function renderComprar(ctx) {
 
 // ───────────────────────── #tijolos-planos ─────────────────────────
 
+/** As plantas da obra (Marco 5): a planta completa (ação 'projeto') e a planta 3D, na ordem em que a loja mostra. */
+const ACOES_DAS_PLANTAS = Object.freeze(['projeto', 'planta3d']);
+
 /** As ações que custam sempre Tijolos do app, com ou sem plano (o custo de assinante é o mesmo de quem não tem plano). */
 function sempreEmTijolos(tabela) {
-  return tabelaDeCustos(tabela).filter((c) => typeof c.custoAssinante === 'number' && c.custoAssinante > 0 && c.custoAssinante === c.custo);
+  return tabelaDeCustos(tabela).filter((c) => naLoja(c.acao) && typeof c.custoAssinante === 'number' && c.custoAssinante > 0 && c.custoAssinante === c.custo);
 }
 
 function cartaoDoPlano(p, tabela, situacao) {
-  const limites = limitesDoPlanoNaTela(p.id, tabela);
+  const limites = limitesDoPlanoNaTela(p.id, tabela).filter((l) => naLoja(l.acao));
   const sempre = sempreEmTijolos(tabela);
   const meu = situacao.plano === p.id;
   const rotuloMensal = `${meu ? 'Renovar' : 'Assinar'} por ${DIAS_MENSAL} dias`;
@@ -376,12 +407,12 @@ function cartaoDoPlano(p, tabela, situacao) {
         ${linhaValor(`Anual (${DIAS_ANUAL} dias)`, valorSugerido(p.precoAnual))}
       </div>
       ${p.textoAnual ? html`<p class="mudo pequeno" data-texto-anual>${p.textoAnual}</p>` : ''}
-      ${p.incluso.length ? html`<ul class="tijolos-incluso">${p.incluso.map((t) => html`<li>${t}</li>`)}</ul>` : ''}
+      ${p.incluso.length ? html`<ul class="tijolos-incluso">${p.incluso.map((t) => html`<li>${textoDaLoja(t, tabela)}</li>`)}</ul>` : ''}
       <div data-limites>${limites.length
     ? html`<p class="rotulo">Sem gastar, com uso justo por ciclo</p>${limites.map((l) => linhaValor(l.nome, html`até ${l.vezes} por ciclo${l.emBreve ? html` ${marcaEmBreve()}` : ''}`))}
           <p class="mudo pequeno">Passou do uso justo, a ação gasta os Tijolos do app de quem não tem plano, e o app pergunta antes. O uso justo renova a cada ${DIAS_DO_CICLO} dias desde a liberação do plano.</p>`
     : html`<p class="mudo pequeno">Sem limite por ciclo nas ações do plano.</p>`}</div>
-      ${sempre.length ? html`<div data-sempre-em-tijolos><p class="rotulo">Sempre em Tijolos do app, com ou sem plano</p>${sempre.map((c) => linhaValor(html`${c.nome}${c.emBreve ? html` ${marcaEmBreve()}` : ''}`, custoComIcone(c.custo)))}</div>` : ''}
+      ${sempre.length ? html`<div data-sempre-em-tijolos><p class="rotulo">Sempre em Tijolos do app, com ou sem plano</p>${sempre.map((c) => linhaValor(html`${c.nome}${POR_OBRA.has(c.acao) ? ' por obra' : ''}${c.emBreve ? html` ${marcaEmBreve()}` : ''}`, custoComIcone(c.custo)))}</div>` : ''}
       <p class="mudo pequeno">Preço sugerido. Vale a partir da liberação.</p>
     </div>
     <footer class="cartao-rodape"><div class="acoes tijolos-acoes">
@@ -408,7 +439,7 @@ async function renderPlanos(ctx) {
     ${secao('Uso justo', html`<div class="pilha-p" data-uso-justo-da-loja>
       <p class="mudo">Uso justo é quantas vezes por ciclo cada ação sai sem gastar no plano. Passou dele, a ação gasta Tijolos do app como sem plano, e o app pergunta antes.</p>
       ${gratis ? html`<p class="mudo" data-sem-plano>Sem plano: todo mês entram ${tijolos(gratis)} grátis, que não acumulam. Tudo o que custa sai deles e, depois, dos comprados, que não vencem.</p>` : ''}
-    </div>`)}
+    </div>`, undefined, 'prancheta')}
     ${secaoDasCondicoes(tabela)}
     ${comoFunciona(html`<ul class="como-funciona-lista">
       <li>O plano vale a partir da liberação: ${DIAS_MENSAL} dias no mensal, ${DIAS_ANUAL} no anual.</li>
@@ -434,7 +465,7 @@ async function renderPlanos(ctx) {
 
 function semPedido() {
   return vazio({
-    icone: 'tijolo',
+    icone: 'tijolos',
     titulo: 'Nenhum pedido em andamento',
     texto: 'Escolha os Tijolos do app ou o plano para ver o resumo do pedido.',
     acoes: [botao({ rotulo: 'Comprar Tijolos do app', href: '#tijolos-comprar' }), botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario' })],
@@ -478,7 +509,7 @@ async function renderPedido(ctx) {
   if (!p) return semPedido();
   ctx.observar(['contas']);
   // Plano: renovar o mesmo plano que ainda vale soma os dias ao fim do atual; outro plano troca o atual (aviso).
-  const { renova, depois, troca } = await mudancaDoPlano(ctx, p);
+  const [{ renova, depois, troca }, tabela] = await Promise.all([mudancaDoPlano(ctx, p), tabelaDeTijolos()]);
   let vale = '';
   if (p.tipo === 'plano' && p.dias) {
     vale = renova
@@ -498,7 +529,7 @@ async function renderPedido(ctx) {
   })}</div>
     ${renova ? html`<div data-renovacao>${nota({ tipo: 'info', texto: `Renovação: os dias que faltam no plano atual continuam valendo. O plano passa a valer até ${data(depois.ate)}.` })}</div>` : ''}
     ${avisoDeTroca(troca)}
-    ${p.tipo === 'plano' && p.incluso && p.incluso.length ? secao('O que entra no plano', html`<ul class="tijolos-incluso">${p.incluso.map((t) => html`<li>${t}</li>`)}</ul>`) : ''}
+    ${p.tipo === 'plano' && p.incluso && p.incluso.length ? secao('O que entra no plano', html`<ul class="tijolos-incluso">${p.incluso.map((t) => html`<li>${textoDaLoja(t, tabela)}</li>`)}</ul>`) : ''}
     <p class="mudo">Os Tijolos do app entram na conta de ${p.contaNome || 'quem pediu'}, neste app. Nada é cobrado nesta versão.</p>
     <div class="acoes">
       ${botao({ rotulo: 'Ir para o pagamento', href: '#tijolos-pagamento', icone: 'avancar', largo: true })}
@@ -545,8 +576,8 @@ async function renderPagamento(ctx) {
       <div class="acoes" data-meios>
       ${meios.map((m) => html`<div class="tijolos-meio">${botao({ rotulo: html`${m.nome}${m.disponivel ? '' : html`<span class="so-leitor">, ${m.aviso}</span>`}`, tipo: 'secundario', largo: true, desligado: !m.disponivel, dados: { meio: m.id } })}${m.disponivel ? '' : html`<span class="selo etiqueta etiqueta-neutro tijolos-meio-aviso" data-aviso-do-meio="${m.id}">${m.aviso}</span>`}</div>`)}
       </div>
-    </div>`)}
-    ${secao('Liberação por senha', formulario)}
+    </div>`, undefined, 'cofrinho')}
+    ${secao('Liberação por senha', formulario, undefined, 'cadeado')}
     ${nota({ tipo: 'info', texto: AVISO_SEM_COBRANCA })}`);
 
   ctx.acoes({
@@ -601,7 +632,7 @@ async function renderComprovante(ctx) {
   const c = daConta(ctx, comprovanteAtual);
   if (!c) {
     return vazio({
-      icone: 'tijolo',
+      icone: 'tijolos',
       titulo: 'Nenhum comprovante para mostrar',
       texto: 'Os pedidos liberados ficam no extrato, com a data e "liberado por senha".',
       acoes: botao({ rotulo: 'Ver meus Tijolos do app', href: '#tijolos' }),

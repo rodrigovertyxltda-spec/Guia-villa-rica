@@ -1365,6 +1365,43 @@
         { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1.5 },
         { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 1.5 }
       ]
+    },
+    "alvenaria-tijolo-macico": {
+      "nome": "Paredes de tijolo maciço",
+      "exemplo": true,
+      "disciplina": "arquitetura",
+      "unidade": "m²",
+      "oQueMedir": "área de parede",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 30,
+      "diasPorUnidade": 0.14,
+      "insumos": [
+        { "codigo": "tijolo-macico", "descricao": "Tijolo maciço", "unidade": "un", "categoria": "material", "porUnidade": 78 },
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.1 },
+        { "codigo": "cal", "descricao": "Cal hidratada (saco de 20 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 0.12 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.025 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.25 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 0.2 }
+      ]
+    },
+    "escada-metalica": {
+      "nome": "Escada metálica",
+      "exemplo": true,
+      "disciplina": "estrutura",
+      "unidade": "un",
+      "oQueMedir": "quantidade de escadas",
+      "cobreInstalacoes": false,
+      "estrutural": true,
+      "fase": 36,
+      "diasPorUnidade": 4,
+      "insumos": [
+        { "codigo": "aco-estrutura", "descricao": "Aço da estrutura metálica (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 180 },
+        { "codigo": "chumbador", "descricao": "Chumbadores e parafusos da estrutura (peso total)", "unidade": "kg", "categoria": "material", "porUnidade": 3 },
+        { "codigo": "tinta-anticorrosiva", "descricao": "Tinta de fundo anticorrosiva", "unidade": "L", "categoria": "material", "porUnidade": 2 },
+        { "codigo": "mo-serralheiro", "descricao": "Serralheiro montador", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 4 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 2 }
+      ]
     }
   }
 }

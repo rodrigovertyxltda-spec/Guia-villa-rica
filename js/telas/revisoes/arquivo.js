@@ -1,5 +1,5 @@
 // Arquivo do projeto de uma revisão (seção 6.1): imagem abre na tela, com zoom (o mesmo visor das pranchas);
-// PDF e DWG têm o botão "Abrir ou baixar" (compartilhamento do sistema ou download). Não há leitor de PDF embutido.
+// PDF, DWG e DXF têm o botão "Abrir ou baixar" (compartilhamento do sistema ou download). Não há leitor de PDF embutido.
 // Limite de 20 MB por arquivo, com aviso antes de gravar.
 
 import * as dados from '../../dados.js';
@@ -12,12 +12,12 @@ import {
 } from './comum.js';
 import { vale } from '../../nucleo/modelo.js';
 
-/** Tipos que a escolha de arquivo oferece. O DWG vai pelo nome (o aparelho quase nunca sabe o tipo dele). */
-export const ACEITA = 'application/pdf,.pdf,.dwg,image/*';
+/** Tipos que a escolha de arquivo oferece. DWG e DXF vão pelo nome (o aparelho quase nunca sabe o tipo deles). */
+export const ACEITA = 'application/pdf,.pdf,.dwg,.dxf,image/*';
 
-const NOME_DO_TIPO = Object.freeze({ imagem: 'imagem', pdf: 'PDF', dwg: 'DWG' });
+export const NOME_DO_TIPO = Object.freeze({ imagem: 'imagem', pdf: 'PDF', dwg: 'DWG', dxf: 'DXF' });
 
-/** Dados do arquivo guardado, com o tipo do projeto: { id, nome, tipo, tamanho, qual: 'imagem'|'pdf'|'dwg'|null }, ou null. */
+/** Dados do arquivo guardado, com o tipo do projeto: { id, nome, tipo, tamanho, qual: 'imagem'|'pdf'|'dwg'|'dxf'|null }, ou null. */
 export async function infoDoProjeto(arquivoId) {
   if (!arquivoId) return null;
   const info = await dados.infoArquivo(arquivoId);
@@ -35,7 +35,7 @@ export function cartaoDoArquivo(o) {
   if (!revisao.arquivo) {
     conteudo = html`<p class="mudo" data-sem-arquivo>Sem arquivo de projeto.</p>
       ${podeTrocar ? html`<div class="acoes">${botao({ rotulo: 'Anexar projeto', acao: 'anexar', icone: 'documento', tipo: 'secundario', largo: true })}</div>
-        ${textoMudo('PDF, DWG ou imagem, até 20 MB por arquivo.')}` : ''}`;
+        ${textoMudo('PDF, DWG, DXF ou imagem, até 20 MB por arquivo.')}` : ''}`;
   } else if (!info) {
     conteudo = html`${nota({ tipo: 'alerta', texto: 'O arquivo do projeto não está neste aparelho.' })}
       ${podeTrocar ? html`<div class="acoes">${botao({ rotulo: 'Anexar de novo', acao: 'anexar', icone: 'documento', tipo: 'secundario', largo: true })}</div>` : ''}`;
@@ -50,7 +50,7 @@ export function cartaoDoArquivo(o) {
         ${botao({ rotulo: 'Abrir ou baixar', acao: 'abrir-arquivo', icone: 'baixar', tipo: verNaTela ? 'secundario' : 'primario', largo: true })}
         ${podeTrocar ? botao({ rotulo: 'Trocar arquivo', acao: 'anexar', icone: 'documento', tipo: 'texto', largo: true }) : ''}
       </div>
-      ${info.qual === 'imagem' ? '' : textoMudo('PDF e DWG abrem no aplicativo do aparelho: o app não mostra esses arquivos dentro dele.')}`;
+      ${info.qual === 'imagem' ? '' : textoMudo('PDF, DWG e DXF abrem no aplicativo do aparelho: o app não mostra esses arquivos dentro dele.')}`;
   }
   return html`<div data-cartao-do-arquivo>${cartao({ titulo: 'Arquivo do projeto', conteudo })}</div>`;
 }
@@ -89,7 +89,7 @@ export async function escolherEAnexar(obra, revisaoId) {
   return true;
 }
 
-/** Tela do arquivo em imagem, no visor com zoom. PDF e DWG mostram só o "Abrir ou baixar". */
+/** Tela do arquivo em imagem, no visor com zoom. PDF, DWG e DXF mostram só o "Abrir ou baixar". */
 export async function renderArquivo(ctx, obraId, revisaoId) {
   if (ctx.papel === 'contador') {
     ctx.mostrar(semRevisoesParaOPapel(obraId));

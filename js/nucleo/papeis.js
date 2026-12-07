@@ -26,7 +26,7 @@ export const ACOES = Object.freeze([
   'publicarRevisao', 'ajustarQuantidade', 'aprovarRevisao', 'fecharSemana', 'prepararFechamento',
   'verFiscal', 'convidar', 'verCartaoNota',
   'pagarEquipe', 'gerarMaterialMes', 'indicarLoja', 'cancelarPedido', 'informarPreco', 'fecharObra',
-  'abrirCofre', 'cuidarDocumentos',
+  'abrirCofre', 'cuidarDocumentos', 'cuidarPlanta',
   // Ações próprias do que continua valendo com a obra no arquivo (veja ACOES_NO_ARQUIVO).
   'anexarNota', 'anexarGarantia', 'confirmarRecebimento',
 ]);
@@ -63,6 +63,7 @@ export const NOMES_ACOES = Object.freeze({
   fecharObra: 'Fechar, reabrir e excluir a obra',
   abrirCofre: 'Abrir o cofre e ver o orçamento do projeto',
   cuidarDocumentos: 'Cuidar da documentação da obra',
+  cuidarPlanta: 'Escolher a opção da planta e abrir a planta completa e o 3D',
   anexarNota: 'Anexar nota que faltava',
   anexarGarantia: 'Anexar garantia',
   confirmarRecebimento: 'Registrar a confirmação de recebimento que faltava',
@@ -108,6 +109,10 @@ const LINHAS = {
   // A tabela da seção 4 não tem a linha da documentação (seção 5.2): cuida dela quem gere a obra. Não vale no
   // arquivo (obra fechada é só leitura); a garantia tem a ação própria (anexarGarantia).
   cuidarDocumentos:      [S, S, N, N, N, N],
+  // Marco 5 (decisão do dono): a planta da obra. Escolher a opção do estudo, mudar as preferências, guardar as medidas
+  // da planta, liberar a planta completa e o 3D e gerar os arquivos é de quem gere a obra. Ver é de todo papel que vê a
+  // obra. Não vale no arquivo (obra fechada é só leitura).
+  cuidarPlanta:          [S, S, N, N, N, N],
   // As três abaixo não estão na tabela "quem pode o quê": existem para o arquivo (obra fechada) não precisar
   // reabrir "registrar compra" nem "marcar pago". Quem registra compra anexa nota e garantia (veja INCLUI),
   // e o titular também pode ligar só essas duas para o construtor;

@@ -13,7 +13,9 @@
 //                ciclo } }],                                                          ← os planos que estão à venda
 //     planosAntigos: [{ id: 'inicial'|'maior', nome, tijolosPorMes, plantas3d, logoNoRelatorio, limites }],
 //                                    ← planos que saíram da venda: quem já tem continua com ele até o fim do que pagou
-//     regras: [texto], condicoes: [texto] }
+//     regras: [texto], condicoes: [texto],
+//     textosSemParte: [{ parte, texto, sem }] }  ← a versão de uma regra, condição ou texto de plano sem a parte
+//                                                  desligada (veja textoComAsPartes e PARTE_DA_ACAO)
 //   preco e precoAnual: centavos, ou null enquanto não há valor (a tela mostra "valor a definir").
 //   limites: o uso justo do plano: quantas vezes por ciclo a ação sai pelo custo de assinante; vazio = o plano não
 //   limita nada.
@@ -185,11 +187,38 @@ export function emBreve(acao, tabela) {
  * outras, mesmo que a tabela não marque). Quando a etapa que constrói uma função entrar, a ação entra aqui e a marca
  * "em breve" sai sozinha da loja, dos limites e do uso do plano.
  */
-export const ACOES_COM_BOTAO = Object.freeze(['estimativa', 'cotacao', 'cotacaoWhatsApp', 'fecharSemana', 'materialMes', 'planta3d', 'video', 'leituraIA']);
+export const ACOES_COM_BOTAO = Object.freeze(['estimativa', 'cotacao', 'cotacaoWhatsApp', 'fecharSemana', 'materialMes', 'planta3d', 'video', 'leituraIA', 'projeto']);
 
 /** A tela mostra a ação como "em breve"? A tabela marca, ou o app ainda não tem o botão dela (ACOES_COM_BOTAO). */
 export function emBreveNaTela(acao, tabela) {
   return emBreve(acao, tabela) || !ACOES_COM_BOTAO.includes(acao);
+}
+
+/**
+ * A parte da instalação (js/instalacao.js, chave em dados/instalacao.json) de que a ação depende. A chave planta3d liga
+ * a Planta 3D e os vídeos (fora do MVP, junção A2 de 07/12/2026): desligada, a loja não mostra essas ações. Ação fora
+ * daqui não depende de parte nenhuma.
+ */
+export const PARTE_DA_ACAO = Object.freeze({ planta3d: 'planta3d', video: 'planta3d', videoFotos: 'planta3d' });
+
+/** A parte de que a ação depende, ou null (veja PARTE_DA_ACAO). */
+export function parteDaAcao(acao) {
+  return Object.hasOwn(PARTE_DA_ACAO, acao) ? PARTE_DA_ACAO[acao] : null;
+}
+
+/**
+ * Um texto da tabela (regra, condição ou o que entra num plano) como a loja mostra. Com uma parte desligada, o texto que
+ * fala dela troca pela versão sem ela, que a própria tabela traz (`textosSemParte`: [{ parte, texto, sem }]); o texto
+ * sem troca fica como está. Puro: quem chama diz se a parte está ligada.
+ * @param {string} texto
+ * @param {object} tabela a tabela de Tijolos do app
+ * @param {(parte: string) => boolean} ligada
+ * @returns {string}
+ */
+export function textoComAsPartes(texto, tabela, ligada) {
+  const trocas = tabela && Array.isArray(tabela.textosSemParte) ? tabela.textosSemParte : [];
+  const troca = trocas.find((t) => t && t.texto === texto && typeof t.sem === 'string' && typeof t.parte === 'string');
+  return troca && typeof ligada === 'function' && !ligada(troca.parte) ? troca.sem : texto;
 }
 
 function linhaDoPlano(plano, tabela, campo) {

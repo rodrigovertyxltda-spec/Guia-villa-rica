@@ -273,7 +273,7 @@ export function cartaoEstimadoConfirmado(o) {
     selos: exemplo || undefined,
     conteudo: html`${corpo}
       ${publicadas > 0 ? nota({ tipo: 'alerta', texto: `${publicadas} ${publicadas === 1 ? 'revisão publicada espera' : 'revisões publicadas esperam'} decisão do titular.` }) : ''}`,
-    rodape: o.comLink ? botao({ rotulo: 'Ver revisões de projeto', href: `#${rotaDaObra(o.obra.id, 'revisoes')}`, tipo: 'texto', icone: 'lapis' }) : undefined,
+    rodape: o.comLink ? botao({ rotulo: 'Ver revisões de projeto', href: `#${rotaDaObra(o.obra.id, 'revisoes')}`, tipo: 'texto', icone: 'carimbo' }) : undefined,
   })}</div>`;
 }
 
@@ -282,17 +282,17 @@ export function cartaoEstimadoConfirmado(o) {
 /** Revisão que não existe (endereço velho, apagada, de outra obra). */
 export function revisaoNaoEncontrada(obraId) {
   return vazio({
-    icone: 'lapis',
+    icone: 'carimbo',
     titulo: 'Revisão não encontrada',
     texto: 'Ela pode ter sido descartada ou ser de outra obra.',
-    acoes: botao({ rotulo: 'Ver revisões de projeto', href: `#${rotaDaObra(obraId, 'revisoes')}`, tipo: 'secundario', icone: 'lapis' }),
+    acoes: botao({ rotulo: 'Ver revisões de projeto', href: `#${rotaDaObra(obraId, 'revisoes')}`, tipo: 'secundario', icone: 'carimbo' }),
   });
 }
 
 /** Tela do contador: revisões de projeto não fazem parte do trabalho dele. */
 export function semRevisoesParaOPapel(obraId) {
   return vazio({
-    icone: 'cadeado',
+    icone: 'carimbo',
     titulo: 'Revisões de projeto',
     texto: 'Esta parte é do titular e dos profissionais de projeto da obra.',
     acoes: botao({ rotulo: 'Voltar ao resumo da obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'voltar' }),

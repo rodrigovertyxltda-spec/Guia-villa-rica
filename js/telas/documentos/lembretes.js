@@ -75,7 +75,7 @@ export async function cartoesDeLembrete(ctx) {
     sub: [variasObras ? obra.nome : '', `Data escolhida: ${dataNaTela(doc.lembrarEm)}`].filter(Boolean).join(' · '),
     destaque: true,
     rodape: html`<div class="documentos-botoes">
-      ${botao({ rotulo: 'Ver a documentação', href: `#${rotaDosDocumentos(obra.id)}`, tipo: 'secundario', icone: 'documento' })}
+      ${botao({ rotulo: 'Ver a documentação', href: `#${rotaDosDocumentos(obra.id)}`, tipo: 'secundario', icone: 'pasta' })}
       ${botao({ rotulo: 'Visto', acao: 'lembrete-visto', tipo: 'texto', icone: 'certo', dados: { obra: obra.id, doc: doc.id } })}
     </div>`,
   })}</div>`)}</div>`;

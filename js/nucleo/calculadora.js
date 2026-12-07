@@ -14,9 +14,13 @@
 //   tipos com o bloco do terreno (o muro), "Tenho a medida do terreno". Ele liga o aviso "não cabe".
 // O que a frase da barra disse e o formulário não mostra (suítes, vagas, varanda...) fica em `extras` e entra na
 // conta, para a faixa conter o orçamento da obra criada a partir da mesma frase.
+// As escolhas do "Detalhar a obra" ficam em `detalhes` ({ versao, respostas }) e entram na conta pela mesma regra da
+// obra criada (js/nucleo/detalhes.js, com o banco dados/detalhes.json em bases.detalhes): mesma obra e mesmas
+// respostas dão o mesmo preço aqui e na obra.
 
-import { completar, avisosDasMedidas, estimar, montarLivre } from './estimador.js';
-import { orcamentoDaObra } from './orcamento.js';
+import { completar, avisosDasMedidas, estimar, montarLivre, detalhesGuardaveis } from './estimador.js';
+import { orcamentoDaObra, FATOR_MINIMO, FATOR_MAXIMO } from './orcamento.js';
+import { estimarComEscolhas, orcamentoComEscolhas } from './detalhes.js';
 import { custo as custoEmTijolos, contaUsoNoPlano } from './tijolos.js';
 import { avisoDoCusto } from './referencias.js';
 import { lerQuantidade, formatarQuantidade, formatarReais } from './dinheiro.js';
@@ -32,7 +36,8 @@ export const ATALHOS_DE_TIPO = Object.freeze([
   // Reforma: os modelos cujo tipo começa com "reforma-" (banheiro, cozinha…), escolhidos depois.
   Object.freeze({ chave: 'reforma', rotulo: 'Reforma', prefixo: 'reforma-' }),
   Object.freeze({ chave: 'muro', rotulo: 'Muro', tipo: 'muro' }),
-  // Outra: todos os modelos de dados/modelos, pelo nome.
+  // Outra: os modelos de dados/modelos que nenhum outro atalho abre (galpão, garagem, cerca…), pelo nome. Tocar nela
+  // troca o tipo (conferência do Painel da obra, 06/12/2026: com todos os modelos, o toque não mudava nada).
   Object.freeze({ chave: 'outra', rotulo: 'Outra' }),
 ]);
 
@@ -64,23 +69,20 @@ function ehObjeto(v) {
 export function atalhosDeTipo(modelos) {
   const lista = (Array.isArray(modelos) ? modelos : []).filter((m) => ehObjeto(m) && typeof m.tipo === 'string' && m.tipo);
   const porNome = (a, b) => String(a.nome || a.tipo).localeCompare(String(b.nome || b.tipo), 'pt-BR');
+  const doAtalho = (a, m) => (a.tipo ? m.tipo === a.tipo : Boolean(a.prefixo) && m.tipo.startsWith(a.prefixo));
   const saida = [];
   for (const a of ATALHOS_DE_TIPO) {
     let tipos;
-    if (a.tipo) tipos = lista.filter((m) => m.tipo === a.tipo);
-    else if (a.prefixo) tipos = lista.filter((m) => m.tipo.startsWith(a.prefixo)).sort(porNome);
-    else tipos = [...lista].sort(porNome);
+    if (a.tipo || a.prefixo) tipos = lista.filter((m) => doAtalho(a, m)).sort(porNome);
+    else tipos = lista.filter((m) => !ATALHOS_DE_TIPO.some((x) => doAtalho(x, m))).sort(porNome);
     if (tipos.length) saida.push({ chave: a.chave, rotulo: a.rotulo, tipos: tipos.map((m) => ({ tipo: m.tipo, nome: String(m.nome || m.tipo) })) });
   }
   return saida;
 }
 
-/** O atalho de um tipo (o primeiro que o contém, "Outra" por último). */
+/** O atalho de um tipo (o único que o contém). */
 export function atalhoDoTipo(tipo, modelos) {
-  const atalhos = atalhosDeTipo(modelos);
-  return atalhos.find((a) => a.chave !== 'outra' && a.tipos.some((t) => t.tipo === tipo))
-    || atalhos.find((a) => a.chave === 'outra' && a.tipos.some((t) => t.tipo === tipo))
-    || null;
+  return atalhosDeTipo(modelos).find((a) => a.tipos.some((t) => t.tipo === tipo)) || null;
 }
 
 /**
@@ -119,11 +121,35 @@ export function formaDoModelo(modelo) {
   return {
     tipo: modelo.tipo, lados, campos, quartos, banheiros, andares, terreno,
     perimetro: typeof medidas.perimetro === 'string' && defs.has(medidas.perimetro) ? medidas.perimetro : null,
-    // Casa e sobrado (a construção e o terreno no mesmo modelo): o terreno e a casa ficam à vista, e o resto do terreno
-    // pode virar área de lazer (decisão do dono, 06/12/2026).
+    // A construção e o terreno no mesmo modelo (casa, sobrado, área gourmet, garagem, galpão, ampliação): o terreno e
+    // a construção ficam à vista (decisão do dono, 06/12/2026).
     casa: daCasa && Boolean(terreno),
+    // Só a moradia (casa e sobrado: o modelo tem a área por quarto) pode virar área de lazer no resto do terreno e se
+    // chama "Casa" na tela; a área gourmet, a garagem e o galpão têm o nome deles.
+    moradia: daCasa && Boolean(terreno) && ehObjeto(modelo.areaPorQuarto),
     terrenoArea: t && typeof t.area === 'string' && defs.has(t.area) ? t.area : null,
   };
+}
+
+// O artigo de cada tipo com a construção e o terreno, para "Criar a obra da área gourmet" e "Falta a medida do
+// galpão". Tipo novo sem artigo aqui: "Criar a obra e ver o orçamento" e "Falta a medida da obra".
+const ARTIGO_DO_TIPO = Object.freeze({ 'area-gourmet': 'a', garagem: 'a', galpao: 'o', ampliacao: 'a' });
+
+/**
+ * O nome da construção na tela: "Casa" na casa e no sobrado; nos outros tipos com o bloco da construção, o nome do
+ * tipo ("Área gourmet", "Galpão"). `de` vai no meio da frase ("da casa", "da área gourmet", "do galpão"; "da obra"
+ * quando o tipo não tem artigo conhecido) e `criar` é o rótulo do botão de criar.
+ * @param {object} modelo
+ * @returns {{nome: string, de: string, criar: string}}
+ */
+export function nomeDaConstrucao(modelo) {
+  const forma = formaDoModelo(modelo);
+  if (!forma || !forma.casa || forma.moradia) return { nome: 'Casa', de: 'da casa', criar: forma && forma.casa ? 'Criar a obra da casa' : 'Criar a obra e ver o orçamento' };
+  const nome = String(modelo.nome || modelo.tipo).slice(0, 60);
+  const artigo = ARTIGO_DO_TIPO[modelo.tipo];
+  if (!artigo) return { nome, de: 'da obra', criar: 'Criar a obra e ver o orçamento' };
+  const de = `d${artigo} ${nome.toLocaleLowerCase('pt-BR')}`;
+  return { nome, de, criar: `Criar a obra ${de}` };
 }
 
 // Um número da tela: "12,5" vira 12.5; texto que não é número fica como veio (completar diz "não deu para ler").
@@ -142,11 +168,14 @@ function numeroLido(bruto) {
 
 /**
  * O que a pessoa preencheu, limpo (também o que fica guardado neste aparelho).
- * @param {unknown} entrada { tipo, soArea, comTerreno, padrao, valores: { <campo do modelo>: texto } }
+ * @param {unknown} entrada { tipo, soArea, comTerreno, padrao, valores: { <campo do modelo>: texto }, extras?, detalhes? }
  *   Casa e sobrado também: fundoDiferente (o fundo do terreno é diferente da frente: valores.terrenoFundo),
  *   terrenoSoArea (só a área do terreno: valores.terrenoArea) e lazer (o resto do terreno; veja limparLazer).
+ *   detalhes: as escolhas do "Detalhar a obra", { versao, respostas: { idDaPergunta: idDaOpcao | 'pulou' } }
+ *   maoDeObra: a frase perguntou o custo da mão de obra (o resultado mostra a parte dela)
  * @returns {{tipo: string, soArea: boolean, comTerreno: boolean, padrao: string, valores: Record<string, string>,
- *   fundoDiferente?: true, terrenoSoArea?: true, lazer?: object, extras?: object}}
+ *   fundoDiferente?: true, terrenoSoArea?: true, maoDeObra?: true, lazer?: object, extras?: object,
+ *   detalhes?: {versao: number, respostas: Record<string, string>}}}
  */
 export function limparEntrada(entrada) {
   const e = ehObjeto(entrada) ? entrada : {};
@@ -175,8 +204,13 @@ export function limparEntrada(entrada) {
   if (Object.keys(extras).length) limpa.extras = extras;
   if (e.fundoDiferente === true) limpa.fundoDiferente = true;
   if (e.terrenoSoArea === true) limpa.terrenoSoArea = true;
+  // A frase da barra perguntou da mão de obra ("quanto cobrar de mão de obra num banheiro de 4 m²"): o resultado mostra
+  // a parte dela (achado da conferência da junção A2, 07/12/2026).
+  if (e.maoDeObra === true) limpa.maoDeObra = true;
   const lazer = limparLazer(e.lazer);
   if (lazer) limpa.lazer = lazer;
+  const detalhes = detalhesGuardaveis(e.detalhes);
+  if (detalhes) limpa.detalhes = detalhes;
   return limpa;
 }
 
@@ -191,12 +225,12 @@ function chavesDeItens(lista) {
 }
 
 /**
- * O que a pessoa escolheu para o resto do terreno, limpo. null quando não escolheu nada (vale o que cabe: "Sugerir
- * pelo padrão" quando cabe algum item, senão "Não construir agora").
+ * O que a pessoa escolheu para o resto do terreno, limpo. null quando não escolheu nada (vale "Não construir agora":
+ * a área de lazer é sob pedido; conferência do Painel da obra, decisão do dono, 06/12/2026).
  * @param {unknown} bruto { modo, escolhidos, tirados, criar }
  *   escolhidos: os itens de "Escolher eu mesmo" (lista vazia: nenhum marcado); tirados: os itens da sugestão que a
- *   pessoa tirou no X; criar: false quando ela desmarcou "Criar também a área de lazer".
- * @returns {null|{modo?: string, escolhidos?: string[], tirados?: string[], criar?: false}}
+ *   pessoa tirou no X; criar: true quando ela marcou "Criar também a área de lazer" (false quando desmarcou).
+ * @returns {null|{modo?: string, escolhidos?: string[], tirados?: string[], criar?: boolean}}
  */
 export function limparLazer(bruto) {
   if (!ehObjeto(bruto)) return null;
@@ -205,8 +239,18 @@ export function limparLazer(bruto) {
   if (Array.isArray(bruto.escolhidos)) l.escolhidos = chavesDeItens(bruto.escolhidos);
   const tirados = chavesDeItens(bruto.tirados);
   if (tirados.length) l.tirados = tirados;
-  if (bruto.criar === false) l.criar = false;
+  if (typeof bruto.criar === 'boolean') l.criar = bruto.criar;
   return Object.keys(l).length ? l : null;
+}
+
+/**
+ * As escolhas do "Detalhar a obra" que a calculadora tem, para irem junto ao criar a obra (obras.criarObra aceita
+ * pedido.detalhes). null quando não há escolha.
+ * @param {unknown} entrada
+ * @returns {{versao: number, respostas: Record<string, string>}|null}
+ */
+export function detalhesDaCalculadora(entrada) {
+  return limparEntrada(entrada).detalhes ?? null;
 }
 
 /** Os campos do modelo que o formulário mostra (o resto da frase vai em `extras`). */
@@ -289,6 +333,7 @@ export function parametrosDaCalculadora(entrada, modelo) {
     }
   }
   for (const x of extrasDoModelo(e, modelo)) if (parametros[x.campo] === undefined) parametros[x.campo] = x.valor;
+  if (e.detalhes) parametros.detalhes = e.detalhes;
   return { parametros, presumidos };
 }
 
@@ -305,10 +350,28 @@ export function areaNaHora(entrada, modelo) {
   const l = numeroLido(e.valores[forma.lados.largura]);
   const c = numeroLido(e.valores[forma.lados.comprimento]);
   if (!l || !c) return null;
-  // A mesma conta do estimador (completar): a área sai de lá, nunca daqui.
-  const { parametros } = completar({ [forma.lados.largura]: l, [forma.lados.comprimento]: c, ...(forma.andares ? { [forma.andares.campo]: numeroDaTela(e.valores[forma.andares.campo]) } : {}) }, modelo);
+  // A mesma conta do estimador (completar): a área sai de lá, nunca daqui. A área à vista é o produto de verdade, sem
+  // o corte na faixa do modelo (1000 × 1000 mostra 1.000.000 m², e avisoDaArea diz até onde a conta vai).
+  const semCorte = { ...modelo, campos: modelo.campos.map((d) => (d.campo === forma.lados.area ? { ...d, minimo: undefined, maximo: undefined } : d)) };
+  const { parametros } = completar({ [forma.lados.largura]: l, [forma.lados.comprimento]: c, ...(forma.andares ? { [forma.andares.campo]: numeroDaTela(e.valores[forma.andares.campo]) } : {}) }, semCorte);
   const area = Number(parametros[forma.lados.area]);
   return Number.isFinite(area) && area > 0 ? area : null;
+}
+
+/**
+ * A área fora da faixa que a conta aceita: a frase curta que vai ao lado da área à vista. '' quando está na faixa.
+ * @param {number|null} area m² (areaNaHora)
+ * @param {object} modelo
+ * @returns {string}
+ */
+export function avisoDaArea(area, modelo) {
+  const forma = formaDoModelo(modelo);
+  if (!forma || !forma.lados || !(Number(area) > 0)) return '';
+  const def = (modelo.campos || []).find((d) => d.campo === forma.lados.area);
+  if (!def) return '';
+  if (typeof def.maximo === 'number' && area > def.maximo) return `a conta vai até ${formatarQuantidade(def.maximo)} m²`;
+  if (typeof def.minimo === 'number' && area < def.minimo) return `a conta começa em ${formatarQuantidade(def.minimo)} m²`;
+  return '';
 }
 
 function nomesDosCampos(campos, modelo) {
@@ -325,15 +388,48 @@ function faixaDoCampo(def) {
 }
 
 /**
+ * Faltou a área (casa, sobrado, piscina…): a frase com as palavras da tela ("Falta a medida da casa: largura e
+ * comprimento.") e o campo da caixa que está na tela (a largura, ou a área em "Sei só a área"). Zero e vazio têm
+ * frases diferentes. Casa só com o terreno preenchido: `soTerreno` (a tela pergunta "Essas medidas são da casa?").
+ * null quando o que faltou não é a área. (Antes: "Falta informar: Área construída.", um nome que a tela não mostra.)
+ */
+function faltaDaArea(entrada, modelo, faltou) {
+  const forma = formaDoModelo(modelo);
+  if (!forma || !forma.lados || !faltou.includes(forma.lados.area)) return null;
+  const e = limparEntrada(entrada);
+  const de = forma.casa ? nomeDaConstrucao(modelo).de : 'da obra';
+  const lido = (campo) => numeroDaTela(e.valores[campo]);
+  const zero = (v) => typeof v === 'number' && v <= 0;
+  const base = { ok: false, motivo: 'faltou' };
+  if (e.soArea) {
+    const area = lido(forma.lados.area);
+    return { ...base, texto: zero(area) ? `A área ${de} precisa ser maior que zero.` : `Falta a área ${de}, em m².`, campos: [forma.lados.area] };
+  }
+  const l = lido(forma.lados.largura);
+  const c = lido(forma.lados.comprimento);
+  if (zero(l) || zero(c)) {
+    const campo = zero(l) ? forma.lados.largura : forma.lados.comprimento;
+    return { ...base, texto: `${zero(l) ? 'A largura' : 'O comprimento'} ${de} precisa ser maior que zero.`, campos: [campo] };
+  }
+  if (typeof l === 'number' && l > 0) return { ...base, texto: `Falta o comprimento ${de}.`, campos: [forma.lados.comprimento] };
+  if (typeof c === 'number' && c > 0) return { ...base, texto: `Falta a largura ${de}.`, campos: [forma.lados.largura] };
+  const comTerreno = Boolean(forma.casa && forma.terreno && numeroLido(e.valores[forma.terreno.largura]) && numeroLido(e.valores[forma.terreno.comprimento]));
+  return { ...base, texto: `Falta a medida ${de}: largura e comprimento.`, campos: [forma.lados.largura], ...(comTerreno && !e.terrenoSoArea ? { soTerreno: true } : {}) };
+}
+
+/**
  * Calcula a faixa de custo. Não grava nada e não gasta nada.
- * @param {object} entrada o que a pessoa preencheu (limparEntrada)
- * @param {{modelo: object, composicoes: object, contexto: object, referencias?: object|null, hoje: string, agora: string}} bases
+ * @param {object} entrada o que a pessoa preencheu (limparEntrada), com as escolhas do "Detalhar a obra" em detalhes
+ * @param {{modelo: object, composicoes: object, contexto: object, referencias?: object|null, detalhes?: object|null,
+ *   hoje: string, agora: string}} bases
  *   contexto: o contexto de preço que obras.criarObra usaria hoje (tabela do mês e padrão escolhido)
- * @returns {{ok: false, motivo: 'sem-modelo'|'nao-lido'|'faltou'|'fora-da-faixa'|'sem-preco', texto: string, campos: string[]}
+ *   detalhes: o banco dados/detalhes.json (bases.detalhes()); só é preciso quando a entrada tem escolhas
+ * @returns {{ok: false, motivo: 'sem-modelo'|'nao-lido'|'faltou'|'fora-da-faixa'|'sem-preco'|'sem-banco', texto: string, campos: string[]}
  *   | {ok: true, tipo: string, nomeDoTipo: string, parametros: object, presumido: string[], area: number|null,
  *      total: number, faixa: {minimo: number, maximo: number}, porM2: number|null, avisos: object[],
- *      avisoDoCusto: object|null, detalhes: string[], linha: string}}
- *   total, faixa e porM2 em centavos inteiros; porM2 arredondado em R$ 1.
+ *      avisoDoCusto: object|null, detalhes: string[], escolhas: object|null, linha: string}}
+ *   total, faixa e porM2 em centavos inteiros; porM2 arredondado em R$ 1. escolhas: { respostas, avisos, pendentes }
+ *   do "Detalhar a obra" (null sem escolha); a faixa já tem o topo alargado pelas escolhas (chão fraco, declive...).
  */
 export function calcularFaixa(entrada, bases) {
   const modelo = bases && bases.modelo;
@@ -344,6 +440,8 @@ export function calcularFaixa(entrada, bases) {
     return { ok: false, motivo: 'nao-lido', texto: `Não deu para ler o número em: ${nomesDosCampos(conferido.naoLido, modelo).join(', ')}. Use só algarismos, como 8 ou 12,5.`, campos: conferido.naoLido };
   }
   if (conferido.faltou.length) {
+    const daArea = faltaDaArea(entrada, modelo, conferido.faltou);
+    if (daArea) return daArea;
     return { ok: false, motivo: 'faltou', texto: `Falta informar: ${nomesDosCampos(conferido.faltou, modelo).join(', ')}.`, campos: conferido.faltou };
   }
   if (conferido.ajustado.length) {
@@ -355,16 +453,21 @@ export function calcularFaixa(entrada, bases) {
     });
     return { ok: false, motivo: 'fora-da-faixa', texto: `${partes.join('. ')}.`, campos: conferido.ajustado };
   }
+  const banco = ehObjeto(bases.detalhes) ? bases.detalhes : null;
+  if (conferido.parametros.detalhes && !banco) {
+    return { ok: false, motivo: 'sem-banco', texto: 'Não deu para ler as perguntas do "Detalhar a obra". Confira a internet e tente de novo.', campos: [] };
+  }
   let n = 0;
   let estimativa;
   try {
-    estimativa = estimar(conferido.parametros, {
+    estimativa = estimarComEscolhas(conferido.parametros, {
       composicoes: bases.composicoes, modelo, novoId: () => `calculadora${(n += 1)}`, hoje: bases.hoje, agora: bases.agora, obra: 'calculadora', contexto: bases.contexto,
+      detalhes: banco,
     });
   } catch {
     return { ok: false, motivo: 'faltou', texto: 'Falta informar as medidas.', campos: [] };
   }
-  const orcamento = orcamentoDaObra(estimativa.itens, bases.contexto);
+  const orcamento = orcamentoComEscolhas(estimativa, bases.contexto);
   if (!(orcamento.total > 0)) return { ok: false, motivo: 'sem-preco', texto: 'Sem preço de referência para este tipo de obra agora.', campos: [] };
   const faixa = {
     minimo: Math.max(0, Math.floor(orcamento.minimo / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA),
@@ -373,26 +476,87 @@ export function calcularFaixa(entrada, bases) {
   const area = typeof estimativa.area === 'number' && estimativa.area > 0 ? estimativa.area : null;
   const porM2 = area ? Math.round(orcamento.total / area / 100) * 100 : null;
   const referencias = ehObjeto(bases.referencias) ? bases.referencias : null;
+  // As medidas que a conta usou: com as respostas do "Detalhar a obra" (a altura "3,0 m" do muro), as da estimativa,
+  // nunca as da calculadora de antes da conversa (achado da conferência das contas, 06/12/2026).
+  const usados = ehObjeto(estimativa.parametros) ? estimativa.parametros : conferido.parametros;
   // As medidas que não são área (o comprimento e a altura do muro, as pessoas da fossa), para o resumo.
   const forma = formaDoModelo(modelo);
   const detalhes = (forma ? forma.campos : [])
-    .filter((def) => typeof conferido.parametros[def.campo] === 'number' && def.campo !== 'area' && def.campo !== (forma.lados && forma.lados.area))
-    .map((def) => `${def.rotulo.toLocaleLowerCase('pt-BR')} ${formatarQuantidade(conferido.parametros[def.campo])}${def.unidade ? ` ${def.unidade}` : ''}`);
+    .filter((def) => typeof usados[def.campo] === 'number' && def.campo !== 'area' && def.campo !== (forma.lados && forma.lados.area))
+    .map((def) => `${def.rotulo.toLocaleLowerCase('pt-BR')} ${formatarQuantidade(usados[def.campo])}${def.unidade ? ` ${def.unidade}` : ''}`);
   return {
     ok: true,
     tipo: modelo.tipo,
     nomeDoTipo: String(modelo.nome || modelo.tipo),
-    parametros: conferido.parametros,
+    parametros: usados,
     presumido: [...new Set([...conferido.presumido, ...presumidos])],
     area,
     total: orcamento.total,
     faixa,
     // O mínimo e o máximo do orçamento, antes de arredondar (para somar com a área de lazer no "Total").
     bruto: { minimo: orcamento.minimo, maximo: orcamento.maximo },
+    // Só a mão de obra, na mesma regra da faixa (achado da conferência da junção A2): null sem mão de obra com preço.
+    maoDeObra: faixaDaParte(orcamento.maoDeObra),
     porM2,
     avisos: avisosDasMedidas(parametros, modelo),
-    avisoDoCusto: referencias ? avisoDoCusto({ tipo: modelo.tipo, padrao: conferido.parametros.padrao, total: orcamento.total, parametros: conferido.parametros }, referencias) : null,
+    avisoDoCusto: referencias ? avisoDoCusto({ tipo: modelo.tipo, padrao: usados.padrao, total: orcamento.total, parametros: usados }, referencias) : null,
     detalhes,
+    escolhas: estimativa.escolhas
+      ? { respostas: estimativa.escolhas.respostas, avisos: estimativa.escolhas.avisos, pendentes: estimativa.escolhas.pendentes }
+      : null,
+    linha: LINHA_DA_ESTIMATIVA,
+  };
+}
+
+/**
+ * Uma parte do orçamento (a mão de obra) na mesma regra da faixa: o valor vezes FATOR_MINIMO e FATOR_MAXIMO,
+ * arredondado para fora em R$ 100. null quando a parte não tem valor.
+ * @param {number} valor centavos
+ * @returns {{minimo: number, maximo: number}|null}
+ */
+export function faixaDaParte(valor) {
+  const v = Number(valor);
+  if (!Number.isFinite(v) || v <= 0) return null;
+  return {
+    minimo: Math.max(0, Math.floor((v * FATOR_MINIMO) / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA),
+    maximo: Math.ceil((v * FATOR_MAXIMO) / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA,
+  };
+}
+
+/**
+ * A faixa de custo dos serviços da tela "Por serviços" (o modo livre), de graça e ao vivo, como a calculadora (achado
+ * da conferência da junção A2, 07/12/2026: antes a tela não mostrava preço nenhum antes de "Criar obra", que gasta
+ * Tijolos do app). A conta é a mesma da obra criada (estimador.montarLivre + orcamento.orcamentoDaObra, com o mesmo
+ * contexto de preço de obras.criarObraLivre); a faixa é arredondada para fora como a da calculadora, então o total da
+ * obra criada cai dentro dela. Não grava nada e não gasta nada.
+ * @param {Array<{servico: string, medida: number}>} linhas os serviços escolhidos, com a medida já lida
+ * @param {{composicoes: object, contexto: object, padrao?: string, hoje: string, agora: string}} bases
+ * @returns {{ok: false, motivo: 'faltou'|'sem-preco'} | {ok: true, total: number, faixa: {minimo: number, maximo: number},
+ *   maoDeObra: {minimo: number, maximo: number}|null, servicos: number, linha: string}}
+ */
+export function faixaDosServicos(linhas, bases) {
+  const servicos = (bases && bases.composicoes && bases.composicoes.servicos) || {};
+  const validas = (Array.isArray(linhas) ? linhas : [])
+    .filter((l) => l && typeof l.servico === 'string' && Object.hasOwn(servicos, l.servico)
+      && typeof l.medida === 'number' && Number.isFinite(l.medida) && l.medida > 0 && l.medida <= 1e6)
+    .map((l) => ({ servico: l.servico, medida: l.medida, local: '' }));
+  if (!validas.length) return { ok: false, motivo: 'faltou' };
+  let n = 0;
+  const estimativa = montarLivre(validas, {
+    composicoes: bases.composicoes, novoId: () => `servicos${(n += 1)}`, hoje: bases.hoje, agora: bases.agora, obra: 'servicos',
+    contexto: bases.contexto, parametros: { padrao: PADROES.includes(bases.padrao) ? bases.padrao : 'medio' },
+  });
+  const orcamento = orcamentoDaObra(estimativa.itens, bases.contexto);
+  if (!(orcamento.total > 0)) return { ok: false, motivo: 'sem-preco' };
+  return {
+    ok: true,
+    total: orcamento.total,
+    faixa: {
+      minimo: Math.max(0, Math.floor(orcamento.minimo / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA),
+      maximo: Math.ceil(orcamento.maximo / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA,
+    },
+    maoDeObra: faixaDaParte(orcamento.maoDeObra),
+    servicos: validas.length,
     linha: LINHA_DA_ESTIMATIVA,
   };
 }
@@ -527,11 +691,32 @@ export function entradaDaLeitura(leitura, anterior = {}, lazerLido = null) {
   const padrao = PADROES.includes(lido.padrao) ? lido.padrao : e.padrao;
   const terrenoSoArea = Boolean(forma && forma.casa && forma.terrenoArea && valores[forma.terrenoArea] && !comTerreno);
   if (forma && forma.casa && comTerreno) delete valores[forma.terrenoArea];
-  const lazer = forma && forma.casa ? lazerDaLeitura(lazerLido) : null;
+  const lazer = forma && forma.moradia ? lazerDaLeitura(lazerLido) : null;
   // "Casa com piscina e churrasqueira" com o terreno: a churrasqueira é da área de lazer (outra obra), não a área
   // gourmet dentro da casa; sem o terreno, fica como antes (dentro da casa).
   if (lazer && (comTerreno || terrenoSoArea) && (lazer.escolhidos || []).some((c) => c === 'area-churrasqueira' || c === 'area-gourmet')) delete extras.gourmet;
   return limparEntrada({ tipo: leitura.tipo, soArea, comTerreno, terrenoSoArea, padrao, valores, extras, ...(lazer ? { lazer } : {}) });
+}
+
+/**
+ * Os itens de lazer que a frase pediu e que não entram na conta do tipo escolhido ("área de lazer com piscina e
+ * churrasqueira" vira a conta da piscina: a churrasqueira fica de fora e a tela diz isso, em vez de sumir com ela;
+ * achado da conferência da junção A2, 07/12/2026). Na casa e no sobrado (moradia) o resto do terreno leva todos: nada
+ * fica de fora.
+ * @param {object|null} modelo o modelo do tipo escolhido
+ * @param {{itens?: string[]}|null} lido lerLazerDaFrase
+ * @param {object|null} lazer dados/lazer.json
+ * @returns {string[]} os nomes dos itens de fora, na ordem da frase
+ */
+export function lazerForaDaConta(modelo, lido, lazer) {
+  if (!ehObjeto(modelo) || !ehObjeto(lido) || !lazerValido(lazer)) return [];
+  const forma = formaDoModelo(modelo);
+  if (forma && forma.moradia) return [];
+  const porChave = new Map(lazer.itens.filter(ehObjeto).map((i) => [i.chave, i]));
+  return chavesDeItens(lido.itens)
+    .map((c) => porChave.get(c))
+    .filter((i) => i && i.modelo !== modelo.tipo && i.chave !== modelo.tipo)
+    .map((i) => String(i.nome || i.chave));
 }
 
 /** O que a frase disse do resto do terreno (lerLazerDaFrase) no formato da entrada. */
@@ -542,7 +727,22 @@ function lazerDaLeitura(lido) {
   if (itens.length) return { modo: 'escolher', escolhidos: itens };
   const negados = chavesDeItens(lido.negados);
   if (negados.length) return { modo: 'sugerir', tirados: negados };
+  // "quanto custa a área de lazer": a área de lazer sem dizer o quê (falaDaAreaDeLazer) fica pela sugestão do padrão.
+  if (lido.geral === true) return { modo: 'sugerir' };
   return null;
+}
+
+// "área de lazer", "espaço de lazer", "lazer": a frase fala da área de lazer sem dizer o quê (junção A1, 07/12/2026).
+const AREA_DE_LAZER = /(^| )(area|espaco|parte) (de |do )?lazer( |$)|(^| )lazer( |$)/;
+
+/**
+ * A frase fala da área de lazer do resto do terreno sem dizer os itens ("quanto custa a área de lazer")? Quem lê os
+ * itens é lerLazerDaFrase (a lista fechada); isto só diz que a área de lazer foi citada.
+ * @param {string} texto
+ * @returns {boolean}
+ */
+export function falaDaAreaDeLazer(texto) {
+  return typeof texto === 'string' && AREA_DE_LAZER.test(textoPlano(texto));
 }
 
 /**
@@ -556,7 +756,7 @@ function lazerDaLeitura(lido) {
  */
 export function falaSoDoLazer(nova, anterior, lazerLido) {
   if (!ehObjeto(nova) || !ehObjeto(lazerLido)) return false;
-  const fala = chavesDeItens(lazerLido.itens).length > 0 || chavesDeItens(lazerLido.negados).length > 0 || lazerLido.nada === true;
+  const fala = chavesDeItens(lazerLido.itens).length > 0 || chavesDeItens(lazerLido.negados).length > 0 || lazerLido.nada === true || lazerLido.geral === true;
   if (!fala || nova.tipo !== limparEntrada(anterior).tipo) return false;
   return !Object.values(ehObjeto(nova.valores) ? nova.valores : {}).some((v) => String(v ?? '').trim() !== '');
 }
@@ -576,7 +776,7 @@ export function entradaDoLazerLido(anterior, lazerLido, modelos) {
   const lista = Array.isArray(modelos) ? modelos : [];
   const atual = lista.find((m) => m.tipo === e.tipo);
   const forma = formaDoModelo(atual);
-  if (forma && forma.casa) return limparEntrada({ ...e, lazer });
+  if (forma && forma.moradia) return limparEntrada({ ...e, lazer });
   const casa = lista.find((m) => m.tipo === 'casa-terrea');
   if (!casa) return null;
   return limparEntrada({ tipo: casa.tipo, padrao: e.padrao, valores: {}, lazer });
@@ -974,7 +1174,9 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
 export function planoDoLazer(entrada, modelo, lazer) {
   const e = limparEntrada(entrada);
   const forma = formaDoModelo(modelo);
-  if (!forma || !forma.casa) return { ok: false, motivo: 'nao-se-aplica' };
+  // Só na casa e no sobrado: na área gourmet, na garagem ou no galpão, o resto do terreno não vira área de lazer (a
+  // churrasqueira não aparece em dobro na área gourmet).
+  if (!forma || !forma.moradia) return { ok: false, motivo: 'nao-se-aplica' };
   if (!lazerValido(lazer)) return { ok: false, motivo: 'sem-dados' };
   const terreno = terrenoDaEntrada(e, modelo, lazer);
   const casa = casaDaEntrada(e, modelo);
@@ -988,7 +1190,8 @@ export function planoDoLazer(entrada, modelo, lazer) {
   const sugestao = encaixarItens(itensDoPadrao(lazer, e.padrao), { ...contexto, sugerindo: true });
   const sugeridos = sugestao.itens.map((i) => i.chave);
   const escolha = e.lazer || {};
-  const modo = escolha.modo || (sugeridos.length ? 'sugerir' : 'nao');
+  // A área de lazer é sob pedido: sem escolha, "Não construir agora" (a sugestão fica pronta para quando pedir).
+  const modo = escolha.modo || 'nao';
   let itens = [];
   let naoCouberam = [];
   let tirados = [];
@@ -1021,7 +1224,7 @@ export function planoDoLazer(entrada, modelo, lazer) {
     naoCouberam,
     tirados,
     contorno,
-    criar: escolha.criar !== false,
+    criar: escolha.criar === true,
     padrao: e.padrao,
   };
 }
@@ -1155,12 +1358,14 @@ export function desenhoDoTerreno(plano, o = {}) {
     const cabeTexto = r.w >= texto.length * LETRA + 6 && r.h >= 15;
     return { texto, dentro: cabeTexto };
   };
+  // Só o item sem o nome dentro ganha número (1, 2, 3… sem pular): a legenda usa o mesmo número.
   let numero = 0;
   const itens = plano.itens.filter((i) => i.lugar).map((i) => {
     const r = ret(i.lugar.x, i.lugar.y, i.lugar.w, i.lugar.c);
     const piso = i.lugar.margem > 0 ? ret(i.lugar.x - i.lugar.margem, i.lugar.y - i.lugar.margem, i.lugar.w + 2 * i.lugar.margem, i.lugar.c + 2 * i.lugar.margem) : null;
-    numero += 1;
-    return { chave: i.chave, nome: i.nome, cor: i.cor, numero, ...r, piso, rotulo: rotular(r, i.nome), metros: { largura: i.lugar.w, comprimento: i.lugar.c } };
+    const rotulo = rotular(r, i.nome);
+    if (!rotulo.dentro) numero += 1;
+    return { chave: i.chave, nome: i.nome, cor: i.cor, numero: rotulo.dentro ? 0 : numero, ...r, piso, rotulo, metros: { largura: i.lugar.w, comprimento: i.lugar.c } };
   });
   const contornoItem = plano.itens.find((i) => i.forma === 'contorno');
   const contorno = contornoItem ? contornoItem.partes.map((p) => ({ ...ret(p.x, p.y, p.w, p.c), cor: contornoItem.cor })) : [];
@@ -1291,7 +1496,7 @@ export function lazerParaORascunho(custo, plano) {
     linhas: custo.linhas.map((l) => ({ ...l })),
     faixa: { ...custo.faixa },
     padrao: plano.padrao,
-    criar: plano.criar !== false,
+    criar: plano.criar === true,
   };
 }
 

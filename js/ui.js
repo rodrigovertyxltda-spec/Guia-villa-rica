@@ -364,6 +364,12 @@ const DESENHOS = Object.freeze({
     sl: '<path d="M17.6 14.6v1.6M19.8 14.6v1.6"/>',
     s: '<path d="M21.6 13.6v6.4"/>',
   }),
+  plantaComRegua: s('material', 'funcao', { // Quantidades pela planta: a planta com a régua embaixo
+    fs: '<rect x="3.4" y="2.6" width="17.2" height="12.2" rx="1"/>',
+    si: '<path d="M11.4 2.6v6H3.4M15.2 14.8v-4.4h5.4"/>',
+    xs: '<rect x="2.6" y="17.2" width="18.8" height="4.2" rx=".8"/>',
+    sl: '<path d="M6.4 17.2v1.8M10.2 17.2v1.8M14 17.2v1.8M17.8 17.2v1.8"/>',
+  }),
 
   // Equipe.
   turma: s('equipe', 'funcao', { // Equipe: duas pessoas, a da frente de capacete
@@ -438,6 +444,10 @@ const DESENHOS = Object.freeze({
     d: '<circle cx="12" cy="11.4" r="3.6"/>',
     sl: '<path d="M12 11.4l1.8-1.8"/>',
   }),
+  balaoPergunta: s('dinheiro', 'funcao', { // Detalhar a obra: balão com o ponto de pergunta, a ponta no meio
+    fs: '<path d="M4.2 3.4h15.6a1.8 1.8 0 0 1 1.8 1.8v10a1.8 1.8 0 0 1-1.8 1.8h-5.2L12 20.8 9.4 17H4.2a1.8 1.8 0 0 1-1.8-1.8v-10a1.8 1.8 0 0 1 1.8-1.8z"/>',
+    si: '<path d="M9.7 8.6a2.3 2.3 0 1 1 3.5 2c-.8.5-1.2 1-1.2 1.8M12 14.6h.01"/>',
+  }),
 
   // Fotos.
   camera: s('fotos', 'funcao', { // Tirar foto: câmera
@@ -474,6 +484,11 @@ const DESENHOS = Object.freeze({
     d: '<rect x="14.2" y="14" width="7.4" height="5.8"/>',
     si: '<path d="M5.4 7.6h6.4v8.6H5.4zM8.6 7.6v3.4M5.4 12.6h2"/>',
     xs: '<rect x="15.8" y="15.6" width="4.2" height="1.4" rx=".4"/>',
+  }),
+  compasso: s('projetos', 'funcao', { // Planta (estudo e planta completa): compasso de desenho, aberto
+    fs: '<path d="M10.2 6.4l2.4 1-6 13.8-.8-.3z"/><path d="M13.8 6.4l-2.4 1 6 13.8.8-.3z"/>',
+    s: '<path d="M12 2.4V1.2M7.6 15.4q4.4 2.4 8.8 0"/>',
+    xs: '<circle cx="12" cy="5" r="2.6"/>',
   }),
   cubo: s('projetos', 'funcao', { // Planta 3D e vídeo: cubo
     fs: '<path d="M12 2.6l8.6 4.8v9.4L12 21.6l-8.6-4.8V7.4z"/>',
@@ -562,7 +577,8 @@ const DESENHOS = Object.freeze({
     xs: '<path d="M15.2 9.4l3.4-1 3.2 11.8-3.4 1z"/>',
     si: '<path d="M3.8 8h4.4M9.6 11h4.4"/>',
   }),
-  chaveDeBoca: s('mais', 'funcao', { // Configurações: chave de boca
+  // Configurações na família neutra (miolo amarelo), como o sino e a chave do cabeçalho: o azulejo roxo saiu.
+  chaveDeBoca: s('util', 'funcao', { // Configurações: chave de boca
     rot: -45,
     fs: '<path d="M3.6 10.4H14.2A4.4 4.4 0 0 1 21.6 9.6L19 10.6V13.4L21.6 14.4A4.4 4.4 0 0 1 14.2 13.6H3.6A1.6 1.6 0 0 1 3.6 10.4Z"/>',
     si: '<path d="M5.6 12h.01"/>',
@@ -759,11 +775,13 @@ export function botaoIcone(o) {
 
 /**
  * Cartão.
- * @param {{titulo?: string, sub?: string, selos?: Trecho|Trecho[], conteudo?: Trecho|string, rodape?: Trecho, destaque?: boolean}} o
+ * icone: o símbolo da função do cartão, num azulejo de 38 px na cor do grupo, à esquerda do título (cara nova).
+ * @param {{titulo?: string, sub?: string, selos?: Trecho|Trecho[], conteudo?: Trecho|string, rodape?: Trecho, destaque?: boolean, icone?: string}} o
  */
 export function cartao(o) {
+  const azulejo = o.icone ? html`<span class="cartao-icone azulejo g-${familiaDoIcone(o.icone)}">${icone(o.icone)}</span>` : '';
   return html`<section class="cartao${o.destaque ? ' cartao-destaque' : ''}">
-    ${o.titulo || o.selos ? html`<header class="cartao-topo"><div class="cartao-titulos">${o.titulo ? html`<h3>${o.titulo}</h3>` : ''}${o.sub ? html`<p class="mudo">${o.sub}</p>` : ''}</div>${o.selos ? html`<div class="selos">${o.selos}</div>` : ''}</header>` : ''}
+    ${o.titulo || o.selos ? html`<header class="cartao-topo${o.icone ? ' cartao-topo-icone' : ''}">${azulejo}<div class="cartao-titulos">${o.titulo ? html`<h3>${o.titulo}</h3>` : ''}${o.sub ? html`<p class="mudo">${o.sub}</p>` : ''}</div>${o.selos ? html`<div class="selos">${o.selos}</div>` : ''}</header>` : ''}
     ${o.conteudo ? html`<div class="cartao-corpo">${o.conteudo}</div>` : ''}
     ${o.rodape ? html`<footer class="cartao-rodape">${o.rodape}</footer>` : ''}
   </section>`;
@@ -779,8 +797,10 @@ function temSelo(selos) {
  * Lista de linhas grandes. Linha com acao ou href vira botão ou link de tela inteira.
  * Cada linha: ícone à esquerda (sempre do mesmo tamanho), título e uma linha de detalhe (`sub`); à direita, o valor
  * (`lado`) e, embaixo dele, os selos (limpeza visual: os selos não abrem uma terceira linha de texto).
+ * Pessoa: `avatar` (o nome) troca o ícone pelas iniciais num círculo da cor do grupo (`avatarGrupo`, padrão 'equipe'):
+ * um toque de gente nas listas de pessoas, sem repetir o mesmo desenho em cada linha.
  * @param {{titulo: string, sub?: string, lado?: string|Trecho, selos?: Trecho|Trecho[], icone?: string,
- *   acao?: string, dados?: object, href?: string}[]} itens
+ *   avatar?: string, avatarGrupo?: string, acao?: string, dados?: object, href?: string}[]} itens
  */
 export function lista(itens) {
   const linhas = (itens || []).map((i) => {
@@ -789,7 +809,10 @@ export function lista(itens) {
     const fim = comLado || comSelo
       ? html`<span class="lista-fim">${comSelo ? html`<span class="selos">${i.selos}</span>` : ''}${comLado ? html`<span class="lista-lado">${i.lado}</span>` : ''}</span>`
       : '';
-    const dentro = html`${i.icone ? html`<span class="lista-icone azulejo g-${familiaDoIcone(i.icone)}">${icone(i.icone)}</span>` : ''}
+    let comeco = '';
+    if (typeof i.avatar === 'string') comeco = avatar(i.avatar, i.avatarGrupo);
+    else if (i.icone) comeco = html`<span class="lista-icone azulejo g-${familiaDoIcone(i.icone)}">${icone(i.icone)}</span>`;
+    const dentro = html`${comeco}
       <span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">${i.titulo}</span>${i.sub ? html`<span class="lista-sub">${i.sub}</span>` : ''}</span>
       ${fim}</span>
       ${i.acao || i.href ? html`<span class="lista-seta">${icone('avancar')}</span>` : ''}`;
@@ -798,6 +821,27 @@ export function lista(itens) {
     return html`<li><div class="lista-item"${atributosDeDados(i.dados)}>${dentro}</div></li>`;
   });
   return html`<ul class="lista">${linhas}</ul>`;
+}
+
+const GRUPOS_DE_COR = new Set(['obras', 'material', 'equipe', 'dinheiro', 'fotos', 'projetos', 'papeis', 'mais']);
+
+/** As iniciais de um nome ("Ana Exemplo" → "AE"; "Ana" → "A"; sem nome → "?"). */
+export function iniciais(nome) {
+  const partes = String(nome ?? '').trim().split(/\s+/).filter((p) => /[\p{L}\p{N}]/u.test(p));
+  if (!partes.length) return '?';
+  const letra = (p) => [...p.replace(/^[^\p{L}\p{N}]+/u, '')][0] || '';
+  const ini = partes.length > 1 ? letra(partes[0]) + letra(partes[partes.length - 1]) : letra(partes[0]);
+  return ini.toLocaleUpperCase('pt-BR') || '?';
+}
+
+/**
+ * Círculo com as iniciais da pessoa, na cor do grupo (decorativo: o nome está ao lado, em texto).
+ * @param {string} nome
+ * @param {string} [grupo] grupo da cor (padrão 'equipe')
+ */
+export function avatar(nome, grupo = 'equipe') {
+  const g = GRUPOS_DE_COR.has(grupo) ? grupo : 'equipe';
+  return html`<span class="lista-icone avatar g-${g}" aria-hidden="true">${iniciais(nome)}</span>`;
 }
 
 let contadorDeCampos = 0;
@@ -848,12 +892,38 @@ export function progresso(o) {
   return html`<div class="progresso"><div class="progresso-topo">${o.rotulo ? html`<span class="progresso-rotulo">${o.rotulo}</span>` : ''}<span class="progresso-valor">${o.detalhe || `${v}%`}</span></div><div class="progresso-trilho" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"${o.rotulo ? cru(` aria-label="${esc(o.rotulo)}"`) : ''}><div class="progresso-barra" data-valor="${v}"></div></div></div>`;
 }
 
+// ───────────────────────── desenho do estado vazio ─────────────────────────
+// Cara nova no app inteiro (decisão do dono, 06/12/2026): o estado vazio ganha uma cena pequena de canteiro, no mesmo
+// traço dos ícones: o chão, os tijolos e o cone na frente, o prédio, a grua e o sol ao fundo, e no meio o símbolo da
+// função da tela, grande, no círculo da cor do grupo. Uma cena só (menos de 1 KB) e o símbolo de cada função: cada
+// tela vazia fica com a cara dela. Decorativo (aria-hidden). As cores vêm do CSS (css/base.css, ".vazio-desenho").
+const CENA_DO_VAZIO = '<g class="il-fundo"><path d="M8 66V30h22v36M8 41h22M8 52h22M19 30v36M100 66V18M88 18h30M100 18l-7 7M114 18v9"/></g>'
+  + '<circle class="il-sol" cx="22" cy="14" r="7"/><circle class="il-az" cx="64" cy="38" r="27"/>'
+  + '<path class="il-chao" d="M4 66h120"/>'
+  + '<g class="il-tijolo"><rect x="13" y="58" width="13" height="8" rx="1.5"/><rect x="27" y="58" width="13" height="8" rx="1.5"/><rect x="20" y="50" width="13" height="8" rx="1.5"/></g>'
+  + '<path class="il-cone" d="M101 66l5.5-17h3l5.5 17z"/><path class="il-faixa" d="M103.6 58.6h8.8"/>';
+
 /**
- * Estado vazio: quando a tela ainda não tem nada para mostrar.
- * @param {{icone?: string, titulo: string, texto?: string, acoes?: Trecho|Trecho[]}} o
+ * A cena do estado vazio com o símbolo da função (decorativa, aria-hidden).
+ * @param {string} nome símbolo de js/ui.js (o da função da tela)
+ */
+export function ilustracao(nome) {
+  const chave = nomeDoIcone(nome) || 'placaDeObra';
+  return cru(`<svg class="vazio-desenho ic fam-${DESENHOS[chave].fam}" data-ic="${chave}" viewBox="0 0 128 80" width="128" height="80" aria-hidden="true" focusable="false">${CENA_DO_VAZIO}<g class="il-simbolo" transform="translate(40 15) scale(2)">${corpoDoDesenho(chave)}</g></svg>`);
+}
+
+/**
+ * Estado vazio: quando a tela (ou a lista) ainda não tem nada para mostrar. Sempre com um desenho de obra, uma frase de
+ * gente e um botão de ação; sem `acoes`, o botão é "Voltar para o início". `semAcao` só para "carregando".
+ * `pequeno`: dentro de uma seção da tela (desenho menor, título h3). `dados`: vira data-… no bloco.
+ * @param {{icone?: string, titulo: string, texto?: string, acoes?: Trecho|Trecho[], pequeno?: boolean,
+ *   semAcao?: boolean, dados?: object}} o
  */
 export function vazio(o) {
-  return html`<div class="vazio"><div class="vazio-icone azulejo g-${familiaDoIcone(o.icone || 'obra')}">${icone(o.icone || 'obra')}</div><h2>${o.titulo}</h2>${o.texto ? html`<p class="mudo">${o.texto}</p>` : ''}${o.acoes ? html`<div class="vazio-acoes">${o.acoes}</div>` : ''}</div>`;
+  const temAcao = Array.isArray(o.acoes) ? o.acoes.some((a) => a && String(a) !== '') : Boolean(o.acoes && String(o.acoes) !== '');
+  const acoes = temAcao ? o.acoes : (o.semAcao ? '' : botao({ rotulo: 'Voltar para o início', href: '#inicio', tipo: 'secundario' }));
+  const titulo = o.pequeno ? html`<h3>${o.titulo}</h3>` : html`<h2>${o.titulo}</h2>`;
+  return html`<div class="vazio${o.pequeno ? ' vazio-pequeno' : ''}${o.semAcao ? ' vazio-carregando' : ''}"${atributosDeDados(o.dados)}>${ilustracao(o.icone || 'placaDeObra')}${titulo}${o.texto ? html`<p class="mudo">${o.texto}</p>` : ''}${acoes ? html`<div class="vazio-acoes">${acoes}</div>` : ''}</div>`;
 }
 
 /**
@@ -956,9 +1026,12 @@ export function maisOpcoes(conteudo, o = {}) {
   return html`<details class="mais-opcoes" data-mais-opcoes><summary aria-label="${o.rotulo || 'Mais opções'}">${icone('pontos')}<span>${o.rotulo || 'Mais opções'}</span></summary><div class="mais-opcoes-corpo">${conteudo}</div></details>`;
 }
 
-/** Título de seção com conteúdo embaixo. lado: Trecho opcional à direita do título (um botão de texto, por exemplo). */
-export function secao(titulo, conteudo, lado) {
-  return html`<section class="secao"><header class="secao-topo"><h2>${titulo}</h2>${lado || ''}</header>${conteudo}</section>`;
+/**
+ * Título de seção com conteúdo embaixo. lado: Trecho opcional à direita do título (um botão de texto, por exemplo).
+ * icone: o símbolo da função de que a seção fala, pequeno, na cor do grupo, antes do título (cara nova).
+ */
+export function secao(titulo, conteudo, lado, simbolo) {
+  return html`<section class="secao"><header class="secao-topo"><h2${simbolo ? cru(' class="secao-titulo"') : ''}>${simbolo ? icone(simbolo, 'secao-icone') : ''}${titulo}</h2>${lado || ''}</header>${conteudo}</section>`;
 }
 
 /** Linha "rótulo: valor" para resumos. */

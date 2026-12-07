@@ -13,6 +13,14 @@
   border-bottom: 0;
 }
 .topo.topo-proprio::before { display: none; }
+/* Sem pulo na abertura (achado M-3 da conferência do Painel da obra): enquanto o app não desenha o cabeçalho da tela
+   inicial, o lugar dele fica guardado, na cor dele (lib/goi-tema.js põe a marca; js/app.js tira). */
+[data-reserva-topo] .topo:empty {
+  display: block;
+  min-height: 126px;
+  background: var(--cab-fundo);
+  border-bottom: 0;
+}
 
 .banco {
   position: relative;
@@ -65,8 +73,8 @@
 .saldo-lado { gap: 2px; }
 .banco-icone {
   position: relative;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   color: var(--cab-texto);
 }
 .banco-icone:hover { background: var(--cab-hover); }
@@ -113,7 +121,25 @@
   --ic-linha: var(--tij-texto);
 }
 .saldo-botao .icone { width: 20px; height: 20px; flex: none; }
-.saldo-botao.saldo-zerado { background: var(--nota-alerta-fundo); box-shadow: inset 0 0 0 1.5px var(--alerta); }
+/* Saldo zerado (achado da conferência do Painel da obra): a pílula cheia na cor de perigo, com o "!", nos dois temas;
+   o contraste do texto sobre ela passa de 4,5:1 (--sobre-perigo). */
+.saldo-botao.saldo-zerado {
+  background: var(--perigo);
+  color: var(--sobre-perigo);
+  box-shadow: none;
+}
+.saldo-alerta {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sobre-perigo);
+  color: var(--perigo);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+}
 
 .cab-ola { position: relative; z-index: 1; padding-top: 2px; }
 .banco-ola {
@@ -196,6 +222,26 @@
   scrollbar-width: none;
 }
 .calc-tipos::-webkit-scrollbar { display: none; }
+/* A sombra na borda: avisa que a fila tem mais tipos daquele lado (o JS marca data-mais-esquerda/data-mais-direita).
+   Fica por cima das pílulas sem pegar o toque. */
+.calc-tipos-moldura { position: relative; }
+.calc-tipos-moldura::before,
+.calc-tipos-moldura::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 40px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.calc-tipos-moldura::before { left: calc(-1 * var(--e4)); background: linear-gradient(90deg, var(--painel) 20%, transparent); }
+.calc-tipos-moldura::after { right: calc(-1 * var(--e4)); background: linear-gradient(270deg, var(--painel) 20%, transparent); }
+.calc-tipos-moldura[data-mais-esquerda]::before,
+.calc-tipos-moldura[data-mais-direita]::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .calc-tipos-moldura::before, .calc-tipos-moldura::after { transition: none; } }
 .calc-chip {
   display: inline-flex;
   align-items: center;
@@ -322,6 +368,9 @@
   font-weight: 600;
   line-height: 1.1;
   color: var(--texto-2);
+  /* Nunca quebra no meio da palavra ("Banheiro" / "s" em 360 px; o corpo usa overflow-wrap: anywhere). */
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 .calc-passo {
   justify-self: center;
@@ -401,7 +450,18 @@
 }
 .calc-botoes { display: flex; flex-direction: column; gap: var(--e2); }
 
-/* Casa e sobrado: o terreno e a casa à vista, um embaixo do outro (decisão do dono, 06/12/2026). */
+/* Casa e sobrado: a casa primeiro e o terreno embaixo (decisão do dono, 06/12/2026). O terreno começa fechado num
+   link "Tenho as medidas do terreno" (conferência do Painel da obra: o Calcular e a grade cabem acima da barra). */
+.calc-abrir-terreno {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: -4px 0 -4px 0;
+  padding: 0 4px;
+  font-size: 15px;
+}
+.calc-abrir-terreno .icone { width: 18px; height: 18px; flex: none; }
 .calc-medidas-casa { flex-direction: column; align-items: stretch; gap: var(--e2); }
 .calc-bloco {
   display: flex;
@@ -633,9 +693,9 @@
   line-clamp: 2;
 }
 .painel-botoes { flex: none; display: flex; align-items: center; gap: 2px; }
-.painel-botoes .botao { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 15px; }
+.painel-botoes .botao { min-height: 48px; min-width: 48px; padding: 6px 12px; font-size: 15px; }
 .painel-botoes .botao .icone { width: 20px; height: 20px; }
-.painel-olho { width: 44px; height: 44px; }
+.painel-olho { width: 48px; height: 48px; }
 /* Com foto: a última foto da obra numa faixa de 120 px, o véu por cima e o nome em branco. */
 .painel-foto {
   position: relative;
@@ -653,10 +713,12 @@
   height: 100%;
   object-fit: cover;
 }
+/* O véu já é forte onde começa o texto (40 px, o padding-top da faixa): com foto branca, "Sua obra agora" fica com
+   7,9 e o nome com mais de 10 (medido pixel a pixel em testes/e2e/cara-nova.test.cjs). Em cima, só a pílula. */
 .painel-veu {
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(20, 14, 10, 0) 20%, rgba(20, 14, 10, 0.72) 100%);
+  background: linear-gradient(rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.72) 40px, rgba(0, 0, 0, 0.8) 100%);
 }
 .painel-quando {
   position: absolute;
@@ -676,8 +738,9 @@
 .painel-foto .painel-nome-link { color: #FFFFFF; }
 .painel-foto .painel-titulo { color: #F1EEE8; }
 .painel-foto .painel-nome { font-size: 22px; color: #FFFFFF; }
-.painel-foto .painel-olho { color: #FFFFFF; }
-.painel-foto .painel-olho:hover { background: rgba(255, 255, 255, 0.16); }
+/* O olho branco num círculo escuro, como a pílula: legível sobre qualquer foto. */
+.painel-foto .painel-olho { color: #FFFFFF; background: radial-gradient(circle, rgba(0, 0, 0, 0.55) 0 18px, transparent 18.5px); }
+.painel-foto .painel-olho:hover { background: radial-gradient(circle, rgba(0, 0, 0, 0.75) 0 18px, transparent 18.5px); }
 .painel-foto .painel-olho .ic { --ic-cheio: transparent; --ic-d: transparent; }
 .painel-foto .painel-botoes .botao-secundario { border-color: transparent; background: rgba(255, 252, 247, 0.95); color: #1F2328; }
 .painel-foto .painel-botoes .botao-secundario .ic { --ic-linha: #1F2328; }
@@ -1115,9 +1178,18 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   @keyframes trena-desenrola { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 }
 
-/* Em 360 px: menos folga para tudo caber (os alvos seguem com 44 px). */
+/* Em 360 px: menos folga para tudo caber (os alvos seguem com 44 px). Conferência do Painel da obra: em 360 × 640, o
+   Calcular fica acima da barra (sem a linha "Ponha as medidas…" e com os vãos menores). */
 @media (max-width: 374px) {
-  .banco { padding-left: 12px; padding-right: 8px; }
+  [data-reserva-topo] .topo:empty { min-height: 115px; }
+  .banco { padding-left: 12px; padding-right: 8px; padding-bottom: 6px; }
+  .banco-linha { min-height: 48px; }
+  .calc { gap: var(--e2); padding-top: 18px; }
+  .calc-sub { display: none; }
+  .calc-form,
+  .calc-form [data-calc-miolo] { gap: var(--e2); }
+  .calc-contadores { column-gap: 6px; }
+  .calc-contador-nome { font-size: 12px; white-space: nowrap; }
   .banco-ola { font-size: 24px; }
   .cab-desenho { width: 104px; height: 51px; }
   .calc { padding-left: var(--e3); padding-right: var(--e3); }
@@ -1126,7 +1198,12 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   .calc-chip { font-size: 14px; }
   .calc-tipo { gap: 4px; padding: 0 8px 0 6px; }
   .calc-faixa { font-size: 24px; }
-  .barra.barra-zap { padding-left: var(--e1); padding-right: var(--e1); }
+  .barra.barra-zap { padding: 6px var(--e1) calc(8px + var(--baixo-seguro)); }
+  /* A linha de quem transcreve a voz (conferência do Marco 4) mais baixa: em 360 × 640 o Calcular fica acima da barra
+     (junção A2, 07/12/2026: a frente painel mediu sem essa linha). */
+  .zap-linhas { margin-bottom: 2px; }
+  .zap-linhas .voz-linha,
+  .zap-linhas .ia-privacidade { font-size: 12px; line-height: 1.3; }
   .zap-linha { gap: 2px; }
   .zap-texto { padding-left: 12px; padding-right: 8px; }
   .zap-texto::placeholder { font-size: var(--letra-p); }

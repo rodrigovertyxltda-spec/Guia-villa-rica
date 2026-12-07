@@ -142,6 +142,52 @@ function fechamentoQueSai(doc) {
 export const CAMPOS_QUE_SAEM_MUDADOS = Object.freeze({ fechamentos: Object.freeze(['pendencias', 'resumo', 'planilha']) });
 
 /**
+ * Marcas de "já foi aberto" que nunca voltam a vazio na sincronização (Marco 5): a planta 3D (obras.planta3dEm) e a
+ * planta arquitetônica (obras.planta.arquitetonicaEm) foram pagas uma vez por obra. Se o registro que chega de fora
+ * vem sem a marca (aparelho que ainda não sabia), fica a daqui; se os dois têm, fica a mais antiga (a primeira).
+ * Cada item é o caminho do campo dentro do documento.
+ */
+export const MARCAS_QUE_FICAM = Object.freeze({
+  obras: Object.freeze([Object.freeze(['planta3dEm']), Object.freeze(['planta', 'arquitetonicaEm'])]),
+});
+
+function marcaDe(doc, caminho) {
+  let atual = doc;
+  for (const parte of caminho) {
+    if (!atual || typeof atual !== 'object') return '';
+    atual = atual[parte];
+  }
+  return typeof atual === 'string' && atual ? atual : '';
+}
+
+/** O documento que chegou, com as marcas que já existiam aqui (função pura, testada no Node). */
+export function manterMarcas(colecao, chegou, daqui) {
+  const caminhos = MARCAS_QUE_FICAM[colecao];
+  if (!caminhos || !daqui || !chegou || typeof chegou !== 'object') return chegou;
+  let saida = chegou;
+  for (const caminho of caminhos) {
+    const aqui = marcaDe(daqui, caminho);
+    if (!aqui) continue;
+    const fora = marcaDe(saida, caminho);
+    if (fora && fora <= aqui) continue;
+    // Copia só o caminho da marca; o resto do que chegou fica como veio.
+    saida = { ...saida };
+    let alvo = saida;
+    let fonte = daqui;
+    for (let i = 0; i < caminho.length - 1; i += 1) {
+      const parte = caminho[i];
+      fonte = fonte[parte];
+      const dentro = alvo[parte] && typeof alvo[parte] === 'object' && !Array.isArray(alvo[parte]) ? alvo[parte] : null;
+      // O que chegou nem tem o objeto (aparelho sem a planta): fica o objeto daqui inteiro.
+      alvo[parte] = dentro ? { ...dentro } : structuredClone(fonte);
+      alvo = alvo[parte];
+    }
+    alvo[caminho[caminho.length - 1]] = aqui;
+  }
+  return saida;
+}
+
+/**
  * Cópia que vai para a fila de envio: sem os campos só do aparelho, com os campos pessoais vazios e, no fechamento,
  * sem nome e valor da equipe. A sincronização compara o enviado com o atual por esta mesma cópia.
  */
@@ -1209,7 +1255,7 @@ export async function receber(colecao, doc) {
     for (const campo of daqui) {
       if (atual && Object.hasOwn(atual.d, campo)) limpo[campo] = atual.d[campo];
     }
-    return registroDe(colecao, limpo);
+    return registroDe(colecao, atual ? manterMarcas(colecao, limpo, atual.d) : limpo);
   });
   if (gravou) avisar([{ colecao, id: doc.id, obra: limpo.obra || null }], 'sincronizacao');
   return gravou;

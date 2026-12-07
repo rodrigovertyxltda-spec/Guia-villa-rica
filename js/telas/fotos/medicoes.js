@@ -35,7 +35,7 @@ export async function renderMedicoes(ctx) {
   const porta = ctx.permissao('confirmarMedicao');
   if (!porta.ok) {
     return vazio({
-      icone: 'cadeado',
+      icone: 'esquadro',
       titulo: 'Medições para confirmar',
       texto: porta.motivo === 'papel' ? 'Só o titular e o consultor confirmam as medições.' : (porta.texto || 'Não é possível confirmar medições agora.'),
       acoes: botao({ rotulo: 'Ver as fotos', href: `#${rota(ctx.obraId, 'galeria')}`, tipo: 'secundario' }),
@@ -148,7 +148,7 @@ export async function renderMedicoes(ctx) {
     <p class="mudo">O percentual de quem trabalha por empreitada ou por m² só entra na folha depois de confirmado aqui.</p>
     ${abertas.length
     ? html`<div class="pilha" data-para-confirmar="${abertas.length}">${cartoes}</div>`
-    : vazio({ icone: 'certo', titulo: 'Nenhuma medição para confirmar', texto: 'Cada foto de andamento ou de conclusão gera uma medição para conferir aqui.' })}
+    : vazio({ icone: 'esquadro', titulo: 'Nenhuma medição para confirmar', texto: 'Cada foto de andamento ou de conclusão gera uma medição para conferir aqui.', acoes: ctx.pode('mandarFoto') ? botao({ rotulo: 'Tirar foto', href: `#${rota(ctx.obraId, 'fotografar')}`, tipo: 'secundario', icone: 'camera' }) : botao({ rotulo: 'Voltar para Fotos', href: `#${rota(ctx.obraId, 'fotos')}`, tipo: 'secundario', icone: 'filme' }) })}
     ${confirmadas.length ? html`<div data-confirmadas>${secao('Confirmadas por último', lista(confirmadas.map((m) => ({
     titulo: nomeDaEtapa(m.etapa, base),
     sub: `${nomes.get(m.confirmadaPor) || 'Sem nome'} · ${m.confirmadaEm ? dataHora(m.confirmadaEm) : ''}`,

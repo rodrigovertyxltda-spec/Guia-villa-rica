@@ -5,7 +5,7 @@
 
 import * as whatsapp from '../whatsapp.js';
 import * as mensageria from '../servicos/mensageria.js';
-import { html, botao, cartao, nota, etiqueta, selo, aviso, copiar, dataHora } from '../ui.js';
+import { html, botao, cartao, nota, etiqueta, selo, aviso, copiar, dataHora, vazio } from '../ui.js';
 import { vale } from '../nucleo/modelo.js';
 import { mensagemDeCotacao } from '../nucleo/pedidos.js';
 import {
@@ -119,7 +119,7 @@ async function render(ctx) {
   return html`<div class="pilha mensagens" data-mensagens>
     ${nota({ tipo: 'info', texto: 'O WhatsApp é sempre enviado por você: o app escreve a mensagem e abre o WhatsApp com ela. A mensagem não leva CPF nem Pix.', entendi: 'whatsapp-enviado-por-voce' })}
     ${algumaPronta ? blocoDeCustos(custos) : ''}
-    ${cotacoes.length ? cotacoes.map(blocoDaCotacao) : html`<p class="mudo" data-sem-mensagens>Nenhuma mensagem ainda. A mensagem para a loja nasce com a cotação, depois do pedido de material.</p>`}
+    ${cotacoes.length ? cotacoes.map(blocoDaCotacao) : vazio({ icone: 'balao', titulo: 'Nenhuma mensagem ainda', texto: 'A mensagem para a loja nasce com a cotação, depois do pedido de material.', pequeno: true, dados: { 'sem-mensagens': '' }, acoes: ctx.pode('pedirMaterial') ? botao({ rotulo: 'Pedir material', href: `#${rota(ctx, 'pedir')}`, tipo: 'secundario', icone: 'sacoDeCimento' }) : botao({ rotulo: 'Ver os pedidos', href: `#${rota(ctx, 'compras')}`, tipo: 'secundario', icone: 'caminhao' }) })}
     ${outras.length ? cartao({
     titulo: 'Outras mensagens',
     conteudo: html`<ul class="mensagens-lista pilha">${outras.map((m) => html`<li class="mensagens-conversa pilha-p">

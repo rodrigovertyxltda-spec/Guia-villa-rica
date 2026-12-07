@@ -8,7 +8,7 @@ import * as dados from '../../dados.js';
 import * as tempo from '../../tempo.js';
 import {
   html, botao, campo, lista, nota, secao, aviso, dinheiro, etiqueta, folha as abrirFolha, copiar, escolherArquivo,
-  reduzirImagem, lerDinheiro, lerNumero, cartao, dataCurta, comoFunciona,
+  reduzirImagem, lerDinheiro, lerNumero, cartao, dataCurta, comoFunciona, vazio,
 } from '../../ui.js';
 import { vale, porId } from '../../nucleo/modelo.js';
 import {
@@ -355,7 +355,7 @@ async function renderRemessa(ctx, obraId) {
     <p class="explica" data-fim-do-periodo="${folha.periodo.ate}">Folha até ${formatarDiaCurto(folha.periodo.ate)}, o dia de fechamento mais recente.</p>
     ${medicoes.length ? secao('Medições para confirmar', html`<div class="pilha-p" data-medicoes-para-confirmar="${medicoes.length}">
       ${nota({ tipo: 'alerta', texto: 'Medição ainda não confirmada não entra na folha.' })}
-      ${botao({ rotulo: 'Ver as fotos das medições', href: `#obra-${obraId}-medicoes`, tipo: 'texto', icone: 'camera', largo: true })}
+      ${botao({ rotulo: 'Ver as fotos das medições', href: `#obra-${obraId}-medicoes`, tipo: 'texto', icone: 'esquadro', largo: true })}
       ${lista(medicoes.map((m) => ({
     titulo: nomeDaEtapa(etapas.get(m.etapa), locais),
     sub: `${m.percentual}% medido${m.criadoEm ? ` em ${dataCurta(m.criadoEm)}` : ''}`,
@@ -363,27 +363,27 @@ async function renderRemessa(ctx, obraId) {
     acao: podeConfirmar ? 'confirmar-medicao' : undefined,
     dados: { id: m.id },
   })))}
-    </div>`) : ''}
+    </div>`, undefined, 'esquadro') : ''}
     ${semValor.length ? nota({ tipo: 'alerta', titulo: 'Falta o valor de um combinado.', texto: html`${semValor.map((c) => (pessoas.get(c.pessoa) || {}).nome || 'pessoa').join(', ')}: abra a pessoa na equipe e escreva o valor combinado.` }) : ''}
     ${secao('A pagar', linhas.length
     ? html`<ul class="pilha-p equipe-lista-remessa" data-remessa="${linhas.length}">${linhas.map((l) => linhaDaRemessa(ctx, l, calculos.get(l.pessoa), verPix, podePagar))}</ul>
         <div class="cartao equipe-total" data-total-da-remessa="${total}"><span>Total da remessa</span><strong>${dinheiro(total)}</strong></div>`
-    : nota({ tipo: 'ok', texto: 'Ninguém tem valor a receber nesta folha.' }))}
+    : nota({ tipo: 'ok', texto: 'Ninguém tem valor a receber nesta folha.' }), undefined, 'envelope')}
     ${abaixoDoPago.length ? secao('Nada a pagar nesta folha', html`<div class="pilha-p" data-abaixo-do-pago="${abaixoDoPago.length}">${lista(abaixoDoPago.map((p) => ({
     titulo: p.nome || 'Sem nome',
     sub: linhasDoCalculo(p).join(' · '),
     lado: dinheiro(0),
   })))}</div>`) : ''}
-    ${registrados.length ? secao('Carteira assinada', html`<div data-registrados>${lista(registrados.map((p) => ({ titulo: p.nome || 'Sem nome', sub: AVISO_REGISTRADO })))}</div>`) : ''}
+    ${registrados.length ? secao('Carteira assinada', html`<div data-registrados>${lista(registrados.map((p) => ({ titulo: p.nome || 'Sem nome', sub: AVISO_REGISTRADO })))}</div>`, undefined, 'cracha') : ''}
     ${pagosAgora.length ? secao('Pagos nesta folha', html`<div data-pagos-nesta-folha="${pagosAgora.length}">${lista(pagosAgora.map((p) => ({
     titulo: (pessoas.get(p.pessoa) || {}).nome || 'pessoa da equipe',
     sub: textoDoPeriodo(p.periodo),
     lado: dinheiro(p.valor),
     selos: [etiquetaDoRecibo(p), seloSimulado(p)],
     href: `#${rota(ctx, 'equipe', 'pagamento', p.id)}`,
-  })))}</div>`) : ''}
+  })))}</div>`, undefined, 'envelope') : ''}
     <div class="pilha-p">
-      ${botao({ rotulo: 'Pagamentos feitos', href: `#${rota(ctx, 'equipe', 'pagamentos')}`, tipo: 'secundario', icone: 'lista', largo: true })}
+      ${botao({ rotulo: 'Pagamentos feitos', href: `#${rota(ctx, 'equipe', 'pagamentos')}`, tipo: 'secundario', icone: 'envelope', largo: true })}
       ${botao({ rotulo: 'Voltar para a equipe', href: `#${rotaDaEquipe(obraId)}`, tipo: 'texto', largo: true })}
     </div>
     ${comoFunciona(html`<p>Cada pessoa entra na folha desde o dia seguinte ao último pagamento dela.</p>`)}`);
@@ -429,8 +429,8 @@ async function renderPagamentos(ctx, obraId) {
     selos: [etiquetaDoRecibo(p), seloSimulado(p)],
     href: `#${rota(ctx, 'equipe', 'pagamento', p.id)}`,
   })))}</div>`
-    : nota({ tipo: 'info', texto: 'Nenhum pagamento marcado ainda. Os pagamentos saem da remessa.' })}
-    ${botao({ rotulo: 'Ver a remessa', href: `#${rota(ctx, 'remessa')}`, icone: 'moeda', largo: true })}`);
+    : vazio({ icone: 'envelope', titulo: 'Nenhum pagamento marcado ainda', texto: 'Os pagamentos saem da remessa: lá está quanto cada um tem a receber.', acoes: botao({ rotulo: 'Ver a remessa', href: `#${rota(ctx, 'remessa')}`, icone: 'envelope' }) })}
+    ${pagos.length ? botao({ rotulo: 'Ver a remessa', href: `#${rota(ctx, 'remessa')}`, icone: 'envelope', largo: true }) : ''}`);
   return undefined;
 }
 

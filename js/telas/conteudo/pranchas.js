@@ -17,6 +17,12 @@ import {
   atributoDaImagem, ligarImagensDoPacote, enderecoParaMostrar,
 } from './comum.js';
 import { ligarVisor } from './visor.js';
+// Marco 5: no alto da lista, o cartão "Projeto da obra" (o projeto do profissional, das revisões) e o cartão
+// "Planta do app" (o estudo e a planta completa feitos pelo app): Projetos é o lugar das duas plantas.
+import { projetoDaObra } from '../../nucleo/revisoes.js';
+import { cartaoDoProjetoDaObra } from '../revisoes/projeto.js';
+import { infoDoProjeto, abrirOuBaixar } from '../revisoes/arquivo.js';
+import { cartaoDaPlantaDoApp } from '../obra/planta.js';
 
 // ───────────────────────── baixar as pranchas ─────────────────────────
 
@@ -141,15 +147,38 @@ function linhaDoProjeto(obraId, p) {
   </a></li>`;
 }
 
+/**
+ * O projeto da obra (revisão aprovada com arquivo): o cartão e o toque de "Abrir ou baixar"; e, logo abaixo, o cartão
+ * "Planta do app" (vazio quando o tipo da obra não tem planta).
+ */
+async function projetoDaObraNaLista(ctx, obraId) {
+  if (ctx.papel === 'contador') return { cartao: '', ligar: () => {} };
+  const obra = ctx.obra && ctx.obra.id === obraId ? ctx.obra : await dados.ler('obras', obraId);
+  const revisoes = (await dados.listar('revisoes', { obra: obraId })).filter((r) => r && !r.removido);
+  const p = projetoDaObra(revisoes);
+  const info = p ? await infoDoProjeto(p.arquivo) : null;
+  return {
+    cartao: html`${cartaoDoProjetoDaObra({ obra, revisoes, info })}${cartaoDaPlantaDoApp(obra, { revisoes })}`,
+    ligar: () => ctx.acoes({
+      'abrir-projeto-da-obra': async () => {
+        const r = p ? revisoes.find((x) => x.id === p.revisao) : null;
+        if (r) await abrirOuBaixar(r);
+      },
+    }),
+  };
+}
+
 export async function renderProjetos(ctx, obraId) {
-  ctx.observar(['projetos']);
-  const projetos = await projetosDaObra(obraId);
+  ctx.observar(['projetos', 'revisoes', 'obras']);
+  const [projetos, doProjeto] = await Promise.all([projetosDaObra(obraId), projetoDaObraNaLista(ctx, obraId)]);
   if (!projetos.length) {
-    ctx.mostrar(vazio({
-      icone: 'documento',
+    ctx.mostrar(html`<div class="pilha">${doProjeto.cartao}${vazio({
+      icone: 'prancha',
       titulo: 'Esta obra ainda não tem projetos',
       texto: 'As pranchas do projeto aparecem aqui quando a obra tem projeto. Os arquivos que você anexar ficam em Documentos.',
-    }));
+      acoes: botao({ rotulo: 'Abrir a Documentação', href: `#${rotaDaObra(obraId, 'documentos')}`, tipo: 'secundario', icone: 'pasta' }),
+    })}</div>`);
+    doProjeto.ligar();
     return;
   }
   const grupos = porDisciplina(projetos);
@@ -159,6 +188,7 @@ export async function renderProjetos(ctx, obraId) {
   const totalDePaginas = projetos.reduce((soma, p) => soma + paginasDo(p).length, 0);
 
   ctx.mostrar(html`<div class="pilha conteudo-projetos" data-projetos>
+    ${doProjeto.cartao}
     <p class="mudo" data-contagem-de-projetos>${contagem(projetos.length, 'projeto', 'projetos')} · ${contagem(totalDePaginas, 'página', 'páginas')} · ${contagem(grupos.length, 'disciplina', 'disciplinas')}</p>
     ${enderecos.length ? cartao({ titulo: 'Usar sem sinal', conteudo: html`<div data-quadro-baixar>${quadroDeBaixar(obraId, enderecos, comImagensDaObra)}</div>` }) : ''}
     ${grupos.map((g) => html`<div data-disciplina="${g.nome}">${secao(g.nome, html`<ul class="projetos-lista">${g.projetos.map((p) => linhaDoProjeto(obraId, p))}</ul>`, html`<span class="mudo pequeno">${contagem(g.projetos.length, 'projeto', 'projetos')}</span>`)}</div>`)}
@@ -190,6 +220,7 @@ export async function renderProjetos(ctx, obraId) {
     ctx.raiz.removeEventListener('error', semMiniatura, true);
   });
 
+  doProjeto.ligar();
   ctx.acoes({
     'baixar-pranchas': async () => {
       const r = await baixarPranchas(obraId, enderecos);
@@ -212,7 +243,7 @@ export async function renderProjeto(ctx, obraId, projetoId) {
   const projeto = dados.idValido(projetoId) ? await dados.ler('projetos', projetoId) : null;
   if (!projeto || projeto.removido || projeto.obra !== obraId) {
     ctx.mostrar(vazio({
-      icone: 'documento',
+      icone: 'prancha',
       titulo: 'Projeto não encontrado',
       texto: 'Ele pode ter saído desta obra.',
       acoes: botao({ rotulo: 'Ver os projetos da obra', href: `#${rotaDaObra(obraId, 'projetos')}`, tipo: 'secundario' }),
@@ -342,7 +373,7 @@ export async function renderImagemDaObra(ctx, obraId, numeroTexto) {
   const pedida = /^\d{1,4}$/.test(String(numeroTexto)) ? Number(numeroTexto) : 0;
   if (!obra || obra.removido || pedida < 1 || pedida > total) {
     ctx.mostrar(vazio({
-      icone: 'obra',
+      icone: 'cubo',
       titulo: 'Imagem não encontrada',
       texto: 'Ela pode ter saído do conteúdo da obra.',
       acoes: botao({ rotulo: 'Voltar ao resumo da obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario' }),

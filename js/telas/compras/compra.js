@@ -13,10 +13,10 @@ import { obraDoDestino } from '../inicio/obra-atual.js';
 import { marcaLidoPelaIA, linhaDePrivacidade, pensandoEm } from '../ia-selo.js';
 import { campoComVoz } from '../voz.js';
 import {
-  html, botao, campo, cartao, lista, nota, secao, etiqueta, selo, aviso, copiar, dinheiro, lerDinheiro,
+  html, botao, campo, cartao, lista, nota, secao, etiqueta, selo, aviso, copiar, dinheiro, lerDinheiro, vazio,
   data as dataNaTela, dataHora, numero, linhaValor, escolherArquivo, reduzirImagem,
 } from '../../ui.js';
-import { vale, porId, normalizar } from '../../nucleo/modelo.js';
+import { vale, porId, normalizar, UFS } from '../../nucleo/modelo.js';
 import { lerQuantidade, vezes, somar } from '../../nucleo/dinheiro.js';
 import { aposCompra, aposChegada, cotacaoSemPedidosCancelados } from '../../nucleo/pedidos.js';
 import {
@@ -160,6 +160,9 @@ async function renderComprei(ctx, _obra, origemId) {
     : null;
   const material = itensDeMaterial(d.itens);
   const pedeNotaEm = !notaEm && gereAObra(ctx);
+  // A cidade da obra também é perguntada aqui, na primeira compra, e não ao criar a obra (conferência da junção A1,
+  // 07/12/2026). Vai na mensagem de cotação para a loja ("Cidade da obra").
+  const pedeCidade = gereAObra(ctx) && !limpo(ctx.obra && ctx.obra.cidade) && !(ctx.obra && ctx.obra.uf);
   let valorTocado = false;
   // A nota que veio da barra de baixo da tela inicial, e a linha "Obra: <nome>" com "Trocar" (a compra direta pode
   // trocar de obra; a de uma cotação é da obra da cotação).
@@ -329,6 +332,13 @@ async function renderComprei(ctx, _obra, origemId) {
         const casa = obra && dados.idValido(obra.casa) ? await dados.ler('casas', obra.casa) : null;
         if (casa && !casa.removido && !(casa.notaEm && (casa.notaEm.nome || casa.notaEm.documento))) await dados.alterar('casas', casa.id, { notaEm });
       }
+      const cidade = pedeCidade ? limpo(v.cidade, 80) : '';
+      const uf = pedeCidade && UFS.includes(v.uf) ? v.uf : '';
+      if (cidade || uf) {
+        const obra = await dados.alterar('obras', ctx.obraId, { cidade, uf });
+        const casa = obra && dados.idValido(obra.casa) ? await dados.ler('casas', obra.casa) : null;
+        if (casa && !casa.removido && !casa.cidade && !casa.uf) await dados.alterar('casas', casa.id, { cidade, uf });
+      }
       await sessao.registrar(ctx.obraId, 'registrou compra', `compras/${compra.id}`);
       aviso('Compra registrada.', { tipo: 'ok' });
       ctx.ir(rota(ctx, 'compra', compra.id));
@@ -387,6 +397,12 @@ async function renderComprei(ctx, _obra, origemId) {
       ${pedeNotaEm ? html`<fieldset class="compras-linha-form"><legend>Em nome de quem saem as notas da obra</legend>
         ${campo({ nome: 'notaNome', rotulo: 'Nome', maximo: 120 })}
         ${campo({ nome: 'notaDocumento', rotulo: 'CPF ou CNPJ', modo: 'numeric', maximo: 30 })}
+      </fieldset>` : ''}
+      ${pedeCidade ? html`<fieldset class="compras-linha-form" data-cidade-da-obra><legend>Cidade da obra</legend>
+        <div class="dupla">
+          ${campo({ nome: 'cidade', rotulo: 'Cidade', maximo: 80, completar: 'address-level2' })}
+          ${campo({ nome: 'uf', rotulo: 'UF', tipo: 'select', valor: '', opcoes: [{ valor: '', rotulo: 'UF' }, ...UFS.map((x) => ({ valor: x, rotulo: x }))] })}
+        </div>
       </fieldset>` : ''}
       <p class="campo-erro" data-erro hidden></p>
       ${botao({ rotulo: 'Registrar a compra', envia: true, largo: true, icone: 'certo' })}
@@ -757,7 +773,7 @@ async function renderListaDeCompras(ctx) {
 
   return html`<div class="pilha compras" data-lista-de-compras>
     ${abasDeCompras(ctx, 'compras')}
-    ${ctx.pode('registrarCompra') ? html`<div class="acoes-lado">${botao({ rotulo: 'Comprei', href: `#${rota(ctx, 'comprei')}`, icone: 'carrinho' })}</div>` : ''}
+    ${ctx.pode('registrarCompra') ? html`<div class="acoes-lado">${botao({ rotulo: 'Comprei', href: `#${rota(ctx, 'comprei')}`, icone: 'caminhao' })}</div>` : ''}
     ${precos ? cartao({
     titulo: 'Compras da obra',
     conteudo: html`${linhaValor('Total comprado (sem devoluções)', html`<span class="dinheiro" data-total-comprado>${dinheiro(somar(todas.map(valorLiquidoDaCompra)))}</span>`)}
@@ -767,7 +783,7 @@ async function renderListaDeCompras(ctx) {
       <div data-mudou="filtrar">${campo({ tipo: 'select', nome: 'situacao', rotulo: 'Situação', valor: f.situacao, opcoes: FILTRO_SITUACAO })}</div>
       ${fiscal ? html`<div data-mudou="filtrar">${campo({ tipo: 'select', nome: 'nota', rotulo: 'Nota', valor: f.nota, opcoes: FILTRO_NOTA })}</div>` : ''}
     </form>
-    ${linhas.length ? lista(linhas) : html`<p class="mudo" data-lista-vazia>${todas.length ? 'Nenhuma compra com esse filtro.' : 'Nenhuma compra registrada ainda.'}</p>`}
+    ${linhas.length ? lista(linhas) : (todas.length ? html`<p class="mudo" data-lista-vazia>Nenhuma compra com esse filtro.</p>` : vazio({ icone: 'caminhao', titulo: 'Nenhuma compra registrada ainda', texto: 'Quando alguém comprar, a compra aparece aqui com a nota e a chegada do material.', pequeno: true, dados: { 'lista-vazia': '' }, acoes: ctx.pode('registrarCompra') ? botao({ rotulo: 'Comprei', href: `#${rota(ctx, 'comprei')}`, tipo: 'secundario', icone: 'notaFiscal' }) : botao({ rotulo: 'Ver os pedidos', href: `#${rota(ctx, 'compras')}`, tipo: 'secundario', icone: 'sacoDeCimento' }) }))}
   </div>`;
 }
 

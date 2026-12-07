@@ -1,0 +1,132 @@
+/* Planta da obra (js/telas/obra/planta.js): estudo com 3 opções, preferências, planta completa com zoom e arquivos.
+   Só variáveis de css/base.css: o desenho segue o tema (claro ou escuro) pelas cores da tela. */
+
+.planta-tela { min-width: 0; }
+
+/* ───────── desenho (SVG de js/nucleo/planta-svg.js) com as cores do tema ───────── */
+.planta-tela svg.planta {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--texto);
+}
+.planta-tela svg.planta .planta-fundo { fill: var(--painel); }
+.planta-tela svg.planta text { fill: currentColor; }
+.planta-tela svg.planta [stroke]:not([stroke='none']) { stroke: currentColor; }
+.planta-tela svg.planta .planta-parede rect,
+.planta-tela svg.planta .planta-entrada { fill: currentColor; }
+.planta-tela svg.planta .planta-area,
+.planta-tela svg.planta .planta-cota,
+.planta-tela svg.planta .planta-escada,
+.planta-tela svg.planta .planta-divisa { color: var(--texto-2); }
+.planta-tela svg.planta .planta-janela { color: var(--acento); }
+.planta-tela svg.planta .planta-janela rect[stroke] { fill: var(--painel); stroke: var(--texto); }
+.planta-tela svg.planta .planta-cortes line[stroke] { stroke: var(--painel); }
+
+/* ───────── preferências ───────── */
+.planta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.planta-chip { cursor: pointer; }
+.planta-chip[aria-pressed='true'] {
+  border-color: var(--acento);
+  background: var(--painel-2);
+  color: var(--texto);
+}
+.planta-chip[disabled] { cursor: default; }
+.planta-chip-marca { color: var(--acento); font-weight: 700; }
+.planta-chip-ia {
+  padding: 0 6px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  color: var(--texto-2);
+  font-size: var(--letra-pp);
+  font-weight: 700;
+}
+.planta-lido { display: flex; flex-direction: column; gap: var(--e1); margin-top: var(--e2); }
+.planta-lido p { margin: 0; }
+
+/* ───────── as 3 opções: lado a lado; em tela estreita, uma por vez (rolagem que encaixa) ───────── */
+.planta-opcoes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--e3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: var(--e1);
+  scrollbar-width: thin;
+}
+.planta-opcoes:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.planta-opcao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  min-width: 0;
+  padding: var(--e3);
+  border: 1.5px solid var(--borda);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  scroll-snap-align: start;
+}
+.planta-opcao-escolhida { border-color: var(--acento); }
+.planta-opcao-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e2); }
+.planta-opcao-titulo { margin: 0; font-size: var(--letra-p); color: var(--texto-2); }
+.planta-opcao-nome { margin: 0; overflow-wrap: anywhere; }
+.planta-opcao .botao { margin-top: auto; }
+.planta-miniaturas { display: grid; gap: var(--e2); }
+/* sobrado: no celular, um andar embaixo do outro (lado a lado, os nomes ficavam com 4 a 5 px) */
+.planta-miniaturas-andares { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) {
+  .planta-miniaturas-andares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.planta-miniatura {
+  margin: 0;
+  padding: var(--e1);
+  border-radius: var(--raio-p);
+  background: var(--painel);
+}
+.planta-miniatura figcaption { text-align: center; }
+.planta-avisos { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 2px; }
+.planta-setas { display: none; align-items: center; justify-content: space-between; gap: var(--e2); }
+
+/* Tela estreita (celular): uma opção por vez, com as setas. */
+@media (max-width: 719px) {
+  .planta-opcoes { grid-auto-columns: 100%; }
+  .planta-setas { display: flex; }
+}
+
+/* ───────── planta completa: visor com zoom (dedos e mouse) ───────── */
+.planta-visor {
+  position: relative;
+  height: min(65vh, 560px);
+  min-height: 280px;
+  overflow: hidden;
+  border: 1.5px solid var(--borda);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.planta-visor-desenho {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.planta-visor-desenho.planta-arrastando { cursor: grabbing; }
+.planta-tela .planta-visor-desenho svg.planta { width: 100%; height: 100%; }
+.planta-visor-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); }
+
+.planta-quadro .planta-quadro-totais {
+  margin-top: var(--e2);
+  padding-top: var(--e2);
+  border-top: 1px solid var(--linha);
+}
+
+.planta-arquivo { display: flex; flex-direction: column; gap: var(--e2); }
+
+.planta-medidas[hidden] { display: none; }

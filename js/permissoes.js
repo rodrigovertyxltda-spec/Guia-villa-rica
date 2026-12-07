@@ -22,6 +22,8 @@ const GASTA = Object.freeze({ enviarCotacao: 'cotacao', fecharSemana: 'fecharSem
 // Ação da tabela de Tijolos do app → o que a pessoa precisa poder na obra para fazer.
 const EXIGE = Object.freeze({
   cotacao: 'enviarCotacao', cotacaoWhatsApp: 'enviarCotacao', fecharSemana: 'fecharSemana', materialMes: 'gerarMaterialMes',
+  // Marco 5: a planta completa ('projeto') e a planta 3D são de quem cuida da planta (titular e consultor).
+  projeto: 'cuidarPlanta', planta3d: 'cuidarPlanta',
 });
 
 // Ações da tabela que só titular e consultor disparam (gastam bastante e não estão na matriz de papéis).

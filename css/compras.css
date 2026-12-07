@@ -8,9 +8,9 @@
   text-decoration: none;
 }
 .compras-abas .aba[aria-current='page'] {
-  background: var(--degrade-botao);
-  border-color: transparent;
-  color: var(--sobre-marca);
+  background: var(--sel-fundo);
+  border-color: var(--sel-borda);
+  color: var(--sel-texto);
 }
 
 /* Linhas de item (pedido, cotação, proposta, compra). */

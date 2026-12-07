@@ -133,7 +133,7 @@ export async function renderItensDaRevisao(ctx, obraId, revisaoId) {
   const voltar = botao({ rotulo: 'Voltar para a revisão', href: `#${rotaDaRevisao(obraId, revisao.id)}`, tipo: 'texto', icone: 'voltar' });
   if (!podeEditar(ctx, revisao, lido)) {
     ctx.mostrar(vazio({
-      icone: 'cadeado',
+      icone: 'carimbo',
       titulo: 'Só quem monta o rascunho escolhe os itens',
       texto: revisao.situacao === 'rascunho' ? 'O profissional da disciplina monta a revisão.' : 'Esta revisão já foi publicada e não muda mais.',
       acoes: voltar,

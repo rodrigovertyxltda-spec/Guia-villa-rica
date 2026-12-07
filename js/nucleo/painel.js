@@ -54,11 +54,11 @@ function etapaDeAgora(etapas, locais) {
 
 /**
  * Os números do cartão "Sua obra agora".
- * @param {{obra: object, hoje: string, compras?: object[], pagamentos?: object[], etapas?: object[], locais?: object[],
+ * @param {{obra: object, hoje: string, compras?: object[], pagamentos?: object[], vales?: object[], etapas?: object[], locais?: object[],
  *   itens?: object[], contexto?: object|null, equipe?: object[], presencas?: object[], pedidos?: object[],
  *   podeVerValores?: boolean, comMaoDeObra?: boolean}} d
  *   hoje: o dia local de hoje (tempo.diaLocal()); podeVerValores: a pessoa vê preço nesta obra (critério 4);
- *   comMaoDeObra: a pessoa vê a folha (o gasto inclui os pagamentos da equipe).
+ *   comMaoDeObra: a pessoa vê a folha (o gasto inclui os pagamentos da equipe e os vales dados no mês).
  * @returns {null|{obra: {id: string, nome: string, fechada: boolean, exemplo: boolean},
  *   gasto: null|{valor: number, previsto: number|null, percentual: number|null, acima: boolean, texto: string, de: string},
  *   andamento: {percentual: number|null, etapa: string, texto: string},
@@ -76,7 +76,7 @@ export function painelDaObra(d) {
   let gasto = null;
   if (d.podeVerValores === true && mes) {
     const comMaoDeObra = d.comMaoDeObra === true;
-    const valor = inteiro(gastoDoMes({ compras: lista(d.compras), pagamentos: comMaoDeObra ? lista(d.pagamentos) : [] }, mes, { comMaoDeObra }).total);
+    const valor = inteiro(gastoDoMes({ compras: lista(d.compras), pagamentos: comMaoDeObra ? lista(d.pagamentos) : [], vales: comMaoDeObra ? lista(d.vales) : [] }, mes, { comMaoDeObra }).total);
     // O previsto compara o mesmo tipo de gasto: sem a folha, só o material orçado.
     const itensDoPrevisto = comMaoDeObra ? lista(d.itens) : lista(d.itens).filter((i) => i.categoria !== 'mao-de-obra');
     const previsto = d.contexto ? previstoDoMes(etapas, orcadoPorEtapa(itensDoPrevisto, d.contexto), mes) : null;
@@ -125,4 +125,20 @@ export function mostraCalculadora(o = {}) {
   const minhas = Number(o.minhas) || 0;
   const trabalho = Number(o.trabalho) || 0;
   return minhas > 0 || trabalho === 0;
+}
+
+// O nome da saudação "Bom dia, Ana": a primeira palavra do nome. Com um tratamento na frente ("Seu Zé", "Dona Maria",
+// "Dr. Paulo"), as duas primeiras: antes saía "Boa noite, Seu" (achado da conferência da junção A2, 07/12/2026).
+const TRATAMENTOS = new Set(['seu', 'sr', 'sr.', 'dona', 'd.', 'sra', 'sra.', 'dr', 'dr.', 'dra', 'dra.', 'mestre']);
+
+/**
+ * O nome que vai na saudação da tela inicial, como a pessoa escreveu (sem mudar maiúsculas).
+ * @param {string} nome o nome da conta
+ * @returns {string} "Ana" para "Ana Souza"; "Seu Zé" para "Seu Zé da Obra"; "" sem nome
+ */
+export function nomeDaSaudacao(nome) {
+  const palavras = String(nome ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!palavras.length) return '';
+  if (palavras.length > 1 && TRATAMENTOS.has(palavras[0].toLowerCase())) return `${palavras[0]} ${palavras[1]}`;
+  return palavras[0];
 }

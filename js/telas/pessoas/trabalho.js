@@ -26,7 +26,7 @@ export async function renderTrabalho(ctx) {
   const linhas = await obrasEmQueTrabalho();
   if (!linhas.length) {
     ctx.mostrar(vazio({
-      icone: 'obra',
+      icone: 'martelo',
       titulo: 'Nenhuma obra de outra pessoa ainda',
       texto: 'Quando um titular convidar você para uma obra, ela aparece aqui, junto com as obras dos outros clientes.',
       acoes: botao({ rotulo: 'Ir para o início', href: '#inicio', tipo: 'secundario' }),

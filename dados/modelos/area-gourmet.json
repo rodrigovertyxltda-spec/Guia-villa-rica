@@ -8,6 +8,7 @@
   "partes": ["churrasqueira", "bancada"],
   "campos": [
     { "campo": "area", "rotulo": "Área coberta", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 6, "maximo": 150 },
+    { "campo": "peDireito", "rotulo": "Altura das paredes", "tipo": "numero", "unidade": "m", "padrao": 2.8, "minimo": 2.4, "maximo": 4 },
     { "campo": "churrasqueira", "rotulo": "Churrasqueira de alvenaria", "tipo": "sim-nao", "padrao": true },
     { "campo": "banheiros", "rotulo": "Lavabos", "tipo": "inteiro", "padrao": 0, "minimo": 0, "maximo": 2 },
     { "campo": "bancada", "rotulo": "Comprimento da bancada de granito", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 0.5, "maximo": 15 },
@@ -28,7 +29,7 @@
   ],
   "derivados": {
     "perimetro": "4.2 * raiz(area)",
-    "paredes": "perimetro * 2.8 * 0.4",
+    "paredes": "perimetro * peDireito * 0.4",
     "telhado": "area * 1.25",
     "pontosEletricos": "teto(area * 0.5) + 2",
     "pontosHidraulicos": "3 + 6 * banheiros",
@@ -37,7 +38,7 @@
   "areaDosLocais": "area * 0.95",
   "porLocal": {
     "perimetroLocal": "4.3 * raiz(areaLocal)",
-    "paredeLocal": "perimetroLocal * 2.8 * 0.9"
+    "paredeLocal": "perimetroLocal * peDireito * 0.9"
   },
   "locais": [
     { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" },

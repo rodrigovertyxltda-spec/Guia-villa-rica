@@ -49,13 +49,14 @@ async function telaDoExecutor(ctx, obraId, base, eu) {
   const hoje = tempo.diaLocal();
   if (!eu) {
     return vazio({
-      icone: 'equipe',
+      icone: 'turma',
       titulo: 'Seu nome ainda não está na equipe',
       texto: 'Peça ao titular para ligar o seu nome a uma pessoa da equipe. Depois disso você marca o seu "cheguei" aqui.',
+      acoes: botao({ rotulo: 'Voltar para a obra', href: `#obra-${obraId}`, tipo: 'secundario' }),
     });
   }
   if (pessoaRemovida(eu)) {
-    return vazio({ icone: 'equipe', titulo: 'Você saiu da equipe desta obra', texto: 'O que ficou em aberto continua na remessa de quem paga.' });
+    return vazio({ icone: 'turma', titulo: 'Você saiu da equipe desta obra', texto: 'O que ficou em aberto continua na remessa de quem paga.', acoes: botao({ rotulo: 'Voltar para a obra', href: `#obra-${obraId}`, tipo: 'secundario' }) });
   }
   if (eu.registrado === true) {
     return nota({ tipo: 'info', titulo: 'Carteira assinada:', texto: 'o seu pagamento é pela folha do contador, fora do app.' });
@@ -83,7 +84,7 @@ async function telaDoExecutor(ctx, obraId, base, eu) {
     ? html`<div data-meus-dias="${dias.length}">${lista(dias.slice(0, 31).map((p) => ({ titulo: textoDoDia(p.dia), lado: NOME_DA_FRACAO[Number(p.fracao) === 0.5 ? 0.5 : 1], selos: seloSimulado(p) })))}</div>`
     : html`<p class="mudo">Nenhum dia marcado ainda.</p>`)}
     ${verProprio ? html`<div class="pilha-p">
-      ${botao({ rotulo: 'Quanto vou receber', acao: 'meu-valor', tipo: 'secundario', icone: 'moeda', largo: true })}
+      ${botao({ rotulo: 'Quanto vou receber', acao: 'meu-valor', tipo: 'secundario', icone: 'envelope', largo: true })}
     </div>` : ''}
     ${verProprio ? secao('Seus pagamentos', meus.length
     ? html`${semRecibo ? nota({ tipo: 'alerta', texto: `${semRecibo === 1 ? 'Um pagamento espera' : `${semRecibo} pagamentos esperam`} você confirmar que recebeu.` }) : ''}
@@ -123,9 +124,9 @@ function cartaoDaFolha(ctx, obraId, base, folha) {
     <div class="cartao-corpo pilha-p">
       <p class="equipe-valor-grande">${dinheiro(folha.total)}</p>
       ${medicoes.length ? html`<p>${etiqueta(`${medicoes.length} ${medicoes.length === 1 ? 'medição para confirmar' : 'medições para confirmar'}`, 'alerta')}</p>
-        ${ctx.pode('confirmarMedicao') ? botao({ rotulo: 'Conferir as medições', href: `#obra-${obraId}-medicoes`, tipo: 'secundario', icone: 'camera', largo: true, dados: { caminho: 'medicoes' } }) : ''}` : ''}
+        ${ctx.pode('confirmarMedicao') ? botao({ rotulo: 'Conferir as medições', href: `#obra-${obraId}-medicoes`, tipo: 'secundario', icone: 'esquadro', largo: true, dados: { caminho: 'medicoes' } }) : ''}` : ''}
       ${semValor.length ? html`<p>${etiqueta(`${semValor.length} ${semValor.length === 1 ? 'combinado sem valor' : 'combinados sem valor'}`, 'alerta')}</p>` : ''}
-      ${botao({ rotulo: 'Ver a remessa', href: `#${rotaDaRemessa(obraId)}`, icone: 'moeda', largo: true })}
+      ${botao({ rotulo: 'Ver a remessa', href: `#${rotaDaRemessa(obraId)}`, icone: 'envelope', largo: true })}
     </div>
   </section>`;
 }
@@ -148,6 +149,7 @@ async function telaDeQuemGere(ctx, obraId, base) {
     else if (veFolha && c && c.calculada) lado = dinheiro(c.valor);
     return {
       titulo: p.nome || 'Sem nome',
+      avatar: p.nome || '',
       sub: [p.funcao, formasDe(p, base.combinados)].filter(Boolean).join(' · '),
       lado,
       selos: pessoaRemovida(p) ? etiqueta(AVISO_PESSOA_REMOVIDA, 'perigo') : seloSimulado(p),
@@ -157,18 +159,18 @@ async function telaDeQuemGere(ctx, obraId, base) {
 
   ctx.mostrar(html`
     ${veFolha ? cartaoDaFolha(ctx, obraId, base, folha) : ''}
-    ${secao(`Presença de hoje · ${textoDoDia(hoje)}`, calculaveis.length
-    ? html`<p class="mudo pequeno" data-marcados-hoje="${marcados}">${marcados} de ${calculaveis.length} marcados</p>
+    ${secao('Presença de hoje', calculaveis.length
+    ? html`<p class="mudo pequeno" data-marcados-hoje="${marcados}"><span data-dia-da-presenca>${textoDoDia(hoje)}</span> · ${marcados} de ${calculaveis.length} marcados</p>
         <ul class="equipe-presencas" data-lista-de-presenca>${calculaveis.map((p) => linhaDePresenca(ctx, base, p, hoje))}</ul>
-        ${podePresenca ? botao({ rotulo: 'Outro dia ou correção', href: `#${rota(ctx, 'equipe', 'presencas')}`, tipo: 'secundario', icone: 'calendario', largo: true }) : ''}`
-    : html`<p class="mudo">Ninguém na equipe para marcar presença.</p>`)}
+        ${podePresenca ? botao({ rotulo: 'Outro dia ou correção', href: `#${rota(ctx, 'equipe', 'presencas')}`, tipo: 'secundario', icone: 'cracha', largo: true }) : ''}`
+    : html`<p class="mudo">Ninguém na equipe para marcar presença.</p>`, undefined, 'cracha')}
     ${secao('Equipe', html`<div class="pilha-p" data-equipe="${base.ativos.length}">
       ${base.ativos.length || removidasComValor.length
     ? lista([...base.ativos, ...removidasComValor].map(itemDaPessoa))
-    : vazio({ icone: 'equipe', titulo: 'Ainda não há ninguém na equipe', texto: 'Cadastre quem trabalha na obra e como cada um vai ser pago.' })}
-      ${ctx.pode('cadastrarEquipe') ? botao({ rotulo: 'Cadastrar pessoa', href: `#${rota(ctx, 'equipe', 'cadastrar')}`, icone: 'mais', largo: true, tipo: veFolha ? 'secundario' : 'primario' }) : ''}
-    </div>`)}
-    ${veFolha ? botao({ rotulo: 'Pagamentos feitos', href: `#${rota(ctx, 'equipe', 'pagamentos')}`, tipo: 'texto', icone: 'lista', largo: true }) : ''}`);
+    : vazio({ icone: 'turma', titulo: 'Ninguém na equipe ainda', texto: ctx.pode('cadastrarEquipe') ? 'Cadastre o primeiro: leva um minuto. Depois é só marcar quem veio, e o app faz a conta do pagamento.' : 'Quem toca a obra cadastra as pessoas da equipe.', pequeno: true, acoes: ctx.pode('cadastrarEquipe') ? botao({ rotulo: 'Cadastrar pessoa', href: `#${rota(ctx, 'equipe', 'cadastrar')}`, icone: 'mais' }) : botao({ rotulo: 'Voltar para a obra', href: `#obra-${ctx.obraId}`, tipo: 'secundario' }) })}
+      ${ctx.pode('cadastrarEquipe') && (base.ativos.length || removidasComValor.length) ? botao({ rotulo: 'Cadastrar pessoa', href: `#${rota(ctx, 'equipe', 'cadastrar')}`, icone: 'mais', largo: true, tipo: veFolha ? 'secundario' : 'primario' }) : ''}
+    </div>`, undefined, 'turma')}
+    ${veFolha ? botao({ rotulo: 'Pagamentos feitos', href: `#${rota(ctx, 'equipe', 'pagamentos')}`, tipo: 'texto', icone: 'envelope', largo: true }) : ''}`);
 
   ctx.acoes({
     presenca: async (el) => {
@@ -190,7 +192,7 @@ async function renderEquipe(ctx, obraId) {
   }
   const contador = ctx.pode('verFiscal');
   return vazio({
-    icone: 'cadeado',
+    icone: 'turma',
     titulo: 'Esta parte não é da sua função',
     texto: contador ? 'A folha do mês para o contador fica em Fiscal, no material do mês.' : 'A equipe e a folha são de quem toca a obra.',
     acoes: contador ? botao({ rotulo: 'Abrir Notas e contador', href: `#obra-${obraId}-fiscal`, tipo: 'secundario' }) : botao({ rotulo: 'Voltar para a obra', href: `#obra-${obraId}`, tipo: 'secundario' }),

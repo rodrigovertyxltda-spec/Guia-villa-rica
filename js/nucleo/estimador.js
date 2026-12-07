@@ -891,6 +891,14 @@ export function prepararFrase(frase) {
   return texto;
 }
 
+// O padrão dito só com a palavra, no fim da frase ("casa 8x10 alto").
+const PADRAO_NO_FIM = [
+  [/\b(?:simples|economica)\s*[.!]*$/, 'economico'],
+  [/\b(?:alto|alta|luxo)\s*[.!]*$/, 'alto'],
+  [/\b(?:medio|media)\s*[.!]*$/, 'medio'],
+];
+const NAO_E_PADRAO_NO_FIM = /\b(?:muros?|direito|tetos?|forros?|paredes?|telhados?|portao|portoes|cercas?|andar|tamanho|altura|area|terreno|lote|quintal|areia|brita|pedra)\s+(?:simples|economica|alto|alta|luxo|medio|media)\s*[.!]*$/;
+
 // ───────────────────────── terreno ou construção ─────────────────────────
 
 const MARCA_DO_TERRENO = /\b(?:terrenos?|lotes?|quintal|quintais)\b/g;
@@ -1270,9 +1278,12 @@ export function interpretar(frase, modelos, composicoes, opcoes = {}) {
     });
     if (ler() && somar) while (ler());
   };
+  // "3 quartos, 1 suíte" e "3 quartos (1 suíte)", do jeito do anúncio de imóvel: são 3 quartos ao todo
+  const comoAnuncio = /\b\d+\s*(?:quartos?|dormitorios?)\s*(?:,|\()\s*\d+\s*suites?\b/.test(estado.texto);
   contar('quartos?|dormitorios?', 'quartos');
-  // "2 quartos e 1 suíte" são 3 quartos; "3 quartos sendo 1 suíte" continuam 3. Cada suíte tem banheiro.
-  const suiteDentro = /\bsendo\s+\d+\s*suites?\b/.test(estado.texto);
+  // "2 quartos e 1 suíte" são 3 quartos; "3 quartos sendo 1 suíte" e o jeito do anúncio continuam 3. Cada suíte
+  // tem banheiro.
+  const suiteDentro = comoAnuncio || /\bsendo\s+\d+\s*suites?\b/.test(estado.texto);
   let suitesLidas = 0;
   tirar(/(\d+)\s*suites?\b/, (m) => {
     if (!suiteDentro || entendido.quartos === undefined) entendido.quartos = (Number(entendido.quartos) || 0) + Number(m[1]);
@@ -1283,6 +1294,11 @@ export function interpretar(frase, modelos, composicoes, opcoes = {}) {
   const lavabosContados = [...estado.texto.matchAll(/(\d+)\s*lavabos?\b/g)].reduce((total, m) => total + Number(m[1]), 0);
   const lavabosLidos = lavabosContados || (/\blavabos?\b/.test(estado.texto) ? 1 : 0);
   contar('banheiros?|lavabos?|wc', 'banheiros', true);
+  // no jeito do anúncio, os banheiros ditos já contam o da suíte ("3 quartos, 1 suíte, 2 banheiros": 2 banheiros)
+  const banheirosDitos = contados.filter((c) => c.campo === 'banheiros' && /banheir|wc/.test(c.texto)).reduce((t, c) => t + (Number(c.texto.match(/\d+/)?.[0]) || 0), 0);
+  if (comoAnuncio && suitesLidas > 0 && banheirosDitos > 0) {
+    entendido.banheiros = Math.max(banheirosDitos, suitesLidas) + (Number(entendido.banheiros) - suitesLidas - banheirosDitos);
+  }
   // Nos tipos em que o banheiro só existe se a pessoa disser (ampliação, garagem ou edícula, área gourmet), "com
   // banheiro" e "com lavabo" sem número são 1: a obra não sai sem as louças e os pontos de água.
   if (entendido.banheiros === undefined && TIPOS_SEM_BANHEIRO_INICIAL.has(resumo?.tipo)) {
@@ -1326,6 +1342,18 @@ export function interpretar(frase, modelos, composicoes, opcoes = {}) {
     }
   }
   for (const [padrao] of padroes) descartar(new RegExp(padrao.source, 'g'));
+  // "sobrado 2 andares 6 x 10 alto", "casa 8x10 simples": a palavra do padrão sozinha no FIM da frase (conferência do
+  // Painel da obra, 06/12/2026). "muro alto", "pé-direito alto" e "telhado alto" não são padrão; no muro e na cerca
+  // o "alto" do fim é a altura.
+  if (entendido.padrao === undefined && !NAO_E_PADRAO_NO_FIM.test(inteira) && !['muro', 'cerca'].includes(resumo?.tipo)) {
+    for (const [padrao, valor] of PADRAO_NO_FIM) {
+      if (padrao.test(inteira)) {
+        entendido.padrao = valor;
+        descartar(padrao);
+        break;
+      }
+    }
+  }
 
   // palavras soltas
   if (/\bfarpad[oa]s?\b/.test(inteira)) entendido.farpado = true;
@@ -1396,6 +1424,19 @@ export function interpretar(frase, modelos, composicoes, opcoes = {}) {
   }
 
   const modelo = listaDeModelos(modelos).find((m) => m.tipo === resumo?.tipo) ?? null;
+  // "galpão com 8 metros de altura": no tipo que não tem o campo da altura (o muro tem), a altura dita é o pé-direito
+  // ("Altura livre" do galpão, "Altura das paredes" da casa), quando cabe nos limites do campo. Antes ela era lida e
+  // ficava de fora, e o galpão continuava com 5 m (pedido da junção do Detalhar, 07/12/2026).
+  if (modelo && entendido.altura !== undefined && entendido.peDireito === undefined) {
+    const campos = modelo.campos || [];
+    const pe = campos.find((c) => c.campo === 'peDireito');
+    const v = entendido.altura;
+    if (pe && !campos.some((c) => c.campo === 'altura') && Number.isFinite(v)
+      && !(typeof pe.minimo === 'number' && v < pe.minimo) && !(typeof pe.maximo === 'number' && v > pe.maximo)) {
+      entendido.peDireito = v;
+      delete entendido.altura;
+    }
+  }
   const base = { ...entendido, ...(resumo ? { tipo: resumo.tipo } : {}) };
   const completo = modelo ? completar(base, modelo) : { parametros: { ...base, padrao: entendido.padrao ?? PADRAO_INICIAL }, faltou: [], presumido: entendido.padrao ? [] : ['padrao'] };
 
@@ -1638,7 +1679,38 @@ export function completar(parametros, modelo) {
   }
   if (typeof entrada.material === 'string' && entrada.material) saida.material = entrada.material;
   if (ehDia(entrada.inicioPrevisto)) saida.inicioPrevisto = entrada.inicioPrevisto;
+  // as respostas da conversa "Detalhar a obra" ficam guardadas na obra (quem aplica é js/nucleo/detalhes.js)
+  const detalhes = detalhesGuardaveis(entrada.detalhes);
+  if (detalhes) saida.detalhes = detalhes;
   return { parametros: saida, faltou, presumido, ajustado, naoLido };
+}
+
+/** Versão do formato de `parametros.detalhes` (as respostas da conversa "Detalhar a obra"). */
+export const VERSAO_DOS_DETALHES = 1;
+/** Respostas guardadas numa obra, no máximo. */
+export const MAXIMO_DE_RESPOSTAS = 60;
+const ID_DE_RESPOSTA = /^[a-z0-9][a-z0-9-]{0,59}$/;
+
+/**
+ * As respostas da conversa "Detalhar a obra" no formato que a obra guarda: { versao, respostas: { idDaPergunta:
+ * idDaOpcao | 'pulou' } }. Só confere o formato (ids curtos, de letras minúsculas, dígitos e hífen); quem confere se a
+ * pergunta e a opção existem no banco é js/nucleo/detalhes.js (id inventado é ignorado lá). Sem resposta, devolve null.
+ * @param {unknown} bruto
+ * @returns {{versao: number, respostas: Record<string, string>}|null}
+ */
+export function detalhesGuardaveis(bruto) {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
+  const lidas = bruto.respostas;
+  if (!lidas || typeof lidas !== 'object' || Array.isArray(lidas)) return null;
+  const respostas = {};
+  let n = 0;
+  for (const [pergunta, opcao] of Object.entries(lidas)) {
+    if (n >= MAXIMO_DE_RESPOSTAS) break;
+    if (!ID_DE_RESPOSTA.test(pergunta) || typeof opcao !== 'string' || !ID_DE_RESPOSTA.test(opcao)) continue;
+    respostas[pergunta] = opcao;
+    n += 1;
+  }
+  return n ? { versao: VERSAO_DOS_DETALHES, respostas } : null;
 }
 
 /**
@@ -1931,6 +2003,10 @@ function montar(plano, bases) {
   const etapasSemData = [];
   const itens = [];
   let temEstrutural = false;
+  // Escolhas da conversa "Detalhar a obra" (js/nucleo/detalhes.js): bases.fatorDaEscolha({servico, categoria, local})
+  // devolve o fator de preço do item ({acrescimo, troca}) ou null; local é a chave da regra de local do modelo.
+  const fatorDaEscolha = typeof bases.fatorDaEscolha === 'function' ? bases.fatorDaEscolha : null;
+  const regraDoLocal = new Map(plano.locais.map((l) => [l.chave, l.regra ?? l.chave]));
   for (const linha of validas) {
     const { dados } = linha;
     const local = localPorChave.get(linha.local);
@@ -1965,7 +2041,7 @@ function montar(plano, bases) {
       }
       const quantidade = quantidadeDoInsumo(insumo, linha.medida);
       if (!(quantidade > 0)) continue;
-      itens.push({
+      const item = {
         id: bases.novoId(),
         obra,
         etapa: etapa.id,
@@ -1980,7 +2056,13 @@ function montar(plano, bases) {
         confirmadoPor: null,
         precoInformado: null,
         ativo: true,
-      });
+      };
+      // escolha da conversa "Detalhar a obra": o fator de preço vem pronto da regra (bases.fatorDaEscolha)
+      if (fatorDaEscolha) {
+        const fator = fatorDaEscolha({ servico: linha.servico, categoria: item.categoria, local: regraDoLocal.get(linha.local) });
+        if (fator) item.fatorDaEscolha = fator;
+      }
+      itens.push(item);
     }
   }
   if (temEstrutural) avisos.unshift(AVISO_ESTRUTURAL);

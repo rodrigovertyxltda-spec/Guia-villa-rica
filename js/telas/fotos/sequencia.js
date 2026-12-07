@@ -329,7 +329,7 @@ export async function renderFotografar(ctx) {
         <p class="mudo" data-quantas-fotos="${n}">${n ? (n === 1 ? '1 foto guardada neste aparelho.' : `${n} fotos guardadas neste aparelho.`) : 'Nenhuma foto nova.'}${puladas ? ` ${puladas === 1 ? '1 etapa pulada.' : `${puladas} etapas puladas.`}` : ''}</p>
       </div>
       ${n ? lista(linhas) : ''}
-      ${botao({ rotulo: 'Ver as fotos', href: `#${rota(ctx.obraId, 'galeria')}`, icone: 'camera', largo: true })}
+      ${botao({ rotulo: 'Ver as fotos', href: `#${rota(ctx.obraId, 'galeria')}`, icone: 'pilhaDeFotos', largo: true })}
       ${botao({ rotulo: 'Voltar para Fotos', href: `#${rota(ctx.obraId, 'fotos')}`, tipo: 'secundario', largo: true })}
     </div>`;
   }
@@ -664,7 +664,7 @@ export async function renderEscolherEmbutidos(ctx) {
   const porta = ctx.permissao('mandarFoto');
   if (!porta.ok) {
     return vazio({
-      icone: 'camera',
+      icone: 'tomada',
       titulo: 'Canos e fios',
       texto: porta.texto || 'Você não pode mandar fotos nesta obra.',
       acoes: botao({ rotulo: 'Ver as fotos de canos e fios', href: `#${rota(ctx.obraId, 'embutidos')}`, tipo: 'secundario' }),

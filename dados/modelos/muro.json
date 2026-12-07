@@ -8,6 +8,7 @@
   "campos": [
     { "campo": "comprimento", "rotulo": "Comprimento do muro", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 2, "maximo": 2000 },
     { "campo": "altura", "rotulo": "Altura do muro", "tipo": "numero", "unidade": "m", "padrao": 2, "minimo": 0.5, "maximo": 3.5 },
+    { "campo": "portaoGaragem", "rotulo": "Portões de garagem no muro", "tipo": "inteiro", "padrao": 0, "minimo": 0, "maximo": 2 },
     { "campo": "terrenoLargura", "rotulo": "Largura do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
     { "campo": "terrenoComprimento", "rotulo": "Comprimento do terreno", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 2, "maximo": 2000 },
     { "campo": "terrenoArea", "rotulo": "Área do terreno", "tipo": "numero", "unidade": "m²", "opcional": true, "minimo": 10, "maximo": 1000000 }
@@ -31,6 +32,7 @@
     { "servico": "alvenaria-bloco", "ordem": 2, "onde": ["trecho"], "medida": "comprimentoLocal * altura" },
     { "servico": "muro-pilares", "ordem": 3, "onde": ["trecho"], "medida": "comprimentoLocal * altura" },
     { "servico": "reboco-externo", "ordem": 4, "onde": ["trecho"], "medida": "comprimentoLocal * altura * 2" },
-    { "servico": "pintura-externa", "ordem": 5, "onde": ["trecho"], "medida": "comprimentoLocal * altura * 2" }
+    { "servico": "pintura-externa", "ordem": 5, "onde": ["trecho"], "medida": "comprimentoLocal * altura * 2" },
+    { "servico": "portao-garagem", "ordem": 6, "onde": ["trecho"], "medida": "se(n == 1, portaoGaragem, 0)" }
   ]
 }

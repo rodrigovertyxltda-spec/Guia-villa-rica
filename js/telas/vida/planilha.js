@@ -62,6 +62,6 @@ export async function cartaoDaPlanilhaFinal(ctx, obra) {
       ${pf.exemplo ? html`<p class="mudo pequeno">Valores orçados com ${SELO_PRECO_DE_EXEMPLO}.</p>` : ''}
       ${pf.semPreco > 0 ? nota({ tipo: 'info', texto: `${pf.semPreco} ${pf.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ficam fora do orçado.` }) : ''}
     </div>`,
-    rodape: botao({ rotulo: 'Ver a planilha por etapa', href: `#obra-${obra.id}-planilha`, tipo: 'texto', icone: 'grafico' }),
+    rodape: botao({ rotulo: 'Ver a planilha por etapa', href: `#obra-${obra.id}-planilha`, tipo: 'texto', icone: 'tabela' }),
   });
 }

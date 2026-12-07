@@ -5,11 +5,17 @@
 
 import { nomeDaRevisao, disciplinasDaObra } from '../../nucleo/revisoes.js';
 import {
-  html, cru, botao, lista, secao, nota, aviso, escolher, data, etiqueta, dinheiro, comoFunciona,
+  html, cru, botao, lista, secao, nota, aviso, escolher, data, etiqueta, dinheiro, comoFunciona, vazio,
 } from '../../ui.js';
 import { seloDePreco } from '../obra/comum.js';
 import { montarRascunho, anexarArquivo } from './acoes.js';
 import { verPendente, pegarPendente, avisoDoPendente } from '../inicio/pendentes.js';
+import { projetoDaObra } from '../../nucleo/revisoes.js';
+import { mostraPlanta } from '../obra/planta.js';
+import { infoDoProjeto, abrirOuBaixar } from './arquivo.js';
+import { cartaoDoProjetoDaObra } from './projeto.js';
+import { cartaoDasQuantidades } from './quantidades.js';
+import { estadoDoEstudo, cartaoDoEstudo, ligarEstudo } from './estudo.js';
 import {
   lerDaObra, rotaDaRevisao, nomeDaDisciplina, tituloDaRevisao, seloDaSituacao, seloDoSimulado, comSinal, ehAutor,
   disciplinasDoAtuante, disciplinaDoItem, emOrdemDeHistorico, cartaoEstimadoConfirmado, semRevisoesParaOPapel, textoMudo,
@@ -34,7 +40,7 @@ function subDaRevisao(r, ctxLinha) {
     return `${deOnde} · ${quantos} ${quantos === 1 ? 'item' : 'itens'}`;
   }
   const partes = [];
-  if (r.tipo === 'ajuste') partes.push('ajuste à mão');
+  if (r.tipo === 'ajuste') partes.push(r.origem === 'planta' ? 'ajuste pela planta do app' : 'ajuste à mão');
   partes.push(r.autorNome || 'Sem nome');
   if (r.situacao === 'rascunho') partes.push(`${(r.mudancas || []).length} ${(r.mudancas || []).length === 1 ? 'mudança' : 'mudanças'}`);
   else if (r.situacao === 'publicada') partes.push(`publicada em ${data(r.publicadaEm)}`);
@@ -83,6 +89,14 @@ export async function renderRevisoes(ctx, obraId) {
   const minhasPublicadas = publicadas.filter((r) => ehAutor(r, quem));
   const ctxLinha = { obra, itens, vePrecos, mapaDeItens: lido.mapaDeItens, contexto };
 
+  // Marco 5: o projeto da obra (revisão aprovada com arquivo), as quantidades pela planta e o estudo para o profissional.
+  const projeto = projetoDaObra(revisoes);
+  const [infoDoProjetoDaObra, estudo] = await Promise.all([
+    projeto ? infoDoProjeto(projeto.arquivo) : Promise.resolve(null),
+    estadoDoEstudo(ctx, obra, revisoes),
+  ]);
+  const comPlanta = mostraPlanta(ctx);
+
   // Para decidir: o titular (e o consultor com a permissão) vê as publicadas.
   const paraDecidir = podeAprovar ? secao('Para decidir', html`<div class="pilha-p" data-para-decidir="${publicadas.length}">
     ${publicadas.length ? lista(publicadas.map((r) => linhaDaRevisao(r, ctxLinha))) : html`<p class="mudo">Nenhuma revisão esperando decisão.</p>`}
@@ -120,7 +134,7 @@ export async function renderRevisoes(ctx, obraId) {
     </details>`;
   });
   const historico = secao('Histórico por disciplina', html`<div class="pilha-p" data-historico>
-    ${grupos.length ? grupos : html`<p class="mudo">Nenhuma revisão nesta obra ainda.</p>`}
+    ${grupos.length ? grupos : vazio({ icone: 'carimbo', titulo: 'Nenhuma revisão nesta obra ainda', texto: 'Quando um profissional mudar o projeto, a revisão aparece aqui, com o que muda no orçamento.', pequeno: true, acoes: botao({ rotulo: 'Ver os projetos', href: `#obra-${obraId}-projetos`, tipo: 'secundario', icone: 'prancha' }) })}
     ${semRevisao.length ? html`<p class="mudo pequeno" data-sem-revisao>Sem revisão ainda: ${semRevisao.map(nomeDaDisciplina).join(', ')}.</p>` : ''}
   </div>`);
 
@@ -129,8 +143,11 @@ export async function renderRevisoes(ctx, obraId) {
   ctx.mostrar(html`<div class="pilha revisoes" data-revisoes-da-obra>
     ${daBarra ? avisoDoPendente(daBarra, 'Toque em "Montar revisão" e escolha a disciplina: o arquivo entra no rascunho.') : ''}
     ${cartaoEstimadoConfirmado({ obra, itens, contexto, vePrecos, publicadas: podeAprovar ? 0 : publicadas.length })}
+    ${cartaoDoProjetoDaObra({ obra, revisoes, info: infoDoProjetoDaObra })}
     ${paraDecidir}
     ${doProfissional}
+    ${comPlanta ? cartaoDasQuantidades({ obraId }) : ''}
+    ${cartaoDoEstudo({ obra, estado: estudo })}
     ${historico}
     ${comoFunciona(html`<ul class="como-funciona-lista">
       <li>A R00 de cada disciplina é ${obra.pacote === true ? 'a lista do pacote' : 'a estimativa do app'}, aprovada sozinha.</li>
@@ -147,7 +164,12 @@ export async function renderRevisoes(ctx, obraId) {
     });
   }
 
+  ligarEstudo(ctx, obra, estudo);
   ctx.acoes({
+    'abrir-projeto-da-obra': async () => {
+      const r = projeto ? revisoes.find((x) => x.id === projeto.revisao) : null;
+      if (r) await abrirOuBaixar(r);
+    },
     montar: async () => {
       let disciplina = minhas.length === 1 ? minhas[0] : null;
       if (!disciplina) {

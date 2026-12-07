@@ -196,7 +196,7 @@ export const ONDE_RESOLVE = Object.freeze({
 /** Tela para quem não tem o fechamento no papel. */
 export function semAcesso(obraId) {
   return vazio({
-    icone: 'cadeado',
+    icone: 'folhinha',
     titulo: 'Esta parte é de quem fecha a semana',
     texto: 'O fechamento de sexta é do titular e do consultor. O construtor prepara a lista.',
     acoes: botao({ rotulo: 'Voltar para o resumo', href: `#obra-${obraId}`, tipo: 'secundario', icone: 'voltar' }),
@@ -206,10 +206,10 @@ export function semAcesso(obraId) {
 /** Tela de semana que não existe (endereço velho ou de outra obra). */
 export function semanaNaoEncontrada(obraId) {
   return vazio({
-    icone: 'calendario',
+    icone: 'folhinha',
     titulo: 'Semana não encontrada',
     texto: 'Ela pode ser de outra obra, ou ainda não foi fechada.',
-    acoes: botao({ rotulo: 'Ver as semanas fechadas', href: `#${rotaDoFechamento(obraId)}`, tipo: 'secundario', icone: 'calendario' }),
+    acoes: botao({ rotulo: 'Ver as semanas fechadas', href: `#${rotaDoFechamento(obraId)}`, tipo: 'secundario', icone: 'folhinha' }),
   });
 }
 

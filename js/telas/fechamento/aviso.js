@@ -43,6 +43,6 @@ export async function cartaoDoFechamento(ctx, obra) {
     sub: o.nome || 'Obra',
     selos: selo('simulacao', 'aviso só no app'),
     conteudo: html`<p>${texto}</p>`,
-    rodape: botao({ rotulo: 'Fechar a semana', href: `#${rotaDoFechamento(o.id)}`, icone: 'calendario', largo: true }),
+    rodape: botao({ rotulo: 'Fechar a semana', href: `#${rotaDoFechamento(o.id)}`, icone: 'folhinha', largo: true }),
   })}</div>`;
 }

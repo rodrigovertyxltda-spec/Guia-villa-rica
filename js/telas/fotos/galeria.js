@@ -75,13 +75,13 @@ export async function renderGaleria(ctx) {
     },
   });
 
-  const botaoTirar = ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rota(ctx.obraId, 'fotografar')}`, icone: 'camera', largo: true }) : '';
+  const botaoTirar = ctx.pode('mandarFoto') ? botao({ rotulo: 'Tirar foto', href: `#${rota(ctx.obraId, 'fotografar')}`, icone: 'camera', largo: true }) : '';
   if (!fotos.length) {
     return vazio({
-      icone: 'camera',
+      icone: 'pilhaDeFotos',
       titulo: 'Nenhuma foto ainda',
       texto: 'As fotos tiradas em "Fotos da obra" aparecem aqui, por local e etapa.',
-      acoes: botaoTirar || undefined,
+      acoes: botaoTirar || botao({ rotulo: 'Voltar para Fotos', href: `#${rota(ctx.obraId, 'fotos')}`, tipo: 'secundario', icone: 'filme' }),
     });
   }
 
@@ -114,7 +114,7 @@ export async function renderFoto(ctx, obraId, fotoId) {
   const foto = await lerDaObra('fotos', fotoId, ctx.obraId);
   if (!foto || foto.removido) {
     return vazio({
-      icone: 'camera',
+      icone: 'pilhaDeFotos',
       titulo: 'Foto não encontrada',
       texto: 'Ela pode ter sido apagada deste aparelho.',
       acoes: botao({ rotulo: 'Ver as fotos', href: `#${rota(ctx.obraId, 'galeria')}`, tipo: 'secundario' }),

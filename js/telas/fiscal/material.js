@@ -25,7 +25,7 @@ import {
   cpfNoMaterialDoMes, OBRA_DE_EXEMPLO, TITULO_DO_DOSSIE,
 } from '../../nucleo/fiscal.js';
 import {
-  rotaFiscal, veFiscal, veValores, modoDoCpf, lerRegistros, lerGerados, selosDaObra, etiquetaFiscal, nomeDoTipo, mesPorExtenso,
+  rotaFiscal, veFiscal, veValores, modoDoCpf, lerRegistros, lerGerados, selosDaObra, etiquetaFiscal, nomeDoTipo, mesPorExtenso, mesNaFrase,
   escolhaDoMes, textoDoItem, semFuncao, abreACompra,
 } from './comum.js';
 
@@ -162,7 +162,7 @@ export async function pdfDoDossie(dossie, { simulado = false } = {}) {
   }
   for (const m of dossie.meses) {
     pdf.novaPagina();
-    pdf.texto(`Mês ${mesPorExtenso(m.mes)}`, { tamanho: 14, forte: true });
+    pdf.texto(`Mês: ${mesNaFrase(m.mes)}`, { tamanho: 14, forte: true });
     corpoDoMes(pdf, m);
   }
   return pdf.finalizar();
@@ -351,7 +351,7 @@ export const documentos = [
 export function blocoDeArquivos(o) {
   const enviar = o.pronto
     ? html`<div class="pilha-p" data-arquivos-prontos="${o.qual}">
-        ${nota({ tipo: 'ok', texto: o.qual === 'dossie' ? 'Dossiê pronto: PDF e CSV.' : `Material de ${mesPorExtenso(o.pronto.mes)} pronto: PDF e CSV.` })}
+        ${nota({ tipo: 'ok', texto: o.qual === 'dossie' ? 'Dossiê pronto: PDF e CSV.' : `Material de ${mesNaFrase(o.pronto.mes)} pronto: PDF e CSV.` })}
         ${botao({ rotulo: 'Enviar o PDF', acao: 'enviar-arquivo', dados: { qual: o.qual, formato: 'pdf' }, icone: 'compartilhar', largo: true })}
         ${botao({ rotulo: 'Enviar o CSV', acao: 'enviar-arquivo', dados: { qual: o.qual, formato: 'csv' }, icone: 'compartilhar', tipo: 'secundario', largo: true })}
       </div>`
@@ -500,7 +500,7 @@ async function renderMaterial(ctx) {
     ${nota({ tipo: 'info', texto: m.cabecalho })}
     <p class="fiscal-nota-em">Notas em nome de: <strong>${[m.notaEm.nome, m.notaEm.documento].filter(Boolean).join(' · ') || 'ainda não informado'}</strong></p>
     ${blocoDeArquivos({ qual: 'material', pronto, rotulo: 'Gerar material do mês', custo: textoDoCusto(ctx, gerado, jaPago) })}
-    ${secao(`Totais de ${mesPorExtenso(mes)}`, comValor
+    ${secao(`Totais de ${mesNaFrase(mes)}`, comValor
     ? html`<div class="pilha-p" data-totais>
         ${linhaValor('Total de material', formatarReais(m.totais.material))}
         ${linhaValor('Total de serviço', formatarReais(m.totais.servico))}
@@ -546,11 +546,11 @@ export async function cartaoDoMaterialDoMes(ctx, obra) {
   });
   if (!lembrete) return '';
   return html`<div data-cartao-material-do-mes="${obra.id}">${cartao({
-    titulo: `Material do mês de ${mesPorExtenso(lembrete.mes)}`,
+    titulo: `Material do mês de ${mesNaFrase(lembrete.mes)}`,
     sub: porta.obra.nome || '',
     destaque: true,
     conteudo: html`<p>Notas, folha e pendências do mês para mandar ao contador, em PDF e CSV.</p>`,
-    rodape: botao({ rotulo: 'Gerar material do mês', href: `#${rotaFiscal(obra.id, 'material-do-mes')}`, icone: 'documento', largo: true }),
+    rodape: botao({ rotulo: 'Gerar material do mês', href: `#${rotaFiscal(obra.id, 'material-do-mes')}`, icone: 'caixaDePapelao', largo: true }),
   })}</div>`;
 }
 

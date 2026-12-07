@@ -88,9 +88,9 @@
   font-size: var(--letra);
 }
 .equipe-opcao[aria-pressed='true'] {
-  background: var(--degrade-botao);
-  border-color: transparent;
-  color: var(--sobre-marca);
+  background: var(--sel-fundo);
+  border: 2px solid var(--sel-borda);
+  color: var(--sel-texto);
 }
 .equipe-opcao:focus-visible {
   outline: 3px solid var(--foco);

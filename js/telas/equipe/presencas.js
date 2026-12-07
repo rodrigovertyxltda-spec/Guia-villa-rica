@@ -4,7 +4,7 @@
 
 import * as dados from '../../dados.js';
 import * as tempo from '../../tempo.js';
-import { html, botao, campo, lista, nota, secao, aviso, etiqueta, dataHora } from '../../ui.js';
+import { html, botao, campo, lista, nota, secao, aviso, etiqueta, dataHora, vazio } from '../../ui.js';
 import { vale } from '../../nucleo/modelo.js';
 import { marcarPresenca, idDaPresenca } from '../../nucleo/folha.js';
 import { ehDia, formatarDiaCurto, diaDaSemana } from '../../nucleo/datas.js';
@@ -146,7 +146,7 @@ async function renderPresencas(ctx, obraId) {
     <p class="mudo" data-dia-da-presenca="${dia}">${dia === hoje ? 'Hoje' : 'Dia'}: ${textoDoDia(dia)} · ${marcados} ${marcados === 1 ? 'pessoa marcada' : 'pessoas marcadas'}</p>
     ${base.ativos.length
     ? html`<ul class="equipe-presencas" data-lista-de-presenca>${base.ativos.map((p) => linhaDePresenca(ctx, base, p, dia))}</ul>`
-    : nota({ tipo: 'info', texto: 'Ainda não há ninguém na equipe.' })}
+    : vazio({ icone: 'cracha', titulo: 'Ninguém na equipe ainda', texto: 'Cadastre quem trabalha na obra para marcar quem veio.', pequeno: true, acoes: ctx.pode('cadastrarEquipe') ? botao({ rotulo: 'Cadastrar pessoa', href: `#obra-${ctx.obraId}-equipe-cadastrar`, icone: 'mais' }) : botao({ rotulo: 'Voltar para a equipe', href: `#obra-${ctx.obraId}-equipe`, tipo: 'secundario', icone: 'turma' }) })}
     ${historico.length ? secao('Correções deste dia', html`<div data-correcoes>${lista(historico.map((h) => ({
     titulo: h.acao,
     sub: [h.quemNome, dataHora(h.quando)].filter(Boolean).join(' · '),

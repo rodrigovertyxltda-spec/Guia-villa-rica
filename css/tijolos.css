@@ -9,14 +9,15 @@
   max-width: 100%;
   min-width: 0;
 }
+/* No mínimo 18 px (na linha de 13 a 14 px o tijolo ficava com 13,5 px e não se lia). */
 .tijolos-com-icone > .icone {
   flex: none;
-  width: 1em;
-  height: 1em;
+  width: max(1em, 18px);
+  height: max(1em, 18px);
   color: var(--acento);
 }
 .tijolos-com-icone > span { min-width: 0; overflow-wrap: anywhere; }
-.tijolos-saldo .tijolos-com-icone > .icone { width: 0.9em; height: 0.9em; }
+.tijolos-saldo .tijolos-com-icone > .icone { width: max(0.9em, 18px); height: max(0.9em, 18px); }
 
 .tijolos-saldo {
   margin: 0;

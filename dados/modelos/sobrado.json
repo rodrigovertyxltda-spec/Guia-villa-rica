@@ -86,7 +86,7 @@
     { "servico": "limpeza-terreno", "ordem": 1, "onde": ["externa"], "medida": "max(0, terrenoArea - areaTerreo * 1.3)" },
     { "servico": "fundacao", "ordem": 2, "onde": ["geral"], "medida": "areaTerreo * 1.3" },
     { "servico": "alvenaria", "ordem": 3, "onde": ["geral"], "medida": "(paredesExternas + paredesInternas) * 0.87" },
-    { "servico": "estrutura", "ordem": 3, "onde": ["geral"], "medida": "area" },
+    { "servico": "estrutura", "ordem": 3, "onde": ["geral"], "medida": "area * (1 + 0.125 * max(0, peDireito - 2.8))" },
     { "servico": "laje", "ordem": 4, "onde": ["geral"], "medida": "lajes" },
     { "servico": "escada", "ordem": 4, "onde": ["escada"], "medida": "escadas" },
     { "servico": "madeiramento", "ordem": 5, "onde": ["geral"], "medida": "telhado" },

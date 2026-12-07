@@ -84,10 +84,10 @@ export async function renderEmbutidos(ctx) {
   const linkDaCasa = ctx.obra.casa ? botao({ rotulo: 'Ver a casa', href: `#casa-${ctx.obra.casa}`, tipo: 'texto', icone: 'chaveDaCasa' }) : '';
   if (!grupos.length) {
     return vazio({
-      icone: 'camera',
+      icone: 'tomada',
       titulo: 'Nenhuma foto de canos e fios',
       texto: 'As fotos da elétrica e da hidráulica embutidas ficam aqui, na memória da casa.',
-      acoes: ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotografar canos e fios', href: `#${rota(ctx.obraId, 'fotografar-embutidos')}`, icone: 'camera' }) : undefined,
+      acoes: ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotografar canos e fios', href: `#${rota(ctx.obraId, 'fotografar-embutidos')}`, icone: 'camera' }) : botao({ rotulo: 'Voltar para Fotos', href: `#${rota(ctx.obraId, 'fotos')}`, tipo: 'secundario', icone: 'filme' }),
     });
   }
   // Fotos de outra obra da casa abrem na obra delas: a miniatura só leva para a foto quando ela é desta obra.

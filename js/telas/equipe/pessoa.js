@@ -129,7 +129,7 @@ async function renderPessoa(ctx, obraId, pessoaId) {
       <p class="mudo pequeno">Período ${textoDoPeriodo(calculo.periodo)}</p>
       <p class="equipe-valor-grande">${dinheiro(calculo.valor)}</p>
       ${linhasDoCalculo(calculo).length ? html`<ul class="equipe-calculo">${linhasDoCalculo(calculo).map((t) => html`<li>${t}</li>`)}</ul>` : html`<p class="mudo pequeno">Nada em aberto nesta folha.</p>`}
-      ${calculo.bruto > 0 ? botao({ rotulo: 'Ver a remessa', href: `#${rotaDaRemessa(obraId)}`, tipo: 'secundario', icone: 'moeda', largo: true }) : ''}
+      ${calculo.bruto > 0 ? botao({ rotulo: 'Ver a remessa', href: `#${rotaDaRemessa(obraId)}`, tipo: 'secundario', icone: 'envelope', largo: true }) : ''}
     </div>`) : ''}
     ${registrado ? '' : secao('Combinados', html`<div class="pilha-p" data-combinados="${ativos.length}">
       ${ativos.length ? lista(ativos.map((c) => ({
@@ -143,7 +143,7 @@ async function renderPessoa(ctx, obraId, pessoaId) {
     </div>`)}
     ${registrado ? '' : secao('Presença desde o último pagamento', html`<div class="pilha-p" data-dias-em-aberto="${dias.length}">
       ${dias.length ? lista(dias.slice(0, 31).map((p) => ({ titulo: textoDoDia(p.dia), lado: NOME_DA_FRACAO[Number(p.fracao) === 0.5 ? 0.5 : 1], selos: seloSimulado(p) }))) : html`<p class="mudo">Nenhum dia marcado desde o último pagamento.</p>`}
-      ${ctx.pode('marcarPresencaOutros') && !removida ? botao({ rotulo: 'Marcar ou corrigir presença', href: `#${rota(ctx, 'equipe', 'presencas')}`, tipo: 'secundario', icone: 'calendario', largo: true }) : ''}
+      ${ctx.pode('marcarPresencaOutros') && !removida ? botao({ rotulo: 'Marcar ou corrigir presença', href: `#${rota(ctx, 'equipe', 'presencas')}`, tipo: 'secundario', icone: 'cracha', largo: true }) : ''}
       ${correcoes.length ? html`<details class="equipe-correcoes" data-correcoes-da-pessoa><summary>Histórico de presença (${correcoes.length})</summary>
         ${lista(correcoes.map((h) => ({ titulo: h.acao, sub: [h.quemNome, dataHora(h.quando)].filter(Boolean).join(' · '), selos: seloSimulado(h) })))}</details>` : ''}
     </div>`)}

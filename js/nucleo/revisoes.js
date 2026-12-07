@@ -334,8 +334,12 @@ export function aplicarMudancas(itens, revisao, opcoes = {}) {
     if (mudanca.tipo === 'altera') {
       for (const [campo, valor] of Object.entries(camposQueMudam(mudanca))) item[campo] = valor;
       // Produto trocado não herda o preço informado do produto anterior: fica sem preço de referência
-      // até alguém informar o preço do produto novo.
-      if (produtoTrocado(mudanca)) item.precoInformado = null;
+      // até alguém informar o preço do produto novo. Também não herda o fator da escolha da conversa "Detalhar a obra"
+      // (a telha térmica escolhida na conversa vale para a telha da estimativa, não para o produto novo).
+      if (produtoTrocado(mudanca)) {
+        item.precoInformado = null;
+        if (item.fatorDaEscolha) item.fatorDaEscolha = null;
+      }
       Object.assign(item, marca);
     } else if (mudanca.tipo === 'retira') {
       item.ativo = false;
@@ -622,4 +626,106 @@ export function resumoDaRevisao(revisao, itens, contexto, compras, pedidos) {
     avisos: avisosDeItemComprado(revisao, compras, itens, pedidos),
     exemplo: contexto?.exemplo !== false,
   };
+}
+
+// ───────────────────── Marco 5: o projeto do profissional e o ajuste pela planta ─────────────────────
+
+/** Tira acento e caixa para comparar o nome da disciplina (as do pacote são texto livre). */
+function semAcento(texto) {
+  return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+
+/** A disciplina é a de arquitetura (a fixa 'arquitetura' ou "Arquitetônico" do pacote)? */
+export function ehDeArquitetura(disciplina) {
+  return semAcento(disciplina).startsWith('arquitet');
+}
+
+/**
+ * A revisão vira o projeto da obra quando aprovada: revisão de projeto (R01, R02…) com arquivo, da disciplina de
+ * arquitetura ou marcada pelo profissional como "projeto da obra" (campo projetoDaObra: true).
+ * @param {Revisao} r
+ * @returns {boolean}
+ */
+export function viraProjetoDaObra(r) {
+  return Boolean(r) && vale(r) && r.tipo === 'projeto' && Boolean(r.arquivo)
+    && (ehDeArquitetura(r.disciplina) || r.projetoDaObra === true);
+}
+
+/**
+ * O projeto da obra: a revisão aprovada mais nova que vira projeto (viraProjetoDaObra). Recusada, rascunho,
+ * publicada sem decisão, ajuste e revisão sem arquivo nunca entram. Empate na data: o número maior, depois o id.
+ * @param {Revisao[]} revisoes
+ * @returns {{revisao: string, arquivo: string, autor: string, autorId: string|null, aprovadaEm: string|null,
+ *   numero: number, rotulo: string, disciplina: string} | null}
+ */
+export function projetoDaObra(revisoes) {
+  const aprovadas = (Array.isArray(revisoes) ? revisoes : []).filter((r) => viraProjetoDaObra(r) && r.situacao === 'aprovada');
+  if (!aprovadas.length) return null;
+  aprovadas.sort((a, b) => String(b.decididaEm || '').localeCompare(String(a.decididaEm || ''))
+    || (Number(b.numero) || 0) - (Number(a.numero) || 0)
+    || String(b.id).localeCompare(String(a.id)));
+  const r = aprovadas[0];
+  return {
+    revisao: r.id,
+    arquivo: r.arquivo,
+    autor: r.autorNome || 'Sem nome',
+    autorId: r.autor ?? null,
+    aprovadaEm: r.decididaEm || null,
+    numero: Number(r.numero) || 0,
+    rotulo: nomeDaRevisao(r),
+    disciplina: r.disciplina,
+  };
+}
+
+/**
+ * Ajuste de quantidade de vários itens de uma vez (ex.: "pela planta do app"): UMA revisão do autor, tipo 'ajuste',
+ * sem número, aprovada na hora; a mesma regra do ajusteManual para cada item (só item "estimado"; ele continua
+ * estimado). Quantidade igual à de agora não entra. A disciplina da revisão é a da maioria dos itens.
+ * @throws {Error} lista vazia, item que não existe ou repetido, quantidade inválida, item confirmado, nada muda
+ * @param {{itens: Item[], mudancas: Array<{item: string, quantidade: number}>, autor: string|null, autorNome: string,
+ *   origem?: string, planta?: {opcao: string, assinatura: string, nome?: string}|null, novoId: () => string,
+ *   agora: string}} dados
+ * @param {ContextoDePreco} contexto
+ * @returns {{revisao: Revisao, itens: Item[]}}
+ */
+export function ajusteManualDeVarios(dados, contexto) {
+  const lista = Array.isArray(dados.mudancas) ? dados.mudancas : [];
+  if (!lista.length) throw new Error('nenhuma quantidade para ajustar');
+  const mapa = porId((dados.itens || []).filter(vale));
+  const vistos = new Set();
+  const mudancas = [];
+  const disciplinas = new Map();
+  let obra = null;
+  for (const m of lista) {
+    const item = mapa.get(m && m.item);
+    if (!item || !itemAtivo(item)) throw new Error('item não encontrado');
+    if (vistos.has(item.id)) throw new Error('item repetido');
+    vistos.add(item.id);
+    const quantidade = Number(m.quantidade);
+    if (!Number.isFinite(quantidade) || quantidade < 0) throw new Error('quantidade inválida');
+    if (item.origem === 'confirmado') throw new Error('item confirmado só muda por revisão de profissional');
+    if (Math.abs(quantidade - (Number(item.quantidade) || 0)) < 1e-9) continue;
+    obra = obra ?? item.obra;
+    const disciplina = item.disciplina || 'outras';
+    disciplinas.set(disciplina, (disciplinas.get(disciplina) || 0) + 1);
+    mudancas.push(mudancaAltera(item, { quantidade }));
+  }
+  if (!mudancas.length) throw new Error('nenhuma quantidade muda');
+  const [disciplina] = [...disciplinas.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  const rascunho = {
+    id: dados.novoId(), obra, disciplina, numero: null, autor: dados.autor ?? null, autorNome: dados.autorNome || 'Sem nome',
+    tipo: 'ajuste', arquivo: null, mudancas, impacto: 0, situacao: 'aprovada', motivo: '',
+    publicadaEm: dados.agora, decididaEm: dados.agora, criadoEm: dados.agora,
+  };
+  if (dados.origem) rascunho.origem = String(dados.origem);
+  if (dados.planta && typeof dados.planta === 'object') {
+    rascunho.planta = {
+      opcao: String(dados.planta.opcao ?? ''),
+      assinatura: String(dados.planta.assinatura ?? ''),
+      nome: String(dados.planta.nome ?? ''),
+    };
+  }
+  const aplicada = aplicarMudancas(dados.itens, rascunho, { agora: dados.agora });
+  const impacto = orcamentoDaObra(aplicada.itens, contexto).total - orcamentoDaObra(dados.itens, contexto).total;
+  return { revisao: { ...rascunho, impacto }, itens: aplicada.itens };
 }

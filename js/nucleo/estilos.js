@@ -323,6 +323,43 @@ export function desenhoDoEstilo(id) {
   return typeof id === 'string' && ID.test(id) ? `img/estilos/${id}.svg` : null;
 }
 
+// O estilo pela palavra da frase da barra ("casa estilo japonês", "casa japonesa", "chalé"): a lista FECHADA dos ids
+// de dados/estilos.json, com o nome de cada um (o teste confere ids e nomes com o banco). "moderno" sozinho não
+// escolhe um estilo (há mais de um moderno): fica a galeria. Conferência da junção A1, 07/12/2026.
+const ESTILO_PELA_PALAVRA = Object.freeze([
+  [/\bjapones(a|as|es)?\b/, 'japones', 'Japonês'],
+  [/\bportugues(a|as)?\b/, 'portugues', 'Português'],
+  [/\bbalines(a|as)?\b/, 'balines', 'Balinês'],
+  [/\b(nordic[oa]s?|escandinav[oa]s?)\b/, 'nordico', 'Nórdico'],
+  [/\bmediterrane[oa]s?\b/, 'mediterraneo', 'Mediterrâneo'],
+  [/\btoscan[oa]s?\b/, 'toscano', 'Toscano'],
+  [/\bminimalistas?\b/, 'minimalista', 'Minimalista'],
+  [/\bindustrial\b/, 'industrial', 'Industrial'],
+  [/\bcolonia(l|is)\b/, 'colonial', 'Colonial brasileiro'],
+  [/\b(chales?|alpin[oa]s?)\b/, 'chale-alpino', 'Chalé de montanha'],
+  [/\bfazenda\b/, 'casa-de-fazenda', 'Casa de fazenda'],
+  [/\bpraia\b/, 'casa-de-praia', 'Casa de praia'],
+  [/\b(american[oa]s?|farmhouse)\b/, 'farmhouse-moderno', 'Casa de campo americana'],
+  [/\btropica(l|is)\b/, 'tropical-moderno', 'Tropical moderno'],
+  [/\brustic[oa]s?\b/, 'rustico-madeira', 'Rústico de madeira'],
+  [/\bcontemporane[oa]s?\b/, 'brasileiro-contemporaneo', 'Brasileiro contemporâneo'],
+]);
+
+/** As palavras de cada estilo (para o teste conferir com o banco). */
+export const ESTILOS_PELA_PALAVRA = Object.freeze(ESTILO_PELA_PALAVRA.map(([, id, nome]) => Object.freeze({ id, nome })));
+
+/**
+ * O estilo que a frase nomeia ("casa estilo japonês" → japones), ou null (nenhum, ou "estilo moderno": a galeria).
+ * @param {string} texto
+ * @returns {{id: string, nome: string}|null}
+ */
+export function estiloPelaPalavra(texto) {
+  const t = textoDeBusca(texto);
+  if (!t) return null;
+  const achado = ESTILO_PELA_PALAVRA.find(([re]) => re.test(t));
+  return achado ? { id: achado[1], nome: achado[2] } : null;
+}
+
 /** A rota da ficha do estilo ('estilo-<id>') ou a da galeria ('estilos') quando o id é estranho. */
 export function rotaDoEstilo(id) {
   return typeof id === 'string' && ID.test(id) ? `estilo-${id}` : 'estilos';

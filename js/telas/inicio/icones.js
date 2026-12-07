@@ -5,11 +5,15 @@
 
 import { rotas as todasAsRotas, rotaDoPapel } from '../../app.js';
 import { html, icone, familiaDoIcone } from '../../ui.js';
+import { todasAsFuncoes } from '../../grupos.js';
 
 /** Máximo de ícones na grade (4 por linha, 3 linhas). */
 export const MAXIMO_DE_ICONES = 12;
 
 // Os mais usados, nesta ordem. `sufixo`: o fim da rota da obra; `pode`: a conta das abas sem menu (a mesma da tela).
+// O nome e o desenho de cada ícone vêm da função de js/grupos.js com a mesma rota (um nome e um símbolo por função:
+// "Planilha" com a tabela, "Fotos da obra" com o filme, "Consultar a obra" com a lupa); o rotulo e o icone daqui só
+// valem se a função sair de lá.
 const PRINCIPAIS = Object.freeze([
   { id: 'pedir', sufixo: 'pedir', rotulo: 'Pedir material', icone: 'sacoDeCimento', pode: (c) => c.pode('pedirMaterial') },
   { id: 'compras', sufixo: 'compras', rotulo: 'Compras', icone: 'caminhao', pode: (c) => c.pode('pedirMaterial') || c.pode('enviarCotacao') || c.pode('verPrecos') || c.pode('registrarCompra') || c.pode('confirmarChegada') },
@@ -26,6 +30,13 @@ const PRINCIPAIS = Object.freeze([
 ]);
 
 const OBRA_SIMPLES = /^\^obra-\(\[a-z0-9\]\+\)-([a-z0-9-]+)\$$/;
+
+let funcoesPelaRota = null;
+/** A função de js/grupos.js que abre `obra-<id>-<sufixo>` ({nome, icone}), ou null. */
+function funcaoDoSufixo(sufixo) {
+  if (!funcoesPelaRota) funcoesPelaRota = new Map(todasAsFuncoes().filter((f) => f.sufixo).map((f) => [f.sufixo, f]));
+  return funcoesPelaRota.get(sufixo) || null;
+}
 
 function rodar(fn, ctx, nome) {
   try {
@@ -73,7 +84,8 @@ export async function iconesDaObra(ctx) {
     else if (p.pode) mostra = rodar(p.pode, ctx, p.id);
     else mostra = true;
     usados.add(def.padrao.source);
-    if (mostra) saida.push({ id: p.id, rotulo: p.rotulo, icone: p.icone, rota: `obra-${obraId}-${p.sufixo}` });
+    const fn = funcaoDoSufixo(p.sufixo);
+    if (mostra) saida.push({ id: p.id, rotulo: fn ? fn.nome : p.rotulo, icone: fn ? fn.icone : p.icone, rota: `obra-${obraId}-${p.sufixo}` });
   }
   // O resto do menu da obra (o que o "Mais" lista), pela ordem do menu.
   const doMenu = defs
@@ -95,7 +107,8 @@ export async function iconesDaObra(ctx) {
     }
     if (!rota || !/^[a-z0-9-]+$/.test(rota)) continue;
     const noArquivo = ctx.obra.situacao === 'fechada' && def.menu.noArquivo && typeof def.menu.noArquivo.rotulo === 'string' ? def.menu.noArquivo : null;
-    saida.push({ id: rota.replace(`obra-${obraId}-`, ''), rotulo: noArquivo ? noArquivo.rotulo : def.menu.rotulo, icone: def.menu.icone || 'avancar', rota });
+    const fn = funcaoDoSufixo(rota.replace(`obra-${obraId}-`, ''));
+    saida.push({ id: rota.replace(`obra-${obraId}-`, ''), rotulo: noArquivo ? noArquivo.rotulo : (fn ? fn.nome : def.menu.rotulo), icone: fn ? fn.icone : (def.menu.icone || 'avancar'), rota });
   }
   return saida;
 }
@@ -108,7 +121,9 @@ export async function iconesDaObra(ctx) {
  */
 export function iconesDaGrade(icones, obraId, { antes = [], maximo = MAXIMO_DE_ICONES } = {}) {
   const cabem = Math.max(0, maximo - antes.length - (obraId ? 1 : 0));
-  const mais = obraId ? [{ id: 'mais', rotulo: 'Mais', icone: 'pontos', rota: `obra-${obraId}-mais` }] : [];
+  // O "Mais desta obra" com o nome e o balde de js/grupos.js (os três pontos são glifo, de nenhuma função).
+  const doMais = funcaoDoSufixo('mais');
+  const mais = obraId ? [{ id: 'mais', rotulo: doMais ? doMais.nome : 'Mais', icone: doMais ? doMais.icone : 'balde', rota: `obra-${obraId}-mais` }] : [];
   return [...antes, ...icones.slice(0, cabem), ...mais];
 }
 

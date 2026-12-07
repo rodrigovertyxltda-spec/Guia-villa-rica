@@ -1,0 +1,534 @@
+{
+  "referencia": true,
+  "aviso": "referência, a revisar por arquiteto",
+  "observacao": "Medidas de referência para o app desenhar o estudo da planta: o comum, para o desenho ter cara de casa. Não são regra e não dizem que a planta está certa; quem faz o projeto é o arquiteto ou o engenheiro. Tudo em centímetros.",
+  "unidade": "cm",
+  "paredes": {
+    "externa": 15,
+    "interna": 10
+  },
+  "peDireito": 280,
+  "distanciaDoCanto": 10,
+  "proporcaoDaConstrucao": {
+    "padrao": 1.3,
+    "galpao": 2.5
+  },
+  "proporcaoMaxima": 2.5,
+  "semProporcaoMaxima": [
+    "circulacao",
+    "varanda",
+    "escada",
+    "vao",
+    "deposito"
+  ],
+  "circulacao": {
+    "largura": 90,
+    "quandoIntimos": 3,
+    "hall": 110
+  },
+  "escada": {
+    "forma": "U",
+    "largura": 190,
+    "comprimento": 300,
+    "lance": 90,
+    "patamar": 100,
+    "degraus": 16
+  },
+  "garagem": {
+    "larguraPorVaga": 270,
+    "comprimento": 500
+  },
+  "bancada": {
+    "profundidade": 60,
+    "passagem": 90,
+    "comprimentoMaximo": 240
+  },
+  "portas": {
+    "entrada": {
+      "largura": 90,
+      "altura": 210
+    },
+    "quarto": {
+      "largura": 80,
+      "altura": 210
+    },
+    "sala": {
+      "largura": 80,
+      "altura": 210
+    },
+    "banheiro": {
+      "largura": 70,
+      "altura": 210
+    },
+    "lavabo": {
+      "largura": 70,
+      "altura": 210
+    },
+    "garagem": {
+      "largura": 250,
+      "altura": 220,
+      "porVaga": true,
+      "observacao": "250 × 220 ou mais"
+    },
+    "galpao": {
+      "largura": 400,
+      "altura": 450
+    },
+    "vao": {
+      "largura": 90,
+      "altura": 210
+    }
+  },
+  "tipos": {
+    "sala": {
+      "nome": "Sala",
+      "zona": "social",
+      "largura": 300,
+      "areaMinima": 8,
+      "porta": "sala",
+      "janela": {
+        "largura": 200,
+        "altura": 120,
+        "peitoril": 100
+      },
+      "permanencia": true,
+      "revestimento": null
+    },
+    "cozinha": {
+      "nome": "Cozinha",
+      "zona": "servico",
+      "largura": 180,
+      "areaMinima": 5,
+      "porta": "sala",
+      "janela": {
+        "largura": 120,
+        "altura": 100,
+        "peitoril": 110
+      },
+      "permanencia": true,
+      "revestimento": 150
+    },
+    "quarto": {
+      "nome": "Quarto",
+      "zona": "intima",
+      "largura": 240,
+      "areaMinima": 6,
+      "porta": "quarto",
+      "janela": {
+        "largura": 150,
+        "altura": 120,
+        "peitoril": 100
+      },
+      "permanencia": true,
+      "revestimento": null
+    },
+    "suite": {
+      "nome": "Suíte",
+      "zona": "intima",
+      "largura": 270,
+      "areaMinima": 9,
+      "porta": "quarto",
+      "janela": {
+        "largura": 150,
+        "altura": 120,
+        "peitoril": 100
+      },
+      "permanencia": true,
+      "revestimento": null
+    },
+    "banheiro": {
+      "nome": "Banheiro",
+      "zona": "intima",
+      "largura": 120,
+      "areaMinima": 2,
+      "porta": "banheiro",
+      "janela": {
+        "largura": 60,
+        "altura": 60,
+        "peitoril": 160,
+        "alta": true
+      },
+      "permanencia": false,
+      "revestimento": 210
+    },
+    "banheiro-suite": {
+      "nome": "Banheiro da suíte",
+      "zona": "intima",
+      "largura": 120,
+      "areaMinima": 2,
+      "porta": "banheiro",
+      "janela": {
+        "largura": 60,
+        "altura": 60,
+        "peitoril": 160,
+        "alta": true
+      },
+      "permanencia": false,
+      "revestimento": 210
+    },
+    "lavabo": {
+      "nome": "Lavabo",
+      "zona": "social",
+      "largura": 100,
+      "areaMinima": 1.5,
+      "porta": "lavabo",
+      "janela": {
+        "largura": 60,
+        "altura": 60,
+        "peitoril": 160,
+        "alta": true
+      },
+      "permanencia": false,
+      "revestimento": 120
+    },
+    "closet": {
+      "nome": "Closet",
+      "zona": "intima",
+      "largura": 120,
+      "areaMinima": 2,
+      "porta": "banheiro",
+      "janela": null,
+      "permanencia": false,
+      "revestimento": null
+    },
+    "escritorio": {
+      "nome": "Escritório",
+      "zona": "social",
+      "largura": 220,
+      "areaMinima": 5,
+      "porta": "quarto",
+      "janela": {
+        "largura": 150,
+        "altura": 120,
+        "peitoril": 100
+      },
+      "permanencia": true,
+      "revestimento": null
+    },
+    "servico": {
+      "nome": "Área de serviço",
+      "zona": "servico",
+      "largura": 150,
+      "areaMinima": 2,
+      "porta": "sala",
+      "janela": {
+        "largura": 100,
+        "altura": 100,
+        "peitoril": 110
+      },
+      "permanencia": false,
+      "revestimento": 150
+    },
+    "despensa": {
+      "nome": "Despensa",
+      "zona": "servico",
+      "largura": 100,
+      "areaMinima": 1.5,
+      "porta": "banheiro",
+      "janela": null,
+      "permanencia": false,
+      "revestimento": null
+    },
+    "circulacao": {
+      "nome": "Corredor",
+      "zona": "circulacao",
+      "largura": 90,
+      "areaMinima": 0,
+      "porta": null,
+      "janela": null,
+      "permanencia": false,
+      "revestimento": null
+    },
+    "varanda": {
+      "nome": "Varanda",
+      "zona": "externa",
+      "largura": 150,
+      "areaMinima": 4,
+      "porta": null,
+      "janela": null,
+      "permanencia": false,
+      "revestimento": null
+    },
+    "gourmet": {
+      "nome": "Área gourmet",
+      "zona": "social",
+      "largura": 300,
+      "areaMinima": 8,
+      "porta": "sala",
+      "janela": {
+        "largura": 200,
+        "altura": 120,
+        "peitoril": 110
+      },
+      "permanencia": false,
+      "revestimento": null
+    },
+    "garagem": {
+      "nome": "Garagem",
+      "zona": "externa",
+      "largura": 270,
+      "areaMinima": 10,
+      "porta": "garagem",
+      "janela": null,
+      "permanencia": false,
+      "revestimento": null
+    },
+    "ambiente": {
+      "nome": "Cômodo",
+      "zona": "social",
+      "largura": 240,
+      "areaMinima": 6,
+      "porta": "quarto",
+      "janela": {
+        "largura": 150,
+        "altura": 120,
+        "peitoril": 100
+      },
+      "permanencia": true,
+      "revestimento": null
+    },
+    "comodo": {
+      "nome": "Cômodo da edícula",
+      "zona": "social",
+      "largura": 240,
+      "areaMinima": 5,
+      "porta": "quarto",
+      "janela": {
+        "largura": 150,
+        "altura": 120,
+        "peitoril": 100
+      },
+      "permanencia": true,
+      "revestimento": null
+    },
+    "escada": {
+      "nome": "Escada",
+      "zona": "circulacao",
+      "largura": 90,
+      "areaMinima": 0,
+      "porta": null,
+      "janela": null,
+      "permanencia": false,
+      "revestimento": null
+    },
+    "vao": {
+      "nome": "Vão livre",
+      "zona": "servico",
+      "largura": 400,
+      "areaMinima": 16,
+      "porta": null,
+      "janela": null,
+      "permanencia": false,
+      "revestimento": null
+    },
+    "deposito": {
+      "nome": "Depósito",
+      "zona": "servico",
+      "largura": 100,
+      "areaMinima": 1,
+      "porta": "banheiro",
+      "janela": null,
+      "permanencia": false,
+      "revestimento": null
+    }
+  },
+  "zonas": {
+    "social": [
+      "sala",
+      "varanda",
+      "lavabo",
+      "escritorio",
+      "gourmet"
+    ],
+    "intima": [
+      "quarto",
+      "suite",
+      "banheiro",
+      "banheiro-suite",
+      "closet"
+    ],
+    "servico": [
+      "cozinha",
+      "servico",
+      "despensa"
+    ],
+    "externa": [
+      "garagem",
+      "varanda"
+    ]
+  },
+  "vizinhancas": [
+    {
+      "a": "cozinha",
+      "b": "servico",
+      "texto": "cozinha junto da área de serviço"
+    },
+    {
+      "a": "cozinha",
+      "b": "sala",
+      "texto": "cozinha junto da sala"
+    },
+    {
+      "a": "suite",
+      "b": "banheiro-suite",
+      "texto": "suíte com o banheiro dela"
+    },
+    {
+      "a": "suite",
+      "b": "closet",
+      "texto": "suíte com o closet"
+    },
+    {
+      "a": "lavabo",
+      "b": "sala",
+      "texto": "lavabo perto da sala"
+    },
+    {
+      "a": "banheiro",
+      "b": "circulacao",
+      "texto": "banheiro social na circulação dos quartos"
+    }
+  ],
+  "acessos": {
+    "observacao": "Para cada cômodo, os cômodos para onde a porta dele pode abrir, do mais comum para o menos comum. Banheiro e lavabo nunca abrem para a cozinha, e o banheiro da suíte abre só para a suíte.",
+    "sala": [
+      "varanda",
+      "circulacao",
+      "garagem",
+      "gourmet",
+      "escada"
+    ],
+    "quarto": [
+      "circulacao",
+      "sala",
+      "escritorio",
+      "ambiente"
+    ],
+    "suite": [
+      "circulacao",
+      "sala"
+    ],
+    "banheiro": [
+      "circulacao",
+      "sala",
+      "comodo",
+      "ambiente",
+      "garagem",
+      "escritorio",
+      "vao",
+      "quarto"
+    ],
+    "banheiro-suite": [
+      "suite"
+    ],
+    "lavabo": [
+      "sala",
+      "circulacao",
+      "varanda",
+      "gourmet",
+      "garagem",
+      "vao"
+    ],
+    "closet": [
+      "suite",
+      "quarto"
+    ],
+    "cozinha": [
+      "sala",
+      "circulacao",
+      "garagem",
+      "varanda",
+      "gourmet",
+      "servico"
+    ],
+    "servico": [
+      "cozinha",
+      "garagem",
+      "circulacao",
+      "gourmet",
+      "varanda"
+    ],
+    "despensa": [
+      "cozinha",
+      "circulacao",
+      "servico"
+    ],
+    "escritorio": [
+      "sala",
+      "circulacao",
+      "varanda",
+      "vao"
+    ],
+    "gourmet": [
+      "sala",
+      "cozinha",
+      "varanda",
+      "circulacao",
+      "garagem",
+      "servico"
+    ],
+    "garagem": [
+      "cozinha",
+      "servico",
+      "circulacao",
+      "sala",
+      "varanda",
+      "gourmet"
+    ],
+    "varanda": [
+      "sala",
+      "circulacao",
+      "gourmet"
+    ],
+    "circulacao": [
+      "sala",
+      "circulacao",
+      "escada",
+      "varanda",
+      "cozinha",
+      "garagem",
+      "gourmet",
+      "comodo",
+      "ambiente",
+      "vao"
+    ],
+    "escada": [
+      "circulacao",
+      "sala"
+    ],
+    "ambiente": [
+      "sala",
+      "circulacao",
+      "ambiente",
+      "garagem",
+      "varanda",
+      "vao"
+    ],
+    "comodo": [
+      "garagem",
+      "sala",
+      "circulacao",
+      "varanda"
+    ],
+    "vao": [],
+    "deposito": [
+      "vao",
+      "garagem",
+      "gourmet",
+      "comodo",
+      "ambiente",
+      "circulacao",
+      "cozinha",
+      "servico",
+      "escritorio",
+      "quarto"
+    ]
+  },
+  "coresDoPiso": {
+    "social": "#C9B391",
+    "intima": "#B59C80",
+    "servico": "#D3D6D0",
+    "externa": "#A8AAA4",
+    "circulacao": "#CCC4B4"
+  }
+}

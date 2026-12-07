@@ -56,17 +56,18 @@ export async function renderInicio(ctx) {
     podeConfirmar ? {
       titulo: 'Medições para confirmar',
       sub: paraConfirmar ? (paraConfirmar === 1 ? '1 para conferir' : `${paraConfirmar} para conferir`) : 'Nada para conferir',
-      icone: 'certo',
+      icone: 'esquadro',
       href: `#${rota(ctx.obraId, 'medicoes')}`,
       dados: { 'medicoes-pendentes': paraConfirmar },
     } : null,
-    { titulo: 'Todas as fotos', sub: base.fotos.length === 1 ? '1 foto, por local e por data' : `${base.fotos.length} fotos, por local e por data`, icone: 'camera', href: `#${rota(ctx.obraId, 'galeria')}` },
+    { titulo: 'Todas as fotos', sub: base.fotos.length === 1 ? '1 foto, por local e por data' : `${base.fotos.length} fotos, por local e por data`, icone: 'pilhaDeFotos', href: `#${rota(ctx.obraId, 'galeria')}` },
     { titulo: 'Canos e fios', sub: embutidos ? `Memória da casa · ${embutidos === 1 ? '1 foto' : `${embutidos} fotos`}` : 'Memória da casa', icone: 'tomada', href: `#${rota(ctx.obraId, 'embutidos')}` },
   ].filter(Boolean);
 
   return html`<div class="pilha" data-fotos-inicio>
     <div data-fotos-da-obra>${cartao({
     titulo: 'Fotos da obra',
+    icone: 'camera',
     sub: resumoDaFila,
     destaque: true,
     conteudo: html`<p class="explica">Uma foto de cada etapa em andamento, uma por vez. Funciona sem internet e não gasta Tijolos do app.</p>
@@ -75,7 +76,7 @@ export async function renderInicio(ctx) {
   })}</div>
     <div data-avanco-da-obra="${avanco}">${progresso({ valor: avanco, rotulo: 'Avanço da obra' })}</div>
     ${lista(atalhos)}
-    ${novas.length ? html`<div data-fotos-recentes>${secao('Fotos mais novas', grade(novas, enderecos, { obraId: ctx.obraId, legenda: (f) => nomeDaEtapa(f.etapa, base), sub: (f) => textoDoTipo(f) }))}</div>` : ''}
+    ${novas.length ? html`<div data-fotos-recentes>${secao('Fotos mais novas', grade(novas, enderecos, { obraId: ctx.obraId, legenda: (f) => nomeDaEtapa(f.etapa, base), sub: (f) => textoDoTipo(f) }), undefined, 'pilhaDeFotos')}</div>` : ''}
     ${guardado && guardado.texto ? html`<p class="mudo pequeno" data-guardado>${guardado.texto}</p>` : ''}
   </div>`;
 }

@@ -73,6 +73,16 @@ export function referencias() {
   return lerJson('referencias.json');
 }
 
+/** Banco de perguntas do "Detalhar a obra" (opções, efeitos e textos): dados/detalhes.json. Veja js/nucleo/detalhes.js. */
+export function detalhes() {
+  return lerJson('detalhes.json');
+}
+
+/** O banco do "Detalhar a obra", ou null se não deu para ler (a obra sem escolhas segue com a conta de sempre). */
+export function detalhesOuNada() {
+  return detalhes().catch(() => null);
+}
+
 /** Roteiro da obra de demonstração: dados/obra-exemplo.json. */
 export function obraDeExemplo() {
   return lerJson('obra-exemplo.json');

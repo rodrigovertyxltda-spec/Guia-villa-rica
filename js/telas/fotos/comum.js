@@ -44,7 +44,7 @@ export function veFotos(ctx) {
 /** Tela de quem não vê as fotos desta obra. */
 export function semAcesso(obraId) {
   return vazio({
-    icone: 'cadeado',
+    icone: 'filme',
     titulo: 'Fotos só para quem acompanha a obra',
     texto: 'Seu papel nesta obra não inclui as fotos.',
     acoes: botao({ rotulo: 'Voltar para a obra', href: `#${rota(obraId)}`, tipo: 'secundario' }),

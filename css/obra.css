@@ -161,7 +161,73 @@
   overflow-wrap: break-word;
 }
 
-/* Planta 3D e vídeo (simulação): a ilustração de exemplo ocupa a largura do cartão. */
+/* Planta 3D (Marco 5): o visor da maquete num canvas 2D, os botões das vistas e dos pavimentos e a lista dos cômodos.
+   As cores do desenho saem das variáveis do tema (lidas pela tela). O vídeo (simulação) mantém a ilustração de exemplo,
+   que ocupa a largura do cartão. */
+.planta3d-palco {
+  width: 100%;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  overflow: hidden;
+  background: var(--painel-2);
+}
+.planta3d-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 560px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.planta3d-canvas:active { cursor: grabbing; }
+.planta3d-canvas:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
+.planta3d-botoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.planta3d-botoes .botao {
+  min-width: 0;
+  padding-left: var(--e2);
+  padding-right: var(--e2);
+  font-size: var(--letra-p);
+}
+.planta3d-botoes .botao span { overflow-wrap: anywhere; }
+.planta3d-botoes[data-planta3d-andares] { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+.planta3d-zoom { grid-template-columns: var(--alvo) var(--alvo) minmax(0, 1fr); }
+.planta3d-zoom .botao-icone { width: var(--alvo); height: var(--alvo); }
+.planta3d-botao[aria-pressed='true'] {
+  border-color: var(--acento);
+  box-shadow: inset 0 0 0 2px var(--acento);
+}
+@media (min-width: 520px) {
+  .planta3d-botoes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .planta3d-canvas { aspect-ratio: 4 / 3; }
+}
+.planta3d-comodos summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo);
+  cursor: pointer;
+  font-weight: 700;
+}
+.planta3d-lista {
+  display: grid;
+  gap: var(--e1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.planta3d-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e3);
+  padding: var(--e1) 0;
+  border-bottom: 1px solid var(--linha);
+  overflow-wrap: anywhere;
+}
 .planta3d-figura { margin: 0; }
 .planta3d-figura img { display: block; width: 100%; height: auto; border-radius: var(--raio); background: var(--painel); }
 .planta3d-figura figcaption { margin-top: var(--e2); }

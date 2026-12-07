@@ -126,20 +126,20 @@ export function situacaoDaEtapa(etapa, percentual) {
 /** Tela de quem não pode ver valores: diz o motivo, sem número nenhum. */
 export function semPermissaoDeValores(obraId) {
   return vazio({
-    icone: 'cadeado',
+    icone: 'calculadora',
     titulo: 'Esta parte mostra valores',
     texto: 'Só o titular e quem ele liberar veem preços e valores da obra.',
-    acoes: botao({ rotulo: 'Ver a lista de material', href: `#${rotaDaObra(obraId, 'lista')}`, tipo: 'secundario', icone: 'lista' }),
+    acoes: botao({ rotulo: 'Ver a lista de material', href: `#${rotaDaObra(obraId, 'lista')}`, tipo: 'secundario', icone: 'caderneta' }),
   });
 }
 
 /** Tela de registro que não existe (endereço velho, item apagado ou de outra obra). */
 export function naoEncontrado(obraId, oQue = 'Item não encontrado') {
   return vazio({
-    icone: 'lista',
+    icone: 'caderneta',
     titulo: oQue,
     texto: 'Ele pode ter saído da lista ou ser de outra obra.',
-    acoes: botao({ rotulo: 'Ver a lista de material', href: `#${rotaDaObra(obraId, 'lista')}`, tipo: 'secundario', icone: 'lista' }),
+    acoes: botao({ rotulo: 'Ver a lista de material', href: `#${rotaDaObra(obraId, 'lista')}`, tipo: 'secundario', icone: 'caderneta' }),
   });
 }
 

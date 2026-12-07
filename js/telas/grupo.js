@@ -14,6 +14,7 @@ import * as obras from '../obras.js';
 import { rotas as todasAsRotas, rotaDoPapel } from '../app.js';
 import { GRUPOS, grupoDaChave, acharFuncao, EXEMPLOS_DOS_GRUPOS } from '../grupos.js';
 import { mostraCalculadora } from '../nucleo/painel.js';
+import { parteLigada } from '../instalacao.js';
 import { html, botao, icone, vazio, aviso, ICONES, familiaDoIcone } from '../ui.js';
 import { obraAtual } from './inicio/obra-atual.js';
 import { contextoDaObra } from './inicio/icones.js';
@@ -49,10 +50,14 @@ export async function contextoDosGrupos() {
   const [{ atual, todas, minhas, trabalho }, defs, foraDaObra] = await Promise.all([obraAtual(), todasAsRotas(), permissoes.contexto(null)]);
   const perm = atual ? await permissoes.contexto(atual.obra.id) : null;
   const daObra = perm && perm.obra && perm.atuante ? contextoDaObra(perm) : null;
+  const emVerComo = sessao.emVerComo();
   return {
-    atual, todas, minhas, trabalho, daObra, foraDaObra, defs,
+    atual, todas, minhas, trabalho, daObra, defs,
+    // Em "ver como" a pessoa daquele papel não vê saldo nem loja (o cabeçalho esconde o saldo, js/permissoes.js): a
+    // barra não responde "meu saldo" e as funções de Tijolos do app somem (achado da conferência do Painel da obra).
+    foraDaObra: emVerComo ? { ...foraDaObra, pagaTijolos: false } : foraDaObra,
     // Em "ver como" a tela mostra o que a pessoa daquele papel vê: sem criar obra (nem calculadora).
-    criaObra: !sessao.emVerComo() && mostraCalculadora({ minhas: minhas.length, trabalho: trabalho.length }),
+    criaObra: !emVerComo && mostraCalculadora({ minhas: minhas.length, trabalho: trabalho.length }),
   };
 }
 
@@ -62,8 +67,12 @@ export async function contextoDosGrupos() {
  * @param {Awaited<ReturnType<typeof contextoDosGrupos>>} c
  */
 export function destinoDaFuncao(fn, c) {
+  // Parte desligada na instalação (a Planta 3D fora do MVP): não aparece em grupo nenhum.
+  if (fn.parte && !parteLigada(fn.parte)) return null;
   if (fn.rota) {
     if (fn.criaObra && !c.criaObra) return null;
+    // Só sem obra aberta (a conversa "Detalhar a obra" da calculadora; com obra, vale a da obra).
+    if (fn.semObra && c.daObra && c.daObra.obra) return null;
     if (fn.trabalha && !c.trabalho.length) return null;
     if (fn.pagaTijolos && !c.foraDaObra.pagaTijolos) return null;
     return c.defs.some((d) => d.padrao.test(fn.rota)) ? { href: `#${fn.rota}`, rota: fn.rota } : null;
@@ -159,7 +168,7 @@ async function renderGrupo(ctx, chave) {
   const grupo = grupoDaChave(chave);
   const voltar = botao({ rotulo: 'Voltar ao início', href: '#inicio', icone: 'voltar', tipo: 'secundario', largo: true });
   if (!grupo) {
-    ctx.mostrar(vazio({ icone: 'info', titulo: 'Grupo não encontrado', texto: 'Volte ao início e escolha de novo.', acoes: voltar }));
+    ctx.mostrar(vazio({ icone: 'placaDeObra', titulo: 'Grupo não encontrado', texto: 'Volte ao início e escolha de novo.', acoes: voltar }));
     return;
   }
   ctx.titulo(grupo.nome);
@@ -180,7 +189,7 @@ async function renderGrupo(ctx, chave) {
     </div>
     ${funcoes.length
     ? html`<ul class="grupo-lista" data-funcoes="${funcoes.length}">${funcoes.map(linhaDaFuncao)}</ul>`
-    : vazio({ icone: grupo.icone, titulo: 'Nada aqui para você', texto: precisaDeObra && !daObra ? 'Escolha ou crie uma obra antes.' : 'Estas funções ficam com outras pessoas da obra.' })}
+    : vazio({ icone: grupo.icone, titulo: 'Nada aqui para você', texto: precisaDeObra && !daObra ? 'Escolha ou crie uma obra antes.' : 'Estas funções ficam com outras pessoas da obra.', acoes: botao({ rotulo: 'Ver minhas obras', href: '#obras', tipo: 'secundario', icone: 'predios' }) })}
     ${caixaNaoAchou(exemplos)}
     <div class="acoes">${voltar}</div>
   </div>`);

@@ -158,7 +158,7 @@ export function selosDeSimulacao(membro) {
 /** Tela de "não encontrado", com a volta para a lista de pessoas. */
 export function naoAchado(ctx, titulo = 'Pessoa não encontrada') {
   return vazio({
-    icone: 'alerta',
+    icone: 'convite',
     titulo,
     texto: 'Pode ter sido apagada deste aparelho.',
     acoes: botao({ rotulo: 'Ver as pessoas da obra', href: `#${rotaDasPessoas(ctx.obraId)}`, tipo: 'secundario' }),
@@ -168,7 +168,7 @@ export function naoAchado(ctx, titulo = 'Pessoa não encontrada') {
 /** Tela de "esta parte não é da sua função". */
 export function semAcesso(ctx, texto) {
   return vazio({
-    icone: 'cadeado',
+    icone: 'convite',
     titulo: 'Esta parte não é da sua função',
     texto,
     acoes: botao({ rotulo: 'Ver as pessoas da obra', href: `#${rotaDasPessoas(ctx.obraId)}`, tipo: 'secundario' }),

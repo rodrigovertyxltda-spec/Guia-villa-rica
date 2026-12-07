@@ -32,15 +32,20 @@ import * as ia from '../../servicos/ia.js';
 import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
-import { entenderIntencao, atalhosDoTexto } from '../../nucleo/intencao.js';
-import { lerLazerDaFrase } from '../../nucleo/calculadora.js';
+import { entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra } from '../../nucleo/intencao.js';
+import { lerLazerDaFrase, falaDaAreaDeLazer } from '../../nucleo/calculadora.js';
+import { lerServicoDaFrase, servicoDaPerguntaDeCusto } from '../../nucleo/servico-da-frase.js';
+import { estiloPelaPalavra, rotaDoEstilo } from '../../nucleo/estilos.js';
+import { servicosDoModoLivre } from '../../nucleo/estimador.js';
 import { painelDaObra } from '../../nucleo/painel.js';
+import { previstoDaObra } from '../../nucleo/conteudo.js';
 import { obraUsaExemplo } from '../../nucleo/orcamento.js';
 import {
-  lerComando, perguntaDeNumero, respostaDoNumero, numeroDaChave, NUMEROS, NAO_LIBERADA,
+  lerComando, perguntaDeNumero, respostaDoNumero, numeroDaChave, NUMEROS, NAO_LIBERADA, nomeComAObra,
 } from '../../nucleo/comandos.js';
-import { COMANDOS, comandoDaChave, EXEMPLOS_DA_BARRA } from '../../comandos.js';
-import { html, cru, botao, lista, nota, folha, aviso, escolherArquivo, icone, ligar, selo } from '../../ui.js';
+import { comandosLigados, comandoDaChave, EXEMPLOS_DA_BARRA } from '../../comandos.js';
+import { parteLigada } from '../../instalacao.js';
+import { html, cru, botao, lista, nota, folha, aviso, escolherArquivo, icone, ligar, selo, ICONES } from '../../ui.js';
 import { botaoDoMicrofone, linhaDaVoz } from '../voz.js';
 import { pensandoEm, marcaLidoPelaIA, linhaDasRegras, linhaDePrivacidade, TEXTO_TENTAR } from '../ia-selo.js';
 import { lerPedidoEscrito, linhasDaIA } from '../compras/texto.js';
@@ -50,11 +55,13 @@ import { prepararPedido, nomesDasPessoasDaObra, nomesDasPessoasDaConta } from '.
 import { perguntarNaConsulta } from '../consulta.js';
 import { numeroDeTela } from '../obra/medidas.js';
 import { tipoDoArquivo } from '../revisoes/acoes.js';
+import { prepararObraLivre } from '../obra/livre.js';
 import { obraAtual, escolherObra } from './obra-atual.js';
 import { contextoDaObra, iconesDaObra } from './icones.js';
 import { guardarPendente } from './pendentes.js';
 import { EVENTO_DE_PREENCHER } from './calculadora.js';
 import { contextoDosGrupos, destinoDaFuncao, gruposVisiveis } from '../grupo.js';
+import { rotaDoPapel } from '../../app.js';
 
 /** Textos da barra (os mesmos nos testes). */
 export const TEXTOS_DA_BARRA = Object.freeze({
@@ -65,6 +72,14 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   arquivo: 'O que é este arquivo?',
   pensando: 'Pensando...',
   semObra: 'Escolha a obra antes, ou crie uma.',
+  // Quem não cria obra (só trabalha em obra de outra pessoa, ou está em "ver como"): sem "ou crie uma".
+  semObraSemCriar: 'Escolha a obra antes.',
+  semCriar: 'Criar obra não está liberado para você aqui.',
+  // A função existe para o papel, mas a obra ainda não tem o que ela mostra.
+  semPrevisto: 'Esta obra não tem cronograma previsto mês a mês.',
+  subSemPrevisto: 'O previsto mês a mês vem com o projeto da obra.',
+  // As funções que o texto talvez peça, na folha "O que você quer fazer?".
+  talvez: 'Abrir esta parte do app',
   papel: 'O seu papel nesta obra não faz isso.',
   achei: 'Achei:',
   naoLiberada: NAO_LIBERADA,
@@ -73,6 +88,10 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   exemplos: 'Exemplos do que dá para pedir',
   fechada: 'Esta obra está fechada. Escolha outra obra.',
   fechadaSemOutra: 'Esta obra está fechada. Para isso, crie uma obra nova.',
+  // Quem não cria obra ("ver como", quem só trabalha em obra de outra pessoa): sem "crie uma obra nova".
+  fechadaSemCriar: 'Esta obra está fechada.',
+  // Vídeo está fora do MVP (chave `planta3d`, que também guarda os vídeos): a frase com "vídeo" não vira material nem obra.
+  semVideo: 'Vídeo não faz parte desta versão do app.',
   soFoto: 'Com o seu papel, aqui vai foto (do material ou da obra). PDF de nota, de projeto e de documento fica com quem cuida disso.',
 });
 
@@ -289,9 +308,9 @@ function temOutraAberta(ctx, todas) {
   return todas.some((t) => t.obra.situacao !== 'fechada' && (!ctx || t.obra.id !== ctx.obraId));
 }
 
-function linhaDaObra(ctx, todas) {
+function linhaDaObra(ctx, todas, criaObra = true) {
   if (!ctx) {
-    return html`<div class="obra-do-destino" data-obra-da-pergunta="">${nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.semObra })}</div>`;
+    return html`<div class="obra-do-destino" data-obra-da-pergunta="">${nota({ tipo: 'alerta', texto: criaObra ? TEXTOS_DA_BARRA.semObra : TEXTOS_DA_BARRA.semObraSemCriar })}</div>`;
   }
   return html`<div class="obra-do-destino" data-obra-da-pergunta="${ctx.obraId}">
     <p class="obra-do-destino-nome"><span class="mudo">Obra:</span> <strong>${ctx.obra.nome || 'Obra sem nome'}</strong></p>
@@ -301,20 +320,23 @@ function linhaDaObra(ctx, todas) {
 
 /**
  * Por que a pessoa não pode fazer isto nesta obra: obra fechada (com "Trocar" na linha da obra, ou "Criar obra" sem
- * outra aberta) ou o papel dela.
+ * outra aberta, só para quem cria obra: c.criaObra, como a grade) ou o papel dela.
  */
-function semPermissao(ctx, todas) {
+function semPermissao(ctx, todas, criaObra = true) {
   if (ctx && ctx.obra.situacao === 'fechada') {
     if (temOutraAberta(ctx, todas)) return nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.fechada });
+    if (!criaObra) return nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.fechadaSemCriar });
     return html`${nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.fechadaSemOutra })}<div class="folha-acoes">${botao({ rotulo: 'Criar obra', acao: 'criar-obra', icone: 'mais', largo: true })}</div>`;
   }
   return nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.papel });
 }
 
-function botoesSemObra(todas) {
+/** "Escolher a obra" e, para quem cria obra (c.criaObra, a mesma regra da grade), "Criar obra". */
+function botoesSemObra(todas, criaObra = true) {
+  if (!todas.length && !criaObra) return '';
   return html`<div class="folha-acoes">
     ${todas.length ? botao({ rotulo: 'Escolher a obra', acao: 'trocar', icone: 'trocar', largo: true }) : ''}
-    ${botao({ rotulo: 'Criar obra', acao: 'criar-obra', icone: 'pa', tipo: todas.length ? 'secundario' : 'primario', largo: true })}
+    ${criaObra ? botao({ rotulo: 'Criar obra', acao: 'criar-obra', icone: 'pa', tipo: todas.length ? 'secundario' : 'primario', largo: true }) : ''}
   </div>`;
 }
 
@@ -363,6 +385,12 @@ function temMaterialConhecido(linhas) {
  */
 export async function entenderTexto(texto, o) {
   if (o.barra) esconderRespostas(o.barra);
+  // "chamar um engenheiro por vídeo", "fazer um vídeo da obra": com a chave dos vídeos desligada, a resposta curta (em
+  // vez de "1 m² de vidro" ou "Obra nova"). Achado da conferência da junção A2, 07/12/2026.
+  if (falaDeVideo(texto) && !parteLigada('planta3d') && o.barra) {
+    mostrarBalao(o.barra, { tipo: 'fora-desta-versao', texto: TEXTOS_DA_BARRA.semVideo, sub: '', selos: [], opcoes: [], chave: '' });
+    return;
+  }
   const c = await contextoDosGrupos();
   const { atual, todas } = c;
   const ctx = c.daObra;
@@ -372,18 +400,46 @@ export async function entenderTexto(texto, o) {
   const [leituraDaObra, pedido] = await Promise.all([obras.lerFrase(texto), Promise.resolve(lerPedidoEscrito(texto, itens, hoje, catalogo))]);
   // O resto do terreno (área de lazer, decisão do dono, 06/12/2026): só a lista fechada de dados/lazer.json.
   const doLazer = lazer ? lerLazerDaFrase(texto, lazer) : { itens: [], negados: [], nada: false };
-  const falaDeLazer = doLazer.itens.length > 0 || doLazer.nada;
+  // "quanto custa a área de lazer": a área de lazer sem os itens também conta (junção A1, 07/12/2026).
+  const falaDeLazer = doLazer.itens.length > 0 || doLazer.nada || Boolean(lazer && falaDaAreaDeLazer(texto));
   // A função do app ou o número da obra que o texto pede (regras do app, js/nucleo/comandos.js).
   const obrasDaPessoa = obrasParaComando(c);
-  const comando = lerComando(texto, COMANDOS, obrasDaPessoa);
+  const comando = lerComando(texto, comandosLigados(parteLigada), obrasDaPessoa);
   const numero = perguntaDeNumero(texto);
   const funcao = numero || comando.funcoes[0] || null;
-  let tipo = entenderIntencao(texto, { linhasDoPedido: pedido.linhas, tipoDaObra: leituraDaObra.lido.tipo, citado: leituraDaObra.lido.citado, funcao, lazer: falaDeLazer });
+  // Sem obra (semObra), a pergunta de custo de uma obra vai para a calculadora mesmo sem a medida (junção A1).
+  let tipo = entenderIntencao(texto, { linhasDoPedido: pedido.linhas, tipoDaObra: leituraDaObra.lido.tipo, citado: leituraDaObra.lido.citado, funcao, lazer: falaDeLazer, semObra: !atual });
   // O texto cita uma obra da pessoa pelo nome ("a planilha da Casa da Rua 3", "quanto gastei na Casa da Rua 3?") e
   // pede uma função ou um número dela: o "casa" do nome não é obra nova.
   if (comando.obra && funcao && !pedido.linhas.length && (tipo === 'obra' || tipo === 'pergunta')) tipo = 'abrir';
   const podePedir = Boolean(ctx && ctx.pode('pedirMaterial'));
-  const resultado = { tipo, texto, leituraDaObra, entendidoDaIA: null, linhas: pedido.linhas, paraQuando: pedido.paraQuando, urgente: pedido.urgente, leitura: LEITURA.regras, aviso: '', falaDeLazer };
+  // Serviço de pedreiro com a medida, sem tipo de obra ("contrapiso de 30 m²", "trocar o piso da sala de 4 por 5"):
+  // a tela "Por serviços" com o serviço e a medida marcados (conferência da junção A1, 07/12/2026). Material certo da
+  // lista ou do catálogo sem verbo de serviço ("30 m² de piso") continua pedido.
+  // A pergunta de custo do serviço com a medida ("quanto custa 40 m² de piso", "quanto sai pra assentar 40 m² de
+  // piso") vai pelo mesmo caminho, com obra ou sem obra (achado da conferência da junção A2: antes, "Escolha a obra
+  // antes" ou "Procurar na obra", sem número). "Por serviços" mostra a faixa de graça.
+  if ((tipo === 'pedido' || tipo === null || tipo === 'pergunta') && !leituraDaObra.lido.tipo && !sessao.emVerComo()) {
+    const servicos = servicosDoModoLivre(await bases.composicoes());
+    const servico = tipo === 'pergunta' ? servicoDaPerguntaDeCusto(texto, servicos) : lerServicoDaFrase(texto, servicos);
+    if (servico && (servico.comVerbo || !temMaterialConhecido(pedido.linhas))) {
+      prepararObraLivre(sessao.contaAtivaId(), servico);
+      obras.guardarRascunho({ frase: texto });
+      if (typeof o.limpar === 'function') o.limpar();
+      if (servico.medida === null) depoisDeAbrir('nova-obra-livre', (tela) => destacar(tela.querySelector('input[name="medida-0"]')));
+      o.ir('nova-obra-livre');
+      return;
+    }
+  }
+  // A pergunta do custo da mão de obra de uma obra com a medida ("quanto cobrar de mão de obra num banheiro de 4 m²"):
+  // na tela inicial, a calculadora responde com a parte da mão de obra (achado da conferência da junção A2). Fora dela
+  // (no Resumo), continua pergunta da obra.
+  let maoDeObra = false;
+  if (tipo === 'pergunta' && document.querySelector('#tela [data-calculadora]') && perguntaDaMaoDeObra(texto, leituraDaObra.lido.tipo)) {
+    tipo = 'obra';
+    maoDeObra = true;
+  }
+  const resultado = { tipo, texto, leituraDaObra, entendidoDaIA: null, linhas: pedido.linhas, paraQuando: pedido.paraQuando, urgente: pedido.urgente, leitura: LEITURA.regras, aviso: '', falaDeLazer, maoDeObra };
   const iaLigada = await iaLigadaAgora();
 
   // Abrir uma função ou pergunta de número (e a pergunta ou o texto que as regras não entenderam): com a IA ligada,
@@ -394,7 +450,7 @@ export async function entenderTexto(texto, o) {
     if (r && r.ok && !r.nenhum) {
       const resposta = r.numero
         ? await respostaDeNumero(r.numero, c, r.obra)
-        : await respostaDeFuncoes([{ chave: r.chave, acao: r.acao, formato: r.formato, obra: r.obra }], c);
+        : comOEstilo(await respostaDeFuncoes([{ chave: r.chave, acao: r.acao, formato: r.formato, obra: r.obra }], c), texto);
       if (resposta) {
         mostrarBalao(o.barra, resposta, { pelaIA: true });
         return;
@@ -406,7 +462,7 @@ export async function entenderTexto(texto, o) {
   if (tipo === 'abrir' && o.barra) {
     const resposta = numero
       ? await respostaDeNumero(numero.chave, c, comando.obra)
-      : await respostaDeFuncoes(comando.funcoes, c);
+      : comOEstilo(await respostaDeFuncoes(comando.funcoes, c), texto);
     if (resposta) {
       mostrarBalao(o.barra, resposta, { aviso: avisoDaIA });
       return;
@@ -445,7 +501,7 @@ export async function entenderTexto(texto, o) {
         resultado.tentarDepois = Boolean(r.tentarDepois);
       }
     } else if ((tipo === 'pedido' || tipo === null) && podePedir) {
-      const pessoas = await nomesDasPessoasDaObra(ctx.obraId);
+      const pessoas = await nomesDasPessoasDasObras(c);
       if (o.barra) mostrarEstado(o.barra, '');
       const r = await entenderComIA(texto, itens, pessoas, { catalogo, ...(lugar ? { lugar } : {}), ...(o.sinal ? { sinal: o.sinal } : {}) });
       if (r.ok) {
@@ -472,7 +528,32 @@ export async function entenderTexto(texto, o) {
     const ids = atalhosDoTexto(texto);
     resultado.atalhos = ids.length ? (await iconesDaObra(ctx)).filter((i) => ids.includes(i.id)) : [];
   }
-  abrirEntendi(resultado, { atual, todas, ctx, o });
+  // "O que você quer fazer?": as funções que o texto talvez peça (nota abaixo da segura) e que o papel abre; a que já
+  // está nos atalhos da obra (a mesma tela) não se repete.
+  const rotasDosAtalhos = new Set((resultado.atalhos || []).map((a) => a.rota));
+  const funcoes = tipo === null ? (await funcoesCandidatas(comando.candidatas, c)).filter((fn) => !fn.rota || !rotasDosAtalhos.has(fn.rota)) : [];
+  abrirEntendi(resultado, { atual, todas, ctx, o, criaObra: c.criaObra === true, funcoes });
+}
+
+/**
+ * As até 3 funções candidatas da leitura (lerComando.candidatas) que o papel abre agora, com o destino (as MESMAS
+ * regras do balão). Achado I-8 da conferência do Painel da obra: a folha de dúvida oferece a função.
+ * @returns {Promise<Array<{nome: string, icone: string, rota: string|null, especial: string|null, passo: object|null}>>}
+ */
+async function funcoesCandidatas(candidatas, c) {
+  const saida = [];
+  const vistas = new Set();
+  for (const item of Array.isArray(candidatas) ? candidatas.slice(0, 3) : []) {
+    const r = await resolverFuncao({ chave: item.chave, acao: 'abrir', obra: item.obra || null }, c);
+    if (!r || r.estado !== 'ok' || !(r.rota || r.especial)) continue;
+    const chave = r.rota || r.especial;
+    if (vistas.has(chave)) continue;
+    vistas.add(chave);
+    const comando = comandoDaChave(r.chave);
+    const nome = comando && comando.tipo === 'grupo' ? `Grupo ${r.nome}` : nomeComAObra(r.nome, r.obra);
+    saida.push({ nome, icone: comando && ICONES.includes(comando.icone) ? comando.icone : 'avancar', rota: r.rota || null, especial: r.especial || null, passo: r.passo || null });
+  }
+  return saida;
 }
 
 // ───────────────────────── funções do app pela barra ─────────────────────────
@@ -494,6 +575,19 @@ const VER = Object.freeze({
 });
 
 /** As obras da pessoa para achar a obra citada pelo nome. */
+/**
+ * Os nomes das pessoas de TODAS as obras da pessoa (equipe e membros), para o filtro do texto que vai para a IA
+ * (achado da conferência do Painel da obra): a lista de obras mandada à IA tem todas as obras, então o nome de alguém
+ * da equipe de outra obra da mesma conta também sai do texto. Sem obra nenhuma, lista vazia.
+ * @returns {Promise<string[]>}
+ */
+async function nomesDasPessoasDasObras(c) {
+  const ids = [...new Set((c.todas || []).map((t) => t && t.obra && t.obra.id).filter((id) => typeof id === 'string' && id))];
+  if (c.daObra && c.daObra.obraId && !ids.includes(c.daObra.obraId)) ids.push(c.daObra.obraId);
+  const listas = await Promise.all(ids.map((id) => nomesDasPessoasDaObra(id).catch(() => [])));
+  return [...new Set(listas.flat())];
+}
+
 function obrasParaComando(c) {
   return (c.todas || [])
     .filter((t) => t && t.obra && typeof t.obra.id === 'string')
@@ -556,25 +650,31 @@ function numeroLiberado(chave, c) {
   return false;
 }
 
-/** Nome da função com a obra ("Planilha da obra Casa da Rua 3"; "Resumo da obra Casa da Rua 3"). */
-function nomeComAObra(nome, obra) {
-  if (!obra) return nome;
-  const obraNome = String(obra.nome || '').trim() || 'sem nome';
-  return /\bda obra$/i.test(nome) ? `${nome} ${obraNome}` : `${nome} da obra ${obraNome}`;
-}
-
 function selosDaObra(obra, comValores) {
   if (!obra) return [];
   if (obra.exemplo) return [selo('exemplo', 'obra de exemplo')];
   return comValores && obraUsaExemplo(obra) ? [selo('exemplo')] : [];
 }
 
-/** Sem obra atual: escolher ou criar (nada mais). */
+/** Sem obra atual: escolher ou criar (nada mais). "Criar obra" só para quem cria obra (c.criaObra, como a grade). */
 function respostaSemObra(c) {
   const opcoes = [];
   if ((c.todas || []).some((t) => t.obra.situacao !== 'fechada')) opcoes.push({ rotulo: 'Escolher a obra', especial: 'trocar' });
-  opcoes.push({ rotulo: 'Criar obra', rota: 'nova-obra' });
-  return { tipo: 'sem-obra', texto: TEXTOS_DA_BARRA.semObra, sub: '', selos: [], opcoes, chave: '' };
+  if (c.criaObra) opcoes.push({ rotulo: 'Criar obra', rota: 'nova-obra' });
+  return { tipo: 'sem-obra', texto: c.criaObra ? TEXTOS_DA_BARRA.semObra : TEXTOS_DA_BARRA.semObraSemCriar, sub: '', selos: [], opcoes, chave: '' };
+}
+
+/**
+ * "ver o previsto" numa obra sem o previsto mês a mês (achado M-9 da conferência do Painel da obra): a tela do previsto
+ * é do papel (rotaDoPapel), só a obra não tem as curvas do projeto. Não é "não está liberada".
+ */
+function obraSemPrevisto(comando, c) {
+  if (!comando || comando.chave !== 'previsto') return false;
+  const ctx = c.daObra;
+  if (!ctx || !ctx.obra || previstoDaObra(ctx.obra).length) return false;
+  const rota = `obra-${ctx.obra.id}-previsto`;
+  const def = (c.defs || []).find((d) => d.padrao.test(rota));
+  return Boolean(def && rotaDoPapel(def, ctx.papel));
 }
 
 function respostaNaoLiberada(chave) {
@@ -583,7 +683,9 @@ function respostaNaoLiberada(chave) {
 
 /**
  * Uma função achada (pelas regras ou pela IA) com o destino de agora: o que o botão faz e o rótulo dele.
- * @returns {Promise<{estado: 'ok'|'nao-liberada'|'sem-obra', chave: string, nome: string, rotulo?: string,
+ *   'sem-dados': a função é do papel, mas a obra não tem o que ela mostra (o previsto mês a mês); `opcao` leva ao
+ *   cronograma.
+ * @returns {Promise<{estado: 'ok'|'nao-liberada'|'sem-obra'|'sem-dados', chave: string, nome: string, rotulo?: string,
  *   rota?: string, especial?: string, passo?: object|null, obra?: object|null}|null>}
  */
 async function resolverFuncao(item, c) {
@@ -616,6 +718,12 @@ async function resolverFuncao(item, c) {
   let nome = comando.nome;
   if (!saida) {
     const achado = destinoComAlternativa(comando.chave, cc);
+    if (!achado && obraSemPrevisto(comando, cc)) {
+      // O cronograma (ou as etapas, para quem não abre o cronograma), como na tela vazia do previsto.
+      const cronograma = destinoComAlternativa('cronograma', cc);
+      const opcao = cronograma && cronograma.destino.rota ? { rotulo: VER[cronograma.comando.chave] || `Abrir ${cronograma.comando.nome}`, rota: cronograma.destino.rota } : null;
+      return { estado: 'sem-dados', chave: comando.chave, nome: comando.nome, obra, opcao };
+    }
     if (!achado) return { estado: 'nao-liberada', chave: comando.chave, nome: comando.nome };
     chave = achado.comando.chave;
     nome = achado.destino.nome || achado.comando.nome;
@@ -653,6 +761,17 @@ async function respostaDeFuncoes(itens, c) {
   const extras = outras.map((r) => botaoDe(r, comandoDaChave(r.chave) && comandoDaChave(r.chave).tipo === 'grupo' ? `Grupo ${r.nome}` : r.nome));
   if (primeira.estado === 'sem-obra') return respostaSemObra(c);
   if (primeira.estado === 'nao-liberada') return { ...respostaNaoLiberada(primeira.chave), opcoes: extras };
+  if (primeira.estado === 'sem-dados') {
+    return {
+      tipo: 'sem-dados',
+      chave: primeira.chave,
+      texto: TEXTOS_DA_BARRA.semPrevisto,
+      sub: TEXTOS_DA_BARRA.subSemPrevisto,
+      obraNome: primeira.obra ? String(primeira.obra.nome || '') : '',
+      selos: [],
+      opcoes: [primeira.opcao, ...extras].filter(Boolean),
+    };
+  }
   return {
     tipo: 'funcao',
     chave: primeira.chave,
@@ -660,6 +779,26 @@ async function respostaDeFuncoes(itens, c) {
     sub: '',
     selos: selosDaObra(primeira.obra, false),
     opcoes: [botaoDe(primeira, primeira.rotulo || 'Abrir'), ...extras],
+  };
+}
+
+/**
+ * "casa estilo japonês": o balão de "Estilos de casa" abre a ficha do estilo nomeado, com "Todos os estilos" ao lado
+ * (conferência da junção A1, 07/12/2026). Sem estilo nomeado ("estilo moderno"), a galeria, como antes.
+ */
+function comOEstilo(resposta, texto) {
+  if (!resposta || resposta.tipo !== 'funcao' || resposta.chave !== 'estilos') return resposta;
+  const estilo = estiloPelaPalavra(texto);
+  const [primeira, ...resto] = resposta.opcoes || [];
+  if (!estilo || !primeira || primeira.rota !== 'estilos') return resposta;
+  return {
+    ...resposta,
+    texto: `${TEXTOS_DA_BARRA.achei} ${estilo.nome} (Estilos de casa)`,
+    opcoes: [
+      { ...primeira, rotulo: 'Abrir', rota: rotaDoEstilo(estilo.id) },
+      { rotulo: 'Todos os estilos', rota: 'estilos', especial: null, passo: null },
+      ...resto.filter((o) => o.rota !== 'estilos'),
+    ].slice(0, 3),
   };
 }
 
@@ -676,9 +815,10 @@ async function painelParaNumero(c) {
   const pedidos = tem('compras');
   const precisaDoOrcado = andamento || podeVerValores;
   const daObra = (colecao) => dados.listar(colecao, { obra: obra.id });
-  const [compras, pagamentos, etapas, locais, itens, contexto, pessoas, presencas, abertos] = await Promise.all([
+  const [compras, pagamentos, vales, etapas, locais, itens, contexto, pessoas, presencas, abertos] = await Promise.all([
     podeVerValores ? daObra('compras') : [],
     comFolha ? daObra('pagamentos') : [],
+    comFolha ? daObra('vales') : [],
     precisaDoOrcado ? daObra('etapas') : [],
     andamento ? daObra('locais') : [],
     precisaDoOrcado ? daObra('itens') : [],
@@ -688,7 +828,7 @@ async function painelParaNumero(c) {
     pedidos ? daObra('pedidos') : [],
   ]);
   return painelDaObra({
-    obra, hoje: tempo.diaLocal(), compras, pagamentos, etapas, locais, itens, contexto, equipe: pessoas, presencas, pedidos: abertos,
+    obra, hoje: tempo.diaLocal(), compras, pagamentos, vales, etapas, locais, itens, contexto, equipe: pessoas, presencas, pedidos: abertos,
     podeVerValores, comMaoDeObra: comFolha,
   });
 }
@@ -731,7 +871,7 @@ async function respostaDeNumero(chave, c, obraCitada = null) {
 /** A lista FECHADA que vai para a IA: só as funções (e ações) que o papel da pessoa abre agora, e os números. */
 function listaParaIA(c) {
   const funcoes = [];
-  for (const comando of COMANDOS) {
+  for (const comando of comandosLigados(parteLigada)) {
     if (comando.chave === 'inicio') continue;
     const d = destinoDoComando(comando, c);
     const acoes = [];
@@ -765,7 +905,7 @@ async function perguntarComandoAIA(texto, c, obrasDaPessoa, barra) {
     },
   } : {};
   try {
-    const pessoas = c.daObra ? await nomesDasPessoasDaObra(c.daObra.obraId).catch(() => []) : [];
+    const pessoas = await nomesDasPessoasDasObras(c).catch(() => []);
     return await ia.entenderComando(texto, { funcoes, numeros, obras: obrasDaPessoa, pessoas, ...ganchos });
   } catch {
     return null;
@@ -930,7 +1070,7 @@ function preencherCalculadora(resultado, o) {
     : (respostas) => obras.lerFrase(resultado.texto, null, respostas);
   const evento = new CustomEvent(EVENTO_DE_PREENCHER, {
     cancelable: true,
-    detail: { leitura: resultado.leituraDaObra, reler, frase: resultado.texto, entendido: resultado.entendidoDaIA || null },
+    detail: { leitura: resultado.leituraDaObra, reler, frase: resultado.texto, entendido: resultado.entendidoDaIA || null, maoDeObra: resultado.maoDeObra === true },
   });
   const recebeu = !calculadora.dispatchEvent(evento);
   if (recebeu && typeof o.limpar === 'function') o.limpar();
@@ -944,7 +1084,17 @@ function irParaObraNova(resultado, ir) {
   ir('nova-obra');
 }
 
-function abrirEntendi(resultado, { atual, todas, ctx, o }) {
+/**
+ * A nota da linha do pedido que não é da lista da obra: do catálogo do app, "não está na lista da obra" (só com obra);
+ * fora do catálogo, "não está no catálogo do app" (conferência da junção A1: antes era só "fora da lista").
+ */
+function notaDaLinha(l, ctx) {
+  if (!l || !l.foraDaLista) return '';
+  if (l.material) return ctx ? html` <span class="mudo pequeno" data-linha-fora>(não está na lista da obra)</span>` : '';
+  return html` <span class="mudo pequeno" data-linha-fora>(não está no catálogo do app)</span>`;
+}
+
+function abrirEntendi(resultado, { atual, todas, ctx, o, criaObra = true, funcoes = [] }) {
   const { tipo, texto } = resultado;
   const ir = o.ir;
   const podePedir = Boolean(ctx && ctx.pode('pedirMaterial'));
@@ -967,19 +1117,21 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
       <p class="forte" data-entendi-resumo>${nome}</p>
       ${partes.length ? html`<ul class="entendi-lista">${partes.map((p) => html`<li>${p}</li>`)}</ul>` : ''}
       ${linhaDaLeitura}
-      <div class="folha-acoes">${botao({ rotulo: 'Conferir e criar a obra', acao: 'ir-obra', icone: 'avancar', largo: true })}</div>
+      ${criaObra
+    ? html`<div class="folha-acoes">${botao({ rotulo: 'Conferir e criar a obra', acao: 'ir-obra', icone: 'avancar', largo: true })}</div>`
+    : nota({ tipo: 'alerta', texto: TEXTOS_DA_BARRA.semCriar })}
       ${ehPedido ? html`<div class="folha-acoes" data-entendi-e-pedido>${botao({ rotulo: 'É um pedido', acao: 'e-pedido', icone: 'carrinho', tipo: 'secundario', largo: true })}</div>` : ''}
     </div>`;
   } else if (tipo === 'pedido') {
     corpo = html`<div class="pilha-p" data-entendi="pedido">
-      ${linhaDaObra(ctx, todas)}
+      ${linhaDaObra(ctx, todas, criaObra)}
       <p class="rotulo">Pedido de material</p>
-      <ul class="entendi-lista" data-entendi-linhas>${resultado.linhas.map((l) => html`<li>${textoDaLinha(l)}${l.foraDaLista ? html` <span class="mudo pequeno">(fora da lista)</span>` : ''}</li>`)}</ul>
+      <ul class="entendi-lista" data-entendi-linhas>${resultado.linhas.map((l) => html`<li>${textoDaLinha(l)}${notaDaLinha(l, ctx)}</li>`)}</ul>
       ${resultado.urgente ? html`<p class="forte">Urgente: para hoje</p>` : ''}
       ${linhaDaLeitura}
-      ${!ctx ? botoesSemObra(todas) : (podePedir
+      ${!ctx ? botoesSemObra(todas, criaObra) : (podePedir
     ? html`<div class="folha-acoes">${botao({ rotulo: 'Conferir o pedido', acao: 'ir-pedido', icone: 'avancar', largo: true })}</div>`
-    : semPermissao(ctx, todas))}
+    : semPermissao(ctx, todas, criaObra))}
       ${ctx && resultado.leituraDaObra?.lido?.tipo
     ? html`<div class="folha-acoes" data-entendi-e-obra>${botao({ rotulo: 'É uma obra nova', acao: 'escolha-obra', icone: 'obra', tipo: 'secundario', largo: true })}</div>`
     : ''}
@@ -988,30 +1140,32 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
     // Compra já feita: vai para "Comprei" (registrar com a nota), não vira pedido.
     const podeComprar = Boolean(ctx && ctx.pode('registrarCompra'));
     corpo = html`<div class="pilha-p" data-entendi="compra">
-      ${linhaDaObra(ctx, todas)}
+      ${linhaDaObra(ctx, todas, criaObra)}
       <p class="rotulo">Compra feita</p>
       <p class="forte" data-entendi-compra>${texto}</p>
-      ${!ctx ? botoesSemObra(todas) : (podeComprar
+      ${!ctx ? botoesSemObra(todas, criaObra) : (podeComprar
     ? html`<div class="folha-acoes">${botao({ rotulo: 'Registrar em "Comprei"', acao: 'ir-comprei', icone: 'avancar', largo: true })}</div>`
-    : semPermissao(ctx, todas))}
+    : semPermissao(ctx, todas, criaObra))}
     </div>`;
   } else if (tipo === 'pergunta') {
     corpo = html`<div class="pilha-p" data-entendi="pergunta">
-      ${linhaDaObra(ctx, todas)}
+      ${linhaDaObra(ctx, todas, criaObra)}
       <p class="rotulo">Pergunta</p>
       <p class="forte" data-entendi-pergunta>${texto}</p>
-      ${!ctx ? botoesSemObra(todas) : (podePerguntar
+      ${!ctx ? botoesSemObra(todas, criaObra) : (podePerguntar
     ? html`<div class="folha-acoes">${botao({ rotulo: 'Procurar na obra', acao: 'ir-consulta', icone: 'avancar', largo: true })}</div>`
-    : semPermissao(ctx, todas))}
+    : semPermissao(ctx, todas, criaObra))}
     </div>`;
   } else {
     corpo = html`<div class="pilha-p" data-entendi="escolher">
-      ${linhaDaObra(ctx, todas)}
+      ${linhaDaObra(ctx, todas, criaObra)}
       <p class="forte">${TEXTOS_DA_BARRA.escolher}</p>
       <p class="mudo" data-entendi-texto>${texto}</p>
       ${lista([
+    // As funções que o texto talvez peça ("garantia do piso": Memória da casa), antes das três escolhas de sempre.
+    ...funcoes.map((fn, i) => ({ titulo: fn.nome, sub: TEXTOS_DA_BARRA.talvez, icone: fn.icone, acao: 'escolha-funcao', dados: { funcao: String(i) } })),
     podePedir ? { titulo: 'Pedir material', sub: 'Vira um pedido para conferir', icone: 'carrinho', acao: 'escolha-pedir' } : null,
-    { titulo: 'Criar obra', sub: 'O texto vira a frase da obra', icone: 'pa', acao: 'escolha-obra' },
+    criaObra ? { titulo: 'Criar obra', sub: 'O texto vira a frase da obra', icone: 'pa', acao: 'escolha-obra' } : null,
     podePerguntar ? { titulo: 'Perguntar', sub: 'Procura na obra: projeto, guias e lista', icone: 'info', acao: 'escolha-perguntar' } : null,
     ...(resultado.atalhos || []).map((a) => ({ titulo: a.rotulo, sub: 'Abre a tela da obra', icone: a.icone, acao: 'ir-atalho', dados: { rota: a.rota } })),
   ].filter(Boolean))}
@@ -1033,12 +1187,20 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
         await trocarEDepois(todas, atual ? atual.obra.id : null, () => entenderTexto(texto, o), ir);
       },
       'criar-obra': () => {
+        if (!criaObra) return;
         f.fechar(null);
         irParaObraNova({ ...resultado, entendidoDaIA: null }, ir);
       },
       'ir-obra': () => {
+        if (!criaObra) return;
         f.fechar(null);
         irParaObraNova(resultado, ir);
+      },
+      'escolha-funcao': (el) => {
+        const fn = funcoes[Number(el.dataset.funcao)];
+        if (!fn) return;
+        f.fechar(null);
+        seguirOpcao({ rota: fn.rota, especial: fn.especial, passo: fn.passo }, o);
       },
       'ir-pedido': async () => {
         if (!ctx || !podePedir) return;
@@ -1079,6 +1241,7 @@ function abrirEntendi(resultado, { atual, todas, ctx, o }) {
         ir(`obra-${ctx.obraId}-pedir`);
       },
       'escolha-obra': () => {
+        if (!criaObra) return;
         f.fechar(null);
         irParaObraNova({ ...resultado, entendidoDaIA: null }, ir);
       },

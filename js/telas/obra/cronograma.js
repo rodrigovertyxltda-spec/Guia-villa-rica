@@ -61,7 +61,7 @@ export async function renderCronograma(ctx, obraId) {
   const { obra } = ctx;
   const { etapas, ativos, contexto, mapaDeLocais } = await lerDaObra(obra);
   if (!etapas.length) {
-    ctx.mostrar(vazio({ icone: 'calendario', titulo: 'Esta obra ainda não tem cronograma', texto: 'As etapas e as datas aparecem aqui quando a obra tem a lista.' }));
+    ctx.mostrar(vazio({ icone: 'gantt', titulo: 'Esta obra ainda não tem cronograma', texto: 'As etapas e as datas aparecem aqui quando a obra tem a lista.', acoes: botao({ rotulo: 'Voltar para a obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'placaDeObra' }) }));
     return;
   }
   // O avanço pesa cada etapa pelo valor orçado dela. Só o percentual aparece: nenhum valor em reais.
@@ -89,7 +89,7 @@ export async function renderCronograma(ctx, obraId) {
       </div>
       ${comDatas ? html`${linhaValor('Início previsto', inicio ? data(inicio) : 'a definir')}${linhaValor('Fim previsto', fim ? data(fim) : 'a definir')}` : ''}`,
     // O andamento muda pelas fotos (seção 5.7): quem pode mandar foto vai direto para "Fotos da obra".
-    rodape: ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rotaDaObra(obraId, 'fotos')}`, tipo: 'texto', icone: 'camera', dados: { caminho: 'fotos' } }) : undefined,
+    rodape: ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rotaDaObra(obraId, 'fotos')}`, tipo: 'texto', icone: 'filme', dados: { caminho: 'fotos' } }) : undefined,
   });
 
   let lista_;

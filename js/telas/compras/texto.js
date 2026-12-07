@@ -19,6 +19,7 @@ import { normalizar, itemAtivo } from '../../nucleo/modelo.js';
 import { lerQuantidade } from '../../nucleo/dinheiro.js';
 import { ehDia, somarDias, diaDaSemana } from '../../nucleo/datas.js';
 import { casarMaterial, quantidadeNoInsumo, palavrasDoMaterial } from '../../nucleo/materiais.js';
+import { tirarValoresEmReais } from '../../nucleo/ia-validar.js';
 
 /** Maior quantidade que uma linha de pedido aceita (o que passa disso é engano de leitura). */
 export const QUANTIDADE_MAXIMA = 100000;
@@ -134,6 +135,15 @@ function emPedacos(original) {
     const b = lista[i + 1];
     if (a.tipo === 'pal' && a.norm === 'm' && b.tipo === 'num' && (b.norm === '3' || b.norm === '2') && a.fim === b.ini) {
       lista.splice(i, 2, { ...a, fim: b.fim, norm: b.norm === '3' ? 'm³' : 'm²' });
+    }
+  }
+  // "3d" e "2d" escritos juntos são palavra ("maquete 3d", "planta 3d"), não "3 unidades" (conferência da junção A1,
+  // 07/12/2026: antes, "3 un de Maquete").
+  for (let i = 0; i + 1 < lista.length; i += 1) {
+    const a = lista[i];
+    const b = lista[i + 1];
+    if (a.tipo === 'num' && (a.norm === '3' || a.norm === '2') && b.tipo === 'pal' && b.norm === 'd' && a.fim === b.ini) {
+      lista.splice(i, 2, { ...a, fim: b.fim, norm: `${a.norm}d`, tipo: 'pal' });
     }
   }
   for (const p of lista) if (p.tipo === 'num') p.valor = lerQuantidade(p.norm);
@@ -512,6 +522,10 @@ function numeroDoNome(parte, i) {
   const depois = parte[i + 1];
   if (depois && depois.tipo === 'pal' && depois.norm === 'x' && parte[i + 2] && parte[i + 2].tipo === 'num') return true;
   if (!antes) return false;
+  // "piso de 30 m²", "areia de 2 m³": área e volume depois do "de" são a quantidade, não a medida do material
+  // (conferência da junção A1, 07/12/2026: a folha dizia "falta a quantidade" com a quantidade escrita).
+  const u = unidadeEm(parte, i + 1);
+  if (u && (u.unidade === 'm²' || u.unidade === 'm³') && antes.tipo === 'pal' && DE.has(antes.norm)) return false;
   if (antes.tipo === 'pal' && ANTES_DE_NUMERO_DO_NOME.has(antes.norm)) return true;
   if (antes.tipo === 'outro' && antes.norm === '/') return true;
   if (antes.tipo === 'pal' && PALAVRAS_DE_MEDIDA.has(antes.norm) && !unidadeEm(parte, i + 1)) return true;
@@ -1116,8 +1130,7 @@ export function palavrasDasPessoas(pessoas) {
  */
 export function limparParaIA(texto, pessoas = []) {
   const nomes = palavrasDasPessoas(pessoas);
-  const limpo = String(texto ?? '')
-    .slice(0, 2000)
+  const limpo = tirarValoresEmReais(String(texto ?? '').slice(0, 2000))
     // e-mail
     .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu, REMOVIDO)
     // chave aleatória do Pix (formato de UUID)

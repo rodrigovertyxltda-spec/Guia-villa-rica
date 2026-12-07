@@ -9,7 +9,7 @@ import * as permissoes from '../../permissoes.js';
 import * as whatsapp from '../../whatsapp.js';
 import * as mensageria from '../../servicos/mensageria.js';
 import {
-  html, botao, campo, cartao, lista, nota, secao, etiqueta, selo, aviso, copiar, dinheiro, lerDinheiro, celular,
+  html, botao, campo, cartao, lista, nota, secao, etiqueta, selo, aviso, copiar, dinheiro, lerDinheiro, celular, vazio,
   dataHora, data as dataNaTela, numero, tijolosComIcone, linhaValor,
 } from '../../ui.js';
 import { vale, porId } from '../../nucleo/modelo.js';
@@ -88,7 +88,7 @@ async function renderCotacoes(ctx) {
   return html`<div class="pilha compras" data-cotacoes>
     ${abasDeCompras(ctx, 'cotacoes')}
     <div class="acoes-lado">${botao({ rotulo: 'Mensagens', href: `#${rota(ctx, 'mensagens')}`, icone: 'mensagem', tipo: 'secundario' })}</div>
-    ${linhas.length ? lista(linhas) : html`<p class="mudo">Nenhuma cotação ainda. Ela nasce do pedido de material.</p>`}
+    ${linhas.length ? lista(linhas) : vazio({ icone: 'caminhao', titulo: 'Nenhuma cotação ainda', texto: 'Ela nasce do pedido de material: peça, e o app monta a cotação para as lojas.', pequeno: true, acoes: ctx.pode('pedirMaterial') ? botao({ rotulo: 'Pedir material', href: `#${rota(ctx, 'pedir')}`, tipo: 'secundario', icone: 'sacoDeCimento' }) : botao({ rotulo: 'Voltar para Compras', href: `#${rota(ctx, 'compras')}`, tipo: 'secundario', icone: 'caminhao' }) })}
   </div>`;
 }
 
@@ -112,7 +112,7 @@ function cartaoDaOferta(ctx, oferta, menor, cotacao, proposta) {
       <ul class="compras-linhas">${oferta.itens.map((i) => html`<li class="compras-linha"><span class="cresce">${textoDaLinha(linhas[i.indice])}</span><span class="dinheiro">${dinheiro(i.preco)} cada</span></li>`)}</ul>
       ${proposta && proposta.respostaColada ? html`<details class="compras-mensagem-loja" data-resposta-colada><summary>Resposta da loja</summary><p class="compras-mensagem">${proposta.respostaColada}</p></details>` : ''}`,
     rodape: ctx.pode('registrarCompra') && !['cancelada'].includes(cotacao.situacao)
-      ? botao({ rotulo: 'Comprei', href: `#${rota(ctx, 'comprei', oferta.proposta)}`, icone: 'carrinho', largo: true, tipo: ehMenor ? 'primario' : 'secundario' })
+      ? botao({ rotulo: 'Comprei', href: `#${rota(ctx, 'comprei', oferta.proposta)}`, icone: 'caminhao', largo: true, tipo: ehMenor ? 'primario' : 'secundario' })
       : '',
   })}</div>`;
 }
@@ -342,7 +342,7 @@ async function renderCotacao(ctx, _obra, cotacaoId) {
     lado: ctx.pode('verPrecos') ? html`<span class="dinheiro">${dinheiro(Number(c.valor) || 0)}</span>` : '',
     href: `#${rota(ctx, 'compra', c.id)}`,
   })))) : ''}
-    ${ctx.pode('registrarCompra') && aberta ? botao({ rotulo: 'Comprei sem proposta registrada', href: `#${rota(ctx, 'comprei', cotacao.id)}`, tipo: 'secundario', largo: true, icone: 'carrinho' }) : ''}
+    ${ctx.pode('registrarCompra') && aberta ? botao({ rotulo: 'Comprei sem proposta registrada', href: `#${rota(ctx, 'comprei', cotacao.id)}`, tipo: 'secundario', largo: true, icone: 'caminhao' }) : ''}
   </div>`;
 }
 

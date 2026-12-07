@@ -8,8 +8,10 @@
 // - linkComIA: "https://claude.ai/..." → o endereço do app dentro do Claude (o link com IA). O orquestrador põe na
 //   publicação; ausente, nada sobre o link com IA aparece.
 // - linkDoApp: "https://..." → o endereço do app fora do Claude (o link do GitHub), para o "Abrir o app sem IA".
+// - planta3d: true → a Planta 3D e o vídeo aparecem (grupo Projetos, barra, rota e menu da obra); ausente ou false →
+//   somem do app (fora do MVP: decisão do dono; conferência da junção A1, 07/12/2026).
 // Só entra endereço que começa com https:// (o resto vale como ausente).
-// Arquivo ausente ou quebrado vale como o padrão: sem código, sem conta inicial, sem liberação e sem links.
+// Arquivo ausente ou quebrado vale como o padrão: sem código, sem conta inicial, sem liberação, sem links e sem 3D.
 
 /** Menor número de iterações aceito para a senha de liberação. */
 export const MINIMO_DE_ITERACOES_DA_LIBERACAO = 600000;
@@ -17,7 +19,10 @@ export const MINIMO_DE_ITERACOES_DA_LIBERACAO = 600000;
 const HEX = /^(?:[0-9a-f]{2})+$/;
 
 /** O padrão do repositório: abre sem código, pede só o nome e não libera pagamento. */
-export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null });
+export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false });
+
+/** As partes do app com chave na instalação (fora do MVP: desligadas no padrão). */
+export const PARTES_COM_CHAVE = Object.freeze(['planta3d']);
 
 /** O endereço começa com o esquema seguro e um servidor logo depois. */
 const COMECO_SEGURO = /^https:\/\/[^/]/;
@@ -71,10 +76,23 @@ export function normalizarInstalacao(bruto) {
     liberacao: lerLiberacao(bruto.liberacao),
     linkComIA: linkSeguro(bruto.linkComIA, 'claude.ai'),
     linkDoApp: linkSeguro(bruto.linkDoApp),
+    planta3d: bruto.planta3d === true,
   });
 }
 
 let pronta = null;
+let lida = null;
+
+/**
+ * A parte do app está ligada nesta instalação? Parte sem chave: sempre. Antes de ler o arquivo (ou sem ele), vale o
+ * padrão (desligada). O app lê a instalação antes de abrir qualquer tela (js/app.js, navegar).
+ * @param {string} parte uma de PARTES_COM_CHAVE
+ * @param {object} [instalacao] a instalação normalizada (o padrão: a lida agora)
+ */
+export function parteLigada(parte, instalacao = lida || INSTALACAO_PADRAO) {
+  if (!PARTES_COM_CHAVE.includes(parte)) return true;
+  return Boolean(instalacao && instalacao[parte] === true);
+}
 
 /**
  * Lê dados/instalacao.json. Uma leitura por partida: as chamadas seguintes recebem o mesmo resultado.
@@ -85,11 +103,11 @@ export function lerInstalacao() {
     pronta = (async () => {
       try {
         const resposta = await fetch(new URL('../dados/instalacao.json', import.meta.url));
-        if (!resposta.ok) return INSTALACAO_PADRAO;
-        return normalizarInstalacao(await resposta.json());
+        lida = resposta.ok ? normalizarInstalacao(await resposta.json()) : INSTALACAO_PADRAO;
       } catch {
-        return INSTALACAO_PADRAO;
+        lida = INSTALACAO_PADRAO;
       }
+      return lida;
     })();
   }
   return pronta;

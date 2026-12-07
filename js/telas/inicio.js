@@ -22,7 +22,7 @@ import { NOME } from '../marca.js';
 import * as pagamentos from '../servicos/pagamentos.js';
 import { obraAtualGuardada } from '../app.js';
 import { todasAsFuncoes } from '../grupos.js';
-import { painelDaObra } from '../nucleo/painel.js';
+import { painelDaObra, nomeDaSaudacao } from '../nucleo/painel.js';
 import { SITUACOES_EM_ABERTO } from '../nucleo/pedidos.js';
 import { html, cru, botao, cartao, lista, secao, icone, aviso, nota, data, temRascunho, logo, selo, etiqueta, familiaDoIcone } from '../ui.js';
 import { veFotos, maisNovasPrimeiro } from './fotos/comum.js';
@@ -66,7 +66,7 @@ function numerosEscondidos() {
   return dados.local.ler(CHAVE_DO_OLHO) === true;
 }
 
-/** "Bom dia, Ana" (pelo relógio do aparelho, em js/tempo.js); sem nome, só "Bom dia". */
+/** "Bom dia, Ana" ("Boa noite, Seu Zé") pelo relógio do aparelho, em js/tempo.js; sem nome, só "Bom dia". */
 export function saudacaoDe(conta, instante) {
   const nome = primeiroNomeDe(conta);
   return `${tempo.saudacao(instante)}${nome ? `, ${nome}` : ''}`;
@@ -78,7 +78,7 @@ function escondivel(texto, escondido, atributos = '', oculto = ESCONDIDO) {
 }
 
 function primeiroNomeDe(conta) {
-  return String((conta && conta.nome) || '').trim().split(/\s+/)[0] || '';
+  return nomeDaSaudacao(conta && conta.nome);
 }
 
 function textoDoSino(n) {
@@ -87,6 +87,7 @@ function textoDoSino(n) {
 }
 
 function rotuloDoSaldo(saldo, escondido) {
+  if (!escondido && Number(saldo) === 0) return 'Tijolos do app: 0, acabaram. Abrir Tijolos para comprar';
   return `Tijolos do app: ${escondido ? 'escondido' : saldo}. Abrir Tijolos`;
 }
 
@@ -104,7 +105,7 @@ async function cabecalho({ perm }) {
   const escondido = numerosEscondidos() && olhoNaTela;
   const saldo = Math.max(0, Math.round(Number(perm.saldo) || 0));
   // O saldo pequeno (do mês + comprados): um toque abre Tijolos do app. Zerado, na cor de alerta.
-  const saldoPequeno = perm.pagaTijolos ? html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo, escondido)}" title="Tijolos do app">${icone('tijolos')}${escondivel(String(saldo), escondido, ' data-saldo')}</a>` : '';
+  const saldoPequeno = perm.pagaTijolos ? html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo, escondido)}" title="Tijolos do app">${icone('tijolos')}${escondivel(String(saldo), escondido, ' data-saldo')}${saldo === 0 ? html`<span class="saldo-alerta" data-saldo-zerado aria-hidden="true">!</span>` : ''}</a>` : '';
   return {
     html: html`<div class="banco cab" data-banco>
       ${cru(DESENHO_DO_CABECALHO)}
@@ -286,9 +287,10 @@ async function dadosDoPainel(c) {
   const comFolha = podeVerValores && ctxDaObra.pode('verFolha');
   const precisaDoOrcado = Boolean(destinos.andamento) || podeVerValores;
   const daObra = (colecao) => dados.listar(colecao, { obra: obra.id });
-  const [compras, pagamentosDaObra, etapas, locais, itens, contexto, equipe, presencas, pedidos] = await Promise.all([
+  const [compras, pagamentosDaObra, vales, etapas, locais, itens, contexto, equipe, presencas, pedidos] = await Promise.all([
     podeVerValores ? daObra('compras') : [],
     comFolha ? daObra('pagamentos') : [],
+    comFolha ? daObra('vales') : [],
     precisaDoOrcado ? daObra('etapas') : [],
     destinos.andamento ? daObra('locais') : [],
     precisaDoOrcado ? daObra('itens') : [],
@@ -298,7 +300,7 @@ async function dadosDoPainel(c) {
     destinos.pedidos ? daObra('pedidos') : [],
   ]);
   const painel = painelDaObra({
-    obra, hoje: tempo.diaLocal(), compras, pagamentos: pagamentosDaObra, etapas, locais, itens, contexto, equipe, presencas, pedidos,
+    obra, hoje: tempo.diaLocal(), compras, pagamentos: pagamentosDaObra, vales, etapas, locais, itens, contexto, equipe, presencas, pedidos,
     podeVerValores, comMaoDeObra: comFolha,
   });
   // Equipe vazia: quem cadastra vai direto para o cadastro.
@@ -446,9 +448,16 @@ async function linhasParaHoje(c) {
   if (!ctxDaObra || !ctxDaObra.obra || ctxDaObra.obra.situacao === 'fechada') return [];
   const obra = ctxDaObra.obra;
   const daObra = (colecao) => dados.listar(colecao, { obra: obra.id });
-  const podeFechar = ctxDaObra.pode('fecharSemana') && destinoDe('fechamento', c);
-  const podeAprovar = ctxDaObra.pode('aprovarRevisao') && destinoDe('revisoes', c);
-  const podeCotar = ctxDaObra.pode('enviarCotacao') && destinoDe('compras', c);
+  // Só o papel decide se o lembrete aparece (achado da conferência do Painel da obra): fechar a semana e mandar a
+  // cotação custam Tijolos do app, e a porta (permissoes.fazerComCusto) cobra na hora do gasto. Sem saldo, ou antes da
+  // primeira compra, a pessoa continua podendo abrir a lista e resolver (o mesmo valeNoPapel de compras/comum.js).
+  const valeNoPapel = (acao) => {
+    const d = ctxDaObra.permissao(acao);
+    return Boolean(d) && (d.ok || d.motivo === 'tijolos' || d.motivo === 'primeira-compra');
+  };
+  const podeFechar = valeNoPapel('fecharSemana') && destinoDe('fechamento', c);
+  const podeAprovar = valeNoPapel('aprovarRevisao') && destinoDe('revisoes', c);
+  const podeCotar = valeNoPapel('enviarCotacao') && destinoDe('compras', c);
   const [fechamentos, revisoes, pedidos] = await Promise.all([
     podeFechar ? daObra('fechamentos') : [],
     podeAprovar ? daObra('revisoes') : [],
@@ -528,7 +537,9 @@ async function render(ctx) {
     sub: textoDeComeco(ctx),
     // Um botão principal por tela: com a calculadora no alto, é o "Calcular" dela (o começo da obra nova); sem ela,
     // "Criar obra" é o principal (não vira secundário por causa da barra de baixo).
-    rodape: html`<div class="acoes">${botao({ rotulo: 'Criar obra', href: '#nova-obra', icone: 'pa', largo: true, ...(comCalculadora ? { tipo: 'secundario' } : { dados: { principal: '' } }) })}</div>${botaoDoExemplo(false)}`,
+    // Com a calculadora, o "Criar obra" daqui leva a conta feita (achado da conferência da junção A2, 07/12/2026):
+    // com resultado na tela, é o mesmo "Criar a obra" da calculadora (a confirmação já preenchida); sem, a frase.
+    rodape: html`<div class="acoes">${botao({ rotulo: 'Criar obra', href: '#nova-obra', icone: 'pa', largo: true, ...(comCalculadora ? { tipo: 'secundario', acao: 'comeco-criar' } : { dados: { principal: '' } }) })}</div>${botaoDoExemplo(false)}`,
   })}</div>` : '';
   // A frase da antiga faixa de versão de teste (a etiqueta fica no cabeçalho, ao lado da data).
   const rodapeDeTeste = html`<p class="inicio-teste" data-linha-de-teste>Versão de teste: os dados ficam só neste aparelho.</p>`;
@@ -570,6 +581,11 @@ async function render(ctx) {
     'ver-tudo': (el) => {
       for (const item of ctx.raiz.querySelectorAll('[data-a-mais]')) item.hidden = false;
       el.hidden = true;
+    },
+    'comeco-criar': () => {
+      const daConta = ctx.raiz.querySelector('[data-calculadora] [data-acao=calc-criar]');
+      if (daConta) daConta.click();
+      else ctx.ir('nova-obra');
     },
   });
 }

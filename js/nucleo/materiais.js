@@ -266,6 +266,10 @@ function distancia(a, b, limite) {
   return anterior[b.length];
 }
 
+// Palavras certas do dia a dia que ficam a uma letra de um material e nunca são erro de digitação dele: "vídeo" não é
+// "vidro" (achado da conferência da junção A2, 07/12/2026: "chamar um engenheiro por vídeo" virava 1 m² de vidro).
+const NAO_SAO_ERRO = new Set(['video', 'videos']);
+
 // Quanto a palavra do catálogo bate com uma do pedido: 1 igual, 0,85 ou 0,75 com erro pequeno, 0 não bate.
 // Palavra do pedido que existe no catálogo não é erro de digitação ("tela" não vira "telha").
 function bate(palavra, pedido, vocabulario) {
@@ -273,7 +277,7 @@ function bate(palavra, pedido, vocabulario) {
   if (ehNumeroDaPalavra(palavra) || palavra.length < 5) return 0;
   let melhor = 0;
   for (const p of pedido) {
-    if (ehNumeroDaPalavra(p) || p.length < 4 || vocabulario.has(p)) continue;
+    if (ehNumeroDaPalavra(p) || p.length < 4 || vocabulario.has(p) || NAO_SAO_ERRO.has(p)) continue;
     const limite = palavra.length >= 8 ? 2 : 1;
     const d = distancia(palavra, p, limite);
     if (d > limite) continue;

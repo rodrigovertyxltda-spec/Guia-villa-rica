@@ -17,10 +17,21 @@ function somaDasLinhas(pagamento) {
   return total;
 }
 
+// O que saiu de dinheiro num pagamento: o valor pago (já sem o vale descontado). Pagamento antigo sem `valor`: a soma
+// das linhas menos o vale descontado nele.
+function pagoDeFato(pagamento) {
+  const valor = Number(pagamento.valor);
+  if (Number.isFinite(valor) && valor >= 0) return arredondar(valor);
+  return Math.max(0, somaDasLinhas(pagamento) - arredondar(Number(pagamento.vales) || 0));
+}
+
 /**
- * Gasto da obra no mês: compras (valor que fica, depois de devolução) com data no mês e, com `comMaoDeObra`, os
- * pagamentos da equipe pagos no mês.
- * @param {{compras?: object[], pagamentos?: object[]}} d documentos da obra
+ * Gasto da obra no mês: compras (valor que fica, depois de devolução) com data no mês e, com `comMaoDeObra`, a mão de
+ * obra que saiu no mês: os pagamentos da equipe pagos no mês (o valor pago, sem o vale descontado) e os vales
+ * (adiantamentos) dados no mês. É o dinheiro que saiu no mês (a mesma regra de orcamento.gastoDoPeriodo): o vale conta
+ * no dia em que saiu e não conta de novo quando é descontado num pagamento. A planilha conta o vale do mesmo jeito,
+ * como "Mão de obra paga" (achado da conferência do Painel da obra, 06/12/2026).
+ * @param {{compras?: object[], pagamentos?: object[], vales?: object[]}} d documentos da obra
  * @param {string} mes 'AAAA-MM'
  * @param {{comMaoDeObra?: boolean}} [o] comMaoDeObra: só para quem vê a folha
  * @returns {{compras: number, maoDeObra: number, total: number}} centavos
@@ -32,7 +43,10 @@ export function gastoDoMes(d, mes, { comMaoDeObra = false } = {}) {
     if (vale(c) && String(c.data || '').slice(0, 7) === mes) compras += valorLiquidoDaCompra(c);
   }
   if (comMaoDeObra) {
-    for (const p of (d && d.pagamentos) || []) if (pagoNoMes(p, mes)) maoDeObra += somaDasLinhas(p);
+    for (const p of (d && d.pagamentos) || []) if (pagoNoMes(p, mes)) maoDeObra += pagoDeFato(p);
+    for (const v of (d && d.vales) || []) {
+      if (vale(v) && String(v.dia || '').slice(0, 7) === mes) maoDeObra += Math.max(0, arredondar(Number(v.valor) || 0));
+    }
   }
   return { compras, maoDeObra, total: compras + maoDeObra };
 }

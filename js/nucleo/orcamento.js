@@ -134,8 +134,29 @@ export function proximoMesDaTabela(precos, mesAtual) {
 }
 
 /**
+ * Quanto a escolha da conversa "Detalhar a obra" multiplica o preço de tabela de um item (`item.fatorDaEscolha`, que
+ * vem de js/nucleo/detalhes.js pelo banco dados/detalhes.json). Sem escolha, 1. Nunca negativo nem zero.
+ * - acréscimo (peça a mais, mais quantidade, outro sistema de obra): multiplica sempre, em todo padrão;
+ * - troca de acabamento: menor que 1 multiplica; maior que 1 só paga o que passa do multiplicador do padrão (fica o
+ *   maior dos dois, nunca os dois multiplicados), porque o padrão alto já paga parte do acabamento melhor.
+ * @param {{acrescimo?: number, troca?: number}|null|undefined} fator
+ * @param {number} [doPadrao] o multiplicador do padrão para a categoria do item
+ * @returns {number}
+ */
+export function multiplicadorDaEscolha(fator, doPadrao = 1) {
+  if (!fator || typeof fator !== 'object') return 1;
+  const positivo = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 1);
+  const acrescimo = positivo(fator.acrescimo);
+  const troca = positivo(fator.troca);
+  const padrao = positivo(doPadrao);
+  const daTroca = troca > 1 ? Math.max(1, troca / Math.max(1, padrao)) : troca;
+  return acrescimo * daTroca;
+}
+
+/**
  * Preço unitário de um item.
- * - 'tabela': preço da tabela do mês da obra × multiplicador do padrão para a categoria;
+ * - 'tabela': preço da tabela do mês da obra × multiplicador do padrão para a categoria (× a escolha da conversa
+ *   "Detalhar a obra", quando o item tem `fatorDaEscolha`: ver multiplicadorDaEscolha);
  * - 'informado': o código não está na tabela e alguém digitou o preço;
  * - 'sem-preco': sem preço de referência e sem preço digitado.
  * @param {Item} item
@@ -147,7 +168,8 @@ export function precoDoItem(item, contexto) {
   if (daTabela && Number.isFinite(Number(daTabela.preco)) && Number(daTabela.preco) >= 0) {
     const categoria = item.categoria || daTabela.categoria || 'material';
     const fator = contexto.multiplicadores?.[categoria] ?? 1;
-    return { preco: arredondar(Number(daTabela.preco) * fator), origem: 'tabela' };
+    const daEscolha = item.fatorDaEscolha ? multiplicadorDaEscolha(item.fatorDaEscolha, fator) : 1;
+    return { preco: arredondar(Number(daTabela.preco) * fator * daEscolha), origem: 'tabela' };
   }
   const informado = item?.precoInformado;
   if (typeof informado === 'number' && Number.isFinite(informado) && informado >= 0) {
@@ -174,8 +196,13 @@ export function valorDoItem(item, contexto) {
  * Orçamento da obra: um número só, soma de quantidade × preço dos itens ativos.
  * percentualConfirmado = valor dos itens confirmados ÷ orçamento. Com orçamento zero (obra sem
  * preços, como as do pacote de conteúdo), vale a contagem: itens confirmados ÷ itens ativos.
+ * A faixa vai de FATOR_MINIMO a FATOR_MAXIMO da parte estimada. Com `faixasPorServico` (as escolhas do "Detalhar a
+ * obra", js/nucleo/detalhes.js: chão fraco, terreno em declive, vão grande...), o topo da faixa dos itens estimados das
+ * etapas daqueles serviços vai até o `maximo` da escolha (o maior que valer); o total e o mínimo não mudam.
  * @param {Item[]} itens
  * @param {ContextoDePreco} contexto
+ * @param {{etapas?: Array<{id: string, servico?: string}>, faixas?: Array<{servicos: string|string[], maximo: number}>}} [faixasPorServico]
+ *   etapas: as etapas da obra (o serviço de cada item vem da etapa dele); faixas: os efeitos "faixa" das escolhas
  * @returns {{
  *   total: number, confirmado: number, estimado: number, minimo: number, maximo: number,
  *   percentualConfirmado: number, material: number, maoDeObra: number,
@@ -183,7 +210,7 @@ export function valorDoItem(item, contexto) {
  *   exemplo: boolean, mes: string|null
  * }}
  */
-export function orcamentoDaObra(itens, contexto) {
+export function orcamentoDaObra(itens, contexto, faixasPorServico = null) {
   let confirmado = 0;
   let estimado = 0;
   let material = 0;
@@ -203,12 +230,13 @@ export function orcamentoDaObra(itens, contexto) {
     if (item.categoria === 'mao-de-obra') maoDeObra += valor; else material += valor;
   }
   const total = confirmado + estimado;
+  const topoPorServico = topoDaFaixaPorServico(itens, contexto, faixasPorServico);
   return {
     total,
     confirmado,
     estimado,
     minimo: confirmado + arredondar(estimado * FATOR_MINIMO),
-    maximo: confirmado + arredondar(estimado * FATOR_MAXIMO),
+    maximo: confirmado + (topoPorServico ?? arredondar(estimado * FATOR_MAXIMO)),
     percentualConfirmado: total > 0
       ? arredondar((confirmado / total) * 100)
       : (contados > 0 ? arredondar((itensConfirmados / contados) * 100) : 0),
@@ -221,6 +249,31 @@ export function orcamentoDaObra(itens, contexto) {
     exemplo: contexto?.exemplo !== false,
     mes: contexto?.mes ?? null,
   };
+}
+
+/**
+ * O topo da parte estimada com a faixa por serviço (veja orcamentoDaObra), em centavos, ou null quando nenhuma faixa
+ * mexe em item nenhum (aí vale estimado × FATOR_MAXIMO). Fator de faixa só positivo e só para alargar o topo.
+ */
+function topoDaFaixaPorServico(itens, contexto, faixasPorServico) {
+  const faixas = (Array.isArray(faixasPorServico?.faixas) ? faixasPorServico.faixas : [])
+    .filter((f) => f && typeof f.maximo === 'number' && Number.isFinite(f.maximo) && f.maximo > FATOR_MAXIMO);
+  if (!faixas.length) return null;
+  const servicoDaEtapa = new Map((Array.isArray(faixasPorServico.etapas) ? faixasPorServico.etapas : [])
+    .filter((e) => e && e.id).map((e) => [e.id, e.servico]));
+  let noTopo = 0;
+  let mudou = false;
+  for (const item of itens || []) {
+    if (!itemAtivo(item) || item.origem === 'confirmado') continue;
+    const { valor } = valorDoItem(item, contexto);
+    if (valor === null) continue;
+    const servico = servicoDaEtapa.get(item.etapa) ?? '';
+    let topo = FATOR_MAXIMO;
+    for (const f of faixas) if ((Array.isArray(f.servicos) ? f.servicos : [f.servicos]).includes(servico)) topo = Math.max(topo, f.maximo);
+    if (topo !== FATOR_MAXIMO) mudou = true;
+    noTopo += valor * topo;
+  }
+  return mudou ? arredondar(noTopo) : null;
 }
 
 /**
@@ -413,14 +466,17 @@ export function itensCompradosAcimaDoPreco(dados, contexto, periodo) {
  * A planilha "Orçado × realizado" da obra, por etapa e por item, com o andamento.
  * É só leitura dos dados: nada aqui muda orçamento, compra ou etapa.
  * @param {{obra: Obra, locais?: import('./modelo.js').Local[], etapas?: import('./modelo.js').Etapa[],
- *   itens?: Item[], compras?: Compra[], pagamentos?: Pagamento[], combinados?: Combinado[], vales?: Vale[]}} dados
+ *   itens?: Item[], compras?: Compra[], pagamentos?: Pagamento[], combinados?: Combinado[], vales?: Vale[],
+ *   faixas?: object[]}} dados
+ *   faixas: a faixa por serviço das escolhas do "Detalhar a obra" (detalhes.escolhasDaObra), para a faixa de custo da
+ *   planilha ser a mesma do Resumo e do Orçamento
  * @param {ContextoDePreco} contexto
  * @returns {object} veja os campos no corpo da função
  */
 export function planilha(dados, contexto) {
   const locais = porId(dados?.locais);
   const itens = (dados?.itens || []).filter(vale);
-  const orcamento = orcamentoDaObra(itens, contexto);
+  const orcamento = orcamentoDaObra(itens, contexto, { etapas: dados?.etapas, faixas: dados?.faixas });
   const real = custoReal(dados);
   const orcadoEtapa = orcadoPorEtapa(itens, contexto);
   const etapasOrdenadas = ordenarEtapas(dados?.etapas, dados?.locais);

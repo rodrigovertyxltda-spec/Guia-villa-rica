@@ -4,7 +4,7 @@
 // e o botão "Mostrar mais". Nunca há milhares de linhas na tela de uma vez.
 
 import * as dados from '../../dados.js';
-import { valorDoItem, precoDoItem, orcamentoDaObra, custoReal, obraUsaExemplo } from '../../nucleo/orcamento.js';
+import { valorDoItem, precoDoItem, orcamentoDaObra, custoReal, obraUsaExemplo, multiplicadorDaEscolha } from '../../nucleo/orcamento.js';
 import { quantidadeComprada, nomeDaRevisao } from '../../nucleo/revisoes.js';
 import { AVISO_ESTRUTURAL } from '../../nucleo/estimador.js';
 import { resumoDoDetalhe } from '../../nucleo/conteudo.js';
@@ -313,12 +313,16 @@ function camadasDePreco(item, obra, contexto, real) {
   const semTabela = !contexto?.mes;
   const fator = contexto?.multiplicadores?.[item.categoria || 'material'] ?? 1;
   const padrao = rotulo('padrao', obra.padrao);
+  // A escolha da conversa "Detalhar a obra" que mexe no preço deste item (piso melhor, peça a mais): a mesma conta de
+  // precoDoItem, numa linha entre o padrão e o preço do item (junção do MVP, etapa A2, pedido 2 da frente Detalhar).
+  const daEscolha = item.fatorDaEscolha ? multiplicadorDaEscolha(item.fatorDaEscolha, fator) : 1;
 
   let mercado;
   if (origem === 'tabela') {
     mercado = html`
       ${linhaValor(`Tabela de ${mes(contexto.mes)}`, `${dinheiro(Math.round(Number(daTabela.preco)))} / ${item.unidade || 'un'}`, exemplo)}
       ${fator !== 1 ? linhaValor(`Padrão ${padrao}`, `× ${formatarQuantidade(fator, 2)}`) : ''}
+      ${daEscolha !== 1 ? html`<div data-fator-da-escolha>${linhaValor('Escolha do "Detalhar a obra"', `× ${formatarQuantidade(daEscolha, 2)}`)}</div>` : ''}
       ${linhaValor('Preço do item', `${dinheiro(preco)} / ${item.unidade || 'un'}`, exemplo)}`;
   } else {
     mercado = html`

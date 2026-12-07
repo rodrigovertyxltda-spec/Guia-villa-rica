@@ -72,7 +72,7 @@ function etapasCongeladas(fechamento) {
   return secao('Por etapa', html`<div data-etapas-da-copia="${etapas.length}">${lista(etapas.map((e) => ({
     titulo: [e.localNome, e.nome].filter(Boolean).join(' · ') || 'Etapa',
     sub: `${Number(e.percentual) || 0}% feito · ${p.semReferencia ? SEM_PRECO_DE_REFERENCIA : `orçado ${dinheiro(e.orcado)}`} · gasto ${e.realizado === null ? SO_NO_APARELHO : dinheiro(e.realizado)}`,
-  })))}</div>`, p.exemplo === true ? selo('exemplo') : '');
+  })))}</div>`, p.exemplo === true ? selo('exemplo') : '', 'degraus');
 }
 
 export async function renderSemana(ctx, obraId, semana) {
@@ -103,7 +103,7 @@ export async function renderSemana(ctx, obraId, semana) {
   })}
     ${quem.veValores ? resumoCongelado(fechamento) : nota({ tipo: 'info', texto: 'A cópia da planilha mostra valores: só quem vê preços abre os números.' })}
     ${quem.veValores ? etapasCongeladas(fechamento) : ''}
-    ${secao('Pendências desta semana', html`<p class="mudo pequeno">O que ficou em aberto passou para a semana seguinte.</p>${listaDePendencias(obraId, pendencias, { comLinks: false })}`)}
+    ${secao('Pendências desta semana', html`<p class="mudo pequeno">O que ficou em aberto passou para a semana seguinte.</p>${listaDePendencias(obraId, pendencias, { comLinks: false })}`, undefined, 'bandeira')}
     ${quem.veValores ? cartao({
     titulo: 'Relatório da semana (PDF)',
     sub: 'Gerar de novo não gasta Tijolos do app',

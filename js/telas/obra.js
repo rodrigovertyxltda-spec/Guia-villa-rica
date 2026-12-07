@@ -6,7 +6,8 @@ import * as obras from '../obras.js';
 import * as dados from '../dados.js';
 import * as tempo from '../tempo.js';
 import * as permissoes from '../permissoes.js';
-import { UFS, ROTULOS, SELO_REFERENCIA, vale } from '../nucleo/modelo.js';
+import { parteLigada } from '../instalacao.js';
+import { ROTULOS, SELO_REFERENCIA, vale } from '../nucleo/modelo.js';
 import { medicoesParaConfirmar } from '../nucleo/medicoes.js';
 import { AVISO_ESTRUTURAL } from '../nucleo/estimador.js';
 import { previstoDaObra, enderecoDaImagem } from '../nucleo/conteudo.js';
@@ -23,8 +24,10 @@ import { renderLocais, renderEtapas } from './obra/locais.js';
 import { renderCronograma } from './obra/cronograma.js';
 import { renderOrcamento } from './obra/orcamento.js';
 import { renderPlanilha, documentos as documentosDaPlanilha } from './obra/planilha.js';
-import { renderNovaObraLivre, camposDaNotaEm } from './obra/livre.js';
-import { renderPlanta3d, geraPlanta3d } from './obra/planta3d.js';
+import { renderNovaObraLivre } from './obra/livre.js';
+import { renderPlanta3d, vePlanta3d } from './obra/planta3d.js';
+import { rotas as rotasDaPlanta, cartaoDaPlantaDoApp } from './obra/planta.js';
+import { cartaoDoProjetoDaObra } from './revisoes/projeto.js';
 import {
   numeroDeTela, medidaDeTela, campoDoModelo, camposDosBlocos, duvidaDeMedida, blocosDeMedidas, caixaDeAvisos, ligarMedidas, medidasDaObra,
   caixaDoAvisoDoCusto, parametrosDoFormulario,
@@ -146,6 +149,16 @@ async function renderNovaObra(ctx) {
     ? await obras.lerEntendido(rascunho.entendido, rascunho.tipo, rascunho.respostas)
     : await obras.lerFrase(rascunho.frase, rascunho.tipo, rascunho.respostas);
   if (daCalculadora) leitura.lido.origem = 'calculadora';
+  // As respostas do "Detalhar a obra" que mudam um campo (pé-direito, altura do muro, fundura...): o campo mostra o
+  // número da resposta, marcado "Da sua resposta", e o que a pessoa deixar aqui vence (obras.criarObra tira a resposta
+  // que não bate). Achado da conferência, 06/12/2026: antes o campo mostrava o valor antigo e a resposta passava por cima.
+  const doDetalhar = rascunho.detalhes && leitura.modelo ? await obras.camposDasEscolhas(leitura.modelo, leitura.parametros, rascunho.detalhes) : {};
+  for (const [nome, c] of Object.entries(doDetalhar)) {
+    leitura.parametros[nome] = c.valor;
+    leitura.presumido = (leitura.presumido || []).filter((x) => x !== nome);
+  }
+  leitura.doDetalhar = doDetalhar;
+  leitura.detalhes = rascunho.detalhes || null;
   const nosBlocos = camposDosBlocos(leitura.modelo);
   const custo = ctx.permissao('estimativa');
   const opcoesDeTipo = [
@@ -199,6 +212,7 @@ async function renderNovaObra(ctx) {
 
   const corpo = leitura.modelo ? html`
       ${daCalculadora ? html`<div data-da-calculadora>${nota({ tipo: 'info', texto: 'Veio da calculadora: confira cada campo antes de criar a obra.' })}</div>` : ''}
+      ${rascunho.detalhes ? html`<p class="mudo pequeno" data-com-escolhas>Vai com as escolhas do "Detalhar a obra". Trocar o tipo de obra deixa as escolhas de fora.${Object.keys(doDetalhar).length ? ' Os campos que vieram das suas respostas estão marcados: se mudar um deles aqui, vale o número daqui e a resposta sai das escolhas.' : ''}</p>` : ''}
       ${!daCalculadora && leitura.lido.origem === 'ia'
     ? html`<div data-lido-pela-ia>${nota({ tipo: 'info', texto: 'Lido pela IA, confira cada campo antes de criar a obra.' })}</div>`
     : ''}
@@ -210,12 +224,6 @@ async function renderNovaObra(ctx) {
       ${caixaDeAvisos(leitura)}
       ${caixaDoAvisoDoCusto()}
       ${campo({ rotulo: 'Nome da obra', nome: 'nome', valor: leitura.lido.tipo === leitura.tipo && leitura.lido.nomeSugerido ? leitura.lido.nomeSugerido : leitura.modelo.nome, obrigatorio: true, maximo: 80 })}
-      <div class="dupla">
-        ${campo({ rotulo: 'Cidade', nome: 'cidade', maximo: 80, completar: 'address-level2' })}
-        ${campo({ rotulo: 'UF', nome: 'uf', tipo: 'select', valor: '', opcoes: [{ valor: '', rotulo: 'UF' }, ...UFS.map((uf) => ({ valor: uf, rotulo: uf }))] })}
-      </div>
-      <p class="campo-dica">Toda cidade usa a mesma tabela de preços nesta versão. ${selo('exemplo')}</p>
-      ${camposDaNotaEm({ nome: ctx.conta?.nome || '' })}
       ${cartao({
         conteudo: html`
           ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
@@ -283,11 +291,19 @@ async function renderNovaObra(ctx) {
       }
       if (enviar) enviar.disabled = true;
       const parametros = parametrosDoFormulario(valores, leitura.modelo);
+      // Caixa de marcar que veio de uma resposta e a pessoa desmarcou: vai como "não", para valer o que está na tela.
+      for (const nome of Object.keys(doDetalhar)) {
+        const caixa = form.querySelector(`input[type=checkbox][name="p-${nome}"]`);
+        if (caixa && parametros[nome] === undefined) parametros[nome] = caixa.checked;
+      }
       let feito;
       try {
+        // Cidade, UF e em nome de quem saem as notas não entram aqui: o app pergunta na primeira compra (Comprei) ou
+        // em Notas (conferência da junção A1, 07/12/2026). As escolhas do "Detalhar a obra" (da calculadora) vão junto:
+        // a obra nasce com elas, pela mesma conta da conversa.
         feito = await obras.criarObra({
-          conta: ctx.conta, frase: rascunho.frase, nome: valores.nome, cidade: valores.cidade, uf: valores.uf, parametros,
-          notaEm: { nome: valores.notaNome, documento: valores.notaDocumento },
+          conta: ctx.conta, frase: rascunho.frase, nome: valores.nome, parametros,
+          ...(rascunho.detalhes ? { detalhes: rascunho.detalhes } : {}),
         });
       } finally {
         if (enviar && (!feito || !feito.ok)) enviar.disabled = false;
@@ -302,15 +318,20 @@ async function renderNovaObra(ctx) {
         return;
       }
       obras.esquecerRascunho();
+      // A resposta do "Detalhar a obra" que não batia com o número deixado na conferência saiu das escolhas.
+      const tiradas = feito.escolhasTiradas || [];
+      const daConferencia = tiradas.length
+        ? ` Valeu o número que você deixou na conferência: ${tiradas.map((t) => `"${t.rotulo}"`).join(', ')} saiu das escolhas.`
+        : '';
       if (criarLazer) {
         const segunda = await obras.criarObraLivreNaCasa({
           conta: ctx.conta, casa: feito.obra.casa, origem: feito.obra.id, frase: rascunho.frase, nome: NOME_DA_OBRA_DE_LAZER,
           padrao: lazer.padrao, linhas: lazer.linhas, lazer: true,
         });
-        if (segunda.ok) aviso('Criadas a obra da casa e a da área de lazer, na mesma casa.', { tipo: 'ok' });
+        if (segunda.ok) aviso(`Criadas a obra da casa e a da área de lazer, na mesma casa.${daConferencia}`, { tipo: 'ok' });
         else if (!segunda.avisado) aviso(`A obra da casa foi criada. A área de lazer não: ${segunda.texto}`, { tipo: 'erro' });
       } else {
-        aviso('Obra criada com a estimativa do app.', { tipo: 'ok' });
+        aviso(`Obra criada com a estimativa do app.${daConferencia}`, { tipo: 'ok' });
       }
       ctx.ir(`obra-${feito.obra.id}`);
     },
@@ -345,12 +366,12 @@ async function blocoAguardando(ctx) {
     const a = h.aguardandoTitular;
     let falta = a.falta ? ` · faltavam ${tijolosDoApp(a.falta)}` : '';
     if (a.motivo === 'primeira-compra') falta = ' · esperando a sua primeira compra';
-    return { titulo: `${h.quemNome || 'Alguém da obra'}: ${h.acao.replace(/^aguardando o titular: /, '')}`, sub: `${data(h.quando)}${falta}`, icone: 'tijolo' };
+    return { titulo: `${h.quemNome || 'Alguém da obra'}: ${h.acao.replace(/^aguardando o titular: /, '')}`, sub: `${data(h.quando)}${falta}`, icone: 'tijolos' };
   });
   return html`<div data-aguardando-titular="${pendentes.length}">${secao('Aguardando você', html`
     ${explica('Não aconteceram: faltaram Tijolos do app ou a sua primeira compra. Dá para fazer de novo.')}
     ${lista(linhas)}
-    <div class="acoes">${botao({ rotulo: 'Comprar Tijolos do app', href: '#tijolos-comprar', icone: 'tijolo', tipo: 'secundario', largo: true })}</div>`)}</div>`;
+    <div class="acoes">${botao({ rotulo: 'Comprar Tijolos do app', href: '#tijolos-comprar', icone: 'tijolos', tipo: 'secundario', largo: true })}</div>`, undefined, 'tijolos')}</div>`;
 }
 
 /**
@@ -364,6 +385,7 @@ function cartaoSobreAObra(obra) {
   if (!topicos.length && !imagens.length && !descricao) return '';
   return html`<div data-sobre-a-obra>${cartao({
     titulo: 'Sobre a obra',
+    icone: 'placaDeObra',
     conteudo: html`
       ${descricao ? html`<p data-descricao>${descricao}</p>` : ''}
       ${topicos.length ? html`<ul class="sobre-topicos" data-topicos>${topicos.map((t) => html`<li>${t}</li>`)}</ul>` : ''}
@@ -417,7 +439,7 @@ async function avisosDoResumo(ctx, r) {
       itens.push({
         titulo: n === 1 ? '1 medição para confirmar' : `${n} medições para confirmar`,
         sub: 'A folha só usa a medição confirmada',
-        icone: 'camera',
+        icone: 'esquadro',
         href: `#obra-${obra.id}-medicoes`,
         dados: { aviso: 'medicoes', quantos: n },
       });
@@ -430,7 +452,7 @@ async function avisosDoResumo(ctx, r) {
       itens.push({
         titulo: uma ? 'Revisão publicada espera a sua aprovação' : `${publicadas.length} revisões publicadas esperam a sua aprovação`,
         sub: uma ? [tituloDaRevisao(uma), uma.autorNome].filter(Boolean).join(' · ') : 'O orçamento só muda quando você aprova',
-        icone: 'lapis',
+        icone: 'carimbo',
         href: uma ? `#${rotaDaRevisao(obra.id, uma.id)}` : `#${rotaDaObra(obra.id, 'revisoes')}`,
         dados: { aviso: 'revisoes', quantos: publicadas.length },
       });
@@ -445,7 +467,7 @@ async function avisosDoResumo(ctx, r) {
         itens.push({
           titulo: 'Hoje é dia de pagar a equipe',
           sub: `${aReceber.length} ${aReceber.length === 1 ? 'pessoa' : 'pessoas'} · ${dinheiro(folha.total)}`,
-          icone: 'equipe',
+          icone: 'envelope',
           href: `#${rotaDaRemessa(obra.id)}`,
           dados: { aviso: 'remessa', quantos: aReceber.length },
         });
@@ -454,7 +476,7 @@ async function avisosDoResumo(ctx, r) {
   }
   const cartoes = await cartoesParaFazer(ctx, [obra]);
   if (!itens.length && !cartoes.length) return '';
-  return html`<div data-avisos-do-resumo>${secao('Para fazer', html`<div class="pilha-p">${cartoes}${itens.length ? lista(itens) : ''}</div>`)}</div>`;
+  return html`<div data-avisos-do-resumo>${secao('Para fazer', html`<div class="pilha-p">${cartoes}${itens.length ? lista(itens) : ''}</div>`, undefined, 'prancheta')}</div>`;
 }
 
 /**
@@ -468,12 +490,34 @@ function blocoDaVidaDaObra(ctx) {
   if (!fechada && !comCasa) return '';
   return html`<div data-vida-da-obra>${cartao({
     titulo: fechada ? 'Obra no arquivo' : 'Memória da casa',
+    icone: 'chaveDaCasa',
     sub: fechada ? 'Fechada: só para leitura. A planilha final, as garantias e o que ainda vale estão no arquivo.' : 'Esta obra é de uma casa que já teve obra: projetos finais, notas e garantias das obras anteriores.',
     rodape: html`<div class="acoes">
-      ${fechada ? botao({ rotulo: 'Abrir o arquivo da obra', href: `#${rotaDaObra(obra.id, 'arquivo')}`, icone: 'cadeado', tipo: 'secundario', largo: true, dados: { caminho: 'arquivo' } }) : ''}
+      ${fechada ? botao({ rotulo: 'Abrir o arquivo da obra', href: `#${rotaDaObra(obra.id, 'arquivo')}`, icone: 'gaveteiro', tipo: 'secundario', largo: true, dados: { caminho: 'arquivo' } }) : ''}
       ${comCasa ? botao({ rotulo: 'Abrir a memória da casa', href: `#casa-${obra.casa}`, icone: 'chaveDaCasa', tipo: fechada ? 'texto' : 'secundario', largo: true, dados: { caminho: 'casa' } }) : ''}
     </div>`,
   })}</div>`;
+}
+
+/**
+ * Uma linha no cartão do orçamento quando as escolhas do "Detalhar a obra" guardadas na obra deixaram avisos ou itens
+ * com preço aproximado ou sem preço de referência, e o caminho para o Orçamento, onde as linhas aparecem inteiras
+ * (junção do MVP, etapa A2, pedido 1 da frente Detalhar). Só monta dentro do cartão, que só existe para quem vê preços.
+ */
+function escolhasNoResumo(obra, escolhas) {
+  const linhas = escolhas?.linhas || [];
+  if (!linhas.length) return '';
+  const quantas = (tipo) => linhas.filter((l) => l.tipo === tipo).length;
+  const partes = [
+    [quantas('aviso'), 'aviso', 'avisos'],
+    [quantas('aproximado'), 'escolha com preço aproximado', 'escolhas com preço aproximado'],
+    [quantas('sem-preco'), 'escolha sem preço de referência', 'escolhas sem preço de referência'],
+  ].filter(([n]) => n > 0).map(([n, um, varios]) => `${n} ${n === 1 ? um : varios}`);
+  if (!partes.length) return '';
+  return html`<div class="pilha-p" data-escolhas-no-resumo>
+    <p class="mudo pequeno">Das escolhas do "Detalhar a obra": ${partes.join(', ')}.</p>
+    ${botao({ rotulo: 'Ver no Orçamento', href: `#${rotaDaObra(obra.id, 'orcamento')}`, tipo: 'texto', icone: 'calculadora', dados: { 'escolhas-no-orcamento': '' } })}
+  </div>`;
 }
 
 async function renderResumo(ctx) {
@@ -501,6 +545,7 @@ async function renderResumo(ctx) {
   const orcamento = !vePrecos ? '' : cartao({
     destaque: true,
     titulo: 'Orçamento da obra',
+    icone: 'calculadora',
     sub: r.mes ? `Tabela de ${mes(r.mes)}` : 'Sem tabela de preços',
     selos: seloDePreco,
     conteudo: html`
@@ -516,7 +561,8 @@ async function renderResumo(ctx) {
       ${semNenhumPreco
     // Nenhum preço: uma frase só, sem repetir "sem preço de referência" em cada número (achado da conferência).
     ? nota({ tipo: 'alerta', texto: 'Nenhum item tem preço ainda. Informe o preço de um item na lista e ele entra no total.' })
-    : (o.semPreco > 0 ? nota({ tipo: 'alerta', texto: `${o.semPreco} ${o.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ${o.semPreco === 1 ? 'ficou' : 'ficaram'} fora do total.` }) : '')}`,
+    : (o.semPreco > 0 ? nota({ tipo: 'alerta', texto: `${o.semPreco} ${o.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ${o.semPreco === 1 ? 'ficou' : 'ficaram'} fora do total.` }) : '')}
+      ${escolhasNoResumo(obra, r.escolhas)}`,
     rodape: doPacote ? '' : html`<p class="mudo" data-referencia>${SELO_REFERENCIA}</p>`,
   });
 
@@ -531,9 +577,17 @@ async function renderResumo(ctx) {
     comLink: ctx.papel !== 'contador',
   });
 
+  // Marco 5: as duas plantas da obra. O projeto do profissional (revisão aprovada com arquivo) e o cartão "Planta do
+  // app" (estudo de graça; vira "estudo do app (antes do projeto)" quando há projeto do profissional). Os dois cartões
+  // somem sozinhos quando não se aplicam (sem projeto aprovado; tipo de obra sem planta).
+  const revisoesQueValem = r.revisoes.filter(vale);
+  const cartoesDasPlantas = String(html`${cartaoDoProjetoDaObra({ obra, revisoes: revisoesQueValem, comLink: ctx.papel !== 'contador' })}${cartaoDaPlantaDoApp(obra, { revisoes: revisoesQueValem })}`);
+  const plantasDaObra = cartoesDasPlantas ? html`<div class="pilha-p" data-plantas-da-obra>${cru(cartoesDasPlantas)}</div>` : '';
+
   // Os números do que foi montado e as datas previstas num cartão só (o avanço já está no alto da tela).
   const numeros = cartao({
     titulo: doPacote ? 'O que veio do projeto' : 'O que o app montou',
+    icone: 'caderneta',
     conteudo: html`
       ${linhaValor('Locais', String(r.locais.length))}
       ${linhaValor('Etapas', String(r.etapas.length))}
@@ -543,29 +597,29 @@ async function renderResumo(ctx) {
       ${linhaValor('Revisões', r.revisoes.length ? String(r.revisoes.length) : 'nenhuma')}
       ${doPacote && !r.inicioPrevisto ? '' : html`${linhaValor('Início previsto', r.inicioPrevisto ? data(r.inicioPrevisto) : 'a definir')}
       ${linhaValor('Fim previsto', r.fimPrevisto ? data(r.fimPrevisto) : 'a definir')}`}`,
-    rodape: html`${botao({ rotulo: 'Ver o cronograma', href: `#${rotaDaObra(obra.id, 'cronograma')}`, tipo: 'texto', icone: 'calendario' })}
-      ${ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rotaDaObra(obra.id, 'fotos')}`, tipo: 'texto', icone: 'camera', dados: { caminho: 'fotos' } }) : ''}`,
+    rodape: html`${botao({ rotulo: 'Ver o cronograma', href: `#${rotaDaObra(obra.id, 'cronograma')}`, tipo: 'texto', icone: 'gantt' })}
+      ${ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rotaDaObra(obra.id, 'fotos')}`, tipo: 'texto', icone: 'filme', dados: { caminho: 'fotos' } }) : ''}`,
   });
 
   // As telas da obra. Orçamento e planilha só para quem pode ver preços: para os outros nem o link existe.
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
   const telasDaObra = html`<div data-telas-da-obra>${lista([
-    { titulo: 'Lista de material', sub: `${plural(r.itens, 'item', 'itens')} · ${r.estimados} estimados`, icone: 'lista', href: `#${rotaDaObra(obra.id, 'lista')}`, dados: { tela: 'lista' } },
+    { titulo: 'Lista de material', sub: `${plural(r.itens, 'item', 'itens')} · ${r.estimados} estimados`, icone: 'caderneta', href: `#${rotaDaObra(obra.id, 'lista')}`, dados: { tela: 'lista' } },
     { titulo: 'Locais', sub: plural(r.locais.length, 'local', 'locais'), icone: 'pino', href: `#${rotaDaObra(obra.id, 'locais')}`, dados: { tela: 'locais' } },
     { titulo: 'Etapas', sub: plural(r.etapas.length, 'etapa', 'etapas'), icone: 'degraus', href: `#${rotaDaObra(obra.id, 'etapas')}`, dados: { tela: 'etapas' } },
-    { titulo: 'Cronograma', sub: r.fimPrevisto ? `até ${data(r.fimPrevisto)}` : 'andamento das etapas', icone: 'calendario', href: `#${rotaDaObra(obra.id, 'cronograma')}`, dados: { tela: 'cronograma' } },
-    vePrecos ? { titulo: 'Orçamento', sub: 'Por etapa, por local e revisões', icone: 'moeda', href: `#${rotaDaObra(obra.id, 'orcamento')}`, dados: { tela: 'orcamento' } } : null,
-    vePrecos ? { titulo: 'Planilha', sub: 'Orçado × realizado, em CSV e PDF', icone: 'documento', href: `#${rotaDaObra(obra.id, 'planilha')}`, dados: { tela: 'planilha' } } : null,
+    { titulo: 'Cronograma', sub: r.fimPrevisto ? `até ${data(r.fimPrevisto)}` : 'andamento das etapas', icone: 'gantt', href: `#${rotaDaObra(obra.id, 'cronograma')}`, dados: { tela: 'cronograma' } },
+    vePrecos ? { titulo: 'Orçamento', sub: 'Por etapa, por local e revisões', icone: 'calculadora', href: `#${rotaDaObra(obra.id, 'orcamento')}`, dados: { tela: 'orcamento' } } : null,
+    vePrecos ? { titulo: 'Planilha', sub: 'Orçado × realizado, em CSV e PDF', icone: 'tabela', href: `#${rotaDaObra(obra.id, 'planilha')}`, dados: { tela: 'planilha' } } : null,
   ].filter(Boolean))}</div>`;
 
   // Caminhos para o conteúdo da obra (projeto, guias, curva prevista) e para a consulta por palavra: na mesma seção.
   const doConteudo = html`<div data-caminhos-da-obra>${lista([
-    doPacote ? { titulo: 'Projetos', sub: 'Pranchas por disciplina, com zoom', icone: 'documento', href: `#${rotaDaObra(obra.id, 'projetos')}`, dados: { caminho: 'projetos' } } : null,
-    doPacote ? { titulo: 'Guias', sub: 'Guias de execução do projeto', icone: 'lista', href: `#${rotaDaObra(obra.id, 'guias')}`, dados: { caminho: 'guias' } } : null,
-    previstoDaObra(obra).length ? { titulo: 'Cronograma previsto', sub: 'Previsto × realizado, mês a mês', icone: 'grafico', href: `#${rotaDaObra(obra.id, 'previsto')}`, dados: { caminho: 'previsto' } } : null,
-    { titulo: 'Consultar a obra', sub: 'Busca por palavra no projeto, nos guias e na lista', icone: 'info', href: `#${rotaDaObra(obra.id, 'consulta')}`, dados: { caminho: 'consulta' } },
+    doPacote ? { titulo: 'Projetos', sub: 'Pranchas por disciplina, com zoom', icone: 'prancha', href: `#${rotaDaObra(obra.id, 'projetos')}`, dados: { caminho: 'projetos' } } : null,
+    doPacote ? { titulo: 'Guias', sub: 'Guias de execução do projeto', icone: 'colher', href: `#${rotaDaObra(obra.id, 'guias')}`, dados: { caminho: 'guias' } } : null,
+    previstoDaObra(obra).length ? { titulo: 'Cronograma previsto', sub: 'Previsto × realizado, mês a mês', icone: 'curva', href: `#${rotaDaObra(obra.id, 'previsto')}`, dados: { caminho: 'previsto' } } : null,
+    { titulo: 'Consultar a obra', sub: 'Busca por palavra no projeto, nos guias e na lista', icone: 'lupa', href: `#${rotaDaObra(obra.id, 'consulta')}`, dados: { caminho: 'consulta' } },
   ].filter(Boolean))}</div>`;
-  const daObra = secao('Da obra', html`<div class="pilha-p">${telasDaObra}${doConteudo}</div>`);
+  const daObra = secao('Da obra', html`<div class="pilha-p">${telasDaObra}${doConteudo}</div>`, undefined, 'placaDeObra');
 
   // Os números principais no topo (decisão do dono, 06/12/2026): o avanço e, para quem vê preços, o gasto até hoje ×
   // o orçado (critério 4: para os outros o valor nem é calculado).
@@ -595,9 +649,10 @@ async function renderResumo(ctx) {
     ${avisos}
     ${blocoDaVidaDaObra(ctx)}
     ${aguardando}
-    ${semItens ? vazio({ icone: 'obra', titulo: 'Esta obra ainda não tem lista', texto: 'A lista de material e as etapas aparecem aqui.' }) : html`
+    ${semItens ? html`${vazio({ icone: 'caderneta', titulo: 'Esta obra ainda não tem lista', texto: 'A lista de material e as etapas aparecem aqui.', acoes: botao({ rotulo: 'Abrir a lista de material', href: `#obra-${obra.id}-lista`, tipo: 'secundario', icone: 'caderneta' }) })}${plantasDaObra}` : html`
       ${orcamento}
       ${estimadoConfirmado}
+      ${plantasDaObra}
       ${r.temEstrutural && !doPacote ? nota({ tipo: 'alerta', titulo: 'Fundação e estrutura:', texto: `${AVISO_ESTRUTURAL}. Aqui o app dá só quantidade global para orçamento.` }) : ''}
       ${daObra}
       ${doPacote ? cartaoSobreAObra(obra) : ''}
@@ -632,10 +687,13 @@ export const rotas = [
     menu: { rotulo: 'Lista de material', sub: 'Itens por etapa, com busca e filtros', icone: 'caderneta', ordem: 2 },
   },
   { padrao: /^obra-([a-z0-9]+)-item-([a-z0-9]+)$/, titulo: 'Item da lista', simulado: false, exemplo: 'obra', render: renderItem },
-  // Planta 3D e vídeo (seção 6.2): simulação com a ilustração de exemplo (js/telas/obra/planta3d.js).
+  // Planta 3D e vídeo (Marco 5, js/telas/obra/planta3d.js): a planta 3D é de verdade, desenhada pelo app a partir da
+  // opção de planta escolhida (sem selo). O vídeo continua simulado (seção 6.2): o selo "simulação" e a ilustração de
+  // exemplo ficam no bloco dele, dentro da tela, e a lista única de simulados tem a entrada própria dele (VIDEO_SIMULADO).
   {
-    padrao: /^obra-([a-z0-9]+)-planta-3d$/, titulo: 'Planta 3D e vídeo', simulado: true, exemplo: 'ilustração de exemplo', render: renderPlanta3d,
-    menu: { rotulo: 'Planta 3D e vídeo', sub: 'Ilustração de exemplo nesta versão', icone: 'cubo', ordem: 40, se: (ctx) => geraPlanta3d(ctx) && !(ctx.obra && ctx.obra.situacao === 'fechada') },
+    // Fora do MVP: só com a chave planta3d de dados/instalacao.json ligada (js/app.js pula a rota; o menu some).
+    padrao: /^obra-([a-z0-9]+)-planta-3d$/, titulo: 'Planta 3D e vídeo', simulado: false, exemplo: false, render: renderPlanta3d, parte: 'planta3d',
+    menu: { rotulo: 'Planta 3D e vídeo', sub: 'A planta da obra em 3D', icone: 'cubo', ordem: 40, se: (ctx) => parteLigada('planta3d') && vePlanta3d(ctx) },
   },
   {
     padrao: /^obra-([a-z0-9]+)-locais$/, titulo: 'Locais', simulado: false, exemplo: false, render: renderLocais,
@@ -657,6 +715,17 @@ export const rotas = [
     padrao: /^obra-([a-z0-9]+)-planilha$/, titulo: 'Planilha', simulado: false, exemplo: 'obra', render: renderPlanilha,
     menu: { rotulo: 'Planilha', sub: 'Orçado × realizado, em CSV e PDF', icone: 'tabela', ordem: 7, se: podeVerPrecos },
   },
+  // Planta da obra (Marco 5): estudo grátis e a planta completa (js/telas/obra/planta.js).
+  ...rotasDaPlanta,
+];
+
+/**
+ * Partes simuladas dentro de uma tela de verdade (lista única de simulados de js/app.js, critério 18): o vídeo por IA
+ * continua simulação (seção 6.2), com o selo no bloco dele, dentro da tela da planta 3D (que é de verdade). O bloco só
+ * aparece para quem gera (titular e consultor).
+ */
+export const blocos = [
+  { id: 'video', titulo: 'Vídeo por IA, 8 s', rota: /^obra-([a-z0-9]+)-planta-3d$/, seletor: 'div[data-geracao=video]', simulado: true, exemplo: false },
 ];
 
 /** Geradores de documento da área (entram na lista única de simulados e de exemplo de js/app.js). */

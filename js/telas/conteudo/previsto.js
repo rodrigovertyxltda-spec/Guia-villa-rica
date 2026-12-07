@@ -109,10 +109,10 @@ export async function renderPrevisto(ctx, obraId) {
   const previsto = previstoDaObra(obra);
   if (!previsto.length) {
     ctx.mostrar(vazio({
-      icone: 'calendario',
+      icone: 'curva',
       titulo: 'Esta obra não tem cronograma previsto mês a mês',
       texto: 'O previsto mês a mês vem com o projeto da obra. As datas das etapas ficam no Cronograma.',
-      acoes: botao({ rotulo: 'Ver o cronograma', href: `#${rotaDaObra(obraId, 'cronograma')}`, tipo: 'secundario', icone: 'calendario' }),
+      acoes: botao({ rotulo: 'Ver o cronograma', href: `#${rotaDaObra(obraId, 'cronograma')}`, tipo: 'secundario', icone: 'gantt' }),
     }));
     return;
   }

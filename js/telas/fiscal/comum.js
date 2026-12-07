@@ -84,10 +84,15 @@ export function nomeDoTipo(tipo) {
   return rotulo('tipoDeCompra', tipo === 'servico' ? 'servico' : 'material');
 }
 
-/** Mês por extenso com a primeira letra maiúscula: "Março de 2027". */
+/** Mês por extenso com a primeira letra maiúscula, para começo de linha ou opção: "Março de 2027". */
 export function mesPorExtenso(mes) {
   const t = formatarMes(mes);
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+}
+
+/** Mês por extenso no meio da frase, em minúscula: "Material do mês de março de 2027" (conferência da junção A1). */
+export function mesNaFrase(mes) {
+  return formatarMes(mes);
 }
 
 /**
@@ -148,7 +153,7 @@ export function valorSeVe(comValor, centavos) {
  */
 export function semFuncao(ctx, texto) {
   return vazio({
-    icone: 'cadeado',
+    icone: 'notaFiscal',
     titulo: 'Esta parte não é da sua função',
     texto,
     acoes: botao({ rotulo: 'Voltar para a obra', href: `#obra-${ctx.obraId}`, tipo: 'secundario' }),
@@ -164,11 +169,11 @@ export function semFuncao(ctx, texto) {
 export function naoEDaSuaFuncao(ctx, obra) {
   const id = (obra && obra.id) || (ctx && ctx.obraId) || '';
   return html`<div data-nao-e-da-sua-funcao>${vazio({
-    icone: 'cadeado',
+    icone: 'notaFiscal',
     titulo: 'Esta parte não é da sua função',
     texto: ctx && ctx.papel === 'contador'
       ? 'Como contador, você vê as notas, a folha do mês e o material do mês da obra.'
       : 'Esta parte fica com outras pessoas da obra.',
-    acoes: id ? botao({ rotulo: 'Abrir Notas e contador', href: `#${rotaFiscal(id)}`, tipo: 'secundario', icone: 'documento' }) : '',
+    acoes: id ? botao({ rotulo: 'Abrir Notas e contador', href: `#${rotaFiscal(id)}`, tipo: 'secundario', icone: 'notaFiscal' }) : '',
   })}</div>`;
 }

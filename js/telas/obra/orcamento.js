@@ -3,6 +3,9 @@
 // Só para quem pode ver preços: para os outros a tela não monta nenhum valor (nem no HTML).
 
 import { orcamentoDaObra } from '../../nucleo/orcamento.js';
+import { escolhasGuardadas } from '../../obras.js';
+import * as bases from '../../bases.js';
+import { blocoDoTipo } from '../../nucleo/detalhes.js';
 import { nomeDaRevisao } from '../../nucleo/revisoes.js';
 import { rotulo, SELO_REFERENCIA } from '../../nucleo/modelo.js';
 import {
@@ -24,6 +27,19 @@ function partes(o) {
   return `${o.percentualConfirmado}% confirmado`;
 }
 
+/**
+ * Os avisos e o que ficou com preço aproximado ou sem preço de referência pelas escolhas do "Detalhar a obra" guardadas
+ * na obra (detalhes.escolhasDaObra). Só nesta tela, que só monta para quem pode ver preços. Texto do banco, como texto.
+ */
+function linhasDasEscolhas(escolhas) {
+  const linhas = escolhas?.linhas || [];
+  if (!linhas.length) return '';
+  return html`<div class="pilha-p" data-escolhas-da-obra>
+    <p class="mudo pequeno">Das escolhas do "Detalhar a obra" · ${escolhas.aviso || 'exemplo, a revisar por engenheiro'}</p>
+    ${linhas.map((l) => html`<div data-linha-da-escolha="${l.tipo}">${nota({ tipo: l.tipo === 'aviso' ? 'alerta' : 'info', texto: l.texto })}</div>`)}
+  </div>`;
+}
+
 export async function renderOrcamento(ctx, obraId) {
   if (!ctx.pode('verPrecos')) {
     ctx.mostrar(semPermissaoDeValores(obraId));
@@ -31,8 +47,13 @@ export async function renderOrcamento(ctx, obraId) {
   }
   ctx.observar(['itens', 'etapas', 'locais', 'revisoes', 'obras']);
   const { obra } = ctx;
-  const { etapas, locais, ativos, contexto, mapaDeEtapas, mapaDeLocais, revisoes } = await lerDaObra(obra, { revisoes: true });
-  const o = orcamentoDaObra(ativos, contexto);
+  const [lido, escolhas, banco] = await Promise.all([lerDaObra(obra, { revisoes: true }), escolhasGuardadas(obra), bases.detalhesOuNada()]);
+  // "Detalhar a obra" (js/telas/detalhar.js): para quem mexe no orçamento, na obra aberta, quando o tipo tem perguntas.
+  const podeDetalhar = obra.situacao !== 'fechada' && ['ajustarQuantidade', 'aprovarRevisao', 'publicarRevisao'].some((a) => ctx.pode(a))
+    && Boolean(blocoDoTipo(banco, obra.parametros?.tipo ?? obra.tipo));
+  const { etapas, locais, ativos, contexto, mapaDeEtapas, mapaDeLocais, revisoes } = lido;
+  // A faixa com as escolhas do "Detalhar a obra" guardadas na obra: a mesma da calculadora e da conversa.
+  const o = orcamentoDaObra(ativos, contexto, { etapas, faixas: escolhas?.faixas });
   const seloExemplo = seloDePreco(obra);
   const semNenhumPreco = o.total === 0 && o.semPreco > 0;
   const valor = (centavos) => (semNenhumPreco ? 'sem preço de referência' : dinheiro(centavos));
@@ -60,7 +81,8 @@ export async function renderOrcamento(ctx, obraId) {
         <div><p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p></div>
       </div>
       ${o.semPreco > 0 ? html`<div data-aviso-sem-preco>${nota({ tipo: 'alerta', texto: `${o.semPreco} ${o.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ${o.semPreco === 1 ? 'ficou' : 'ficaram'} fora do total.` })}</div>` : ''}
-      ${o.comPrecoInformado > 0 ? html`<p class="mudo pequeno">${o.comPrecoInformado} ${o.comPrecoInformado === 1 ? 'item tem' : 'itens têm'} preço informado por alguém da obra.</p>` : ''}`,
+      ${o.comPrecoInformado > 0 ? html`<p class="mudo pequeno">${o.comPrecoInformado} ${o.comPrecoInformado === 1 ? 'item tem' : 'itens têm'} preço informado por alguém da obra.</p>` : ''}
+      ${linhasDasEscolhas(escolhas)}`,
     rodape: doPacote ? '' : html`<p class="mudo">${SELO_REFERENCIA}</p>`,
   });
 
@@ -119,11 +141,13 @@ export async function renderOrcamento(ctx, obraId) {
     ${total}
     ${abas({ itens: [{ id: 'etapa', rotulo: 'Por etapa' }, { id: 'local', rotulo: 'Por local' }, { id: 'revisoes', rotulo: 'Revisões' }], ativa: aba, acao: 'aba' })}
     ${secao(aba === 'local' ? 'Por local' : (aba === 'revisoes' ? 'R00 e revisões aprovadas' : 'Por etapa'), corpo, seloExemplo || cru(''))}
-    ${botao({ rotulo: 'Ver planilha', href: `#${rotaDaObra(obraId, 'planilha')}`, icone: 'lista', tipo: 'secundario', largo: true })}
+    ${botao({ rotulo: 'Ver planilha', href: `#${rotaDaObra(obraId, 'planilha')}`, icone: 'tabela', tipo: 'secundario', largo: true })}
+    ${podeDetalhar ? botao({ rotulo: 'Detalhar a obra', href: `#${rotaDaObra(obraId, 'detalhar')}`, icone: 'balaoPergunta', tipo: 'secundario', largo: true, dados: { 'entrada-detalhar': '' } }) : ''}
     ${comoFunciona(html`<ul class="como-funciona-lista">
       <li>A faixa de custo varia só na parte estimada: de 85% a 120% dela.</li>
+      ${escolhas?.faixas?.length ? html`<li>O que foi escolhido no "Detalhar a obra" (como o chão ou o terreno) pode subir o topo da faixa de alguns serviços.</li>` : ''}
       <li>A R00 é a estimativa do app (ou a lista do pacote), aprovada sozinha.</li>
-      <li>O orçamento só muda por revisão aprovada, pela virada do mês da tabela ou por preço informado.</li>
+      <li>O orçamento só muda por revisão aprovada, pela virada do mês da tabela, por preço informado ou, enquanto a obra não andou, pelo "Detalhar a obra".</li>
       <li>Compras e pagamentos não mudam o orçamento: o orçado × realizado fica na planilha.</li>
     </ul>`)}`);
 

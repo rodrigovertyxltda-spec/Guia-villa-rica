@@ -63,10 +63,10 @@ export async function renderEnviarConvite(ctx, obraId, membroId) {
   if (!podeVerPessoa(ctx, membro)) return semAcesso(ctx, 'O convite desta pessoa é de quem convidou: titular, consultor ou o construtor da equipe.');
   const voltar = botao({ rotulo: 'Ver a pessoa', href: `#${rotaDaPessoa(obraId, membro.id)}`, tipo: 'secundario' });
   if (situacaoDe(membro) === 'removido') {
-    return vazio({ icone: 'cadeado', titulo: 'Este convite não vale mais', texto: 'O acesso desta pessoa foi cortado. Quem abrir o link vê que ele não vale mais.', acoes: voltar });
+    return vazio({ icone: 'convite', titulo: 'Este convite não vale mais', texto: 'O acesso desta pessoa foi cortado. Quem abrir o link vê que ele não vale mais.', acoes: voltar });
   }
   if (membro.conta) {
-    return vazio({ icone: 'pessoa', titulo: 'Convite aceito', texto: `${nomeDe(membro)} já participa da obra pelo app.`, acoes: voltar });
+    return vazio({ icone: 'convite', titulo: 'Convite aceito', texto: `${nomeDe(membro)} já participa da obra pelo app.`, acoes: voltar });
   }
   if (!podeConvidarEste(ctx, membro)) {
     const p = ctx.permissao('convidar');
@@ -125,7 +125,7 @@ export async function renderEnviarConvite(ctx, obraId, membroId) {
       ${secao('Link do convite', html`<p class="pessoas-link" data-link-do-convite>${link}</p>
         <p class="mudo pequeno">O link leva só o endereço do app, um identificador sorteado e o papel. Nada de nome, número ou obra.</p>
         ${botao({ rotulo: 'Copiar o link do convite', acao: 'copiar-link', tipo: 'secundario', icone: 'copiar', largo: true })}`)}
-      ${whatsapp && whatsapp.ok ? botao({ rotulo: 'Abrir no WhatsApp', acao: 'whatsapp', icone: 'mensagem', largo: true }) : ''}
+      ${whatsapp && whatsapp.ok ? botao({ rotulo: 'Abrir no WhatsApp', acao: 'whatsapp', icone: 'enviar', largo: true }) : ''}
       ${whatsapp && !whatsapp.ok ? nota({ tipo: 'perigo', texto: TEXTO_DO_MOTIVO[whatsapp.motivo] || 'Não deu para montar a mensagem.' }) : ''}
       ${!temNumero ? nota({ tipo: 'info', texto: 'Guarde o número para abrir o WhatsApp com a mensagem pronta.' }) : ''}`;
   }

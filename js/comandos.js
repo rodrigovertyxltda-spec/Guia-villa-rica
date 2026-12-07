@@ -13,7 +13,9 @@
 //   especial    'trocar' (a folha "Trocar de obra"), 'resumo' (o Resumo da obra) ou 'calculadora' (a calculadora da
 //               tela inicial)
 //   alternativa a chave que abre no lugar quando o papel não abre esta (o cronograma vira as etapas; as presenças, a
-//               equipe; a folha, a equipe com o próprio pagamento)
+//               equipe; a folha, a equipe com o próprio pagamento; o "Detalhar a obra" sem obra aberta, a conversa da
+//               calculadora, que não gasta nada)
+//   semObra     só abre quando não há obra aberta (a conversa da calculadora: com obra aberta vale a da obra)
 //   sinonimos   o jeito que dono de obra, mestre e pedreiro falam (sem acento; plural e erro comum o leitor entende)
 //   acoes       o que dá para fazer além de abrir, só onde a tela já tem o botão:
 //               exportar: abre a tela e toca o botão de GERAR o arquivo (o mesmo da tela; não gasta nem manda nada);
@@ -33,18 +35,20 @@ const SINONIMOS = Object.freeze({
   exemplo: ['obra de exemplo', 'carregar exemplo', 'exemplo', 'demonstracao', 'obra modelo', 'testar o app', 'conhecer o app'],
   // Material
   pedir: ['pedir material', 'pedido de material', 'fazer pedido', 'fazer um pedido', 'novo pedido', 'pedido novo', 'pedir', 'encomendar material', 'falta material', 'acabou o material', 'mandar pedido'],
-  compras: ['compras', 'cotacao', 'cotacoes', 'cotar', 'cotar material', 'proposta', 'propostas', 'pedidos', 'meus pedidos', 'compras da obra', 'comparar precos', 'preco das lojas', 'acompanhar pedido', 'status do pedido', 'entrega', 'entregas', 'material chegou', 'chegada do material', 'conferir entrega'],
+  compras: ['compras', 'cotacao', 'cotacoes', 'cotar', 'cotar material', 'proposta', 'propostas', 'pedidos', 'meus pedidos', 'compras da obra', 'comparar precos', 'preco das lojas', 'acompanhar pedido', 'status do pedido', 'entrega', 'entregas', 'material chegou', 'chegada do material', 'conferir entrega', 'falta chegar', 'o que falta chegar', 'nao chegou', 'ainda nao chegou'],
   lista: ['lista de material', 'lista de materiais', 'lista da obra', 'material da obra', 'materiais da obra', 'relacao de material', 'levantamento de material', 'quantidade de material', 'o que a obra vai usar'],
   lojas: ['lojas', 'loja', 'fornecedor', 'fornecedores', 'deposito', 'depositos', 'loja de material', 'contato da loja', 'telefone da loja'],
   quantitativos: ['quantitativos', 'quantitativo', 'quantidades do projeto', 'levantamento de quantidades', 'quantidade do projeto'],
+  'quantidades-pela-planta': ['quantidades pela planta', 'atualizar quantidades', 'atualizar as quantidades', 'recalcular pela planta', 'medir pela planta', 'atualizar a lista pela planta', 'quantidade de parede', 'quantidade de piso', 'metragem de parede', 'metragem de piso', 'quanto de parede', 'quanto de piso'],
   // Equipe
   equipe: ['ver a equipe', 'minha equipe', 'equipe da obra', 'pedreiro', 'pedreiros', 'servente', 'serventes', 'funcionarios', 'funcionario', 'trabalhadores', 'mao de obra', 'quem trabalha', 'turma da obra', 'pessoal da obra', 'empreiteiro', 'diarista', 'diaristas', 'ajudante', 'ajudantes', 'mestre de obras', 'meu pagamento', 'quanto vou receber', 'quanto tenho para receber', 'minha diaria', 'cheguei', 'marcar meu dia'],
   presencas: ['presenca', 'presencas', 'marcar presenca', 'quem veio', 'quem veio hoje', 'chamada', 'ponto', 'bater ponto', 'bater o ponto', 'folha de ponto', 'cartao de ponto', 'quem faltou', 'dias trabalhados', 'dia trabalhado', 'frequencia', 'marcar o dia do pessoal'],
-  pagamentos: ['pagar o pessoal', 'pagar a peaozada', 'pagar os peoes', 'pagar peao', 'pagar o servente', 'pagar o empreiteiro', 'pagar a semana', 'acerto', 'acerto da semana', 'acertar com o pessoal', 'acertar o pessoal', 'diaria', 'diarias', 'pagar diaria', 'vale', 'vales', 'adiantamento', 'quanto pagar', 'salario', 'quinzena', 'pix do pessoal', 'pagamento do pessoal', 'folha de pagamento'],
+  pagamentos: ['pagar o pessoal', 'pagar a peaozada', 'pagar os peoes', 'pagar peao', 'pagar o servente', 'pagar o empreiteiro', 'pagar a semana', 'acerto', 'acerto da semana', 'acertar com o pessoal', 'acertar o pessoal', 'diaria', 'diarias', 'pagar diaria', 'vale', 'vales', 'adiantamento', 'quanto pagar', 'salario', 'quinzena', 'pix do pessoal', 'pagamento do pessoal', 'folha de pagamento', 'quanto devo', 'quanto eu devo', 'pagar o pedreiro', 'pix do pedreiro', 'pix do servente', 'vale do pedreiro', 'vale do servente', 'diaria do pedreiro', 'diaria do servente'],
   fechamento: ['fechar a semana', 'fechar semana', 'fechamento', 'fechamento da semana', 'fechamento de sexta', 'fechar sexta', 'relatorio da semana', 'resumo da semana', 'balanco da semana', 'semana fechada', 'semanas fechadas'],
   'fechamento-dia': ['dia do fechamento', 'hora do fechamento', 'mudar o dia do fechamento', 'trocar o dia do fechamento', 'dia de fechar'],
   // Dinheiro
   orcamento: ['orcamento', 'ver orcamento', 'orcamento da obra', 'quanto vai custar', 'custo da obra', 'custo total', 'valor da obra', 'preco da obra', 'quanto custa a obra', 'orcamento total', 'total da obra', 'estimativa de custo'],
+  detalhar: ['detalhar minha obra', 'detalhar a obra', 'detalhar obra', 'quero detalhar a obra', 'quero melhorar o orcamento', 'melhorar o orcamento', 'melhorar o preco', 'o preco ta muito por cima', 'preco muito por cima', 'preco muito alto', 'orcamento muito alto', 'orcamento muito caro', 'preco mais certo', 'orcamento mais certo', 'acertar o orcamento', 'responder perguntas da obra', 'perguntas da obra'],
   planilha: ['planilha', 'ver a planilha', 'planilha da obra', 'planilha de custo', 'planilha de custos', 'orcamento detalhado', 'lista de servicos', 'orcado e realizado', 'orcado realizado', 'orcado x realizado', 'custos da obra', 'gastos da obra', 'gasto', 'gastos', 'gastei', 'quanto gastei', 'quanto ja gastei', 'gastou', 'despesa', 'despesas', 'controle de gastos', 'tabela de custos'],
   previsto: ['previsto', 'previsto e realizado', 'cronograma previsto', 'previsto do mes', 'grafico do previsto', 'cronograma financeiro', 'desembolso', 'quanto vou gastar por mes'],
   fiscal: ['nota fiscal', 'notas fiscais', 'notas', 'nota', 'notas da obra', 'cupom', 'cupons', 'cupom fiscal', 'recibo', 'recibos', 'boleto', 'boletos', 'nf', 'nfe', 'nota de compra', 'nota pendente', 'notas que faltam', 'comprovante de compra'],
@@ -60,7 +64,10 @@ const SINONIMOS = Object.freeze({
   embutidos: ['canos e fios', 'embutidos', 'canos', 'cano', 'fiacao', 'encanamento', 'tubulacao', 'eletrica', 'hidraulica', 'conduite', 'foto dos canos', 'antes de fechar a parede'],
   // Projetos
   projetos: ['projeto', 'projetos', 'pranchas', 'prancha', 'planta baixa', 'planta', 'plantas', 'desenho', 'desenhos', 'projeto arquitetonico', 'projeto estrutural', 'projeto eletrico', 'projeto hidraulico'],
-  'planta-3d': ['planta 3d', '3d', 'maquete', 'maquete 3d', 'imagem 3d', 'video da obra', 'video', 'como vai ficar'],
+  planta: ['planta da casa', 'planta do app', 'planta da obra', 'desenhar a planta', 'desenho da casa', 'estudo da planta', 'opcoes de planta', 'planta completa', 'planta arquitetonica', 'divisao dos comodos', 'distribuicao dos comodos', 'como fica a divisao', 'planta em pdf', 'planta dxf', 'dxf', 'autocad', 'planta em png'],
+  'planta-3d': ['planta 3d', '3d', 'maquete', 'maquete 3d', 'imagem 3d', 'video da obra', 'video', 'como vai ficar',
+    // Junção da frente m5: com a função Planta ("planta da casa"), "planta 3d da casa" ficava empatada e ia para a Planta.
+    'planta 3d da casa', 'planta 3d da obra', '3d da casa', 'casa em 3d'],
   revisoes: ['revisao', 'revisoes', 'revisao de projeto', 'mudanca no projeto', 'mudancas do projeto', 'alteracao de projeto', 'aprovar revisao'],
   locais: ['locais', 'local', 'comodos', 'comodo', 'ambientes', 'partes da obra'],
   etapas: ['etapas', 'etapa', 'andamento', 'servicos', 'proxima etapa', 'fases', 'fase da obra', 'o que fazer'],
@@ -78,7 +85,15 @@ const SINONIMOS = Object.freeze({
     'estilo rustico', 'casa rustica', 'estilo mediterraneo', 'estilo toscano', 'estilo japones', 'estilo nordico',
     'estilo escandinavo', 'estilo industrial', 'estilo minimalista', 'casa minimalista', 'estilo tropical',
     'estilo portugues', 'estilo balines', 'estilo de arquitetura', 'estilos de arquitetura',
-    'inspiracao', 'inspiracoes', 'ideia de fachada', 'ideias de fachada', 'galeria de estilos', 'palavras de arquitetura'],
+    'inspiracao', 'inspiracoes', 'ideia de fachada', 'ideias de fachada', 'galeria de estilos', 'palavras de arquitetura',
+    // O nome de cada estilo com "casa" (conferência da junção A1, 07/12/2026): "casa estilo japonês" abre o balão com a
+    // ficha do estilo (js/nucleo/estilos.js, estiloPelaPalavra); com medida ou verbo de obra continua a calculadora.
+    'casa estilo japones', 'casa japonesa', 'casa estilo portugues', 'casa portuguesa', 'casa estilo balines', 'casa balinesa',
+    'casa estilo nordico', 'casa nordica', 'casa escandinava', 'casa estilo mediterraneo', 'casa mediterranea',
+    'casa estilo toscano', 'casa toscana', 'casa estilo minimalista', 'casa estilo industrial', 'casa industrial',
+    'casa estilo colonial', 'casa estilo americano', 'casa estilo fazenda', 'casa estilo praia', 'casa de praia',
+    'estilo casa de praia', 'casa estilo tropical', 'casa tropical', 'casa estilo rustico', 'casa estilo contemporaneo',
+    'casa contemporanea', 'casa estilo moderno', 'casa alpina', 'estilo alpino', 'estilo chale'],
   // Papéis
   documentos: ['documentacao', 'documentos', 'documento', 'alvara', 'habite se', 'habitese', 'prefeitura', 'licenca', 'licencas', 'art', 'rrt', 'cartorio', 'matricula', 'escritura', 'iptu', 'lembrete', 'lembretes', 'papelada da prefeitura'],
   arquivo: ['arquivo da obra', 'obra arquivada', 'obras fechadas', 'obras antigas', 'obras terminadas', 'arquivo'],
@@ -158,11 +173,29 @@ const ACOES = Object.freeze({
   },
 });
 
-/** Quem abre no lugar quando o papel não abre esta função. */
-const ALTERNATIVAS = Object.freeze({ cronograma: 'etapas', presencas: 'equipe', pagamentos: 'equipe' });
+// O "Detalhar a obra" (e os assuntos da barra: "telha térmica" abre no telhado) tem duas portas para a MESMA conversa
+// (js/telas/detalhar.js): com obra aberta, a da obra ('obra-<id>-detalhar'); sem obra, a da calculadora ('detalhar'),
+// de graça, com a regra da calculadora (criaObra). Uma aponta para a outra como alternativa, e a da obra não pede obra
+// para a barra (senão a barra para em "Escolha a obra antes, ou crie uma", que leva a uma ação paga).
+const ASSUNTOS_DO_DETALHAR = Object.freeze([
+  ['telhado', 'Detalhar a obra: telhado', ['telha termica', 'telha sanduiche', 'tipo de telha', 'qual telha', 'que telha usar', 'tipo de telhado', 'telha metalica', 'telha de barro', 'manta termica', 'cobertura do galpao'], 'o telhado'],
+  ['altura', 'Detalhar a obra: pé-direito (altura)', ['pe direito', 'pe direito alto', 'altura do pe direito', 'altura do galpao', 'teto alto', 'teto mais alto'], 'a altura'],
+  ['paredes', 'Detalhar a obra: paredes', ['tipo de parede', 'parede de bloco', 'parede de tijolo', 'fechamento do galpao', 'fechamento lateral'], 'as paredes'],
+  ['piso', 'Detalhar a obra: piso', ['tipo de piso', 'qual piso', 'escolher o piso', 'piso porcelanato', 'piso de porcelanato'], 'o piso'],
+  ['terreno', 'Detalhar a obra: terreno', ['terreno em declive', 'terreno inclinado', 'terreno em morro', 'chao fraco', 'solo fraco', 'tipo de terreno'], 'o terreno'],
+]);
+const SEM_OBRA_VAI_PARA = Object.freeze(Object.fromEntries([
+  ['detalhar', 'detalhar-calculadora'],
+  ...ASSUNTOS_DO_DETALHAR.map(([assunto]) => [`detalhar-${assunto}`, `detalhar-${assunto}-calculadora`]),
+]));
+const COM_OBRA_VAI_PARA = Object.freeze(Object.fromEntries(Object.entries(SEM_OBRA_VAI_PARA).map(([obra, calc]) => [calc, obra])));
+
+/** Quem abre no lugar quando o papel (ou a falta de obra) não abre esta função. */
+const ALTERNATIVAS = Object.freeze({ cronograma: 'etapas', presencas: 'equipe', pagamentos: 'equipe', ...SEM_OBRA_VAI_PARA, ...COM_OBRA_VAI_PARA });
 
 // Campos da regra de quem abre (os de js/grupos.js), copiados como estão.
-const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'aberta', 'criaObra', 'trabalha', 'semExemplo', 'pagaTijolos'];
+// `parte`: a chave da instalação que liga a função (js/instalacao.js, parteLigada); desligada, a função sai do índice.
+const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'aberta', 'criaObra', 'trabalha', 'semExemplo', 'pagaTijolos', 'parte', 'semObra'];
 
 function congelarAcoes(acoes) {
   if (!acoes) return undefined;
@@ -201,7 +234,8 @@ function entrada(fn, grupo, extra = {}) {
     tipo: 'funcao',
     ...regra,
     endereco: enderecoDa(fn),
-    precisaDeObra: Boolean(fn.sufixo || fn.casa || fn.especial === 'resumo'),
+    // Sem obra, o "Detalhar a obra" abre a conversa da calculadora (a alternativa): para a barra, não pede obra.
+    precisaDeObra: Boolean(fn.sufixo || fn.casa || fn.especial === 'resumo') && !Object.hasOwn(SEM_OBRA_VAI_PARA, fn.id),
     ...(ALTERNATIVAS[fn.id] ? { alternativa: ALTERNATIVAS[fn.id] } : {}),
     ...(ACOES[fn.id] ? { acoes: congelarAcoes(ACOES[fn.id]) } : {}),
     ...extra,
@@ -217,6 +251,12 @@ const EXTRAS = Object.freeze([
   { grupo: 'obras', fn: { id: 'inicio', nome: 'Tela inicial', icone: 'inicio', rota: 'inicio', palavras: ['tela inicial', 'inicio', 'voltar ao inicio', 'voltar para o inicio', 'pagina inicial', 'comeco'] } },
   { grupo: 'material', fn: { id: 'comprei', nome: 'Registrar compra', icone: 'caminhao', sufixo: 'comprei', pode: ['registrarCompra'], palavras: ['comprei', 'registrar compra', 'registrar uma compra', 'lancar compra', 'lancar a compra', 'anotar compra', 'ja comprei', 'paguei a loja'] } },
   { grupo: 'equipe', fn: { id: 'pagamentos-feitos', nome: 'Pagamentos feitos', icone: 'envelope', sufixo: 'equipe-pagamentos', pode: ['verFolha'], palavras: ['pagamentos feitos', 'o que ja paguei', 'quanto ja paguei', 'historico de pagamento', 'comprovantes de pagamento', 'recibos de pagamento'] } },
+  // A conversa "Detalhar a obra" já aberta na pergunta do assunto (js/telas/detalhar.js; mesma regra da função detalhar).
+  ...ASSUNTOS_DO_DETALHAR.map(([assunto, nome, palavras]) => ({ grupo: 'dinheiro', fn: { id: `detalhar-${assunto}`, nome, icone: 'balaoPergunta', sufixo: `detalhar-${assunto}`, pode: ['verPrecos', 'ajustarQuantidade', 'aprovarRevisao', 'publicarRevisao'], aberta: true, palavras } })),
+  // A mesma conversa sem obra aberta: a da calculadora (de graça; a pessoa só gasta se tocar "Criar a obra"). Mesmo nome
+  // e ícone: é a mesma conversa. A barra chega aqui pela alternativa da de cima.
+  { grupo: 'dinheiro', fn: { id: 'detalhar-calculadora', nome: 'Detalhar a obra', icone: 'balaoPergunta', rota: 'detalhar', criaObra: true, semObra: true, palavras: ['detalhar a conta da calculadora'] } },
+  ...ASSUNTOS_DO_DETALHAR.map(([assunto, nome, , oQue]) => ({ grupo: 'dinheiro', fn: { id: `detalhar-${assunto}-calculadora`, nome, icone: 'balaoPergunta', rota: `detalhar-${assunto}`, criaObra: true, semObra: true, palavras: [`detalhar ${oQue} na calculadora`] } })),
   { grupo: 'mais', fn: { id: 'tijolos-planos', nome: 'Planos', icone: 'tijolos', rota: 'tijolos-planos', pagaTijolos: true, palavras: ['planos', 'plano', 'ver os planos', 'assinatura', 'assinar', 'plano mensal', 'plano anual', 'renovar o plano'] } },
   { grupo: 'mais', fn: { id: 'tijolos-comprar', nome: 'Comprar Tijolos do app', icone: 'tijolos', rota: 'tijolos-comprar', pagaTijolos: true, palavras: ['comprar tijolos do app', 'comprar tijolo do app', 'comprar creditos', 'comprar credito', 'recarga', 'recarregar', 'colocar credito', 'mais tijolos do app'] } },
 ]);
@@ -254,6 +294,15 @@ export const COMANDOS = Object.freeze([
   ...EXTRAS.map(({ grupo, fn }) => entrada(fn, grupo, { especial: fn.especial })),
   ...GRUPOS.map(entradaDoGrupo),
 ]);
+
+/**
+ * O índice só com as funções ligadas nesta instalação (a Planta 3D sai com a chave desligada).
+ * @param {(parte: string) => boolean} ligada js/instalacao.js, parteLigada
+ */
+export function comandosLigados(ligada) {
+  const liga = typeof ligada === 'function' ? ligada : () => true;
+  return COMANDOS.filter((c) => !c.parte || liga(c.parte));
+}
 
 /** A entrada pela chave (ou null). */
 export function comandoDaChave(chave) {

@@ -9,7 +9,8 @@
     { "campo": "area", "rotulo": "Área do espelho d'água", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 4, "maximo": 150 },
     { "campo": "largura", "rotulo": "Largura da piscina", "tipo": "numero", "unidade": "m", "minimo": 1.5, "maximo": 15 },
     { "campo": "comprimento", "rotulo": "Comprimento da piscina", "tipo": "numero", "unidade": "m", "minimo": 2, "maximo": 30 },
-    { "campo": "prainha", "rotulo": "Prainha (parte rasa para sentar)", "tipo": "sim-nao", "padrao": false }
+    { "campo": "prainha", "rotulo": "Prainha (parte rasa para sentar)", "tipo": "sim-nao", "padrao": false },
+    { "campo": "fundura", "rotulo": "Fundura da piscina", "tipo": "numero", "unidade": "m", "padrao": 1.4, "minimo": 0.6, "maximo": 3 }
   ],
   "perguntas": [
     { "campo": "largura", "texto": "Qual é a largura da piscina, em metros?", "dispensa": "area" },
@@ -18,7 +19,7 @@
   "derivados": {
     "perimetro": "se(largura * comprimento > 0, 2 * (largura + comprimento), 4.2 * raiz(area))",
     "areaPrainha": "se(prainha, max(3, area * 0.15), 0)",
-    "revestir": "area + areaPrainha + perimetro * 1.4",
+    "revestir": "area + areaPrainha + perimetro * fundura",
     "entorno": "perimetro * 1.2 + 4"
   },
   "locais": [
@@ -28,7 +29,7 @@
   ],
   "etapas": [
     { "servico": "servicos-preliminares", "ordem": 1, "onde": ["entorno"], "medida": "area * 2" },
-    { "servico": "escavacao", "ordem": 2, "onde": ["piscina"], "medida": "(area + areaPrainha) * 1.2" },
+    { "servico": "escavacao", "ordem": 2, "onde": ["piscina"], "medida": "(area + areaPrainha) * 1.2 * fundura / 1.4" },
     { "servico": "piscina", "ordem": 3, "onde": ["piscina"], "medida": "area + areaPrainha" },
     { "servico": "filtragem", "ordem": 4, "onde": ["maquinas"], "medida": "1" },
     { "servico": "eletrica-tubulacao", "ordem": 4, "onde": ["maquinas"], "medida": "3" },

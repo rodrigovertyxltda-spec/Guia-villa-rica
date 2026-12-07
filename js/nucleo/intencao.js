@@ -5,7 +5,7 @@
 // perguntaDeNumero, sobre o índice js/comandos.js) e passa as leituras aqui.
 // Puro: roda também no Node (testes de unidade).
 
-import { RESUMO_DOS_TIPOS } from './estimador.js';
+import { RESUMO_DOS_TIPOS, TIPOS_SEM_MODELO } from './estimador.js';
 
 /** Texto sem acento, em minúsculas e com um espaço só entre as palavras. */
 export function textoSimples(texto) {
@@ -18,6 +18,102 @@ const COMECO_DE_PERGUNTA = /^(quanto|quantos|quantas|qual|quais|como|onde|quando
 const VERBO_DE_PEDIDO = /\b(preciso|precisa|precisamos|precisando|manda|mande|mandar|mandem|traz|traga|tragam|trazer|pede|pedir|peca|pedido|compra|comprar|compre|falta|faltando|faltou|acabou|acabando|entrega|entregar)\b/;
 // Palavras de obra nova ("quero construir", "vou fazer uma casa", "reforma da cozinha").
 const VERBO_DE_OBRA = /\b(construir|construcao|construindo|levantar|erguer|reformar|reforma|ampliar|ampliacao|obra nova|nova obra|quero fazer|vou fazer|fazer uma|fazer um)\b/;
+
+// ── Pergunta de custo de uma obra (conferência do Painel da obra, I-4; a junção A1 de 07/12/2026 já usava) ──
+// A palavra de custo da pergunta ("custa", "fica", "valor"...; a primeira depois de "quanto", "qual"...).
+const PALAVRA_DE_CUSTO = /\b(custa|custaria|custam|custo|custos|fica|ficaria|sai|sairia|preco|valor|orcamento|gasto|gastaria|gastar|gasta)\b/;
+// Pergunta de custo ("quanto custa uma casa de 8 x 10", "quanto fica um muro de 30 metros").
+const PERGUNTA_DE_CUSTO = new RegExp(`^(quanto|quantos|qual|quais)\\b.*${PALAVRA_DE_CUSTO.source}`);
+// Medida ou padrão da obra na frase (o que a calculadora usa).
+const MEDIDA_OU_PADRAO = /\d|\b(simples|economico|economica|popular|medio|media|alto|alta|luxo)\b/;
+// Medida da obra ("8 x 10", "80 m²", "30 metros") ou padrão de acabamento dito com a palavra "padrão": vale mesmo
+// quando o leitor de pedido achou item da lista ("padrão" também é o kit de entrada de energia; "quartos", a janela).
+const MEDIDA_DA_OBRA = /\d\s*(?:x|por)\s*\d|\d\s*(?:m2|m²|m|metros?)\b|\bpadrao\s+(?:de\s+acabamento\s+)?(?:economico|simples|popular|baixo|medio|normal|alto|luxo|fino)\b|\b(?:baixo|medio|alto)\s+padrao\b/;
+// "3d" e "2d" ("ver o 3d da casa", "planta 3d"): o número colado ao "d" não é medida (reconferência do I-6).
+const EM_3D = /\b[23]\s?d\b/g;
+
+// ── Pergunta de custo da obra mesma, não de uma parte dela (reconferência do I-4, 07/12/2026) ──
+// "quanto custa o piso de uma casa de 80 m²" pede o preço do piso: a calculadora daria a faixa da casa inteira.
+// O que pode ficar entre a palavra de custo e o tipo da obra sem mudar a pergunta: ligação, "construir", "mais ou
+// menos", "hoje", padrão e medida ("quanto custa pra construir uma casa", "qual o valor de uma casa"). Qualquer outra
+// palavra ali (piso, cimento, mão de obra, reboco, telhado, tijolo, fiação...) é uma parte da obra.
+const LIGACAO_ATE_O_TIPO = new Set([
+  'o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas', 'de', 'do', 'da', 'dos', 'das', 'no', 'na', 'nos', 'nas', 'num', 'numa',
+  'em', 'pra', 'pro', 'pras', 'pros', 'para', 'por', 'pelo', 'pela', 'com', 'e', 'que', 'eu', 'me', 'mim', 'gente',
+  'voce', 'vc', 'mais', 'ou', 'menos', 'aproximadamente', 'media', 'medio', 'hoje', 'dia', 'atualmente', 'total', 'tudo',
+  'toda', 'todo', 'inteira', 'inteiro', 'completa', 'completo', 'minha', 'meu', 'essa', 'esse', 'esta', 'este', 'nova', 'novo',
+  'fazer', 'faz', 'construir', 'construcao', 'levantar', 'erguer', 'reformar', 'reforma', 'ampliar', 'ampliacao', 'obra',
+  'vai', 'vou', 'iria', 'ia', 'seria', 'sera', 'custar', 'gastar', 'ficar', 'sair', 'padrao', 'simples', 'economico',
+  'economica', 'popular', 'alto', 'alta', 'luxo', 'baixo', 'normal', 'fino', 'acabamento', 'x', 'm', 'm2', 'm²', 'metros',
+  'quadrados', 'custa', 'custaria', 'custo', 'fica', 'ficaria', 'sai', 'sairia', 'preco', 'valor', 'orcamento', 'gasto',
+  'gastaria', 'gasta', 'so', 'somente', 'apenas', 'mesmo',
+]);
+// Uma parte dita depois do tipo: "casa de 80 m² só a mão de obra", "muro de 30 metros só o reboco", "de mão de obra",
+// "sem o material".
+const SO_UMA_PARTE = /\b(?:so|somente|apenas)\s+(?:(?:o|a|os|as|um|uma|de|do|da|dos|das|com|no|na|pra|para|pelo|pela)\s+)*([a-z]+)/;
+const SEM_A_PARTE = /\b(?:de|em|sem|so|somente|apenas)\s+(?:a\s+|o\s+)?mao de obra\b|\b(?:em|sem|so|somente|apenas)\s+(?:o\s+|os\s+)?materia(?:l|is)\b/;
+
+/** As palavras do tipo que o leitor da frase achou (as mesmas de `interpretar`, sem acento). */
+function palavrasDoTipo(tipo) {
+  const resumo = RESUMO_DOS_TIPOS.find((r) => r.tipo === tipo);
+  const palavras = resumo ? [...resumo.palavras] : [];
+  for (const outro of TIPOS_SEM_MODELO) {
+    for (const junto of outro.comPalavra || []) if (junto.tipo === tipo) palavras.push(...outro.palavras, ...junto.palavras);
+  }
+  return palavras.map((p) => textoSimples(p)).filter(Boolean);
+}
+
+/** Onde começa a primeira palavra do tipo no texto, a partir de `desde` (-1: não está). */
+function inicioDoTipo(t, palavras, desde = 0) {
+  let melhor = -1;
+  for (const palavra of palavras) {
+    const achar = new RegExp(`(?:^|[^a-z0-9])(${palavra.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=$|[^a-z0-9])`, 'g');
+    achar.lastIndex = desde;
+    const m = achar.exec(t);
+    if (!m) continue;
+    const inicio = m.index + m[0].length - m[1].length;
+    if (melhor < 0 || inicio < melhor) melhor = inicio;
+  }
+  return melhor;
+}
+
+/**
+ * A pergunta de custo é da obra mesma ("quanto custa pra construir uma casa de 80 m²") e não de uma parte dela
+ * ("quanto custa o piso de uma casa de 80 m²", "quanto gasta de cimento numa casa", "casa de 80 m² só a mão de
+ * obra"). Sem achar a palavra do tipo no texto, vale a leitura da frase (é da obra).
+ */
+function perguntaDaObraMesma(t, tipo) {
+  if (SEM_A_PARTE.test(t)) return false;
+  const palavras = palavrasDoTipo(tipo);
+  const custo = PALAVRA_DE_CUSTO.exec(t);
+  const depoisDoCusto = custo ? custo.index + custo[0].length : 0;
+  let comecoDoTrecho = depoisDoCusto;
+  let fimDoTrecho = inicioDoTipo(t, palavras, depoisDoCusto);
+  if (fimDoTrecho < 0) {
+    // "quanto a casa de 80 m² custa": o tipo vem antes da palavra de custo; o trecho é o que vem antes do tipo.
+    fimDoTrecho = inicioDoTipo(t, palavras, 0);
+    comecoDoTrecho = (COMECO_DE_PERGUNTA.exec(t) || [''])[0].length;
+  }
+  if (fimDoTrecho >= 0) {
+    const trecho = t.slice(comecoDoTrecho, Math.max(comecoDoTrecho, fimDoTrecho)).split(/[^a-z0-9²]+/).filter(Boolean);
+    if (trecho.some((p) => !LIGACAO_ATE_O_TIPO.has(p) && !/^\d+$/.test(p))) return false;
+  }
+  // "só o reboco", "só a mão de obra": depois do "só" vem uma parte, não o tipo.
+  const so = SO_UMA_PARTE.exec(t);
+  if (so && !palavras.some((p) => p.split(' ')[0] === so[1])) return false;
+  return true;
+}
+
+/**
+ * A partir de quanto a função pedida ganha da leitura do pedido (conferência do Painel da obra, 06/12/2026): o
+ * sinônimo explica todas as palavras do texto ("ver em 3d", "registrar uma compra") e a nota chega a esta.
+ */
+export const NOTA_QUE_GANHA_DO_PEDIDO = 80;
+/**
+ * Quando o leitor de pedido achou um item da lista da obra ("registrar" virou "Registro"), a função só ganha com o
+ * sinônimo de duas palavras ou mais (nota de 90 para cima): "tijolo", "guia" e "folha" sozinhos continuam pedido.
+ */
+export const NOTA_QUE_GANHA_DA_LISTA = 90;
 
 // Medida de obra dita com o tipo ("casa de 80 m²", "2 quartos", "padrão médio", "galpão de 10 x 20"): a frase descreve
 // a obra, mesmo que palavras dela casem com itens da lista da obra atual ("80 m²" de terra, "2" janelas).
@@ -85,6 +181,49 @@ const PAGOU = /\b(?:comprei|compramos|paguei|pagamos)\b/;
 
 // A função "Quanto custa a sua obra" do índice (js/comandos.js): a frase de obra vai direto para a calculadora.
 const FUNCAO_DA_CALCULADORA = 'calculadora';
+// Funções cujo sinônimo já é o próprio tipo da obra ("casa americana", "casa colonial" de Estilos de casa): abrem só
+// quando o sinônimo explica a frase inteira (cobertura 1), não pela regra da "planta da casa" (junção A2, 07/12/2026).
+const FUNCOES_DO_PROPRIO_TIPO = new Set(['estilos']);
+
+// ── Achados da conferência da junção A2 (07/12/2026) ──
+// "vídeo" na frase ("chamar um engenheiro por vídeo", "fazer um vídeo da obra"): vídeo está fora do MVP (chave
+// `planta3d`, que também guarda os vídeos). A barra responde que a função não faz parte desta versão, em vez de ler
+// "vídeo" como "vidro" ou como obra nova.
+const VIDEO = /\bvideos?\b/;
+
+/**
+ * O texto fala de vídeo? (sem acento: "vídeo", "video", "vídeos")
+ * @param {string} texto
+ * @returns {boolean}
+ */
+export function falaDeVideo(texto) {
+  return VIDEO.test(textoSimples(texto));
+}
+
+// "mão de obra" dita na pergunta ("quanto cobrar de mão de obra num banheiro de 4 m²", "qual o valor da mão de obra
+// pra uma casa de 80 m²"). A pergunta de custo pode usar "cobrar" ("quanto cobrar", "quanto cobro").
+const MAO_DE_OBRA = /\b(?:(?:so|somente|apenas)\s+)?(?:(?:de|da|a|em|pela|na)\s+)?mao de obra\b/g;
+const PERGUNTA_DE_COBRAR = /^(quanto|quantos|qual|quais)\b.*\b(cobrar|cobro|cobra|cobram|cobraria)\b/;
+
+/**
+ * A pergunta é do custo da MÃO DE OBRA de uma obra com o tipo e a medida ("quanto cobrar de mão de obra num banheiro
+ * de 4 m²", "quanto custa a mão de obra de um muro de 30 metros"): a calculadora responde com a parte da mão de obra
+ * (achado da conferência da junção A2: antes a pergunta ia para "Escolha a obra antes", sem número). Fora isso, a mesma
+ * regra da pergunta de custo da obra mesma: "quanto custa o piso de uma casa de 80 m²" continua pergunta.
+ * @param {string} texto
+ * @param {string|null} tipoDaObra o tipo que o leitor da frase achou (interpretar)
+ * @returns {boolean}
+ */
+export function perguntaDaMaoDeObra(texto, tipoDaObra) {
+  const t = textoSimples(texto);
+  if (!t || typeof tipoDaObra !== 'string' || !tipoDaObra) return false;
+  if (!/\bmao de obra\b/.test(t)) return false;
+  if (!PERGUNTA_DE_CUSTO.test(t) && !PERGUNTA_DE_COBRAR.test(t)) return false;
+  // Sem a "mão de obra" (e com "cobrar" lido como palavra de custo), a frase tem que ser a pergunta da obra mesma.
+  const semAParte = t.replace(MAO_DE_OBRA, ' ').replace(/\b(cobrar|cobro|cobra|cobram|cobraria)\b/g, 'custa').replace(/\s+/g, ' ').trim();
+  if (!MEDIDA_DA_OBRA.test(semAParte.replace(EM_3D, ' '))) return false;
+  return perguntaDaObraMesma(semAParte, tipoDaObra);
+}
 
 /** Tipos que a barra entende. null: não deu para saber (a tela pergunta "O que você quer fazer?"). */
 export const INTENCOES = Object.freeze(['obra', 'pedido', 'pergunta', 'compra', 'abrir']);
@@ -109,7 +248,10 @@ export function atalhosDoTexto(texto) {
  * Diz o que a pessoa quer com o texto, pelas regras do app.
  * - abrir: o texto pede uma função do app ou um número da obra e não é pedido (nenhuma linha) nem obra nova (nenhum
  *   tipo); ou o sinônimo da função explica a frase inteira (`funcao.cobertura` 1), sem verbo de obra nem medida da
- *   obra, mesmo que o leitor da frase ache um tipo ("Estilos de casa", "casa americana");
+ *   obra, mesmo que o leitor da frase ache um tipo ("Estilos de casa", "casa americana"); também quando o sinônimo da
+ *   função explica o texto inteiro com nota de NOTA_QUE_GANHA_DO_PEDIDO para cima (NOTA_QUE_GANHA_DA_LISTA quando a
+ *   linha do pedido é item da lista da obra) ("ver em 3d"), e quando o texto tem a função e o tipo da obra mas não tem
+ *   medida, padrão nem palavra de obra nova ("planta da casa", "ver o 3d da casa": o "3d" não é medida);
  * - pergunta: termina com "?" ou começa com palavra de pergunta;
  * - compra: começa com "comprei" (compra já feita), ou tem "comprei"/"paguei" e o leitor de pedido achou linha;
  * - pedido: tem verbo de pedido e o leitor de pedido achou linha; ou a quantidade vem antes de "de <material>", sem
@@ -125,11 +267,15 @@ export function atalhosDoTexto(texto) {
  * - obra também quando o texto fala da área de lazer do resto do terreno ("quero um jardim e uma ducha"; a lista
  *   fechada de dados/lazer.json, lida por calculadora.lerLazerDaFrase) e não pede item da lista da obra (decisão do
  *   dono, 06/12/2026): a calculadora da tela inicial recebe;
+ * - obra (antes da pergunta): pergunta de custo com o tipo da obra e a medida ou o padrão ("quanto custa uma casa de
+ *   8 x 10 padrão médio"), quando é da obra mesma e não de uma parte dela ("quanto custa o piso de uma casa de 80 m²"
+ *   e "casa de 80 m² só a mão de obra" ficam pergunta); sem obra (semObra), também sem a medida;
  * @param {{linhasDoPedido?: Array<{item?: string|null}>, tipoDaObra?: string|null, citado?: string,
- *   funcao?: object|null, lazer?: boolean}} [leituras]
+ *   funcao?: object|null, lazer?: boolean, semObra?: boolean}} [leituras]
  *   linhasDoPedido: linhas de lerPedidoEscrito; tipoDaObra e citado: da leitura da frase (interpretar); funcao: a
- *   função ou o número da obra que o texto pede (js/nucleo/comandos.js; a tela passa a primeira, ou null), com
- *   `cobertura` (0 a 1) quando vem de lerComando
+ *   função ou o número da obra que o texto pede (js/nucleo/comandos.js; a tela passa a primeira, ou null; com `nota`,
+ *   `cobertura` (0 a 1) e `chave` de lerComando); semObra: a pessoa não tem obra aberta (a pergunta de custo sem
+ *   medida vai para a calculadora)
  * @returns {'obra'|'pedido'|'pergunta'|'compra'|'abrir'|null}
  */
 export function entenderIntencao(texto, leituras = {}) {
@@ -140,25 +286,55 @@ export function entenderIntencao(texto, leituras = {}) {
   const citado = typeof leituras.citado === 'string' && leituras.citado.trim() ? leituras.citado : '';
   const funcao = leituras.funcao && typeof leituras.funcao === 'object' ? leituras.funcao : null;
   const lazer = leituras.lazer === true;
+  const semObra = leituras.semObra === true;
+  const daLista = linhas.some((l) => typeof l.item === 'string' && l.item);
+  const constroi = VERBO_DE_OBRA.test(t);
+  // Para medir, sem o "3d" ("ver o 3d da casa" não traz medida).
+  const semO3d = t.replace(EM_3D, ' ');
   // "quero ver a planilha", "quanto gastei esse mês?": a função ganha da pergunta, mas não do pedido nem da obra nova.
   if (funcao && !linhas.length && !tipo && !lazer) return 'abrir';
+  // "ver em 3d", "registrar uma compra": o sinônimo da função explica o texto inteiro, com nota alta; a linha que o
+  // leitor de pedido tirou dessas mesmas palavras ("3 un de Ver", "1 un de Registro") não é o que a pessoa pediu.
+  const explicaTudo = funcao && !tipo && !lazer && Number(funcao.cobertura) === 1;
+  if (explicaTudo && Number(funcao.nota) >= (daLista ? NOTA_QUE_GANHA_DA_LISTA : NOTA_QUE_GANHA_DO_PEDIDO)) return 'abrir';
   // "Estilos de casa", "casa americana", "quero ver estilos de casa": o sinônimo da função explica todas as palavras
   // que contam da frase (cobertura 1, js/nucleo/comandos.js), então o "casa" é do nome da função, não obra nova. Com
   // verbo de obra ("quero fazer uma casa americana") ou medida da obra ("casa americana de 2 quartos"), é obra.
   // A calculadora fica de fora: "calcular casa" já vai para ela como obra, com o tipo marcado. A frase da área de
   // lazer (jardim, ducha...) continua indo para a calculadora, como na regra de cima.
   if (funcao && !linhas.length && !lazer && funcao.cobertura >= 1 && funcao.chave !== FUNCAO_DA_CALCULADORA
-    && !VERBO_DE_OBRA.test(t) && !temMedidaDaObra(t, tipo)) return 'abrir';
+    && !constroi && !temMedidaDaObra(t, tipo)) return 'abrir';
+  // "quanto custa uma casa de 2 quartos 8 x 10 padrão médio": pergunta de custo com o tipo e a medida (ou o padrão)
+  // vai para a calculadora, que dá a faixa de custo. Só quando a pergunta é da obra mesma: "quanto custa o piso de
+  // uma casa de 80 m²" e "casa de 80 m² só a mão de obra" ficam pergunta (a faixa da obra inteira não responde).
+  // Sem obra nenhuma (junção A1, 07/12/2026), também sem a medida ("quanto custa pra fazer uma churrasqueira", "quanto
+  // fica uma reforma de banheiro", "quanto custa a área de lazer"): a calculadora abre no tipo e pede a medida, em vez
+  // de "Escolha a obra antes". Vem antes da regra da "planta da casa" (abaixo), para a pergunta de custo sem obra
+  // não abrir outra função.
+  if (PERGUNTA_DE_CUSTO.test(t) && (tipo || (lazer && semObra))) {
+    const comMedida = MEDIDA_DA_OBRA.test(semO3d) || (!daLista && MEDIDA_OU_PADRAO.test(semO3d));
+    // Sem obra, sem medida: só quando nenhuma linha é material certo ("quanto custa 10 sacos de cimento" é do material);
+    // o leitor do pedido lê "uma casa" e "churrasqueira" (tijolo refratário, a conferir) como linhas fora da lista.
+    const materialCerto = linhas.some((l) => (typeof l.item === 'string' && l.item) || (typeof l.material === 'string' && l.material && !l.confira));
+    const semObraSemMaterial = semObra && !materialCerto;
+    if (tipo && (comMedida || semObraSemMaterial) && perguntaDaObraMesma(t, tipo)) return 'obra';
+    if (!tipo && lazer && semObraSemMaterial) return 'obra';
+  }
+  // "planta da casa", "fotos da casa", "orçamento do sobrado": a função e o tipo da obra, sem medida, sem padrão e sem
+  // palavra de obra nova. É a função (a calculadora fica para quem dá a medida). A função "calculadora" não entra:
+  // "quanto custa uma casa padrão alto" preenche a calculadora.
+  // O "3" de "3d" não conta como medida ("ver o 3d da casa", "planta 3d da casa": a Planta 3D).
+  // Estilos de casa fica de fora: em "casa americana com piscina" o "casa" do sinônimo é o tipo da obra (é obra).
+  if (funcao && tipo && !lazer && !daLista && !constroi && !MEDIDA_OU_PADRAO.test(semO3d) && funcao.chave !== FUNCAO_DA_CALCULADORA
+    && !FUNCOES_DO_PROPRIO_TIPO.has(funcao.chave)) return 'abrir';
   if (/\?$/.test(t) || COMECO_DE_PERGUNTA.test(t)) return 'pergunta';
   if (COMPRA_FEITA.test(t)) return 'compra';
   const pede = VERBO_DE_PEDIDO.test(t);
-  const constroi = VERBO_DE_OBRA.test(t);
   const medida = Boolean(tipo) && temMedidaDaObra(t, tipo);
   // "Paguei" no meio da frase é compra feita, menos quando a frase descreve uma obra nova ("quero construir uma casa
   // de 80 m² ... paguei o sinal"): aí continua "obra".
   if (PAGOU.test(t) && linhas.length && !(tipo && (constroi || medida))) return 'compra';
   if (pede && linhas.length) return 'pedido';
-  const daLista = linhas.some((l) => typeof l.item === 'string' && l.item);
   // "30 m² de piso para a garagem", "2 m³ de areia para o muro": a quantidade vem antes de "de <material>" e todas as
   // linhas são da lista da obra. É pedido, mesmo citando um tipo de obra (reconferência do Marco 4). Com a medida
   // junto da palavra do tipo ("laje de 50 m² de concreto", "muro de 30 metros de tijolo"), continua sendo a obra.

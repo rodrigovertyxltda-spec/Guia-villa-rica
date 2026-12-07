@@ -43,7 +43,7 @@
       "custo": 50,
       "custoAssinante": 50,
       "nome": "Planta 3D",
-      "descricao": "Planta 3D ilustrativa, até 3 tentativas. Sempre em Tijolos do app, com ou sem plano."
+      "descricao": "Planta 3D: 50 Tijolos do app por obra. O app desenha a obra em 3D a partir da opção de planta escolhida; girar, trocar de opção, mudar as medidas ou abrir de novo não gasta outra vez. Sempre em Tijolos do app, com ou sem plano."
     },
     "video": {
       "custo": 200,
@@ -62,10 +62,9 @@
     "projeto": {
       "custo": 30,
       "custoAssinante": 30,
-      "nome": "Planta arquitetônica",
-      "descricao": "Planta arquitetônica da obra, para conferir com o profissional. Sempre em Tijolos do app, com ou sem plano.",
-      "soDepoisDaPrimeiraCompra": true,
-      "emBreve": true
+      "nome": "Planta completa (PDF, DXF e PNG)",
+      "descricao": "Planta completa com PDF, DXF e PNG: 30 Tijolos do app por obra. Paredes, portas, janelas, cotas e quadro de áreas da opção escolhida; trocar de opção, espelhar, mudar as medidas ou abrir de novo não gasta outra vez. Sempre em Tijolos do app, com ou sem plano.",
+      "soDepoisDaPrimeiraCompra": true
     },
     "leituraIA": {
       "custo": 2,
@@ -119,7 +118,7 @@
       "incluso": [
         "100 Tijolos do app a cada ciclo de 30 dias, no lugar dos 50 grátis (no anual, 12 ciclos). Não acumulam: o que sobra vence no fim do ciclo e entram 100 novos",
         "Sem gastar Tijolos do app, com uso justo por ciclo: orçamento de obra nova (estimativa), fechamento de toda sexta, material do mês, cotação pelo seu WhatsApp e leitura por IA (nota e lista por foto)",
-        "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D, vídeo por IA e planta arquitetônica (em breve)",
+        "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D (50 por obra), vídeo por IA e planta arquitetônica (30 por obra)",
         "Passou do uso justo: a ação gasta Tijolos do app como para quem não tem plano, e o app pergunta antes",
         "Uso justo e Tijolos do app do plano renovam a cada 30 dias desde a liberação do plano"
       ],
@@ -151,7 +150,7 @@
       "id": "maior",
       "nome": "Plano Construtor",
       "tijolosPorMes": 200,
-      "plantas3d": 2,
+      "plantas3d": 0,
       "logoNoRelatorio": true,
       "limites": {
         "estimativa": 10,
@@ -168,7 +167,7 @@
     "Com o Plano Obra entram 100 Tijolos do app a cada ciclo de 30 dias desde a liberação do plano, no lugar dos 50 grátis. Eles também não acumulam.",
     "Tijolos do app comprados (avulsos) nunca vencem. O app gasta primeiro os do mês e depois os comprados.",
     "No plano, orçamento de obra nova, fechamento de sexta, material do mês, cotação pelo seu WhatsApp e leitura por IA saem sem gastar Tijolos do app, com uso justo por ciclo. Passou do uso justo, a ação gasta Tijolos do app como para quem não tem plano, e o app pergunta antes.",
-    "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D, vídeo por IA e planta arquitetônica.",
+    "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D, vídeo por IA e planta arquitetônica. A planta arquitetônica (planta completa com PDF, DXF e PNG) e a planta 3D gastam uma vez por obra.",
     "Leitura por IA (nota ou lista por foto): só gasta quando a IA respondeu. Sem IA, ou se ela não conseguiu ler, nada é usado. Frase e pedido escrito ou falado não gastam.",
     "O uso justo é do titular da obra: soma todas as obras dele e tudo o que as pessoas convidadas fazem. O gasto de quem é convidado sai dos Tijolos do app do titular, na mesma ordem.",
     "Cotação pelo app, vídeo por IA e planta arquitetônica só depois da primeira compra de Tijolos do app ou de plano.",
@@ -188,5 +187,22 @@
     "Se você contestar a compra com o banco do cartão, o saldo e o plano ficam parados até a resposta.",
     "Mudança de preço é avisada com 30 dias de antecedência; quem já pagou mantém o preço até o fim do período pago.",
     "Quem tem um plano antigo, que saiu da venda, continua com ele até o fim do que pagou."
+  ],
+  "textosSemParte": [
+    {
+      "parte": "planta3d",
+      "texto": "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D (50 por obra), vídeo por IA e planta arquitetônica (30 por obra)",
+      "sem": "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app e planta arquitetônica (30 por obra)"
+    },
+    {
+      "parte": "planta3d",
+      "texto": "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D, vídeo por IA e planta arquitetônica. A planta arquitetônica (planta completa com PDF, DXF e PNG) e a planta 3D gastam uma vez por obra.",
+      "sem": "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app e planta arquitetônica. A planta arquitetônica (planta completa com PDF, DXF e PNG) gasta uma vez por obra."
+    },
+    {
+      "parte": "planta3d",
+      "texto": "Cotação pelo app, vídeo por IA e planta arquitetônica só depois da primeira compra de Tijolos do app ou de plano.",
+      "sem": "Cotação pelo app e planta arquitetônica só depois da primeira compra de Tijolos do app ou de plano."
+    }
   ]
 }

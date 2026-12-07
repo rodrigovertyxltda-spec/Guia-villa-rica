@@ -105,6 +105,7 @@
   --ok: #0B6B45;
   --alerta: #7A4E00;
   --perigo: #B3261E;
+  --sobre-perigo: #FFFFFF; /* texto sobre --perigo (saldo de Tijolos do app zerado): 6,5:1 */
   --sombra: 0 8px 24px rgba(40, 40, 45, 0.10);
   --sombra-cartao: 0 1px 0 #DDD9D2;
   --borda-cartao: 0 solid transparent;
@@ -133,7 +134,8 @@
   --az-projetos: #DAE3F4; --cheio-projetos: #2F64C2; --x-projetos: #F2B21B;
   --az-papeis: #DAD9D7; --cheio-papeis: #A6A49F; --x-papeis: #F2B21B;
   --az-mais: #EAE1FB; --cheio-mais: #8A5BE6; --x-mais: #F2B21B;
-  --az-tipo: #F2F0EC; --cheio-tipo: #E4E0D8; --x-tipo: #C4583A;
+  /* Miolo dos tipos mais escuro que o azulejo e que o chip escolhido (#E4E0D8 sumia: 1,09 e 1,16). */
+  --az-tipo: #F2F0EC; --cheio-tipo: #CFC8BA; --x-tipo: #C4583A;
   --cheio-tijolo: #CC5B3A; --x-tijolo: #F2B21B;
   --cheio-neutro: #F2B21B; --x-neutro: #C9480F;
 }
@@ -189,6 +191,7 @@
   --ok: #5CC48A;
   --alerta: #FFB84D;
   --perigo: #FF8A93;
+  --sobre-perigo: #151A1B; /* texto sobre --perigo no escuro: 7,7:1 */
   --sombra: 0 0 0 transparent;
   --sombra-cartao: none;
   --borda-cartao: 1px solid #353D40;
@@ -441,6 +444,23 @@ svg {
 .topo-titulos {
   flex: 1 1 0;
   min-width: 0;
+}
+/* O símbolo da função da tela, ao lado do título, no azulejo da cor do grupo (cara nova, 06/12/2026). Voltar e início
+   continuam com 48 px (a regra do app) e mais juntos, para sobrar lugar ao título em 360 px. */
+.topo-simbolo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  margin: 0 2px;
+}
+.topo-simbolo .icone { width: 22px; height: 22px; }
+.topo-linha { gap: 4px; padding-left: 6px; padding-right: 10px; }
+.topo-linha .chip-tijolos { padding: 0 10px 0 8px; }
+/* Com o saldo na mesma linha (telas sem a faixa da obra), o título fica um pouco menor para uma palavra longa
+   ("Configurações") caber inteira; em 360 px o símbolo sai (o título diz a tela). */
+.topo-linha:has(.chip-tijolos):has(.topo-simbolo) .topo-titulo { font-size: 1.1rem; }
+@media (max-width: 374px) {
+  .topo-linha:has(.chip-tijolos) .topo-simbolo { display: none; }
 }
 /* Nome da obra no topo: até duas linhas (em 360 px um nome de 30 letras não cabe em uma). */
 .topo-obra {
@@ -784,6 +804,12 @@ svg {
   gap: var(--e2);
 }
 .cartao-titulos { min-width: 0; flex: 1 1 auto; }
+/* Cartão com o símbolo da função num azulejo de 38 px à esquerda do título (cara nova). */
+.cartao-topo-icone { flex-wrap: nowrap; align-items: center; gap: var(--e3); }
+.cartao-topo-icone .cartao-titulos { flex: 1 1 0; }
+.cartao-topo-icone .selos { flex: 0 1 auto; min-width: 0; max-width: 50%; justify-content: flex-end; }
+.cartao-icone { width: 38px; height: 38px; border-radius: 11px; }
+.cartao-icone .icone { width: 22px; height: 22px; }
 .cartao-titulos p { margin-top: 2px; font-size: var(--letra-p); }
 .cartao-corpo { min-width: 0; }
 .cartao-rodape {
@@ -838,6 +864,25 @@ svg {
   width: 42px;
   height: 42px;
   border-radius: 13px;
+}
+/* Pessoa: as iniciais num círculo da cor do grupo (o miolo chapado do grupo com o texto escuro). */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--az, var(--painel-2));
+  color: var(--texto);
+  box-shadow: inset 0 0 0 2px var(--ic-cheio, var(--borda));
+  font-family: var(--fonte-titulo);
+  font-stretch: 105%;
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1;
+  letter-spacing: 0;
+  -webkit-user-select: none;
+  user-select: none;
 }
 /* Texto e valor ao lado: em tela estreita, quando o texto ficaria com menos de 140 px, o valor desce
    para a linha de baixo em vez de espremer o título. A seta continua à direita. */
@@ -1060,24 +1105,39 @@ select.entrada {
 .sem-js { padding: 24px; font-family: sans-serif; }
 
 /* ───────── estado vazio ───────── */
-/* Tela vazia: uma frase e um botão (limpeza visual). */
+/* Tela vazia: o desenho de obra, uma frase de gente e um botão (cara nova, 06/12/2026). */
 .vazio {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--e3);
+  gap: var(--e2);
   padding: var(--e5) var(--e4);
   text-align: center;
 }
-/* Estado vazio: o símbolo da função em azulejo de 56 px na cor do grupo. */
-.vazio-icone {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
+/* A cena do estado vazio (ui.ilustracao): o símbolo da função no círculo da cor do grupo, chão, tijolos, cone e, ao
+   fundo, o prédio, a grua e o sol no traço claro do cabeçalho da primeira tela. */
+.vazio-desenho {
+  width: 144px;
+  height: 90px;
+  color: var(--texto);
+  margin-bottom: var(--e1);
 }
-.vazio-icone .icone { width: 32px; height: 32px; }
-.vazio h2 { font-size: 1.1rem; }
+.vazio-desenho .il-fundo path { fill: none; stroke: var(--cab-traco); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vazio-desenho .il-sol { fill: var(--cab-sol); }
+.vazio-desenho .il-az { fill: var(--az, var(--painel-2)); }
+.vazio-desenho .il-chao { fill: none; stroke: var(--ic-linha); stroke-width: 2; stroke-linecap: round; }
+.vazio-desenho .il-tijolo rect { fill: var(--fiada); stroke: var(--ic-linha); stroke-width: 1.5; }
+.vazio-desenho .il-cone { fill: var(--cheio-equipe); stroke: var(--ic-linha); stroke-width: 1.5; stroke-linejoin: round; }
+.vazio-desenho .il-faixa { fill: none; stroke: var(--ic-recorte); stroke-width: 2.2; }
+.vazio-desenho .il-simbolo { --ic-traco: 1.15; }
+.vazio h2,
+.vazio h3 { font-size: 1.15rem; margin-top: var(--e1); }
 .vazio p { max-width: 34ch; }
+/* Dentro de uma seção da tela: o desenho menor e menos espaço. */
+.vazio-pequeno { padding: var(--e3) var(--e3) var(--e4); }
+.vazio-pequeno .vazio-desenho { width: 112px; height: 70px; }
+.vazio-pequeno h3 { font-size: 1.02rem; }
+.vazio-pequeno p { font-size: var(--letra-p); }
 .vazio-acoes {
   display: flex;
   flex-direction: column;
@@ -1135,6 +1195,20 @@ select.entrada {
   min-height: 32px;
 }
 .secao-topo .botao { min-height: var(--alvo); }
+/* Título de seção com o símbolo da função, pequeno, na cor do grupo (cara nova). */
+/* Link solto no meio do texto que precisa do alvo de toque inteiro (44 px de altura). */
+.link-alvo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+  padding: 0 var(--e1);
+}
+.secao-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+.secao-titulo .secao-icone { width: 24px; height: 24px; color: var(--texto); }
 /* A contagem ao lado do título ("1 projeto") não quebra no meio da palavra: quem encolhe é o título. */
 .secao-topo > span, .secao-topo > p { flex-shrink: 0; white-space: nowrap; }
 .secao-topo > h2 { min-width: 0; overflow-wrap: anywhere; }

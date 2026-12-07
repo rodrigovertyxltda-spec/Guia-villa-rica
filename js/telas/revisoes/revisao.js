@@ -10,17 +10,22 @@
 // Valores em reais só para quem vê preços. Sem preço de referência, a tela diz isso: nunca inventa valor.
 
 import * as dados from '../../dados.js';
-import { resumoDaRevisao, origemNaR00, itensIncluidosPorRevisao } from '../../nucleo/revisoes.js';
+import {
+  resumoDaRevisao, origemNaR00, itensIncluidosPorRevisao, projetoDaObra, viraProjetoDaObra, ehDeArquitetura,
+} from '../../nucleo/revisoes.js';
+import { TEXTO_DA_ORIGEM, ORIGEM_DA_PLANTA } from '../../nucleo/planta-quantidades.js';
 import { lerQuantidade } from '../../nucleo/dinheiro.js';
 import { vale, itemAtivo, porId, rotulo } from '../../nucleo/modelo.js';
 import {
-  html, botao, cartao, lista, secao, nota, linhaValor, selo, etiqueta, aviso, perguntar, confirmar, folha, campo,
+  html, cru, botao, cartao, lista, secao, nota, linhaValor, selo, etiqueta, aviso, perguntar, confirmar, folha, campo,
   dinheiro, data,
 } from '../../ui.js';
 import { seloDePreco, seloDaOrigem, nomeDaEtapa } from '../obra/comum.js';
 import {
-  publicar, aprovar, recusar, descartarRascunho, guardarMudanca, tirarMudanca, montarRascunho,
+  publicar, aprovar, recusar, descartarRascunho, guardarMudanca, tirarMudanca, montarRascunho, marcarProjetoDaObra,
 } from './acoes.js';
+import { textoDoProjetoDaObra } from './projeto.js';
+import { estadoDoEstudo, cartaoDoEstudo, ligarEstudo } from './estudo.js';
 import { cartaoDoArquivo, infoDoProjeto, abrirOuBaixar, escolherEAnexar } from './arquivo.js';
 import { folhaDoItem, podeEditar } from './itens.js';
 import {
@@ -152,9 +157,13 @@ function telaDoAjuste(ctx, { obra, revisao, lido, vePrecos }) {
     const destino = m.item ? rotaDoItem(obra.id, m.item) : null;
     return { ...l, href: destino && lido.mapaDeItens.has(m.item) ? `#${destino}` : undefined };
   });
-  ctx.mostrar(html`<div class="pilha revisoes" data-tela-da-revisao="ajuste">
-    ${topo(revisao, `Ajuste à mão · ${revisao.autorNome || 'Sem nome'} · ${data(revisao.decididaEm || revisao.criadoEm)}`)}
-    ${nota({ tipo: 'info', texto: 'Ajuste à mão: valeu na hora, não ocupa número de revisão e o item continua "estimado".' })}
+  const pelaPlanta = revisao.origem === ORIGEM_DA_PLANTA;
+  const opcao = pelaPlanta && revisao.planta && revisao.planta.opcao ? ` (opção ${revisao.planta.opcao})` : '';
+  ctx.mostrar(html`<div class="pilha revisoes" data-tela-da-revisao="ajuste" data-origem-do-ajuste="${pelaPlanta ? 'planta' : 'mao'}">
+    ${topo(revisao, `${pelaPlanta ? `Ajuste ${TEXTO_DA_ORIGEM}` : 'Ajuste à mão'} · ${revisao.autorNome || 'Sem nome'} · ${data(revisao.decididaEm || revisao.criadoEm)}`)}
+    ${nota({ tipo: 'info', texto: pelaPlanta
+    ? `Ajuste ${TEXTO_DA_ORIGEM}${opcao}: valeu na hora, não ocupa número de revisão e os itens continuam "estimado".`
+    : 'Ajuste à mão: valeu na hora, não ocupa número de revisão e o item continua "estimado".' })}
     ${cartao({
     titulo: 'O que mudou',
     selos: vePrecos ? seloDePreco(obra) : undefined,
@@ -208,6 +217,20 @@ function folhaDeIncluir(ctx, { obra, revisao, lido }) {
   });
 }
 
+/** No rascunho: arquitetura vira o projeto da obra sozinha; nas outras disciplinas, o profissional marca. */
+function blocoDoProjetoDaObra(revisao) {
+  if (ehDeArquitetura(revisao.disciplina)) {
+    return html`<div data-projeto-da-obra-no-rascunho="arquitetura">${textoMudo('Aprovada com o arquivo, esta revisão de arquitetura vira o projeto da obra.')}</div>`;
+  }
+  return html`<div data-projeto-da-obra-no-rascunho="marcar">
+    <label class="revisoes-marca">
+      <input type="checkbox" data-mudou="marcar-projeto"${revisao.projetoDaObra === true ? cru(' checked') : ''}>
+      <span>Este é o projeto da obra</span>
+    </label>
+    ${textoMudo('Marque quando este arquivo for o projeto que a obra vai seguir. Aprovado com o arquivo, ele aparece em Projetos e no Resumo.')}
+  </div>`;
+}
+
 async function telaDoRascunho(ctx, { obra, revisao, lido, vePrecos }) {
   const info = await infoDoProjeto(revisao.arquivo);
   const mudancas = revisao.mudancas || [];
@@ -222,6 +245,7 @@ async function telaDoRascunho(ctx, { obra, revisao, lido, vePrecos }) {
     ${topo(revisao, `Rascunho de ${revisao.autorNome || 'Sem nome'}`)}
     ${nota({ tipo: 'info', texto: 'Enquanto é rascunho, nada muda no orçamento. Ao publicar, o titular vê o que entrou, saiu e mudou, e aprova ou recusa.' })}
     ${cartaoDoArquivo({ obraId: obra.id, revisao, info, podeTrocar: true })}
+    ${blocoDoProjetoDaObra(revisao)}
     <div data-leitura-do-projeto>${cartao({
     titulo: 'Leitura do projeto pelo app',
     selos: [selo('simulacao'), etiqueta('em breve')],
@@ -253,6 +277,15 @@ async function telaDoRascunho(ctx, { obra, revisao, lido, vePrecos }) {
       if (await escolherEAnexar(obra, revisao.id)) ctx.atualizar();
     },
     'abrir-arquivo': () => abrirOuBaixar(revisao),
+    'marcar-projeto': async (el) => {
+      const r = await marcarProjetoDaObra({ obra, revisaoId: revisao.id, marcado: el.checked });
+      if (!r.ok) {
+        el.checked = !el.checked;
+        aviso(r.texto, { tipo: 'erro' });
+        return;
+      }
+      aviso(el.checked ? 'Aprovada com o arquivo, esta revisão vira o projeto da obra.' : 'Esta revisão não vira o projeto da obra.', { tipo: 'ok' });
+    },
     incluir: () => folhaDeIncluir(ctx, { obra, revisao, lido }),
     mudanca: async (el) => {
       const posicao = Number(el.dataset.posicao);
@@ -337,6 +370,7 @@ async function telaDaDecisao(ctx, { obra, revisao, lido, vePrecos }) {
   const impactoAgora = nadaComPreco ? SEM_PRECO : comSinal(resumo.impacto);
   const impactoNaPublicacao = nadaComPreco ? SEM_PRECO : comSinal(revisao.impacto);
   const exemplo = vePrecos ? seloDePreco(obra) : '';
+  const estudo = revisao.tipo === 'projeto' ? await estadoDoEstudo(ctx, obra, revisoes) : null;
 
   const blocos = [];
   if (resumo.entrou.length) {
@@ -392,6 +426,7 @@ async function telaDaDecisao(ctx, { obra, revisao, lido, vePrecos }) {
   })}</div>` : ''}
     ${nota({ tipo: 'info', texto: 'Nada mudou no orçamento ainda. Ele muda na hora em que você aprovar.' })}
     ${cartaoDoArquivo({ obraId: obra.id, revisao, info, podeTrocar: false })}
+    ${viraProjetoDaObra(revisao) ? html`<div data-vira-projeto>${nota({ tipo: 'info', texto: 'Aprovada, esta revisão vira o projeto da obra. O desenho da tela da planta passa a ser o estudo do app (antes do projeto).' })}</div>` : ''}
     ${secao('O que muda', html`<div class="pilha-p" data-o-que-muda>${blocos.length ? blocos : html`<p class="mudo">Nenhuma mudança vale com a lista de agora.</p>`}
       ${ignoradas ? textoMudo(`${ignoradas} ${ignoradas === 1 ? 'item citado já saiu' : 'itens citados já saíram'} da lista e não ${ignoradas === 1 ? 'muda' : 'mudam'}.`) : ''}</div>`, exemplo || undefined)}
     ${impacto}
@@ -401,9 +436,11 @@ async function telaDaDecisao(ctx, { obra, revisao, lido, vePrecos }) {
       ${botao({ rotulo: 'Recusar', acao: 'recusar', tipo: 'secundario', largo: true })}
     </div>
     ${textoMudo(`Ao aprovar, os itens citados viram "confirmado por ${revisao.autorNome || 'profissional'}" e o orçamento muda na hora. Recusar pede o motivo e não muda nada.`)}
+    ${cartaoDoEstudo({ obra, estado: estudo })}
     ${voltarAsRevisoes(obra.id)}
   </div>`);
 
+  ligarEstudo(ctx, obra, estudo);
   ctx.acoes({
     'abrir-arquivo': () => abrirOuBaixar(revisao),
     aprovar: async () => {
@@ -469,9 +506,13 @@ async function telaDeLeitura(ctx, { obra, revisao, lido, vePrecos }) {
   }
   const comValor = vePrecos && (revisao.situacao === 'aprovada' || revisao.situacao === 'publicada');
   const proxima = revisao.situacao === 'recusada' && meu && minhas.includes(revisao.disciplina);
+  const projeto = projetoDaObra(lido.revisoes);
+  const ehOProjeto = Boolean(projeto) && projeto.revisao === revisao.id;
+  const estudo = revisao.tipo === 'projeto' ? await estadoDoEstudo(ctx, obra, lido.revisoes) : null;
   ctx.mostrar(html`<div class="pilha revisoes" data-tela-da-revisao="leitura">
     ${topo(revisao, `${rotulo('tipoDeRevisao', revisao.tipo)} · ${revisao.autorNome || 'Sem nome'}`)}
     ${situacao}
+    ${ehOProjeto ? html`<div data-e-o-projeto-da-obra>${nota({ tipo: 'ok', titulo: 'É o projeto da obra.', texto: textoDoProjetoDaObra(projeto) })}</div>` : ''}
     ${cartaoDoArquivo({ obraId: obra.id, revisao, info, podeTrocar: false })}
     ${cartao({
     titulo: `Mudanças (${linhas.length})`,
@@ -480,8 +521,10 @@ async function telaDeLeitura(ctx, { obra, revisao, lido, vePrecos }) {
       ${comValor ? linhaValor(revisao.situacao === 'aprovada' ? 'Impacto aprovado' : 'Impacto na publicação', html`<span data-impacto="${revisao.impacto}">${textoDoImpacto(revisao, lido.mapaDeItens, lido.contexto)}</span>`) : ''}`,
   })}
     ${proxima ? html`<div class="acoes">${botao({ rotulo: 'Montar a próxima', acao: 'proxima', icone: 'lapis', largo: true })}</div>` : ''}
+    ${cartaoDoEstudo({ obra, estado: estudo })}
     ${voltarAsRevisoes(obra.id)}
   </div>`);
+  ligarEstudo(ctx, obra, estudo);
   ctx.acoes({
     'abrir-arquivo': () => abrirOuBaixar(revisao),
     proxima: async () => {

@@ -19,8 +19,20 @@ import { formatarReais } from './dinheiro.js';
 
 /** Abaixo desta nota a função não entra na resposta. */
 export const NOTA_MINIMA = 50;
-/** Sem verbo de abrir ("quero ver", "abre", "cadê"...), a melhor função precisa chegar a esta nota. */
+/**
+ * Sem verbo de abrir ("quero ver", "abre", "cadê"...), a melhor função precisa chegar a esta nota. Exceção
+ * (conferência do Painel da obra, 06/12/2026): o sinônimo exato que explica metade das palavras ("garantia do piso",
+ * "pix do pedreiro") também vale, marcado como `provavel` (a resposta mostra as candidatas).
+ */
 export const NOTA_SEGURA = 70;
+/** A parte do texto que o sinônimo exato precisa explicar para valer abaixo da NOTA_SEGURA (não vale em pergunta). */
+export const COBERTURA_DO_EXATO = 0.5;
+const COMECO_DE_PERGUNTA = /^(quanto|quantos|quantas|qual|quais|quem|como|onde|quando|por que|porque)\b/;
+/**
+ * Funções que valem só pela NOTA_SEGURA: nome de material ("tijolo baiano", "comprar tijolos" é pedido de material) e
+ * Estilos de casa, cujo sinônimo "fachada" também é parte da obra ("emboço da fachada" é serviço, não a galeria).
+ */
+const SO_PELA_NOTA_SEGURA = new Set(['tijolos', 'estilos']);
 /** Quantas funções a resposta mostra (a primeira e mais duas). */
 export const MAXIMO_DE_RESULTADOS = 3;
 /** O que dá para fazer com uma função pela barra (além de abrir, só onde a tela já tem o botão). */
@@ -331,7 +343,7 @@ function notasDasEntradas(entradas, t, conhecidas, sinais) {
       const cobertura = quantasContam ? explicadas / quantasContam : 1;
       const base = r.qualidade * especificidade(s.palavras.length);
       const nota = base * (sinais.pedeAbrir ? 0.7 + 0.3 * cobertura : 0.55 + 0.45 * cobertura);
-      if (!melhor || nota > melhor.nota || (nota === melhor.nota && s.acao !== 'abrir')) melhor = { nota, acao: s.acao, cobertura };
+      if (!melhor || nota > melhor.nota || (nota === melhor.nota && s.acao !== 'abrir')) melhor = { nota, acao: s.acao, cobertura, exata: r.qualidade === 1 };
     }
     if (!melhor) continue;
     // A função ganha do grupo no empate ("fotos": Fotos da obra antes do grupo Fotos).
@@ -350,7 +362,9 @@ function notasDasEntradas(entradas, t, conhecidas, sinais) {
       formato: acao === 'exportar' ? (formatos.includes(sinais.formato) ? sinais.formato : formatos[0]) : null,
       // A parte das palavras que contam (fora as de conversa e o nome da obra citada) que o sinônimo explica: 1 quando
       // explica todas ("Estilos de casa", "quero ver estilos de casa"). A intenção usa (js/nucleo/intencao.js).
-      cobertura: Math.min(1, melhor.cobertura),
+      cobertura: Math.min(1, Math.round(melhor.cobertura * 100) / 100),
+      // Se o sinônimo bate letra por letra (o sinônimo exato vale abaixo da NOTA_SEGURA, como provável).
+      exata: melhor.exata,
       obra: null,
       precisaDeObra: entrada.precisaDeObra === true,
       liberada: entrada.liberada !== false,
@@ -365,14 +379,17 @@ function notasDasEntradas(entradas, t, conhecidas, sinais) {
  * @param {object[]} indice as entradas de js/comandos.js (com `liberada` quando a tela já conferiu o papel)
  * @param {{id: string, nome: string}[]} [obras] as obras da pessoa, para achar a obra citada pelo nome
  * @returns {{funcoes: Array<{chave: string, nome: string, nota: number, acao: string, formato: string|null,
- *   cobertura: number, obra: {id: string, nome: string}|null, liberada: boolean}>,
- *   obra: {id: string, nome: string}|null, pedeAbrir: boolean, vazio: boolean, restante: string}}
+ *   cobertura: number, exata: boolean, obra: {id: string, nome: string}|null, liberada: boolean}>,
+ *   obra: {id: string, nome: string}|null, pedeAbrir: boolean, vazio: boolean, restante: string, provavel: boolean,
+ *   candidatas: object[]}}
  *   restante: as palavras do texto (sem acento) que sobraram tirando o nome da obra citada; cobertura (0 a 1): a parte
- *   das palavras que contam (fora as de conversa e o nome da obra citada) que o sinônimo da função explica
+ *   das palavras que contam (fora as de conversa e o nome da obra citada) que o sinônimo da função explica; exata: o
+ *   sinônimo bate letra por letra; provavel: a primeira ficou abaixo da NOTA_SEGURA e vale pelo sinônimo exato;
+ *   candidatas: as até 3 funções acima da mínima, mesmo quando nenhuma vale (a folha "O que você quer fazer?" oferece)
  */
 export function lerComando(texto, indice, obras = []) {
   const bruto = textoDeComando(texto);
-  const saida = { funcoes: [], obra: null, pedeAbrir: false, vazio: !bruto, restante: bruto };
+  const saida = { funcoes: [], obra: null, pedeAbrir: false, vazio: !bruto, restante: bruto, provavel: false, candidatas: [] };
   if (!bruto) return saida;
   const { entradas, conhecidas } = prepararIndice(indice);
   const inteiro = prepararTexto(bruto);
@@ -412,8 +429,14 @@ export function lerComando(texto, indice, obras = []) {
     if (resumo) notas.push({ chave: resumo.entrada.chave, nome: String(resumo.entrada.nome || ''), nota: 75, acao: 'abrir', formato: null, cobertura: quantasContam ? 0 : 1, obra: saida.obra, liberada: resumo.entrada.liberada !== false });
   }
   if (!notas.length) return saida;
-  // Sem pedido de abrir, a primeira precisa ser segura; com pedido, basta passar da mínima.
-  if (!saida.pedeAbrir && notas[0].nota < NOTA_SEGURA) return saida;
+  saida.candidatas = notas.slice(0, MAXIMO_DE_RESULTADOS);
+  // Sem pedido de abrir, a primeira precisa ser segura; com pedido, basta passar da mínima. O sinônimo exato que
+  // explica metade das palavras ("garantia do piso") também vale, como provável.
+  // Pergunta ("quanto vale o tijolo") não entra pelo sinônimo exato: o "vale" ali não é o vale do pessoal.
+  if (!saida.pedeAbrir && notas[0].nota < NOTA_SEGURA) {
+    if (!(notas[0].exata && notas[0].cobertura >= COBERTURA_DO_EXATO) || COMECO_DE_PERGUNTA.test(bruto) || SO_PELA_NOTA_SEGURA.has(notas[0].chave)) return saida;
+    saida.provavel = true;
+  }
   saida.funcoes = notas.slice(0, MAXIMO_DE_RESULTADOS);
   return saida;
 }
@@ -449,8 +472,9 @@ const REGRAS_DOS_NUMEROS = [
     || /\b(quantos por cento|porcentagem da obra|percentual da obra|em que pe|quanto (ja )?(fez|andou|avancou|anda)|quanto falta (para|pra) (terminar|acabar)|como (esta|ta|anda|vai) a obra)\b/.test(t)],
   // Quem veio hoje ("quem veio hoje?", "quantos vieram", "quem bateu o ponto").
   ['presenca', (t) => /\b(quem (e que )?(veio|vem|esta|ta|apareceu|chegou|trabalhou|faltou|trabalha hoje)|quantos (vieram|estao|tao|trabalharam|chegaram|tem hoje)|quem bateu (o )?ponto|presenca de hoje|presencas de hoje|quem ta na obra|quem esta na obra)\b/.test(t)],
-  // Pedidos abertos ("quantos pedidos abertos?", "o que falta chegar").
-  ['pedidos', (t) => /\b(pedidos? (aberto|abertos|em aberto|pendente|pendentes)|quantos pedidos|tem pedido|falta chegar|ainda nao chegou|o que nao chegou)\b/.test(t)],
+  // Pedidos abertos ("quantos pedidos abertos?"). "O que falta chegar" não é este número (ele não conta o comprado que
+  // não chegou; conferência do Painel da obra): abre Compras pelo índice.
+  ['pedidos', (t) => /\b(pedidos? (aberto|abertos|em aberto|pendente|pendentes)|quantos pedidos|tem pedido)\b/.test(t)],
 ];
 
 /**
@@ -517,4 +541,21 @@ export function respostaDoNumero(chave, d = {}) {
     return { texto: q === 0 ? 'Pedidos: nenhum aberto' : `Pedidos: ${q} ${q === 1 ? 'aberto' : 'abertos'}`, sub: '', valores: false, previsto: false };
   }
   return null;
+}
+
+/**
+ * O nome da função com o nome da obra, para o balão da barra ("Planilha da obra Casa da Rua 3", "Resumo da obra Casa
+ * da Rua 3"). O nome que já termina em "obra" ("Consultar a obra", "Fotos da obra", "Mais desta obra") ganha só o nome
+ * da obra, sem repetir "da obra" (achado da conferência da junção A2, 07/12/2026: antes, "Consultar a obra da obra
+ * Casa de exemplo"); "desta obra" vira "da obra" ("Mais da obra Casa de exemplo").
+ * @param {string} nome o nome da função (js/comandos.js)
+ * @param {{nome?: string}|null} obra
+ * @returns {string}
+ */
+export function nomeComAObra(nome, obra) {
+  const funcao = String(nome ?? '').trim();
+  if (!obra) return funcao;
+  const obraNome = String(obra.nome || '').trim() || 'sem nome';
+  if (/\bobra$/i.test(funcao)) return `${funcao.replace(/\bdesta obra$/i, 'da obra')} ${obraNome}`;
+  return `${funcao} da obra ${obraNome}`;
 }

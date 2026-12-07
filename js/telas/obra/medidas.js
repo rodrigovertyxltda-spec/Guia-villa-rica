@@ -107,15 +107,22 @@ export function campoDoModelo(def, leitura, extra = {}) {
   const unidade = def.unidade ? ` ${def.unidade}` : '';
   const calculada = !veioDaFrase && areaCalculada(leitura, def.campo);
   const doPerimetro = (leitura.medidasPresumidas || {})[def.campo] === 'perimetro' && dicaDoPerimetro(leitura);
+  // O número veio de uma resposta do "Detalhar a obra" (o pé-direito "Alto: 3,20 m"): se a pessoa mudar aqui, vale o
+  // número daqui (obras.criarObra tira a resposta que não bate).
+  const doDetalhar = leitura.doDetalhar && Object.hasOwn(leitura.doDetalhar, def.campo) ? leitura.doDetalhar[def.campo] : null;
   let dica;
   if (faltou) dica = 'O app não achou na frase. Informe para continuar.';
+  else if (doDetalhar) dica = `Da sua resposta no "Detalhar a obra"${doDetalhar.rotulo ? ` (${doDetalhar.rotulo})` : ''}. Mudou aqui, vale o número daqui.`;
   else if (doPerimetro && !(leitura.ajustado || []).includes(def.campo)) dica = doPerimetro;
   else if (ajustado) dica = `${daIa ? 'A IA leu' : (daCalculadora ? 'A calculadora tinha' : 'Sua frase dizia')} ${numeroDeTela(leitura.lido.entendido[def.campo])}${unidade}, mas ${obras.faixaDoCampo(def)}. Confira.`;
   else if (veioDaFrase) dica = daIa ? 'Lido pela IA, confira.' : (daCalculadora ? 'Da calculadora.' : 'Lido da sua frase.');
   else if (calculada) dica = calculada.andares ? 'Térreo vezes os andares. Confira.' : 'Largura vezes comprimento. Confira.';
   else if (def.opcional && valor === undefined) dica = '';
   else dica = 'Valor inicial do app. Confira.';
-  if (def.tipo === 'sim-nao') return campo({ rotulo: def.rotulo, nome, tipo: 'checkbox', marcado: valor === true });
+  if (def.tipo === 'sim-nao') {
+    const caixa = campo({ rotulo: def.rotulo, nome, tipo: 'checkbox', marcado: valor === true });
+    return doDetalhar ? html`${caixa}<p class="campo-dica" data-do-detalhar="${def.campo}">${dica}</p>` : caixa;
+  }
   if (def.tipo === 'opcao') {
     return campo({
       rotulo: def.rotulo,
@@ -126,7 +133,7 @@ export function campoDoModelo(def, leitura, extra = {}) {
       dica,
     });
   }
-  return campo({
+  const entrada = campo({
     rotulo: faltou && pergunta ? pergunta.texto : (extra.rotulo || `${def.rotulo}${def.unidade ? ` (${def.unidade})` : ''}`),
     nome,
     valor: numeroDeTela(valor),
@@ -135,6 +142,7 @@ export function campoDoModelo(def, leitura, extra = {}) {
     maximo: 12,
     ...(dica ? { dica } : {}),
   });
+  return doDetalhar ? html`<div data-do-detalhar="${def.campo}">${entrada}</div>` : entrada;
 }
 
 // ───────────────────────── dúvida: terreno ou construção ─────────────────────────
@@ -373,7 +381,8 @@ export function ligarMedidas(ctx, form, leitura) {
     if (!caixaDoCusto) return;
     vezDoCusto += 1;
     const minha = vezDoCusto;
-    const previa = await obras.previaDoCusto(parametrosDaTela());
+    // Com as escolhas do "Detalhar a obra" que vão com a obra: a mesma conta de criarObra (achado das contas, 06/12/2026).
+    const previa = await obras.previaDoCusto(parametrosDaTela(), leitura.detalhes || null);
     if (minha !== vezDoCusto || !caixaDoCusto.isConnected) return;
     const aviso = previa?.aviso;
     caixaDoCusto.dataset.direcao = aviso ? aviso.direcao : '';

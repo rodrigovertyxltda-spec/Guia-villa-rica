@@ -1,0 +1,424 @@
+/* "Detalhar a obra": a conversa em balões (js/telas/detalhar.js) e a entrada na calculadora da tela inicial.
+   Só variáveis do css/base.css: vale nos dois temas. --detalhar-topo é a altura do cabeçalho do app, que a tela mede
+   e põe na raiz (o cabeçalho da conversa gruda logo embaixo dele). */
+
+/* entrada no resultado da calculadora */
+.calc-detalhar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin-top: var(--e3);
+  padding-top: var(--e3);
+  border-top: 1px solid var(--linha);
+}
+.calc-detalhar > p { margin: 0; }
+
+/* a conversa */
+.detalhar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+}
+
+.detalhar-topo {
+  position: sticky;
+  top: var(--detalhar-topo, 0px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  margin: 0 calc(var(--e4) * -1);
+  padding: var(--e2) var(--e4);
+  background: var(--fundo);
+  border-bottom: 1px solid var(--linha);
+}
+.detalhar-topo-linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e3);
+  min-width: 0;
+}
+.detalhar-faixa {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--letra-p);
+  overflow-wrap: anywhere;
+}
+.detalhar-faixa strong { white-space: nowrap; }
+.detalhar-contador {
+  margin: 0;
+  flex: none;
+  font-size: var(--letra-pp);
+  font-weight: 700;
+  color: var(--texto-2);
+  white-space: nowrap;
+}
+.detalhar-ultima {
+  margin: 0;
+  font-size: var(--letra-pp);
+  font-weight: 600;
+  color: var(--acento);
+  overflow-wrap: anywhere;
+}
+
+.detalhar-conversa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+}
+.detalhar-passo,
+.detalhar-vez,
+.detalhar-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+  scroll-margin-top: calc(var(--detalhar-topo, 0px) + 72px);
+}
+
+/* balões */
+.detalhar-linha {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e2);
+  min-width: 0;
+}
+.detalhar-linha-pessoa { justify-content: flex-end; }
+.detalhar-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  padding: 3px;
+}
+.detalhar-bolha {
+  min-width: 0;
+  max-width: 88%;
+  padding: var(--e3);
+  border-radius: var(--raio);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.detalhar-bolha > :first-child { margin-top: 0; }
+.detalhar-bolha > :last-child { margin-bottom: 0; }
+.detalhar-bolha p { margin: 0 0 var(--e2); }
+.detalhar-bolha p:last-child { margin-bottom: 0; }
+.detalhar-bolha-app {
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-bottom-left-radius: var(--raio-p);
+  color: var(--texto);
+}
+.detalhar-bolha-pessoa {
+  background: var(--nota-info-fundo);
+  border: 1px solid var(--borda);
+  border-bottom-right-radius: var(--raio-p);
+  color: var(--texto);
+  text-align: right;
+}
+.detalhar-bolha-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  background: var(--nota-alerta-fundo);
+  border-left: 4px solid var(--alerta);
+  border-bottom-left-radius: var(--raio-p);
+  color: var(--texto);
+  font-size: var(--letra-p);
+}
+.detalhar-bolha-aviso > .icone { width: 20px; height: 20px; color: var(--alerta); }
+.detalhar-bolha-aviso > p { margin: 0; min-width: 0; }
+
+.detalhar-pergunta {
+  margin: 0 0 var(--e2);
+  font-family: var(--fonte-titulo);
+  font-size: var(--letra);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.detalhar-pergunta:focus { outline: none; }
+.detalhar-pergunta:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.detalhar-pergunta-feita { font-weight: 600; }
+.detalhar-porque,
+.detalhar-ajuda { font-size: var(--letra-p); color: var(--texto-2); }
+.detalhar-resposta { font-weight: 700; }
+.detalhar-resposta-preco {
+  font-size: var(--letra-p);
+  font-weight: 600;
+  color: var(--texto-2);
+}
+
+/* cartões das opções */
+.detalhar-opcoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.detalhar-opcao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+.detalhar-escolher {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--e1);
+  width: 100%;
+  min-height: var(--alvo);
+  padding: var(--e3);
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.detalhar-escolher:hover { background: var(--painel-2); }
+.detalhar-escolher:active { transform: scale(0.99); }
+.detalhar-escolher:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.detalhar-opcao-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e2);
+  min-width: 0;
+}
+.detalhar-opcao-nome {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.detalhar-opcao-preco {
+  flex: none;
+  max-width: 55%;
+  font-size: var(--letra-p);
+  font-weight: 700;
+  color: var(--acento);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.detalhar-opcao-linha {
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+  line-height: 1.4;
+}
+.detalhar-opcao-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1);
+  margin-top: var(--e1);
+}
+
+/* a opção que a pessoa tinha escolhido antes do "Voltar" */
+.detalhar-opcao[data-sua-resposta] { border-color: var(--acento); border-width: 2px; }
+
+/* pergunta de estrutura: uma linha só no balão */
+.detalhar-estrutura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e1) var(--e2);
+  font-size: var(--letra-p);
+  color: var(--texto);
+}
+.detalhar-estrutura > span:last-child { flex: 1 1 180px; min-width: 0; }
+
+/* "O que é isso?" */
+.detalhar-oque { border-top: 1px solid var(--linha); }
+.detalhar-oque > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding: 0 var(--e3);
+  color: var(--acento);
+  font-size: var(--letra-p);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.detalhar-oque > summary::-webkit-details-marker { display: none; }
+.detalhar-oque > summary .icone { width: 20px; height: 20px; }
+.detalhar-oque-corpo {
+  padding: 0 var(--e3) var(--e3);
+  font-size: var(--letra-p);
+  line-height: 1.45;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+.detalhar-oque-corpo p { margin: 0 0 var(--e2); }
+.detalhar-oque-corpo ul { margin: 0 0 var(--e2); padding-left: var(--e4); }
+.detalhar-oque-titulo { font-weight: 700; color: var(--texto-2); }
+.detalhar-oque-aviso {
+  padding: var(--e2);
+  border-left: 4px solid var(--alerta);
+  background: var(--nota-alerta-fundo);
+  border-radius: var(--raio-p);
+}
+
+/* Voltar, Pular, Já está bom */
+.detalhar-controles {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--e2);
+}
+/* Na pergunta da vez, os três grudam embaixo da tela enquanto os cartões rolam (acima da barra de baixo, quando ela
+   aparece): o "Já está bom" fica sempre à vista. */
+.detalhar-vez > .detalhar-controles {
+  position: sticky;
+  bottom: var(--baixo-seguro);
+  z-index: 5;
+  margin: 0 calc(var(--e4) * -1);
+  padding: var(--e1) var(--e4);
+  background: var(--fundo);
+  border-top: 1px solid var(--linha);
+}
+.app.com-barra .detalhar-vez > .detalhar-controles { bottom: calc(var(--barra-altura) + var(--baixo-seguro)); }
+.app.com-barra-zap .detalhar-vez > .detalhar-controles { bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px)); }
+.detalhar-controles > .botao { min-height: var(--alvo); }
+/* Uma linha cada (antes "Já está bom" quebrava em 3 linhas em 360 px e a barra cobria as opções). */
+.detalhar-controles > .botao-secundario { flex: 1 1 0; min-width: 0; padding: var(--e2) var(--e3); white-space: nowrap; }
+.detalhar-quis-dizer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin-top: var(--e2);
+}
+.detalhar-quis-dizer > .botao { min-height: var(--alvo); min-width: 88px; }
+
+/* "Tenho uma dúvida" */
+.detalhar-duvida {
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+}
+.detalhar-duvida > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding: 0 var(--e3);
+  color: var(--acento);
+  font-weight: 600;
+  font-size: var(--letra-p);
+  cursor: pointer;
+  list-style: none;
+}
+.detalhar-duvida > summary::-webkit-details-marker { display: none; }
+.detalhar-duvida > summary .icone { width: 20px; height: 20px; }
+.detalhar-duvida-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: 0 var(--e3) var(--e3);
+}
+.detalhar-banco { margin: 0; padding-left: var(--e4); }
+.detalhar-banco li { margin-bottom: var(--e1); }
+
+/* o resumo */
+.detalhar-escolhas,
+.detalhar-linhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.detalhar-escolha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding: var(--e3);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  min-width: 0;
+}
+.detalhar-escolha-pergunta { font-size: var(--letra-pp); color: var(--texto-2); }
+.detalhar-escolha-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.detalhar-escolha-preco {
+  font-size: var(--letra-p);
+  font-weight: 700;
+  color: var(--acento);
+}
+.detalhar-linhas li {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  font-size: var(--letra-p);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.detalhar-linhas li > span { flex: 1 1 200px; min-width: 0; }
+.detalhar-linhas li > .icone { width: 20px; height: 20px; color: var(--texto-2); }
+.detalhar-linhas li[data-linha='aviso'] > .icone { color: var(--alerta); }
+.detalhar-faixa-antes {
+  margin: 0;
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.detalhar-faixa-antes strong { white-space: nowrap; }
+.detalhar-faixa-nova {
+  margin: 0;
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--nota-info-fundo);
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+.detalhar-faixa-nova strong { white-space: nowrap; }
+.detalhar-saida {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.detalhar-custo,
+.detalhar-custo-falta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1);
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+}
+.detalhar-custo-falta { color: var(--alerta); }
+.detalhar-antes-depois {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+}
+.detalhar-antes-depois > div {
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.detalhar-antes-depois p { margin: 0; }
