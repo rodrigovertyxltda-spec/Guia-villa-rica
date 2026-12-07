@@ -1,6 +1,6 @@
 // Índice de funções do app para a barra de baixo (decisão do dono, 06/12/2026: "quando ele perguntar, a gente
 // consegue puxar tudo no chat: o cara quiser puxar uma planilha, puxar as coisas que não entende, não sabe mexer").
-// Uma entrada para cada função que a pessoa pode querer abrir: as 44 dos 8 grupos (js/grupos.js, a fonte da lista),
+// Uma entrada para cada função que a pessoa pode querer abrir: as 46 dos 8 grupos (js/grupos.js, a fonte da lista),
 // as telas dos grupos, Tijolos do app e planos, Configurações, trocar de obra, nova obra e a calculadora.
 //
 // Entrada:
@@ -66,6 +66,19 @@ const SINONIMOS = Object.freeze({
   etapas: ['etapas', 'etapa', 'andamento', 'servicos', 'proxima etapa', 'fases', 'fase da obra', 'o que fazer'],
   cronograma: ['cronograma', 'prazo', 'prazos', 'datas da obra', 'quando termina', 'quando acaba a obra', 'previsao de entrega', 'data de entrega', 'calendario da obra', 'tempo da obra'],
   guias: ['guia', 'guias', 'como fazer', 'passo a passo', 'tutorial', 'manual de servico', 'ensinar'],
+  // Estilos de casa: só explica (inspiração para conversar com o arquiteto); nenhuma conta muda e nada é escolhido
+  // pela pessoa. O nome "Estilos de casa" e os sinônimos com "casa" ou "chalé" ("casa americana", "chalé de
+  // montanha"...) o leitor da frase lê como casa térrea; a barra abre a galeria porque o sinônimo explica a frase
+  // inteira (cobertura 1 em js/nucleo/intencao.js), sem verbo de obra nem medida. "quero fazer uma casa americana" e
+  // "casa americana de 2 quartos" continuam indo para a calculadora (testes/unidade/fontes-estilos-app.test.js).
+  estilos: ['estilos de casa', 'estilo de casa', 'estilo da casa', 'estilos', 'estilo', 'fachada', 'fachadas',
+    'fachada da casa', 'tipo de fachada', 'modelo de fachada', 'cara da casa', 'jeito da casa', 'casa americana',
+    'estilo americano', 'casa de campo americana', 'farmhouse', 'casa colonial', 'estilo colonial', 'casa moderna',
+    'estilo moderno', 'estilo contemporaneo', 'casa de fazenda', 'estilo fazenda', 'chale', 'chale de montanha',
+    'estilo rustico', 'casa rustica', 'estilo mediterraneo', 'estilo toscano', 'estilo japones', 'estilo nordico',
+    'estilo escandinavo', 'estilo industrial', 'estilo minimalista', 'casa minimalista', 'estilo tropical',
+    'estilo portugues', 'estilo balines', 'estilo de arquitetura', 'estilos de arquitetura',
+    'inspiracao', 'inspiracoes', 'ideia de fachada', 'ideias de fachada', 'galeria de estilos', 'palavras de arquitetura'],
   // Papéis
   documentos: ['documentacao', 'documentos', 'documento', 'alvara', 'habite se', 'habitese', 'prefeitura', 'licenca', 'licencas', 'art', 'rrt', 'cartorio', 'matricula', 'escritura', 'iptu', 'lembrete', 'lembretes', 'papelada da prefeitura'],
   arquivo: ['arquivo da obra', 'obra arquivada', 'obras fechadas', 'obras antigas', 'obras terminadas', 'arquivo'],
@@ -75,6 +88,14 @@ const SINONIMOS = Object.freeze({
   pessoas: ['pessoas', 'pessoas da obra', 'quem participa', 'participantes', 'acesso', 'permissoes', 'permissao', 'liberar acesso', 'tirar acesso', 'convites'],
   consulta: ['consultar', 'consultar a obra', 'procurar na obra', 'buscar na obra', 'pesquisar na obra', 'pesquisar', 'procurar', 'buscar'],
   mensagens: ['mensagens', 'mensagem', 'conversas', 'conversa com a loja', 'whatsapp das lojas', 'resposta da loja', 'respostas das lojas', 'whatsapp', 'zap'],
+  // De onde vêm os números: a biblioteca de fontes (preço de exemplo, consumo, faixa por m², estilos). Só explica.
+  fontes: ['de onde vem os numeros', 'de onde vem esse numero', 'de onde vem esse preco', 'de onde vem o preco',
+    'de onde vem os precos', 'de onde vem esse valor', 'de onde vem essa conta', 'de onde saiu esse preco',
+    'de onde tirou esse preco', 'de onde vem o consumo', 'origem do preco', 'origem dos precos', 'origem dos numeros',
+    'fonte', 'fontes', 'fonte do preco', 'fonte dos precos', 'fonte dos numeros', 'fontes dos dados', 'referencias',
+    'referencias tecnicas', 'referencias do brasil e do mundo', 'catalogo tecnico', 'catalogos tecnicos',
+    'catalogo de fabricante', 'catalogos de fabricante', 'tabela publica', 'biblioteca de fontes', 'bibliografia',
+    'citacao', 'citacoes', 'esse preco e confiavel', 'preco de referencia', 'custo de referencia', 'custo por metro quadrado de referencia'],
   'mais-da-obra': ['mais da obra', 'mais desta obra', 'mais opcoes', 'outras opcoes', 'menu da obra', 'outro link', 'ia', 'inteligencia artificial', 'link da ia'],
   tijolos: ['tijolos', 'tijolos do app', 'meus tijolos', 'creditos', 'extrato', 'extrato de tijolos'],
   config: ['configuracoes', 'configuracao', 'ajustes', 'ajuste', 'tema escuro', 'modo escuro', 'tema claro', 'modo claro', 'backup', 'fazer backup', 'copia de seguranca', 'apagar os dados', 'sair da conta', 'minha conta', 'letra grande', 'tamanho da letra'],

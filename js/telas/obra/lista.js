@@ -19,6 +19,7 @@ import {
   filtrosDaListaDe, definirFiltrosDaLista, temFiltro, nadaAchado, naoEncontrado, rotuloDoTipoDeLocal,
 } from './comum.js';
 import { ajustarQuantidade, informarPreco } from './acoes.js';
+import { cartaoDosDadosTecnicos } from './dados-tecnicos.js';
 
 /** Linhas desenhadas de cada vez (no grupo da etapa e no resultado de busca). */
 export const LINHAS_POR_VEZ = 40;
@@ -424,6 +425,9 @@ export async function renderItem(ctx, obraId, itemId) {
       </div>` : ''}`,
   });
 
+  // dados técnicos do catálogo: só explicação, nenhuma conta muda
+  const sobre = await cartaoDosDadosTecnicos(item, { jaAvisouEstrutura: Boolean(etapa && etapa.estrutural) });
+
   ctx.mostrar(html`
     <header class="obra-topo-da-tela">
       <h2 class="obra-nome-do-item" data-nome-do-item>${item.descricao || item.codigo || 'Item sem nome'}</h2>
@@ -432,6 +436,7 @@ export async function renderItem(ctx, obraId, itemId) {
     ${quantidadeCartao}
     ${precos}
     ${onde}
+    ${sobre}
     ${historico.length ? secao('Revisões deste item', lista(historico)) : ''}
     ${botao({ rotulo: 'Voltar para a lista', href: `#${rotaDaObra(obraId, 'lista')}`, tipo: 'texto', icone: 'voltar' })}
     ${pedir ? acaoPrincipal(botao({ rotulo: 'Pedir este item', href: `#${rotaDaObra(obraId, `pedir-${item.id}`)}`, icone: 'carrinho', largo: true, dados: { pedir: item.id } })) : ''}`);

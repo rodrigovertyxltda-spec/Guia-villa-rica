@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" role="img" aria-labelledby="titulo-casa-de-fazenda">
+<!-- BateLaje: desenho do próprio app (exemplo, a revisar por arquiteto). Cada cor vem da variável fx do papel (parede, telhado...) ou, sem ela, do tema claro ou escuro (light-dark); o grupo em volta de cada forma guarda a cor simples para navegador antigo. -->
+<title id="titulo-casa-de-fazenda">Fachada no estilo Casa de fazenda. O desenho mostra o padrão médio: quatro águas, alpendre com esteios e janelas com venezianas.</title>
+<g id="fachada">
+<g fill="#A0522D" stroke="none"><rect x="4" y="178" width="312" height="6" rx="3" fill="var(--fx-chao, light-dark(#A0522D, #A15835))" stroke="none"/></g>
+<g fill="#F7F3EA" stroke="#23262F"><rect x="46" y="104" width="228" height="74" fill="var(--fx-parede, light-dark(#F7F3EA, #E7DDC6))" stroke="var(--fx-traco, light-dark(var(--texto, #23262F), var(--fundo, #0A0D1C)))" stroke-width="2" stroke-linejoin="round"/></g>
+<g fill="#E2D5BF" stroke="#23262F"><rect x="46" y="162" width="228" height="12" fill="var(--fx-parede2, light-dark(#E2D5BF, #D2C2A5))" stroke="var(--fx-traco, light-dark(var(--texto, #23262F), var(--fundo, #0A0D1C)))" stroke-width="2" stroke-linejoin="round"/></g>
+<g fill="#A0522D" stroke="#23262F"><rect x="20" y="172" width="280" height="6" fill="var(--fx-destaque, light-dark(#A0522D, #A15835))" stroke="var(--fx-traco, light-dark(var(--texto, #23262F), var(--fundo, #0A0D1C)))" stroke-width="1.5" stroke-linejoin="round"/></g>
+<g fill="#2F6E8E" stroke="#23262F"><path d="M70 120h30v36h-30zM220 120h30v36h-30z" fill="var(--fx-esquadria, light-dark(#2F6E8E, #3B7B9C))" stroke="var(--fx-traco, light-dark(var(--texto, #23262F), var(--fundo, #0A0D1C)))" stroke-width="2" stroke-linejoin="round"/></g>
+<g fill="none" stroke="#F7F3EA"><path d="M70 126L100 126M70 132L100 132M70 138L100 138M70 144L100 144M70 150L100 150M220 126L250 126M220 132L250 132M220 138L250 138M220 144L250 144M220 150L250 150M85 120L85 156M235 120L235 156" fill="none" stroke="var(--fx-parede, light-dark(#F7F3EA, #E7DDC6))" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g fill="#2F6E8E" stroke="#23262F"><rect x="146" y="116" width="28" height="56" fill="var(--fx-porta, light-dark(#2F6E8E, #3B7B9C))" stroke="var(--fx-traco, light-dark(var(--texto, #23262F), var(--fundo, #0A0D1C)))" stroke-width="2" stroke-linejoin="round"/></g>
+<g fill="none" stroke="#F7F3EA"><path d="M160 116V172" fill="none" stroke="var(--fx-parede, light-dark(#F7F3EA, #E7DDC6))" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g fill="#B5532E" stroke="#23262F"><polygon points="10,108 310,108 264,64 56,64" fill="var(--fx-telhado, light-dark(#B5532E, #A45132))" stroke="var(--fx-traco, light-dark(var(--texto, #23262F), var(--fundo, #0A0D1C)))" stroke-width="2" stroke-linejoin="round"/></g>
+<g fill="none" stroke="#23262F"><path d="M52 76H268M42 87H278M30 98H290" fill="none" stroke="var(--fx-traco, light-dark(var(--texto, #23262F), var(--fundo, #0A0D1C)))" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g fill="#8A5A35" stroke="#23262F"><path d="M24 108h7v64h-7zM104 108h7v64h-7zM209 108h7v64h-7zM289 108h7v64h-7z" fill="var(--fx-madeira, light-dark(#8A5A35, #966640))" stroke="var(--fx-traco, light-dark(var(--texto, #23262F), var(--fundo, #0A0D1C)))" stroke-width="2" stroke-linejoin="round"/></g>
+<g fill="none" stroke="#8A5A35"><path d="M31 146L104 146M216 146L289 146M31 140L104 140M216 140L289 140" fill="none" stroke="var(--fx-madeira, light-dark(#8A5A35, #966640))" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+</svg>

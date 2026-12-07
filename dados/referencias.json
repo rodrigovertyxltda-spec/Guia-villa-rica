@@ -40,5 +40,25 @@
       "cerca": "O custo por metro de cerca muda demais com o número de fios, as réguas e as porteiras.",
       "curral": "O custo por m² de curral muda demais com o tamanho, o brete e o cocho."
     }
+  },
+  "faixasPorUF": {
+    "exemplo": true,
+    "aviso": "exemplo, a revisar por engenheiro",
+    "observacao": "Retrato de um mês do custo por m² de referência do sindicato da construção de cada estado, para a casa de um pavimento, em centavos por m², nos três padrões. A faixa da calculadora no estado sai daqui pela regra abaixo (faixaPorUF, em js/nucleo/referencias.js). Estado sem valor conferido fica com a faixa nacional de custoPorM2.",
+    "entra": "Só entra valor lido no arquivo do sindicato da construção do estado (comoConferida \"arquivo lido\", com o dia da leitura em lidoEm). Cópia de terceiro e trecho da busca servem só para conferir e não entram. Antes de publicar, conferirFaixasPorUF tem de dar ok.",
+    "mes": "2026-11",
+    "fonte": "cub-sinduscons",
+    "conferencia": "ibge-sinapi-custo-m2",
+    "tipos": ["casa-terrea", "sobrado"],
+    "projetoPadrao": { "economico": "R1-B", "medio": "R1-N", "alto": "R1-A" },
+    "regra": {
+      "base": "sem",
+      "fatorMinimo": 0.6,
+      "fatorMaximo": 1.5,
+      "explicacao": "A faixa vai de 0,6 a 1,5 vez o custo por m² de referência do padrão, sem desoneração. O custo de referência não inclui fundação, projeto e lucro do construtor; por isso o teto é folgado. A decidir com o engenheiro."
+    },
+    "fraseTela": "Custo por m² de referência do sindicato da construção do seu estado, {mes}. Não inclui fundação, projeto e lucro do construtor.",
+    "campos": "ufs[sigla do estado] = { mes (AAAA-MM; sem ele, o mês do retrato; os três padrões do mesmo mês), comoConferida, lidoEm (AAAA-MM-DD), economico, medio, alto }. Cada padrão = { sem, com, material, maoDeObra, despesaAdministrativa, equipamento }, em centavos por m²: sem é o que a faixa usa; com e as quatro partes (que somam o sem), quando o arquivo traz.",
+    "ufs": {}
   }
 }

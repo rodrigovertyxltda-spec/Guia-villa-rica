@@ -1,0 +1,1063 @@
+{
+ "versao": 1,
+ "exemplo": true,
+ "aviso": "exemplo, a revisar por arquiteto",
+ "observacao": "Galeria de estilos de casa: só explicação, sem efeito no orçamento. O efeito de cada estilo no orçamento entra depois do \"Detalhar a obra\". Feito a partir do banco de estilos (versão 2, revisado por arquiteto e pelas regras), sem as perguntas, os efeitos e as variações de custo. Dos efeitos, só os avisos de estrutura de cada padrão (avisosDeEstrutura), como texto da ficha.",
+ "data": "2026-12-06",
+ "regioes": [
+  {
+   "id": "brasil",
+   "nome": "Brasil"
+  },
+  {
+   "id": "americas",
+   "nome": "Américas"
+  },
+  {
+   "id": "europa",
+   "nome": "Europa"
+  },
+  {
+   "id": "asia",
+   "nome": "Ásia"
+  },
+  {
+   "id": "mundo",
+   "nome": "Mundo todo"
+  }
+ ],
+ "estilos": [
+  {
+   "id": "brasileiro-contemporaneo",
+   "ordem": 1,
+   "nome": "Brasileiro contemporâneo",
+   "regiao": "brasil",
+   "origem": "Brasil, de hoje",
+   "essencia": "Casa de linhas retas, com sala, cozinha e varanda num espaço só. Mistura reboco liso, madeira e vidro, e muitas vezes esconde o telhado atrás de uma mureta.",
+   "elementos": {
+    "telhado": "Telha de barro aparente com beiral, ou telhado escondido atrás de uma mureta (platibanda).",
+    "fachada": "Reboco liso branco, cinza ou areia, com um painel de destaque em madeira, pedra ou revestimento.",
+    "janelas": "Alumínio branco ou preto, maiores que o comum, e porta de entrada de destaque.",
+    "piso": "Piso grande e claro, do mesmo tom dentro e na varanda (antiderrapante fora).",
+    "varanda": "Varanda gourmet com churrasqueira e bancada, aberta para a sala.",
+    "jardim": "Jardim em faixa, com plantas de folha grande e pedrisco.",
+    "cores": "Branco, cinza, areia e madeira, com preto nos detalhes."
+   },
+   "clima": "Sem beiral, a parede e a janela pegam sol e chuva direto: ponha marquise ou brise nas janelas e pingadeira no alto da mureta. Telha de metal sem isolante esquenta e faz barulho: prefira a telha com isolante.",
+   "naReforma": "Uma mureta nova na frente esconde o telhado antigo. Pintura clara com um painel de destaque e janelas maiores já mudam a cara da casa.",
+   "padroes": {
+    "economico": "Casa de telha de barro com beiral, reboco pintado claro com uma faixa de cor ou textura e janelas comuns de alumínio.",
+    "medio": "A mesma casa, com acabamento do padrão médio. Telhado escondido atrás da mureta, laje, painel de destaque e portas grandes de vidro entram só se você quiser.",
+    "alto": "A mesma casa, com acabamento do padrão alto. Telhado escondido ou laje, painel de pedra ou madeira e portas grandes de vidro entram só se você quiser."
+   },
+   "avisosDeEstrutura": [],
+   "desenho": {
+    "mostra": "a versão com telhado escondido atrás da mureta e painel ripado"
+   },
+   "conferencia": {
+    "situacao": "conferido",
+    "aRevisar": []
+   },
+   "fontes": [
+    "fab-sudecap-cap08-coberturas",
+    "est-imprensa-telhado-embutido",
+    "fab-gov-guia-esquadria",
+    "est-cartilha-requisitos-habitacao-2021",
+    "fab-telha-metalica-trapezoidal-mercado"
+   ]
+  },
+  {
+   "id": "casa-de-fazenda",
+   "ordem": 2,
+   "nome": "Casa de fazenda",
+   "regiao": "brasil",
+   "origem": "Interior do Brasil (café, gado, sítio)",
+   "essencia": "Casa térrea grande e deitada, com alpendre largo, telhado de telha de barro e beiral generoso. A vida gira em volta da mesa, do fogão a lenha e do terreiro.",
+   "elementos": {
+    "telhado": "Quatro águas de telha de barro, com beiral largo (de 1 m ou mais) e caibros à mostra.",
+    "fachada": "Paredes brancas, às vezes com barra de cor embaixo.",
+    "janelas": "Janelas e portas de madeira com venezianas, pintadas de cor forte.",
+    "piso": "Cimento queimado vermelho, piso de tijolo ou ladrilho hidráulico.",
+    "varanda": "Alpendre fundo, com esteios de madeira, redes e banco.",
+    "jardim": "Terreiro, pomar, horta e árvore grande de sombra.",
+    "cores": "Branco, vermelho-terra, madeira e azul ou verde nas janelas."
+   },
+   "clima": "Nasceu aqui: beiral largo e alpendre fazem sombra e protegem a parede da chuva. Use madeira tratada contra cupim e, se o alpendre for fundo, uma telha de vidro aqui e ali para clarear a sala.",
+   "naReforma": "Um alpendre novo na frente, de madeira e telha, já traz o estilo. Piso de cimento queimado e cozinha com fogão a lenha completam.",
+   "padroes": {
+    "economico": "Retângulo com alpendre de 2,5 m na frente, quatro águas de telha de barro com beiral de 1 m, sem calha onde a água cai no próprio terreno, esteios de eucalipto tratado e piso de cimento queimado.",
+    "medio": "O mesmo alpendre na frente e o mesmo telhado, com janelas de madeira de reflorestamento com venezianas. Se quiser: alpendre em L ou em três lados e fogão a lenha.",
+    "alto": "Beiral de 1,2 m, janelas de madeira de lei, forro de madeira e pé-direito alto. Se quiser: alpendre maior e fogão a lenha."
+   },
+   "avisosDeEstrutura": [
+    {
+     "texto": "Varanda grande muda pilares, vigas e fundação. Precisa de projeto e de responsável técnico. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    }
+   ],
+   "desenho": {
+    "mostra": "o padrão médio: quatro águas, alpendre com esteios e janelas com venezianas"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos.telhado",
+     "elementos.fachada",
+     "elementos.janelas",
+     "elementos.piso",
+     "elementos.varanda",
+     "elementos.jardim",
+     "padroes"
+    ]
+   },
+   "fontes": [
+    "est-fazendas-vale-paraiba",
+    "fab-ipt-madeira-guia",
+    "est-cartilha-requisitos-habitacao-2021"
+   ]
+  },
+  {
+   "id": "tropical-moderno",
+   "ordem": 3,
+   "nome": "Tropical moderno",
+   "regiao": "mundo",
+   "origem": "Modernismo dos países quentes, com raiz forte no Brasil",
+   "essencia": "Casa aberta e sombreada, com beirais grandes, cobogó e brise, madeira, concreto e jardim tropical. Feita para o calor, com o vento cruzando a casa.",
+   "elementos": {
+    "telhado": "Telhado de pouca inclinação ou laje, com beiral de 1 m ou mais fazendo sombra.",
+    "fachada": "Concreto ou reboco claro, painéis de madeira, cobogó e brise.",
+    "janelas": "Portas de correr grandes e venezianas de correr que fecham sem tapar o vento.",
+    "piso": "O mesmo piso dentro e fora, claro e antiderrapante.",
+    "varanda": "Varanda funda, que vira sala ao ar livre.",
+    "jardim": "Plantas tropicais grandes e sombra de árvore.",
+    "cores": "Branco, cinza-concreto, madeira e muito verde."
+   },
+   "clima": "Nasceu do calor: sombra primeiro, vento cruzado e proteção deitada no norte, em pé no leste e no oeste e pouca no sul (perto do Equador, deitada também no sul). Laje ao sol pede isolante por cima, e vidro grande só funciona com sombra por fora.",
+   "naReforma": "Parede de cobogó, brise na janela do oeste, beiral novo sobre as janelas e plantas grandes trazem o estilo sem obra grande.",
+   "padroes": {
+    "economico": "Telhado com beiral de 1 m, parede de cobogó na varanda, venezianas de correr de alumínio, uma porta de correr grande para a varanda de 2,5 m na frente e piso igual dentro e fora.",
+    "medio": "Beiral de 1,2 m, mais cobogó, duas portas de vidro, forro de madeira, pé-direito de 3,2 m e brise de ripas. Se quiser: varanda mais funda ou em L.",
+    "alto": "Grande laje com beiral de 1,5 m e isolante por cima, três portas de vidro grandes, janelas de linha alta, pé-direito alto, e brise, painéis de madeira que correm e jardim tropical projetado. Se quiser: varanda mais funda ou em L."
+   },
+   "avisosDeEstrutura": [
+    {
+     "texto": "Varanda grande muda pilares, vigas e fundação. Precisa de projeto e de responsável técnico. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    },
+    {
+     "texto": "Laje com beiral de 1,5 m em balanço muda vigas e armação. Precisa de projeto e de responsável técnico. Confirme com o engenheiro.",
+     "padroes": [
+      "alto"
+     ]
+    }
+   ],
+   "desenho": {
+    "mostra": "o padrão alto: laje fina com beiral grande, cobogó, portas de vidro e plantas tropicais"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos.telhado",
+     "elementos.janelas",
+     "elementos.piso",
+     "elementos.jardim"
+    ]
+   },
+   "fontes": [
+    "est-holanda-roteiro-nordeste",
+    "est-cobogo-origem",
+    "est-guia-interativo-eficiencia-energetica",
+    "fab-gov-guia-esquadria",
+    "est-vam-modernismo-tropical",
+    "est-moma-brazil-builds"
+   ]
+  },
+  {
+   "id": "casa-de-praia",
+   "ordem": 4,
+   "nome": "Casa de praia",
+   "regiao": "brasil",
+   "origem": "Litoral do Brasil",
+   "essencia": "Casa aberta para o vento e a sombra, com varandão, madeira, rede e chuveiro do lado de fora. Simples de cuidar e feita para areia, sal e casa cheia.",
+   "elementos": {
+    "telhado": "Duas águas de telha de barro com beiral largo; quiosque de piaçava no quintal, se quiser.",
+    "fachada": "Paredes claras, madeira tratada e pedra da região.",
+    "janelas": "Venezianas e portas de correr grandes para a varanda, de alumínio ou PVC.",
+    "piso": "Claro, antiderrapante e fácil de lavar: cimento queimado, cerâmica ou deck.",
+    "varanda": "Varandão com redes, pergolado e chuveiro do lado de fora.",
+    "jardim": "Plantas de restinga, coqueiros e grama que aguenta sol e sal.",
+    "cores": "Branco, azul, areia e madeira clara."
+   },
+   "clima": "Abra janelas em paredes diferentes para o vento cruzar a casa. Perto do mar, o ferro enferruja rápido, até dentro do concreto: a estrutura pede concreto mais forte e ferro mais coberto, e as janelas, alumínio com camada mais grossa ou PVC. Confirme com o engenheiro.",
+   "naReforma": "Trocar as janelas de ferro por alumínio ou PVC, pôr pergolado com redes, chuveiro do lado de fora e piso claro antiderrapante.",
+   "padroes": {
+    "economico": "Térrea com varanda de 2 m na frente, telha de barro com beiral de 80 cm, janelas de alumínio com veneziana e camada contra a maresia, piso cerâmico claro e chuveiro do lado de fora.",
+    "medio": "Beiral de 1 m, forro de madeira tratada, uma porta de correr grande de alumínio de camada mais grossa e pergolado. Se quiser: varandão em L com deck e quiosque de piaçava.",
+    "alto": "Beiral de 1 m, janelas de linha alta, três portas de correr que abrem a sala, forro de madeira certificada (com selo de origem), e pergolado. Se quiser: varandão em L de 3 m com deck e quiosque de piaçava. Piscina é obra à parte."
+   },
+   "avisosDeEstrutura": [
+    {
+     "texto": "Varanda grande muda pilares, vigas e fundação. Precisa de projeto e de responsável técnico. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    },
+    {
+     "texto": "Perto do mar, o concreto e o ferro da estrutura pedem mais proteção (concreto mais forte e ferro mais coberto). Precisa de projeto e de responsável técnico. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    }
+   ],
+   "desenho": {
+    "mostra": "o padrão médio: duas águas com beiral passando das paredes, varanda com esteios de madeira, rede e coqueiro"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos"
+    ]
+   },
+   "fontes": [
+    "fab-sudecap-cap13-17-18-serralheria-pintura-diversos",
+    "est-cartilha-requisitos-habitacao-2021",
+    "fab-ipt-madeira-guia",
+    "fab-gov-guia-esquadria",
+    "est-guia-interativo-eficiencia-energetica"
+   ]
+  },
+  {
+   "id": "rustico-madeira",
+   "ordem": 5,
+   "nome": "Rústico de madeira",
+   "regiao": "mundo",
+   "origem": "Casas de campo e de montanha de vários países; no Brasil, a casa de madeira do Sul",
+   "essencia": "Casa de madeira e pedra, cheia de calor humano: lareira, varanda e madeira por todo lado. Vida simples perto do mato.",
+   "elementos": {
+    "telhado": "Duas águas de telha de barro, beiral largo e madeira à mostra.",
+    "fachada": "Tábuas de madeira com mata-junta ou toras, sobre base de pedra ou alvenaria.",
+    "janelas": "Madeira, com venezianas.",
+    "piso": "Tábua corrida, piso de tijolo ou pedra.",
+    "varanda": "Varanda de madeira na frente, com guarda-corpo de madeira.",
+    "jardim": "Mato nativo, horta e caminho de pedra.",
+    "cores": "Madeira natural, pedra, verde-musgo e vermelho-terra."
+   },
+   "clima": "Madeira certa e tratada, longe do chão numa base de alvenaria, e beiral largo para a chuva não molhar a parede. Perto da lareira e da churrasqueira, mantenha a madeira longe do fogo.",
+   "naReforma": "Forro de madeira, lareira, varanda de madeira e uma base de pedra na fachada já dão o clima rústico.",
+   "padroes": {
+    "economico": "Casa de bloco com a parte de cima da fachada em tábua e mata-junta, varanda de 2 m na frente com piso de tábua, telha de barro com beiral de 80 cm.",
+    "medio": "Madeira mais durável em boa parte da fachada, base de pedra, forro de madeira e janelas de madeira. Se quiser: lareira e varanda em L.",
+    "alto": "Madeira de lei certificada (com selo de origem) em toda a fachada, pedra natural na base, piso de madeira e duas portas de vidro na sala. Se quiser: lareira e varanda em L."
+   },
+   "avisosDeEstrutura": [
+    {
+     "texto": "Varanda grande muda pilares, vigas e fundação. Precisa de projeto e de responsável técnico. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    },
+    {
+     "texto": "Telhado muito inclinado: a telha de barro ou de concreto é presa uma a uma, e o vento pesa mais no madeiramento. Confirme com o engenheiro.",
+     "padroes": [
+      "alto"
+     ]
+    }
+   ],
+   "desenho": {
+    "mostra": "o padrão médio: tábua com mata-junta, base e chaminé de pedra, varanda de madeira e telhado passando das paredes"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos"
+    ]
+   },
+   "fontes": [
+    "est-nps-arquitetura-rustica",
+    "est-iphan-sc-imigracao",
+    "fab-ipt-madeira-guia",
+    "sfb-madeiras-comerciais"
+   ]
+  },
+  {
+   "id": "farmhouse-moderno",
+   "ordem": 6,
+   "nome": "Casa de campo americana",
+   "regiao": "americas",
+   "origem": "Estados Unidos, campo. Lá, a casa é de madeira leve (wood frame); aqui, de bloco, de madeira leve ou de aço leve (steel frame)",
+   "essencia": "A casa de fazenda americana com cara de hoje: telhado de duas águas bem inclinado, fachada branca de ripas, janelas pretas e varanda na frente. Aconchego do campo com linhas limpas.",
+   "elementos": {
+    "telhado": "Duas águas inclinado (uns 30° a 40°), telha escura de metal ou de manta asfáltica.",
+    "fachada": "Branca, com ripas em pé (tábua e mata-junta) ou placa frisada.",
+    "janelas": "Moldura preta, janelas altas e porta de vidro.",
+    "piso": "Madeira clara ou piso amadeirado.",
+    "varanda": "Varanda larga na frente, com esteios de madeira.",
+    "jardim": "Gramado, canteiro de flores e cerca baixa.",
+    "cores": "Branco, preto e madeira."
+   },
+   "clima": "No original americano o beiral é curto; aqui, alargue o beiral (uns 80 cm a 1 m) para fazer sombra nas laterais e nos fundos. Telha de metal escura esquenta e faz barulho: use telha com isolante, ou manta e forro, e ventile o sótão.",
+   "naReforma": "Pintura branca com ripas em pé na fachada, janelas pretas e uma varanda na frente trazem o estilo; dentro, porta de correr de celeiro.",
+   "padroes": {
+    "economico": "Casa de bloco com duas águas mais inclinado e beiral de 60 cm (telha de barro ou de concreto escura), fachada branca com ripas só nos triângulos do telhado, janelas de alumínio preto e varanda de 2 m na frente.",
+    "medio": "Beiral de 80 cm, telha de metal com isolante em grafite, placa cimentícia frisada na fachada, piso amadeirado e forro inclinado na sala.",
+    "alto": "Beiral de 1 m, telha de metal com isolante de encaixe alto (sem parafuso à mostra), placa frisada em todo o contorno, janelas pretas de perfil mais grosso, piso de madeira e forro inclinado. Se quiser: varanda mais funda."
+   },
+   "avisosDeEstrutura": [
+    {
+     "texto": "Telhado muito inclinado: a telha de barro ou de concreto é presa uma a uma, e o vento pesa mais no madeiramento. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    },
+    {
+     "texto": "Varanda grande muda pilares, vigas e fundação. Precisa de projeto e de responsável técnico. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    }
+   ],
+   "desenho": {
+    "mostra": "o padrão médio: duas águas inclinado e escuro, ripas brancas em pé, janelas pretas e varanda na frente"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos.telhado",
+     "elementos.piso"
+    ]
+   },
+   "fontes": [
+    "est-farmhouse-guias-mercado",
+    "est-phmc-tipos-casa-rural",
+    "est-telha-shingle-catalogo",
+    "mundo-census-chars",
+    "mundo-awc-wfcm",
+    "fab-fibrocimento-construcao-seco",
+    "fab-steel-framing-manuais"
+   ]
+  },
+  {
+   "id": "colonial",
+   "ordem": 7,
+   "nome": "Colonial brasileiro",
+   "regiao": "brasil",
+   "origem": "Cidades históricas do Brasil (séculos 17 a 19)",
+   "essencia": "A casa das cidades históricas: paredes brancas, telha de barro com beiral e portas e janelas de madeira coloridas. Simples, fresca e feita para o sol e a chuva daqui.",
+   "elementos": {
+    "telhado": "Duas ou quatro águas de telha de barro capa e canal, com beiral marcado.",
+    "fachada": "Paredes brancas de cal, com cantos e molduras em volta das janelas.",
+    "janelas": "Madeira, com bandeira em cima e folhas cegas ou de vidro miúdo, na cor dos detalhes.",
+    "piso": "Assoalho, piso de tijolo ou ladrilho hidráulico.",
+    "varanda": "Pouca ou nenhuma: a casa se abre direto para a calçada e para o quintal.",
+    "jardim": "Quintal com pomar e horta.",
+    "cores": "Fundo branco, com azul, verde, vermelho ou amarelo nas portas, janelas e detalhes."
+   },
+   "clima": "Nasceu aqui: beiral largo protege a parede e o pé-direito alto deixa o calor subir. Em parede antiga com umidade, tinta de cal; em parede nova e seca, tinta acrílica fosca.",
+   "naReforma": "Pintura branca com portas e janelas coloridas, caibros aparentes no beiral e forro de madeira no lugar do PVC.",
+   "padroes": {
+    "economico": "Retângulo com duas águas de telha de barro capa e canal, beiral de 80 cm com caibro aparente, calha na frente e nas divisas (a casa de cidade fica perto da calçada e do vizinho), paredes brancas e portas e janelas numa cor forte.",
+    "medio": "Quatro águas, beiral de 1 m trabalhado, janelas de madeira com bandeira, pé-direito de 3,2 m e ladrilho hidráulico na cozinha e no corredor.",
+    "alto": "Pé-direito de 3,6 m, forro de madeira, janelas de madeira de lei, e pedra em volta das portas (cantaria), ladrilho hidráulico e telha de demolição."
+   },
+   "avisosDeEstrutura": [],
+   "desenho": {
+    "mostra": "o padrão médio: telha de barro capa e canal com beiral, paredes brancas, cantos marcados e janelas azuis"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos.janelas",
+     "elementos.piso",
+     "elementos.jardim",
+     "clima"
+    ]
+   },
+   "fontes": [
+    "est-iphan-sc-nucleos",
+    "est-moma-brazil-builds",
+    "fab-telha-ceramica-referencias"
+   ]
+  },
+  {
+   "id": "chale-alpino",
+   "ordem": 8,
+   "nome": "Chalé de montanha",
+   "regiao": "europa",
+   "origem": "Nos Alpes (Suíça, Áustria), casa de telhado baixo e beiral enorme; na serra do Brasil e no enxaimel do Sul, telhado bem inclinado",
+   "essencia": "Casa de montanha de madeira e pedra, com beiral largo, sacada de madeira e lareira. Nos Alpes, o telhado é baixo e o beiral enorme; na serra do Brasil e no enxaimel do Sul, o telhado é bem inclinado.",
+   "elementos": {
+    "telhado": "Duas águas com telha escura: nos Alpes, baixo (uns 20° a 30°) e de beiral enorme, de 1,5 m ou mais; na serra do Brasil, bem inclinado (uns 45°), com beiral de 1 m ou mais.",
+    "fachada": "Base de alvenaria ou pedra e madeira em cima, sobretudo no triângulo da frente.",
+    "janelas": "Madeira, com venezianas e floreira.",
+    "piso": "Madeira ou piso amadeirado, com tapetes.",
+    "varanda": "Sacada de madeira recortada no alto da fachada.",
+    "jardim": "Hortênsias, pinheiros e caminho de pedra.",
+    "cores": "Madeira escura ou cor de mel, branco e verde-escuro."
+   },
+   "clima": "Faz sentido em cidade fria, com janela bem vedada, vidro duplo e lareira. No calor, madeira escura, telha escura e sótão esquentam: prefira madeira clara, isolante sob a telha e sótão ventilado.",
+   "naReforma": "Revestir de madeira o triângulo da fachada, pôr uma sacada de madeira, forro de madeira e lareira.",
+   "padroes": {
+    "economico": "Casa de bloco com duas águas e beiral de 1 m ou mais (bem inclinado, como na serra, ou baixo com beiral enorme, como nos Alpes) e o triângulo da fachada revestido de madeira tratada.",
+    "medio": "Madeira em metade da fachada, forro de madeira, janelas de madeira e sacada de madeira. Se quiser: mezanino e lareira.",
+    "alto": "Madeira em quase toda a fachada sobre base de pedra, janelas de madeira de lei, piso de madeira, e sacada, isolante no telhado e vidro duplo. Se quiser: mezanino e lareira."
+   },
+   "avisosDeEstrutura": [
+    {
+     "texto": "Telhado muito inclinado: a telha de barro ou de concreto é presa uma a uma, e o vento pesa mais no madeiramento. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    }
+   ],
+   "desenho": {
+    "mostra": "a versão da serra brasileira, no padrão médio: telhado a 45°, triângulo de madeira com sacada, base de pedra e janelas com venezianas"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos.telhado",
+     "origem",
+     "essencia"
+    ]
+   },
+   "fontes": [
+    "est-chale-museu-nacional-suico",
+    "est-swissinfo-chale",
+    "est-iphan-sc-imigracao",
+    "fab-gov-guia-esquadria",
+    "fab-sudecap-cap08-coberturas",
+    "fab-ipt-madeira-guia"
+   ]
+  },
+  {
+   "id": "mediterraneo",
+   "ordem": 9,
+   "nome": "Mediterrâneo",
+   "regiao": "europa",
+   "origem": "Costa do Mediterrâneo (Grécia, Espanha, sul da Itália)",
+   "essencia": "Casa de paredes claras e grossas, telha de barro de pouca inclinação, arcos e um pátio com sombra e plantas. Luz forte do lado de fora, frescor do lado de dentro.",
+   "elementos": {
+    "telhado": "Telha de barro capa e canal de pouca inclinação, beiral curto ou terraço.",
+    "fachada": "Reboco com textura, branco na costa ou ocre e terracota no campo, com arcos.",
+    "janelas": "Pequenas e fundas, com venezianas de madeira e grade de ferro.",
+    "piso": "Lajota de barro (terracota) e ladrilho hidráulico.",
+    "varanda": "Pátio ou pergolado com trepadeira.",
+    "jardim": "Oliveira, lavanda, alecrim, buganvília e vasos de barro.",
+    "cores": "Branco, areia, ocre, terracota e azul."
+   },
+   "clima": "Parede clara reflete o calor, e a parede grossa só refresca se a casa for ventilada à noite. No calor úmido, beiral curto deixa a parede molhar e manchar: use pingadeira, um beiral um pouco maior e textura fina.",
+   "naReforma": "Arcos nas passagens, pintura clara com textura, pergolado e piso de terracota.",
+   "padroes": {
+    "economico": "Reboco com textura branco ou areia, telha de barro capa e canal de pouca inclinação com beiral de 30 cm, janelas brancas ou azuis e arco na porta da varanda.",
+    "medio": "Venezianas e grade de ferro nas janelas, e arcos, pergolado e ladrilho hidráulico. Se quiser: pátio interno.",
+    "alto": "Pedra na base das paredes, janelas de madeira de lei, e arcos, pergolado e terracota feita à mão. Se quiser: pátio interno."
+   },
+   "avisosDeEstrutura": [],
+   "desenho": {
+    "mostra": "o padrão médio: paredes brancas, telha baixa, varanda de arcos abertos com sombra, porta azul e buganvília"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos"
+    ]
+   },
+   "fontes": [
+    "est-rehabimed",
+    "est-drac-paca-fichas",
+    "est-cartilha-requisitos-habitacao-2021"
+   ]
+  },
+  {
+   "id": "toscano",
+   "ordem": 10,
+   "nome": "Toscano",
+   "regiao": "europa",
+   "origem": "Campo da Toscana, Itália",
+   "essencia": "Casa de campo italiana de pedra e reboco cor de terra, telha de barro, venezianas de madeira e varanda em arcos olhando a paisagem. Rústica, sólida e calorosa.",
+   "elementos": {
+    "telhado": "Telha de barro capa e canal de pouca inclinação, quatro águas, beiral curto com caibros.",
+    "fachada": "Pedra aparente ou reboco ocre e marrom-avermelhado, com cantos de pedra.",
+    "janelas": "Madeira com venezianas verdes ou marrons.",
+    "piso": "Terracota e pedra.",
+    "varanda": "Loggia: varanda coberta com arcos.",
+    "jardim": "Ciprestes, oliveiras, parreira e lavanda, ou plantas de mesmo formato que vivam bem no lugar.",
+    "cores": "Ocre, marrom-avermelhado, terracota, verde-oliva e pedra."
+   },
+   "clima": "Pedra e telha de barro vão bem aqui, mas abra janelas maiores com sombra e lembre que a pedra natural pesa na fundação. Confirme com o engenheiro.",
+   "naReforma": "Pintura ocre, cantos de pedra, venezianas e forro de madeira aparente na sala.",
+   "padroes": {
+    "economico": "Reboco ocre com textura, telha de barro capa e canal em quatro águas de pouca inclinação, venezianas de madeira ou de alumínio amadeirado e loggia em metade da frente.",
+    "medio": "Base e cantos de pedra, loggia em metade da frente, janelas de madeira, e arcos e forro de madeira com tijolinho na sala. Se quiser: loggia em toda a frente.",
+    "alto": "Base e cantos de pedra, janelas de madeira de lei, forro de madeira, e arcos, tijolinho no forro, terracota feita à mão e telha de demolição. Se quiser: pedra na fachada quase toda e loggia em toda a frente."
+   },
+   "avisosDeEstrutura": [
+    {
+     "texto": "Varanda grande muda pilares, vigas e fundação. Precisa de projeto e de responsável técnico. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    }
+   ],
+   "desenho": {
+    "mostra": "o padrão médio: reboco ocre, cantos de pedra, venezianas verdes, loggia em arcos e cipreste"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos"
+    ]
+   },
+   "fontes": [
+    "est-unesco-val-dorcia",
+    "est-toscana-rural",
+    "est-rehabimed"
+   ]
+  },
+  {
+   "id": "minimalista",
+   "ordem": 11,
+   "nome": "Minimalista",
+   "regiao": "mundo",
+   "origem": "Arquitetura moderna do mundo todo",
+   "essencia": "Menos coisa, mais espaço: volumes puros, paredes lisas, poucas cores e muita luz. A beleza está na proporção e no acabamento bem feito.",
+   "elementos": {
+    "telhado": "Laje plana ou telhado escondido atrás de mureta.",
+    "fachada": "Lisa, branca, cinza ou de concreto aparente, sem moldura.",
+    "janelas": "Grandes, de perfil fino, do piso ao teto.",
+    "piso": "Contínuo e claro: porcelanato grande ou cimento.",
+    "varanda": "Terraço reto, sem enfeite, ligado à sala.",
+    "jardim": "Poucas plantas, grama, pedra e um espelho d’água.",
+    "cores": "Branco, cinza, preto e um material natural."
+   },
+   "clima": "Fachada lisa sem beiral mancha com a chuva: use pingadeira, rufo e tinta lavável. Laje ao sol pede isolante por cima, e vidro grande pede sombra por fora e vidro que segura o calor.",
+   "naReforma": "Tirar molduras, pintar tudo de uma cor, piso contínuo e marcenaria lisa, sem puxador.",
+   "padroes": {
+    "economico": "Caixa com mureta reta escondendo o telhado de fibrocimento, reboco liso branco ou cinza-claro, uma porta de correr grande e porcelanato claro.",
+    "medio": "Laje impermeabilizada com isolante por cima e mureta baixa, forro de gesso com luz embutida, duas portas de vidro grandes e porta pivotante.",
+    "alto": "Laje com isolante, concreto aparente em parte da fachada, janelas de perfil fino com vidro que segura o calor, fachada lisa sem textura, porcelanato grande e claro e porta pivotante. Se quiser: uma parede de vidro na sala."
+   },
+   "avisosDeEstrutura": [],
+   "desenho": {
+    "mostra": "o padrão médio: caixa branca comprida, laje fina, parede de vidro de perfil preto e uma árvore"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos"
+    ]
+   },
+   "fontes": [
+    "est-minimalismo-divulgacao",
+    "est-casa-de-vidro-johnson",
+    "fab-gov-guia-esquadria",
+    "fab-sudecap-cap09-impermeabilizacao"
+   ]
+  },
+  {
+   "id": "industrial",
+   "ordem": 12,
+   "nome": "Industrial",
+   "regiao": "mundo",
+   "origem": "Fábricas e galpões transformados em moradia (Nova York, Londres, São Paulo)",
+   "essencia": "Inspirado no galpão e na fábrica: tijolo à vista, concreto, metal preto e janelas grandes divididas. Cru, prático e de pé-direito alto.",
+   "elementos": {
+    "telhado": "Telha de metal com isolante, em uma água ou duas águas baixas, com a armação de metal do telhado à mostra por dentro; se tiver shed (dente de serra), o vidro fica virado para o sul.",
+    "fachada": "Tijolo à vista, concreto e chapa de metal.",
+    "janelas": "Grandes, de moldura preta quadriculada; porta de ferro com vidro.",
+    "piso": "Cimento queimado ou concreto polido.",
+    "varanda": "Pouca: um pátio com cobertura de metal.",
+    "jardim": "Vasos grandes, plantas de folha larga e trepadeira no tijolo.",
+    "cores": "Cinza, preto, cor de tijolo e madeira."
+   },
+   "clima": "Telha de metal sem isolante esquenta e faz barulho: use a telha com isolante. Metal na fachada esquenta ao sol e, perto do mar, enferruja.",
+   "naReforma": "Parede de tijolinho, piso de cimento queimado, luminárias de galpão e janelas pretas.",
+   "padroes": {
+    "economico": "Parede de tijolinho na fachada da frente, piso de cimento queimado e janelas pretas quadriculadas.",
+    "medio": "Telha de metal com isolante e forro aparente, pé-direito de 3,2 m, tijolinho em parte da fachada e janelas pretas. Se quiser: mezanino de metal, que pede pé-direito duplo (uns 5 m) na parte dele.",
+    "alto": "Pé-direito de 3,6 m, telha de metal com isolante, janelas de linha alta, concreto aparente em parte da fachada e tijolo em metade dela. Se quiser: mezanino de metal."
+   },
+   "avisosDeEstrutura": [],
+   "desenho": {
+    "mostra": "o padrão médio: telhado de uma água com a armação de metal à mostra, tijolo à vista, janelas pretas quadriculadas e porta de ferro com vidro"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos.telhado",
+     "elementos.varanda"
+    ]
+   },
+   "fontes": [
+    "est-industrial-divulgacao",
+    "fab-cbca-manuais",
+    "fab-telha-metalica-trapezoidal-mercado"
+   ]
+  },
+  {
+   "id": "balines",
+   "ordem": 13,
+   "nome": "Balinês",
+   "regiao": "asia",
+   "origem": "Bali, Indonésia, e o tropical asiático",
+   "essencia": "Casa aberta para o jardim, com telhados altos sobre madeira, pedra e água. A natureza entra na casa.",
+   "elementos": {
+    "telhado": "Quatro águas alto e bem inclinado, beiral largo; piaçava ou sapê só no quiosque.",
+    "fachada": "Pedra, madeira escura e reboco claro.",
+    "janelas": "Portas de madeira altas, de correr ou entalhadas.",
+    "piso": "Pedra, madeira e porcelanato rústico.",
+    "varanda": "Varanda funda com esteios de madeira roliça.",
+    "jardim": "Tropical e cheio: helicônias, palmeiras, bambu e espelho d’água.",
+    "cores": "Madeira escura, pedra cinza, branco e muito verde."
+   },
+   "clima": "O clima úmido de Bali é parecido com o do litoral e do Norte do Brasil: sombra e ventilação funcionam muito bem. Telhado de piaçava pede inclinação alta, troca de tempos em tempos e cuidado com fogo: melhor no quiosque, e na casa telha escura com o mesmo formato e sótão ventilado.",
+   "naReforma": "Quiosque de piaçava, deck, jardim tropical e banheiro com jardim de inverno.",
+   "padroes": {
+    "economico": "Térrea com telhado alto de quatro águas (uns 31°) e beiral de 1 m, varanda de 2,5 m na frente com esteios de eucalipto tratado, piso de pedra ou porcelanato rústico e jardim tropical.",
+    "medio": "Telhado a 40° com beiral de 1,2 m, base de pedra, portas de madeira e porcelanato rústico. Se quiser: varanda em L com deck, quiosque de piaçava e espelho d’água.",
+    "alto": "Telhado a 40° com beiral de 1,2 m, pedra natural em boa parte das paredes, portas de madeira de lei e porcelanato rústico. Se quiser: pavilhões separados ligados por passarelas, varanda em L com deck, quiosque e espelho d’água. Piscina é obra à parte."
+   },
+   "avisosDeEstrutura": [
+    {
+     "texto": "Telhado muito inclinado: a telha de barro ou de concreto é presa uma a uma, e o vento pesa mais no madeiramento. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    },
+    {
+     "texto": "Varanda grande muda pilares, vigas e fundação. Precisa de projeto e de responsável técnico. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    }
+   ],
+   "desenho": {
+    "mostra": "o padrão médio: telhado alto e escuro de quatro águas, esteios de madeira, base de pedra e jardim tropical"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos.janelas",
+     "elementos.varanda",
+     "elementos.jardim",
+     "clima"
+    ]
+   },
+   "fontes": [
+    "est-bali-arquitetura",
+    "est-unesco-bali-subak",
+    "est-holanda-roteiro-nordeste"
+   ]
+  },
+  {
+   "id": "japones",
+   "ordem": 14,
+   "nome": "Japonês",
+   "regiao": "asia",
+   "origem": "Casa tradicional do Japão",
+   "essencia": "Casa leve, de beiral fundo, varanda de tábuas e portas de correr que abrem para um jardim calmo. Silêncio, natureza e poucos móveis.",
+   "elementos": {
+    "telhado": "Telha escura, beiral bem fundo (1 m ou mais), quase sem enfeite.",
+    "fachada": "Madeira, reboco claro e ripas.",
+    "janelas": "Portas de correr do piso ao teto, com vidro fosco (jateado) ou ripas.",
+    "piso": "Madeira clara; tatame só num canto.",
+    "varanda": "Engawa: varanda de tábuas correndo sob o beiral.",
+    "jardim": "Pedra, musgo, água, bambu e pedrisco.",
+    "cores": "Madeira clara, branco, cinza-escuro e verde."
+   },
+   "clima": "Beiral fundo e varanda de tábuas funcionam bem com o sol e a chuva daqui. Madeira à mostra e papel sofrem com umidade e cupim: use madeira tratada e vidro fosco (jateado) no lugar do papel.",
+   "naReforma": "Deck na frente da sala, portas de correr, jardim de pedras e luz baixa e quente.",
+   "padroes": {
+    "economico": "Casa de bloco com beiral de 1 m e telha escura em quatro águas, uma porta de correr com vidro fosco ou ripas, varanda de tábuas na frente da sala e jardim de pedrisco e bambu.",
+    "medio": "Beiral de 1,2 m, varanda de tábuas sob o beiral, duas portas de correr, forro de madeira, piso amadeirado e painéis de ripas.",
+    "alto": "Beiral de 1,2 m, portas de correr do piso ao teto, piso de madeira, forro de madeira, e painéis de ripas e jardim projetado. Se quiser: varanda de tábuas em L e ofurô."
+   },
+   "avisosDeEstrutura": [],
+   "desenho": {
+    "mostra": "o padrão médio: telhado escuro baixo com beiral fundo, portas de correr quadriculadas, deck e pinheiro"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos.piso",
+     "elementos.jardim"
+    ]
+   },
+   "fontes": [
+    "est-mlit-casa-japonesa",
+    "est-nippon-casas-tradicionais",
+    "fab-ipt-madeira-guia"
+   ]
+  },
+  {
+   "id": "portugues",
+   "ordem": 15,
+   "nome": "Português",
+   "regiao": "europa",
+   "origem": "Portugal: casa caiada do Alentejo e do Algarve; azulejo de fachada de Lisboa, do Porto e de São Luís",
+   "essencia": "Casa caiada de branco, com barras de cor nos cantos e nas janelas, telha de barro e uma chaminé de destaque. É a raiz da casa colonial brasileira, com o frescor do Alentejo e do Algarve.",
+   "elementos": {
+    "telhado": "Duas águas de telha de barro capa e canal, beiral curto e chaminé grande.",
+    "fachada": "Branca de cal, com barra azul ou amarela no rodapé, nos cantos e em volta das janelas.",
+    "janelas": "Madeira ou alumínio pintado, de abrir; nas casas de cidade, de guilhotina.",
+    "piso": "Lajota e ladrilho dentro; calçada portuguesa de pedrinhas fora.",
+    "varanda": "Pátio com parreira e laranjeira.",
+    "jardim": "Vasos de barro, laranjeira, parreira e ervas.",
+    "cores": "Branco com azul-cobalto ou amarelo-ocre; azulejo azul e branco."
+   },
+   "clima": "O branco reflete o sol, e a barra de cor no rodapé disfarça o respingo da chuva. Nas cidades de clima úmido, como São Luís, o azulejo na fachada ajuda a proteger a parede da chuva.",
+   "naReforma": "Dá para trazer só com pintura branca, barras de cor, um painel de azulejo e a chaminé em destaque.",
+   "padroes": {
+    "economico": "Pintura branca com barra azul ou amarela no rodapé e em volta das janelas, telha de barro capa e canal com beiral curto e chaminé da churrasqueira em destaque.",
+    "medio": "Painel de azulejo na entrada, janelas de madeira, e chaminé de destaque e calçada portuguesa.",
+    "alto": "Azulejo em toda a fachada da frente, janelas de madeira de lei, e chaminé de destaque, calçada portuguesa e pedra em volta das portas."
+   },
+   "avisosDeEstrutura": [],
+   "desenho": {
+    "mostra": "o padrão médio: paredes brancas, barras azuis, chaminé rendada, telha de barro e painel de azulejo"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos.janelas",
+     "elementos.varanda",
+     "elementos.jardim",
+     "clima"
+    ]
+   },
+   "fontes": [
+    "est-inquerito-arquitetura-popular-portugal",
+    "est-cascais-casa-alentejana",
+    "est-ccdr-algarve-casa-popular",
+    "est-iphan-sc-nucleos"
+   ]
+  },
+  {
+   "id": "nordico",
+   "ordem": 16,
+   "nome": "Nórdico",
+   "regiao": "europa",
+   "origem": "Escandinávia (Suécia, Noruega, Dinamarca, Finlândia)",
+   "essencia": "Casa clara, simples e prática, com muita luz, madeira clara e telhado de duas águas sem enfeite. Aconchego com poucas coisas bem feitas.",
+   "elementos": {
+    "telhado": "Duas águas inclinado e limpo, telha escura ou de metal.",
+    "fachada": "Ripas de madeira em pé pintadas de branco, preto ou do vermelho escandinavo.",
+    "janelas": "Grandes, brancas ou pretas, de moldura simples.",
+    "piso": "Madeira clara ou piso amadeirado.",
+    "varanda": "Um deck simples na porta da sala.",
+    "jardim": "Gramado, árvores de tronco claro e flores do campo.",
+    "cores": "Branco, cinza-claro, preto, vermelho-escuro e madeira clara."
+   },
+   "clima": "Aqui, muita luz é muito calor: janela grande só com beiral, brise ou varanda, e cor escura na fachada só onde há sombra. Sem beiral, a madeira molha: no Brasil, mantenha o beiral e ventile o sótão sob a telha escura.",
+   "naReforma": "Paredes brancas, piso claro, uma parede ripada e janelas maiores com sombra por fora.",
+   "padroes": {
+    "economico": "Duas águas inclinado com beiral de 50 cm, fachada branca ou cinza-clara com uma parede de ripas de madeira tratada, janelas brancas grandes e piso amadeirado.",
+    "medio": "Telhado mais inclinado, fachada toda de ripas pintadas com beiral, forro de madeira clara e janelas grandes.",
+    "alto": "Fachada toda de ripas, janelas de madeira de lei, piso de madeira, forro de madeira e vidro duplo."
+   },
+   "avisosDeEstrutura": [
+    {
+     "texto": "Telhado muito inclinado: a telha de barro ou de concreto é presa uma a uma, e o vento pesa mais no madeiramento. Confirme com o engenheiro.",
+     "padroes": [
+      "economico",
+      "medio",
+      "alto"
+     ]
+    }
+   ],
+   "desenho": {
+    "mostra": "a versão de parede vermelha (o estilo também usa parede branca), com o beiral fazendo sombra na parede: duas águas inclinado e limpo, ripas, cantos e janelas brancas"
+   },
+   "conferencia": {
+    "situacao": "em parte de memória",
+    "aRevisar": [
+     "elementos"
+    ]
+   },
+   "fontes": [
+    "est-falun-vermelho",
+    "est-nordico-divulgacao",
+    "est-cartilha-requisitos-habitacao-2021",
+    "fab-gov-guia-esquadria"
+   ]
+  }
+ ],
+ "glossario": [
+  {
+   "termo": "alpendre",
+   "oQueE": "Varanda coberta na frente ou em volta da casa, apoiada em esteios."
+  },
+  {
+   "termo": "arco",
+   "oQueE": "Abertura com a parte de cima curva, em porta, passagem ou varanda."
+  },
+  {
+   "termo": "bandeira",
+   "oQueE": "Parte fixa de vidro ou de madeira em cima da porta ou da janela."
+  },
+  {
+   "termo": "beiral",
+   "oQueE": "A parte do telhado que passa da parede e faz sombra e protege da chuva."
+  },
+  {
+   "termo": "brise",
+   "oQueE": "Lâminas na frente da janela que seguram o sol e deixam o vento passar."
+  },
+  {
+   "termo": "cachorros",
+   "oQueE": "Peças de madeira que saem da parede e seguram o beiral."
+  },
+  {
+   "termo": "calçada portuguesa",
+   "oQueE": "Calçada de pedrinhas brancas e pretas assentadas à mão, formando desenhos."
+  },
+  {
+   "termo": "cantaria",
+   "oQueE": "Pedra trabalhada em volta das portas e das janelas."
+  },
+  {
+   "termo": "cimalha",
+   "oQueE": "Moldura no alto da parede, logo abaixo do beiral."
+  },
+  {
+   "termo": "cimento queimado",
+   "oQueE": "Piso de cimento alisado até ficar liso e brilhante."
+  },
+  {
+   "termo": "cobogó",
+   "oQueE": "Bloco vazado que deixa passar a luz e o vento e dá sombra."
+  },
+  {
+   "termo": "concreto aparente",
+   "oQueE": "Concreto que fica à mostra, sem reboco, com forma e acabamento bem feitos."
+  },
+  {
+   "termo": "deck",
+   "oQueE": "Piso de tábuas de madeira do lado de fora, sobre barrotes."
+  },
+  {
+   "termo": "duas águas",
+   "oQueE": "Telhado em duas metades inclinadas, com a cumeeira no meio."
+  },
+  {
+   "termo": "empena",
+   "oQueE": "A parede em triângulo embaixo do telhado de duas águas (também chamada de oitão).",
+   "tambem": [
+    "oitão",
+    "triângulo do telhado",
+    "triângulos do telhado",
+    "triângulo da fachada"
+   ]
+  },
+  {
+   "termo": "engawa",
+   "oQueE": "Varanda de tábuas da casa japonesa, correndo sob o beiral."
+  },
+  {
+   "termo": "enxaimel",
+   "oQueE": "Casa de estrutura de madeira à mostra com tijolo entre as peças, trazida pelos imigrantes ao Sul."
+  },
+  {
+   "termo": "espelho d’água",
+   "oQueE": "Lâmina de água rasa e parada, para enfeitar e refrescar a vista."
+  },
+  {
+   "termo": "esteio",
+   "oQueE": "Poste de madeira que segura o telhado da varanda."
+  },
+  {
+   "termo": "guilhotina",
+   "oQueE": "Janela em que uma folha sobe e desce, em vez de abrir para o lado."
+  },
+  {
+   "termo": "isolante térmico",
+   "oQueE": "Camada que segura o calor (placa, manta ou argila expandida), sob a telha ou sobre a laje.",
+   "tambem": [
+    "isolante"
+   ]
+  },
+  {
+   "termo": "ladrilho hidráulico",
+   "oQueE": "Piso de cimento colorido com desenho, feito em fôrma, sem forno."
+  },
+  {
+   "termo": "laje impermeabilizada",
+   "oQueE": "Laje que faz de telhado, coberta com manta que não deixa a água passar."
+  },
+  {
+   "termo": "lajota",
+   "oQueE": "Placa de barro cozido para piso."
+  },
+  {
+   "termo": "loggia",
+   "oQueE": "Varanda coberta com arcos, embutida na casa."
+  },
+  {
+   "termo": "madeira aplainada",
+   "oQueE": "Madeira passada na plaina: lisa e de medida certa."
+  },
+  {
+   "termo": "madeira certificada",
+   "oQueE": "Madeira com selo que mostra de onde veio e que a floresta é bem cuidada."
+  },
+  {
+   "termo": "madeira de lei",
+   "oQueE": "Madeira mais dura e mais resistente ao tempo e ao cupim."
+  },
+  {
+   "termo": "madeira tratada",
+   "oQueE": "Madeira de reflorestamento que recebeu produto contra cupim e fungo."
+  },
+  {
+   "termo": "mata-junta",
+   "oQueE": "Ripa estreita pregada sobre a emenda entre duas tábuas da parede."
+  },
+  {
+   "termo": "mezanino",
+   "oQueE": "Um piso a mais, aberto, sobre parte de um cômodo alto."
+  },
+  {
+   "termo": "moldura da janela",
+   "oQueE": "O quadro da janela que segura o vidro (também chamado de caixilho).",
+   "tambem": [
+    "caixilho"
+   ]
+  },
+  {
+   "termo": "ofurô",
+   "oQueE": "Banheira funda de madeira ou de outro material, para ficar sentado na água quente."
+  },
+  {
+   "termo": "pé-direito",
+   "oQueE": "A altura do piso até o teto."
+  },
+  {
+   "termo": "pé-direito duplo",
+   "oQueE": "Uma parte da casa com o dobro da altura comum, uns 5 m."
+  },
+  {
+   "termo": "pergolado",
+   "oQueE": "Armação de peças de madeira abertas, sem telha, que segura trepadeira e faz meia-sombra."
+  },
+  {
+   "termo": "piaçava",
+   "oQueE": "Fibra de palmeira usada para cobrir quiosque."
+  },
+  {
+   "termo": "pingadeira",
+   "oQueE": "Peça no alto da mureta ou embaixo da janela que faz a água pingar longe da parede."
+  },
+  {
+   "termo": "piso de tijolo",
+   "oQueE": "Piso de tijolo de barro (também chamado de tijoleira).",
+   "tambem": [
+    "tijoleira"
+   ]
+  },
+  {
+   "termo": "placa cimentícia",
+   "oQueE": "Placa de cimento com fibras, para parede de fora, que pode ser frisada."
+  },
+  {
+   "termo": "platibanda",
+   "oQueE": "Mureta em volta do telhado que esconde a telha."
+  },
+  {
+   "termo": "quatro águas",
+   "oQueE": "Telhado com quatro lados inclinados, sem parede em triângulo."
+  },
+  {
+   "termo": "rufo",
+   "oQueE": "Chapa dobrada que fecha o encontro do telhado com a parede, para a água não entrar."
+  },
+  {
+   "termo": "shed",
+   "oQueE": "Telhado em dente de serra, com faixas de vidro em pé que trazem luz."
+  },
+  {
+   "termo": "sótão",
+   "oQueE": "O espaço entre o forro e o telhado."
+  },
+  {
+   "termo": "steel frame",
+   "oQueE": "Casa com estrutura de perfis leves de aço, fechada com placas."
+  },
+  {
+   "termo": "telha capa e canal",
+   "oQueE": "Telha de barro curva: uma fileira virada para cima (canal) e outra por cima (capa). Também chamada de telha colonial.",
+   "tambem": [
+    "capa e canal",
+    "telha colonial"
+   ]
+  },
+  {
+   "termo": "telha com isolante",
+   "oQueE": "Telha de metal com uma camada de isolante colada embaixo (telha sanduíche).",
+   "tambem": [
+    "telha de metal com isolante",
+    "telha sanduíche"
+   ]
+  },
+  {
+   "termo": "telha de demolição",
+   "oQueE": "Telha de barro usada, tirada de casa antiga, escolhida e lavada."
+  },
+  {
+   "termo": "telha de encaixe",
+   "oQueE": "Telha de barro com encaixe entre as peças, a mais comum (romana, portuguesa, francesa)."
+  },
+  {
+   "termo": "terracota",
+   "oQueE": "Barro cozido, de cor alaranjada, usado em piso e telha."
+  },
+  {
+   "termo": "veneziana",
+   "oQueE": "Folha de janela com lâminas inclinadas que deixam passar o ar e seguram a luz."
+  },
+  {
+   "termo": "vidro duplo",
+   "oQueE": "Dois vidros com ar entre eles, que seguram calor e barulho."
+  },
+  {
+   "termo": "vidro fosco",
+   "oQueE": "Vidro jateado, que deixa passar a luz mas não a vista.",
+   "tambem": [
+    "vidro jateado"
+   ]
+  },
+  {
+   "termo": "vidro que segura o calor",
+   "oQueE": "Vidro de controle solar: deixa passar a luz e segura parte do calor do sol."
+  },
+  {
+   "termo": "wood frame",
+   "oQueE": "Casa com estrutura de peças leves de madeira, fechada com chapas."
+  }
+ ]
+}

@@ -331,7 +331,7 @@ function notasDasEntradas(entradas, t, conhecidas, sinais) {
       const cobertura = quantasContam ? explicadas / quantasContam : 1;
       const base = r.qualidade * especificidade(s.palavras.length);
       const nota = base * (sinais.pedeAbrir ? 0.7 + 0.3 * cobertura : 0.55 + 0.45 * cobertura);
-      if (!melhor || nota > melhor.nota || (nota === melhor.nota && s.acao !== 'abrir')) melhor = { nota, acao: s.acao };
+      if (!melhor || nota > melhor.nota || (nota === melhor.nota && s.acao !== 'abrir')) melhor = { nota, acao: s.acao, cobertura };
     }
     if (!melhor) continue;
     // A função ganha do grupo no empate ("fotos": Fotos da obra antes do grupo Fotos).
@@ -348,6 +348,9 @@ function notasDasEntradas(entradas, t, conhecidas, sinais) {
       nota,
       acao,
       formato: acao === 'exportar' ? (formatos.includes(sinais.formato) ? sinais.formato : formatos[0]) : null,
+      // A parte das palavras que contam (fora as de conversa e o nome da obra citada) que o sinônimo explica: 1 quando
+      // explica todas ("Estilos de casa", "quero ver estilos de casa"). A intenção usa (js/nucleo/intencao.js).
+      cobertura: Math.min(1, melhor.cobertura),
       obra: null,
       precisaDeObra: entrada.precisaDeObra === true,
       liberada: entrada.liberada !== false,
@@ -362,9 +365,10 @@ function notasDasEntradas(entradas, t, conhecidas, sinais) {
  * @param {object[]} indice as entradas de js/comandos.js (com `liberada` quando a tela já conferiu o papel)
  * @param {{id: string, nome: string}[]} [obras] as obras da pessoa, para achar a obra citada pelo nome
  * @returns {{funcoes: Array<{chave: string, nome: string, nota: number, acao: string, formato: string|null,
- *   obra: {id: string, nome: string}|null, liberada: boolean}>, obra: {id: string, nome: string}|null,
- *   pedeAbrir: boolean, vazio: boolean, restante: string}}
- *   restante: as palavras do texto (sem acento) que sobraram tirando o nome da obra citada
+ *   cobertura: number, obra: {id: string, nome: string}|null, liberada: boolean}>,
+ *   obra: {id: string, nome: string}|null, pedeAbrir: boolean, vazio: boolean, restante: string}}
+ *   restante: as palavras do texto (sem acento) que sobraram tirando o nome da obra citada; cobertura (0 a 1): a parte
+ *   das palavras que contam (fora as de conversa e o nome da obra citada) que o sinônimo da função explica
  */
 export function lerComando(texto, indice, obras = []) {
   const bruto = textoDeComando(texto);
@@ -405,7 +409,7 @@ export function lerComando(texto, indice, obras = []) {
   // Só o nome de uma obra ("abre a piscina aquecida"): o Resumo daquela obra.
   if (saida.obra && !notas.length && (saida.pedeAbrir || !quantasContam)) {
     const resumo = entradas.find((e) => e.entrada.especial === 'resumo');
-    if (resumo) notas.push({ chave: resumo.entrada.chave, nome: String(resumo.entrada.nome || ''), nota: 75, acao: 'abrir', formato: null, obra: saida.obra, liberada: resumo.entrada.liberada !== false });
+    if (resumo) notas.push({ chave: resumo.entrada.chave, nome: String(resumo.entrada.nome || ''), nota: 75, acao: 'abrir', formato: null, cobertura: quantasContam ? 0 : 1, obra: saida.obra, liberada: resumo.entrada.liberada !== false });
   }
   if (!notas.length) return saida;
   // Sem pedido de abrir, a primeira precisa ser segura; com pedido, basta passar da mínima.

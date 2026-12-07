@@ -503,6 +503,11 @@ const DESENHOS = Object.freeze({
     s: '<path d="M8.5 15.9l2.6-2.6"/>',
     xs: '<path d="M10.8 11.2L19.4 2.6a1.7 1.7 0 0 1 2.4 2.4L13.2 13.6a1.7 1.7 0 0 1-2.4-2.4z"/>',
   }),
+  arquitetura: s('projetos', 'funcao', { // Estilos de casa: a fachada com o frontão e as colunas
+    xs: '<path d="M2.6 9L12 3.2 21.4 9z"/>',
+    fs: '<rect x="4.4" y="11.4" width="3.2" height="9.8" rx=".4"/><rect x="10.4" y="11.4" width="3.2" height="9.8" rx=".4"/><rect x="16.4" y="11.4" width="3.2" height="9.8" rx=".4"/>',
+    s: '<path d="M2.4 21.2h19.2"/>',
+  }),
 
   // Papéis.
   pasta: s('papeis', 'funcao', { // Documentação: pasta com o papel saindo
@@ -550,6 +555,12 @@ const DESENHOS = Object.freeze({
   tijolos: s('tijolo', 'funcao', { // Tijolos do app: tijolos empilhados, o de cima com os furos
     fs: '<rect x="2.4" y="14.2" width="9.4" height="6.2" rx=".8"/><rect x="12.2" y="14.2" width="9.4" height="6.2" rx=".8"/><rect x="7.3" y="7.4" width="9.4" height="6.2" rx=".8"/>',
     si: '<path d="M10 10.5h.01M12 10.5h.01M14 10.5h.01"/>',
+  }),
+  estante: s('mais', 'funcao', { // De onde vêm os números: estante com os livros, o da ponta inclinado
+    s: '<path d="M2.4 21.2h19.2"/>',
+    fs: '<rect x="3.8" y="4.4" width="4.4" height="16.8" rx=".6"/><rect x="9.6" y="7.6" width="4.4" height="13.6" rx=".6"/>',
+    xs: '<path d="M15.2 9.4l3.4-1 3.2 11.8-3.4 1z"/>',
+    si: '<path d="M3.8 8h4.4M9.6 11h4.4"/>',
   }),
   chaveDeBoca: s('mais', 'funcao', { // Configurações: chave de boca
     rot: -45,

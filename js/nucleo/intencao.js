@@ -83,6 +83,9 @@ function temMedidaDaObra(t, tipo) {
 const COMPRA_FEITA = /^(?:eu |ja |hoje |ontem )?(?:comprei|compramos)\b/;
 const PAGOU = /\b(?:comprei|compramos|paguei|pagamos)\b/;
 
+// A função "Quanto custa a sua obra" do índice (js/comandos.js): a frase de obra vai direto para a calculadora.
+const FUNCAO_DA_CALCULADORA = 'calculadora';
+
 /** Tipos que a barra entende. null: não deu para saber (a tela pergunta "O que você quer fazer?"). */
 export const INTENCOES = Object.freeze(['obra', 'pedido', 'pergunta', 'compra', 'abrir']);
 
@@ -105,7 +108,8 @@ export function atalhosDoTexto(texto) {
 /**
  * Diz o que a pessoa quer com o texto, pelas regras do app.
  * - abrir: o texto pede uma função do app ou um número da obra e não é pedido (nenhuma linha) nem obra nova (nenhum
- *   tipo);
+ *   tipo); ou o sinônimo da função explica a frase inteira (`funcao.cobertura` 1), sem verbo de obra nem medida da
+ *   obra, mesmo que o leitor da frase ache um tipo ("Estilos de casa", "casa americana");
  * - pergunta: termina com "?" ou começa com palavra de pergunta;
  * - compra: começa com "comprei" (compra já feita), ou tem "comprei"/"paguei" e o leitor de pedido achou linha;
  * - pedido: tem verbo de pedido e o leitor de pedido achou linha; ou a quantidade vem antes de "de <material>", sem
@@ -124,7 +128,8 @@ export function atalhosDoTexto(texto) {
  * @param {{linhasDoPedido?: Array<{item?: string|null}>, tipoDaObra?: string|null, citado?: string,
  *   funcao?: object|null, lazer?: boolean}} [leituras]
  *   linhasDoPedido: linhas de lerPedidoEscrito; tipoDaObra e citado: da leitura da frase (interpretar); funcao: a
- *   função ou o número da obra que o texto pede (js/nucleo/comandos.js; a tela passa a primeira, ou null)
+ *   função ou o número da obra que o texto pede (js/nucleo/comandos.js; a tela passa a primeira, ou null), com
+ *   `cobertura` (0 a 1) quando vem de lerComando
  * @returns {'obra'|'pedido'|'pergunta'|'compra'|'abrir'|null}
  */
 export function entenderIntencao(texto, leituras = {}) {
@@ -137,6 +142,13 @@ export function entenderIntencao(texto, leituras = {}) {
   const lazer = leituras.lazer === true;
   // "quero ver a planilha", "quanto gastei esse mês?": a função ganha da pergunta, mas não do pedido nem da obra nova.
   if (funcao && !linhas.length && !tipo && !lazer) return 'abrir';
+  // "Estilos de casa", "casa americana", "quero ver estilos de casa": o sinônimo da função explica todas as palavras
+  // que contam da frase (cobertura 1, js/nucleo/comandos.js), então o "casa" é do nome da função, não obra nova. Com
+  // verbo de obra ("quero fazer uma casa americana") ou medida da obra ("casa americana de 2 quartos"), é obra.
+  // A calculadora fica de fora: "calcular casa" já vai para ela como obra, com o tipo marcado. A frase da área de
+  // lazer (jardim, ducha...) continua indo para a calculadora, como na regra de cima.
+  if (funcao && !linhas.length && !lazer && funcao.cobertura >= 1 && funcao.chave !== FUNCAO_DA_CALCULADORA
+    && !VERBO_DE_OBRA.test(t) && !temMedidaDaObra(t, tipo)) return 'abrir';
   if (/\?$/.test(t) || COMECO_DE_PERGUNTA.test(t)) return 'pergunta';
   if (COMPRA_FEITA.test(t)) return 'compra';
   const pede = VERBO_DE_PEDIDO.test(t);

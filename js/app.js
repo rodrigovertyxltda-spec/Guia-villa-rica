@@ -27,6 +27,7 @@ export const EXEMPLO_PELA_OBRA = 'obra';
 export const AREAS = Object.freeze([
   'inicio', 'entrar', 'obra', 'compras', 'mensagens', 'fotos', 'equipe', 'revisoes', 'pessoas',
   'fechamento', 'fiscal', 'documentos', 'vida', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
+  'fontes', 'estilos',
 ]);
 
 /** Abas da barra de baixo da obra. `areas`: arquivos de js/telas/ cujas rotas acendem a aba. */
@@ -161,6 +162,7 @@ export async function rotasQueColidem() {
   for (const r of registro.rotas) {
     for (const [id, palavra, numero] of [['ab12', 'executor', '7'], ['z9', 'x', '12']]) {
       const endereco = r.padrao.source.replace(/^\^/, '').replace(/\$$/, '')
+        .split('([a-z0-9]+(?:-[a-z0-9]+)*)').join(`${id}-${id}`)
         .replace(/\(\[a-z0-9\]\+\)/g, id).replace(/\(\[a-z0-9-\]\+\)/g, id)
         .replace(/\(\[a-z\]\+\)/g, palavra).replace(/\(\[0-9\]\+\)/g, numero).replace(/\(\\d\+\)/g, numero);
       if (FORMATO_ROTA.test(endereco) && r.padrao.test(endereco)) exemplos.add(endereco);

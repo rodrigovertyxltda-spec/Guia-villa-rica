@@ -83,7 +83,7 @@ export const GRUPOS = Object.freeze([
     ]),
   }),
   Object.freeze({
-    chave: 'projetos', nome: 'Projetos', icone: 'plantaEnrolada', sub: 'Projetos, etapas e cronograma',
+    chave: 'projetos', nome: 'Projetos', icone: 'plantaEnrolada', sub: 'Projetos, etapas, cronograma e estilos',
     palavras: Object.freeze([]),
     funcoes: Object.freeze([
       f({ id: 'projetos', nome: 'Projetos', sub: 'As pranchas da obra', icone: 'prancha', sufixo: 'projetos', palavras: ['projeto', 'projetos', 'pranchas', 'planta baixa'] }),
@@ -93,6 +93,7 @@ export const GRUPOS = Object.freeze([
       f({ id: 'etapas', nome: 'Etapas', sub: 'O que fazer, em ordem', icone: 'degraus', sufixo: 'etapas', palavras: ['etapas', 'etapa', 'andamento'] }),
       f({ id: 'cronograma', nome: 'Cronograma', sub: 'As datas de cada etapa', icone: 'gantt', sufixo: 'cronograma', palavras: ['cronograma', 'prazo', 'prazos', 'datas da obra'] }),
       f({ id: 'guias', nome: 'Guias', sub: 'Como fazer cada serviço', icone: 'colher', sufixo: 'guias', palavras: ['guia', 'guias', 'como fazer'] }),
+      f({ id: 'estilos', nome: 'Estilos de casa', sub: 'Inspiração para conversar com o arquiteto', icone: 'arquitetura', rota: 'estilos', palavras: ['estilos de casa', 'estilo de casa', 'estilos', 'fachada'] }),
     ]),
   }),
   Object.freeze({
@@ -106,13 +107,14 @@ export const GRUPOS = Object.freeze([
     ]),
   }),
   Object.freeze({
-    chave: 'mais', nome: 'Mais', icone: 'caixaDeFerramentas', sub: 'Pessoas, consulta, mensagens e o app',
+    chave: 'mais', nome: 'Mais', icone: 'caixaDeFerramentas', sub: 'Pessoas, consulta, mensagens, fontes e o app',
     palavras: Object.freeze([]),
     funcoes: Object.freeze([
       f({ id: 'pessoas', nome: 'Pessoas e convites', sub: 'Quem participa da obra', icone: 'convite', sufixo: 'pessoas', palavras: ['pessoas', 'convidar', 'convite', 'convites', 'chamar arquiteto', 'chamar engenheiro'] }),
       f({ id: 'consulta', nome: 'Consultar a obra', sub: 'Procure no projeto, guias e lista', icone: 'lupa', sufixo: 'consulta', palavras: ['consultar', 'consulta', 'procurar na obra', 'buscar na obra'] }),
       f({ id: 'mensagens', nome: 'Mensagens', sub: 'As mensagens com as lojas', icone: 'balao', sufixo: 'mensagens', palavras: ['mensagens', 'mensagem', 'conversas', 'whatsapp das lojas'] }),
       f({ id: 'mais-da-obra', nome: 'Mais desta obra', sub: 'Tudo da obra atual, a IA e o outro link', icone: 'balde', sufixo: 'mais', palavras: ['mais da obra', 'mais opcoes', 'outras opcoes', 'outro link'] }),
+      f({ id: 'fontes', nome: 'De onde vêm os números', sub: 'As fontes dos preços, consumos e estilos', icone: 'estante', rota: 'fontes', palavras: ['de onde vem os numeros', 'de onde vem esse preco', 'fontes', 'fonte'] }),
       f({ id: 'tijolos', nome: 'Tijolos do app', sub: 'Saldo, planos e compra', icone: 'tijolos', rota: 'tijolos', pagaTijolos: true, palavras: ['tijolos', 'tijolos do app', 'saldo', 'creditos', 'plano', 'planos', 'assinatura'] }),
       f({ id: 'config', nome: 'Configurações', sub: 'Tema, conta e dados do aparelho', icone: 'chaveDeBoca', rota: 'config', palavras: ['configuracoes', 'configuracao', 'ajustes', 'tema escuro', 'modo escuro'] }),
     ]),

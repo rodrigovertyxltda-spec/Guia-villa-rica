@@ -10,6 +10,7 @@
 // Regra pura: não lê banco, rede nem tela; o catálogo vem de quem chama. Roda também no Node.
 
 import { normalizar } from './modelo.js';
+import { formatarQuantidade } from './dinheiro.js';
 
 /** Categorias do catálogo, na ordem da tela. */
 export const CATEGORIAS_DE_MATERIAL = Object.freeze([
@@ -426,4 +427,176 @@ export function quantidadeNoInsumo(material, quantidade) {
   if (!material?.insumo || !Number.isFinite(Number(quantidade))) return null;
   const fator = Number.isFinite(material.fator) && material.fator > 0 ? material.fator : 1;
   return { insumo: material.insumo, quantidade: Math.round(Number(quantidade) * fator * 1000) / 1000 };
+}
+
+// ───────────────────────── dados técnicos (só explicação) ─────────────────────────
+// Campo opcional dadosTecnicos[] de cada material: consumo por m², peças por m², kg por metro, consumo por demão,
+// medida. Cada dado traz a fonte (fonteId, o id da biblioteca dados/fontes.json, e onde, o capítulo ou a tabela).
+// É só explicação na tela: nenhuma conta da obra lê estes números. Dado de estrutura (estrutural: true, e todo o
+// aço) nunca mostra número: a tela explica o que é e manda conferir com o engenheiro.
+
+/** Frase que fecha toda explicação de estrutura. */
+export const CONFIRME_COM_O_ENGENHEIRO = 'Confirme com o engenheiro.';
+
+/**
+ * @typedef {{
+ *   grandeza: string, valorMin?: number, valorMax?: number, valores?: number[], unidade?: string,
+ *   condicao?: string, limiteDeReferencia?: string, estrutural?: boolean, fonteId: string, onde: string,
+ * }} DadoTecnico
+ */
+
+/** Explicação (sem número) de cada grandeza de estrutura. Quem define o número é o projeto. */
+export const EXPLICACAO_DE_ESTRUTURA = Object.freeze({
+  'kg por metro': 'O peso por metro muda com a bitola (a grossura da barra) e serve para conferir barra e quilo no pedido de compra. Qual bitola e quanto vai na sua obra é o projeto que diz.',
+  'kg por m²': 'O peso por m² da tela muda com a grossura do fio e o tamanho da malha. Qual tela vai em cada lugar é o projeto que diz.',
+  'metros por kg': 'O arame recozido amarra as barras da armação. Quanto vai depende da armação que o projeto pede.',
+  'comprimento além do vão': 'Verga e contraverga são pequenas vigas em cima e embaixo da janela e em cima da porta: seguram a parede e passam um pouco do vão para cada lado. Quanto passa e qual peça usar é o projeto que diz.',
+  'altura da peça': 'A peça pronta tem a largura do bloco da parede. Em janela ou porta grande, ou parede muito alta, a peça é calculada como viga.',
+  'peças por m²': 'A quantidade de blocos sai da medida do bloco com a junta. Numa parede que faz parte da estrutura, quem define bloco, armação e graute é o projeto.',
+});
+
+const EXPLICACAO_PADRAO_DE_ESTRUTURA = 'Este material faz parte da estrutura. Quem define a medida e a quantidade é o projeto.';
+const ID_DE_FONTE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ehNumero = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+const ehTexto = (v) => typeof v === 'string' && v.trim() !== '';
+
+function dadoTecnicoValido(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
+  if (!ehTexto(d.grandeza) || !ehTexto(d.fonteId) || !ID_DE_FONTE.test(d.fonteId) || !ehTexto(d.onde)) return false;
+  if ('estrutural' in d && typeof d.estrutural !== 'boolean') return false;
+  for (const k of ['unidade', 'condicao', 'limiteDeReferencia']) if (k in d && typeof d[k] !== 'string') return false;
+  const temFaixa = 'valorMin' in d || 'valorMax' in d;
+  const temValores = 'valores' in d;
+  if (temFaixa && temValores) return false;
+  if (temFaixa && !(ehNumero(d.valorMin) && ehNumero(d.valorMax) && d.valorMin <= d.valorMax)) return false;
+  if (temValores && !(Array.isArray(d.valores) && d.valores.length > 0 && d.valores.every(ehNumero))) return false;
+  if ((temFaixa || temValores) && !ehTexto(d.unidade)) return false;
+  if (!temFaixa && !temValores && !ehTexto(d.condicao)) return false;
+  return true;
+}
+
+/**
+ * Os dados técnicos do material que estão completos (o resto é ignorado).
+ * @param {Material & {dadosTecnicos?: DadoTecnico[]}} material
+ * @returns {DadoTecnico[]}
+ */
+export function dadosTecnicosDe(material) {
+  const lista = material?.dadosTecnicos;
+  return Array.isArray(lista) ? lista.filter(dadoTecnicoValido) : [];
+}
+
+/**
+ * Os materiais do catálogo ligados a um insumo das composições que têm dado técnico.
+ * @param {string} insumo código do insumo (o código do item da obra)
+ * @param {Catalogo} catalogo
+ * @returns {{material: Material, dados: DadoTecnico[]}[]}
+ */
+export function materiaisComDadosTecnicos(insumo, catalogo) {
+  if (!ehTexto(insumo)) return [];
+  return listaDoCatalogo(catalogo)
+    .filter((m) => m && m.insumo === insumo)
+    .map((material) => ({ material, dados: dadosTecnicosDe(material) }))
+    .filter((x) => x.dados.length > 0);
+}
+
+/** Dado de estrutura: marcado assim, ou de material da categoria estrutura. */
+export function ehDadoDeEstrutura(dado, material) {
+  return dado?.estrutural === true || material?.categoria === 'estrutura';
+}
+
+const numeroNaTela = (v) => formatarQuantidade(v, 3);
+
+function unidadeNaTela(unidade) {
+  const u = String(unidade).trim();
+  if (u === '%') return '%';
+  const partes = u.split('/');
+  if (partes.length !== 2) return ` ${u}`;
+  const [de, por] = partes.map((p) => p.trim());
+  return ` ${de} por ${por === 'm' ? 'metro' : por}`;
+}
+
+function valorNaTela(d) {
+  const u = unidadeNaTela(d.unidade);
+  if (Array.isArray(d.valores)) {
+    const v = d.valores.map(numeroNaTela);
+    // com vírgula decimal, a lista separa por ponto e vírgula ("0,43; 0,5 ou 0,65 mm")
+    const separador = v.some((x) => x.includes(',')) ? '; ' : ', ';
+    return `${v.length > 1 ? `${v.slice(0, -1).join(separador)} ou ${v[v.length - 1]}` : v[0]}${u}`;
+  }
+  const unico = d.valorMin === d.valorMax;
+  const numeros = unico ? numeroNaTela(d.valorMin) : `${numeroNaTela(d.valorMin)} a ${numeroNaTela(d.valorMax)}`;
+  // limite da fonte entra só como referência, nunca como "no mínimo" ou "no máximo"
+  if (ehTexto(d.limiteDeReferencia)) return `referência de ${numeros}${u}`;
+  return `${unico ? 'cerca de' : 'de'} ${numeros}${u}`;
+}
+
+const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+// unidade de medida → [unidade de base, quanto vale nela]
+const BASE = Object.freeze({
+  g: ['g', 1], kg: ['g', 1000], ml: ['ml', 1], l: ['ml', 1000], un: ['un', 1], peca: ['un', 1], pecas: ['un', 1],
+});
+const naBase = (u) => {
+  const n = normalizar(u);
+  return BASE[n] || [n, 1];
+};
+
+function rendeNaTela(v) {
+  if (v >= 10) return formatarQuantidade(Math.round(v), 0);
+  return formatarQuantidade(Math.round(v * 10) / 10, 1);
+}
+
+/**
+ * Quanto uma embalagem do material rende, pelo consumo do dado ("Cada galão de 3,6 L rende de 9 a 18 m² por demão").
+ * Só para consumo por m² ou por metro, quando a unidade do consumo bate com o conteúdo da embalagem ou com a
+ * unidade de compra. É texto para a tela; nenhuma conta usa.
+ * @param {DadoTecnico} dado
+ * @param {Material} material
+ * @returns {string|null}
+ */
+export function rendimentoDaEmbalagem(dado, material) {
+  if (!dadoTecnicoValido(dado) || ehDadoDeEstrutura(dado, material) || Array.isArray(dado.valores) || !('valorMin' in dado)) return null;
+  const m = /^\s*([^/]+?)\s*\/\s*(m²|m)\s*$/.exec(dado.unidade || '');
+  if (!m || !material) return null;
+  const [, numerador, area] = m;
+  const [base, fator] = naBase(numerador);
+  let quantidade = null;
+  const c = material.conteudo;
+  if (c && ehNumero(c.quantidade) && typeof c.unidade === 'string') {
+    const [baseDoConteudo, fatorDoConteudo] = naBase(c.unidade);
+    if (baseDoConteudo === base) quantidade = (c.quantidade * fatorDoConteudo) / fator;
+  }
+  if (quantidade === null && typeof material.unidade === 'string' && normalizar(material.unidade) === normalizar(numerador)
+    && base !== 'un') quantidade = 1;
+  if (quantidade === null) return null;
+  const maior = quantidade / dado.valorMin;
+  const menor = quantidade / dado.valorMax;
+  if (menor < 0.5) return null;
+  const a = rendeNaTela(menor);
+  const b = rendeNaTela(maior);
+  const quanto = a === b ? `cerca de ${a}` : `de ${a} a ${b}`;
+  const embalagem = ehTexto(material.embalagem) ? material.embalagem.trim() : material.unidade;
+  const porDemao = /dem[aã]o/i.test(dado.grandeza) ? ' por demão' : '';
+  return `Cada ${embalagem} rende ${quanto} ${area}${porDemao}.`;
+}
+
+/**
+ * A frase que a tela mostra para um dado técnico. Dado de estrutura não mostra número.
+ * @param {DadoTecnico} dado
+ * @param {Material} [material]
+ * @returns {{estrutural: true, texto: string, fonteId: string}
+ *   | {estrutural: false, texto: string, rende: string|null, fonte: string, fonteId: string}|null}
+ */
+export function fraseDoDadoTecnico(dado, material) {
+  if (!dadoTecnicoValido(dado)) return null;
+  if (ehDadoDeEstrutura(dado, material)) {
+    return { estrutural: true, texto: EXPLICACAO_DE_ESTRUTURA[dado.grandeza] || EXPLICACAO_PADRAO_DE_ESTRUTURA, fonteId: dado.fonteId };
+  }
+  const grandeza = maiuscula(dado.grandeza.trim());
+  const condicao = ehTexto(dado.condicao) ? dado.condicao.trim() : '';
+  const temNumero = 'valorMin' in dado || Array.isArray(dado.valores);
+  const texto = temNumero
+    ? `${grandeza}: ${valorNaTela(dado)}${condicao ? ` (${condicao})` : ''}.`
+    : `${grandeza}: ${condicao}.`;
+  return { estrutural: false, texto, rende: rendimentoDaEmbalagem(dado, material), fonte: dado.onde.trim(), fonteId: dado.fonteId };
 }
