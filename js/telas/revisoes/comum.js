@@ -222,8 +222,10 @@ export const SEM_PRECO = 'sem preço de referência';
  * @returns {{percentual: number, confirmado: number, estimado: number, total: number, semPreco: number,
  *   itensConfirmados: number, itensAtivos: number, percentualDeItens: number, exemplo: boolean, peloValor: boolean}}
  */
-export function estimadoConfirmado(itens, contexto) {
-  const o = orcamentoDaObra(itens, contexto);
+export function estimadoConfirmado(itens, contexto, orcamento = null) {
+  // O orçamento da tela, quando vem pronto (o Resumo e a aba Orçamento usam o total com a referência do estado:
+  // orcamentoComReferencia(...).orcamento); sem ele, o preço de loja (orcamentoDaObra).
+  const o = orcamento && Number.isSafeInteger(orcamento.total) ? orcamento : orcamentoDaObra(itens, contexto);
   const ativos = (itens || []).filter(itemAtivo);
   const itensConfirmados = ativos.filter((i) => i.origem === 'confirmado').length;
   return {
@@ -241,14 +243,21 @@ export function estimadoConfirmado(itens, contexto) {
 }
 
 /**
- * Cartão "Estimado × confirmado" (tela de revisões e, se a integração quiser, o Resumo da obra).
+ * Cartão "Estimado × confirmado" (tela de revisões e Resumo da obra).
  * Quem vê preço vê o percentual pelo valor e os dois valores; quem não vê preço vê só a contagem de itens
  * (nenhum valor em reais entra no HTML).
- * @param {{obra: object, itens: object[], contexto: object, vePrecos: boolean, publicadas?: number, comLink?: boolean}} o
+ * orcamento: o orçamento que a tela mostra no total (reconferência da etapa B: o Resumo mostrava o total com a
+ * referência do estado e, neste cartão, o "Estimado" pelo preço de loja; dois números para o mesmo estimado). selos: o
+ * selo da origem do preço (sem ele, "preço de exemplo" quando a obra usa a tabela de exemplo).
+ * origem: a frase de onde vêm os valores, quando não é só o preço de loja ("referência do estado + preço de loja de
+ * exemplo").
+ * @param {{obra: object, itens: object[], contexto: object, vePrecos: boolean, publicadas?: number, comLink?: boolean,
+ *   orcamento?: object|null, selos?: unknown, origem?: string}} o
  */
 export function cartaoEstimadoConfirmado(o) {
-  const ec = estimadoConfirmado(o.itens, o.contexto);
-  const exemplo = o.vePrecos && obraUsaExemplo(o.obra) ? selo('exemplo') : '';
+  const ec = estimadoConfirmado(o.itens, o.contexto, o.orcamento);
+  const doPreco = o.selos !== undefined ? o.selos : (obraUsaExemplo(o.obra) ? selo('exemplo') : '');
+  const exemplo = o.vePrecos ? doPreco : '';
   const contagem = `${ec.itensConfirmados} de ${ec.itensAtivos} ${ec.itensAtivos === 1 ? 'item confirmado' : 'itens confirmados'}`;
   const porQuem = o.obra && o.obra.pacote === true ? 'projeto' : 'profissional';
   let corpo;
@@ -259,7 +268,8 @@ export function cartaoEstimadoConfirmado(o) {
         <div data-parte-confirmada><p class="mudo">Confirmado</p><p class="forte dinheiro">${dinheiro(ec.confirmado)}</p>${selo('confirmado')}</div>
         <div data-parte-estimada><p class="mudo">Estimado</p><p class="forte dinheiro">${dinheiro(ec.estimado)}</p>${selo('estimado')}</div>
       </div>
-      <p class="mudo pequeno">Percentual confirmado = valor dos itens confirmados ÷ total da lista (${contagem}).</p>`
+      <p class="mudo pequeno">Percentual confirmado = valor dos itens confirmados ÷ total da lista (${contagem}).</p>
+      ${o.origem ? html`<p class="mudo pequeno" data-origem-do-estimado>Valores pela ${o.origem}, como o orçamento da obra.</p>` : ''}`
     : html`<p class="mudo pequeno">Nenhum item tem preço ainda: o percentual conta os itens (${contagem}).</p>`}
       ${ec.semPreco > 0 && ec.peloValor ? html`<p class="mudo pequeno">${ec.semPreco} ${ec.semPreco === 1 ? 'item sem preço de referência ficou' : 'itens sem preço de referência ficaram'} fora da conta.</p>` : ''}`;
   } else {

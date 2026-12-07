@@ -13,7 +13,7 @@ import { blocoDoTipo } from '../../nucleo/detalhes.js';
 import { nomeDaRevisao } from '../../nucleo/revisoes.js';
 import { rotulo, SELO_REFERENCIA } from '../../nucleo/modelo.js';
 import {
-  html, botao, cartao, lista, secao, abas, progresso, nota, selo, dinheiro, data, mes, comoFunciona,
+  html, botao, cartao, lista, secao, abas, progresso, nota, selo, dinheiro, data, mes, comoFunciona, icone,
 } from '../../ui.js';
 import {
   lerDaObra, gruposPorLocal, nomeCurtoDaEtapa, seloDePreco, semPermissaoDeValores, definirFiltrosDaLista, rotaDaObra,
@@ -46,19 +46,51 @@ function linhasDasEscolhas(escolhas) {
 }
 
 /**
- * Os dois preços (docs/precos-oficiais.md, "Como ligar no orçamento"), no Resumo da obra e na aba Orçamento:
- * "Referência do seu estado, <mês>" com o valor das etapas que têm referência, e "Preço de loja da obra inteira",
- * com as frases que dizem de onde vem o número e o que ele não conta.
+ * Os dois preços (docs/precos-oficiais.md, "Como ligar no orçamento"), na aba Orçamento, dentro do "Como foi
+ * calculado": "Referência do seu estado, <mês>" com o valor das etapas que têm referência, e "Preço de loja da obra
+ * inteira" (com o material e a mão de obra dele, que somam esse preço), com as frases que dizem de onde vem o número e
+ * o que ele não conta.
  * @param {ReturnType<typeof orcamentoComReferencia>} ref
- * @param {{uf?: string, seloExemplo?: unknown}} [o] uf: a da obra (com estado e sem etapa com referência, só a frase)
+ * @param {{uf?: string, seloExemplo?: unknown, partesDaLoja?: {material: number, maoDeObra: number}|null}} [o] uf: a da
+ *   obra (com estado e sem etapa com referência, só a frase); partesDaLoja: o material e a mão de obra do preço de loja
  */
-export function blocoDosDoisPrecos(ref, { uf, seloExemplo = '' } = {}) {
+export function blocoDosDoisPrecos(ref, { uf, seloExemplo = '', partesDaLoja = null } = {}) {
   const comReferencia = ref.etapasComReferencia > 0;
+  const partes = partesDaLoja ? html`<p class="mudo pequeno" data-partes-da-loja>Material ${dinheiro(partesDaLoja.material)} + mão de obra ${dinheiro(partesDaLoja.maoDeObra)}</p>` : '';
   return html`${comReferencia ? html`<div class="par-de-valores" data-dois-precos>
       <div data-preco-referencia><p class="mudo">${TEXTOS_DO_ORCAMENTO.rotuloReferencia}, ${mes(ref.mes)}</p><p class="forte dinheiro">${dinheiro(ref.daReferencia)}</p><p class="mudo pequeno">${ref.etapasComReferencia} de ${Object.keys(ref.porEtapa).length} etapas</p></div>
-      <div data-preco-loja><p class="mudo">${TEXTOS_DO_ORCAMENTO.rotuloLoja}</p><p class="forte dinheiro">${dinheiro(ref.lojaDaObraInteira)}</p>${seloExemplo}</div>
+      <div data-preco-loja><p class="mudo">${TEXTOS_DO_ORCAMENTO.rotuloLoja}</p><p class="forte dinheiro">${dinheiro(ref.lojaDaObraInteira)}</p>${partes}${seloExemplo}</div>
     </div>` : ''}
     ${comReferencia || ufValida(uf) ? html`<div data-explicacao-da-referencia>${ref.explicacao.frases.map((f) => html`<p class="mudo pequeno">${f}</p>`)}</div>` : ''}`;
+}
+
+/**
+ * O "Como foi calculado" da aba Orçamento (reconferência da etapa B, achado 10: a aba mostrava vários totais e as
+ * frases técnicas à vista): recolhido, com os dois preços e as frases da referência (encargos, serviço parecido, ordem
+ * de grandeza). Sem estado na obra e sem etapa com referência, nada.
+ * @param {ReturnType<typeof orcamentoComReferencia>} ref
+ * @param {{uf?: string, seloExemplo?: unknown, partesDaLoja?: {material: number, maoDeObra: number}|null}} [o]
+ */
+export function comoFoiCalculado(ref, o = {}) {
+  if (!(ref.etapasComReferencia > 0) && !ufValida(o.uf)) return '';
+  return html`<details class="como-funciona como-foi-calculado" data-como-foi-calculado><summary>${icone('info')}<span>${TEXTOS_DO_ORCAMENTO.comoFoiCalculado}</span></summary><div class="como-funciona-corpo pilha-p">${blocoDosDoisPrecos(ref, o)}</div></details>`;
+}
+
+/**
+ * A linha única que compara o total (com a referência do estado) com o preço de loja da obra inteira, no Resumo e na
+ * aba Orçamento: "Só pelo preço de loja de exemplo, a obra inteira daria R$ X, N% a menos." Sem a referência no total
+ * (o total já é o preço de loja), ''. Só explica: não diz qual é melhor.
+ * @param {ReturnType<typeof orcamentoComReferencia>} ref
+ * @param {{exemplo?: boolean}} [o] exemplo: o preço de loja é o de exemplo
+ */
+export function linhaDaComparacaoDaLoja(ref, { exemplo = true } = {}) {
+  const perto = ref.etapasComReferencia > 0 && ref.referenciaNoTotal ? lojaPertoDoTotal(ref.total, ref.lojaDaObraInteira) : null;
+  if (!perto) return '';
+  const daLoja = exemplo ? 'preço de loja de exemplo' : 'preço de loja';
+  const linha = perto.direcao === 'igual'
+    ? `Só pelo ${daLoja}, a obra inteira daria quase o mesmo: ${dinheiro(perto.loja)}.`
+    : `Só pelo ${daLoja}, a obra inteira daria ${dinheiro(perto.loja)}, ${perto.percentual}% a ${perto.direcao}.`;
+  return html`<p class="mudo" data-comparacao-da-loja>${linha}</p>`;
 }
 
 /**
@@ -71,13 +103,8 @@ export function blocoDosDoisPrecos(ref, { uf, seloExemplo = '' } = {}) {
 export function blocoDaReferenciaNoResumo(ref, { uf, exemplo = true } = {}) {
   const comReferencia = ref.etapasComReferencia > 0;
   if (!comReferencia && !ufValida(uf)) return '';
-  const perto = comReferencia && ref.referenciaNoTotal ? lojaPertoDoTotal(ref.total, ref.lojaDaObraInteira) : null;
-  const daLoja = exemplo ? 'preço de loja de exemplo' : 'preço de loja';
-  let linha = '';
-  if (perto && perto.direcao === 'igual') linha = `Só pelo ${daLoja}, a obra inteira daria quase o mesmo: ${dinheiro(perto.loja)}.`;
-  else if (perto) linha = `Só pelo ${daLoja}, a obra inteira daria ${dinheiro(perto.loja)}, ${perto.percentual}% a ${perto.direcao}.`;
   const frases = Array.isArray(ref.explicacao.curtas) ? ref.explicacao.curtas : ref.explicacao.frases.slice(0, 1);
-  return html`${linha ? html`<p class="mudo" data-comparacao-da-loja>${linha}</p>` : ''}
+  return html`${linhaDaComparacaoDaLoja(ref, { exemplo })}
     <div data-explicacao-da-referencia>${frases.map((f) => html`<p class="mudo pequeno">${f}</p>`)}</div>`;
 }
 
@@ -92,6 +119,31 @@ export function origemDaFaixa(ref, seloExemplo) {
   if (!ref || !ref.referenciaNoTotal) return seloExemplo;
   const texto = seloExemplo ? TEXTOS_DO_ORCAMENTO.origemDaFaixa : TEXTOS_DO_ORCAMENTO.origemDaFaixa.replace(' de exemplo', '');
   return html`<span class="mudo pequeno faixa-de-custo-origem" data-origem-da-faixa>${texto}</span>`;
+}
+
+/**
+ * De onde vem o total ("Orçamento da obra") e o "orçado" do alto do Resumo (reconferência da etapa B: com a referência
+ * no total, diziam "Tabela de novembro de 2026 · preço de exemplo"). Com a referência no total: o subtítulo
+ * "Referência do estado de <mês> + preço de loja de exemplo de <mês>" e, no lugar do selo, o texto da faixa
+ * ("referência do estado + preço de loja de exemplo"); sem ela (sem estado, ou no padrão que segue o preço de loja),
+ * "Tabela de <mês>" e o selo de sempre.
+ * @param {ReturnType<typeof orcamentoComReferencia>|null} ref
+ * @param {{mesDaLoja: string|null, seloExemplo: unknown}} o seloExemplo: o selo "preço de exemplo" ou ''
+ * @returns {{sub: unknown, selo: unknown, origem: unknown, texto: string}} origem: o que vai ao lado do "orçado";
+ *   texto: a origem em texto ('' sem a referência no total)
+ */
+export function origemDoTotal(ref, { mesDaLoja, seloExemplo }) {
+  if (!ref || !ref.referenciaNoTotal) {
+    return { sub: mesDaLoja ? `Tabela de ${mes(mesDaLoja)}` : 'Sem tabela de preços', selo: seloExemplo, origem: seloExemplo, texto: '' };
+  }
+  const daLoja = seloExemplo ? 'preço de loja de exemplo' : 'preço de loja';
+  const texto = seloExemplo ? TEXTOS_DO_ORCAMENTO.origemDaFaixa : TEXTOS_DO_ORCAMENTO.origemDaFaixa.replace(' de exemplo', '');
+  return {
+    sub: html`<span data-origem-do-total>Referência do estado${ref.mes ? ` de ${mes(ref.mes)}` : ''} + ${daLoja}${mesDaLoja ? ` de ${mes(mesDaLoja)}` : ''}</span>`,
+    selo: '',
+    origem: html` <span class="mudo pequeno" data-origem-do-orcado>(${texto})</span>`,
+    texto,
+  };
 }
 
 export async function renderOrcamento(ctx, obraId) {
@@ -124,32 +176,42 @@ export async function renderOrcamento(ctx, obraId) {
   const doPacote = obra.pacote === true;
   const aba = abaPorObra.get(obraId) || 'etapa';
 
+  const doTotal = origemDoTotal(ref, { mesDaLoja: o.mes, seloExemplo });
+  // Com a referência do estado no total (reconferência da etapa B, achados 10 e 18): um total só (o mesmo do Resumo),
+  // uma linha que compara com o preço de loja e o resto em "Como foi calculado", recolhido. O material e a mão de obra
+  // são do preço de loja e não somam o total: ficam lá dentro, ao lado do preço de loja que eles somam. O selo do
+  // cabeçalho e o do "Por etapa" dizem "referência do estado + exemplo".
+  const noTotal = ref.referenciaNoTotal;
+  ctx.seloDeExemplo?.(noTotal && seloExemplo ? TEXTOS_DO_ORCAMENTO.seloComReferencia : null);
   const total = cartao({
     destaque: true,
     titulo: 'Orçamento da obra',
-    sub: o.mes ? `Tabela de ${mes(o.mes)}` : 'Sem tabela de preços',
-    selos: seloExemplo,
+    sub: doTotal.sub,
+    selos: doTotal.selo,
     conteudo: html`
       <p class="${semNenhumPreco ? 'forte' : 'numero-grande'}" data-orcamento-total>${valor(o.total)}</p>
       <div class="faixa-de-custo" data-faixa-do-orcamento>
         <p class="faixa-de-custo-topo"><span class="mudo">Faixa de custo</span>${origemDaFaixa(ref, seloExemplo)}</p>
         <p class="faixa-de-custo-valores">${semNenhumPreco ? html`<span class="mudo">sem preço de referência</span>` : html`<strong>${dinheiro(o.minimo)}</strong> <span class="mudo">a</span> <strong>${dinheiro(o.maximo)}</strong>`}</p>
       </div>
+      ${linhaDaComparacaoDaLoja(ref, { exemplo: Boolean(seloExemplo) })}
       ${progresso({ valor: o.percentualConfirmado, rotulo: 'Estimado × confirmado', detalhe: `${o.percentualConfirmado}% confirmado` })}
       <div class="par-de-valores" data-estimado-confirmado>
         <div data-parte-confirmada><p class="mudo">Confirmado</p><p class="forte dinheiro">${valor(o.confirmado)}</p>${selo('confirmado')}</div>
         <div data-parte-estimada><p class="mudo">Estimado</p><p class="forte dinheiro">${valor(o.estimado)}</p>${selo('estimado')}</div>
       </div>
-      <div class="par-de-valores">
-        <div><p class="mudo">${ref.referenciaNoTotal ? 'Material (preço de loja)' : 'Material'}</p><p class="forte dinheiro">${valor(o.material)}</p></div>
-        <div><p class="mudo">${ref.referenciaNoTotal ? 'Mão de obra (preço de loja)' : 'Mão de obra'}</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p></div>
-      </div>
+      ${noTotal ? '' : html`<div class="par-de-valores" data-material-e-mao-de-obra>
+        <div data-material><p class="mudo">Material</p><p class="forte dinheiro">${valor(o.material)}</p></div>
+        <div data-mao-de-obra><p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p></div>
+      </div>`}
       ${o.semPreco > 0 ? html`<div data-aviso-sem-preco>${nota({ tipo: 'alerta', texto: `${o.semPreco} ${o.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ${o.semPreco === 1 ? 'ficou' : 'ficaram'} fora do total.` })}</div>` : ''}
       ${o.comPrecoInformado > 0 ? html`<p class="mudo pequeno">${o.comPrecoInformado} ${o.comPrecoInformado === 1 ? 'item tem' : 'itens têm'} preço informado por alguém da obra.</p>` : ''}
-      ${blocoDosDoisPrecos(ref, { uf: obra.uf, seloExemplo })}
-      ${linhasDasEscolhas(escolhas)}`,
+      ${linhasDasEscolhas(escolhas)}
+      ${comoFoiCalculado(ref, { uf: obra.uf, seloExemplo, partesDaLoja: noTotal ? { material: o.material, maoDeObra: o.maoDeObra } : null })}`,
     rodape: doPacote ? '' : html`<p class="mudo">${SELO_REFERENCIA}</p>`,
   });
+  // O selo do "Por etapa" e do "Por local": as linhas com referência usam a do estado, as outras o preço de exemplo.
+  const seloDasPartes = noTotal && seloExemplo && aba !== 'revisoes' ? selo('exemplo', TEXTOS_DO_ORCAMENTO.seloComReferencia) : seloExemplo;
 
   // Por etapa e por local: o orçamento de cada parte, com o quanto dela está confirmado.
   const porEtapa = new Map();
@@ -218,7 +280,7 @@ export async function renderOrcamento(ctx, obraId) {
   ctx.mostrar(html`
     ${total}
     ${abas({ itens: [{ id: 'etapa', rotulo: 'Por etapa' }, { id: 'local', rotulo: 'Por local' }, { id: 'revisoes', rotulo: 'Revisões' }], ativa: aba, acao: 'aba' })}
-    ${secao(aba === 'local' ? 'Por local' : (aba === 'revisoes' ? 'R00 e revisões aprovadas' : 'Por etapa'), corpo, ladoComDuvida(seloExemplo, 'orcamento-previo', { rotulo: 'o orçamento' }))}
+    ${secao(aba === 'local' ? 'Por local' : (aba === 'revisoes' ? 'R00 e revisões aprovadas' : 'Por etapa'), corpo, ladoComDuvida(seloDasPartes, 'orcamento-previo', { rotulo: 'o orçamento' }))}
     ${botao({ rotulo: 'Ver planilha', href: `#${rotaDaObra(obraId, 'planilha')}`, icone: 'tabela', tipo: 'secundario', largo: true })}
     ${podeDetalhar ? botao({ rotulo: 'Detalhar a obra', href: `#${rotaDaObra(obraId, 'detalhar')}`, icone: 'balaoPergunta', tipo: 'secundario', largo: true, dados: { 'entrada-detalhar': '' } }) : ''}
     ${comoFunciona(html`<ul class="como-funciona-lista">

@@ -431,17 +431,41 @@ const MODOS = Object.freeze([
 ]);
 
 /**
- * "Não coube no espaço livre: área de churrasqueira coberta (pede 4 × 4 m) e jardim (pede 10 m²)." e o porquê (achado
- * da conferência da etapa B: ao lado de "Fica livre: 127 m²" a frase parecia contradição). O item precisa caber
- * inteiro num lugar só; a soma do espaço livre não basta.
+ * "Não coube no espaço livre: área de churrasqueira coberta (pede 4 × 4 m)." e o porquê de cada um (achado da
+ * conferência da etapa B: ao lado de "Fica livre: 127 m²" a frase parecia contradição). "Não tem esse tamanho inteiro
+ * num lugar só" só vale para o item que não cabe em nenhum retângulo livre (motivo 'formato'); o que falta espaço diz
+ * "Não sobra espaço livre para isso.".
  */
 function htmlDoQueNaoCoube(lista, folga = '') {
   if (!lista.length) return '';
-  const nomes = nomesEmFrase(lista.map((x) => (x.pede ? `${x.nome} (pede ${x.pede})` : x.nome)));
-  const porQue = lista.some((x) => x.motivo === 'formato')
-    ? 'O espaço livre que sobra não tem esse tamanho inteiro num lugar só.'
-    : 'Não sobra espaço livre para isso.';
-  return html`<p class="calc-linha" data-calc-nao-coube>Não coube no espaço livre: ${nomes}. ${porQue}${folga ? ` ${folga}` : ''}</p>`;
+  const nomes = (itens) => nomesEmFrase(itens.map((x) => (x.pede ? `${x.nome} (pede ${x.pede})` : x.nome)));
+  const falta = lista.filter((x) => x.motivo !== 'formato');
+  const formato = lista.filter((x) => x.motivo === 'formato');
+  const partes = [];
+  if (falta.length) partes.push(`Não coube no espaço livre: ${nomes(falta)}. Não sobra espaço livre para isso.`);
+  if (formato.length) {
+    const comeco = falta.length ? 'Também não coube' : 'Não coube no espaço livre';
+    partes.push(`${comeco}: ${nomes(formato)}. O espaço livre que sobra não tem esse tamanho inteiro num lugar só.`);
+  }
+  if (folga) partes.push(folga);
+  return html`<p class="calc-linha" data-calc-nao-coube>${partes.join(' ')}</p>`;
+}
+
+/**
+ * O que a sugestão deixou de fora, mas que cabe nesta área se for escolhido (reconferência da etapa B: a ducha
+ * aparecia em "Não coube" com 27 m² livres; na 2ª rodada, a ducha de 6 × 8 e o jardim de 5 × 6). Não é "não coube":
+ * ou sobra espaço livre ('espaco-livre'), ou os itens de mais prioridade ficaram com o lugar ('outros-itens').
+ */
+function htmlDoQueFicouForaDaSugestao(lista) {
+  if (!Array.isArray(lista) || !lista.length) return '';
+  const nomes = (itens) => nomesEmFrase(itens.map((x) => x.nome));
+  const livre = lista.filter((x) => x.motivo !== 'outros-itens');
+  const outros = lista.filter((x) => x.motivo === 'outros-itens');
+  const partes = [];
+  if (livre.length) partes.push(`Fora da sugestão, para sobrar espaço livre: ${nomes(livre)}.`);
+  if (outros.length) partes.push(`${livre.length ? 'Também fora' : 'Fora da sugestão'}, para dar lugar aos outros itens: ${nomes(outros)}.`);
+  partes.push('Dá para escolher em "Escolher eu mesmo".');
+  return html`<p class="calc-linha" data-calc-fora-da-sugestao>${partes.join(' ')}</p>`;
 }
 
 function nomesEmFrase(nomes) {
@@ -628,7 +652,8 @@ function htmlDoResultadoSoDoLazer(custo, sep, det, extra = {}) {
         <button class="calc-tirar" type="button" data-acao="calc-tirar" data-chave="${i.chave}" aria-label="Tirar ${i.nome.toLocaleLowerCase('pt-BR')}" title="Tirar">${icone('fechar')}</button>
       </li>`)}
     </ul>
-    ${htmlDoQueNaoCoube(naoCouberam)}
+    ${htmlDoQueNaoCoube(naoCouberam, naoCouberam.some((x) => x.motivo !== 'formato') ? sep.plano.textoDaFolga : '')}
+    ${htmlDoQueFicouForaDaSugestao(sep.plano && sep.plano.ok ? sep.plano.foraDaSugestao : [])}
     ${htmlDaSeparacaoNoResultado(sep)}
     ${htmlDaOrigem(custo, extra.mesDaLoja)}
     ${comDuvida(html`<p class="calc-custo" data-calc-custo>Criar a obra da área de lazer: ${textoDoCusto(det)}</p>`, 'tijolos')}
@@ -680,6 +705,7 @@ function htmlDoLazerNoResultado(plano, custo, r) {
       </li>`)}
     </ul>
     ${htmlDoQueNaoCoube(naoCouberam, plano.textoDaFolga)}
+    ${htmlDoQueFicouForaDaSugestao(plano.foraDaSugestao)}
     ${total ? html`<p class="calc-total" data-calc-total>Total: entre <strong data-calc-total-minimo="${total.faixa.minimo}">${dinheiro(total.faixa.minimo)}</strong> e <strong data-calc-total-maximo="${total.faixa.maximo}">${dinheiro(total.faixa.maximo)}</strong></p>` : ''}
   </div>`;
 }

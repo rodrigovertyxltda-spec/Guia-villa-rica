@@ -182,6 +182,7 @@
       "junto": ["cidade"],
       "de": ["obra", "calculadora"],
       "texto": "Usar {uf} como seu estado?",
+      "textoNoResultado": "É em {uf}?",
       "linha": { "obra": "Da obra {obra}.", "calculadora": "Da calculadora.", "pacote": "Das obras da sua conta." },
       "porQue": "O estado escolhe o preço de referência.",
       "opcoes": [

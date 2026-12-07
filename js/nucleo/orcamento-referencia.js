@@ -59,6 +59,11 @@ export const TEXTOS_DO_ORCAMENTO = Object.freeze({
   // A origem da faixa de custo quando a referência entra no total (achado da conferência da etapa B: a faixa dizia só
   // "preço de exemplo").
   origemDaFaixa: 'referência do estado + preço de loja de exemplo',
+  // O selo do cabeçalho (Resumo e Orçamento) e o do "Por etapa" quando a referência entra no total (reconferência da
+  // etapa B: "preço de exemplo" ali contradizia a origem do total).
+  seloComReferencia: 'referência do estado + exemplo',
+  // O título do bloco recolhido da aba Orçamento com os dois preços e as frases da referência.
+  comoFoiCalculado: 'Como foi calculado',
 });
 
 /**

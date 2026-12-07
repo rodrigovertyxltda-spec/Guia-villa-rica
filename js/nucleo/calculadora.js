@@ -1361,8 +1361,74 @@ function naoCoube(item, sobra) {
 }
 
 /**
+ * Os retângulos livres da região (os maiores, um dentro do outro não conta), a "entre" de distância de cada lugar
+ * ocupado. Reconferência da etapa B: o jardim e a ducha procuram lugar em qualquer pedaço livre, não só no resto da
+ * última fileira (antes, em 10 × 12 o jardim "não coube" com uma faixa de 2,6 × 8,5 m vazia ao lado da piscina).
+ * @param {{x0: number, largura: number, yFrente: number, yFundo: number}} regiao
+ * @param {Array<{x: number, y: number, w: number, c: number}>} ocupados com o piso em volta
+ * @returns {Array<{x: number, y: number, w: number, c: number}>} do fundo para a frente
+ */
+function retangulosLivres(regiao, ocupados, entre) {
+  const x1 = regiao.x0;
+  const x2 = regiao.x0 + regiao.largura;
+  const y1 = regiao.yFrente;
+  const y2 = regiao.yFundo;
+  if (x2 - x1 < 1 - QUASE || y2 - y1 < 1 - QUASE) return [];
+  const corte = (lista, a, b) => [...new Set([a, b, ...lista].map((v) => arred(Math.min(b, Math.max(a, v)))))].sort((m, n) => m - n);
+  const xs = corte(ocupados.flatMap((o) => [o.x - entre, o.x + o.w + entre]), x1, x2);
+  const ys = corte(ocupados.flatMap((o) => [o.y - entre, o.y + o.c + entre]), y1, y2);
+  const vazio = (a, b, c, d) => ocupados.every((o) => b <= o.x - entre + QUASE || a >= o.x + o.w + entre - QUASE
+    || d <= o.y - entre + QUASE || c >= o.y + o.c + entre - QUASE);
+  const lista = [];
+  for (let i = 0; i < xs.length; i += 1) {
+    for (let j = i + 1; j < xs.length; j += 1) {
+      for (let k = 0; k < ys.length; k += 1) {
+        for (let l = k + 1; l < ys.length; l += 1) {
+          if (vazio(xs[i], xs[j], ys[k], ys[l])) lista.push({ x: xs[i], y: ys[k], w: arred(xs[j] - xs[i]), c: arred(ys[l] - ys[k]) });
+        }
+      }
+    }
+  }
+  const dentroDe = (r, s) => s !== r && s.x <= r.x + QUASE && s.y <= r.y + QUASE && s.x + s.w >= r.x + r.w - QUASE
+    && s.y + s.c >= r.y + r.c - QUASE;
+  return lista.filter((r) => !lista.some((s) => dentroDe(r, s) && (s.w * s.c > r.w * r.c + QUASE)))
+    .sort((r, s) => (s.y + s.c) - (r.y + r.c) || r.x - s.x || s.w * s.c - r.w * r.c);
+}
+
+/** Um lugar para o retângulo (w × c, com o piso) num dos retângulos livres, no canto do fundo; null quando não há. */
+function lugarLivre(livres, w, c) {
+  for (const r of livres) {
+    for (const [lw, lc] of [[w, c], [c, w]]) {
+      if (lw <= r.w + QUASE && lc <= r.c + QUASE) return { x: r.x, y: arred(r.y + r.c - lc), w: lw, c: lc };
+    }
+  }
+  return null;
+}
+
+/** Os tamanhos do item de lados ou de unidade (o maior primeiro), com o piso em volta. */
+function tamanhosDoItem(t, passo) {
+  const margem = numeroPositivo(t.margem, 0);
+  if (t.tipo === 'unidade') {
+    const quantidade = Math.max(1, Math.round(numeroPositivo(t.quantidade, 1)));
+    const lado = numeroPositivo(t.lado, 1.5) || 1.5;
+    return { margem, quantidade, tamanhos: [{ largura: lado, comprimento: lado * quantidade }] };
+  }
+  return { margem, quantidade: null, tamanhos: tamanhosPossiveis(t, passo) };
+}
+
+function medidasDoItem(t, tam, quantidade) {
+  const area = arred(tam.largura * tam.comprimento, 1);
+  return t.tipo === 'unidade'
+    ? { quantidade, largura: tam.largura, comprimento: tam.comprimento, area }
+    : { largura: tam.largura, comprimento: tam.comprimento, area };
+}
+
+/**
  * Escolhe o tamanho e o lugar de cada item, na ordem da prioridade. sugerindo: só entra o item com a área livre mínima
- * dele (os escolhidos pela pessoa entram se couberem).
+ * dele (os escolhidos pela pessoa entram se couberem). O item que não entra nas fileiras procura um retângulo livre
+ * depois; o jardim (parte do que sobra) também, e encolhe até o mínimo dele antes de ficar de fora.
+ * foraDaSugestao: o que a sugestão deixou de fora para sobrar espaço livre (a área livre mínima do padrão), mas que
+ * caberia; não é "não coube".
  */
 function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
   const espacos = espacosDe(lazer);
@@ -1373,6 +1439,8 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
   let flexivel = null;
   const fora = [];
   const naoCouberam = [];
+  const adiados = [];
+  const cortados = [];
   const regiao = () => regiaoDoFundo(terreno, casa, contorno, espacos);
   // Sem a casa ("Só uma área", a medida da casa que já existe não veio): a calçada em volta da casa, a da frente e o
   // muro do lote ficam de fora (a área de lazer é só o terreno dado).
@@ -1380,7 +1448,7 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
   for (const item of lista) {
     if (semCasa && ['contorno', 'frente', 'perimetro'].includes(item.tamanho && item.tamanho.tipo)) continue;
     if (sugerindo && livre < item.areaMinimaLivre) {
-      naoCouberam.push({ ...naoCoube(item, sobra), motivo: 'falta-espaco' });
+      cortados.push(item);
       continue;
     }
     const t = item.tamanho;
@@ -1409,11 +1477,7 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
         sobra -= alvo;
       } else naoCouberam.push(naoCoube(item, sobra));
     } else if (t.tipo === 'lados' || t.tipo === 'unidade') {
-      const margem = numeroPositivo(t.margem, 0);
-      const quantidade = t.tipo === 'unidade' ? Math.max(1, Math.round(numeroPositivo(t.quantidade, 1))) : null;
-      const tamanhos = t.tipo === 'unidade'
-        ? [{ largura: numeroPositivo(t.lado, 1.5) || 1.5, comprimento: (numeroPositivo(t.lado, 1.5) || 1.5) * quantidade }]
-        : tamanhosPossiveis(t, passo);
+      const { margem, quantidade, tamanhos } = tamanhosDoItem(t, passo);
       let aceito = null;
       for (const tam of tamanhos) {
         const ret = { chave: item.chave, w: tam.largura + 2 * margem, c: tam.comprimento + 2 * margem };
@@ -1423,28 +1487,54 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
         break;
       }
       if (!aceito) {
-        naoCouberam.push(naoCoube(item, sobra));
+        // não coube nas fileiras: procura um retângulo livre depois de arrumar os outros (o porquê, se não couber, é o
+        // da vez dele)
+        adiados.push({ item, sobraNaVez: sobra });
         continue;
       }
       sobra -= aceito.ret.w * aceito.ret.c;
-      const medidas = t.tipo === 'unidade'
-        ? { quantidade, largura: aceito.tam.largura, comprimento: aceito.tam.comprimento, area: arred(aceito.tam.largura * aceito.tam.comprimento, 1) }
-        : { largura: aceito.tam.largura, comprimento: aceito.tam.comprimento, area: arred(aceito.tam.largura * aceito.tam.comprimento, 1) };
-      fixos.push({ item: itemPronto(item, t.tipo === 'unidade' ? 'unidade' : 'lados', { ...medidas, margem }), ret: aceito.ret });
+      fixos.push({ item: itemPronto(item, t.tipo === 'unidade' ? 'unidade' : 'lados', { ...medidasDoItem(t, aceito.tam, quantidade), margem }), ret: aceito.ret });
     } else {
       naoCouberam.push(naoCoube(item, sobra));
     }
   }
-  const arrumado = arrumar(fixos.map((f) => f.ret), regiao(), espacos.entreItens) || { lugares: [], fileiras: [] };
+  const r = regiao();
+  const arrumado = arrumar(fixos.map((f) => f.ret), r, espacos.entreItens) || { lugares: [], fileiras: [] };
   const lugarDe = new Map(arrumado.lugares.map((l) => [l.chave, l]));
-  const itens = fixos.map((f) => {
-    const l = lugarDe.get(f.item.chave);
-    const m = f.item.margem || 0;
-    return { ...f.item, lugar: { x: arred(l.x + m), y: arred(l.y + m), w: arred(l.w - 2 * m), c: arred(l.c - 2 * m), margem: m } };
-  });
-  // O jardim (parte do que sobra): no resto da última fileira ou numa fileira nova, até o tamanho dele.
+  const ocupados = arrumado.lugares.map((l) => ({ x: l.x, y: l.y, w: l.w, c: l.c }));
+  const comLugar = (item, l) => {
+    const m = item.margem || 0;
+    return { ...item, lugar: { x: arred(l.x + m), y: arred(l.y + m), w: arred(l.w - 2 * m), c: arred(l.c - 2 * m), margem: m } };
+  };
+  const itens = fixos.map((f) => comLugar(f.item, lugarDe.get(f.item.chave)));
+  // O que não coube nas fileiras procura um retângulo livre (na ordem da prioridade).
+  for (const { item, sobraNaVez } of adiados) {
+    const t = item.tamanho;
+    const { margem, quantidade, tamanhos } = tamanhosDoItem(t, passo);
+    const livres = retangulosLivres(r, ocupados, espacos.entreItens);
+    let posto = null;
+    let temLugar = false;
+    for (const tam of tamanhos) {
+      const w = tam.largura + 2 * margem;
+      const c = tam.comprimento + 2 * margem;
+      const l = lugarLivre(livres, Math.max(w, c), Math.min(w, c));
+      if (l) temLugar = true;
+      if (!l || w * c > sobra + QUASE) continue;
+      posto = { tam, l };
+      break;
+    }
+    if (!posto) {
+      // com lugar, mas sem o que sobra (a folga e os outros itens já levaram): falta espaço; sem lugar: o da vez dele
+      naoCouberam.push(temLugar ? { ...naoCoube(item, sobra), motivo: 'falta-espaco' } : naoCoube(item, sobraNaVez));
+      continue;
+    }
+    sobra -= posto.l.w * posto.l.c;
+    ocupados.push(posto.l);
+    itens.push(comLugar(itemPronto(item, t.tipo === 'unidade' ? 'unidade' : 'lados', { ...medidasDoItem(t, posto.tam, quantidade), margem }), posto.l));
+  }
+  // O jardim (parte do que sobra): no resto da última fileira, numa fileira nova ou em qualquer retângulo livre, até o
+  // tamanho dele; encolhe até o mínimo antes de ficar de fora.
   if (flexivel) {
-    const r = regiao();
     const ultima = arrumado.fileiras[arrumado.fileiras.length - 1];
     const opcoes = [];
     if (ultima) {
@@ -1457,25 +1547,68 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
     const w = meioPraBaixo(r.largura);
     const cMax = meioPraBaixo(topo - r.yFrente);
     if (w >= 1 && cMax >= 1) opcoes.push({ x: r.x0, y: null, topo, w, cMax });
-    let melhor = null;
+    const comoRetangulo = (o, c) => ({ x: o.x, y: o.y === null ? o.topo - c : o.y + (o.cMax - c), w: o.w, c });
+    const vazio = (q) => ocupados.every((o) => q.x + q.w <= o.x - espacos.entreItens + QUASE || q.x >= o.x + o.w + espacos.entreItens - QUASE
+      || q.y + q.c <= o.y - espacos.entreItens + QUASE || q.y >= o.y + o.c + espacos.entreItens - QUASE);
+    const candidatos = [];
     for (const o of opcoes) {
       const c = Math.min(o.cMax, Math.max(1, meio(flexivel.alvo / o.w)));
-      const area = o.w * c;
-      const nota = area >= flexivel.alvo - o.w ? 2 : 1; // chega no tamanho: fica com a primeira que chega
-      if (!melhor || nota > melhor.nota || (nota === melhor.nota && area > melhor.area && nota === 1)) melhor = { o, c, area, nota };
+      const q = comoRetangulo(o, c);
+      if (vazio(q)) candidatos.push(q);
     }
-    if (melhor && melhor.area >= flexivel.minimo) {
-      const { o, c } = melhor;
-      const y = o.y === null ? o.topo - c : o.y + (o.cMax - c);
+    for (const livreAqui of retangulosLivres(r, ocupados, espacos.entreItens)) {
+      const lw = meioPraBaixo(livreAqui.w);
+      const lc = meioPraBaixo(livreAqui.c);
+      if (lw < 1 || lc < 1) continue;
+      const fundo = livreAqui.y + livreAqui.c;
+      // de lado a lado do retângulo, ou ao comprido dele
+      const c = Math.min(lc, Math.max(1, meio(flexivel.alvo / lw)));
+      candidatos.push({ x: livreAqui.x, y: arred(fundo - c), w: lw, c });
+      const w2 = Math.min(lw, Math.max(1, meio(flexivel.alvo / lc)));
+      if (w2 !== lw) candidatos.push({ x: livreAqui.x, y: arred(fundo - lc), w: w2, c: lc });
+    }
+    let melhor = null;
+    for (const q of candidatos) {
+      const area = q.w * q.c;
+      const nota = area >= flexivel.alvo - q.w ? 2 : 1; // chega no tamanho: fica com a primeira que chega
+      if (!melhor || nota > melhor.nota || (nota === melhor.nota && area > melhor.area + QUASE && nota === 1)) melhor = { q, area, nota };
+    }
+    if (melhor && melhor.area >= flexivel.minimo - QUASE) {
+      const { q } = melhor;
+      ocupados.push(q);
       itens.push({
-        ...itemPronto(flexivel.item, 'fracao', { largura: Math.min(o.w, c), comprimento: Math.max(o.w, c), area: arred(o.w * c, 1) }),
-        lugar: { x: arred(o.x), y: arred(y), w: o.w, c, margem: 0 },
+        ...itemPronto(flexivel.item, 'fracao', { largura: Math.min(q.w, q.c), comprimento: Math.max(q.w, q.c), area: arred(q.w * q.c, 1) }),
+        lugar: { x: arred(q.x), y: arred(q.y), w: q.w, c: q.c, margem: 0 },
       });
     } else naoCouberam.push(naoCoube(flexivel.item, sobra + flexivel.alvo));
   }
+  // O que a sugestão deixou de fora (reconferência da etapa B, 2ª rodada): "Não coube" só vale para o item que não
+  // cabe nesta área nem sozinho (escolhido em "Escolher eu mesmo"). O resto fica "fora da sugestão": cortado pela área
+  // livre mínima do padrão ou pela folga ('espaco-livre'), ou sem lugar depois dos itens de mais prioridade
+  // ('outros-itens'). Antes, a ducha cortada em 6 × 8 virava "não tem esse tamanho num lugar só" porque o jardim já
+  // tinha ocupado a faixa livre, e em 5 × 6 o jardim "não sobra espaço livre" ao lado de "Fica livre 12 m²".
+  const foraDaSugestao = [];
+  let ficaramDeFora = naoCouberam;
+  if (sugerindo) {
+    ficaramDeFora = [];
+    const doItem = new Map(lista.map((i) => [i.chave, i]));
+    const sozinho = (item) => encaixarItens([item], { terreno, casa, livre, lazer, sugerindo: false });
+    const julgar = (item, antes, motivoSeCouber) => {
+      const s = sozinho(item);
+      if (s.itens.some((i) => i.chave === item.chave)) foraDaSugestao.push({ chave: item.chave, nome: item.nome, motivo: motivoSeCouber });
+      else ficaramDeFora.push(s.naoCouberam.find((n) => n.chave === item.chave) || antes || naoCoube(item, sobra));
+    };
+    for (const item of cortados) julgar(item, null, 'espaco-livre');
+    for (const n of naoCouberam) {
+      const item = doItem.get(n.chave);
+      if (item) julgar(item, n, n.motivo === 'formato' ? 'outros-itens' : 'espaco-livre');
+      else ficaramDeFora.push(n);
+    }
+  }
   const ordem = new Map(lista.map((i, n) => [i.chave, n]));
-  const todos = [...itens, ...fora].sort((a, b) => ordem.get(a.chave) - ordem.get(b.chave));
-  return { itens: todos, naoCouberam, contorno };
+  const pelaOrdem = (a, b) => ordem.get(a.chave) - ordem.get(b.chave);
+  const todos = [...itens, ...fora].sort(pelaOrdem);
+  return { itens: todos, naoCouberam: ficaramDeFora.sort(pelaOrdem), foraDaSugestao: foraDaSugestao.sort(pelaOrdem), contorno };
 }
 
 /**
@@ -1522,12 +1655,14 @@ export function planoDoLazer(entrada, modelo, lazer) {
   const modo = escolha.modo || 'nao';
   let itens = [];
   let naoCouberam = [];
+  let foraDaSugestao = [];
   let tirados = [];
   let contorno = null;
   if (modo === 'sugerir') {
     tirados = (escolha.tirados || []).filter((c) => sugeridos.includes(c));
     itens = sugestao.itens.filter((i) => !tirados.includes(i.chave));
     naoCouberam = sugestao.naoCouberam;
+    foraDaSugestao = sugestao.foraDaSugestao;
     contorno = itens.some((i) => i.forma === 'contorno') ? sugestao.contorno : null;
   } else if (modo === 'escolher') {
     const chaves = escolha.escolhidos || sugeridos;
@@ -1551,6 +1686,7 @@ export function planoDoLazer(entrada, modelo, lazer) {
     escolhidos: modo === 'escolher' ? (escolha.escolhidos || sugeridos) : [],
     itens,
     naoCouberam,
+    foraDaSugestao,
     tirados,
     contorno,
     criar: escolha.criar === true,

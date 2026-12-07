@@ -4,9 +4,9 @@
     "nome": "Rodrigo"
   },
   "liberacao": {
-    "sal": "8a8770d12ae532dd03d6a1eb2e4897ec",
+    "sal": "3d5dd4ae9a24e92130969287cb89ab26",
     "iteracoes": 600000,
-    "resultado": "f8a46e8396ef57beaa76f87e1e24b47ef4d25499a75266a0e3c36c99a92ef76f"
+    "resultado": "2b82d363613dd20ac1f121e982e332586b296d71d1086ab23d0a7df96e67a9ce"
   },
   "linkComIA": "https://claude.ai/artifact/J7yHhv8sQHCa2JEMxVsRmX",
   "linkDoApp": "https://rodrigovertyxltda-spec.github.io/Guia-villa-rica/"

@@ -8,6 +8,8 @@ import {
   html, cru, botao, lista, secao, nota, aviso, escolher, data, etiqueta, dinheiro, comoFunciona, vazio,
 } from '../../ui.js';
 import { seloDePreco } from '../obra/comum.js';
+import { origemDoTotal } from '../obra/orcamento.js';
+import { resumoDaObra } from '../../obras.js';
 import { montarRascunho, anexarArquivo } from './acoes.js';
 import { verPendente, pegarPendente, avisoDoPendente } from '../inicio/pendentes.js';
 import { projetoDaObra } from '../../nucleo/revisoes.js';
@@ -96,6 +98,10 @@ export async function renderRevisoes(ctx, obraId) {
     estadoDoEstudo(ctx, obra, revisoes),
   ]);
   const comPlanta = mostraPlanta(ctx);
+  // O "Estimado" é o mesmo do Resumo e da aba Orçamento: o orçamento com a referência do estado (reconferência da
+  // etapa B). Só para quem vê preços.
+  const doResumo = vePrecos ? await resumoDaObra(obra) : null;
+  const doTotal = doResumo ? origemDoTotal(doResumo.referencia, { mesDaLoja: doResumo.mes, seloExemplo: seloDePreco(obra) }) : null;
 
   // Para decidir: o titular (e o consultor com a permissão) vê as publicadas.
   const paraDecidir = podeAprovar ? secao('Para decidir', html`<div class="pilha-p" data-para-decidir="${publicadas.length}">
@@ -142,7 +148,10 @@ export async function renderRevisoes(ctx, obraId) {
   const daBarra = podePublicar ? verPendente('projeto', obraId) : null;
   ctx.mostrar(html`<div class="pilha revisoes" data-revisoes-da-obra>
     ${daBarra ? avisoDoPendente(daBarra, 'Toque em "Montar revisão" e escolha a disciplina: o arquivo entra no rascunho.') : ''}
-    ${cartaoEstimadoConfirmado({ obra, itens, contexto, vePrecos, publicadas: podeAprovar ? 0 : publicadas.length })}
+    ${cartaoEstimadoConfirmado({
+    obra, itens, contexto, vePrecos, publicadas: podeAprovar ? 0 : publicadas.length,
+    ...(doResumo ? { orcamento: doResumo.orcamento, selos: doTotal.selo, origem: doTotal.texto } : {}),
+  })}
     ${cartaoDoProjetoDaObra({ obra, revisoes, info: infoDoProjetoDaObra })}
     ${paraDecidir}
     ${doProfissional}

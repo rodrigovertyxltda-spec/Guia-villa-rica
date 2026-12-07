@@ -20,7 +20,7 @@
 import * as dados from '../dados.js';
 import * as sessao from '../sessao.js';
 import * as precos from '../servicos/precos.js';
-import { ligado, perguntarNaHora, avisar, conferirUmaVez, garantirEstilo } from './pergunta-rapida.js';
+import { ligado, perguntarNaHora, qualPergunta, avisar, conferirUmaVez, garantirEstilo, esvaziarCaixa } from './pergunta-rapida.js';
 import { lugarDoPerfilAgora } from '../perfil.js';
 import { EVENTO_DE_REFAZER } from './inicio/calculadora.js';
 import { AREA_DE_LAZER_DO_CAMINHO } from '../nucleo/calculadora.js';
@@ -154,7 +154,14 @@ async function ligarNoInicio(tela, ainda) {
       if (resultado === visto) return null;
       visto = resultado;
       fecharSemMedida();
-      return depoisDoResultado(caixa, tela, ainda).catch((erro) => console.warn('Pergunta embaixo do resultado:', erro));
+      // A caixa volta para embaixo do resultado (a sugestão do estado a leva para junto do total, dentro do resultado
+      // de antes, que pode ter saído com ele).
+      if (caixa.previousElementSibling !== saida) {
+        caixa.replaceChildren();
+        caixa.hidden = true;
+        saida.after(caixa);
+      }
+      return depoisDoResultado(caixa, tela, ainda, saida).catch((erro) => console.warn('Pergunta embaixo do resultado:', erro));
     };
     const vigia = new MutationObserver(() => { olhar(); });
     vigia.observe(saida, { childList: true });
@@ -197,19 +204,54 @@ async function ligarNoInicio(tela, ainda) {
   else (tela.querySelector('[data-inicio]') || tela.firstElementChild || tela).prepend(caixa);
   await Promise.all([conferirUmaVez(), primeiro]);
   if (!ainda() || outroCartaoAVista(tela, caixa)) return;
-  lembrar(await perguntarNaHora(caixa, 'tela-inicial', daVisita('tela-inicial')));
+  // "Usar MG" com um resultado à vista: a conta se refaz com o preço de referência do estado, como na pergunta do
+  // estado embaixo do resultado (reconferência da etapa B, achado 12).
+  lembrar(await perguntarNaHora(caixa, 'tela-inicial', daVisita('tela-inicial', { aoDecidir: refazerSeUsouOEstado(tela) })));
 }
 
-async function depoisDoResultado(caixa, tela, ainda) {
+/** Refaz a conta da calculadora à vista (EVENTO_DE_REFAZER; sem resultado na tela, a calculadora não faz nada). */
+function refazerAConta(tela) {
+  const calc = tela.querySelector('section[data-calculadora]');
+  if (calc && calc.isConnected) calc.dispatchEvent(new CustomEvent(EVENTO_DE_REFAZER));
+}
+
+/** aoDecidir da sugestão: "Usar MG" (o estado) refaz a conta com o preço de referência do estado. */
+function refazerSeUsouOEstado(tela) {
+  return (r) => {
+    if (r && r.usou && r.sugestao === SUGESTAO_DO_ESTADO) refazerAConta(tela);
+  };
+}
+
+// A sugestão de um toque do estado ("Usar MG como seu estado?"), deduzida das obras da conta.
+const SUGESTAO_DO_ESTADO = 'sugestao-estado';
+
+async function depoisDoResultado(caixa, tela, ainda, saida) {
   const tipoDaObra = tipoDaCalculadora();
   if (tipoDaObra) await avisar({ tipo: 'calculou', tipoDaObra });
-  if (!ainda() || !caixa.isConnected || outroCartaoAVista(tela, caixa)) return;
-  // O estado respondido (leva.recalcula): a conta se refaz com o preço de referência do estado, no mesmo lugar.
-  const calc = tela.querySelector('section[data-calculadora]');
+  if (!ainda() || !caixa.isConnected) return;
+  // A sugestão do estado que a tela inicial mostrou embaixo dos grupos, longe do resultado (reconferência da etapa B,
+  // achado 12: "Usar MG" ficava 800 px abaixo do total e não refazia a conta): com o resultado à vista, ela vem para
+  // junto dele ("É em MG? Usar MG"), sem contar outra vez; o toque refaz a conta com o preço de referência do estado.
+  const embaixoDosGrupos = tela.querySelector('[data-perguntas-nas-telas="tela-inicial"]');
+  if (embaixoDosGrupos && embaixoDosGrupos.querySelector(`[data-sugestao="${SUGESTAO_DO_ESTADO}"]`)) {
+    esvaziarCaixa(embaixoDosGrupos);
+    lembrar({ id: SUGESTAO_DO_ESTADO });
+  }
+  if (outroCartaoAVista(tela, caixa)) return;
+  // O estado respondido (leva.recalcula) ou a sugestão do estado usada: a conta se refaz com o preço de referência do
+  // estado, no mesmo lugar.
   const refazer = (resposta) => {
-    if (resposta && resposta.leva && resposta.leva.recalcula === true && calc && calc.isConnected) calc.dispatchEvent(new CustomEvent(EVENTO_DE_REFAZER));
+    if (resposta && resposta.leva && resposta.leva.recalcula === true) refazerAConta(tela);
   };
-  let r = await perguntarNaHora(caixa, 'primeiro-preco', daVisita('resultado', { tem: { precoPorEstado: precoPorEstado() }, aoResponder: refazer }));
+  const doPreco = daVisita('resultado', {
+    tem: { precoPorEstado: precoPorEstado() }, aoResponder: refazer, aoDecidir: refazerSeUsouOEstado(tela), noResultado: true,
+  });
+  // A sugestão do estado ("É em MG? Usar MG", pequena) fica junto do total: logo depois da linha de onde vem o preço.
+  // A pergunta do estado com a lista (grande) fica embaixo do resultado, sem esconder nada dele.
+  const vez = await qualPergunta('primeiro-preco', doPreco).catch(() => null);
+  const origem = saida ? saida.querySelector('[data-calc-saida] [data-calc-origem]') : null;
+  if (vez && vez.tipo === 'sugestao' && vez.id === SUGESTAO_DO_ESTADO && origem) origem.after(caixa);
+  let r = await perguntarNaHora(caixa, 'primeiro-preco', doPreco);
   if (!r && ainda()) r = await perguntarNaHora(caixa, 'depois-do-resultado', daVisita('resultado'));
   lembrar(r);
 }

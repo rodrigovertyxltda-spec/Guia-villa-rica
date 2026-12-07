@@ -739,6 +739,15 @@ const PALAVRAS_VAZIAS = new Set((
   + 'pro cliente clientes dono dona donos donas proprietario proprietaria patrao patroa morador moradora moradores '
   + 'familia senhor senhora seu sua dele dela deles delas'
 ).split(' '));
+// Para quem ou onde é a obra, depois de na/da/do/pro/para o (reconferência da etapa B, achado 13): "na casa do
+// cliente", "pro dono da casa", "do vizinho", "da minha sogra". Encadeado: "na casa da mãe do cliente".
+const QUEM_OU_ONDE = '(?:(?:meu|minha|meus|minhas|nosso|nossa|seu|sua|esse|essa|este|esta|um|uma)\\s+)?'
+  + '(?:casas?|clientes?|donos?|donas?|vizinh[oa]s?|familias?|proprietari[oa]s?|patra[oe]s?|patroas?|morador(?:a|es|as)?|'
+  + 'inquilin[oa]s?|sogr[oa]s?|maes?|pais?|ti[oa]s?|irmaos?|irmas?|avos?|filh[oa]s?|primos?|primas?|amig[oa]s?|'
+  + 'chefes?|senhor(?:a|es|as)?|parentes?|compadres?|comadres?)';
+const DE_QUEM_E_A_OBRA = new RegExp(`\\b(?:na|no|nas|nos|da|do|das|dos|pro|pros|pra|pras|para\\s+(?:o|a|os|as|meu|minha))\\s+${QUEM_OU_ONDE}`
+  + `(?:\\s+(?:de|da|do|das|dos)\\s+${QUEM_OU_ONDE})*\\b`, 'g');
+
 // Ligações que ficam no meio do trecho ("garagem para 2 carros"), mas nunca no começo nem no fim.
 const LIGACOES = new Set('de da do das dos para pra com sem em no na nos nas por'.split(' '));
 
@@ -1460,6 +1469,9 @@ export function interpretar(frase, modelos, composicoes, opcoes = {}) {
   descartar(/\b(?:cerca de|uns|umas|quase|aproximadamente)\s+(?=\d|;)/g);
   descartar(/\bfarpad[oa]s?\b|\beucaliptos?\b|\bterre[ao]s?\b|\btronco de contencao\b/g);
   descartar(/\b(?:construid[oa]s?|edificad[oa]s?|edificac(?:ao|oes))\b/g);
+  // para quem ou onde é a obra (reconferência da etapa B, achado 13): "na casa do cliente", "pro dono da casa", "do
+  // vizinho", "da casa da minha sogra". Depois de na/da/do/pro/para o, essas palavras não são item da obra.
+  descartar(DE_QUEM_E_A_OBRA);
   if (entendido.troca === true) descartar(/\b(?:troca|trocar|substituir|refazer|reforma|reformar)\b/g);
   // as palavras do tipo: as do que foi achado na frase e as do que ficou valendo
   const doTipo = [achado?.resumo, achado?.semModelo, ...(achado?.semModelo?.comPalavra || []), resumo, { palavras: achado?.usadas }]

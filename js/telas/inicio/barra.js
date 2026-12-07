@@ -32,7 +32,7 @@ import * as ia from '../../servicos/ia.js';
 import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
-import { entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra, pedeProfissional, pedeCredito } from '../../nucleo/intencao.js';
+import { entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra, pedeProfissional, pedeCredito, linhaQueEProfissao } from '../../nucleo/intencao.js';
 import { lerLazerDaFrase, falaDaAreaDeLazer } from '../../nucleo/calculadora.js';
 import { lerServicoDaFrase, servicoDaPerguntaDeCusto } from '../../nucleo/servico-da-frase.js';
 import { estiloPelaPalavra, rotaDoEstilo } from '../../nucleo/estilos.js';
@@ -378,6 +378,16 @@ async function iaLigadaAgora() {
   }
 }
 
+/**
+ * As linhas do pedido sem as que são profissão ("quero um engenheiro" → "1 un de Engenheiro", fora da lista e do
+ * catálogo): com a rede de profissionais desligada, profissão nunca vira material (reconferência da etapa B, achado 21).
+ * A mão de obra da lista da obra ("Pedreiro", com item) fica.
+ */
+function semLinhasDeProfissao(linhas) {
+  if (!Array.isArray(linhas) || parteLigada('rede')) return linhas;
+  return linhas.filter((l) => !linhaQueEProfissao(l));
+}
+
 /** Alguma linha é material conhecido: item da lista da obra ou material do catálogo que o leitor não pediu para conferir. */
 function temMaterialConhecido(linhas) {
   return Array.isArray(linhas) && linhas.some((l) => l && ((typeof l.item === 'string' && l.item) || (typeof l.material === 'string' && l.material && !l.confira)));
@@ -410,7 +420,17 @@ export async function entenderTexto(texto, o) {
     mostrarBalao(o.barra, { tipo: 'fora-desta-versao', texto: TEXTOS_DA_BARRA.semCredito, sub: '', selos: [], opcoes: [], chave: 'credito' });
     return;
   }
-  if (o.barra && !parteLigada('rede') && pedeProfissional(texto) && !pedido.linhas.some((l) => typeof l.item === 'string' && l.item)) {
+  // Com os vídeos ligados, "chamar um engenheiro por vídeo" é da parte dos vídeos: a barra segue (sem a resposta da rede).
+  const daParteDosVideos = falaDeVideo(texto) && parteLigada('planta3d');
+  if (o.barra && !daParteDosVideos && !parteLigada('rede') && pedeProfissional(texto) && !pedido.linhas.some((l) => typeof l.item === 'string' && l.item)) {
+    mostrarBalao(o.barra, await respostaSemRede(c));
+    return;
+  }
+  // Profissão não é material (reconferência da etapa B, achado 21): "1 un de Engenheiro" sai do pedido; só com ela, a
+  // mesma resposta de fora desta versão.
+  const comProfissao = pedido.linhas.length;
+  pedido.linhas = semLinhasDeProfissao(pedido.linhas);
+  if (o.barra && !daParteDosVideos && comProfissao && !pedido.linhas.length) {
     mostrarBalao(o.barra, await respostaSemRede(c));
     return;
   }
@@ -520,8 +540,15 @@ export async function entenderTexto(texto, o) {
       const pessoas = await nomesDasPessoasDasObras(c);
       if (o.barra) mostrarEstado(o.barra, '');
       const r = await entenderComIA(texto, itens, pessoas, { catalogo, ...(lugar ? { lugar } : {}), ...(o.sinal ? { sinal: o.sinal } : {}) });
+      const daIA = r.ok ? linhasDaIA(r.linhas, itens, catalogo) : [];
+      const daIASemProfissao = semLinhasDeProfissao(daIA);
+      if (r.ok && daIA.length && !daIASemProfissao.length && o.barra && !daParteDosVideos && !(o.sinal && o.sinal.aborted)) {
+        mostrarEstado(o.barra, '');
+        mostrarBalao(o.barra, await respostaSemRede(c));
+        return;
+      }
       if (r.ok) {
-        resultado.linhas = linhasDaIA(r.linhas, itens, catalogo).map((l) => ({ ...l, iaSimulada: r.simulado }));
+        resultado.linhas = daIASemProfissao.map((l) => ({ ...l, iaSimulada: r.simulado }));
         if (!resultado.paraQuando && r.dia) resultado.paraQuando = r.dia;
         if (r.urgente) resultado.urgente = true;
         resultado.leitura = LEITURA.ia;

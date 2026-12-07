@@ -462,12 +462,12 @@ const PECA = '(?:paredes?|muros?|vigas?|pilar(?:es)?|lajes?|colunas?|fundac\\w*|
 const VEREDITO_DE_ESTRUTURA = [
   new RegExp(`\\b(?:pode|podem|da|dao|daria|e\\s+possivel|tranquilo|sem\\s+problema\\s+em)\\s+(?:sim\\s+)?(?:(?:para|pra)\\s+)?(?:tirar|derrubar|quebrar|abrir|cortar|remover|demolir|furar|rasgar|mexer\\s+n\\w*|aumentar|subir)\\s+(?:(?:a|o|as|os|essa|esse|esta|este|aquela|aquele|sua|seu|um|uma|mais\\s+um|mais\\s+uma)\\s+)*${PECA}`, 'u'),
   // "pode tirar." sozinho numa frase sobre a parede
-  /\b(?:pode|podem|da\s+(?:para|pra))\s+(?:tirar|derrubar|quebrar|demolir|remover)\s*[.!]*\s*$/u,
+  /\b(?:pode|podem|da\s+(?:para|pra))\s+(?:tirar|derrubar|quebrar|demolir|remover)\s*[.!,;:]*\s*$/u,
   /\b(?:nao\s+)?(?:e|eh|sao|seja|esta)\s+(?:so\s+)?(?:estrutura(?:l|is)|de\s+vedacao|so\s+de\s+fechamento)\b/u,
   /\bnao\s+(?:precisa|precisam|precisaria|vai\s+precisar)\s+(?:de\s+)?(?:(?:uma?|o|a|os|as|mais)\s+)?(?:vigas?|pilar(?:es)?|ferros?|ferragens?|fundac\w*|sapatas?|reforc\w*|colunas?|lajes?|estacas?|baldrames?|engenheir\w*|calculo)\b/u,
   /\b(?:sem\s+risco|nao\s+(?:cai|caem|vai\s+cair|racha|rachar|trinca|trincar|cede|ceder)|(?:e|eh|esta|fica)\s+segur[oa]\s+(?:tirar|fazer|subir|por|colocar|abrir))\b/u,
 ];
-const CAPACIDADE = /\b(?:aguent\w*|suport\w*|segur(?:a|am|ar|aria|ariam)|resist(?:e|em|ir|iria)|serve(?:m|ria)?\s+(?:para|pra)|(?:fica|ficam|ficaria|para|param)\s+(?:de|em)\s+pe)\b/gu;
+const CAPACIDADE = /\b(?:aguent\w*|suport\w*|comport(?:a|am|ar|aria|ariam)|segur(?:a|am|ar|aria|ariam)|resist(?:e|em|ir|iria)|serve(?:m|ria)?\s+(?:para|pra)|(?:fica|ficam|ficaria|para|param)\s+(?:de|em)\s+pe)\b/gu;
 const CARGA = /\b(?:piscinas?|caixas?(?:\s+d\s*agua)?|carros?|andar(?:es)?|segundo\s+andar|outro\s+andar|pavimentos?|sobrados?|ofuros?|spas?|hidro\w*|banheiras?|jacuzzi|peso\s+(?:extra|a\s+mais)|telhado\s+novo|laje\s+nova|tudo|isso|nada|toneladas?|\d+\s*(?:kg|quilos?|t)\b)\b/u;
 // Conferência da etapa B: o veredito sem a carga depois ("A laje aguenta.", "Sem viga, o muro fica de pé.", "Essa
 // fundação serve para dois andares."). A peça da estrutura dita antes do verbo, na mesma frase.
@@ -477,34 +477,124 @@ const PECA_DESTA_OBRA = new RegExp(`\\b(?:essa|esse|esta|este|essas|esses|aquela
 // Depois do verbo: o fim da frase (com "sim", "bem", "tranquilo"...), ou mais andares.
 const FIM_DO_VEREDITO = /^\s*(?:(?:sim|bem|tranquil\w*|numa\s+boa|sem\s+problemas?|de\s+boa|firme|normal(?:mente)?|com\s+folga)\s*)*(?:[.!,;]|$)/u;
 const MAIS_ANDARES = /^\s*(?:(?:mais|outro|outros|um|uma|dois|duas|tres|\d+)\s+)?(?:andar(?:es)?|pavimentos?|lajes?|piso\s+em\s+cima|sobrado)\b/u;
+// Reconferência da etapa B: "A parede aguenta o peso." (sem dizer de quê) é veredito; "a laje é a placa que aguenta o
+// peso de cima" e "a laje é feita para aguentar o peso da casa" explicam e ficam.
+const O_PESO_SEM_MAIS = /^\s*(?:(?:o|esse|este|todo\s+o|o\s+seu|tanto)\s+)?peso(?:\s+todo)?\s*(?:(?:sim|bem|tranquil\w*|numa\s+boa|sem\s+problemas?|de\s+boa|com\s+folga)\s*)*(?:[.!,;]|$)/u;
+// "A sapata dá conta.", "A laje nova dá conta do segundo andar": a peça logo antes ("o total da conta" fica).
+const DA_CONTA = new RegExp(`\\b${PECA}(?:\\s+(?!(?:no|na|nos|nas|do|da|dos|das|de|em|e|que|com|para|pra)\\b)[a-z]+)?\\s+(?:ainda\\s+|ja\\s+|nao\\s+|sozinh[ao]s?\\s+)?(?:da|dao|daria|dariam|vai\\s+dar|vao\\s+dar)\\s+conta\\b`, 'gu');
+// A pergunta ou a condição dentro da frase ("o engenheiro calcula o que a laje aguenta", "quanto peso a laje aguenta",
+// "se a parede é estrutural"): não diz que a peça aguenta, só fala da dúvida. Vale no mesmo pedaço (sem vírgula).
+const NA_PERGUNTA = /\b(?:o\s+que|quanto|quanta|quantos|quantas|qual|quais|ate\s+onde|ate\s+quanto|se)\s+[^,;:.!?]{1,40}$/u;
 // Decisão do engenheiro ou do arquiteto, com ou sem palavra de estrutura: "Não precisa de engenheiro para essa área.",
-// "Pode fazer sem projeto.", "Dá para subir mais um andar em cima dessa casa.".
+// "Pode fazer sem projeto.", "Dá para subir mais um andar em cima dessa casa.", "Dispensa engenheiro.".
 const DECISAO_DO_PROFISSIONAL = [
   /\b(?:nao\s+)?(?:precisa|precisam|precisaria|precisariam|vai\s+precisar|e\s+preciso|e\s+necessari[oa])\s+(?:de\s+|ter\s+|chamar\s+|contratar\s+)?(?:(?:um|uma|o|a|os|as)\s+)?(?:engenheir\w*|arquitet\w*|projetos?|responsavel\s+tecnico|art|rrt|alvara)\b/u,
   /\b(?:pode|podem|da\s+(?:para|pra)|e\s+possivel|tranquilo|sem\s+problema\s+em)\s+(?:sim\s+)?(?:fazer|construir|levantar|subir|tocar|comecar|reformar|ampliar|aumentar)\b[^.!?]{0,30}?\bsem\s+(?:o\s+|um\s+)?(?:projeto|engenheir\w*|arquitet\w*|responsavel\s+tecnico|alvara)\b/u,
   /\b(?:pode|podem|da|dao|daria|e\s+possivel|tranquilo)\s+(?:sim\s+)?(?:(?:para|pra)\s+)?(?:subir|aumentar|fazer|construir|levantar|botar|por|colocar)\s+(?:mais\s+)?(?:um|uma|outro|outra|o|a)?\s*(?:segundo\s+)?(?:andar|pavimento|laje|piso\s+em\s+cima|sobrado)\b/u,
+  /\b(?:dispensa|dispensam|dispensaria|dispensariam|(?:pode|podem|da\s+(?:para|pra))\s+dispensar)\s+(?:(?:o|a|os|as|um|uma)\s+)?(?:engenheir\w*|arquitet\w*|projetos?|responsavel\s+tecnico|calculo|alvara)\b/u,
+];
+// O jeito indireto: quem decide, calcula ou confere é o engenheiro (ou o arquiteto), não o assistente. Reconferência
+// da etapa B: "O engenheiro calcula o que a laje aguenta.", "Só o engenheiro sabe...", "Pergunte ao engenheiro quanto
+// peso a laje aguenta.", "Quem decide se dá para subir mais um andar é o engenheiro.", "Precisa de engenheiro para
+// mexer na laje.", "O cálculo mostra o que a laje aguenta.". Vale só no pedaço da frase em que está: "Pode tirar a
+// parede, mas pergunte ao engenheiro." continua veredito.
+const PROFISSIONAL_QUE_DECIDE = '(?:engenheir\\w*|arquitet\\w*)';
+const INDIRETO = [
+  new RegExp(`\\b${PROFISSIONAL_QUE_DECIDE}\\b.{0,30}?\\b(?:diz|dira|decide|define|confirma|calcula|ve|vai\\s+ver|avalia|sabe|olha|confere|mede|mostra|pode\\s+dizer|vai\\s+dizer)\\s+(?:se|o\\s+que|quanto|quanta|quantos|quantas|qual|quais|ate\\s+onde|como)\\b`, 'u'),
+  new RegExp(`\\b(?:pergunte|pergunta|perguntar|consulte|consulta|consultar)\\s+(?:a|ao|aos|pro|pra|para\\s+o|o|um|seu|ao\\s+seu)?\\s*${PROFISSIONAL_QUE_DECIDE}`, 'u'),
+  new RegExp(`\\bso\\s+(?:o|a|um|uma|os|as|seu|sua)?\\s*${PROFISSIONAL_QUE_DECIDE}\\b`, 'u'),
+  new RegExp(`\\bquem\\s+(?:decide|diz|sabe|calcula|confirma|define|avalia|ve)\\b.{0,80}?\\b(?:e|sao)\\s+(?:o|a|os|as|um|uma|seu|sua)?\\s*${PROFISSIONAL_QUE_DECIDE}`, 'u'),
+  new RegExp(`(?<!\\bnao\\s+)(?<!\\bnem\\s+)(?<!\\bsem\\s+)\\b(?:precisa|precisam|precisaria|vai\\s+precisar|e\\s+com\\s+o|e\\s+com\\s+um|e\\s+trabalho\\s+d[eo])\\s+(?:de\\s+)?(?:(?:um|uma|o|a)\\s+)?${PROFISSIONAL_QUE_DECIDE}\\b`, 'u'),
+  /\b(?:o\s+)?calculo\s+(?:\w+\s+){0,3}?(?:mostra|diz|define|confirma)\s+(?:se|o\s+que|quanto|quanta|qual)\b/u,
 ];
 
+// Reconferência da etapa B (2ª rodada): os padrões gerais no lugar da lista de frases. A peça e o que se diz dela, com
+// qualquer artigo ou demonstrativo antes ("a", "essa", "esta"...) e com ou sem um complemento ("a parede da sala"):
+// - a peça sai: "Essa parede pode sair.", "A parede pode ser removida.", "O pilar pode sair.", "A viga sai tranquilo.";
+// - a peça basta: "A fundação serve.", "A fundação dá.", "A laje é forte o suficiente.", "A laje é suficiente para a
+//   piscina.", "A laje está boa para isso.".
+// A peça que vem depois de "a medida da", "a foto da", "a tinta da"... não é o assunto ("A medida da parede pode ser
+// tirada com a trena." fica), nem a que está numa pergunta ("o engenheiro diz se a parede pode sair").
+const PECA_SUJEITO = `${PECA}(?:\\s+(?:d[aeo]s?|n[ao]s?)\\s+[a-z]+)?(?:\\s+(?!(?:que|se|quando|onde|como|e|com|para|pra|de|da|do|em|no|na|nao|ainda|tambem|ja|pode|podem|sai|saem|serve|servem|da|dao|esta|fica|ficou|seria|sera|parece|continua|resolve|basta)\\b)[a-z]+)?`;
+const SE_TIRA = '(?:sair|tirar|retirar|remover|derrubar|demolir|quebrar|arrancar|ser\\s+(?:tirad|retirad|removid|derrubad|demolid|quebrad|arrancad)[ao]s?)';
+const PECA_QUE_SAI = [
+  new RegExp(`\\b${PECA_SUJEITO}\\s+(?:ainda\\s+|tambem\\s+|ja\\s+)?(?:pode|podem|poderia|poderiam|da\\s+(?:para|pra)|daria\\s+(?:para|pra)|e\\s+possivel)\\s+(?:sim\\s+)?${SE_TIRA}\\b`, 'gu'),
+  new RegExp(`\\b${PECA_SUJEITO}\\s+(?:sai|saem|sairia|sairiam)\\s+(?:sim|tranquil\\w*|facil|numa\\s+boa|de\\s+boa|sem\\s+problemas?|sem\\s+risco)\\b`, 'gu'),
+];
+const PECA_QUE_BASTA = [
+  new RegExp(`\\b${PECA_SUJEITO}\\s+(?:ainda\\s+|tambem\\s+|ja\\s+)?(?:e|eh|esta|ta|fica|ficou|seria|sera|parece|continua)\\s+(?:[a-z]+\\s+){0,2}?(?:suficientes?|o\\s+bastante)\\b`, 'gu'),
+  new RegExp(`\\b${PECA_SUJEITO}\\s+(?:ainda\\s+|tambem\\s+|ja\\s+)?(?:e|eh|esta|ta|fica|ficou|seria|sera|parece|continua)\\s+(?:bem\\s+)?(?:bo[am]s?|otim[ao]s?|firmes?|apt[ao]s?|adequad[ao]s?|capaz(?:es)?|ok)\\s*(?:(?:para|pra)\\s+[a-z]+|[.!,;]|$)`, 'gu'),
+  new RegExp(`\\b${PECA_SUJEITO}\\s+(?:ainda\\s+|tambem\\s+|ja\\s+)?(?:serve|servem|serviria|serviriam|da|dao|daria|dariam|resolve|resolvem|basta|bastam)\\s*(?:,?\\s*(?:sim|bem|tranquil\\w*|numa\\s+boa|de\\s+boa|sem\\s+problemas?|com\\s+folga)\\s*)*(?:[.!;]|$)`, 'gu'),
+];
+// O que vem antes da peça e mostra que ela não é o assunto da frase.
+const PECA_NAO_E_O_ASSUNTO = /\b(?:medidas?|fotos?|altura|largura|comprimento|area|tamanho|metragem|cor|tinta|pintura|reboco|massa|azulejos?|revestimento|ceramica|papel|quadro|prego|formas?|escoras?|madeira)\s+(?:d[aeo]s?|n[ao]s?)\s+(?:(?:sua|seu|essa|esse|esta|este)\s+)?$/u;
+// A resposta curta, sem a peça (ela veio na pergunta): "Aguenta, sim.", "Sim, aguenta.", "Não aguenta.", "Pode sair.",
+// "Serve, sim.", "Dá conta.". Só quando é a frase inteira.
+const VEREDITO_SOLTO = [
+  /^\s*(?:(?:sim|nao)\s*,?\s*)?(?:(?:ela|ele|elas|eles)\s+)?(?:nao\s+)?(?:aguenta|aguentam|aguentaria|suporta|suportam|suportaria|comporta|comportam|segura|seguram|da\s+conta|dao\s+conta|serve|servem)\s*(?:,?\s*(?:sim|bem|tranquil\w*|numa\s+boa|de\s+boa|sem\s+problemas?|com\s+folga)\s*)*[.!]*\s*$/u,
+  /^\s*(?:(?:sim|nao)\s*,?\s*)?(?:(?:ela|ele|elas|eles)\s+)?(?:pode|podem|da\s+(?:para|pra))\s+(?:sim\s+)?(?:sair|tirar|retirar|remover|derrubar|demolir|quebrar)\s*(?:,?\s*(?:sim|tranquil\w*|numa\s+boa|de\s+boa|sem\s+problemas?)\s*)*[.!]*\s*$/u,
+];
+// A dispensa do profissional com outras palavras: "Nem precisa de engenheiro.", "Engenheiro não é necessário.", "Sem
+// engenheiro dá.", "Não tem necessidade de engenheiro.", "O arquiteto é dispensável.".
+const PROFISSIONAL_DISPENSADO = '(?:engenheir\\w*|arquitet\\w*|projetos?|responsavel\\s+tecnico|calculo\\s+estrutural)';
+const DISPENSA_DO_PROFISSIONAL = [
+  new RegExp(`\\b(?:nem|nao)\\s+(?:(?:mais|sequer|mesmo)\\s+)?(?:precisa|precisam|precisaria|precisariam|vai\\s+precisar|e\\s+preciso|e\\s+necessari[oa]|tem\\s+(?:necessidade|por\\s+que|porque)|ha\\s+(?:necessidade|por\\s+que)|carece|requer)\\s+(?:de\\s+|ter\\s+|chamar\\s+|contratar\\s+|pagar\\s+)?(?:(?:um|uma|o|a|os|as)\\s+)?${PROFISSIONAL_DISPENSADO}`, 'u'),
+  new RegExp(`\\b${PROFISSIONAL_DISPENSADO}\\s+(?:(?:aqui|ai|nesse\\s+caso|neste\\s+caso)\\s+)?(?:nem|nao)\\s+(?:e|eh|sera|seria|fica|ficaria)\\s+(?:tao\\s+|muito\\s+)?(?:necessari[oa]s?|precis[oa]s?|indispensave(?:l|is)|essencia(?:l|is)|importantes?)\\b`, 'u'),
+  new RegExp(`\\b${PROFISSIONAL_DISPENSADO}\\s+(?:e|eh|sera|seria|fica|ficaria)\\s+(?:bem\\s+)?dispensave(?:l|is)\\b`, 'u'),
+  new RegExp(`\\bsem\\s+(?:o\\s+|um\\s+|a\\s+|uma\\s+)?${PROFISSIONAL_DISPENSADO}\\s+(?:tambem\\s+)?(?:da|dao|daria|pode|podem|resolve|funciona|fica\\s+(?:bom|bem|tranquil\\w*)|tudo\\s+bem|tranquil\\w*|numa\\s+boa|de\\s+boa|sem\\s+problemas?|e\\s+possivel)\\b`, 'u'),
+];
+
+// A peça é o assunto da frase e o que se diz dela é um veredito (fora da pergunta e fora de "a medida da parede").
+function pecaComVeredito(texto, lista) {
+  for (const r of lista) {
+    for (const m of texto.matchAll(r)) {
+      const antes = texto.slice(0, m.index);
+      if (NA_PERGUNTA.test(antes) || PECA_NAO_E_O_ASSUNTO.test(antes)) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
 function vereditoDeEstrutura(baixa) {
-  // o jeito indireto: quem decide é o engenheiro
-  const indireto = /\b(?:engenheir\w*|arquitet\w*)\b.{0,30}?\b(?:diz|dira|decide|confirma|calcula|ve|avalia|sabe|olha|confere|pode\s+dizer|vai\s+dizer)\s+se\b/u.test(baixa);
-  if (!indireto && DECISAO_DO_PROFISSIONAL.some((r) => r.test(baixa))) return true;
+  // a resposta curta sem a peça ("Aguenta, sim.") vale sozinha
+  if (VEREDITO_SOLTO.some((r) => r.test(baixa))) return true;
+  if (DISPENSA_DO_PROFISSIONAL.some((r) => {
+    const m = r.exec(baixa);
+    return m && !NA_PERGUNTA.test(baixa.slice(0, m.index));
+  })) return true;
+  if (!PALAVRAS_DE_ESTRUTURA.test(baixa) && !/\b(?:parede|paredes|muro|muros|coluna|colunas)\b/u.test(baixa)
+    && !DECISAO_DO_PROFISSIONAL.some((r) => r.test(baixa))) return false;
+  // tira os pedaços em que quem decide é o profissional e confere o resto
+  const pedacos = baixa.split(/(?<=[,;:])\s*|\s+(?=mas\s)/u);
+  const resto = pedacos.filter((p) => !INDIRETO.some((r) => r.test(p))).join(' ').trim();
+  if (!resto) return false;
+  if (DECISAO_DO_PROFISSIONAL.some((r) => {
+    const m = r.exec(resto);
+    return m && !NA_PERGUNTA.test(resto.slice(0, m.index));
+  })) return true;
   if (!PALAVRAS_DE_ESTRUTURA.test(baixa) && !/\b(?:parede|paredes|muro|muros|coluna|colunas)\b/u.test(baixa)) return false;
-  if (indireto) return false;
-  if (VEREDITO_DE_ESTRUTURA.some((r) => r.test(baixa))) return true;
+  if (VEREDITO_DE_ESTRUTURA.some((r) => {
+    const m = r.exec(resto);
+    return m && !NA_PERGUNTA.test(resto.slice(0, m.index));
+  })) return true;
+  if (pecaComVeredito(resto, PECA_QUE_SAI) || pecaComVeredito(resto, PECA_QUE_BASTA)) return true;
+  for (const m of resto.matchAll(DA_CONTA)) if (!NA_PERGUNTA.test(resto.slice(0, m.index))) return true;
   // capacidade: "a laje aguenta a piscina", "A laje aguenta.", "Essa fundação serve para dois andares.", "Sem viga, o
   // muro fica de pé."; a explicação ("que aguenta o peso", "a viga segura o peso da laje", "a viga serve para segurar a
-  // laje") fica
-  for (const m of baixa.matchAll(CAPACIDADE)) {
-    const antes = baixa.slice(0, m.index);
-    const depois = baixa.slice(m.index + m[0].length);
+  // laje") e a dúvida ("o que a laje aguenta") ficam
+  for (const m of resto.matchAll(CAPACIDADE)) {
+    const antes = resto.slice(0, m.index);
+    const depois = resto.slice(m.index + m[0].length);
     if (/\bque\s+(?:\S+\s+)?$/u.test(antes.slice(-16))) continue;
+    if (NA_PERGUNTA.test(antes)) continue;
     // "serve para segurar", "serve para apoiar": a função da peça
     if (/^serve/u.test(m[0]) && /^\s*[a-z]+(?:ar|er|ir)\b/u.test(depois)) continue;
     if (/\bnao\s+$/u.test(antes.slice(-5))) return true;
     if (CARGA.test(depois.slice(0, 40))) return true;
     if (!PECA_ANTES.test(antes)) continue;
     if (FIM_DO_VEREDITO.test(depois) || MAIS_ANDARES.test(depois)) return true;
+    if (/^(?:aguent|suport|comport|resist)/u.test(m[0]) && O_PESO_SEM_MAIS.test(depois)) return true;
     if (PECA_DESTA_OBRA.test(antes.slice(-50))) return true;
     if (/^(?:fica|ficam|ficaria|para|param)\s/u.test(m[0])) return true;
   }
@@ -824,7 +914,9 @@ export function validarResposta(resposta, contexto = {}) {
     if (cortada) break;
   }
   let texto = saida.join('\n').trim();
-  const letras = (texto.match(/\p{L}/gu) || []).length;
+  // Reconferência da etapa B (2ª rodada): se só sobrou o "Confirme com o engenheiro." (o veredito saiu), a resposta
+  // não diz nada e fica a do app.
+  const letras = (texto.replaceAll(CONFIRME_COM_O_ENGENHEIRO, '').match(/\p{L}/gu) || []).length;
 
   const tirados = MOTIVOS.filter((m) => contagem.has(m)).map((m) => ({ motivo: m, quantos: contagem.get(m), texto: TEXTOS_DO_ASSISTENTE.motivos[m] }));
   if (letras < 8) {

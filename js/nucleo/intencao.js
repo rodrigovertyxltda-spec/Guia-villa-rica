@@ -179,9 +179,10 @@ function temMedidaDaObra(t, tipo) {
 // Pedido de profissional (Marco 6): o jeito de pedir, o artigo ou o número de pessoas (sem unidade) e a profissão, logo
 // em seguida ("preciso de um eletricista", "quero contratar 2 pedreiros", "falar com um arquiteto"). Com unidade no meio
 // ("2 dias de pedreiro", "3 diárias de servente"), é a mão de obra da lista da obra: continua pedido.
+// "quero um engenheiro", "chamar um arquiteto" (reconferência da etapa B, achado 21: viravam "1 un de Engenheiro").
 const JEITO_DE_PEDIR_PROFISSIONAL = '(?:(?:preciso|precisamos|precisando|precisa|precisava|necessito)\\s+d[eoa]s?|procuro|procurando|'
   + 'procurar|busco|buscando|buscar|achar|falar\\s+com|conversar\\s+com|contratar|contrato|contratando|indicacao\\s+d[eoa]s?|indica|'
-  + 'indique|conhece|conhecem)';
+  + 'indique|conhece|conhecem|quero|queria|quer|queremos|chamar|chama|chamo|arrumar|arranjar)';
 const ANTES_DA_PROFISSAO = '(?:\\s+(?:um|uma|uns|umas|o|a|os|as|mais|outro|outra|outros|outras|bom|boa|bons|boas|\\d+|dois|duas|tres|'
   + 'quatro|cinco|seis|sete|oito|nove|dez)){0,3}';
 // Cada profissão da barra com o plural na primeira palavra ("pedreiros", "pintores", "mestres de obras").
@@ -200,6 +201,21 @@ function profissoesPedidas(t) {
     if (singular) saida.push(singular);
   }
   return saida;
+}
+
+/**
+ * A linha que o leitor de pedido tirou é uma profissão, e não material? ("quero um engenheiro" → "1 un de Engenheiro",
+ * fora do catálogo). Profissão não é material (reconferência da etapa B, achado 21): a linha que não é item da lista
+ * da obra nem material do catálogo e começa pelo nome de uma profissão da barra (no singular ou no plural).
+ * @param {{item?: string|null, material?: string|null, descricao?: string}} linha
+ * @returns {boolean}
+ */
+export function linhaQueEProfissao(linha) {
+  if (!linha || typeof linha !== 'object') return false;
+  if ((typeof linha.item === 'string' && linha.item) || (typeof linha.material === 'string' && linha.material)) return false;
+  const primeira = palavrasDe(linha.descricao)[0];
+  if (!primeira) return false;
+  return [primeira, primeira.replace(/es$/, ''), primeira.replace(/s$/, '')].some((p) => PRIMEIRAS_DAS_PROFISSOES.has(p));
 }
 
 /**
@@ -250,6 +266,9 @@ const ORCAMENTO_DE_PROFISSIONAL = /\b(?:orcamentos?|cotacao|cotacoes|proposta)\s
 // "cartão de crédito" (jeito de pagar) e "comprar crédito" (Tijolos do app) não contam.
 const EMPRESTIMO = /\b(?:emprestimos?|financiamentos?|financiar|financiada|financiado|financeira)\b/;
 const CREDITO_PARA_A_OBRA = /\b(?:(?:pedir|pegar|tomar|conseguir|quero|queria|preciso\s+de|precisava\s+de|linha\s+de|liberar|libera)\s+(?:um\s+|o\s+|mais\s+)?credito|credito\s+(?:para|pra|pro|na|no)\s+(?:a\s+|o\s+|minha\s+|meu\s+)?(?:obra|reforma|construcao|construir|casa|material))\b/;
+// "simular crédito", "quanto de crédito eu consigo?", "crédito imobiliário" (reconferência da etapa B, achado 21: iam
+// para os Tijolos do app). "quanto crédito eu tenho" e "meu crédito de Tijolos" (o saldo do app) não contam.
+const CREDITO_DE_BANCO = /\b(?:simul(?:ar|o|a|acao|acoes|ando)\s+(?:(?:de|um|uma|o|a|meu|minha)\s+)?(?:credito|emprestimo|financiamento|parcela)s?|credito\s+(?:(?:que\s+)?(?:eu\s+)?(?:consigo|conseguiria|consegue|conseguimos|posso\s+(?:pegar|tirar|ter|conseguir)|pego|libera|liberam|aprova|aprovam|aprovado|pre\s?aprovado)|imobiliario|habitacional|consignado|pessoal|bancario|do\s+banco|no\s+banco|na\s+caixa))\b/;
 
 /**
  * A frase pede para achar ou contratar um profissional? ("quero contratar um arquiteto", "preciso de um eletricista",
@@ -273,7 +292,7 @@ export function pedeProfissional(texto) {
 export function pedeCredito(texto) {
   const t = textoSimples(texto);
   if (!t) return false;
-  return EMPRESTIMO.test(t) || CREDITO_PARA_A_OBRA.test(t);
+  return EMPRESTIMO.test(t) || CREDITO_PARA_A_OBRA.test(t) || CREDITO_DE_BANCO.test(t);
 }
 
 // "mão de obra" dita na pergunta ("quanto cobrar de mão de obra num banheiro de 4 m²", "qual o valor da mão de obra

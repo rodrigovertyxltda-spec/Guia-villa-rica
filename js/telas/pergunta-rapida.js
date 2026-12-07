@@ -33,7 +33,7 @@ import * as dados from '../dados.js';
 import * as sessao from '../sessao.js';
 import * as tempo from '../tempo.js';
 import * as N from '../nucleo/perfil.js';
-import { html, botao, campo, focar, aviso } from '../ui.js';
+import { html, cru, botao, campo, focar, aviso } from '../ui.js';
 
 // ───────────────────────── estilo ─────────────────────────
 
@@ -490,6 +490,15 @@ function limparAlvo(alvo) {
   alvo.hidden = true;
 }
 
+/**
+ * Tira o cartão da caixa sem decidir nada (a sugestão continua esperando): para a tela que leva o cartão para outro
+ * lugar (a sugestão do estado que sai de baixo dos grupos e vai para junto do resultado da calculadora).
+ * @param {HTMLElement} alvo
+ */
+export function esvaziarCaixa(alvo) {
+  if (alvo) limparAlvo(alvo);
+}
+
 // ───────────────────────── leitor de tela ─────────────────────────
 
 let anunciador = null;
@@ -644,7 +653,8 @@ export async function mostrarPergunta(alvo, qual, o = {}) {
  * @param {{tipo: 'sugestao', id: string, texto: string, linha?: string, opcoes: {id: 'usar'|'nao', rotulo: string}[]}} sugestao
  *   a que N.perguntaDaVez, N.completarPeloUso (avisar) ou N.oQueFalta devolveu
  * @param {{focar?: boolean, compacta?: boolean, contar?: boolean, seAindaNao?: boolean, voltarFoco?: Element|Function|null,
- *   aoDecidir?: (r: {sugestao: string, usou: boolean, perfil: object|null}) => void}} [o]
+ *   noResultado?: boolean, aoDecidir?: (r: {sugestao: string, usou: boolean, perfil: object|null}) => void}} [o]
+ *   noResultado: junto do resultado da calculadora, com o texto curto do JSON (textoNoResultado: "É em MG?");
  *   compacta: sem a moldura (na linha de Meu perfil); contar: guarda no perfil que a sugestão apareceu quando a pessoa
  *   a vê de fato (no máximo uma vez; perguntarNaHora liga sozinho; quem mostra na hora a sugestão que avisar devolveu
  *   passa contar: true; Meu perfil, onde ela fica para quando a pessoa quiser, não conta); seAindaNao: o redesenho da
@@ -657,12 +667,17 @@ export async function mostrarSugestao(alvo, sugestao, o = {}) {
   const perguntas = await carregarPerguntas();
   if (!perguntas) return false;
   const rotulo = (id, padrao) => ((sugestao.opcoes || []).find((op) => op.id === id) || { rotulo: padrao }).rotulo;
+  // Junto do resultado da calculadora, a pergunta curta do JSON ("É em MG?"): o resultado logo acima já diz o resto.
+  const def = o.noResultado === true ? (perguntas.sugestoes || []).find((s) => s && s.id === sugestao.id) : null;
+  const curto = def && typeof def.textoNoResultado === 'string' && typeof sugestao.valor === 'string'
+    ? def.textoNoResultado.replace(/\{uf\}/g, sugestao.valor) : '';
+  const texto = curto || sugestao.texto;
   contador += 1;
   const idTitulo = `sg-${contador}`;
   pararDeOlhar(alvo);
   alvo.hidden = false;
-  alvo.innerHTML = html`<section class="pr pr-discreta${o.compacta ? ' pr-compacta' : ''}" data-sugestao="${sugestao.id}" aria-labelledby="${idTitulo}">
-    <h3 class="pr-texto" id="${idTitulo}" tabindex="-1">${sugestao.texto}</h3>
+  alvo.innerHTML = html`<section class="pr pr-discreta${o.compacta ? ' pr-compacta' : ''}" data-sugestao="${sugestao.id}"${curto ? cru(' data-no-resultado') : ''} aria-labelledby="${idTitulo}">
+    <h3 class="pr-texto" id="${idTitulo}" tabindex="-1">${texto}</h3>
     ${sugestao.linha ? html`<p class="sg-linha">${sugestao.linha}</p>` : ''}
     <div class="pr-lado">
       ${botao({ rotulo: rotulo('usar', 'Sim'), acao: 'sg-usar', tipo: 'secundario' })}

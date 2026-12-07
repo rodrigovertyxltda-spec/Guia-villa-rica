@@ -528,7 +528,7 @@ async function navegar(opcoes = {}) {
   anotarNaPilha(rota);
   const def = achada ? achada.def : null;
   const raiz = novaRaiz();
-  atual = { rota, def, obraId, perm, observa: new Set(), aoSair: [], tituloProprio: null };
+  atual = { rota, def, obraId, perm, observa: new Set(), aoSair: [], tituloProprio: null, seloDeExemplo: null };
 
   const ctx = montarContexto({ rota, def, grupos: achada ? achada.grupos : [], raiz, perm, obraId, minhaVez, rolagem });
   await desenharCasca();
@@ -844,6 +844,16 @@ function montarContexto({ rota, def, grupos, raiz, perm, obraId, minhaVez, rolag
       if (estado.encerrada) rodarAoSair(fn);
       else estado.aoSair.push(fn);
     },
+    /**
+     * troca o texto do selo "preço de exemplo" do cabeçalho (reconferência da etapa B: com a referência do estado no
+     * total, o Resumo e o Orçamento dizem "referência do estado + exemplo"); null volta ao texto de sempre
+     */
+    seloDeExemplo(texto) {
+      estado.seloDeExemplo = typeof texto === 'string' && texto ? texto : null;
+      if (estado.encerrada || atual !== estado) return;
+      const el = document.querySelector('#topo [data-selos-da-rota] [data-selo=exemplo]');
+      if (el) el.textContent = estado.seloDeExemplo || ui.TEXTO_SELO.exemplo;
+    },
     /** troca o título do cabeçalho (o nome de um item, por exemplo) */
     titulo(texto) {
       estado.tituloProprio = String(texto ?? '');
@@ -898,7 +908,8 @@ async function desenharCasca() {
   const titulo = atual.tituloProprio || (def ? def.titulo : marca.NOME);
   // exemplo: 'obra' → a marca depende da obra (obra do pacote sem tabela de preços não tem número de exemplo).
   const marcaDeExemplo = def && def.exemplo === EXEMPLO_PELA_OBRA ? obraUsaExemplo(perm.obra) : (def ? def.exemplo : false);
-  const selos = def ? [def.simulado ? ui.selo('simulacao') : '', marcaDeExemplo ? ui.selo('exemplo', typeof marcaDeExemplo === 'string' ? marcaDeExemplo : undefined) : ''].filter(Boolean) : [];
+  const textoDoExemplo = atual.seloDeExemplo || (typeof marcaDeExemplo === 'string' ? marcaDeExemplo : undefined);
+  const selos = def ? [def.simulado ? ui.selo('simulacao') : '', marcaDeExemplo ? ui.selo('exemplo', textoDoExemplo) : ''].filter(Boolean) : [];
 
   let persona = '';
   const v = sessao.verComo();

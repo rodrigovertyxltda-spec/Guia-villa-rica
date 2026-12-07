@@ -17,14 +17,14 @@ import { tijolosDasDuasObras, NOME_DA_OBRA_DE_LAZER } from '../nucleo/calculador
 import { TEXTOS_DO_ORCAMENTO } from '../nucleo/orcamento-referencia.js';
 import {
   html, botao, campo, cartao, secao, lista, linhaValor, nota, progresso, selo, etiqueta, vazio, aviso,
-  dinheiro, data, mes, cru, tijolosComIcone, explica,
+  dinheiro, data, cru, tijolosComIcone, explica,
 } from '../ui.js';
 import { rotaDaObra } from './obra/comum.js';
 import { imagensDaObra, topicosDaObra, atributoDaImagem, ligarImagensDoPacote } from './conteudo/comum.js';
 import { renderLista, renderItem } from './obra/lista.js';
 import { renderLocais, renderEtapas } from './obra/locais.js';
 import { renderCronograma } from './obra/cronograma.js';
-import { renderOrcamento, blocoDaReferenciaNoResumo, origemDaFaixa } from './obra/orcamento.js';
+import { renderOrcamento, blocoDaReferenciaNoResumo, origemDaFaixa, origemDoTotal } from './obra/orcamento.js';
 import { renderPlanilha, documentos as documentosDaPlanilha } from './obra/planilha.js';
 import { renderNovaObraLivre } from './obra/livre.js';
 import { renderPlanta3d, vePlanta3d } from './obra/planta3d.js';
@@ -672,21 +672,28 @@ async function renderResumo(ctx) {
   const semNenhumPreco = o.total === 0 && o.semPreco > 0;
   const valor = (centavos) => (semNenhumPreco ? 'sem preço de referência' : dinheiro(centavos));
 
+  // De onde vem o total: com a referência do estado no total, o subtítulo e o "orçado" dizem isso (não "preço de
+  // exemplo"); sem ela, a tabela do mês e o selo de sempre (reconferência da etapa B).
+  const doTotal = origemDoTotal(r.referencia, { mesDaLoja: r.mes, seloExemplo: seloDePreco });
+  // Com a referência no total, o material e a mão de obra (do preço de loja) não somam o total: saem do Resumo e ficam
+  // no "Como foi calculado" da aba Orçamento; o selo do cabeçalho diz "referência do estado + exemplo" (reconferência
+  // da etapa B, achados 10 e 18).
+  ctx.seloDeExemplo?.(r.referencia.referenciaNoTotal && r.exemplo ? TEXTOS_DO_ORCAMENTO.seloComReferencia : null);
   const orcamento = !vePrecos ? '' : cartao({
     destaque: true,
     titulo: 'Orçamento da obra',
     icone: 'calculadora',
-    sub: r.mes ? `Tabela de ${mes(r.mes)}` : 'Sem tabela de preços',
-    selos: seloDePreco,
+    sub: doTotal.sub,
+    selos: doTotal.selo,
     conteudo: html`
       <p class="${semNenhumPreco ? 'forte' : 'numero-grande'}" data-orcamento${semNenhumPreco ? cru(' data-sem-preco') : ''}>${valor(o.total)}</p>
       <div class="faixa-de-custo" data-faixa>
         <p class="faixa-de-custo-topo"><span class="mudo">Faixa de custo</span>${origemDaFaixa(r.referencia, seloDePreco)}</p>
         <p class="faixa-de-custo-valores">${semNenhumPreco ? html`<span class="mudo">sem preço de referência</span>` : html`<strong>${dinheiro(o.minimo)}</strong> <span class="mudo">a</span> <strong>${dinheiro(o.maximo)}</strong>`}</p>
       </div>
-      ${semNenhumPreco ? '' : html`<div class="par-de-valores">
-        <div data-material><p class="mudo">${r.referencia.referenciaNoTotal ? 'Material (preço de loja)' : 'Material'}</p><p class="forte dinheiro">${valor(o.material)}</p>${seloDePreco}</div>
-        <div data-mao-de-obra><p class="mudo">${r.referencia.referenciaNoTotal ? 'Mão de obra (preço de loja)' : 'Mão de obra'}</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p>${seloDePreco}</div>
+      ${semNenhumPreco || r.referencia.referenciaNoTotal ? '' : html`<div class="par-de-valores">
+        <div data-material><p class="mudo">Material</p><p class="forte dinheiro">${valor(o.material)}</p>${seloDePreco}</div>
+        <div data-mao-de-obra><p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p>${seloDePreco}</div>
       </div>`}
       ${blocoDaReferenciaNoResumo(r.referencia, { uf: obra.uf, exemplo: Boolean(r.exemplo) })}
       ${semNenhumPreco
@@ -699,10 +706,14 @@ async function renderResumo(ctx) {
 
   // Estimado × confirmado (seção 5.3), o mesmo cartão da tela de revisões: quem vê preço vê o percentual pelo valor;
   // quem não vê, só a contagem de itens. Quem aprova revisão vê o aviso em "Para fazer"; os outros, no cartão.
+  // O "Estimado" é o do total grande e o da aba Orçamento (o orçamento com a referência do estado), não o preço de loja.
   const estimadoConfirmado = cartaoEstimadoConfirmado({
     obra,
     itens: r.listaDeItens,
     contexto: r.contexto,
+    orcamento: o,
+    selos: doTotal.selo,
+    origem: doTotal.texto,
     vePrecos,
     publicadas: ctx.pode('aprovarRevisao') ? 0 : r.revisoes.filter((rv) => vale(rv) && rv.situacao === 'publicada').length,
     comLink: ctx.papel !== 'contador',
@@ -762,7 +773,7 @@ async function renderResumo(ctx) {
       comFolha ? dados.listar('pagamentos', { obra: obra.id }) : [],
     ]);
     const g = gastoEOrcado({ compras, pagamentos: pagamentosDaObra }, o.total, { comMaoDeObra: comFolha });
-    gastoNoTopo = html`<p class="resumo-numero" data-gasto-e-orcado="${g.percentual ?? ''}"><span class="mudo">Gasto</span> <strong class="dinheiro">${dinheiro(g.gasto)}</strong> <span class="mudo">de</span> <strong class="dinheiro">${dinheiro(g.orcado)}</strong> <span class="mudo">orçado</span>${seloDePreco}</p>`;
+    gastoNoTopo = html`<p class="resumo-numero" data-gasto-e-orcado="${g.percentual ?? ''}"><span class="mudo">Gasto</span> <strong class="dinheiro">${dinheiro(g.gasto)}</strong> <span class="mudo">de</span> <strong class="dinheiro">${dinheiro(g.orcado)}</strong> <span class="mudo">orçado</span>${doTotal.origem}</p>`;
   }
   const grade = gradeDeIcones(iconesDaGrade(icones, obra.id), 'Atalhos da obra');
 
