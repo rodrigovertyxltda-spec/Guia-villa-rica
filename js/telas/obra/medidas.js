@@ -13,6 +13,7 @@ import { ROTULOS } from '../../nucleo/modelo.js';
 import { avisosDasMedidas, RESUMO_DOS_TIPOS } from '../../nucleo/estimador.js';
 import { formatarQuantidade, lerQuantidade } from '../../nucleo/dinheiro.js';
 import { html, cru, botao, campo, nota } from '../../ui.js';
+import { botaoDuvida, linhaComDuvida, campoComDuvida } from '../duvida.js';
 
 /** Número para o campo da tela: vírgula decimal, até duas casas ("12,5"). Vazio quando não é número. */
 export function numeroDeTela(valor) {
@@ -88,13 +89,33 @@ function dicaDoPerimetro(leitura) {
   return `Perímetro do terreno: 2 × (${medidaDeTela(largura)} + ${medidaDeTela(comprimento)}) = ${medidaDeTela(2 * (largura + comprimento))} m. Confira.`;
 }
 
+// O botão de dúvida de alguns campos do modelo (conferência de 07/12/2026: "o que é padrão médio" e "como meço a
+// parede" não tinham botão em lugar nenhum). A chave é a de um assunto de dados/ajuda.json.
+const DUVIDA_DO_CAMPO = Object.freeze({
+  padrao: Object.freeze({ chave: 'calc-padrao', rotulo: 'o padrão de acabamento' }),
+  peDireito: Object.freeze({ chave: 'medir-parede', rotulo: 'medir a parede' }),
+  altura: Object.freeze({ chave: 'medir-parede', rotulo: 'medir a altura' }),
+});
+
+/** Os campos do modelo que ganham o botão de dúvida, com o assunto (para js/telas/duvida.js, ONDE_ENTRA). */
+export function duvidaDoCampo(campo) {
+  return Object.hasOwn(DUVIDA_DO_CAMPO, campo) ? DUVIDA_DO_CAMPO[campo] : null;
+}
+
 /**
- * Um campo do modelo na tela de confirmação, com a dica de onde o valor veio.
+ * Um campo do modelo na tela de confirmação, com a dica de onde o valor veio (e o botão de dúvida, nos campos de
+ * DUVIDA_DO_CAMPO).
  * @param {object} def campo do modelo
  * @param {import('../../obras.js').Leitura} leitura
  * @param {{rotulo?: string}} [extra]
  */
 export function campoDoModelo(def, leitura, extra = {}) {
+  const trecho = campoDoModeloSemDuvida(def, leitura, extra);
+  const duvida = def.tipo !== 'sim-nao' ? duvidaDoCampo(def.campo) : null;
+  return duvida ? campoComDuvida(trecho, duvida.chave, { rotulo: duvida.rotulo }) : trecho;
+}
+
+function campoDoModeloSemDuvida(def, leitura, extra) {
   const nome = `p-${def.campo}`;
   const valor = leitura.parametros[def.campo];
   const pergunta = leitura.lido.perguntas.find((p) => p.campo === def.campo);
@@ -152,7 +173,7 @@ export function duvidaDeMedida(leitura) {
   const duvida = (leitura.duvidas || [])[0];
   if (!duvida) return '';
   return html`<section class="cartao medidas-duvida" data-duvida-de-medida>
-    <p class="forte" data-pergunta-da-duvida>${duvida.texto}</p>
+    ${linhaComDuvida(html`<p class="forte" data-pergunta-da-duvida>${duvida.texto}</p>`, 'calc-terreno', { rotulo: 'o terreno' })}
     <p class="mudo pequeno">O terreno não entra na área construída. A estimativa usa só a construção.</p>
     <div class="medidas-duvida-acoes">${duvida.opcoes.map((o) => botao({ rotulo: o.rotulo, acao: 'terreno-ou-construcao', tipo: 'secundario', largo: true, dados: { valor: o.valor } }))}</div>
   </section>`;
@@ -191,7 +212,7 @@ function blocoDeMedidas(qual, leitura) {
   const lado = (nome, rotulo) => campo({ rotulo, nome: `p-${nome}`, valor: numeroDeTela(p[nome]), modo: 'decimal', maximo: 12 });
   const perimetro = qual === 'terreno' && leitura.modelo.medidas.perimetro;
   return html`<fieldset class="medidas-bloco" data-bloco="${qual}"${soArea ? cru(' data-so-area') : ''}>
-    <legend class="medidas-titulo">${qual === 'terreno' ? 'Terreno' : 'Construção'}${qual === 'terreno' ? html` <span class="mudo">(opcional)</span>` : ''}</legend>
+    <legend class="medidas-titulo">${qual === 'terreno' ? 'Terreno' : 'Construção'}${qual === 'terreno' ? html` <span class="mudo">(opcional)</span>` : ''}${qual === 'terreno' ? botaoDuvida('calc-terreno', { rotulo: 'o terreno' }) : botaoDuvida('calc-medidas', { rotulo: 'as medidas da construção' })}</legend>
     <p class="campo-dica" data-dica-do-bloco>${dicaDoBloco(qual, bloco, leitura)}</p>
     <div class="medidas-lados" data-lados${soArea ? cru(' hidden') : ''}>
       ${lado(bloco.largura, 'Largura (m)')}
@@ -226,7 +247,7 @@ export function blocoDeComodos(leitura) {
   const marcar = comodos.filter((c) => c.tipo === 'sim-nao');
   const numeros = comodos.filter((c) => c.tipo !== 'sim-nao');
   return html`<fieldset class="medidas-bloco" data-bloco="comodos">
-    <legend class="medidas-titulo">Cômodos <span class="mudo">(opcional)</span></legend>
+    <legend class="medidas-titulo">Cômodos <span class="mudo">(opcional)</span>${botaoDuvida('calc-comodos', { rotulo: 'os cômodos' })}</legend>
     <p class="campo-dica">Marque o que a casa vai ter. O que ficar sem marcar não entra na estimativa.</p>
     ${numeros.map((def) => campoDoModelo(def, leitura))}
     <div class="medidas-comodos" data-comodos-da-obra>${marcar.map((def) => campoDoModelo(def, leitura))}</div>

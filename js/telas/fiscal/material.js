@@ -28,6 +28,7 @@ import {
   rotaFiscal, veFiscal, veValores, modoDoCpf, lerRegistros, lerGerados, selosDaObra, etiquetaFiscal, nomeDoTipo, mesPorExtenso, mesNaFrase,
   escolhaDoMes, textoDoItem, semFuncao, abreACompra,
 } from './comum.js';
+import { linhaComDuvida } from '../duvida.js';
 
 const TIPO_CSV = 'text/csv;charset=utf-8';
 const MOTIVO_DO_ESTORNO = 'Material do mês que não foi gravado: Tijolos do app devolvidos';
@@ -494,7 +495,7 @@ async function renderMaterial(ctx) {
   return html`<div class="pilha fiscal" data-material-do-mes="${mes}">
     <header class="pilha-p">
       ${selosDaObra(ctx.obra).length ? html`<div class="selos">${selosDaObra(ctx.obra)}</div>` : ''}
-      <p class="mudo">Notas, folha e pendências do mês, em PDF e CSV, para mandar ao contador.</p>
+      ${linhaComDuvida(html`<p class="mudo">Notas, folha e pendências do mês, em PDF e CSV, para mandar ao contador.</p>`, 'material-do-mes', { rotulo: 'o material do mês' })}
       ${escolhaDoMes(meses, mes, 'trocar-mes-do-material')}
     </header>
     ${nota({ tipo: 'info', texto: m.cabecalho })}

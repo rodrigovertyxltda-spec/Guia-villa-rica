@@ -137,6 +137,43 @@ export function entrarSoComNome(nome) {
   return proxima;
 }
 
+/**
+ * Entrada sem nome (docs/inicio-do-app.md, seção 10.1; junção do MVP, etapa B): a escolha das boas-vindas cria a conta
+ * deste aparelho sem pedir nada e leva direto ao destino. O nome é pedido depois, quando aparece para outra pessoa
+ * (Meu perfil o mostra em "O que falta"). Se já existe neste aparelho uma conta sem nome e sem número, entra nela: não
+ * nascem duas, nem com duas abas juntas (a mesma conferência na transação de entrarSoComNome, na mesma fila).
+ * @returns {Promise<{ok: boolean, conta: object|null, nova: boolean}>}
+ */
+export function entrarSemNome() {
+  const proxima = filaDeEntrada.then(async () => {
+    const semNome = (c) => !c.removido && !c.celular && !String(c.nome ?? '').trim();
+    const acharConta = () => dados.primeiro('contas', { onde: semNome, ordem: 'criadoEm' });
+    let existente = await acharConta();
+    let conta = existente;
+    if (!conta) {
+      const nova = {
+        nome: '',
+        celular: '',
+        perfis: ['construir'],
+        assinatura: { plano: 'nenhum', periodo: null, desde: null, ate: null },
+      };
+      const r = await dados.gravarSeConferir({ colecao: 'contas' }, (contas) => !contas.some(semNome), [{ colecao: 'contas', doc: nova }]);
+      if (r.gravou) {
+        conta = r.docs[0];
+      } else {
+        existente = await acharConta();
+        conta = existente;
+      }
+    }
+    if (!conta) throw new Error('Não deu para criar a conta agora.');
+    await darBoasVindas(conta.id);
+    sessao.entrar(conta.id);
+    return { ok: true, conta, nova: !existente };
+  });
+  filaDeEntrada = proxima.catch(() => {});
+  return proxima;
+}
+
 /** Sai da conta neste aparelho. Os dados continuam guardados. */
 export function sair() {
   sessao.sair();

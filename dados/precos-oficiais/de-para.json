@@ -1,0 +1,655 @@
+{
+  "versao": 1,
+  "aConferirNaFonteOficial": true,
+  "aviso": "Equivalência entre os serviços do app e as composições de referência, escolhida pelas descrições publicadas. A confirmar com o engenheiro.",
+  "referencia": {
+    "fonteId": "sinapi-caixa",
+    "regime": "sem-desoneracao",
+    "escolhidoSobre": "2026-10"
+  },
+  "campos": {
+    "unidade": "unidade do serviço no app (a mesma de dados/composicoes.json)",
+    "composicoes": "códigos de referência que, somados, dão o serviço; peso = quantas unidades daquela composição entram em uma unidade da soma",
+    "fator": "quantas unidades da soma cabem em uma unidade do serviço do app; só aparece quando as unidades são diferentes (sem fator, vale 1)",
+    "explicacaoFator": "de onde saiu o fator; só se usa medida que a própria descrição de referência traz",
+    "confianca": "alta (mesmo serviço), media (parecido, com diferença dita na nota) ou baixa (só a ordem de grandeza)",
+    "nota": "o que muda entre o serviço do app e a referência",
+    "semEquivalente": "true quando não há referência honesta; o app continua com a estimativa de exemplo",
+    "motivo": "por que não há equivalente",
+    "dentroDaReferencia": "códigos dos itens do app (dados/composicoes.json) que a referência já traz: na etapa que usa a referência, eles saem do preço de loja",
+    "foraDaReferencia": "códigos dos itens do app que a referência não traz (como caçamba, cumeeira, rufo): na etapa que usa a referência, eles continuam com o preço de loja"
+  },
+  "servicos": {
+    "demolicao": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "97633", "descricao": "Retirada manual de revestimento cerâmico, sem reaproveitar", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Só a retirada. Caçamba e sacos de entulho ficam fora.",
+      "dentroDaReferencia": ["mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": ["saco-entulho", "cacamba"]
+    },
+    "retirada-telhado": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "97647", "descricao": "Retirada manual de telhas, sem reaproveitar", "unidade": "m²", "peso": 1 },
+        { "codigo": "97650", "descricao": "Retirada manual do madeiramento do telhado, sem reaproveitar", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Telhas e madeiramento somados, por m² de telhado. Caçamba fica fora.",
+      "dentroDaReferencia": ["mo-carpinteiro", "mo-servente"],
+      "foraDaReferencia": ["cacamba"]
+    },
+    "servicos-preliminares": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "A referência mede a marcação da obra por metro de gabarito em volta da casa, e o app mede por m² de obra. Passar de um para o outro depende do formato da casa."
+    },
+    "limpeza-terreno": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "98524", "descricao": "Limpeza manual de mato com enxada", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Só capina manual. Terreno com árvore, toco ou entulho custa mais.",
+      "dentroDaReferencia": ["mo-servente"],
+      "foraDaReferencia": ["saco-entulho"]
+    },
+    "fundacao": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "Parte estrutural: o app guarda só uma quantidade de referência por m² de casa, e o tipo e o tamanho de cada peça dependem do projeto. Confirme com o engenheiro."
+    },
+    "muro-fundacao": {
+      "unidade": "m",
+      "semEquivalente": true,
+      "motivo": "Parte estrutural medida por metro de muro: a referência mede concreto, forma e aço separados, e a quantidade de cada um depende do projeto. Confirme com o engenheiro."
+    },
+    "galpao-fundacao": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "Parte estrutural: a quantidade de concreto e aço por m² de galpão depende do projeto. Confirme com o engenheiro."
+    },
+    "arrimo": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "Parte estrutural: o muro de arrimo depende da altura da terra e do projeto. Confirme com o engenheiro."
+    },
+    "piscina": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "A referência não tem a piscina pronta por m², e a estrutura dela depende do projeto. Confirme com o engenheiro."
+    },
+    "estrutura": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "Parte estrutural: pilares e vigas por m² de casa dependem do projeto. Confirme com o engenheiro."
+    },
+    "muro-pilares": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "Parte estrutural: pilares e cinta do muro dependem do projeto. Confirme com o engenheiro."
+    },
+    "estrutura-metalica": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "A referência mede estrutura metálica por kg de aço; o peso por m² depende do projeto. Confirme com o engenheiro."
+    },
+    "laje": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "Parte estrutural: o tipo de laje, o vão e o escoramento dependem do projeto. Confirme com o engenheiro."
+    },
+    "escada": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "Parte estrutural medida por escada inteira; a referência mede concreto, forma e aço separados. Confirme com o engenheiro."
+    },
+    "alvenaria": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "103328", "descricao": "Parede de bloco cerâmico de 9 cm, argamassa de betoneira", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Bloco cerâmico de 9x19x19 cm. Bloco mais largo custa mais. Esta composição conta mais horas de pedreiro por m² que outras tabelas públicas de custo de parede de bloco: a mão de obra pesa mais que o material.",
+      "dentroDaReferencia": ["bloco-ceramico", "cimento", "cal", "areia", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "alvenaria-bloco": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "103318", "descricao": "Parede de bloco de concreto de 14 cm, argamassa de betoneira", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Bloco de concreto de 14x19x39 cm.",
+      "dentroDaReferencia": ["bloco-concreto", "cimento", "areia", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "madeiramento": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "92539", "descricao": "Madeiramento de telhado (terças, caibros e ripas) para telha cerâmica, até 2 águas", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Telhado de até 2 águas. Telhado com mais águas custa mais.",
+      "dentroDaReferencia": ["terca", "caibro", "ripa", "prego", "mo-carpinteiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "telhamento": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "94442", "descricao": "Telha cerâmica de encaixe tipo romana, até 2 águas", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "A cumeeira é outro item na referência e fica fora.",
+      "dentroDaReferencia": ["telha-ceramica", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": ["cumeeira-ceramica", "cimento", "areia"]
+    },
+    "telha-metalica": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "94213", "descricao": "Telha de aço ou alumínio de 0,5 mm, até 2 águas", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Só as telhas e a fixação. A estrutura de apoio fica fora.",
+      "dentroDaReferencia": ["telha-metalica", "parafuso-telha", "mo-serralheiro", "mo-servente"],
+      "foraDaReferencia": ["cumeeira-metalica"]
+    },
+    "calhas": {
+      "unidade": "m",
+      "composicoes": [
+        { "codigo": "94228", "descricao": "Calha de chapa galvanizada com 50 cm de desenvolvimento", "unidade": "m", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Só a calha. O rufo é outro item na referência e fica fora.",
+      "dentroDaReferencia": ["calha", "parafuso", "mo-instalador", "mo-servente"],
+      "foraDaReferencia": ["rufo"]
+    },
+    "fechamento-metalico": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "A referência tem telha metálica só para telhado. Na parede de fechamento a fixação e o rendimento mudam."
+    },
+    "eletrica-tubulacao": {
+      "unidade": "ponto",
+      "semEquivalente": true,
+      "motivo": "A referência mede eletroduto por metro e caixa por unidade; não tem o ponto pronto. Os metros por ponto seriam um número inventado."
+    },
+    "hidraulica-tubulacao": {
+      "unidade": "ponto",
+      "semEquivalente": true,
+      "motivo": "A referência mede tubo por metro e conexão por unidade; não tem o ponto pronto. Os metros por ponto seriam um número inventado."
+    },
+    "caixa-dagua": {
+      "unidade": "un",
+      "composicoes": [
+        { "codigo": "102623", "descricao": "Caixa d'água de polietileno de 1000 litros, com tubos, conexões e boia", "unidade": "un", "peso": 1 },
+        { "codigo": "98102", "descricao": "Caixa de gordura redonda de concreto pré-moldado", "unidade": "un", "peso": 1 },
+        { "codigo": "97905", "descricao": "Caixa de inspeção de alvenaria de 40x40x40 cm", "unidade": "un", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Um conjunto: caixa d'água de 1000 litros e duas caixas de esgoto. Os tubos de esgoto ficam fora.",
+      "dentroDaReferencia": ["caixa-dagua", "caixa-esgoto", "boia", "mo-encanador", "mo-servente"],
+      "foraDaReferencia": ["tubo-esgoto", "conexao-pvc"]
+    },
+    "reboco-interno": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "87879", "descricao": "Chapisco em parede interna", "unidade": "m²", "peso": 1 },
+        { "codigo": "87529", "descricao": "Massa única 1:2:8 em parede interna, 17,5 mm", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Cômodos de 5 a 10 m², espessura de 17,5 mm.",
+      "dentroDaReferencia": ["cimento", "cal", "areia", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "reboco-externo": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "87905", "descricao": "Chapisco em fachada com janelas e portas", "unidade": "m²", "peso": 1 },
+        { "codigo": "87775", "descricao": "Massa única 1:2:8 em fachada com janelas e portas, 25 mm, argamassa de betoneira", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Fachada com vãos, espessura de 25 mm, argamassa de betoneira, como no chapisco e no reboco interno.",
+      "dentroDaReferencia": ["cimento", "cal", "areia", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "contrapiso": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "87640", "descricao": "Contrapiso de cimento e areia 1:4 sobre laje, 4 cm", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Espessura de 4 cm, sem brita. O contrapiso do app leva um pouco de brita.",
+      "dentroDaReferencia": ["cimento", "areia", "brita", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "piso-concreto": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "103076", "descricao": "Piso de concreto sobre o chão, 10 cm, com tela, lona, forma, lastro de brita e compactação", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Já inclui a compactação do chão e um lastro de brita: se a obra também tem o serviço de compactação, a compactação conta duas vezes. Inclui forma de madeira.",
+      "dentroDaReferencia": ["concreto", "tela-aco", "lona", "brita", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "impermeabilizacao": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "98555", "descricao": "Impermeabilização com argamassa polimérica, 3 demãos", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Três demãos.",
+      "dentroDaReferencia": ["impermeabilizante", "mo-pedreiro"],
+      "foraDaReferencia": []
+    },
+    "forro": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "96111", "descricao": "Forro de réguas de PVC para casa, com a estrutura", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Forro de PVC. Gesso e madeira têm outros valores.",
+      "dentroDaReferencia": ["forro-pvc", "estrutura-forro", "parafuso", "mo-instalador", "mo-servente"],
+      "foraDaReferencia": ["arremate-forro"]
+    },
+    "revestimento-parede": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "87269", "descricao": "Azulejo esmaltado de 25x35 cm na parede inteira, com argamassa e rejunte", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Placa de 25x35 cm na parede inteira. Placa maior ou meia parede muda o valor.",
+      "dentroDaReferencia": ["revestimento-ceramico", "argamassa-colante", "rejunte", "mo-azulejista", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "piso-ceramico": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "87250", "descricao": "Piso cerâmico esmaltado de 45x45 cm em cômodo de 5 a 10 m², com argamassa e rejunte", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Só o piso: o rodapé fica fora da referência, e o serviço do app tem piso e rodapé. Cômodo menor que 5 m² custa mais, maior que 10 m² custa menos."
+    },
+    "janelas": {
+      "unidade": "un",
+      "composicoes": [
+        { "codigo": "94570", "descricao": "Janela de alumínio de correr, 2 folhas, com vidro, 100x120 cm", "unidade": "m²", "peso": 1 }
+      ],
+      "fator": 1.2,
+      "explicacaoFator": "A referência é por m², e a descrição dela é de janela de 100x120 cm: uma janela = 1,20 m².",
+      "confianca": "baixa",
+      "nota": "Janela de outro tamanho ou de outro tipo muda muito o valor. O contramarco fica fora.",
+      "dentroDaReferencia": ["janela", "cimento", "areia", "mo-instalador", "mo-pedreiro"],
+      "foraDaReferencia": []
+    },
+    "portas": {
+      "unidade": "un",
+      "composicoes": [
+        { "codigo": "106143", "descricao": "Porta pronta de madeira, folha leve ou média, 80x210 cm, fixada com espuma", "unidade": "un", "peso": 1 },
+        { "codigo": "91307", "descricao": "Fechadura de porta interna, acabamento popular", "unidade": "un", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Porta interna de 80 cm. Porta de entrada custa mais.",
+      "dentroDaReferencia": ["porta-madeira", "fechadura", "espuma-expansiva", "mo-carpinteiro"],
+      "foraDaReferencia": []
+    },
+    "portao": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência não tem portão de casa com preço publicado em todos os estados, e o tamanho e o material mudam muito."
+    },
+    "pintura-interna": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "88485", "descricao": "Fundo selador acrílico em parede, 1 demão", "unidade": "m²", "peso": 1 },
+        { "codigo": "88495", "descricao": "Massa látex em parede, 1 demão, com lixa", "unidade": "m²", "peso": 1 },
+        { "codigo": "104642", "descricao": "Tinta látex acrílica comum em parede, 2 demãos", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Selador, massa e duas demãos de tinta.",
+      "dentroDaReferencia": ["massa-corrida", "selador", "tinta-acrilica", "lixa", "mo-pintor"],
+      "foraDaReferencia": []
+    },
+    "pintura-externa": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "88415", "descricao": "Fundo selador acrílico em parede de fora de casa", "unidade": "m²", "peso": 1 },
+        { "codigo": "95626", "descricao": "Tinta látex acrílica em parede de fora de casa, 2 demãos", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Selador e duas demãos de tinta, sem massa.",
+      "dentroDaReferencia": ["selador", "tinta-acrilica", "mo-pintor"],
+      "foraDaReferencia": []
+    },
+    "eletrica-fiacao": {
+      "unidade": "ponto",
+      "semEquivalente": true,
+      "motivo": "A referência mede fio e cabo por metro; os metros por ponto seriam um número inventado."
+    },
+    "quadro-eletrico": {
+      "unidade": "un",
+      "composicoes": [
+        { "codigo": "101875", "descricao": "Quadro de distribuição de embutir para 12 disjuntores", "unidade": "un", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Só o quadro, sem os disjuntores dos circuitos. A entrada de energia (poste, caixa do medidor e cabo de entrada) fica fora da referência: ela muda conforme a companhia de energia.",
+      "dentroDaReferencia": ["quadro-luz", "mo-eletricista"],
+      "foraDaReferencia": ["kit-entrada-energia", "cabo-entrada"]
+    },
+    "loucas-banheiro": {
+      "unidade": "un",
+      "composicoes": [
+        { "codigo": "86931", "descricao": "Vaso sanitário de louça com caixa acoplada", "unidade": "un", "peso": 1 },
+        { "codigo": "86942", "descricao": "Lavatório de louça suspenso, popular, com torneira, sifão e engate", "unidade": "un", "peso": 1 },
+        { "codigo": "100860", "descricao": "Chuveiro elétrico comum", "unidade": "un", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Louças e metais populares.",
+      "dentroDaReferencia": ["vaso-sanitario", "lavatorio", "torneira", "chuveiro", "sifao-engate", "mo-encanador"],
+      "foraDaReferencia": []
+    },
+    "pia-cozinha": {
+      "unidade": "un",
+      "composicoes": [
+        { "codigo": "86933", "descricao": "Pia de mármore sintético 120x60 cm com cuba, torneira e sifão", "unidade": "un", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Pia de mármore sintético pronta.",
+      "dentroDaReferencia": ["pia-cozinha", "torneira", "sifao-engate", "mo-encanador"],
+      "foraDaReferencia": []
+    },
+    "tanque": {
+      "unidade": "un",
+      "composicoes": [
+        { "codigo": "86927", "descricao": "Tanque de mármore sintético de fixar na parede, 22 litros, com torneira, sifão e válvula", "unidade": "un", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Tanque simples de mármore sintético, de fixar na parede. Tanque de louça com coluna tem outro valor.",
+      "dentroDaReferencia": ["tanque", "torneira", "sifao-engate", "mo-encanador"],
+      "foraDaReferencia": []
+    },
+    "calcada": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "94992", "descricao": "Calçada de concreto feito na obra, 6 cm, com tela", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "A calçada da referência leva tela de aço; a do app não leva.",
+      "dentroDaReferencia": ["cimento", "areia", "brita", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "limpeza-final": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "99803", "descricao": "Limpeza de piso com pano úmido", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "baixa",
+      "nota": "Só a limpeza do piso. Vidros, louças e azulejos ficam fora.",
+      "dentroDaReferencia": ["mo-servente"],
+      "foraDaReferencia": ["kit-limpeza"]
+    },
+    "cerca-mouroes": {
+      "unidade": "m",
+      "semEquivalente": true,
+      "motivo": "A referência tem a cerca inteira, com mourão de concreto e fios juntos; o app separa mourões e fios e usa mourão de eucalipto."
+    },
+    "cerca-arame": {
+      "unidade": "m",
+      "semEquivalente": true,
+      "motivo": "A referência tem a cerca inteira por metro de cerca; o app mede o metro de fio."
+    },
+    "cerca-arame-farpado": {
+      "unidade": "m",
+      "semEquivalente": true,
+      "motivo": "A referência tem a cerca inteira por metro de cerca; o app mede o metro de fio."
+    },
+    "curral-mouroes": {
+      "unidade": "m",
+      "semEquivalente": true,
+      "motivo": "A referência não tem curral."
+    },
+    "curral-reguas": {
+      "unidade": "m",
+      "semEquivalente": true,
+      "motivo": "A referência não tem curral."
+    },
+    "porteira": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência só tem porteira de fios de arame, medida por metro; a do app é de madeira e por unidade."
+    },
+    "brete": {
+      "unidade": "m",
+      "semEquivalente": true,
+      "motivo": "A referência não tem brete."
+    },
+    "cocho": {
+      "unidade": "m",
+      "semEquivalente": true,
+      "motivo": "A referência não tem cocho."
+    },
+    "cocho-cobertura": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "A referência não tem a cobertura do cocho com os esteios."
+    },
+    "forno-lenha": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência não tem forno a lenha."
+    },
+    "ducha-externa": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência tem chuveiro de banheiro, não a ducha de coluna com a ligação de água."
+    },
+    "iluminacao-jardim": {
+      "unidade": "ponto",
+      "semEquivalente": true,
+      "motivo": "A referência não tem luminária de jardim com a ligação."
+    },
+    "deck-madeira": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "A referência não tem deck de madeira."
+    },
+    "plantio-grama": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "103946", "descricao": "Grama em placas (esmeralda, são carlos ou curitibana)", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Grama em placas.",
+      "dentroDaReferencia": ["grama-placa", "mo-jardineiro", "mo-servente"],
+      "foraDaReferencia": ["terra-vegetal"]
+    },
+    "canteiro-plantas": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "98505", "descricao": "Plantio de forração", "unidade": "m²", "peso": 1 },
+        { "codigo": "105521", "descricao": "Espalhar terra vegetal para o plantio", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "baixa",
+      "nota": "A referência usa mudas de forração e só uma camada fina de terra (pouco mais de 1 cm): a terra do canteiro fica fora dela. Outras mudas mudam muito o valor.",
+      "dentroDaReferencia": ["muda-planta", "mo-jardineiro", "mo-servente"],
+      "foraDaReferencia": ["terra-vegetal"]
+    },
+    "churrasqueira": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência não tem churrasqueira."
+    },
+    "bancada-granito": {
+      "unidade": "m",
+      "composicoes": [
+        { "codigo": "86889", "descricao": "Bancada de granito cinza de 1,50 x 0,60 m para pia de cozinha", "unidade": "un", "peso": 1 }
+      ],
+      "fator": 0.666667,
+      "explicacaoFator": "A referência é por bancada, e a descrição dela é de bancada de 1,50 m: um metro = 1 ÷ 1,5 da bancada.",
+      "confianca": "media",
+      "nota": "Granito cinza. Outras pedras custam mais.",
+      "dentroDaReferencia": ["granito", "suporte-bancada", "silicone", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "cuba-cozinha": {
+      "unidade": "un",
+      "composicoes": [
+        { "codigo": "86935", "descricao": "Cuba de inox média com válvula e sifão", "unidade": "un", "peso": 1 },
+        { "codigo": "86911", "descricao": "Torneira de parede para pia de cozinha, popular", "unidade": "un", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Cuba de inox e torneira populares.",
+      "dentroDaReferencia": ["cuba-inox", "torneira", "sifao-engate", "mo-encanador"],
+      "foraDaReferencia": []
+    },
+    "portao-garagem": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência não tem portão de garagem com preço publicado em todos os estados, e o tamanho e o material mudam muito."
+    },
+    "piso-cimentado": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "94994", "descricao": "Piso de concreto feito na obra, 8 cm, com tela, acabamento comum", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Acabamento comum. Cimento queimado custa mais.",
+      "dentroDaReferencia": ["cimento", "areia", "brita", "tela-aco", "lona", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "piso-intertravado": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "92397", "descricao": "Piso intertravado de bloco retangular de 20x10 cm, 6 cm", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Bloco de 6 cm, cor natural.",
+      "dentroDaReferencia": ["bloco-intertravado", "areia", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": ["brita"]
+    },
+    "meio-fio": {
+      "unidade": "m",
+      "composicoes": [
+        { "codigo": "94273", "descricao": "Guia de concreto pré-moldada de 100 cm, 30 cm de altura, trecho reto", "unidade": "m", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Guia de rua em trecho reto. A guia baixa de jardim custa um pouco menos.",
+      "dentroDaReferencia": ["guia-concreto", "cimento", "areia", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "compactacao": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "97083", "descricao": "Compactação do chão com compactador de percussão", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Só a compactação. A brita fica fora.",
+      "dentroDaReferencia": ["compactador", "mo-servente"],
+      "foraDaReferencia": ["brita"]
+    },
+    "guarda-corpo": {
+      "unidade": "m",
+      "composicoes": [
+        { "codigo": "99842", "descricao": "Guarda-corpo de aço galvanizado de 1,10 m, com tubos", "unidade": "m", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Aço galvanizado. Vidro ou inox custam mais.",
+      "dentroDaReferencia": ["guarda-corpo", "parafuso", "mo-serralheiro", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "box-banheiro": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência não tem box de banheiro com preço publicado."
+    },
+    "loucas-lavabo": {
+      "unidade": "un",
+      "composicoes": [
+        { "codigo": "86931", "descricao": "Vaso sanitário de louça com caixa acoplada", "unidade": "un", "peso": 1 },
+        { "codigo": "86942", "descricao": "Lavatório de louça suspenso, popular, com torneira, sifão e engate", "unidade": "un", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Louças e metais populares, sem chuveiro.",
+      "dentroDaReferencia": ["vaso-sanitario", "lavatorio", "torneira", "sifao-engate", "mo-encanador"],
+      "foraDaReferencia": []
+    },
+    "escavacao": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "A referência mede escavação por m³; a profundidade muda de obra para obra."
+    },
+    "revestimento-pastilha": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "104616", "descricao": "Pastilha de 2,5x2,5 cm (placas de 30x30 cm) na parede inteira", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Pastilha de porcelana com rejunte comum. Pastilha de vidro e rejunte epóxi custam mais.",
+      "dentroDaReferencia": ["pastilha", "argamassa-ac3", "rejunte-epoxi", "mo-azulejista", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "filtragem": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência não tem o conjunto de filtro e bomba de piscina."
+    },
+    "borda-atermica": {
+      "unidade": "m",
+      "semEquivalente": true,
+      "motivo": "A referência não tem borda de piscina."
+    },
+    "fossa-sumidouro": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "A referência mede fossa e sumidouro por unidade pronta de cada tamanho, e o tamanho depende do número de pessoas e do terreno. Confirme com o engenheiro."
+    },
+    "ligacao-esgoto": {
+      "unidade": "m",
+      "composicoes": [
+        { "codigo": "89714", "descricao": "Tubo de PVC de esgoto de 100 mm em ramal", "unidade": "m", "peso": 1 }
+      ],
+      "confianca": "media",
+      "nota": "Só o tubo. A caixa de inspeção e a vala ficam fora.",
+      "dentroDaReferencia": ["tubo-esgoto", "mo-encanador", "mo-servente"],
+      "foraDaReferencia": ["conexao-pvc", "caixa-esgoto", "areia"]
+    },
+    "impermeabilizacao-manta": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "98546", "descricao": "Manta asfáltica de 4 mm, uma camada, com primer", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "alta",
+      "nota": "Uma camada de manta.",
+      "dentroDaReferencia": ["primer-asfaltico", "manta-asfaltica", "mo-pedreiro", "mo-servente"],
+      "foraDaReferencia": ["cimento", "areia"]
+    },
+    "piso-externo": {
+      "unidade": "m²",
+      "composicoes": [
+        { "codigo": "87251", "descricao": "Piso cerâmico esmaltado de 45x45 cm em área maior que 10 m², com argamassa e rejunte", "unidade": "m²", "peso": 1 }
+      ],
+      "confianca": "baixa",
+      "nota": "A referência não tem piso antiderrapante de área de fora; o valor é de piso de dentro.",
+      "dentroDaReferencia": ["piso-antiderrapante", "argamassa-colante", "rejunte", "mo-azulejista", "mo-servente"],
+      "foraDaReferencia": []
+    },
+    "abertura-vao": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência mede demolição por m² ou m³; o tamanho da abertura e o reforço em cima dela mudam de obra para obra. Confirme com o engenheiro."
+    },
+    "alvenaria-tijolo-macico": {
+      "unidade": "m²",
+      "semEquivalente": true,
+      "motivo": "Serviço novo do app: a composição de referência da parede de tijolo maciço ainda não foi escolhida nem conferida nas 27 UFs. Fica com o preço de loja até a próxima importação."
+    },
+    "escada-metalica": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "Parte estrutural medida por escada inteira; a referência mede o aço por kg e a montagem à parte, e o peso depende do projeto. Confirme com o engenheiro."
+    }
+  }
+}

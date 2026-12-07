@@ -1,0 +1,59 @@
+{
+  "observacao": "Rede de profissionais (Marco 6). Cada número daqui é decisão tomada na construção; o dono pode mudar (em 06/12/2026). O código não tem nenhum destes números: lê deste arquivo.",
+  "formasDeCobrar": [
+    { "id": "m2", "nome": "por m²", "unidade": "m²", "valor": "dinheiro", "minimo": 100, "maximo": 2000000, "observacao": "decisão tomada na construção; o dono pode mudar. Faixa só para conferir o que foi digitado (R$ 1 a R$ 20.000 por m²), não é preço." },
+    { "id": "metro", "nome": "por metro", "unidade": "metro", "valor": "dinheiro", "minimo": 100, "maximo": 1000000, "observacao": "decisão tomada na construção; o dono pode mudar. Metro linear: calha, rufo, cerca, poço, estaca, sondagem." },
+    { "id": "unidade", "nome": "por peça", "unidade": "peça ou aparelho", "valor": "dinheiro", "minimo": 100, "maximo": 10000000, "observacao": "decisão tomada na construção; o dono pode mudar. Uma porta, um aparelho, um móvel, uma caçamba." },
+    { "id": "ponto", "nome": "por ponto", "unidade": "ponto (elétrica e hidráulica)", "valor": "dinheiro", "minimo": 500, "maximo": 500000, "observacao": "decisão tomada na construção; o dono pode mudar." },
+    { "id": "projeto", "nome": "por projeto", "unidade": "projeto", "valor": "dinheiro", "minimo": 5000, "maximo": 500000000, "observacao": "decisão tomada na construção; o dono pode mudar." },
+    { "id": "diaria", "nome": "por diária", "unidade": "dia", "valor": "dinheiro", "minimo": 3000, "maximo": 500000, "observacao": "decisão tomada na construção; o dono pode mudar." },
+    { "id": "hora", "nome": "por hora", "unidade": "hora", "valor": "dinheiro", "minimo": 1000, "maximo": 200000, "observacao": "decisão tomada na construção; o dono pode mudar." },
+    { "id": "empreitada", "nome": "por empreitada", "unidade": "serviço inteiro", "valor": "dinheiro", "minimo": 5000, "maximo": 500000000, "observacao": "decisão tomada na construção; o dono pode mudar. Pode ser \"a combinar\" (depende do serviço)." },
+    { "id": "visita", "nome": "por visita", "unidade": "visita", "valor": "dinheiro", "minimo": 2000, "maximo": 2000000, "observacao": "decisão tomada na construção; o dono pode mudar." },
+    { "id": "mensal", "nome": "por mês", "unidade": "mês", "valor": "dinheiro", "minimo": 5000, "maximo": 20000000, "observacao": "decisão tomada na construção; o dono pode mudar. Acompanhamento de obra, manutenção de piscina, jardim." },
+    { "id": "percentual", "nome": "% da obra", "unidade": "% do valor da obra", "valor": "percentual", "minimo": 1, "maximo": 50, "observacao": "decisão tomada na construção; o dono pode mudar. Em pontos inteiros." }
+  ],
+  "consulta": {
+    "observacao": "Consultoria online (chat e vídeo). decisão tomada na construção; o dono pode mudar. O profissional define o preço em REAIS por consulta; o app mostra e cobra o equivalente em Tijolos do app (reais ÷ valorDoTijolo de dados/tijolos.json, arredondado para cima).",
+    "duracaoMin": 30,
+    "precoMinimo": 2000,
+    "precoMaximo": 100000,
+    "meiosDePagamento": ["tijolos"],
+    "meios": {
+      "tijolos": {
+        "nome": "Tijolos do app",
+        "rotulo": "Pagar com Tijolos do app",
+        "descricao": "Os Tijolos do app ficam reservados até a consulta acontecer. Só Tijolos do app comprados ou do plano pagam consulta.",
+        "disponivel": true
+      },
+      "reais": {
+        "nome": "Reais (Pix ou cartão)",
+        "rotulo": "Pagar em reais (Pix) · em breve",
+        "descricao": "Pagamento em reais, com a divisão entre o profissional e a plataforma feita no servidor do meio de pagamento. Chega com o servidor.",
+        "disponivel": false
+      }
+    },
+    "divisao": { "profissional": 80, "plataforma": 20 },
+    "arredondamento": "A parte do profissional é o valor vezes o percentual dele, arredondada ao centavo (meio centavo para cima); a plataforma fica com o resto. A soma das partes é sempre o valor da consulta.",
+    "toleranciaDeAtrasoMin": 10,
+    "entrarAntesMin": 10,
+    "cancelamento": {
+      "antecedenciaMin": 120,
+      "devolveComAntecedencia": 100,
+      "devolveDepois": 50,
+      "observacao": "decisão tomada na construção; o dono pode mudar. Cliente que cancela com mais de 2 horas de antecedência recebe tudo de volta; depois disso, metade (o que é metade de um número ímpar de Tijolos do app arredonda a favor do cliente). Consulta \"agora\" cancelada antes de o profissional entrar devolve tudo. Profissional que cancela ou não aparece: devolve tudo."
+    },
+    "diasParaLiberar": 7,
+    "soTijolosPagos": true,
+    "diasParaMarcar": 30
+  },
+  "pedidoDeOrcamento": {
+    "custo": 0,
+    "observacao": "decisão tomada na construção; o dono pode mudar. Responder pedido de orçamento é grátis por enquanto, para encher a rede. Custo em Tijolos do app."
+  },
+  "referencia": {
+    "minimoDeCadastros": 5,
+    "algarismosSignificativos": 2,
+    "observacao": "decisão tomada na construção; o dono pode mudar. Referência anônima por profissão, forma de cobrar e estado, só de quem aceitou no cadastro e só com 5 cadastros ou mais na mesma combinação. Para não identificar ninguém, a faixa deixa de fora o maior e o menor preço (as pontas são o segundo menor e o segundo maior) e sai arredondada para fora em degraus de meio algarismo (com 2 algarismos: de R$ 5 em R$ 5 até R$ 99, de R$ 50 em R$ 50 até R$ 999)."
+  }
+}

@@ -18,6 +18,7 @@ import { medicaoDaFoto } from '../../nucleo/medicoes.js';
 import { verPendente, pegarPendente, avisoDoPendente } from '../inicio/pendentes.js';
 import { vale, rotulo } from '../../nucleo/modelo.js';
 import { html, botao, campo, lista, nota, vazio, selo, icone, aviso, confirmar, escolherArquivo, lerNumero, percentual, dataHora } from '../../ui.js';
+import { botaoDuvida } from '../duvida.js';
 import {
   INSTALACOES, rota, veFotos, semAcesso, exigir, quemAge, registroDoHistorico, lerBase, etapasPermitidas,
   guardarFoto, enderecosDasFotos, lerDaObra, FOTO_QUE_NAO_ABRE,
@@ -189,9 +190,11 @@ export async function renderFotografar(ctx) {
 
   // ───────── desenho de cada passo ─────────
 
-  const topo = (texto) => html`<div class="fotos-seq-topo">
+  // O botão de dúvida fica na linha do alto, ao lado de "Parar": não aumenta a tela (na confirmação, o "Confirmar"
+  // precisa caber acima da barra de baixo em 360 × 740).
+  const topo = (texto, sobre = 'as fotos da obra') => html`<div class="fotos-seq-topo">
     <p class="fotos-passo mudo">${texto}</p>
-    ${botao({ rotulo: 'Parar', href: `#${rota(ctx.obraId, 'fotos')}`, tipo: 'texto' })}
+    <span class="lado-com-duvida">${botaoDuvida('fotos', { rotulo: sobre })}${botao({ rotulo: 'Parar', href: `#${rota(ctx.obraId, 'fotos')}`, tipo: 'texto' })}</span>
   </div>`;
 
   const avisoDaCamera = () => (s.perdida ? html`<div data-foto-perdida>${nota({ tipo: 'alerta', texto: 'A página recarregou antes de a foto chegar. Tire a foto de novo.' })}</div>` : '');
@@ -217,7 +220,7 @@ export async function renderFotografar(ctx) {
     }
     if (s.pendente) {
       return html`<div class="pilha fotos-seq" data-confirmar-foto data-fase="andamento" data-tipo="andamento" data-etapa="${etapa.id}">
-        ${topo(contagem)}
+        ${topo(contagem, 'quanto a etapa andou')}
         <h2 class="fotos-alvo" tabindex="-1" data-foco data-rotulo-da-etapa>${nome}</h2>
         <figure class="fotos-previa" data-previa>${previa(nome)}</figure>
         <form data-acao="confirmar-foto" class="pilha-p" novalidate>

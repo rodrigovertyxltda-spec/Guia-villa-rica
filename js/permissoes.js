@@ -796,3 +796,277 @@ async function alvoAindaEspera(alvo) {
   if (colecao === 'fiscal') return false;
   return true;
 }
+
+// ───────────────────────── Reserva de Tijolos do app (consulta online, Marco 6) ─────────────────────────
+//
+// A irmã de fazerComCusto para a consulta com profissional. Os Tijolos do app da consulta ficam RESERVADOS até ela
+// acontecer: a reserva já tira do saldo (o saldo continua a soma do extrato e nunca fica negativo). Depois, uma vez
+// só, o acerto: consome (a consulta aconteceu, ou o cliente faltou), devolve tudo (o profissional cancelou ou faltou,
+// o cliente cancelou com antecedência) ou devolve uma parte (o cliente cancelou perto da hora). Quanto consome e quanto
+// devolve vem das regras de js/nucleo/consultas.js. Com soPagos (o padrão, dados/rede.json: consulta.soTijolosPagos),
+// só Tijolos do app comprados ou do plano pagam consulta; sem eles, abre a MESMA folha de trava das outras ações,
+// com "A consulta só pode ser paga com Tijolos do app comprados ou do plano." e os botões de comprar e de ver planos.
+// A consulta não é ação de obra: quem pode é a conta que entrou no app, e no "ver como" nada é reservado.
+
+const TEXTOS_DA_RESERVA = Object.freeze({
+  'sem-conta': TEXTOS['sem-conta'],
+  'ver-como': 'No "ver como" nada é reservado: os Tijolos do app são de quem entrou no app.',
+  quantidade: 'A consulta precisa de um número inteiro de Tijolos do app.',
+  'sem-alvo': 'Falta dizer qual é a consulta.',
+  'vaga-ocupada': 'Este horário acabou de ser marcado por outra pessoa. Escolha outro horário.',
+  'sem-reserva': 'Não há Tijolos do app reservados para esta consulta.',
+});
+
+function negarReserva(motivo, extra = {}) {
+  return {
+    ok: false, motivo, texto: TEXTOS_DA_RESERVA[motivo] || 'Não é possível agora.', custo: 0, falta: 0, saldo: 0, saldoPago: 0, folha: null,
+    confirmar: false, avisoDoCiclo: null, jaReservada: null, movimento: null, repetido: false, ...extra,
+  };
+}
+
+/** O dia de um horário 'AAAA-MM-DDTHH:MM' (relógio do app), ou null. */
+function diaDoHorario(momento) {
+  const [dia] = String(momento || '').split('T');
+  return ehDia(dia) ? dia : null;
+}
+
+/** A conta de agora (sem gravar nada): saldo pago, trava, pergunta e aviso do fim do ciclo. */
+async function previaDaReserva(conta, pedido) {
+  const movimentos = await extrato(conta.id);
+  const hoje = tempo.diaLocal();
+  const quantidade = Number(pedido.quantidade);
+  const r = regras.podeReservar(movimentos, quantidade, { hoje, diaDe, soPagos: pedido.soPagos !== false });
+  if (r.motivo === 'quantidade') return negarReserva('quantidade');
+  const diaDaConsulta = diaDoHorario(pedido.inicio);
+  const avisoDoCiclo = diaDaConsulta ? regras.avisoDoCicloDaReserva(movimentos, quantidade, diaDaConsulta, hoje, diaDe) : null;
+  const jaReservada = pedido.alvo ? regras.reservaDoAlvo(movimentos, String(pedido.alvo)) : null;
+  if (!r.ok) {
+    const folha = regras.folhaDaReserva(r);
+    return negarReserva('tijolos', {
+      texto: folha.texto, folha, custo: quantidade, falta: r.falta, saldo: r.saldo, saldoPago: r.saldoPago, avisoDoCiclo, jaReservada,
+    });
+  }
+  return {
+    ok: true, motivo: null, texto: '', custo: quantidade, falta: 0, saldo: r.saldo, saldoPago: r.saldoPago, folha: null,
+    confirmar: regras.pedeConfirmacao(quantidade, r.saldoPago), avisoDoCiclo, jaReservada, movimento: null, repetido: false,
+  };
+}
+
+/**
+ * A conta que entrou pode reservar os Tijolos do app desta consulta? Só confere: não grava nada.
+ * @param {{quantidade: number, alvo?: string, inicio?: string, soPagos?: boolean}} pedido quantidade: os Tijolos do
+ *   app da consulta (consultas.js: consulta.tijolos); alvo: 'consultas/<id>'; inicio: o horário da consulta
+ *   ('AAAA-MM-DDTHH:MM'), para o aviso do fim do ciclo; soPagos: false deixa os grátis do mês pagarem (o padrão, true,
+ *   é o de dados/rede.json)
+ * @returns {Promise<{ok: boolean, motivo: null|'sem-conta'|'ver-como'|'quantidade'|'tijolos', texto: string, custo: number,
+ *   falta: number, saldo: number, saldoPago: number, folha: object|null, confirmar: boolean,
+ *   avisoDoCiclo: {quantidade: number, vence: string, texto: string}|null, jaReservada: object|null}>}
+ *   folha: com motivo 'tijolos', a folha de trava ("Faltam N Tijolos do app", a frase da consulta, os botões);
+ *   confirmar: a reserva usa metade do saldo pago ou mais (reservarComCusto pergunta); avisoDoCiclo: a tela mostra
+ *   antes de marcar (Tijolos do app do plano que vencem antes do dia da consulta); jaReservada: a reserva desta
+ *   consulta que já está no extrato
+ */
+export async function podeReservar(pedido = {}) {
+  const conta = await sessao.contaAtiva();
+  if (!conta) return negarReserva('sem-conta');
+  if (sessao.emVerComo()) return negarReserva('ver-como');
+  return previaDaReserva(conta, pedido);
+}
+
+/**
+ * Reserva os Tijolos do app da consulta e grava o movimento no extrato da conta que entrou. Antes, grava a renovação
+ * do mês que falta. A conferência (o saldo pago cobre? esta consulta já tem reserva? a vaga do profissional está
+ * livre?) e a gravação acontecem na MESMA transação: toque duplo, outra aba ou dois clientes no mesmo horário não
+ * reservam duas vezes. Com o mesmo `alvo`, a reserva acontece UMA vez: chamar de novo devolve ok: true, repetido: true
+ * e a reserva que já existia.
+ * O texto do extrato é sempre "Reservado para a consulta de DD/MM às HH:MM" (sem nome de pessoa).
+ * @param {{quantidade: number, alvo: string, inicio?: string, vaga?: string, soPagos?: boolean}} pedido
+ *   vaga: a vaga do profissional ('<id do profissional>/<inicio>', consultas.js: vagaDaConsulta); sem ela, não confere
+ * @param {{junto?: {colecao: string, doc: object}[]}} [extras] documentos gravados na MESMA transação (a consulta):
+ *   ou entra a reserva com eles, ou nada entra
+ * @returns {Promise<object>} o mesmo formato de podeReservar, mais movimento (a reserva) e repetido; motivo
+ *   'vaga-ocupada' quando outra pessoa marcou o horário antes
+ */
+export function reservar(pedido = {}, extras = {}) {
+  return emFila(async () => {
+    const alvo = typeof pedido.alvo === 'string' ? pedido.alvo : '';
+    const quantidade = Number(pedido.quantidade);
+    if (!alvo) return negarReserva('sem-alvo');
+    if (!Number.isInteger(quantidade) || quantidade <= 0) return negarReserva('quantidade');
+    const conta = await sessao.contaAtiva();
+    if (!conta) return negarReserva('sem-conta');
+    if (sessao.emVerComo()) return negarReserva('ver-como');
+    const junto = Array.isArray(extras.junto) ? extras.junto : [];
+    const soPagos = pedido.soPagos !== false;
+    const vaga = typeof pedido.vaga === 'string' && pedido.vaga ? pedido.vaga : null;
+    for (let volta = 0; volta < VOLTAS_DO_GASTO; volta += 1) {
+      await renovarAgora(conta.id);
+      const previa = await previaDaReserva(conta, pedido);
+      if (previa.jaReservada) {
+        return { ...previa, ok: true, motivo: null, texto: '', custo: 0, falta: 0, folha: null, movimento: previa.jaReservada, repetido: true };
+      }
+      if (!previa.ok) return previa;
+      const hoje = tempo.diaLocal();
+      const linha = regras.movimento({
+        id: dados.novoId(),
+        conta: conta.id,
+        obra: null,
+        tipo: 'reserva',
+        acao: regras.ACAO_DA_CONSULTA,
+        quantidade: -quantidade,
+        motivo: regras.textoDaReserva(pedido.inicio),
+        alvo,
+        soPagos,
+        vaga,
+        quemNome: conta.nome || '',
+        criadoEm: tempo.agora(),
+      });
+      let jaFeita = null;
+      let ocupada = null;
+      // Com a vaga, a conferência lê também os movimentos de outras contas que seguram a mesma vaga.
+      const onde = vaga ? (m) => m.conta === conta.id || m.vaga === vaga : { conta: conta.id };
+      const r = await dados.gravarSeConferir({ colecao: 'tijolos', onde }, (docs) => {
+        const vivos = docs.filter((m) => !m.removido);
+        const daConta = vivos.filter((m) => m.conta === conta.id);
+        jaFeita = regras.reservaDoAlvo(daConta, alvo);
+        if (jaFeita) return false;
+        ocupada = vaga ? regras.vagaOcupada(vivos, vaga) : null;
+        if (ocupada) return false;
+        // Um vencimento gravado depois deste instante (outra aba, na virada do dia) mudaria de onde a reserva sai.
+        if (daConta.some((m) => m.tipo === 'vencimento' && String(m.criadoEm) > String(linha.criadoEm))) return false;
+        return regras.podeReservar(daConta, quantidade, { hoje, diaDe, soPagos }).ok;
+      }, [{ colecao: 'tijolos', doc: linha }, ...junto]);
+      if (r.gravou) {
+        return { ...previa, saldo: previa.saldo - quantidade, saldoPago: previa.saldoPago - quantidade, movimento: r.docs[0], repetido: false };
+      }
+      if (jaFeita) return { ...previa, custo: 0, movimento: jaFeita, repetido: true };
+      if (ocupada) return negarReserva('vaga-ocupada', { custo: quantidade });
+      // O extrato mudou entre a conta e a gravação: confere tudo de novo.
+    }
+    throw new Error('Não deu para reservar os Tijolos do app agora. Tente de novo.');
+  });
+}
+
+/**
+ * O acerto da reserva de uma consulta, uma vez só: consome o que a consulta usou e devolve o resto para os mesmos
+ * baldes de onde saiu (primeiro os comprados, depois os do plano). O que volta do plano depois do fim do ciclo vence na
+ * hora (um vencimento no extrato). Antes, grava a renovação do mês que falta da conta da reserva. A conferência ("a
+ * reserva ainda está aberta?") e a gravação acontecem na MESMA transação, com ids fixos: tocar duas vezes, outra aba ou
+ * recarregar no meio não acertam duas vezes (a segunda vez devolve repetido: true).
+ * @param {string} alvo a chave da consulta ('consultas/<id>')
+ * @param {{devolver: number|'tudo', inicio?: string}} acerto devolver: quantos Tijolos do app voltam (o resto é
+ *   consumido; consultas.js: transicao(...).tijolos.devolver); inicio: o horário da consulta, para o texto do extrato
+ * @param {{junto?: {colecao: string, doc: object}[]}} [extras] documentos gravados na MESMA transação (a consulta com a
+ *   situação nova, o recebimento do profissional)
+ * @returns {Promise<{ok: boolean, motivo: string|null, texto: string, repetido: boolean,
+ *   acerto: {consumir: number, devolver: number, vence: number}|null, movimentos: object[], situacao: object|null}>}
+ *   situacao: regras.situacaoDaReserva depois do acerto
+ */
+export function acertarReserva(alvo, acerto = {}, extras = {}) {
+  return emFila(async () => {
+    const chave = typeof alvo === 'string' ? alvo : '';
+    if (!chave) return { ...negarReserva('sem-alvo'), acerto: null, movimentos: [], situacao: null };
+    const quem = await sessao.contaAtiva();
+    if (!quem) return { ...negarReserva('sem-conta'), acerto: null, movimentos: [], situacao: null };
+    if (sessao.emVerComo()) return { ...negarReserva('ver-como'), acerto: null, movimentos: [], situacao: null };
+    const devolver = acerto.devolver === 'tudo' ? 'tudo' : Number(acerto.devolver);
+    if (devolver !== 'tudo' && (!Number.isInteger(devolver) || devolver < 0)) return { ...negarReserva('quantidade'), acerto: null, movimentos: [], situacao: null };
+    const junto = Array.isArray(extras.junto) ? extras.junto : [];
+    for (let volta = 0; volta < VOLTAS_DO_GASTO; volta += 1) {
+      const achada = (await dados.listar('tijolos', { onde: { alvo: chave } })).find((m) => !m.removido && regras.TIPOS_DA_RESERVA.includes(m.tipo));
+      if (!achada) return { ...negarReserva('sem-reserva'), acerto: null, movimentos: [], situacao: null };
+      await renovarAgora(achada.conta);
+      const movimentos = await extrato(achada.conta);
+      const antes = regras.situacaoDaReserva(movimentos, chave);
+      if (!antes) return { ...negarReserva('sem-reserva'), acerto: null, movimentos: [], situacao: null };
+      if (!antes.aberta) return { ok: true, motivo: null, texto: '', repetido: true, acerto: null, movimentos: [], situacao: antes };
+      const hoje = tempo.diaLocal();
+      const conta = regras.acertoDaReserva(movimentos, antes.reserva, devolver, hoje, diaDe);
+      const linhas = regras.movimentosDoAcerto({ reserva: antes.reserva, acerto: conta, criadoEm: tempo.agora(), inicio: acerto.inicio, quemNome: antes.reserva.quemNome || '' });
+      const esperado = JSON.stringify(conta);
+      let jaAcertada = null;
+      const r = await gravarNoExtrato(achada.conta, (vivos) => {
+        const agora = regras.situacaoDaReserva(vivos, chave);
+        if (!agora) return false;
+        if (!agora.aberta) {
+          jaAcertada = agora;
+          return false;
+        }
+        if (vivos.some((m) => m.tipo === 'vencimento' && linhas.length && String(m.criadoEm) > String(linhas[0].criadoEm))) return false;
+        return JSON.stringify(regras.acertoDaReserva(vivos, agora.reserva, devolver, hoje, diaDe)) === esperado;
+      }, [...linhas.map((doc) => ({ colecao: 'tijolos', doc })), ...junto]);
+      if (r.gravou) {
+        const gravados = r.docs.slice(0, linhas.length);
+        return { ok: true, motivo: null, texto: '', repetido: false, acerto: conta, movimentos: gravados, situacao: regras.situacaoDaReserva([...movimentos, ...gravados], chave) };
+      }
+      if (jaAcertada) return { ok: true, motivo: null, texto: '', repetido: true, acerto: null, movimentos: [], situacao: jaAcertada };
+    }
+    throw new Error('Não deu para acertar os Tijolos do app da consulta agora. Tente de novo.');
+  });
+}
+
+/** A consulta aconteceu (ou o cliente faltou): a reserva inteira vira gasto. Veja acertarReserva. */
+export function consumirReserva(alvo, extras = {}) {
+  return acertarReserva(alvo, { devolver: 0, inicio: extras.inicio }, extras);
+}
+
+/** Devolve a reserva, toda ('tudo', o padrão) ou em parte (o resto é consumido). Veja acertarReserva. */
+export function devolverReserva(alvo, quantidade = 'tudo', extras = {}) {
+  return acertarReserva(alvo, { devolver: quantidade, inicio: extras.inicio }, extras);
+}
+
+/**
+ * A porta da consulta paga com Tijolos do app (irmã de fazerComCusto, com a mesma folha de trava):
+ * 1. pergunta antes, com "Reservar" e "Agora não", quando a reserva usa metade do saldo pago ou mais, ou quando parte
+ *    dos Tijolos do app sai de um lote do plano que vence antes do dia da consulta (o aviso do fim do ciclo vai junto).
+ *    "Agora não" não grava nada (motivo 'cancelado');
+ * 2. reserva com `reservar` (na mesma transação dos documentos de `junto`);
+ * 3. sem Tijolos do app pagos que bastem, nada acontece e abre a folha de trava ("Faltam N Tijolos do app", "A consulta
+ *    só pode ser paga com Tijolos do app comprados ou do plano.", "Comprar Tijolos do app", "Ver planos"). Outra
+ *    recusa (sem conta, "ver como", horário que outra pessoa marcou) aparece como aviso;
+ * 4. com a reserva feita, roda `fazer(reserva)`. Se `fazer` der erro, a reserva volta inteira e o erro sobe.
+ * Com o mesmo `alvo`, a reserva acontece uma vez só: `fazer` não roda de novo e a resposta vem com `repetido: true`.
+ * @param {{quantidade: number, alvo: string, inicio?: string, vaga?: string, soPagos?: boolean}} pedido veja reservar
+ * @param {(reserva: object) => any} [fazer]
+ * @param {{mostrar?: boolean, junto?: {colecao: string, doc: object}[], confirmar?: Function}} [opcoes] como em
+ *   fazerComCusto (a pergunta traz também `aviso`: o aviso do fim do ciclo, ou null)
+ * @returns {Promise<object>} o que reservar devolveu, mais feito, resultado, avisado e confirmou
+ */
+export async function reservarComCusto(pedido = {}, fazer = null, opcoes = {}) {
+  const naTela = typeof document !== 'undefined';
+  const mostrar = opcoes.mostrar !== false && naTela;
+  const perguntar = typeof opcoes.confirmar === 'function' ? opcoes.confirmar : (mostrar ? confirmarGasto : null);
+  let confirmou = false;
+  if (perguntar) {
+    const previa = await emFila(async () => {
+      const conta = await sessao.contaAtiva();
+      if (conta && !sessao.emVerComo()) await renovarAgora(conta.id);
+      return podeReservar(pedido);
+    });
+    if (previa.ok && !previa.jaReservada && (previa.confirmar || previa.avisoDoCiclo)) {
+      const texto = regras.confirmacaoDaReserva({ custo: previa.custo, saldo: previa.saldoPago, aviso: previa.avisoDoCiclo });
+      const pergunta = { ...texto, custo: previa.custo, saldo: previa.saldoPago, limite: false, aviso: previa.avisoDoCiclo };
+      if (!(await perguntar(pergunta))) {
+        return { ...previa, ok: false, motivo: 'cancelado', texto: TEXTOS.cancelado, movimento: null, repetido: false, feito: false, resultado: undefined, avisado: false, confirmou: false };
+      }
+      confirmou = true;
+    }
+  }
+  const reserva = await reservar(pedido, { junto: opcoes.junto });
+  if (!reserva.ok) {
+    if (mostrar) {
+      if (reserva.folha) abrirFolhaDeTrava(reserva.folha);
+      else aviso(reserva.texto || 'Não é possível agora.', { tipo: 'erro' });
+    }
+    return { ...reserva, feito: false, resultado: undefined, avisado: mostrar, confirmou };
+  }
+  if (reserva.repetido) return { ...reserva, feito: false, resultado: undefined, avisado: false, confirmou };
+  let resultado;
+  try {
+    resultado = typeof fazer === 'function' ? await fazer(reserva) : undefined;
+  } catch (erro) {
+    await acertarReserva(String(pedido.alvo), { devolver: 'tudo', inicio: pedido.inicio });
+    throw erro;
+  }
+  return { ...reserva, feito: true, resultado, avisado: false, confirmou };
+}

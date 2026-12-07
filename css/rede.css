@@ -1,0 +1,341 @@
+/* Estilos da área "rede" (Marco 6, lado do cliente) e da sala da consulta online. Só as variáveis de base.css.
+   Nada corta texto: nome, profissão e cidade quebram linha (sem reticências) até 360 px. */
+
+.rede { min-width: 0; }
+.rede p, .sala p { margin: 0; }
+
+/* ───────── busca ───────── */
+.rede-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.rede-chip {
+  white-space: normal;
+  max-width: 100%;
+  min-height: var(--alvo);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rede-chip[aria-pressed="true"] {
+  border-color: var(--acento);
+  background: var(--painel-2);
+  color: var(--texto);
+}
+.rede-chip:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+.rede-cartoes, .rede-pedidos, .rede-avaliacoes, .rede-trabalhos, .rede-cobrancas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.rede-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding: var(--e3) var(--e4);
+  min-height: var(--alvo);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  color: var(--texto);
+  text-decoration: none;
+  min-width: 0;
+}
+.rede-cartao:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.rede-cartao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e1) var(--e2);
+  min-width: 0;
+}
+.rede-cartao-nome {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rede-cartao-linha {
+  display: block;
+  font-size: var(--letra-p);
+  overflow-wrap: anywhere;
+}
+.rede-cartao-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e1) var(--e3);
+  font-size: var(--letra-p);
+}
+.rede-cartao-consulta {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rede-nota { white-space: nowrap; }
+.rede-nota > [aria-hidden="true"] { color: var(--acento); }
+
+/* ───────── perfil ───────── */
+.rede-perfil-topo h2, .sala-topo-nome h2 {
+  font-family: var(--fonte-titulo);
+  overflow-wrap: anywhere;
+}
+.rede-cobrancas > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--e1) var(--e3);
+  padding: var(--e2) 0;
+  border-bottom: 1px solid var(--linha);
+  overflow-wrap: anywhere;
+}
+.rede-cobrancas > li:last-child { border-bottom: 0; }
+
+.rede-miniaturas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: var(--e2);
+}
+.rede-miniatura {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+  aspect-ratio: 1;
+  overflow: hidden;
+  cursor: pointer;
+  min-height: var(--alvo);
+}
+.rede-miniatura:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.rede-miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rede-foto-grande {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+}
+.rede-fotos-do-trabalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.rede-figura { margin: 0; display: flex; flex-direction: column; gap: var(--e1); }
+
+.rede-trabalho {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--e3);
+  align-items: center;
+  padding: var(--e2);
+  min-height: var(--alvo);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  color: var(--texto);
+  text-decoration: none;
+}
+.rede-trabalho:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.rede-trabalho-foto {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+}
+.rede-trabalho-sem-foto { border: 1px dashed var(--borda); }
+.rede-trabalho-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rede-trabalho-titulo { font-weight: 700; overflow-wrap: anywhere; }
+.rede-trabalho-texto .mudo { overflow-wrap: anywhere; }
+/* Um selo do trabalho e, quando ele veio de pedido ou consulta de exemplo, o selo "exemplo" colado nele. */
+.rede-selo-trabalho {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ───────── consulta: confirmação e horários ───────── */
+.rede-regras-da-consulta {
+  margin: 0;
+  padding-left: var(--e4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  font-size: var(--letra-p);
+}
+.rede-linha-simulacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+  color: var(--texto-2);
+  font-size: var(--letra-p);
+}
+.rede-linha-simulacao > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.rede-em-breve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+}
+
+.rede-horarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--e2);
+}
+.rede-horario {
+  min-height: var(--alvo);
+  padding: 0 var(--e2);
+  border: 1.5px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-weight: 600;
+  cursor: pointer;
+}
+.rede-horario:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+/* ───────── orçamento ───────── */
+.rede-junto {
+  margin: 0;
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  min-width: 0;
+}
+.rede-junto legend { padding: 0 var(--e1); }
+.rede-pedido-texto, .rede-resposta p { overflow-wrap: anywhere; }
+.rede-resposta {
+  padding: var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+}
+
+/* ───────── estrelas ───────── */
+.rede-estrelas { color: var(--acento); letter-spacing: 2px; white-space: nowrap; }
+.rede-estrelas-campo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.rede-estrelas-escolha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1);
+}
+.rede-estrela {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--alvo);
+  height: var(--alvo);
+  border-radius: var(--raio-p);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--texto-2);
+  cursor: pointer;
+}
+.rede-estrela:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+.rede-estrelas-campo[data-nota="1"] .rede-estrela:nth-child(-n+1),
+.rede-estrelas-campo[data-nota="2"] .rede-estrela:nth-child(-n+2),
+.rede-estrelas-campo[data-nota="3"] .rede-estrela:nth-child(-n+3),
+.rede-estrelas-campo[data-nota="4"] .rede-estrela:nth-child(-n+4),
+.rede-estrelas-campo[data-nota="5"] .rede-estrela:nth-child(-n+5) { color: var(--acento); }
+
+/* ───────── sala da consulta ───────── */
+.sala { min-width: 0; }
+.sala-topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding-bottom: var(--e3);
+  border-bottom: 1px solid var(--linha);
+}
+.sala-topo-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+  min-width: 0;
+}
+.sala-video {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.sala-video-imagem {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--raio);
+  background: var(--painel-2);
+}
+.sala-botoes > .botao { flex: 1 1 140px; }
+.sala-chat { min-width: 0; }
+.sala-mensagens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.sala-mensagem {
+  align-self: flex-start;
+  max-width: 88%;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+}
+.sala-mensagem-minha {
+  align-self: flex-end;
+  background: var(--painel-2);
+}
+.sala-mensagem-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--e2);
+  font-size: var(--letra-p);
+}
+.sala-mensagem-quem { font-weight: 700; }
+.sala-mensagem-texto { overflow-wrap: anywhere; white-space: pre-wrap; }
+.sala-mensagem-foto {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  border-radius: var(--raio-p);
+  object-fit: contain;
+}
+.sala-avaliar textarea { min-height: 4.5em; }

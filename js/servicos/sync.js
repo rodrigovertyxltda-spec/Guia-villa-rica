@@ -8,7 +8,9 @@
 // "Authorization: Bearer". O app nunca chama /sequencia: ele numera as cotações sozinho, por obra.
 //
 // O que NÃO sai do aparelho:
-// - as coleções com dados de pessoas (COLECOES_DE_PESSOAS), o histórico que fala delas (alvo numa dessas coleções:
+// - as coleções com dados de pessoas (COLECOES_DE_PESSOAS) e as da rede de profissionais (COLECOES_DA_REDE: cadastro,
+//   consultas, chat, recebimentos, saques, chave Pix, pedidos de orçamento, trabalhos e avaliações; a vaga da reserva
+//   de consulta, no movimento de Tijolos, sai vazia), o histórico que fala delas (alvo numa dessas coleções:
 //   "marcou pago: <nome>, R$ …") e o que é só do aparelho (controle, cofre): a camada de dados já não põe esses
 //   documentos na fila (dados.pendentes) nem aceita de fora (dados.receber);
 // - notaEm de obras e de casas vai vazio, e o fechamento vai sem nome e valor da equipe (a pendência de pagamento
@@ -38,8 +40,8 @@ import { COLECOES } from '../nucleo/modelo.js';
 /** A implementação real está ligada (a tela de Configurações deixa configurar). */
 export const implementada = true;
 
-/** Coleções com dados de pessoas: nunca são enviadas nesta entrega (a mesma lista da camada de dados). */
-export const COLECOES_QUE_NAO_SAEM = dados.COLECOES_DE_PESSOAS;
+/** Coleções com dados de pessoas e as da rede: nunca são enviadas nesta entrega (a mesma lista da camada de dados). */
+export const COLECOES_QUE_NAO_SAEM = dados.COLECOES_QUE_NAO_SINCRONIZAM;
 
 /** Coleções que saem mas não entram nesta entrega (os Tijolos do app; a mesma lista da camada de dados). */
 export const COLECOES_QUE_NAO_ENTRAM = dados.COLECOES_QUE_NAO_ENTRAM;
@@ -497,7 +499,7 @@ export async function testar() {
 /** Ids de arquivo que nunca saem: os ligados a documentos que não sincronizam e os dos campos que não saem. */
 async function arquivosQueFicam(existe) {
   const ids = new Set();
-  const colecoes = new Set([...dados.COLECOES_DE_PESSOAS, ...dados.COLECOES_SO_DO_APARELHO, ...Object.keys(ARQUIVOS_QUE_NAO_SAEM)]);
+  const colecoes = new Set([...dados.COLECOES_QUE_NAO_SINCRONIZAM, ...dados.COLECOES_SO_DO_APARELHO, ...Object.keys(ARQUIVOS_QUE_NAO_SAEM)]);
   for (const colecao of colecoes) {
     for (const doc of await dados.listar(colecao, { removidos: true })) {
       const todos = arquivosDoDocumento(colecao, doc, existe, { todos: true });

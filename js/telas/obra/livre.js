@@ -7,6 +7,7 @@ import * as bases from '../../bases.js';
 import * as obras from '../../obras.js';
 import * as precos from '../../servicos/precos.js';
 import * as tempo from '../../tempo.js';
+import * as perfil from '../../perfil.js';
 import { servicosDoModoLivre, AVISO_ESTRUTURAL } from '../../nucleo/estimador.js';
 import { lerQuantidade, formatarQuantidade } from '../../nucleo/dinheiro.js';
 import { PADROES, ROTULOS, SELO_REFERENCIA } from '../../nucleo/modelo.js';
@@ -195,12 +196,15 @@ export async function renderNovaObraLivre(ctx) {
       if (enviar) enviar.disabled = true;
       let feito;
       try {
+        // O estado e a cidade que o perfil já sabe vão junto (docs/inicio-do-app.md, seção 11).
+        const lugar = await perfil.lugarDoPerfilAgora();
         feito = await obras.criarObraLivre({
           conta: ctx.conta,
           frase,
           nome: r.nome,
           padrao: r.padrao,
           linhas: escolhidas.map((l) => ({ servico: l.servico, medida: lerQuantidade(l.medida), local: l.local })),
+          ...lugar,
         });
       } finally {
         if (enviar && (!feito || !feito.ok)) enviar.disabled = false;
@@ -211,6 +215,7 @@ export async function renderNovaObraLivre(ctx) {
       }
       rascunho = null;
       obras.esquecerRascunho();
+      perfil.avisarObraCriada(feito.obra);
       aviso(`Obra criada com ${formatarQuantidade(feito.estimativa.itens.length)} itens estimados.`, { tipo: 'ok' });
       ctx.ir(`obra-${feito.obra.id}`);
     },

@@ -12,6 +12,8 @@ import { html, botao, campo, lista, nota, secao, selo, vazio, aviso } from '../.
 import { nomeDoPapel } from '../../nucleo/papeis.js';
 import { rotulo, vale } from '../../nucleo/modelo.js';
 import { disciplinasDaObra } from '../../nucleo/revisoes.js';
+import { profissoesDoTexto } from '../../nucleo/profissionais.js';
+import { parteLigada } from '../../instalacao.js';
 import {
   DESCRICAO_DO_PAPEL, PAPEIS_COM_DISCIPLINA, PAPEIS_DA_EQUIPE, conferirConvite, disciplinaSugerida, papeisParaConvidar,
   participa, soAPropriaEquipe,
@@ -19,6 +21,44 @@ import {
 import {
   exigir, nomeDe, quemAge, registroDoHistorico, rotaDaPessoa, rotaDasPessoas, rotaDoConvite, semAcesso,
 } from './comum.js';
+
+/** Quantos cadastros da rede o convite mostra (os mais perto da obra); o resto fica em "Ver todos na rede". */
+export const DA_REDE_NO_CONVITE = 4;
+
+/** Mais perto primeiro (sem distância no fim), depois o nome. */
+function pertoPrimeiro(a, b) {
+  const da = Number.isFinite(a.distanciaKm) ? a.distanciaKm : Infinity;
+  const db = Number.isFinite(b.distanciaKm) ? b.distanciaKm : Infinity;
+  if (da !== db) return da - db;
+  return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR', { sensitivity: 'base' }) || String(a.id || '').localeCompare(String(b.id || ''));
+}
+
+/**
+ * Os blocos da rede no convite: um por papel que dá para convidar, cada um com os DA_REDE_NO_CONVITE mais perto, e um
+ * sem papel (a pessoa ainda não escolheu: só a linha que pede o papel). A tela mostra só o bloco do papel escolhido.
+ */
+function blocosDaRede(daRede, papeis) {
+  const perto = (lista) => [...lista].sort(pertoPrimeiro).slice(0, DA_REDE_NO_CONVITE);
+  return [{ papel: '', itens: null }, ...papeis.map((papel) => ({ papel, itens: perto(daRede.filter((p) => p.papel === papel)) }))];
+}
+
+function blocoDaRede(b) {
+  if (!b.itens) return html`<p class="mudo pequeno">Escolha o papel acima para ver os profissionais da rede mais perto.</p>`;
+  // "Ver todos na rede" (a busca do Marco 6) só existe com a chave 'rede' ligada (js/instalacao.js).
+  if (!b.itens.length) return html`<p class="mudo pequeno">Nenhum cadastro de exemplo com este papel.${parteLigada('rede') ? ' Veja todos na rede.' : ''}</p>`;
+  return lista(b.itens.map((p) => ({
+    titulo: p.nome || 'Profissional de exemplo',
+    sub: [nomeDoPapel(p.papel), p.especialidade, Number.isFinite(p.distanciaKm) ? `${p.distanciaKm} km` : ''].filter(Boolean).join(' · '),
+    icone: 'pessoa',
+    acao: 'da-rede',
+    dados: { id: p.id },
+  })));
+}
+
+/** Mostra só o bloco da rede do papel escolhido. */
+function mostrarDaRede(raiz, papel) {
+  for (const bloco of raiz.querySelectorAll('[data-rede-do-papel]')) bloco.hidden = bloco.dataset.redeDoPapel !== papel;
+}
 
 /** Pessoas da equipe da obra que ainda não estão ligadas a ninguém da obra no app. */
 function equipeLivre(equipe, membros) {
@@ -87,6 +127,8 @@ function ajustarAoPapel(form) {
   if (daEquipe) daEquipe.hidden = !PAPEIS_DA_EQUIPE.includes(papel);
   const descricao = form.querySelector('[data-descricao-papel]');
   if (descricao) descricao.textContent = DESCRICAO_DO_PAPEL[papel] || 'O papel define o que a pessoa vê e faz na obra.';
+  const tela = form.closest('.pessoas');
+  if (tela) mostrarDaRede(tela, papel);
 }
 
 export async function renderConvidar(ctx, obraId, equipeId = null) {
@@ -120,9 +162,11 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
     });
   }
 
-  // Profissionais da rede (cadastros de exemplo, sem telefone): só para quem convida qualquer papel.
-  const daRede = soEquipe ? [] : (await rede.profissionais()).filter((p) => papeis.includes(p.papel));
+  // Profissionais da rede (cadastros de exemplo, sem telefone): só para quem convida qualquer papel, e só com a chave
+  // 'rede' ligada (dados/instalacao.json); desligada, o convite não fala da rede.
+  const daRede = soEquipe || !parteLigada('rede') ? [] : (await rede.profissionais()).filter((p) => papeis.includes(p.papel));
   const papelInicial = papeis.length === 1 ? papeis[0] : (pedida ? 'executor' : '');
+  const blocos = blocosDaRede(daRede, papeis);
   const comDisciplina = PAPEIS_COM_DISCIPLINA.includes(papelInicial);
   const sugerida = disciplinaSugerida(papelInicial);
   const opcoesDeEquipe = [
@@ -158,18 +202,25 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
     ${daRede.length ? html`<div data-rede>${secao('Ou escolha um profissional da rede', html`<div class="pilha-p">
       <div class="selos">${selo('simulacao')}${selo('exemplo', 'cadastros de exemplo')}</div>
       <p class="mudo">A rede desta versão de teste tem só cadastros de exemplo, sem telefone: o convite não sai pelo WhatsApp, e a resposta do profissional é simulada.</p>
-      ${lista(daRede.map((p) => ({
-        titulo: p.nome || 'Profissional de exemplo',
-        sub: [nomeDoPapel(p.papel), p.especialidade, Number.isFinite(p.distanciaKm) ? `${p.distanciaKm} km` : ''].filter(Boolean).join(' · '),
-        icone: 'pessoa',
-        acao: 'da-rede',
-        dados: { id: p.id },
-      })))}
+      ${blocos.map((b) => html`<div data-rede-do-papel="${b.papel}"${b.papel === papelInicial ? '' : html` hidden`}>${blocoDaRede(b)}</div>`)}
+      ${parteLigada('rede') ? botao({ rotulo: 'Ver todos na rede', acao: 'ver-na-rede', tipo: 'texto', icone: 'avancar', largo: true }) : ''}
     </div>`)}</div>` : ''}
     ${botao({ rotulo: 'Voltar para as pessoas', href: `#${rotaDasPessoas(obraId)}`, tipo: 'secundario', largo: true })}
   </div>`);
 
   ctx.acoes({
+    // A busca da rede ('profissionais') com o papel escolhido no texto, quando a lista de profissões entende o nome do
+    // papel ("Engenheiro", "Arquiteto"); "Executor" não é profissão: a busca abre sem texto.
+    'ver-na-rede': async (el) => {
+      const form = el.closest('.pessoas') ? el.closest('.pessoas').querySelector('[data-form-convite]') : null;
+      const papel = form && form.elements.papel ? form.elements.papel.value : '';
+      const [busca, lido] = await Promise.all([
+        import('../rede/busca.js'),
+        papel ? rede.listaDeProfissoes().then((l) => profissoesDoTexto(nomeDoPapel(papel), l)).catch(() => null) : null,
+      ]);
+      busca.buscarPor(lido && lido.ids.length && !lido.resto.length ? nomeDoPapel(papel) : '');
+      ctx.ir('profissionais');
+    },
     'da-rede': async (el) => {
       const escolhido = daRede.find((p) => p.id === el.dataset.id);
       if (!escolhido) return;

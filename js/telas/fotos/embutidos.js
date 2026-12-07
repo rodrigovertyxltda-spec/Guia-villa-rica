@@ -6,6 +6,7 @@ import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import { porId, vale, normalizar } from '../../nucleo/modelo.js';
 import { html, botao, vazio, nota } from '../../ui.js';
+import { linhaComDuvida, linhaSoComDuvida } from '../duvida.js';
 import { INSTALACOES, rota, veFotos, semAcesso, enderecosDasFotos, grade, quemEQuando } from './comum.js';
 
 const compararTexto = (a, b) => normalizar(a).localeCompare(normalizar(b), 'pt-BR');
@@ -83,17 +84,17 @@ export async function renderEmbutidos(ctx) {
   const enderecos = await enderecosDasFotos(grupos.flatMap((g) => g.fotos.map((f) => f.foto)));
   const linkDaCasa = ctx.obra.casa ? botao({ rotulo: 'Ver a casa', href: `#casa-${ctx.obra.casa}`, tipo: 'texto', icone: 'chaveDaCasa' }) : '';
   if (!grupos.length) {
-    return vazio({
+    return html`${linhaSoComDuvida('fotos', { rotulo: 'as fotos de canos e fios' })}${vazio({
       icone: 'tomada',
       titulo: 'Nenhuma foto de canos e fios',
       texto: 'As fotos da elétrica e da hidráulica embutidas ficam aqui, na memória da casa.',
       acoes: ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotografar canos e fios', href: `#${rota(ctx.obraId, 'fotografar-embutidos')}`, icone: 'camera' }) : botao({ rotulo: 'Voltar para Fotos', href: `#${rota(ctx.obraId, 'fotos')}`, tipo: 'secundario', icone: 'filme' }),
-    });
+    })}`;
   }
   // Fotos de outra obra da casa abrem na obra delas: a miniatura só leva para a foto quando ela é desta obra.
   const daObra = (f) => f.obra.id === ctx.obraId;
   return html`<div class="pilha" data-embutidos>
-    ${nota({ tipo: 'info', texto: 'Memória da casa: onde passam os canos e os fios, por local. Guarde para reformas e consertos.' })}
+    ${linhaComDuvida(nota({ tipo: 'info', texto: 'Memória da casa: onde passam os canos e os fios, por local. Guarde para reformas e consertos.' }), 'fotos', { rotulo: 'as fotos de canos e fios' })}
     ${grupos.map((g) => html`<section class="secao" data-local-da-casa="${g.local}">
       <header class="secao-topo"><h2 data-nome-do-local>${g.local}</h2><span class="mudo pequeno">${g.fotos.length === 1 ? '1 foto' : `${g.fotos.length} fotos`}</span></header>
       ${gradeComDestino(g, enderecos, ctx, variasObras, daObra)}

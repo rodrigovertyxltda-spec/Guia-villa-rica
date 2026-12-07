@@ -14,6 +14,7 @@ import { origemDaOferta, placarDeIndicacoes, RAIO_PADRAO_KM, RAIO_AMPLIADO_KM } 
 import {
   rota, lerDaObra, quemAge, exigir, gereAObra, podeCotar, limpo, naoAchado, semAcesso, abasDeCompras, semFornecedoresDoCofre,
 } from './comum.js';
+import { botaoDuvida } from '../duvida.js';
 
 /** Categorias de loja (as mesmas da rede e da tabela de preços). */
 export const CATEGORIAS = Object.freeze([
@@ -119,6 +120,7 @@ async function renderLojas(ctx) {
     <div class="acoes-lado">
       ${ctx.pode('indicarLoja') ? botao({ rotulo: gestor ? 'Cadastrar loja' : 'Indicar loja', href: `#${rota(ctx, 'nova', 'loja')}`, icone: 'mais' }) : ''}
       ${botao({ rotulo: 'Buscar fornecedor', href: `#${rota(ctx, 'buscar', 'loja')}`, icone: 'loja', tipo: 'secundario' })}
+      ${botaoDuvida('preco-origem', { rotulo: 'de onde vem o preço' })}
     </div>
     ${linhas.length ? lista(linhas) : nota({ tipo: 'alerta', texto: 'A obra ainda não tem loja. Cadastre as lojas onde você compra, ou busque uma credenciada perto da obra.' })}
     ${placar.length ? secao('Indicações', html`<div data-placar>${lista(placar.map((p) => ({

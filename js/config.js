@@ -12,6 +12,7 @@ import { entregarArquivo } from './compartilhar.js';
 import { estadoSemInternet, ir } from './app.js';
 import * as aparelho from './aparelho.js';
 import * as auth from './servicos/auth.js';
+import { parteLigada } from './instalacao.js';
 import * as sync from './servicos/sync.js';
 import * as precos from './servicos/precos.js';
 
@@ -74,7 +75,7 @@ export async function fluxoExportar() {
     titulo: 'Guardar uma cópia',
     conteudo: html`
       ${ui.nota({ tipo: 'alerta', texto: AVISO_DO_BACKUP })}
-      <p class="folha-texto">O backup leva todas as obras, pessoas, fotos e notas deste aparelho em um arquivo só. O nome do arquivo tem só a data.</p>
+      <p class="folha-texto">O backup leva todas as obras, pessoas, fotos e notas deste aparelho em um arquivo só.${parteLigada('rede') ? ' Leva também o seu cadastro de profissional, as consultas, as conversas e os recebimentos, que não vão na sincronização.' : ''} O nome do arquivo tem só a data.</p>
       <div data-estado-do-backup role="status"></div>
       <div class="folha-acoes">
         ${ui.botao({ rotulo: 'Exportar backup', acao: 'exportar', icone: 'baixar', largo: true })}
@@ -151,7 +152,8 @@ export async function fluxoImportar() {
           const r = await lido.aplicar();
           andamento.fechar();
           f.fechar(true);
-          ui.aviso(`Backup importado: ${r.registros} registros e ${r.arquivos} arquivos.${r.comDefeito ? ` ${r.comDefeito} arquivos estavam com defeito e ficaram de fora.` : ''}`, { tipo: 'ok' });
+          const mantidas = r.mantidas ? ` ${r.mantidas === 1 ? '1 consulta que já tinha terminado neste aparelho ficou' : `${r.mantidas} consultas que já tinham terminado neste aparelho ficaram`} como estava${r.mantidas === 1 ? '' : 'm'}.` : '';
+          ui.aviso(`Backup importado: ${r.registros} registros e ${r.arquivos} arquivos.${r.comDefeito ? ` ${r.comDefeito} arquivos estavam com defeito e ficaram de fora.` : ''}${mantidas}`, { tipo: 'ok' });
           ir('inicio');
         } catch (erro) {
           andamento.fechar();

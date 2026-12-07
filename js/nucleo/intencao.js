@@ -6,6 +6,7 @@
 // Puro: roda também no Node (testes de unidade).
 
 import { RESUMO_DOS_TIPOS, TIPOS_SEM_MODELO } from './estimador.js';
+import { PROFISSOES_DA_BARRA } from '../comandos.js';
 
 /** Texto sem acento, em minúsculas e com um espaço só entre as palavras. */
 export function textoSimples(texto) {
@@ -175,6 +176,44 @@ function temMedidaDaObra(t, tipo) {
   return new RegExp(`${doTipo}${PERTO}${medida}|${medida}\\s+d[eoa]s?\\s+${doTipo}`).test(t);
 }
 
+// Pedido de profissional (Marco 6): o jeito de pedir, o artigo ou o número de pessoas (sem unidade) e a profissão, logo
+// em seguida ("preciso de um eletricista", "quero contratar 2 pedreiros", "falar com um arquiteto"). Com unidade no meio
+// ("2 dias de pedreiro", "3 diárias de servente"), é a mão de obra da lista da obra: continua pedido.
+const JEITO_DE_PEDIR_PROFISSIONAL = '(?:(?:preciso|precisamos|precisando|precisa|precisava|necessito)\\s+d[eoa]s?|procuro|procurando|'
+  + 'procurar|busco|buscando|buscar|achar|falar\\s+com|conversar\\s+com|contratar|contrato|contratando|indicacao\\s+d[eoa]s?|indica|'
+  + 'indique|conhece|conhecem)';
+const ANTES_DA_PROFISSAO = '(?:\\s+(?:um|uma|uns|umas|o|a|os|as|mais|outro|outra|outros|outras|bom|boa|bons|boas|\\d+|dois|duas|tres|'
+  + 'quatro|cinco|seis|sete|oito|nove|dez)){0,3}';
+// Cada profissão da barra com o plural na primeira palavra ("pedreiros", "pintores", "mestres de obras").
+const PROFISSOES_EM_ORDEM = [...PROFISSOES_DA_BARRA].sort((a, b) => b.length - a.length);
+const PROFISSAO_PEDIDA = new RegExp(`\\b${JEITO_DE_PEDIR_PROFISSIONAL}${ANTES_DA_PROFISSAO}\\s+(${PROFISSOES_EM_ORDEM
+  .map((p) => p.split(' ').map((palavra, i) => (i === 0 ? `${escapar(palavra)}(?:e?s)?` : escapar(palavra))).join('\\s+')).join('|')})\\b`, 'g');
+const PRIMEIRAS_DAS_PROFISSOES = new Set(PROFISSOES_DA_BARRA.map((p) => p.split(' ')[0]));
+const palavrasDe = (texto) => textoSimples(texto).split(/[^a-z0-9]+/).filter(Boolean);
+
+/** As primeiras palavras, no singular, das profissões pedidas no texto ("preciso de 2 pedreiros" → ['pedreiro']). */
+function profissoesPedidas(t) {
+  const saida = [];
+  for (const m of t.matchAll(PROFISSAO_PEDIDA)) {
+    const primeira = m[1].split(' ')[0];
+    const singular = [primeira, primeira.replace(/es$/, ''), primeira.replace(/s$/, '')].find((p) => PRIMEIRAS_DAS_PROFISSOES.has(p));
+    if (singular) saida.push(singular);
+  }
+  return saida;
+}
+
+/**
+ * A linha que o leitor de pedido tirou é a profissão pedida, e não material? A mão de obra da lista da obra tem o nome
+ * da profissão ("Pedreiro", "Serralheiro montador"); a linha com a palavra da profissão pedida também é ela ("preciso de
+ * um pintor" e a lista só com "Rolo de pintor"): o texto pediu a pessoa.
+ */
+function linhaDaProfissao(linha, pedidas) {
+  const palavras = palavrasDe(linha.descricao);
+  if (!palavras.length) return false;
+  if (pedidas.some((p) => palavras.includes(p))) return true;
+  return !(typeof linha.material === 'string' && linha.material) && PRIMEIRAS_DAS_PROFISSOES.has(palavras[0]);
+}
+
 // Compra já feita ("comprei 10 sacos de cimento por 380 reais"): vai para "Comprei", não vira pedido.
 const COMPRA_FEITA = /^(?:eu |ja |hoje |ontem )?(?:comprei|compramos)\b/;
 const PAGOU = /\b(?:comprei|compramos|paguei|pagamos)\b/;
@@ -198,6 +237,43 @@ const VIDEO = /\bvideos?\b/;
  */
 export function falaDeVideo(texto) {
   return VIDEO.test(textoSimples(texto));
+}
+
+// ── Achados da conferência da junção do MVP, etapa B ──
+// A rede de profissionais e o crédito estão fora desta versão (chave `rede` desligada; crédito só com autorização e
+// desligado). "quero contratar um arquiteto", "pedir orçamento a um profissional" e "quero um empréstimo" viravam
+// "Pedido de material 1 un de Arquiteto/Profissional/Empréstimo". A barra responde que isso não faz parte desta versão.
+const CONTRATAR = /\b(?:contratar|contrato|contratando|contratacao)\b/;
+const PROFISSIONAL = /\bprofissiona(?:l|is)\b/;
+const ORCAMENTO_DE_PROFISSIONAL = /\b(?:orcamentos?|cotacao|cotacoes|proposta)\s+(?:a|ao|aos|de|do|dos|com|para|pra|pro)\s+(?:(?:um|uma|uns|umas|o|a|os|as|algum|alguns)\s+)?(?:profissiona(?:l|is)|empreiteir[oa]s?|construtora|construtor(?:es)?)\b/;
+// Empréstimo, financiamento e crédito para a obra ("quero um empréstimo", "financiar a reforma", "preciso de crédito").
+// "cartão de crédito" (jeito de pagar) e "comprar crédito" (Tijolos do app) não contam.
+const EMPRESTIMO = /\b(?:emprestimos?|financiamentos?|financiar|financiada|financiado|financeira)\b/;
+const CREDITO_PARA_A_OBRA = /\b(?:(?:pedir|pegar|tomar|conseguir|quero|queria|preciso\s+de|precisava\s+de|linha\s+de|liberar|libera)\s+(?:um\s+|o\s+|mais\s+)?credito|credito\s+(?:para|pra|pro|na|no)\s+(?:a\s+|o\s+|minha\s+|meu\s+)?(?:obra|reforma|construcao|construir|casa|material))\b/;
+
+/**
+ * A frase pede para achar ou contratar um profissional? ("quero contratar um arquiteto", "preciso de um eletricista",
+ * "pedir orçamento a um profissional")
+ * @param {string} texto
+ * @returns {boolean}
+ */
+export function pedeProfissional(texto) {
+  const t = textoSimples(texto);
+  if (!t) return false;
+  if (ORCAMENTO_DE_PROFISSIONAL.test(t)) return true;
+  if (profissoesPedidas(t).length) return true;
+  return CONTRATAR.test(t) && (PROFISSIONAL.test(t) || /\balguem\b/.test(t));
+}
+
+/**
+ * A frase pede empréstimo, financiamento ou crédito para a obra? ("quero um empréstimo", "dá para financiar a reforma?")
+ * @param {string} texto
+ * @returns {boolean}
+ */
+export function pedeCredito(texto) {
+  const t = textoSimples(texto);
+  if (!t) return false;
+  return EMPRESTIMO.test(t) || CREDITO_PARA_A_OBRA.test(t);
 }
 
 // "mão de obra" dita na pergunta ("quanto cobrar de mão de obra num banheiro de 4 m²", "qual o valor da mão de obra
@@ -244,6 +320,61 @@ export function atalhosDoTexto(texto) {
   return t ? ATALHOS.filter((a) => a.regra.test(t)).map((a) => a.id) : [];
 }
 
+// Tirar dúvida (o assistente de dúvidas, pedido do dono de 06/12/2026; achado do fiscal de 07/12): "tenho uma dúvida"
+// virava pedido de "1 un de Dúvida" e "quero fazer só a área aqui de casa" enchia a calculadora com Casa. Quando a
+// função achada é a do assistente (as chaves de js/comandos.js abaixo) e o texto tem palavra de dúvida ou pede só uma
+// área (da casa que já existe), abre o assistente, na frente do pedido e da obra nova. Continuam com as regras de
+// antes: a medida da obra junto do tipo ("casa de 80 m²") e o pedido ou a compra com quantidade ("preciso de 10 sacos
+// de cimento"). "Só a casa, sem área de lazer" não é "só a área" e continua indo para a calculadora.
+// As quatro dúvidas do roteiro (conferência de 07/12/2026), cada uma já no assunto do banco (js/comandos.js, EXTRAS):
+// a entrada do índice já pede a pergunta inteira ("como meço a parede", "o que é padrão médio").
+const DUVIDAS_DO_ROTEIRO = Object.freeze(['duvida-medir-parede', 'duvida-padrao', 'duvida-preco', 'duvida-tijolos']);
+export const FUNCOES_DE_DUVIDA = Object.freeze(['assistente', 'duvida-so-uma-area', ...DUVIDAS_DO_ROTEIRO]);
+const PALAVRA_DE_DUVIDA = /\b(?:duvidas?|nao entendi|nao entendo|nao sei (?:como|mexer|usar|onde|fazer|por|colocar)|nao (?:achei|acho|encontro|encontrei) (?:como|onde)|me ajud[ae]|ajuda|socorro|assistente)\b/;
+const SO_UMA_AREA = /\bso (?:a |o |uma |um )?(?:area|medida|parte|pedaco|lazer)\b|\b(?:aqui|la|ca) (?:de|em|da|na) casa\b/;
+// Conferência de 07/12/2026: "a área de lazer da minha casa", "da casa dele", "minha casa já tá pronta" e "a casa já
+// existe" com lazer, piscina ou gourmet também são da casa que já existe (a casa de pé não entra na conta). "Casa de
+// 80 m² com área de lazer" e "construir minha casa com piscina" continuam na calculadora (a medida da obra junto do
+// tipo, abaixo; e "minha casa" sem "da"/"na").
+const DA_CASA_QUE_EXISTE = /\b(?:(?:da|na|pra|para) (?:minha|nossa) casa|(?:da|na) casa (?:dele|dela|deles|delas)|casa (?:ja )?(?:ta|esta|tah) pronta|casa (?:ja )?(?:existe|esta de pe|ta de pe)|ja tenho (?:a )?casa|casa que ja (?:existe|tenho))\b/;
+const PEDACO_DE_LAZER = /\b(?:lazer|piscinas?|gourmet|churrasqueiras?|churrasco|quintal|deck|ducha)\b/;
+
+// Junção do MVP (07/12/2026): "só a área" e a casa que já existe, sem palavra de dúvida mas com a medida do TERRENO
+// ("no terreno de 6 por 8"), vão para a calculadora, que já separa o terreno e põe a área de lazer no resto dele
+// (achado 2 da junção A2, feito na mvp antes do assistente).
+// Junção do MVP, etapa B (07/12/2026): a calculadora tem o caminho "Só uma área" (a casa que já existe fica fora da
+// conta). "Quero fazer a área aqui de casa", "só a área de lazer", "a casa já existe, quero fazer a piscina" vão para
+// ela, com ou sem medida. Continuam no assistente: a palavra de dúvida ("tenho uma dúvida", "não sei como") e a
+// pergunta de como fazer ("como coloco só a medida da área?").
+const MEDIDA_DO_TERRENO = new RegExp(`\\bterrenos?\\b${PERTO}(?:${AREA_OU_PAR})|(?:${AREA_OU_PAR})\\s+d[eo]\\s+terrenos?\\b`);
+
+/** O texto pede só uma área da casa que já existe ("só a área", "aqui de casa", "a casa já existe" com lazer)? */
+function falaDaCasaQueExiste(t) {
+  return SO_UMA_AREA.test(t) || (DA_CASA_QUE_EXISTE.test(t) && PEDACO_DE_LAZER.test(t));
+}
+
+/** O texto pede o assistente de dúvidas (e não traz medida da obra nem pedido com quantidade)? */
+function pedeODuvida(t, funcao, linhas, tipo) {
+  if (!funcao || !FUNCOES_DE_DUVIDA.includes(funcao.chave)) return false;
+  const doRoteiro = DUVIDAS_DO_ROTEIRO.includes(funcao.chave);
+  const comPalavraDeDuvida = PALAVRA_DE_DUVIDA.test(t);
+  if (!comPalavraDeDuvida && !falaDaCasaQueExiste(t) && !doRoteiro) return false;
+  if (tipo && temMedidaDaObra(t, tipo)) return false;
+  if (!comPalavraDeDuvida && !doRoteiro && MEDIDA_DO_TERRENO.test(t)) return false;
+  // Só uma área sem dúvida e sem pergunta: a calculadora ("Só uma área"), em pedeSoUmaArea.
+  if (!comPalavraDeDuvida && !doRoteiro && !(/\?$/.test(t) || COMECO_DE_PERGUNTA.test(t))) return false;
+  return !(linhas.length && temMedidaDoMaterial(t) && (VERBO_DE_PEDIDO.test(t) || PAGOU.test(t) || COMPRA_FEITA.test(t)));
+}
+
+/**
+ * O texto pede só uma área da casa que já existe, sem palavra de dúvida e sem ser pergunta de como fazer: a obra (a
+ * calculadora abre no caminho "Só uma área"). O pedido e a compra com quantidade continuam com as regras de antes.
+ */
+function pedeSoUmaArea(t, linhas) {
+  if (!falaDaCasaQueExiste(t) || PALAVRA_DE_DUVIDA.test(t) || /\?$/.test(t) || COMECO_DE_PERGUNTA.test(t)) return false;
+  return !(linhas.length && temMedidaDoMaterial(t) && (VERBO_DE_PEDIDO.test(t) || PAGOU.test(t) || COMPRA_FEITA.test(t)));
+}
+
 /**
  * Diz o que a pessoa quer com o texto, pelas regras do app.
  * - abrir: o texto pede uma função do app ou um número da obra e não é pedido (nenhuma linha) nem obra nova (nenhum
@@ -251,7 +382,12 @@ export function atalhosDoTexto(texto) {
  *   obra, mesmo que o leitor da frase ache um tipo ("Estilos de casa", "casa americana"); também quando o sinônimo da
  *   função explica o texto inteiro com nota de NOTA_QUE_GANHA_DO_PEDIDO para cima (NOTA_QUE_GANHA_DA_LISTA quando a
  *   linha do pedido é item da lista da obra) ("ver em 3d"), e quando o texto tem a função e o tipo da obra mas não tem
- *   medida, padrão nem palavra de obra nova ("planta da casa", "ver o 3d da casa": o "3d" não é medida);
+ *   medida, padrão nem palavra de obra nova ("planta da casa", "ver o 3d da casa": o "3d" não é medida); ou pede o
+ *   assistente de dúvidas com palavra de dúvida ou "só a área" (FUNCOES_DE_DUVIDA), mesmo com linha de pedido ou tipo
+ *   de obra, desde que sem medida da obra e sem pedido com quantidade ("só a área" com a medida do terreno, sem
+ *   palavra de dúvida, vai para a calculadora); ou pede a busca da rede de profissionais (funcao.rede, só com a chave
+ *   'rede' ligada) sem linha de material e sem obra nova (a linha que é a profissão pedida sem unidade, como a mão de
+ *   obra "Pedreiro" da lista da obra, não conta como material);
  * - pergunta: termina com "?" ou começa com palavra de pergunta;
  * - compra: começa com "comprei" (compra já feita), ou tem "comprei"/"paguei" e o leitor de pedido achou linha;
  * - pedido: tem verbo de pedido e o leitor de pedido achou linha; ou a quantidade vem antes de "de <material>", sem
@@ -291,8 +427,21 @@ export function entenderIntencao(texto, leituras = {}) {
   const constroi = VERBO_DE_OBRA.test(t);
   // Para medir, sem o "3d" ("ver o 3d da casa" não traz medida).
   const semO3d = t.replace(EM_3D, ' ');
+  // "tenho uma dúvida", "quero fazer só a área aqui de casa": o assistente de dúvidas ganha do pedido e da obra nova.
+  if (pedeODuvida(t, funcao, linhas, tipo)) return 'abrir';
+  // "quero fazer a área aqui de casa", "só a área de lazer": a calculadora, no caminho "Só uma área".
+  if (pedeSoUmaArea(t, linhas)) return 'obra';
   // "quero ver a planilha", "quanto gastei esse mês?": a função ganha da pergunta, mas não do pedido nem da obra nova.
   if (funcao && !linhas.length && !tipo && !lazer) return 'abrir';
+  // "preciso de um eletricista", "quero falar com um arquiteto" (Marco 6): a busca da rede de profissionais ganha do
+  // pedido quando nenhuma linha é material (da lista da obra ou do catálogo: profissão não é material) e o texto não
+  // descreve obra nova. Com a obra aberta, a lista tem a mão de obra com o nome da profissão ("1 dia de Pedreiro"):
+  // quando o texto pede a profissão sem unidade ("preciso de um pedreiro", "preciso de 2 pedreiros"), essa linha é a
+  // pessoa pedida, não material. "2 dias de pedreiro" e "3 diárias de servente" continuam pedido.
+  const pedidas = funcao && funcao.rede === true ? profissoesPedidas(t) : [];
+  const algumMaterial = linhas.some((l) => ((typeof l.item === 'string' && l.item) || (typeof l.material === 'string' && l.material))
+    && !(pedidas.length && linhaDaProfissao(l, pedidas)));
+  if (funcao && funcao.rede === true && !algumMaterial && !VERBO_DE_OBRA.test(t) && !(tipo && temMedidaDaObra(t, tipo))) return 'abrir';
   // "ver em 3d", "registrar uma compra": o sinônimo da função explica o texto inteiro, com nota alta; a linha que o
   // leitor de pedido tirou dessas mesmas palavras ("3 un de Ver", "1 un de Registro") não é o que a pessoa pediu.
   const explicaTudo = funcao && !tipo && !lazer && Number(funcao.cobertura) === 1;

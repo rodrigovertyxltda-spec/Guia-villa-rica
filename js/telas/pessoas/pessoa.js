@@ -81,12 +81,23 @@ async function disciplinas(ctx, membro, podeMudar) {
   </form>`);
 }
 
+// Ações que chegam ao histórico com código (as de "Medir pela foto", js/telas/fotos/medir.js): o texto que a pessoa lê.
+const ACOES_COM_CODIGO = Object.freeze({
+  'medidas-da-foto-guardadas': 'guardou medidas de uma foto',
+  'medidas-da-foto-alteradas': 'alterou medidas de uma foto',
+});
+
+function textoDaAcao(acao) {
+  const chave = String(acao || '');
+  return Object.prototype.hasOwnProperty.call(ACOES_COM_CODIGO, chave) ? ACOES_COM_CODIGO[chave] : chave;
+}
+
 async function historicoDa(ctx, membro) {
   const alvo = `membros/${membro.id}`;
   const registros = await dados.listar('historico', { obra: ctx.obraId, onde: (h) => h.quem === membro.id || h.alvo === alvo, ordem: '-quando', limite: 30 });
   if (!registros.length) return html`<p class="mudo">Nada registrado ainda.</p>`;
   return lista(registros.map((h) => ({
-    titulo: `${h.quemNome || 'Alguém'} ${h.acao || ''}`.trim(),
+    titulo: `${h.quemNome || 'Alguém'} ${textoDaAcao(h.acao)}`.trim(),
     sub: dataHora(h.quando),
     selos: h.simulado === true ? [etiqueta('simulado neste aparelho')] : undefined,
     dados: { historico: h.id },

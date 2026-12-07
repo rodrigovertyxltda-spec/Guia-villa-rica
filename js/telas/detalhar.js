@@ -39,11 +39,15 @@ import {
 } from '../nucleo/detalhes.js';
 import {
   calcularFaixa, nomeDoPadrao, resumoParaMandar, fraseDaCalculadora, entendidoDaCalculadora, planoDoLazer, custoDoLazer, lazerParaORascunho,
+  AREA_DE_LAZER_DO_CAMINHO,
 } from '../nucleo/calculadora.js';
+import { orcamentoDaArea } from '../nucleo/imovel-e-area.js';
 import { duvidaPedeEscolha, explicacaoParaMostrar } from '../nucleo/ia-validar.js';
+import { TEXTOS_DO_ORCAMENTO } from '../nucleo/orcamento-referencia.js';
+import { ufValida } from '../nucleo/precos-oficiais.js';
 import { html, botao, botaoIcone, nota, dinheiro, etiqueta, icone, vazio, tijolosComIcone, confirmar, aviso, acaoPrincipal } from '../ui.js';
 import { contextoDosGrupos } from './grupo.js';
-import { entradaGuardada, guardarEntrada, mandarResumo } from './inicio/calculadora.js';
+import { entradaGuardada, guardarEntrada, mandarResumo, referenciaDoPerfil, htmlDaOrigemCurta } from './inicio/calculadora.js';
 import { nomesDasPessoasDaObra, nomesDasPessoasDaConta } from './compras/pedidos.js';
 import { campoComVoz } from './voz.js';
 import { linhaDePrivacidade, marcaLidoPelaIA, linhaDasRegras, pensandoEm } from './ia-selo.js';
@@ -61,6 +65,9 @@ export const ASSUNTOS = Object.freeze({
 export const LINHA_DO_BANCO = 'Perguntas e preços de exemplo, a revisar por engenheiro. A conversa melhora o orçamento, mas não substitui projeto.';
 
 const QUEM_APLICA = 'Quem aplica no orçamento é o titular da obra.';
+// Obra com a referência do estado no total (docs/precos-oficiais.md, "Como ligar no orçamento"): os dois totais são
+// os do Resumo; o valor de cada opção é o preço de loja da escolha.
+const TEXTO_DA_REFERENCIA = `O orçamento usa a referência do seu estado onde há. O valor de cada opção é pelo preço de loja. ${TEXTOS_DO_ORCAMENTO.escolhaComPreco}`;
 const ICONE_DO_APP = 'icons/logo.svg';
 
 /** O id da pergunta do assunto entre as perguntas que aparecem agora (ou null). */
@@ -164,7 +171,7 @@ function contaCom(c, respostas) {
   if (c.modo === 'calculadora') {
     const r = calcularFaixa({ ...c.entrada, detalhes: comRespostas(respostas) }, {
       modelo: c.modelo, composicoes: c.composicoes, contexto: c.contexto, referencias: c.referencias, detalhes: c.banco,
-      hoje: tempo.diaLocal(), agora: tempo.agora(),
+      hoje: tempo.diaLocal(), agora: tempo.agora(), referencia: c.referencia,
     });
     return r.ok ? { faixa: r.faixa, total: r.total, escolhas: r.escolhas, resultado: r } : null;
   }
@@ -472,7 +479,8 @@ function resumoDaObra(c) {
   const antesDepois = html`<div class="detalhar-antes-depois" data-antes-depois>
     <div><p class="mudo">Orçamento hoje</p><p class="forte" data-total-antes="${previa.antes.total}">${dinheiro(previa.antes.total)}</p></div>
     <div><p class="mudo">Com as escolhas</p><p class="forte" data-total-depois="${previa.depois.total}">${dinheiro(previa.depois.total)}</p></div>
-  </div>`;
+  </div>
+  ${previa.referenciaNoTotal ? html`<p class="mudo pequeno" data-detalhar-referencia>${TEXTO_DA_REFERENCIA}</p>` : ''}`;
   if (previa.mexido.mexido) {
     return html`<div class="detalhar-saida" data-detalhar-saida="obra">
       ${antesDepois}
@@ -516,6 +524,18 @@ function resumo(c, perguntas, conta) {
 
 // ───────────────────────── a tela ─────────────────────────
 
+/**
+ * De onde vem o preço da faixa do topo (achado da conferência da etapa B: a faixa não dizia a origem nem o mês). Pela
+ * calculadora, as frases da calculadora (com o estado: a tabela pública, o estado e o mês; o resto, preço de loja de
+ * exemplo). Na obra, a conversa conta pelo preço de loja de exemplo. Numa linha corrida, junto da nota das perguntas,
+ * com a abertura curta: em 360 × 640 a primeira opção continua acima da barra (achado 10 da junção A2).
+ */
+function origemDaFaixa(c, conta) {
+  const mes = c.contexto && typeof c.contexto.mes === 'string' ? c.contexto.mes : null;
+  if (c.modo === 'calculadora' && conta && conta.resultado) return htmlDaOrigemCurta(conta.resultado, mes);
+  return htmlDaOrigemCurta({ referencia: null }, mes);
+}
+
 function desenhar(c) {
   const ctx = c.ctx;
   let perguntas = perguntasAgora(c);
@@ -534,8 +554,8 @@ function desenhar(c) {
   ctx.mostrar(html`<div class="detalhar" data-detalhar="${c.modo}" data-tipo="${c.tipo}">
     ${cabecalho(c, perguntas, vez, conta)}
     <div class="detalhar-conversa" data-detalhar-conversa>
-      ${bolhaDoApp(html`<p class="detalhar-abertura">Quer detalhar mais a sua obra? Responda o que souber: cada resposta deixa o preço mais certo.</p>
-        <p class="mudo pequeno">Perguntas ${extras && extras.aviso ? `de ${extras.aviso}` : 'de exemplo'}.</p>`, { marca: 'abertura' })}
+      ${bolhaDoApp(html`<p class="detalhar-abertura">Responda o que souber: cada resposta deixa o preço mais certo.</p>
+        <p class="mudo pequeno detalhar-notas">Perguntas ${extras && extras.aviso ? `de ${extras.aviso}` : 'de exemplo'}.${c.verValores ? html` <span class="detalhar-origem" data-detalhar-origem>${origemDaFaixa(c, conta)}</span>` : ''}${c.verValores && c.precoDeLoja ? html` <span data-detalhar-preco-de-loja>${c.modo === 'calculadora' ? 'O valor de cada opção é pelo preço de loja.' : 'Os valores desta conversa são pelo preço de loja.'}</span>` : ''}</p>`, { marca: 'abertura' })}
       ${conversa.map((p) => html`<div class="detalhar-passo" data-passo="${p.id}">
         ${bolhaDoApp(html`<p class="detalhar-pergunta-feita">${p.texto}</p>`)}
         ${respostaNaConversa(c, p)}
@@ -874,7 +894,8 @@ async function lazerDaCalculadora(c, entrada) {
   if (!lazer || !c.modelo) return null;
   const plano = planoDoLazer(entrada, c.modelo, lazer);
   if (!plano.ok || plano.modo === 'nao' || !plano.itens.length) return null;
-  const custo = custoDoLazer(plano, { modelos, lazer, composicoes: c.composicoes, contexto: c.contexto, hoje: tempo.diaLocal(), agora: tempo.agora() });
+  // Com o estado do perfil, o preço de referência do estado (a mesma conta da calculadora e da obra criada).
+  const custo = custoDoLazer(plano, { modelos, lazer, composicoes: c.composicoes, contexto: c.contexto, hoje: tempo.diaLocal(), agora: tempo.agora(), referencia: c.referencia || null });
   return lazerParaORascunho(custo, { ...plano, criar: Boolean(entrada.lazer && entrada.lazer.criar === true) });
 }
 
@@ -887,22 +908,29 @@ async function renderDaCalculadora(ctx, assunto) {
   const modelos = await bases.modelos();
   const entrada = entradaGuardada(modelos);
   const modelo = modelos.find((m) => m.tipo === entrada.tipo) || null;
-  const [banco, composicoes, referencias, mes, tabela, foraDaObra, pessoas, nomesDeObras] = await Promise.all([
+  // Com o estado do perfil, o preço de referência do estado: a mesma conta da calculadora (o mesmo número nas duas).
+  const [banco, composicoes, referencias, mes, tabela, foraDaObra, pessoas, nomesDeObras, referencia] = await Promise.all([
     bases.detalhesOuNada(), bases.composicoes(), bases.referencias().catch(() => null), precos.mesAtual(), precos.tabelaInteira(),
-    permissoes.contexto(null), nomesDasPessoasDaConta().catch(() => []), nomesDasObras(),
+    permissoes.contexto(null), nomesDasPessoasDaConta().catch(() => []), nomesDasObras(), referenciaDoPerfil(),
   ]);
   if (!banco) {
     semConversa(ctx, 'Não deu para abrir as perguntas.', 'Confira a internet e tente de novo.', botao({ rotulo: 'Voltar para a calculadora', href: '#inicio', tipo: 'secundario' }));
     return;
   }
-  if (!modelo || !blocoDoTipo(banco, modelo.tipo)) {
+  // "Só uma área" com a área de lazer: a conta é só dos itens da área de lazer, que não têm perguntas (achado da
+  // conferência da etapa B: antes a conversa abria com a casa de 80 m² do modelo).
+  const daAreaDeLazer = entrada.soUmaArea === true && entrada.tipo === AREA_DE_LAZER_DO_CAMINHO;
+  if (!modelo || daAreaDeLazer || !blocoDoTipo(banco, modelo.tipo)) {
     semConversa(ctx, 'Este tipo de obra ainda não tem perguntas.', 'A calculadora continua valendo do jeito que está.', botao({ rotulo: 'Voltar para a calculadora', href: '#inicio', tipo: 'secundario' }));
     return;
   }
   const contexto = await bases.contextoDaObra({ padrao: entrada.padrao, tabelaPrecos: { regiao: tabela.regiao, mes } });
-  const r = calcularFaixa({ ...entrada, detalhes: undefined }, {
-    modelo, composicoes, contexto, referencias, detalhes: banco, hoje: tempo.diaLocal(), agora: tempo.agora(),
-  });
+  // No caminho "Só uma área" (garagem, muro, reforma...), a mesma conta só da área da calculadora (orcamentoDaArea):
+  // o que já existe fica fora.
+  const daConta = { modelo, composicoes, contexto, referencias, detalhes: banco, hoje: tempo.diaLocal(), agora: tempo.agora(), referencia };
+  const r = entrada.soUmaArea === true
+    ? orcamentoDaArea({ ...entrada, detalhes: undefined }, daConta)
+    : calcularFaixa({ ...entrada, detalhes: undefined }, daConta);
   if (!r.ok) {
     semConversa(ctx, 'Faça a conta na calculadora primeiro.', 'Preencha as medidas e toque em "Calcular". Depois volte aqui.', botao({ rotulo: 'Ir para a calculadora', href: '#inicio', tipo: 'secundario' }));
     return;
@@ -915,6 +943,9 @@ async function renderDaCalculadora(ctx, assunto) {
     historico: [], mudancas: {}, ultima: null, atual: null, fim: false, duvida: null,
     verValores: true, podeAplicar: false, podeGuardar: false, pessoas: [...nomeDaConta(ctx), ...pessoas], obras: nomesDeObras,
     custoDaEstimativa: foraDaObra.detalhe('estimativa'),
+    referencia,
+    // Com a referência do estado no total, o preço que cada opção muda é o de loja (como na obra com estado).
+    precoDeLoja: Boolean(r.referencia && r.referencia.noTotal && r.referencia.etapas > 0),
   };
   await comecar(c, assunto);
 }
@@ -958,6 +989,9 @@ async function renderDaObra(ctx, obraId, assunto) {
     obras: nomesDeObras,
     previa: null,
     previaChave: '',
+    // Obra com estado: o orçamento pode usar a referência do estado (docs/precos-oficiais.md); a conversa mostra o
+    // preço de loja das escolhas, e o "Orçamento hoje" e "Com as escolhas", o do Resumo.
+    precoDeLoja: ufValida(obra.uf),
   };
   await comecar(c, assunto);
 }

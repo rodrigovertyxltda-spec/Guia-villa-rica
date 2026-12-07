@@ -9,6 +9,7 @@ import { NOMES_DOS_DIAS } from '../../nucleo/datas.js';
 import {
   html, cartao, campo, botao, linhaValor, aviso, vazio, comoFunciona,
 } from '../../ui.js';
+import { campoComDuvida } from '../duvida.js';
 import { quemE, rotaDoFechamento, textoDoMomento } from './comum.js';
 
 /** O titular de verdade, agindo como ele mesmo (no "ver como" de outra pessoa, não). */
@@ -36,7 +37,7 @@ export async function renderDia(ctx, obraId) {
     titulo: 'Quando a semana fecha',
     conteudo: html`${linhaValor('Agora', textoDoMomento(obra))}
       <form data-acao="salvar-dia" class="pilha" novalidate data-form-do-dia>
-        ${campo({ rotulo: 'Dia da semana', nome: 'dia', tipo: 'select', valor: String(atual.dia), opcoes: NOMES_DOS_DIAS.map((nome, i) => ({ valor: String(i), rotulo: nome })) })}
+        ${campoComDuvida(campo({ rotulo: 'Dia da semana', nome: 'dia', tipo: 'select', valor: String(atual.dia), opcoes: NOMES_DOS_DIAS.map((nome, i) => ({ valor: String(i), rotulo: nome })) }), 'fechamento', { rotulo: 'o dia do fechamento' })}
         ${campo({ rotulo: 'Hora do aviso', nome: 'hora', tipo: 'time', valor: atual.hora, dica: 'O aviso aparece dentro do app a partir desta hora e volta nos dias seguintes até alguém fechar.' })}
         <p class="campo-erro" data-erro hidden>Escolha uma hora entre 00:00 e 23:59.</p>
         ${botao({ rotulo: 'Salvar', envia: true, icone: 'certo', largo: true })}

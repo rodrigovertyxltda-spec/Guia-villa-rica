@@ -368,6 +368,8 @@ function notasDasEntradas(entradas, t, conhecidas, sinais) {
       obra: null,
       precisaDeObra: entrada.precisaDeObra === true,
       liberada: entrada.liberada !== false,
+      // Função da rede de profissionais (Marco 6): a intenção usa para não ler "preciso de um eletricista" como pedido.
+      ...(entrada.rede === true ? { rede: true } : {}),
     });
   }
   return notas.sort((a, b) => b.nota - a.nota);

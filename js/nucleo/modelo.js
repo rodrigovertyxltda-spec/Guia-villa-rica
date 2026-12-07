@@ -362,12 +362,19 @@
  * liberacao: 'senha' quando o crédito foi liberado pela senha de liberação. pedido: o que foi pedido na loja.
  * alvo: chave que impede debitar duas vezes a mesma coisa. estornoDe: id do gasto devolvido. cicloInicio: no gasto
  * feito dentro do plano, o dia em que o ciclo começou (é por ele que o uso justo conta).
+ * Reserva da consulta online (Marco 6, js/nucleo/tijolos.js): tipo 'reserva', quantidade negativa (já sai do saldo),
+ * alvo 'consultas/<id>', soPagos: true (só Tijolos do app comprados ou do plano) e vaga ('<id do profissional>/<início>',
+ * só do aparelho: sai vazia na sincronização). O acerto, uma vez por reserva: 'gasto' de 0 com reservaDe (o id da
+ * reserva) e consumido (quanto virou gasto), 'ajuste' com estornoDe (o que voltou) e, quando o que voltou é do plano e
+ * o ciclo já acabou, 'vencimento' com venceuDaDevolucao (o id da devolução).
  * @typedef {Comum & {
- *   conta: string, obra: string|null, tipo: 'boas-vindas'|'compra'|'plano'|'gasto'|'ajuste'|'gratis'|'vencimento',
+ *   conta: string, obra: string|null,
+ *   tipo: 'boas-vindas'|'compra'|'plano'|'gasto'|'ajuste'|'gratis'|'vencimento'|'reserva',
  *   acao: string|null, quantidade: number, liberacao: 'senha'|null,
  *   pedido: {tipo: 'pacote'|'plano', item: string, preco: number|null}|null, criadoEm: string,
  *   motivo?: string, quemNome?: string, alvo?: string, estornoDe?: string,
- *   vence?: string, venceuDe?: string, cicloInicio?: string|null
+ *   vence?: string, venceuDe?: string, cicloInicio?: string|null,
+ *   soPagos?: boolean, vaga?: string, reservaDe?: string, consumido?: number, venceuDaDevolucao?: string
  * }} MovimentoDeTijolos
  */
 
@@ -407,7 +414,31 @@ export const COLECOES_DO_PACOTE = Object.freeze(['projetos', 'guias', 'fatos']);
 /** Coleções que só existem com o cofre aberto neste aparelho. Nada delas sincroniza. */
 export const COLECOES_DO_COFRE = Object.freeze(['orcamentoProjeto', 'orcamentoLinhas', 'cofre']);
 
-/** Todas as coleções do app: as 26 da base, as do pacote e as do cofre. */
+/**
+ * Coleções da obra que vieram depois da base (campos em docs/interfaces.md). Como as outras da obra: entram no backup,
+ * sincronizam (quando a pessoa liga a sincronização) e ficam ligadas à obra pelo campo `obra`.
+ * medidasDaFoto: "Medir pela foto" (js/telas/fotos/medir.js), uma por foto medida e guardada na obra.
+ */
+export const COLECOES_NOVAS = Object.freeze(['medidasDaFoto']);
+
+/**
+ * Coleções da rede de profissionais (Marco 6). Têm cadastro, contato, conversa, recebimentos e chave Pix: ficam no
+ * aparelho e no backup e NÃO vão na sincronização (dados.naoSincroniza), como as de pessoas.
+ * - profissionais: o cadastro de quem diz "Sou profissional" (js/nucleo/profissionais.js);
+ * - consultas: as consultas online, dos dois lados (js/nucleo/consultas.js);
+ * - consultaMensagens: o chat da sala da consulta;
+ * - recebimentos e saques: o que o profissional recebe e o que pediu para sacar (js/nucleo/recebimentos.js);
+ * - chavesPix: a chave Pix do profissional, inteira, só neste aparelho;
+ * - pedidosDeOrcamento: os pedidos de orçamento ao profissional e as respostas;
+ * - trabalhos: os trabalhos que o profissional mostra no perfil;
+ * - avaliacoes: a nota que o cliente deu depois da consulta.
+ */
+export const COLECOES_DA_REDE = Object.freeze([
+  'profissionais', 'consultas', 'consultaMensagens', 'recebimentos', 'saques', 'chavesPix', 'pedidosDeOrcamento',
+  'trabalhos', 'avaliacoes',
+]);
+
+/** Todas as coleções do app: as 26 da base, as do pacote, as do cofre, as novas e as da rede. */
 export const COLECOES = Object.freeze([
   'contas', 'casas', 'obras', 'membros', 'locais', 'etapas', 'itens', 'revisoes', 'pedidos',
   'cotacoes', 'propostas', 'compras', 'fornecedores', 'fotos', 'equipe', 'combinados', 'presencas',
@@ -415,6 +446,8 @@ export const COLECOES = Object.freeze([
   'historico',
   ...COLECOES_DO_PACOTE,
   ...COLECOES_DO_COFRE,
+  ...COLECOES_NOVAS,
+  ...COLECOES_DA_REDE,
 ]);
 
 /** Coleções com dados de pessoas: nesta entrega não saem do aparelho pela sincronização. */
@@ -422,8 +455,11 @@ export const COLECOES_DE_PESSOAS = Object.freeze([
   'contas', 'membros', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fiscal',
 ]);
 
-/** Coleções que não pertencem a uma obra só (as do cofre são da casa; um fato pode valer para várias obras). */
-export const COLECOES_SEM_OBRA = Object.freeze(['contas', 'casas', 'obras', 'tijolos', 'fatos', ...COLECOES_DO_COFRE]);
+/**
+ * Coleções que não pertencem a uma obra só (as do cofre são da casa; um fato pode valer para várias obras; as da rede
+ * são da pessoa: um pedido de orçamento pode citar uma obra, mas não é dela).
+ */
+export const COLECOES_SEM_OBRA = Object.freeze(['contas', 'casas', 'obras', 'tijolos', 'fatos', ...COLECOES_DO_COFRE, ...COLECOES_DA_REDE]);
 
 export const PERFIS = Object.freeze(['construir', 'profissional']);
 export const PLANOS = Object.freeze(['nenhum', 'inicial', 'maior']);

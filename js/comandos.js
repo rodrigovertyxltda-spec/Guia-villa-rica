@@ -1,6 +1,6 @@
 // Índice de funções do app para a barra de baixo (decisão do dono, 06/12/2026: "quando ele perguntar, a gente
 // consegue puxar tudo no chat: o cara quiser puxar uma planilha, puxar as coisas que não entende, não sabe mexer").
-// Uma entrada para cada função que a pessoa pode querer abrir: as 46 dos 8 grupos (js/grupos.js, a fonte da lista),
+// Uma entrada para cada função que a pessoa pode querer abrir: as 52 dos 8 grupos (js/grupos.js, a fonte da lista),
 // as telas dos grupos, Tijolos do app e planos, Configurações, trocar de obra, nova obra e a calculadora.
 //
 // Entrada:
@@ -30,7 +30,7 @@ import { GRUPOS } from './grupos.js';
 const SINONIMOS = Object.freeze({
   // Obras
   obras: ['minhas obras', 'lista de obras', 'todas as obras', 'ver as obras', 'outras obras', 'obras'],
-  'nova-obra': ['nova obra', 'obra nova', 'criar obra', 'criar uma obra', 'cadastrar obra', 'comecar uma obra', 'comecar obra nova', 'iniciar obra', 'adicionar obra', 'abrir obra nova', 'nova construcao'],
+  'nova-obra': ['nova obra', 'obra nova', 'criar obra', 'criar uma obra', 'cadastrar obra', 'comecar uma obra', 'comecar obra nova', 'iniciar obra', 'adicionar obra', 'abrir obra nova', 'nova construcao', 'cadastro da obra', 'cadastro de obra'],
   'obras-em-que-trabalho': ['obras em que trabalho', 'obras que trabalho', 'meus clientes', 'obras dos clientes', 'clientes', 'onde eu trabalho', 'obras de outras pessoas'],
   exemplo: ['obra de exemplo', 'carregar exemplo', 'exemplo', 'demonstracao', 'obra modelo', 'testar o app', 'conhecer o app'],
   // Material
@@ -43,7 +43,7 @@ const SINONIMOS = Object.freeze({
   // Equipe
   equipe: ['ver a equipe', 'minha equipe', 'equipe da obra', 'pedreiro', 'pedreiros', 'servente', 'serventes', 'funcionarios', 'funcionario', 'trabalhadores', 'mao de obra', 'quem trabalha', 'turma da obra', 'pessoal da obra', 'empreiteiro', 'diarista', 'diaristas', 'ajudante', 'ajudantes', 'mestre de obras', 'meu pagamento', 'quanto vou receber', 'quanto tenho para receber', 'minha diaria', 'cheguei', 'marcar meu dia'],
   presencas: ['presenca', 'presencas', 'marcar presenca', 'quem veio', 'quem veio hoje', 'chamada', 'ponto', 'bater ponto', 'bater o ponto', 'folha de ponto', 'cartao de ponto', 'quem faltou', 'dias trabalhados', 'dia trabalhado', 'frequencia', 'marcar o dia do pessoal'],
-  pagamentos: ['pagar o pessoal', 'pagar a peaozada', 'pagar os peoes', 'pagar peao', 'pagar o servente', 'pagar o empreiteiro', 'pagar a semana', 'acerto', 'acerto da semana', 'acertar com o pessoal', 'acertar o pessoal', 'diaria', 'diarias', 'pagar diaria', 'vale', 'vales', 'adiantamento', 'quanto pagar', 'salario', 'quinzena', 'pix do pessoal', 'pagamento do pessoal', 'folha de pagamento', 'quanto devo', 'quanto eu devo', 'pagar o pedreiro', 'pix do pedreiro', 'pix do servente', 'vale do pedreiro', 'vale do servente', 'diaria do pedreiro', 'diaria do servente'],
+  pagamentos: ['pagar o pessoal', 'pagar a peaozada', 'pagar os peoes', 'pagar peao', 'pagar o servente', 'pagar o empreiteiro', 'pagar a semana', 'acerto', 'acerto da semana', 'acertar com o pessoal', 'acertar o pessoal', 'diaria', 'diarias', 'pagar diaria', 'vale', 'vales', 'adiantamento', 'quanto pagar', 'salario', 'quinzena', 'pix do pessoal', 'pagamento do pessoal', 'folha de pagamento', 'quanto devo', 'quanto eu devo', 'pagar o pedreiro', 'pix do pedreiro', 'pix do servente', 'vale do pedreiro', 'vale do servente', 'diaria do pedreiro', 'diaria do servente', 'folha do pessoal', 'folha da equipe', 'folha da semana', 'folha da quinzena', 'folha do mes', 'fechar a folha', 'pagar a folha', 'ver a folha', 'abrir a folha'],
   fechamento: ['fechar a semana', 'fechar semana', 'fechamento', 'fechamento da semana', 'fechamento de sexta', 'fechar sexta', 'relatorio da semana', 'resumo da semana', 'balanco da semana', 'semana fechada', 'semanas fechadas'],
   'fechamento-dia': ['dia do fechamento', 'hora do fechamento', 'mudar o dia do fechamento', 'trocar o dia do fechamento', 'dia de fechar'],
   // Dinheiro
@@ -60,6 +60,7 @@ const SINONIMOS = Object.freeze({
   fotografar: ['tirar foto', 'tirar uma foto', 'fotografar', 'mandar foto', 'bater foto', 'bater uma foto', 'foto do andamento', 'registrar foto', 'nova foto', 'foto nova', 'enviar foto', 'camera'],
   fotos: ['fotos', 'foto', 'ver as fotos', 'fotos da obra', 'foto da obra', 'andamento pelas fotos', 'imagens'],
   galeria: ['galeria', 'todas as fotos', 'album', 'albuns'],
+  medir: ['medir pela foto', 'medir na foto', 'medir por foto', 'medida pela foto', 'medidas pela foto', 'medir parede', 'medir a parede', 'medir o chao', 'medir o piso', 'medir com a regua', 'medir com regua', 'medir com a trena', 'medir com a folha', 'quanto mede', 'quanto mede a parede', 'tirar medida pela foto', 'tirar medida', 'tirar as medidas', 'tirar a medida', 'calcular medida', 'area pela foto', 'metragem pela foto', 'regua na foto', 'mandar foto com medida', 'foto com medida', 'foto com as medidas', 'medir com a folha a4', 'medir com folha', 'folha a4', 'papel a4', 'folha sulfite', 'medir com o cartao', 'medir com cartao', 'medir com o azulejo', 'medir com azulejo', 'medir com a peca', 'medir com a porta', 'medir', 'medida', 'regua', 'trena', 'medir por imagem', 'medir pela imagem', 'medida pela imagem', 'medida por imagem', 'medida pela regua', 'medida com a regua', 'medir area', 'medir a janela', 'medir o banheiro', 'medir a cozinha', 'medir a sala', 'medir o quarto', 'medir o comodo', 'medir o muro', 'medida da parede', 'medida da janela', 'medida do comodo'],
   medicoes: ['medicao', 'medicoes', 'confirmar medicao', 'aprovar medicao', 'medicao para confirmar', 'medicao do empreiteiro', 'medir o servico'],
   embutidos: ['canos e fios', 'embutidos', 'canos', 'cano', 'fiacao', 'encanamento', 'tubulacao', 'eletrica', 'hidraulica', 'conduite', 'foto dos canos', 'antes de fechar a parede'],
   // Projetos
@@ -100,6 +101,11 @@ const SINONIMOS = Object.freeze({
   fim: ['fim da obra', 'terminar a obra', 'fechar a obra', 'encerrar a obra', 'finalizar a obra', 'concluir a obra', 'entregar a obra', 'acabou a obra', 'obra terminou'],
   casa: ['memoria da casa', 'garantia', 'garantias', 'manutencao', 'historico da casa', 'manual da casa'],
   // Mais
+  // Tirar dúvida (o assistente de dúvidas, pedido do dono de 06/12/2026): o jeito que a pessoa confusa fala. Cada um tem
+  // uma palavra que não é só de conversa ("como faço" sozinho já leva aos Guias). "Só a área" fica na entrada
+  // 'duvida-so-uma-area' (EXTRAS), que abre o assistente já no assunto. A barra dá a vez a estas duas entradas sobre o
+  // pedido e a obra nova quando o texto tem palavra de dúvida ou pede só uma área (js/nucleo/intencao.js).
+  assistente: ['tirar duvida', 'tirar uma duvida', 'tenho uma duvida', 'tenho duvida', 'estou com duvida', 'fiquei com duvida', 'duvida', 'duvidas', 'nao entendi', 'nao entendo', 'nao sei mexer', 'como faco aqui', 'como funciona o app', 'como usar o app', 'ajuda', 'me ajuda', 'preciso de ajuda', 'socorro', 'assistente', 'assistente de duvidas'],
   pessoas: ['pessoas', 'pessoas da obra', 'quem participa', 'participantes', 'acesso', 'permissoes', 'permissao', 'liberar acesso', 'tirar acesso', 'convites'],
   consulta: ['consultar', 'consultar a obra', 'procurar na obra', 'buscar na obra', 'pesquisar na obra', 'pesquisar', 'procurar', 'buscar'],
   mensagens: ['mensagens', 'mensagem', 'conversas', 'conversa com a loja', 'whatsapp das lojas', 'resposta da loja', 'respostas das lojas', 'whatsapp', 'zap'],
@@ -114,6 +120,18 @@ const SINONIMOS = Object.freeze({
   'mais-da-obra': ['mais da obra', 'mais desta obra', 'mais opcoes', 'outras opcoes', 'menu da obra', 'outro link', 'ia', 'inteligencia artificial', 'link da ia'],
   tijolos: ['tijolos', 'tijolos do app', 'meus tijolos', 'creditos', 'extrato', 'extrato de tijolos'],
   config: ['configuracoes', 'configuracao', 'ajustes', 'ajuste', 'tema escuro', 'modo escuro', 'tema claro', 'modo claro', 'backup', 'fazer backup', 'copia de seguranca', 'apagar os dados', 'sair da conta', 'minha conta', 'letra grande', 'tamanho da letra'],
+  perfil: ['meu perfil', 'perfil', 'meus dados', 'o que o app sabe de mim', 'o que o app sabe', 'meu estado', 'mudar meu estado', 'trocar meu estado', 'minha cidade', 'mudar minha cidade', 'meu nome', 'mudar meu nome', 'trocar meu nome', 'meu oficio', 'mudar meu oficio', 'trocar meu oficio', 'minha profissao', 'mudar minha profissao', 'meu cadastro', 'completar cadastro', 'completar meu cadastro', 'editar cadastro', 'mudar cadastro', 'sou profissional', 'sou pedreiro'],
+  // Rede de profissionais (Marco 6). "preciso de um eletricista", "quero falar com um arquiteto": a busca da rede, com o
+  // texto (frasesDaRede, abaixo). "chamar o arquiteto" continua sendo convidar para a obra; "cadastrar pedreiro" e
+  // "contratei", a equipe.
+  profissionais: ['achar profissional', 'procurar profissional', 'buscar profissional', 'contratar profissional', 'rede de profissionais', 'profissionais da rede', 'indicacao de profissional', 'preciso de um profissional', 'lista de profissionais'],
+  'minhas-consultas': ['minhas consultas', 'consulta online', 'consultas online', 'consulta marcada', 'consultas marcadas', 'videochamada', 'chamada de video', 'consulta por video', 'consultoria online', 'sala da consulta'],
+  'pedidos-de-orcamento': ['meus pedidos de orcamento', 'pedidos de orcamento', 'pedido de orcamento', 'orcamento de profissional', 'orcamento do profissional', 'resposta do orcamento', 'respostas dos orcamentos'],
+  'sou-profissional': ['sou profissional', 'trabalho com obra', 'cadastro de profissional', 'meu cadastro de profissional', 'perfil profissional', 'meu perfil de profissional', 'meus recebimentos', 'receber clientes', 'minha agenda de consultas', 'pedidos que recebi', 'meus trabalhos', 'sacar recebimentos',
+    // Conferência do Marco 6 (uso 5): o jeito que o profissional fala para se cadastrar (antes, caía em criar obra).
+    'me cadastrar como profissional', 'quero me cadastrar', 'me cadastrar no app', 'trabalhar pelo app', 'trabalhar com o app', 'oferecer meu servico',
+    'oferecer meus servicos', 'oferecer servico', 'aparecer para os clientes', 'aparecer para clientes', 'conseguir clientes', 'arrumar clientes',
+    'divulgar meu trabalho', 'anunciar meu servico', 'pegar servico pelo app'],
 });
 
 // Palavras de js/grupos.js que ficam com outra entrada (mais certa).
@@ -123,6 +141,8 @@ const TIRAR = Object.freeze({
   equipe: ['cadastrar pessoa'],
   pessoas: ['convidar', 'convite', 'chamar arquiteto', 'chamar engenheiro'],
   compras: ['registrar compra'],
+  // "folha" sozinha é também a folha A4 de "Medir pela foto": a folha de pagamento fica com as frases de duas palavras.
+  pagamentos: ['folha'],
 });
 
 /** O que dá para fazer além de abrir (só onde a tela já tem o botão). */
@@ -156,7 +176,7 @@ const ACOES = Object.freeze({
   equipe: {
     nova: {
       rotulo: 'Cadastrar pessoa', sufixo: 'equipe-cadastrar', pode: ['cadastrarEquipe'],
-      sinonimos: ['cadastrar pessoa', 'cadastrar na equipe', 'cadastrar pedreiro', 'cadastrar servente', 'cadastrar funcionario', 'novo funcionario', 'novo pedreiro', 'adicionar na equipe', 'colocar na equipe', 'incluir na equipe', 'contratar', 'contratei'],
+      sinonimos: ['cadastrar pessoa', 'cadastrar na equipe', 'cadastrar pedreiro', 'cadastrar servente', 'cadastrar funcionario', 'novo funcionario', 'novo pedreiro', 'adicionar na equipe', 'colocar na equipe', 'incluir na equipe', 'contratar', 'contratei', 'cadastro de pedreiro', 'cadastro de equipe', 'cadastro na equipe', 'cadastro de funcionario'],
     },
   },
   pessoas: {
@@ -195,7 +215,35 @@ const ALTERNATIVAS = Object.freeze({ cronograma: 'etapas', presencas: 'equipe', 
 
 // Campos da regra de quem abre (os de js/grupos.js), copiados como estão.
 // `parte`: a chave da instalação que liga a função (js/instalacao.js, parteLigada); desligada, a função sai do índice.
-const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'aberta', 'criaObra', 'trabalha', 'semExemplo', 'pagaTijolos', 'parte', 'semObra'];
+const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'aberta', 'criaObra', 'trabalha', 'semExemplo', 'pagaTijolos', 'parte', 'semObra', 'rede'];
+
+/**
+ * As profissões que a barra reconhece para abrir a busca da rede (os nomes de dados/profissoes.json que mais se falam,
+ * sem acento; o teste confere que cada uma está lá). A busca acha a profissão no texto pela lista inteira.
+ */
+export const PROFISSOES_DA_BARRA = Object.freeze([
+  'arquiteto', 'arquiteta', 'engenheiro', 'engenheira', 'engenheiro civil', 'calculista', 'topografo', 'designer de interiores',
+  'decorador', 'paisagista', 'desenhista', 'orcamentista', 'construtor', 'empreiteiro', 'mestre de obras', 'pedreiro',
+  'servente', 'carpinteiro', 'armador', 'telhadista', 'calheiro', 'impermeabilizador', 'cerqueiro', 'eletricista',
+  'encanador', 'bombeiro hidraulico', 'pintor', 'gesseiro', 'azulejista', 'marmorista', 'serralheiro', 'vidraceiro',
+  'marceneiro', 'montador de moveis', 'jardineiro', 'piscineiro', 'poceiro', 'desentupidor',
+]);
+
+// O jeito de pedir um profissional ("preciso de um", "quero falar com um"); o artigo sai sozinho na leitura.
+const PEDIDOS_DE_PROFISSIONAL = Object.freeze(['preciso de', 'procuro', 'procurar', 'buscar', 'achar', 'falar com', 'contratar', 'indicacao de', 'conhece']);
+
+/** As frases da busca da rede: cada jeito de pedir com cada profissão ("preciso de eletricista", "falar com arquiteto"). */
+function frasesDaRede() {
+  return PROFISSOES_DA_BARRA.flatMap((p) => PEDIDOS_DE_PROFISSIONAL.map((pedido) => `${pedido} ${p}`));
+}
+
+// O jeito de o profissional dizer o que é ("sou pedreiro", "me cadastrar como eletricista"): leva ao cadastro dele.
+const SOU_PROFISSIONAL = Object.freeze(['sou', 'trabalho como', 'me cadastrar como', 'cadastrar como', 'sou um', 'sou uma']);
+
+/** As frases de "Sou profissional" com cada profissão da barra. */
+function frasesDoProfissional() {
+  return PROFISSOES_DA_BARRA.flatMap((p) => SOU_PROFISSIONAL.map((jeito) => `${jeito} ${p}`));
+}
 
 function congelarAcoes(acoes) {
   if (!acoes) return undefined;
@@ -223,7 +271,8 @@ function enderecoDa(fn) {
 
 function entrada(fn, grupo, extra = {}) {
   const tirar = new Set(TIRAR[fn.id] || []);
-  const sinonimos = [...new Set([...(fn.palavras || []), ...(SINONIMOS[fn.id] || [])])].filter((s) => !tirar.has(s));
+  const daRede = fn.id === 'profissionais' ? frasesDaRede() : fn.id === 'sou-profissional' ? frasesDoProfissional() : [];
+  const sinonimos = [...new Set([...(fn.palavras || []), ...(SINONIMOS[fn.id] || []), ...daRede])].filter((s) => !tirar.has(s));
   const regra = {};
   for (const campo of CAMPOS_DA_REGRA) if (fn[campo] !== undefined) regra[campo] = Array.isArray(fn[campo]) ? Object.freeze([...fn[campo]]) : fn[campo];
   return Object.freeze({
@@ -258,6 +307,23 @@ const EXTRAS = Object.freeze([
   { grupo: 'dinheiro', fn: { id: 'detalhar-calculadora', nome: 'Detalhar a obra', icone: 'balaoPergunta', rota: 'detalhar', criaObra: true, semObra: true, palavras: ['detalhar a conta da calculadora'] } },
   ...ASSUNTOS_DO_DETALHAR.map(([assunto, nome, , oQue]) => ({ grupo: 'dinheiro', fn: { id: `detalhar-${assunto}-calculadora`, nome, icone: 'balaoPergunta', rota: `detalhar-${assunto}`, criaObra: true, semObra: true, palavras: [`detalhar ${oQue} na calculadora`] } })),
   { grupo: 'mais', fn: { id: 'tijolos-planos', nome: 'Planos', icone: 'tijolos', rota: 'tijolos-planos', pagaTijolos: true, palavras: ['planos', 'plano', 'ver os planos', 'assinatura', 'assinar', 'plano mensal', 'plano anual', 'renovar o plano'] } },
+  // O caso real do dono (06/12/2026): "quero fazer só a área aqui de casa" abre o assistente já no assunto "Fazer só a
+  // área de lazer" (dados/ajuda.json). Atalho para um assunto da função 'assistente' (o mesmo ícone, como os Planos e
+  // o Comprar Tijolos usam o de Tijolos). "Só a área" vem sempre com "fazer", "medida", "calcular" ou "lazer", e "aqui
+  // de casa" com "área". A leitura junta as palavras em qualquer ordem, então "só a casa, sem área de lazer" também acha
+  // esta entrada; quem deixa essa frase na calculadora é a regra de js/nucleo/intencao.js (pede "só a área").
+  { grupo: 'mais', fn: { id: 'duvida-so-uma-area', nome: 'Como fazer só a área de lazer', icone: 'duvida', rota: 'assistente-so-area-de-lazer', palavras: ['quero fazer so a area', 'fazer so a area', 'so a area de lazer', 'fazer so a area de lazer', 'so a medida da area', 'calcular so a area', 'medida so da area', 'colocar so a medida da area', 'por so a medida da area', 'area aqui de casa', 'area de lazer aqui de casa', 'fazer a area aqui de casa', 'area aqui em casa', 'area de lazer aqui em casa', 'area la de casa',
+    // conferência de 07/12/2026: a casa dele, a da minha casa, a casa pronta ou que já existe, com lazer, piscina ou gourmet
+    'area de lazer da minha casa', 'area de lazer na minha casa', 'lazer da minha casa', 'area de lazer da casa dele', 'area de lazer da casa dela',
+    'casa pronta area de lazer', 'casa ja existe area de lazer', 'casa ja existe piscina', 'casa ja existe area gourmet', 'casa pronta piscina',
+    'casa pronta area gourmet', 'piscina na minha casa', 'area gourmet na minha casa', 'ja tenho a casa area de lazer'] } },
+  // As quatro dúvidas do roteiro (conferência de 07/12/2026), cada uma já no assunto do banco de respostas, como a de
+  // cima (o mesmo ícone de dúvida). As palavras pedem a pergunta inteira ("o que é", "como meço", "de verdade"),
+  // para "padrão médio" numa frase de obra, "meus tijolos" e "comprar tijolos" seguirem com as entradas de antes.
+  { grupo: 'mais', fn: { id: 'duvida-medir-parede', nome: 'Como medir a parede', icone: 'duvida', rota: 'assistente-medir-parede', palavras: ['como medir a parede', 'como meco a parede', 'como mede a parede', 'como medir parede', 'medir a parede', 'medida da parede', 'altura da parede', 'area da parede', 'tamanho da parede'] } },
+  { grupo: 'mais', fn: { id: 'duvida-padrao', nome: 'O que é o padrão de acabamento', icone: 'duvida', rota: 'assistente-calc-padrao', palavras: ['o que e padrao', 'o que e o padrao', 'o que e padrao medio', 'o que e padrao simples', 'o que e padrao alto', 'o que e padrao de acabamento', 'diferenca entre os padroes', 'qual a diferenca dos padroes', 'qual padrao escolher'] } },
+  { grupo: 'mais', fn: { id: 'duvida-preco', nome: 'O preço da conta é de verdade?', icone: 'duvida', rota: 'assistente-calc-resultado', palavras: ['preco e de verdade', 'preco de verdade', 'valor de verdade', 'valor e de verdade', 'preco e real', 'valor e real', 'preco real', 'preco esta certo', 'preco ta certo', 'valor esta certo', 'o que e preco de exemplo'] } },
+  { grupo: 'mais', fn: { id: 'duvida-tijolos', nome: 'O que são os Tijolos do app', icone: 'duvida', rota: 'assistente-tijolos', palavras: ['o que sao tijolos', 'o que sao os tijolos', 'o que e tijolos', 'o que e tijolo', 'o que sao tijolos do app', 'o que e tijolos do app', 'o que e tijolo do app', 'para que serve os tijolos', 'para que servem os tijolos', 'pra que serve tijolos', 'como funcionam os tijolos', 'como funciona os tijolos'] } },
   { grupo: 'mais', fn: { id: 'tijolos-comprar', nome: 'Comprar Tijolos do app', icone: 'tijolos', rota: 'tijolos-comprar', pagaTijolos: true, palavras: ['comprar tijolos do app', 'comprar tijolo do app', 'comprar creditos', 'comprar credito', 'recarga', 'recarregar', 'colocar credito', 'mais tijolos do app'] } },
 ]);
 
@@ -295,13 +361,22 @@ export const COMANDOS = Object.freeze([
   ...GRUPOS.map(entradaDoGrupo),
 ]);
 
+// Frases que são de "Meu perfil" só enquanto a rede de profissionais está desligada (o MVP): com a chave 'rede' ligada,
+// "sou profissional" e "sou pedreiro" levam ao cadastro de profissional ('sou-profissional'), que tem as mesmas frases.
+const SO_SEM_A_REDE = Object.freeze({ perfil: Object.freeze(['sou profissional', 'sou pedreiro']) });
+
 /**
- * O índice só com as funções ligadas nesta instalação (a Planta 3D sai com a chave desligada).
+ * O índice só com as funções ligadas nesta instalação (a Planta 3D e a rede de profissionais saem com a chave
+ * desligada). Com a rede ligada, as frases de SO_SEM_A_REDE saem de "Meu perfil" (ficam com o cadastro de profissional).
  * @param {(parte: string) => boolean} ligada js/instalacao.js, parteLigada
  */
 export function comandosLigados(ligada) {
   const liga = typeof ligada === 'function' ? ligada : () => true;
-  return COMANDOS.filter((c) => !c.parte || liga(c.parte));
+  const comRede = liga('rede') === true;
+  return COMANDOS.filter((c) => !c.parte || liga(c.parte)).map((c) => {
+    const tirar = comRede ? SO_SEM_A_REDE[c.chave] : null;
+    return tirar ? Object.freeze({ ...c, sinonimos: Object.freeze(c.sinonimos.filter((t) => !tirar.includes(t))) }) : c;
+  });
 }
 
 /** A entrada pela chave (ou null). */
@@ -330,6 +405,8 @@ export const EXEMPLOS_DA_BARRA = Object.freeze([
   Object.freeze({ texto: 'Ver o cronograma', precisa: 'cronograma' }),
   Object.freeze({ texto: 'Notas fiscais', precisa: 'fiscal' }),
   Object.freeze({ texto: 'Calcular uma obra', precisa: 'calculadora' }),
+  // Conferência de 07/12/2026: a ajuda à vista na primeira tela ("um itemzinho lá do lado" do pedido do dono).
+  Object.freeze({ texto: 'Tirar uma dúvida', precisa: 'assistente' }),
   Object.freeze({ texto: 'Minhas obras', precisa: 'obras' }),
   Object.freeze({ texto: 'Ver meus Tijolos', precisa: 'tijolos' }),
 ]);

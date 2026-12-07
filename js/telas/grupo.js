@@ -70,6 +70,8 @@ export function destinoDaFuncao(fn, c) {
   // Parte desligada na instalação (a Planta 3D fora do MVP): não aparece em grupo nenhum.
   if (fn.parte && !parteLigada(fn.parte)) return null;
   if (fn.rota) {
+    // A rede de profissionais é da pessoa: só com conta e fora do "ver como" (no "ver como" a tela mostra a obra).
+    if (fn.rede && (sessao.emVerComo() || !(c.foraDaObra && c.foraDaObra.conta))) return null;
     if (fn.criaObra && !c.criaObra) return null;
     // Só sem obra aberta (a conversa "Detalhar a obra" da calculadora; com obra, vale a da obra).
     if (fn.semObra && c.daObra && c.daObra.obra) return null;

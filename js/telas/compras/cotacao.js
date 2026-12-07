@@ -30,6 +30,7 @@ import {
 } from './envio.js';
 import { fotosParaTela, miniaturas, acaoVerFoto, mandarComFotos, salvarAsFotos } from './fotos-do-pedido.js';
 import { campoComVoz } from '../voz.js';
+import { ladoComDuvida } from '../duvida.js';
 
 const SEM_ACESSO = 'Quem envia a cotação e vê as propostas é quem compra na obra.';
 
@@ -329,7 +330,7 @@ async function renderCotacao(ctx, _obra, cotacaoId) {
         <div class="acoes-lado">${botao({ rotulo: 'Cadastrar loja', href: `#${rota(ctx, 'nova', 'loja')}`, tipo: 'texto' })}${botao({ rotulo: 'Buscar fornecedor', href: `#${rota(ctx, 'buscar', 'loja')}`, tipo: 'texto' })}</div>
       </div>` : ''}
       ${daCotacao.length ? botao({ rotulo: 'Copiar a mensagem', acao: 'copiar-mensagem', icone: 'copiar', tipo: 'texto' }) : ''}
-    </div>`)}
+    </div>`, ladoComDuvida('', 'compras', { rotulo: 'a cotação e as propostas' }))}
     ${propostas.length ? secao('Propostas', html`<div class="pilha" data-resumo>
       ${resumo.menor ? html`<p class="compras-menor" data-menor-total>Menor preço: <strong class="dinheiro">${dinheiro(resumo.menor.total)}</strong> · ${resumo.menor.lojaNome || 'loja'} (${resumo.menor.origem})${resumo.menor.simulado ? html` ${selo('simulacao')}` : ''}</p>` : ''}
       ${resumo.ofertas.map((o) => cartaoDaOferta(ctx, o, resumo.menor, cotacao, propostas.find((p) => p.id === o.proposta)))}

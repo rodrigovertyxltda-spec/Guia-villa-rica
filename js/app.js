@@ -28,7 +28,8 @@ export const EXEMPLO_PELA_OBRA = 'obra';
 export const AREAS = Object.freeze([
   'inicio', 'entrar', 'obra', 'compras', 'mensagens', 'fotos', 'equipe', 'revisoes', 'pessoas',
   'fechamento', 'fiscal', 'documentos', 'vida', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
-  'fontes', 'estilos', 'detalhar',
+  'fontes', 'estilos', 'detalhar', 'assistente', 'boas-vindas', 'perfil',
+  'rede', 'consulta-online', 'profissional',
 ]);
 
 /** Abas da barra de baixo da obra. `areas`: arquivos de js/telas/ cujas rotas acendem a aba. */
@@ -104,6 +105,37 @@ let carregado = null;
 const elTopo = () => document.getElementById('topo');
 const elTela = () => document.getElementById('tela');
 const elBarra = () => document.getElementById('barra');
+
+// A última frase mandada pela barra de baixo ("preciso de um eletricista"): quando a barra abre a busca da rede
+// (Marco 6), a busca recebe a frase para ler a profissão. Só fica alguns minutos e só vale para essa rota.
+const ROTA_DA_BUSCA_DA_REDE = 'profissionais';
+const VALIDADE_DA_FRASE_MS = 5 * 60 * 1000;
+let fraseDaBarra = null; // { texto, em }
+
+function guardarFraseDaBarra(barra) {
+  if (barra.dataset.guardaFrase) return;
+  barra.dataset.guardaFrase = '1';
+  // Antes da barra ler (fase de captura): a barra limpa o campo quando abre a tela.
+  barra.addEventListener('submit', (evento) => {
+    const campo = evento.target && evento.target.elements ? evento.target.elements.mensagem : null;
+    const texto = campo && typeof campo.value === 'string' ? campo.value.trim() : '';
+    if (texto) fraseDaBarra = { texto: texto.slice(0, 300), em: performance.now() };
+  }, true);
+}
+
+/** Abre a rota pedida pela barra; a busca da rede leva junto a frase que a pessoa mandou. */
+function irPelaBarra(ir, rota) {
+  const frase = fraseDaBarra && performance.now() - fraseDaBarra.em < VALIDADE_DA_FRASE_MS ? fraseDaBarra.texto : '';
+  fraseDaBarra = null;
+  if (rota !== ROTA_DA_BUSCA_DA_REDE || !frase) {
+    ir(rota);
+    return;
+  }
+  import('./telas/rede.js')
+    .then((m) => m.buscarPelaBarra(frase))
+    .catch((erro) => console.error('Não deu para levar a frase para a busca:', erro))
+    .finally(() => ir(rota));
+}
 const elApp = () => document.getElementById('app');
 
 /** Esconde a barra de baixo (as abas da obra ou a barra "como o WhatsApp"). */
@@ -270,7 +302,8 @@ let destinoDepoisDeEntrar = null;
 const pilha = [];
 
 function rotaDoEndereco() {
-  const bruto = location.hash.replace(/^#/, '');
+  // O que vem depois do "?" é da tela (o assistente lê "?sobre=<assunto>&volta=<rota>"); a rota é o que vem antes.
+  const bruto = location.hash.replace(/^#/, '').split('?')[0];
   return FORMATO_ROTA.test(bruto) ? (bruto || 'inicio') : null;
 }
 
@@ -421,6 +454,16 @@ async function navegar(opcoes = {}) {
     //     Uma conferência por conta e por dia; a porta das ações com custo confere de novo antes de gastar.
     await creditarCiclosDoDia(sessao.contaAtivaId());
     if (minhaVez !== vez) return;
+    // 3c. Início do app (docs/inicio-do-app.md, seção 2, passo 6): a escolha das boas-vindas feita antes de a conta
+    //     existir vale uma vez (o tipo na calculadora, a obra de exemplo ou a obra nova, que toma o lugar da tela de
+    //     sempre); e a conferência do perfil de quem já usa, uma vez por conta, sem segurar a tela.
+    const depoisDaEscolha = await escolhaDasBoasVindas(rota);
+    conferirPerfil();
+    if (minhaVez !== vez) return;
+    if (depoisDaEscolha && depoisDaEscolha !== rota) {
+      substituir(depoisDaEscolha);
+      return;
+    }
   }
 
   let achada = acharRota(rota);
@@ -435,7 +478,19 @@ async function navegar(opcoes = {}) {
     return;
   }
 
-  // 5. Sem conta: só as rotas públicas abrem (entrar, convite).
+  // 4b. Boas-vindas (docs/inicio-do-app.md, seção 2, passo 4): só no aparelho que nunca as viu, sem conta nem obra,
+  //     aberto pela tela inicial, depois do código, do aviso do iPhone e da conta inicial (com ela, não há boas-vindas:
+  //     critério 27). Quem decide é js/nucleo/perfil.js (precisaDasBoasVindas). A tela de entrar de hoje vem depois.
+  if (!sessao.contaAtivaId()) {
+    const boasVindas = await rotaDasBoasVindas(instalacao, rota);
+    if (minhaVez !== vez) return;
+    if (boasVindas && rota !== boasVindas) {
+      substituir(boasVindas);
+      return;
+    }
+  }
+
+  // 5. Sem conta: só as rotas públicas abrem (entrar, convite, boas-vindas).
   if ((!achada || !achada.def.publica) && !sessao.contaAtivaId()) {
     if (rota !== 'inicio' && rota !== 'entrar') destinoDepoisDeEntrar = rota;
     substituir('entrar');
@@ -511,6 +566,7 @@ async function navegar(opcoes = {}) {
   trocarRaiz(raiz, rolagem);
   if (opcoes.manterRolagem) devolverFoco(foco);
   marcarPronta(rota, minhaVez);
+  perguntasNaTela(rota, minhaVez, Boolean(opcoes.manterRolagem));
 }
 
 // Redesenho da mesma tela: o campo em que a pessoa estava continua com o foco (e o teclado do celular não fecha).
@@ -559,6 +615,64 @@ function contaInicialPendente(instalacao) {
       .finally(() => { entradaInicial = null; });
   }
   return entradaInicial;
+}
+
+// ───────────────────────── início do app (docs/inicio-do-app.md) ─────────────────────────
+// As peças moram em js/telas/boas-vindas.js e js/perfil.js (já carregadas com as telas). Carregadas aqui sem travar a
+// partida: se uma delas não abrir, a primeira abertura segue a de antes (código, conta inicial, tela de entrar).
+// Depois da primeira carga o módulo fica guardado: o redesenho da mesma tela (ctx.atualizar) passa pelo passo 3c sem
+// esperar um import() de novo, que custaria uma volta do navegador e deixaria o redesenho chegar depois do que a
+// pessoa já digitou.
+const modulosDoInicio = new Map();
+
+async function moduloDoInicio(caminho) {
+  if (modulosDoInicio.has(caminho)) return modulosDoInicio.get(caminho);
+  try {
+    const m = await import(caminho);
+    modulosDoInicio.set(caminho, m);
+    return m;
+  } catch {
+    return null; // carregarTelas já avisou no console
+  }
+}
+
+/** Passo 4: 'boas-vindas' quando este aparelho precisa delas agora; senão null. */
+async function rotaDasBoasVindas(instalacao, rota) {
+  const m = await moduloDoInicio('./telas/boas-vindas.js');
+  return m && typeof m.rotaDaPrimeiraAbertura === 'function' ? m.rotaDaPrimeiraAbertura(instalacao, rota) : null;
+}
+
+/** Passo 6: aplica uma vez a escolha guardada nas boas-vindas; devolve a rota do destino que não é a tela inicial. */
+async function escolhaDasBoasVindas(rota) {
+  const m = await moduloDoInicio('./telas/boas-vindas.js');
+  if (!m || typeof m.aplicarEscolhaGuardada !== 'function') return null;
+  try {
+    return await m.aplicarEscolhaGuardada(rota);
+  } catch (erro) {
+    console.warn('A escolha das boas-vindas não foi aplicada agora:', erro);
+    return null;
+  }
+}
+
+/**
+ * As perguntas da hora certa nas telas que ainda não as chamam (js/telas/perguntas-nas-telas.js, provisório até a
+ * junção ligar a calculadora, a tela inicial e "Obras em que trabalho"). Não espera.
+ */
+function perguntasNaTela(rota, minhaVez, redesenho) {
+  moduloDoInicio('./telas/perguntas-nas-telas.js')
+    .then((m) => (m && typeof m.ligarNaTela === 'function' && minhaVez === vez ? m.ligarNaTela({ rota, tela: elTela(), vez: minhaVez, redesenho }) : null))
+    .catch((erro) => console.warn('Perguntas da hora certa:', erro));
+}
+
+/** A conferência do perfil de quem já usa o app (seção 3.4), uma vez por conta. Não espera. */
+function conferirPerfil() {
+  moduloDoInicio('./perfil.js')
+    .then((m) => {
+      // A equipe também ensina o perfil (o convite aceito que chega com o app aberto): uma vigia só, ligada aqui.
+      if (m && typeof m.vigiarEquipe === 'function') m.vigiarEquipe();
+      return m && typeof m.conferirUmaVez === 'function' ? m.conferirUmaVez() : null;
+    })
+    .catch((erro) => console.warn('Conferência do perfil:', erro));
 }
 
 // Enquanto o pacote de conteúdo entra pela primeira vez (pode levar alguns segundos em rede lenta), a tela diz
@@ -779,7 +893,8 @@ async function desenharCasca() {
   // "Ver como" é do titular de verdade (o cadastro real da conta na obra): quem entrou por convite não troca de pessoa.
   const podeVerComo = naObra && Boolean(perm.atuante.eu && perm.atuante.eu.papel === 'titular');
   const noInicio = rota === 'inicio';
-  const semCasca = Boolean(def && def.semCabecalho);
+  // semCabecalho: true, ou uma função da conta (as boas-vindas ficam sem cabeçalho só enquanto não há conta).
+  const semCasca = Boolean(def && (typeof def.semCabecalho === 'function' ? def.semCabecalho({ conta: perm.conta || null }) : def.semCabecalho));
   const titulo = atual.tituloProprio || (def ? def.titulo : marca.NOME);
   // exemplo: 'obra' → a marca depende da obra (obra do pacote sem tabela de preços não tem número de exemplo).
   const marcaDeExemplo = def && def.exemplo === EXEMPLO_PELA_OBRA ? obraUsaExemplo(perm.obra) : (def ? def.exemplo : false);
@@ -870,7 +985,8 @@ async function desenharCasca() {
       barra.setAttribute('aria-label', 'Escrever, falar, foto ou anexo');
       barra.dataset.barraDe = chave;
       try {
-        def.barraDeBaixo(barra, { rota, obraId, ir });
+        guardarFraseDaBarra(barra);
+        def.barraDeBaixo(barra, { rota, obraId, ir: (destino) => irPelaBarra(ir, destino) });
       } catch (erro) {
         console.error('Erro ao desenhar a barra de baixo:', erro);
       }

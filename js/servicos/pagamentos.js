@@ -19,7 +19,7 @@ import {
   tijolosDoPlano, plantasDoPlano, planoVigente, planoAVenda, pacoteDaTabela, creditoDoPedido, precoDoPedido, PERIODOS,
   montarPedido, assinaturaDoPedido, inicioDoPedido, planoPertoDoFim, situacaoDoPlano, movimento as montarMovimento, separarSaldo,
   TEXTO_LIBERADO_POR_SENHA, idDoCredito, alvoDoCiclo, itemForaDaTabela, motivoDoCreditoDoPlano, NOMES_DOS_TIPOS, tijolosVencem,
-  fimDoCicloDoPedido,
+  fimDoCicloDoPedido, partesDoPedido, creditoDaParte, nomeDoPacote,
 } from '../nucleo/tijolos.js';
 import { liberacaoValida, consegueConferir, conferirSenha, lerTentativas, esperaRestante, aposErro, ancorarEspera } from '../nucleo/liberacao.js';
 import { lerInstalacao } from '../instalacao.js';
@@ -68,8 +68,9 @@ export async function planos() {
 
 /**
  * Tijolos do app avulsos que dá para comprar, como estão em dados/tijolos.json (lista "pacotes").
- * @returns {Promise<{id: string, tijolos: number, preco: number|null, rotulo: string, pagamento: string[], sugerido: true}[]>}
- *   pagamento: como o pacote pode ser pago quando o pagamento de verdade for ligado ('pix', 'cartao').
+ * @returns {Promise<{id: string, tijolos: number, preco: number|null, rotulo: string, nome: string, pagamento: string[], sugerido: true}[]>}
+ *   pagamento: como o pacote pode ser pago quando o pagamento de verdade for ligado ('pix', 'cartao');
+ *   nome: o nome curto, sem o "dá N cotações" do rótulo (regras.nomeDoPacote).
  */
 export async function avulsos() {
   const tabela = await tabelaDeTijolos();
@@ -80,6 +81,7 @@ export async function avulsos() {
       tijolos,
       preco: p.preco ?? null,
       rotulo: p.rotulo || `${tijolos} ${NOMES_DOS_TIPOS.compra}`,
+      nome: nomeDoPacote(p),
       pagamento: Array.isArray(p.pagamento) ? p.pagamento.filter((m) => MEIOS.some((meio) => meio.id === m)) : [],
       sugerido: true,
     };
@@ -158,9 +160,10 @@ export async function liberacaoDisponivel() {
 /**
  * Monta o pedido de Tijolos avulsos ou de plano, com o que a tabela diz. Não grava nada e não cobra nada:
  * é o que a tela mostra no resumo (o que é, valor sugerido, conta que recebe) antes do pagamento.
- * @param {{tipo: 'pacote'|'plano', item: string, periodo?: 'mensal'|'anual'}} escolha
- *   tipo 'pacote': Tijolos avulsos (item = id de um dos avulsos()); tipo 'plano': item = 'obra' (só plano à venda;
- *   sem período, vale 'mensal').
+ * @param {{tipo: 'pacote'|'pacotes'|'plano', item?: string, itens?: {item: string, vezes: number}[], periodo?: 'mensal'|'anual'}} escolha
+ *   tipo 'pacote': Tijolos avulsos (item = id de um dos avulsos()); tipo 'pacotes': vários avulsos numa compra só
+ *   (itens, como regras.compraQueCobre devolve); tipo 'plano': item = 'obra' (só plano à venda; sem período, vale
+ *   'mensal').
  * @returns {Promise<{ok: true, motivo: null, id: string, tipo: 'pacote'|'plano', item: string, periodo: 'mensal'|'anual'|null,
  *   rotulo: string, tijolos: number, preco: number|null, dias: number|null, incluso: string[], sugerido: true,
  *   conta: string, contaNome: string, criadoEm: string, disponivel: boolean, meios: object[]}
@@ -208,14 +211,17 @@ function recusa(motivo, espera = 0) {
 }
 
 function comprovanteDe(pedido, base, conta, movimento, assinatura, saldo) {
+  // Vários pacotes numa compra só: o movimento é o do primeiro pacote; o comprovante mostra a compra inteira.
+  const varios = base.tipo === 'pacotes';
   return {
     pedido: pedido.id,
     tipo: base.tipo,
     item: base.item,
     periodo: base.periodo,
     rotulo: base.rotulo,
-    tijolos: movimento.quantidade,
-    preco: movimento.pedido ? movimento.pedido.preco : base.preco,
+    tijolos: varios ? base.tijolos : movimento.quantidade,
+    preco: varios ? base.preco : (movimento.pedido ? movimento.pedido.preco : base.preco),
+    ...(varios ? { itens: base.itens.map((x) => ({ ...x })) } : {}),
     conta: conta.id,
     contaNome: conta.nome || '',
     liberacao: 'senha',
@@ -230,6 +236,7 @@ function comprovanteDe(pedido, base, conta, movimento, assinatura, saldo) {
 // O crédito do pedido (no plano, o do ciclo 1) e, no plano, a assinatura, em UMA transação. Só grava se o movimento
 // deste pedido ainda não existe no banco (conferido dentro da mesma transação). Devolve { gravou, linha, assinatura }.
 async function gravarPedido(conta, pedidoId, base, liberacao, tabela) {
+  if (base.tipo === 'pacotes') return gravarPacotes(conta, pedidoId, base, liberacao, tabela);
   const hoje = tempo.diaLocal();
   // A conta é lida de novo aqui para a assinatura entrar no documento como ele está agora. Renovar o mesmo plano
   // que ainda vale soma o prazo novo ao fim do atual (assinaturaDoPedido); outro plano substitui o atual.
@@ -268,6 +275,39 @@ async function gravarPedido(conta, pedidoId, base, liberacao, tabela) {
   return { gravou: gravado.gravou, linha, assinatura };
 }
 
+// Vários pacotes numa compra só (a compra que cobre o que falta para uma consulta): um crédito de 'compra' por pacote,
+// igual ao de comprar cada pacote sozinho (o mesmo `pedido` e o mesmo rótulo no extrato), todos na MESMA transação.
+// O primeiro crédito é a marca: só grava se ele ainda não existe (duas abas, ou dois toques, gravam uma vez só).
+async function gravarPacotes(conta, pedidoId, base, liberacao, tabela) {
+  const partes = partesDoPedido(base, tabela);
+  if (!partes.length) return { gravou: false, linha: null, assinatura: null, invalido: true };
+  const criadoEm = tempo.agora();
+  const linhas = partes.map((parte, i) => {
+    const { id, alvo } = creditoDaParte(pedidoId, i + 1);
+    return montarMovimento({
+      id,
+      conta: conta.id,
+      obra: null,
+      tipo: 'compra',
+      acao: null,
+      quantidade: parte.tijolos,
+      liberacao,
+      pedido: { tipo: 'pacote', item: parte.item, preco: parte.preco },
+      motivo: parte.rotulo,
+      alvo,
+      quemNome: conta.nome || '',
+      criadoEm,
+    });
+  });
+  const [primeira, ...resto] = linhas;
+  const gravado = await dados.gravarComMarca(
+    { colecao: 'tijolos', doc: primeira },
+    resto.map((doc) => ({ colecao: 'tijolos', doc })),
+    (existente) => !existente || existente.removido === true,
+  );
+  return { gravou: gravado.gravou, linha: primeira, assinatura: null };
+}
+
 /**
  * Libera um pedido com a senha de liberação. Com a senha certa: credita os Tijolos do app do pedido e, no plano,
  * grava a assinatura (30 dias no mensal, 365 no anual, a partir de hoje; renovando o mesmo plano que ainda vale, a
@@ -282,7 +322,11 @@ async function gravarPedido(conta, pedidoId, base, liberacao, tabela) {
  * ('senha-errada'); houve cinco erros seguidos e ainda não passaram 30 segundos ('espere', com `espera` em segundos).
  * Quantos Tijolos do app entram e o valor vêm sempre da tabela, nunca do pedido que a tela devolveu.
  * O mesmo pedido só credita UMA vez: liberar de novo devolve ok: true, repetido: true e o movimento que já existia.
- * @param {{id: string, tipo: 'pacote'|'plano', item: string, periodo?: 'mensal'|'anual'|null, conta?: string}} pedido o que pedir() devolveu
+ * Pedido 'pacotes' (vários pacotes numa compra só): uma senha libera todos; entra um crédito de 'compra' por pacote
+ * (o primeiro com o id e a chave de sempre, os outros com creditoDaParte), na mesma transação; `movimento` é o do
+ * primeiro pacote e o comprovante traz a compra inteira (tijolos e preco somados, `itens`).
+ * @param {{id: string, tipo: 'pacote'|'pacotes'|'plano', item?: string, itens?: {item: string, vezes: number}[],
+ *   periodo?: 'mensal'|'anual'|null, conta?: string}} pedido o que pedir() devolveu
  * @param {string} senha como foi digitada (o app tira os espaços das pontas e passa para minúsculas)
  * @returns {Promise<{ok: boolean, motivo: null|'senha-errada'|'espere'|'indisponivel'|'sem-conta'|'item-fora-da-tabela'|'item-desconhecido',
  *   espera: number, repetido: boolean, movimento: object|null,

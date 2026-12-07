@@ -4,6 +4,7 @@
 
 import { html, botao, campo, logo, selo, nota, focar, celular as formatarCelular } from '../ui.js';
 import * as auth from '../servicos/auth.js';
+import { avisarEntrou } from '../perfil.js';
 import { NOME, COMPLEMENTO } from '../marca.js';
 
 const PERFIS = [
@@ -101,6 +102,8 @@ async function render(ctx) {
         desenhar();
         return;
       }
+      // O cadastro se completa com o uso (junção do MVP, etapa B): o nome digitado aqui vai para o perfil.
+      avisarEntrou(r.conta, 'nome');
       ctx.ir(ctx.depoisDeEntrar());
     },
     'pelo-numero': () => {
@@ -140,6 +143,7 @@ async function render(ctx) {
         return;
       }
       if (r.conta) {
+        avisarEntrou(r.conta, 'celular');
         ctx.ir(ctx.depoisDeEntrar());
         return;
       }
@@ -162,6 +166,7 @@ async function render(ctx) {
         if (entradaNome) entradaNome.value = nome;
         return;
       }
+      avisarEntrou(r.conta, 'celular');
       ctx.ir(ctx.depoisDeEntrar());
     },
   });

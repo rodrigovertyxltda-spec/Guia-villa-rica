@@ -1,0 +1,207 @@
+/* Início do app (docs/inicio-do-app.md): a tela de boas-vindas, a pergunta rápida da hora certa, a sugestão de um
+   toque e "Meu perfil". Só as variáveis de css/base.css (cara nova "cimento e petróleo"); nenhuma cor escrita aqui.
+   Celular primeiro: 360 e 390 px, alvos de 48 px, dois temas. */
+
+/* ───────── boas-vindas ───────── */
+/* O alto é curto (o nome numa linha, com o "Pular" no canto): na tela de 360 × 640 o "Pular" e as primeiras
+   opções ficam à vista sem rolar. */
+.bv { gap: var(--e3); padding-top: var(--e2); }
+.bv-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); min-width: 0; }
+.bv-marca { display: flex; align-items: center; flex-wrap: wrap; gap: var(--e1) var(--e2); min-width: 0; }
+.bv-marca .logo { height: 28px; width: auto; }
+.bv-marca h1 { font-size: 1.2rem; margin: 0; }
+.bv-marca .selos { display: flex; }
+.bv-pular { flex: 0 0 auto; min-width: var(--alvo); }
+.bv-textos { display: flex; flex-direction: column; gap: var(--e1); }
+.bv-frase {
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--texto);
+}
+.bv-linha { color: var(--texto-2); font-size: var(--letra-p); }
+.bv-pergunta { display: flex; flex-direction: column; gap: var(--e2); }
+.bv-pergunta > h2 { font-size: 1.1rem; }
+.bv-opcoes { display: grid; gap: var(--e2); margin: 0; padding: 0; list-style: none; }
+.bv-opcao { min-height: 60px; width: 100%; }
+.bv-opcao .azulejo { width: 40px; height: 40px; border-radius: 12px; }
+.bv-opcao .azulejo .icone { width: 26px; height: 26px; }
+
+/* "Só uma área" e "Uma reforma": o título e os botões de cada uma na mesma tela (um toque por caminho). */
+.bv-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3);
+  border: 2px solid var(--borda);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--texto);
+}
+.bv-grupo-topo { display: flex; align-items: center; gap: var(--e3); font-weight: 600; }
+.bv-grupo-topo .azulejo { width: 40px; height: 40px; border-radius: 12px; }
+.bv-grupo-topo .azulejo .icone { width: 26px; height: 26px; }
+/* O título do grupo como botão: leva à calculadora no lugar mais geral ("Reforma de quê?", "Outra"). */
+.bv-grupo-botao {
+  width: 100%;
+  min-height: var(--alvo);
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-botao);
+  background: none;
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--letra);
+  font-weight: 600;
+  text-align: left;
+}
+.bv-grupo-botao .bv-grupo-nome { flex: 1 1 auto; min-width: 0; }
+.bv-grupo-seta { display: flex; color: var(--texto-2); }
+.bv-grupo-botao:hover .bv-grupo-nome { text-decoration: underline; text-underline-offset: 3px; }
+.bv-grupo-botao[aria-pressed='true'] .bv-grupo-nome { color: var(--sel-texto); text-decoration: underline; text-underline-offset: 3px; }
+.bv-escolhas { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.bv-escolha {
+  flex: 1 1 calc(50% - var(--e2));
+  min-height: var(--alvo);
+  min-width: 0;
+  padding: var(--e2) var(--e3);
+  border: 2px solid var(--borda);
+  border-radius: var(--raio-botao);
+  background: var(--painel-2);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--letra);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.bv-escolha:hover { background: var(--sel-fundo); }
+.bv-escolha[aria-pressed='true'],
+.bv-opcao[aria-pressed='true'] { border-color: var(--sel-borda); background: var(--sel-fundo); color: var(--sel-texto); }
+
+/* ───────── pergunta rápida e sugestão de um toque ───────── */
+.pr {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--painel);
+  color: var(--texto);
+  min-width: 0;
+}
+/* Discreta: o cartão "Isso é para a sua obra ou para um cliente?", embaixo do resultado, sem chamar atenção. */
+.pr-discreta { background: var(--painel-2); border-color: transparent; }
+.pr-texto { font-size: 1.05rem; line-height: 1.3; outline: none; }
+.pr-texto:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.pr-porque { color: var(--texto-2); font-size: var(--letra-p); margin-top: calc(-1 * var(--e2)); }
+.pr-botoes { display: flex; flex-direction: column; gap: var(--e2); }
+.pr-botoes .botao { width: 100%; justify-content: flex-start; text-align: left; }
+.pr-botoes .botao > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pr-botoes .botao small { font-weight: 400; font-size: var(--letra-p); color: var(--texto-2); }
+.pr-lado { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.pr-lado > .botao { flex: 1 1 120px; }
+/* Lista que rola (os 27 estados, os ofícios): cada item com 48 px. */
+.pr-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(50vh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.pr-lista > li + li { border-top: 1px solid var(--linha); }
+.pr-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--alvo);
+  padding: var(--e2) var(--e4);
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--letra);
+  text-align: left;
+}
+.pr-item:hover { background: var(--painel-2); }
+/* A opção que o perfil já tem (Meu perfil, "Mudar"): marcada sem depender só da cor. */
+.pr-item[aria-current='true'],
+.pr-botoes .botao[aria-current='true'] { border-color: var(--sel-borda); background: var(--sel-fundo); color: var(--sel-texto); font-weight: 700; }
+.pr-item[aria-current='true']::after,
+.pr-botoes .botao[aria-current='true']::after { content: '✓'; margin-left: auto; padding-left: var(--e2); }
+.pr-item:focus-visible { outline-offset: -3px; }
+.pr-agora-nao { align-self: flex-start; }
+.pr-feito { color: var(--texto-2); font-size: var(--letra-p); }
+
+/* Compacta: a sugestão na linha de Meu perfil, sem a moldura do cartão. */
+.pr-compacta { padding: 0; background: none; border: 0; gap: var(--e2); }
+.pr-compacta .pr-texto { font-size: var(--letra); }
+.sg-linha { color: var(--texto-2); font-size: var(--letra-p); margin-top: calc(-1 * var(--e2)); }
+
+/* ───────── Meu perfil ───────── */
+.mp-campos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.mp-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3) 0;
+  border-top: 1px solid var(--linha);
+}
+.mp-campo:first-child { border-top: 0; padding-top: 0; }
+.mp-cabeca { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--e2); }
+.mp-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 160px; }
+.mp-rotulo { color: var(--texto-2); font-size: var(--letra-p); }
+.mp-valor { font-weight: 700; overflow-wrap: anywhere; }
+.mp-origem { color: var(--texto-2); font-size: var(--letra-pp); }
+.mp-acoes { display: flex; flex-wrap: wrap; gap: var(--e1); }
+.mp-acoes > .botao { min-height: var(--alvo); }
+/* "O que falta": discreto (título menor, na cor do texto de apoio). */
+.mp-secao-falta .secao-topo h2 { font-size: var(--letra); font-weight: 600; color: var(--texto-2); }
+.mp-falta { display: flex; flex-direction: column; gap: 0; }
+.mp-falta-linha { display: flex; flex-direction: column; gap: var(--e2); padding: var(--e2) 0; border-top: 1px solid var(--linha); }
+.mp-falta-linha:first-child { border-top: 0; }
+.mp-falta-linha > .mp-falta-item { border-top: 0; padding: 0; }
+.mp-editor:not([hidden]) { padding-top: var(--e2); }
+.mp-falta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--alvo);
+  padding: var(--e2) 0;
+  border: 0;
+  border-top: 1px solid var(--linha);
+  background: none;
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--letra);
+  text-align: left;
+}
+.mp-falta-item:first-child { border-top: 0; }
+.mp-falta-item > span:first-child { color: var(--acento); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.mp-falta-item small { color: var(--texto-2); font-size: var(--letra-p); }
+.mp-rodape { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e1); }
+.mp-formulario { display: flex; flex-direction: column; gap: var(--e2); }
+.mp-formulario .acoes-lado > .botao { flex: 1 1 120px; }
+
+/* ───────── calculadora sem medidas ───────── */
+/* "Sem medidas? Medir pela foto": uma linha discreta embaixo das medidas (achado da conferência da etapa B: o cartão
+   "Já tem as medidas?" empurrava o "Calcular" para baixo da dobra em 360 × 640). O link tem o alvo de 44 px. */
+.pnt-caixa[data-perguntas-nas-telas="sem-medida"] { margin: calc(-1 * var(--e1)) 0; }
+.pnt-sem-medida { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--e1); margin: 0; color: var(--texto-2); font-size: var(--letra-p); }
+.pnt-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--acao-texto);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

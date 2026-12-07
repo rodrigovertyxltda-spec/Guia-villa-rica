@@ -9,7 +9,7 @@
 // - Os textos para a pessoa ficam em TEXTOS_DA_IA (um lugar só).
 // Regra pura: sem tela, sem banco, sem rede, sem relógio (o dia de hoje vem de quem chama). Roda também no Node.
 
-import { normalizar, PADROES } from './modelo.js';
+import { normalizar, PADROES, UFS } from './modelo.js';
 import { ehDia, somarDias } from './datas.js';
 import { formatarQuantidade } from './dinheiro.js';
 import { interpretar, completar, prepararFrase, marcaDaMedida, MAXIMO_DE_PERGUNTAS } from './estimador.js';
@@ -1230,4 +1230,277 @@ export function validarPlanta(resposta) {
   }
   if (!lidas.length) return { ok: false, aviso: descartados ? TEXTOS_DA_IA.partesDescartadas : SEM_PREFERENCIA_DA_PLANTA, descartados };
   return { ok: true, preferencias, lidas, descartados, aviso: descartados ? TEXTOS_DA_IA.partesDescartadas : '' };
+}
+
+// ───────────────────────── Marco 6: o jeito de cobrar do profissional ─────────────────────────
+// O que VAI: o texto do profissional sem CPF, CNPJ, telefone, e-mail, chave Pix, número de registro, o nome dele e o
+// que vem depois de senha, código ou PIN. Os valores em dinheiro ficam: são o que a IA precisa ler.
+// O que VOLTA: só o campo "cobrancas"; cada forma de cobrar da lista fechada de dados/rede.json; cada valor precisa
+// estar escrito no texto (a IA nunca inventa preço) e dentro da faixa da forma; o resto sai.
+
+import {
+  textoParaIA as textoDoProfissionalSemContato, validarCobrancasDaIA as conferirCobrancasDaIA,
+  temContato as temContatoDoProfissional, LIMITES as LIMITES_DO_PROFISSIONAL,
+} from './profissionais.js';
+
+/** Textos desta leitura (a tela junta "Usei as regras do app." quando a IA não serviu). */
+export const TEXTOS_DO_CADASTRO_PROFISSIONAL = Object.freeze({
+  semTexto: 'Escreva ou fale como você cobra primeiro.',
+  semCobranca: 'A IA não achou no texto um jeito de cobrar com valor.',
+  semFormas: 'Não deu para abrir as formas de cobrar do app.',
+});
+
+/** Os únicos campos da resposta e de cada forma de cobrar. Campo a mais recusa a resposta (ou a forma). */
+export const CAMPOS_DO_CADASTRO_PROFISSIONAL = Object.freeze(['cobrancas']);
+export const CAMPOS_DA_COBRANCA_DA_IA = Object.freeze(['forma', 'valorMin', 'valorMax', 'percentual', 'percentualMax', 'aCombinar', 'observacao']);
+
+// "Me chamo …", "meu nome é …", "aqui é o …": o nome que a pessoa disse de si (mesmo que não seja o do cadastro) sai
+// antes de ir para a IA. Depois de "sou o/a", só sai palavra com letra maiúscula ("sou o pedreiro" fica).
+const APRESENTACAO = /((?:^|[^\p{L}])(?:me chamo|meu nome (?:é|e)|aqui (?:é|e) (?:o|a)|quem fala (?:é|e)(?: (?:o|a))?|pode me chamar de)\s+)([^.,;:!?\n]+)/giu;
+const APRESENTACAO_COM_MAIUSCULA = /((?:^|[^\p{L}])(?:eu )?sou (?:o|a)\s+)(\p{Lu}[\p{L}'’-]*(?:\s+(?:d[aeo]s?\s+)?\p{Lu}[\p{L}'’-]*){0,3})/gu;
+const PARA_O_NOME = new Set(['e', 'cobro', 'cobra', 'cobramos', 'faço', 'faco', 'fazemos', 'trabalho', 'trabalhamos', 'sou', 'tenho', 'atendo', 'moro', 'aqui', 'com', 'pra', 'para', 'no', 'na', 'em', 'meu', 'minha', 'o', 'a']);
+
+function semApresentacao(texto) {
+  let t = texto.replace(APRESENTACAO, (trecho, antes, resto) => {
+    const palavras = resto.split(/(\s+)/);
+    let tirou = 0;
+    let i = 0;
+    for (; i < palavras.length; i += 1) {
+      const p = palavras[i];
+      if (/^\s+$/.test(p) || !p) continue;
+      if (tirou >= 4 || PARA_O_NOME.has(p.toLocaleLowerCase('pt-BR')) || /\d/.test(p)) break;
+      tirou += 1;
+    }
+    if (!tirou) return trecho;
+    return `${antes}${REMOVIDO} ${palavras.slice(i).join('').trimStart()}`.trimEnd();
+  });
+  t = t.replace(APRESENTACAO_COM_MAIUSCULA, (trecho, antes) => `${antes}${REMOVIDO}`);
+  return t;
+}
+
+// Nomes de outras pessoas (clientes, vizinhos) também não vão: a IA aqui só lê as cobranças, então nenhum nome próprio
+// faz falta. Sai toda palavra com inicial maiúscula que não está no começo da frase (e as que vêm grudadas nela), toda
+// sequência de duas ou mais no começo da frase, e o que vem depois de Seu, Dona, Sr., Sra., Dr., Dra. e "cliente".
+// Ficam as palavras de cobrança (uma lista escrita "Valores: Diária 250, Empreitada a combinar" continua legível).
+// Nome de cidade também sai: a IA não devolve cidade.
+const MARCA_DE_NOME = '[nome]';
+const PALAVRA_DO_TEXTO = /\p{L}[\p{L}'’]*(?:-\p{L}[\p{L}'’]*)*/gu;
+const LIGA_NOME = new Set(['de', 'da', 'do', 'das', 'dos', "d'", 'e']);
+const ANTES_DO_NOME = new Set(['seu', 'dona', 'sr', 'sra', 'srta', 'dr', 'dra', 'doutor', 'doutora', 'senhor', 'senhora', 'cliente', 'clientes']);
+// Depois destes, mesmo em letra minúscula (a fala chega sem maiúscula: "a obra da dona maria").
+const ANTES_DO_NOME_FORTE = new Set(['dona', 'sr', 'sra', 'srta', 'dr', 'dra']);
+const NAO_E_NOME = new Set([
+  'cobro', 'cobra', 'cobramos', 'faco', 'fazemos', 'diaria', 'diarias', 'hora', 'horas', 'metro', 'metros', 'peca', 'pecas',
+  'ponto', 'pontos', 'projeto', 'projetos', 'empreitada', 'empreitadas', 'visita', 'visitas', 'mes', 'meses', 'mensal',
+  'mensalidade', 'obra', 'obras', 'servico', 'servicos', 'reais', 'real', 'mil', 'preco', 'precos', 'valor', 'valores',
+  'combinar', 'material', 'materiais', 'mao', 'administracao', 'percentual', 'porcentagem', 'cento', 'consulta',
+  'orcamento', 'laudo', 'vistoria', 'instalacao', 'manutencao', 'reforma', 'construcao', 'acompanhamento',
+]);
+
+// semAcento: a mesma de cima (sem acento e minúscula), usada também pelo filtro de nomes da rede.
+
+/** A palavra que começa em `i` abre uma frase? (início do texto, ou depois de . ! ? … : ; ou quebra de linha) */
+function abreFrase(texto, i) {
+  const antes = texto.slice(0, i).replace(/[\s"'“”‘’(\[«»•*–—-]+$/u, '');
+  return !antes || /[.!?…:;\n]$/u.test(antes);
+}
+
+function semNomesProprios(texto) {
+  const palavras = [...texto.matchAll(PALAVRA_DO_TEXTO)].map((m) => ({ p: m[0], i: m.index, fim: m.index + m[0].length, nome: false }));
+  const maiuscula = (w) => /^\p{Lu}\p{Ll}/u.test(w.p) && !NAO_E_NOME.has(semAcento(w.p));
+  const grudada = (a, b) => /^\s+$/u.test(texto.slice(a.fim, b.i));
+  const depoisDoTitulo = (k) => {
+    const a = palavras[k - 1];
+    if (!a || !ANTES_DO_NOME.has(semAcento(a.p))) return null;
+    return /^\.?\s+$/u.test(texto.slice(a.fim, palavras[k].i)) ? semAcento(a.p) : null;
+  };
+  for (let k = 0; k < palavras.length; k += 1) {
+    const w = palavras[k];
+    const titulo = depoisDoTitulo(k);
+    if (maiuscula(w)) {
+      // No começo da frase, sozinha, é só a primeira palavra ("Cobro 250…"); com outra grudada, é nome ("Maria Silva…").
+      const proxima = palavras[k + 1];
+      w.nome = Boolean(titulo) || !abreFrase(texto, w.i) || Boolean(proxima && grudada(w, proxima) && maiuscula(proxima));
+    } else if (titulo && ANTES_DO_NOME_FORTE.has(titulo) && !LIGA_NOME.has(semAcento(w.p)) && !PARA_O_NOME.has(semAcento(w.p))
+      && !NAO_E_NOME.has(semAcento(w.p))) {
+      // "dona maria silva": até 3 palavras em minúscula depois de dona, sr., sra., dr., dra.
+      w.nome = true;
+      for (let j = k + 1; j < Math.min(palavras.length, k + 3); j += 1) {
+        const x = palavras[j];
+        const l = semAcento(x.p);
+        if (!grudada(palavras[j - 1], x) || LIGA_NOME.has(l) || PARA_O_NOME.has(l) || NAO_E_NOME.has(l)) break;
+        x.nome = true;
+      }
+    }
+  }
+  // Junta cada sequência de nome (com "de", "da", "e" no meio) numa marca só.
+  let saida = '';
+  let desde = 0;
+  for (let k = 0; k < palavras.length; k += 1) {
+    if (!palavras[k].nome) continue;
+    let fim = k;
+    for (let j = k + 1; j < palavras.length; j += 1) {
+      if (!grudada(palavras[j - 1], palavras[j])) break;
+      if (palavras[j].nome) {
+        fim = j;
+        continue;
+      }
+      if (LIGA_NOME.has(semAcento(palavras[j].p)) && palavras[j + 1] && palavras[j + 1].nome && grudada(palavras[j], palavras[j + 1])) continue;
+      break;
+    }
+    saida += texto.slice(desde, palavras[k].i) + MARCA_DE_NOME;
+    desde = palavras[fim].fim;
+    k = fim;
+  }
+  return saida + texto.slice(desde);
+}
+
+/**
+ * O texto do profissional pronto para a IA: sem contato, documento, registro e nome (profissionais.textoParaIA), sem o
+ * que vem depois de senha, código ou PIN, e sem nome de outras pessoas (clientes, vizinhos: veja semNomesProprios).
+ * Corta em TEXTO_MAXIMO.
+ * @param {unknown} texto
+ * @param {{nomes?: string[], registro?: object|string}} [opcoes] o nome e o registro do próprio cadastro
+ * @returns {string}
+ */
+export function textoDoProfissionalParaIA(texto, opcoes = {}) {
+  let t = String(texto ?? '').slice(0, TEXTO_MAXIMO).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]+/g, ' ');
+  t = semApresentacao(t);
+  t = textoDoProfissionalSemContato(t, { nomes: opcoes.nomes, registro: opcoes.registro });
+  t = t.replace(DEPOIS_DA_SENHA, (trecho, palavra, meio, sinal) => `${palavra}${meio}${sinal}${REMOVIDO}`);
+  t = t.replace(NUMERO_DEPOIS_DA_SENHA, (trecho, palavra, espaco, valor) => (valor === REMOVIDO ? trecho : `${palavra}${espaco}${REMOVIDO}`));
+  t = semNomesProprios(t);
+  return t.replace(/\[nome\](?:[\s,-]*(?:e\s+)?\[nome\])+/g, MARCA_DE_NOME)
+    .replace(/\[removido\](?:[\s.,-]*\[removido\])+/g, REMOVIDO).replace(/[ \t]+/g, ' ').trim();
+}
+
+/**
+ * Os números que o texto do profissional diz, em reais (ou pontos): os de numerosDaFrase e mais "3 mil" (3000) e
+ * "3k" (3000).
+ * @param {unknown} texto
+ * @returns {number[]}
+ */
+export function numerosDoProfissional(texto) {
+  const t = String(texto ?? '');
+  const saida = [...numerosDaFrase(t)];
+  for (const m of t.matchAll(/(?<![\d.,])(\d{1,3}(?:[.,]\d{1,3})?)\s*(?:mil(?![\p{L}])|k(?![\p{L}]))/giu)) {
+    const n = Number(m[1].replace(',', '.'));
+    if (Number.isFinite(n)) saida.push(Math.round(n * 1000 * 100) / 100);
+  }
+  return saida;
+}
+
+function observacaoDaIA(valor) {
+  const t = textoLimpo(typeof valor === 'string' ? valor : '', LIMITES_DO_PROFISSIONAL.observacao);
+  if (!t || /[<>{}]|https?:|www\./i.test(t) || temContatoDoProfissional(t)) return '';
+  return t;
+}
+
+/**
+ * Confere o jeito de cobrar que a IA leu do texto do profissional.
+ * @param {unknown} resposta o JSON que a IA devolveu: { cobrancas: [{ forma, valorMin, valorMax (reais), percentual,
+ *   percentualMax, aCombinar, observacao }] }
+ * @param {{rede: object, texto: string}} contexto dados/rede.json e o texto que foi para a IA
+ * @returns {{ok: true, cobrancas: object[], descartadas: number, aviso: string} | {ok: false, aviso: string}}
+ *   cobrancas: no formato do cadastro (valores em centavos), já dentro da faixa de cada forma
+ */
+export function validarCadastroProfissional(resposta, contexto = {}) {
+  const recusa = (aviso) => ({ ok: false, aviso });
+  const rede = contexto.rede;
+  const formas = rede && Array.isArray(rede.formasDeCobrar) ? rede.formasDeCobrar : [];
+  if (!formas.length) return recusa(TEXTOS_DO_CADASTRO_PROFISSIONAL.semFormas);
+  if (!objeto(resposta)) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  if (Object.keys(resposta).some((campo) => !CAMPOS_DO_CADASTRO_PROFISSIONAL.includes(campo))) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  if (!Array.isArray(resposta.cobrancas)) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  const numeros = numerosDoProfissional(contexto.texto);
+  const noTexto = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0 && numeros.some((n) => igual(n, v));
+  const lista = resposta.cobrancas.slice(0, LIMITES_DO_PROFISSIONAL.cobrancas);
+  let descartadas = resposta.cobrancas.length - lista.length;
+  const candidatas = [];
+  for (const bruta of lista) {
+    if (!objeto(bruta) || Object.keys(bruta).some((campo) => !CAMPOS_DA_COBRANCA_DA_IA.includes(campo))) {
+      descartadas += 1;
+      continue;
+    }
+    const forma = formas.find((f) => f && f.id === bruta.forma);
+    const combinar = bruta.aCombinar;
+    if (!forma || (combinar !== undefined && combinar !== null && typeof combinar !== 'boolean')) {
+      descartadas += 1;
+      continue;
+    }
+    const observacao = observacaoDaIA(bruta.observacao);
+    if (forma.valor === 'percentual') {
+      const p = bruta.percentual;
+      const pm = bruta.percentualMax ?? null;
+      if (!Number.isInteger(p) || !noTexto(p) || (pm !== null && (!Number.isInteger(pm) || !noTexto(pm)))) {
+        descartadas += 1;
+        continue;
+      }
+      candidatas.push({ forma: forma.id, percentual: p, ...(pm !== null && pm !== p ? { percentualMax: pm } : {}), observacao });
+      continue;
+    }
+    const min = bruta.valorMin ?? null;
+    const max = bruta.valorMax ?? null;
+    if (combinar === true && min === null && max === null) {
+      candidatas.push({ forma: forma.id, valorMin: null, valorMax: null, aCombinar: true, observacao });
+      continue;
+    }
+    if ((min === null && max === null) || (min !== null && !noTexto(min)) || (max !== null && !noTexto(max))) {
+      descartadas += 1;
+      continue;
+    }
+    candidatas.push({ forma: forma.id, valorMin: min === null ? null : Math.round(min * 100), valorMax: max === null ? null : Math.round(max * 100), observacao });
+  }
+  const conferidas = conferirCobrancasDaIA(candidatas, { rede });
+  descartadas += conferidas.descartadas;
+  if (!conferidas.cobrancas.length) return recusa(TEXTOS_DO_CADASTRO_PROFISSIONAL.semCobranca);
+  return { ok: true, cobrancas: conferidas.cobrancas, descartadas, aviso: descartadas ? TEXTOS_DA_IA.partesDescartadas : '' };
+}
+
+// ───────────────────────── a busca da rede pela barra (Marco 6) ─────────────────────────
+// "preciso de um eletricista em Goiás", "quero falar com um arquiteto": a IA só diz QUAIS profissões da lista FECHADA
+// (dados/profissoes.json) e quais estados o texto cita. Ela lê; não recomenda, não escolhe profissional e não fala de
+// preço (decisão do dono: "a IA tem que ser explicativa, não sugestiva"). O texto vai sem contato, documento e nome
+// (textoDoProfissionalParaIA).
+
+/** Os únicos campos da resposta da busca. */
+export const CAMPOS_DA_BUSCA_DA_REDE = Object.freeze(['profissoes', 'estados']);
+/** No máximo quantas profissões e quantos estados a busca aceita da IA. */
+export const LIMITES_DA_BUSCA_DA_REDE = Object.freeze({ profissoes: 3, estados: 2 });
+
+/** Textos desta leitura. */
+export const TEXTOS_DA_BUSCA_DA_REDE = Object.freeze({
+  semTexto: 'Escreva quem você procura.',
+  nada: 'A IA não achou no texto uma profissão da lista.',
+});
+
+/**
+ * Confere a resposta da IA para a busca da rede: só chaves da lista de profissões e siglas de estado; o resto sai.
+ * @param {unknown} resposta o JSON da IA: { profissoes: string[], estados: string[] }
+ * @param {{profissoes: object|object[]}} contexto dados/profissoes.json (ou a lista)
+ * @returns {{ok: true, ids: string[], ufs: string[], descartadas: number, aviso: string} | {ok: false, aviso: string}}
+ */
+export function validarBuscaDaRede(resposta, contexto = {}) {
+  const recusa = (aviso) => ({ ok: false, aviso });
+  const base = contexto.profissoes;
+  const lista = Array.isArray(base) ? base : (base && Array.isArray(base.profissoes) ? base.profissoes : []);
+  const chaves = new Set(lista.filter((p) => p && typeof p.id === 'string').map((p) => p.id));
+  if (!chaves.size || !objeto(resposta)) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  if (Object.keys(resposta).some((campo) => !CAMPOS_DA_BUSCA_DA_REDE.includes(campo))) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  const profissoes = resposta.profissoes ?? [];
+  const estados = resposta.estados ?? [];
+  if (!Array.isArray(profissoes) || !Array.isArray(estados)) return recusa(TEXTOS_DA_IA.foraDoFormato);
+  let descartadas = 0;
+  const ids = [];
+  for (const id of profissoes) {
+    if (typeof id === 'string' && chaves.has(id) && !ids.includes(id) && ids.length < LIMITES_DA_BUSCA_DA_REDE.profissoes) ids.push(id);
+    else descartadas += 1;
+  }
+  const ufs = [];
+  for (const uf of estados) {
+    if (typeof uf === 'string' && UFS.includes(uf) && !ufs.includes(uf) && ufs.length < LIMITES_DA_BUSCA_DA_REDE.estados) ufs.push(uf);
+    else descartadas += 1;
+  }
+  if (!ids.length && !ufs.length) return recusa(TEXTOS_DA_BUSCA_DA_REDE.nada);
+  return { ok: true, ids, ufs, descartadas, aviso: descartadas ? TEXTOS_DA_IA.partesDescartadas : '' };
 }

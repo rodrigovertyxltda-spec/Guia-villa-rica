@@ -402,6 +402,29 @@ const DESENHOS = Object.freeze({
     s: '<path d="M7 19.4l-1.8 2.2M17 19.4l1.8 2.2"/>',
     sl: '<path d="M12 10v3.4l2.4 1.4"/>',
   }),
+  // Rede de profissionais (Marco 6, fora do MVP: só com a chave 'rede' da instalação ligada).
+  lupaPessoa: s('equipe', 'funcao', { // Achar profissional: lupa com a pessoa dentro
+    d: '<circle cx="10.2" cy="10.2" r="5.8"/>',
+    s: '<circle cx="10.2" cy="10.2" r="6.8"/>',
+    xs: '<path d="M16.1 14.6l5 5a1.6 1.6 0 0 1-2.3 2.3l-5-5z"/>',
+    si: '<circle cx="10.2" cy="8.8" r="1.8"/><path d="M7 13.8c.6-1.7 1.7-2.6 3.2-2.6s2.6.9 3.2 2.6"/>',
+  }),
+  videoConsulta: s('equipe', 'funcao', { // Minhas consultas: tela com a pessoa e a câmera ao lado
+    fs: '<rect x="2.4" y="5.4" width="13.8" height="13.2" rx="2"/>',
+    xs: '<path d="M16.2 10.4l5.4-3.2v9.6l-5.4-3.2z"/>',
+    si: '<circle cx="9.3" cy="10.2" r="2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.5-2.4s2.9.8 3.5 2.4"/>',
+  }),
+  orcamentoPedido: s('equipe', 'funcao', { // Meus pedidos de orçamento: folha com a dobra e a seta de mandar
+    fs: '<path d="M3.6 2.8h9.4l4 4v14.4H3.6z"/>',
+    s: '<path d="M13 2.8v4h4"/>',
+    si: '<path d="M6.4 10.2h7.4M6.4 13.2h4.6"/>',
+    xs: '<path d="M12.6 17l9-3.6-3.2 8.6-2-3.4z"/>',
+  }),
+  cartaoDeVisita: s('equipe', 'funcao', { // Sou profissional: a pessoa de capacete com o selo de visto
+    fs: '<circle cx="9.6" cy="9.8" r="3.4"/><path d="M2.6 21.4c.6-4.2 3.2-6.6 7-6.6s6.4 2.4 7 6.6z"/>',
+    xs: '<path d="M5.8 9a3.8 3.8 0 0 1 7.6 0z"/><circle cx="18.2" cy="6.4" r="3.4"/>',
+    si: '<path d="M16.6 6.4l1.1 1.1 2.1-2.2"/>',
+  }),
 
   // Dinheiro.
   calculadora: s('dinheiro', 'funcao', { // Orçamento: calculadora
@@ -476,6 +499,13 @@ const DESENHOS = Object.freeze({
     fs: '<rect x="3" y="3" width="18" height="18" rx="4.4"/>',
     d: '<circle cx="12" cy="12" r="6.2"/>',
     k: '<circle cx="9.5" cy="10.8" r="1.25"/><circle cx="14.5" cy="10.8" r="1.25"/><circle cx="12" cy="15" r="1.25"/>',
+  }),
+  fotoComMedida: s('fotos', 'funcao', { // Medir pela foto: a foto com os dois pontos marcados e a régua embaixo
+    fs: '<rect x="2.6" y="2.6" width="18.8" height="13.8" rx="1.6"/>',
+    d: '<rect x="4.8" y="4.8" width="14.4" height="9.4" rx=".4"/>',
+    xs: '<rect x="2.6" y="18.4" width="18.8" height="3.4" rx=".8"/>',
+    sl: '<path d="M8 11.6l8-4.4M6.8 18.4v1.6M10.4 18.4v1.6M14 18.4v1.6M17.6 18.4v1.6"/>',
+    k: '<circle cx="8" cy="11.6" r="1.4"/><circle cx="16" cy="7.2" r="1.4"/>',
   }),
 
   // Projetos.
@@ -561,6 +591,11 @@ const DESENHOS = Object.freeze({
     fs: '<path d="M4.2 4.6h15.6a1.8 1.8 0 0 1 1.8 1.8v9.2a1.8 1.8 0 0 1-1.8 1.8H10.4l-4.8 3.8v-3.8H4.2a1.8 1.8 0 0 1-1.8-1.8V6.4a1.8 1.8 0 0 1 1.8-1.8z"/>',
     d: '<circle cx="7.8" cy="11" r="1.3"/><circle cx="12" cy="11" r="1.3"/><circle cx="16.2" cy="11" r="1.3"/>',
   }),
+  duvida: s('mais', 'funcao', { // Tirar dúvida: o balão redondo com a interrogação (também o botão de dúvida dos campos)
+    fs: '<path d="M12 2.8a8.6 8.6 0 0 1 0 17.2c-1.4 0-2.7-.3-3.9-.9L3.4 20.6l1.4-4.3A8.6 8.6 0 0 1 12 2.8z"/>',
+    si: '<path d="M9.4 9.2a2.6 2.6 0 1 1 3.8 2.3c-.8.4-1.2 1-1.2 1.8v.6"/>',
+    k: '<circle cx="12" cy="16.6" r="1.2"/>',
+  }),
   balde: s('mais', 'funcao', { // Mais desta obra: balde de massa, com a alça
     fs: '<path d="M5 9.4h14l-1.5 10.4a1.6 1.6 0 0 1-1.6 1.4H8.1a1.6 1.6 0 0 1-1.6-1.4z"/>',
     xs: '<path d="M6 9.4c.4-1.8 1.8-2.8 3.2-2.4.8-1.3 3-1.6 4.2-.4 1.4-.7 3.6.2 4.6 2.8z"/>',
@@ -582,6 +617,13 @@ const DESENHOS = Object.freeze({
     rot: -45,
     fs: '<path d="M3.6 10.4H14.2A4.4 4.4 0 0 1 21.6 9.6L19 10.6V13.4L21.6 14.4A4.4 4.4 0 0 1 14.2 13.6H3.6A1.6 1.6 0 0 1 3.6 10.4Z"/>',
     si: '<path d="M5.6 12h.01"/>',
+  }),
+  fichaDaPessoa: s('mais', 'funcao', { // Meu perfil: ficha deitada com o retrato e as linhas do que o app sabe
+    fs: '<rect x="2.4" y="4.6" width="19.2" height="14.8" rx="2"/>',
+    d: '<rect x="4.8" y="7.2" width="6.8" height="9.6" rx="1"/>',
+    si: '<circle cx="8.2" cy="10.6" r="1.7"/><path d="M5.8 16.2c.4-1.6 1.2-2.6 2.4-2.6s2 1 2.4 2.6"/>',
+    xs: '<rect x="13.8" y="8.4" width="5.6" height="2.4" rx="1.2"/>',
+    sl: '<path d="M13.8 13.4h5.6M13.8 16.2h3.4"/>',
   }),
   sino: s('util', 'funcao', { // Avisos: sino (neutro, no cabeçalho)
     s: '<path d="M12 2.6v2"/>',
@@ -621,6 +663,10 @@ const DESENHOS = Object.freeze({
   tipoPiscina: s('tipo', 'tipo', { // escada de piscina e a água (detalhe azul)
     s: '<path d="M8.2 16V6.4a2.2 2.2 0 0 0-4.4 0M16.2 16V6.4a2.2 2.2 0 0 0-4.4 0M8.2 9h8M8.2 12.6h8"/>',
     xs: '<path d="M2.2 17c1.7 0 1.7 1.4 3.3 1.4s1.7-1.4 3.3-1.4 1.7 1.4 3.3 1.4 1.6-1.4 3.2-1.4 1.7 1.4 3.3 1.4 1.6-1.4 3.2-1.4v4.6H2.2z"/>',
+  }),
+  tipoArea: s('tipo', 'tipo', { // só uma área: a casa que já existe (só o traço) e, ao lado, a área da obra cheia
+    s: '<path d="M2.4 12.4L7.4 8.2l5 4.2M3.6 11.4v9h7.6v-9"/>',
+    xs: '<rect x="13.8" y="12.8" width="7.8" height="7.6" rx=".6"/>',
   }),
   tipoOutra: s('tipo', 'tipo', { // galpão
     fs: '<path d="M2.8 21V11.4C2.8 6.8 7 3.6 12 3.6s9.2 3.2 9.2 7.8V21z"/>',
@@ -1372,15 +1418,48 @@ export function escolher(o) {
 // oferece voltar para lá. Só a compra que veio da folha guarda a rota. "Agora não", Esc ou voltar fecham a folha sem
 // guardar nada, e sair da loja para outra tela esquece a rota guardada.
 let rotaAntesDaTrava = null;
+// Quanto falta para a coisa que levou à loja (hoje, a consulta online: "Faltam N: comprar"), para a loja já abrir com
+// a compra que cobre. Tem a mesma vida da rota acima: sai junto quando a pessoa sai da loja ou volta para onde estava.
+let faltaAntesDaCompra = null;
 
 /** Rota (sem "#") de onde a pessoa saiu pela folha de trava para a loja, ou null. */
 export function rotaDaTrava() {
   return rotaAntesDaTrava;
 }
 
+/**
+ * Guarda a rota para o comprovante da loja oferecer "Voltar para onde eu estava", quando a compra sai de uma folha
+ * que não é a de trava (a folha da consulta: "Faltam N: comprar"). A mesma regra: sair da loja para outra tela esquece.
+ * Com `falta`, a loja (#tijolos-comprar) abre dizendo "Para esta consulta faltam N Tijolos do app" e com a compra
+ * que cobre já escolhida (veja faltaDaCompra).
+ * @param {string} rota sem "#"
+ * @param {{falta?: number, para?: 'consulta'}} [o] falta: Tijolos do app que faltam (inteiro acima de zero);
+ *   para: o que a pessoa vai pagar (muda a frase do alto da loja)
+ */
+export function voltarDepoisDaCompra(rota, o = {}) {
+  rotaAntesDaTrava = typeof rota === 'string' && /^[a-z0-9-]+$/.test(rota) && !rotaDaLoja(rota) ? rota : null;
+  const falta = o && Number.isInteger(o.falta) && o.falta > 0 ? o.falta : 0;
+  faltaAntesDaCompra = rotaAntesDaTrava && falta ? { falta, para: o.para === 'consulta' ? 'consulta' : null } : null;
+}
+
+/**
+ * O que falta para a coisa que levou à loja, enquanto a pessoa está na loja e ainda não comprou: { falta, para }, ou
+ * null. A loja usa para escolher a compra que cobre (regras.compraQueCobre).
+ * @returns {{falta: number, para: 'consulta'|null}|null}
+ */
+export function faltaDaCompra() {
+  return faltaAntesDaCompra ? { ...faltaAntesDaCompra } : null;
+}
+
+/** Esquece o que faltava (a compra foi liberada): a rota para voltar continua guardada. */
+export function esquecerFaltaDaCompra() {
+  faltaAntesDaCompra = null;
+}
+
 /** Esquece a rota guardada pela folha de trava (depois de voltar para ela, ou ao sair da loja). */
 export function esquecerRotaDaTrava() {
   rotaAntesDaTrava = null;
+  faltaAntesDaCompra = null;
 }
 
 /** A rota é da loja de Tijolos do app (#tijolos, #tijolos-comprar, …)? */
@@ -1427,7 +1506,10 @@ export function abrirFolhaDeTrava(trava) {
     </div>`,
   });
   aberta.caixa.addEventListener('click', (evento) => {
-    if (evento.target instanceof Element && evento.target.closest('a[data-trava]')) rotaAntesDaTrava = deOnde;
+    if (evento.target instanceof Element && evento.target.closest('a[data-trava]')) {
+      rotaAntesDaTrava = deOnde;
+      faltaAntesDaCompra = null;
+    }
   });
   return aberta;
 }

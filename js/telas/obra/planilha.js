@@ -17,6 +17,8 @@ import { painelDaObra } from '../../nucleo/painel.js';
 import * as bases from '../../bases.js';
 import { avisoDoCusto } from '../../nucleo/referencias.js';
 import { escolhasGuardadas } from '../../obras.js';
+import { orcamentoComReferencia } from '../../nucleo/orcamento-referencia.js';
+import * as precos from '../../servicos/precos.js';
 
 /** Linhas de item desenhadas de cada vez dentro de uma etapa da planilha. */
 const LINHAS_POR_VEZ = 40;
@@ -38,7 +40,7 @@ async function montar(obra) {
   }, lido.contexto);
   // Algum registro feito em "ver como" entra no arquivo: o PDF ganha a marca "simulado neste aparelho".
   const simulado = [...lido.itens, ...lido.compras, ...lido.pagamentos, ...lido.vales].some((d) => d && d.simulado === true);
-  return { p, simulado, lido };
+  return { p, simulado, lido, escolhas };
 }
 
 function nomeDoArquivo(extensao) {
@@ -172,8 +174,16 @@ export async function renderPlanilha(ctx, obraId) {
   }
   ctx.observar(['itens', 'etapas', 'locais', 'compras', 'pagamentos', 'vales', 'combinados', 'obras']);
   const { obra } = ctx;
-  const { p, lido } = await montar(obra);
+  const { p, lido, escolhas } = await montar(obra);
   const r = p.resumo;
+  // A planilha é item por item, pelo preço de loja. Com a referência do estado no total do Resumo
+  // (docs/precos-oficiais.md, "Como ligar no orçamento"), o resumo diz que este é o preço de loja e mostra ao lado o
+  // orçamento do Resumo, pela mesma conta.
+  const refs = await precos.referenciasDaUF(obra.uf);
+  const ref = orcamentoComReferencia(lido.itens, lido.contexto, lido.etapas, obra.uf, {
+    tabelas: refs.tabelas, dePara: refs.dePara, padrao: obra.padrao, faixas: escolhas?.faixas,
+  });
+  const comReferencia = ref.referenciaNoTotal && !p.semReferencia;
   const seloExemplo = seloDePreco(obra);
   const medidas = medidasDaObra(obra, lido.locais);
   const linhasDeMedida = [
@@ -204,7 +214,8 @@ export async function renderPlanilha(ctx, obraId) {
     sub: p.mesDaTabela ? `Tabela de ${mes(p.mesDaTabela)}` : 'Sem tabela de preços',
     selos: seloExemplo,
     conteudo: html`<div data-resumo-da-planilha>
-      ${linhaValor('Orçamento da obra', p.semReferencia ? SEM_PRECO_DE_REFERENCIA : dinheiro(r.orcado), seloExemplo)}
+      ${linhaValor(comReferencia ? 'Orçamento da obra (preço de loja)' : 'Orçamento da obra', p.semReferencia ? SEM_PRECO_DE_REFERENCIA : dinheiro(r.orcado), seloExemplo)}
+      ${comReferencia ? html`<div data-orcamento-com-referencia>${linhaValor('Orçamento com a referência do seu estado', dinheiro(ref.total), seloExemplo)}</div>` : ''}
       ${linhaValor('Realizado', dinheiro(r.realizado))}
       ${linhaValor('Saldo (orçado − realizado)', p.semReferencia ? SEM_PRECO_DE_REFERENCIA : dinheiro(r.saldo), seloExemplo)}
       ${linhaValor('Compras', dinheiro(r.compras))}
@@ -213,7 +224,7 @@ export async function renderPlanilha(ctx, obraId) {
       ${progresso({ valor: r.avanco, rotulo: 'Avanço da obra' })}
       ${progresso({ valor: r.percentualConfirmado, rotulo: 'Confirmado', detalhe: `${r.percentualConfirmado}%` })}
     </div>`,
-    rodape: html`<p class="mudo pequeno">Compra e pagamento nunca mudam o orçamento: aparecem ao lado, como realizado.</p>`,
+    rodape: html`<p class="mudo pequeno">Compra e pagamento nunca mudam o orçamento: aparecem ao lado, como realizado.${comReferencia ? ' As linhas desta planilha são pelo preço de loja, item por item.' : ''}</p>`,
   });
 
   // "Este mês": os mesmos números do cartão "Sua obra agora" da tela inicial (achados da conferência do Painel da obra:

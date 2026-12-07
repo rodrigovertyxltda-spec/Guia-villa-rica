@@ -10,6 +10,7 @@ import { confirmarMedicao, medicoesParaConfirmar, percentualConfirmadoDaEtapa } 
 import { percentualDaEtapa } from '../../nucleo/cronograma.js';
 import { vale, rotulo } from '../../nucleo/modelo.js';
 import { html, botao, campo, cartao, lista, linhaValor, secao, selo, etiqueta, vazio, aviso, confirmar, lerNumero, percentual, dataHora } from '../../ui.js';
+import { campoComDuvida } from '../duvida.js';
 import {
   rota, rotaDaFoto, veFotos, semAcesso, exigir, quemAge, registroDoHistorico, lerBase, nomeDaEtapa,
   enderecosDasFotos, lerDaObra, nomesDasPessoas,
@@ -131,7 +132,7 @@ export async function renderMedicoes(ctx) {
         ${linhaValor('Vale para a folha agora', percentual(percentualConfirmadoDaEtapa(m.etapa, base.medicoes)))}
         ${pessoas.length ? html`<p class="mudo pequeno" data-entra-na-folha>Entra na folha de: ${pessoas.join(', ')}</p>` : ''}
         <form data-acao="confirmar-medicao" data-medicao="${m.id}" class="pilha-p" novalidate>
-          ${campo({ rotulo: 'Percentual medido (%)', nome: 'percentual', tipo: 'number', modo: 'numeric', valor: m.percentual, dica: 'Confira na foto. Se corrigir, o cronograma da etapa muda junto.' })}
+          ${campoComDuvida(campo({ rotulo: 'Percentual medido (%)', nome: 'percentual', tipo: 'number', modo: 'numeric', valor: m.percentual, dica: 'Confira na foto. Se corrigir, o cronograma da etapa muda junto.' }), 'fotos', { rotulo: 'a medição' })}
           <p class="campo-erro" data-erro-percentual hidden></p>
           ${botao({ rotulo: 'Confirmar', envia: true, icone: 'certo', largo: true })}
         </form>

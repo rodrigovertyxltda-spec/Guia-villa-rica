@@ -32,7 +32,7 @@ import * as ia from '../../servicos/ia.js';
 import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
-import { entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra } from '../../nucleo/intencao.js';
+import { entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra, pedeProfissional, pedeCredito } from '../../nucleo/intencao.js';
 import { lerLazerDaFrase, falaDaAreaDeLazer } from '../../nucleo/calculadora.js';
 import { lerServicoDaFrase, servicoDaPerguntaDeCusto } from '../../nucleo/servico-da-frase.js';
 import { estiloPelaPalavra, rotaDoEstilo } from '../../nucleo/estilos.js';
@@ -92,6 +92,11 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   fechadaSemCriar: 'Esta obra está fechada.',
   // Vídeo está fora do MVP (chave `planta3d`, que também guarda os vídeos): a frase com "vídeo" não vira material nem obra.
   semVideo: 'Vídeo não faz parte desta versão do app.',
+  // A rede de profissionais (chave `rede`) e o crédito estão fora desta versão: "quero contratar um arquiteto" e "quero
+  // um empréstimo" não viram pedido de material (achado da conferência da junção do MVP, etapa B).
+  semRede: 'Achar e contratar profissional pelo app não faz parte desta versão.',
+  subSemRede: 'Quem já trabalha com você fica na equipe da obra.',
+  semCredito: 'Empréstimo, financiamento e crédito não fazem parte desta versão do app.',
   soFoto: 'Com o seu papel, aqui vai foto (do material ou da obra). PDF de nota, de projeto e de documento fica com quem cuida disso.',
 });
 
@@ -398,6 +403,17 @@ export async function entenderTexto(texto, o) {
   const hoje = tempo.diaLocal();
   const [catalogo, lazer] = await Promise.all([bases.materiaisOuNada(), bases.lazerOuNada()]);
   const [leituraDaObra, pedido] = await Promise.all([obras.lerFrase(texto), Promise.resolve(lerPedidoEscrito(texto, itens, hoje, catalogo))]);
+  // Crédito e rede de profissionais fora desta versão: a resposta curta no balão, sem pedido de material com
+  // "Empréstimo", "Arquiteto" ou "Profissional". A mão de obra que já está na lista da obra ("preciso de um pedreiro",
+  // com "Pedreiro" na lista) continua pedido.
+  if (o.barra && pedeCredito(texto)) {
+    mostrarBalao(o.barra, { tipo: 'fora-desta-versao', texto: TEXTOS_DA_BARRA.semCredito, sub: '', selos: [], opcoes: [], chave: 'credito' });
+    return;
+  }
+  if (o.barra && !parteLigada('rede') && pedeProfissional(texto) && !pedido.linhas.some((l) => typeof l.item === 'string' && l.item)) {
+    mostrarBalao(o.barra, await respostaSemRede(c));
+    return;
+  }
   // O resto do terreno (área de lazer, decisão do dono, 06/12/2026): só a lista fechada de dados/lazer.json.
   const doLazer = lazer ? lerLazerDaFrase(texto, lazer) : { itens: [], negados: [], nada: false };
   // "quanto custa a área de lazer": a área de lazer sem os itens também conta (junção A1, 07/12/2026).
@@ -520,6 +536,11 @@ export async function entenderTexto(texto, o) {
   }
   // Saiu da tela enquanto a IA pensava: não abre nada por cima da outra tela.
   if (o.sinal && o.sinal.aborted) return;
+  // Pergunta sem obra aberta ("como meço a área?", "a casa que já existe entra na conta?"): o assistente de dúvidas
+  // responde antes de pedir obra (usar primeiro, cadastrar depois; achado da conferência da etapa B). Com o assunto que
+  // a frase pede, abre nele; sem assunto e sem obra nenhuma na conta, abre a lista de assuntos com a busca já feita.
+  // "Escolha a obra antes" fica para o que grava numa obra.
+  if (tipo === 'pergunta' && !ctx && await abrirOAssistente(texto, todas, o)) return;
   // Na tela inicial, a obra nova vai para a calculadora (nada é gravado); sem calculadora, "Entendi assim".
   if (tipo === 'obra' && preencherCalculadora(resultado, o)) return;
   // Sem saber o que é: atalhos para as telas da obra de que o texto fala ("fechar a semana", "pagar o pedreiro"),
@@ -533,6 +554,36 @@ export async function entenderTexto(texto, o) {
   const rotasDosAtalhos = new Set((resultado.atalhos || []).map((a) => a.rota));
   const funcoes = tipo === null ? (await funcoesCandidatas(comando.candidatas, c)).filter((fn) => !fn.rota || !rotasDosAtalhos.has(fn.rota)) : [];
   abrirEntendi(resultado, { atual, todas, ctx, o, criaObra: c.criaObra === true, funcoes });
+}
+
+/**
+ * "quero contratar um arquiteto" com a rede de profissionais desligada: não faz parte desta versão; o botão leva à
+ * equipe da obra quando o papel abre essa tela.
+ */
+async function respostaSemRede(c) {
+  const r = await resolverFuncao({ chave: 'equipe', acao: 'abrir' }, c).catch(() => null);
+  const opcoes = r && r.estado === 'ok' && r.rota ? [{ rotulo: r.nome, rota: r.rota, especial: null, passo: r.passo || null }] : [];
+  return { tipo: 'fora-desta-versao', texto: TEXTOS_DA_BARRA.semRede, sub: opcoes.length ? TEXTOS_DA_BARRA.subSemRede : '', selos: [], opcoes, chave: 'rede' };
+}
+
+/**
+ * A pergunta sem obra vai para o assistente de dúvidas (js/telas/assistente.js): no assunto que ela pede ou, sem
+ * nenhuma obra na conta, na lista de assuntos com a busca feita. false quando fica para a folha de sempre.
+ */
+async function abrirOAssistente(texto, todas, o) {
+  let m = null;
+  try {
+    m = await import('../assistente.js');
+  } catch {
+    return false;
+  }
+  const chave = await m.assuntoDaPergunta(texto);
+  const semObraNenhuma = !(Array.isArray(todas) && todas.length);
+  if (!chave && !semObraNenhuma) return false;
+  if (!chave) m.prepararBusca(texto);
+  // "assistente-<chave>" (a rota do app não leva "?"): a volta é a tela de onde a pessoa veio.
+  o.ir(chave ? `assistente-${chave}` : 'assistente');
+  return true;
 }
 
 /**

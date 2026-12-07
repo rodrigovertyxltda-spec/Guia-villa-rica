@@ -1,0 +1,358 @@
+{
+  "versao": 1,
+  "observacao": "Perguntas do início do app (decisão do dono, 06/12/2026: usar primeiro, perguntar depois; o cadastro se completa com o uso). 'entrada' é a pergunta única da tela de boas-vindas; 'perguntas' são as da hora certa, cada uma com o momento em que aparece, o porquê em uma linha e para onde a resposta leva; 'sugestoes' são as deduções que mudam preço ou papel e por isso viram uma pergunta de um toque. Fluxo, contagem de toques e o formato do perfil em docs/inicio-do-app.md. Texto daqui entra na tela como texto, nunca como HTML; {uf}, {obra} e {papel} são trocados por texto. Nada aqui é preço nem regra de obra.",
+  "regras": [
+    "Usar primeiro, perguntar depois: nada de questionário na entrada.",
+    "Uma pergunta por vez, e só quando a resposta muda alguma coisa naquele momento.",
+    "Sempre dá para pular. Quem pulou não é perguntado de novo: a resposta fica para Meu perfil.",
+    "O app nunca pergunta o que já sabe: antes de aparecer, a pergunta olha o perfil inteiro.",
+    "O que a pessoa respondeu vale mais do que o que o app deduziu; dedução nunca apaga resposta.",
+    "Dedução que muda preço ou papel vira sugestão de um toque, no máximo uma vez; recusou, não volta.",
+    "Em 'ver como' nenhuma pergunta nem sugestão aparece e nada é gravado no perfil."
+  ],
+  "rotuloAgoraNao": "Agora não",
+  "momentos": [
+    { "id": "primeira-abertura", "onde": "boas-vindas", "quando": "Aparelho sem conta e sem obra, sem conta inicial na instalação, abrindo pela tela inicial (não por link de convite nem por link direto de outra tela). Uma vez por aparelho." },
+    { "id": "primeiro-preco", "onde": "inicio (calculadora)", "quando": "Embaixo do primeiro resultado com preço, sem esconder o resultado. Só quando o preço muda com o estado." },
+    { "id": "depois-do-resultado", "onde": "inicio (calculadora)", "quando": "Cartão discreto embaixo de um resultado, quando nenhuma outra pergunta apareceu nesse resultado." },
+    { "id": "algo-de-profissional", "onde": "obras-em-que-trabalho e as telas da rede de profissionais", "quando": "No alto da tela, na primeira vez que a pessoa abre uma delas." },
+    { "id": "em-seguida", "onde": "o mesmo cartão", "quando": "Logo depois da resposta que leva a ela, sem fechar o cartão." },
+    { "id": "calculadora-sem-medida", "onde": "inicio (calculadora)", "quando": "Linha discreta embaixo das medidas, enquanto o tipo escolhido está com as medidas vazias. Some quando a pessoa digita." },
+    { "id": "tela-inicial", "onde": "inicio", "quando": "Sugestões: embaixo da calculadora (ou do cartão da obra), uma por visita, quando nenhuma pergunta apareceu." }
+  ],
+  "entrada": {
+    "id": "o-que-fazer",
+    "texto": "O que você quer fazer?",
+    "porQue": "Para abrir o app no lugar certo.",
+    "campo": "objetivo",
+    "forma": "botoes",
+    "momento": "primeira-abertura",
+    "opcoes": [
+      {
+        "id": "construir",
+        "rotulo": "Uma casa nova",
+        "icone": "tipoCasa",
+        "grava": { "objetivo": "construir" },
+        "leva": { "rota": "inicio", "calculadora": { "tipo": "casa-terrea" } }
+      },
+      {
+        "id": "uma-area",
+        "rotulo": "Só uma área",
+        "sub": "Área de lazer, garagem, muro, calçada",
+        "icone": "tipoGourmet",
+        "grava": { "objetivo": "uma-area" },
+        "leva": { "rota": "inicio", "calculadora": { "tipo": "casa-terrea" }, "observacao": "O título do grupo e cada escolha abrem a calculadora no caminho Só uma área (a casa que já existe fica fora da conta), com a lista Qual área? para escolher outra área. O título abre na Área de lazer (no caminho, o tipo casa-terrea é a Área de lazer; achado da conferência da etapa B: antes abria a Garagem)." },
+        "escolhas": [
+          { "id": "lazer", "rotulo": "Área de lazer", "leva": { "rota": "inicio", "calculadora": { "tipo": "casa-terrea" }, "juncao": "Ligado na junção do MVP, etapa B: abre no caminho Só uma área da calculadora, na Área de lazer (achado da conferência da etapa B: antes abria a Área gourmet)." } },
+          { "id": "garagem", "rotulo": "Garagem", "leva": { "rota": "inicio", "calculadora": { "tipo": "garagem" } } },
+          { "id": "muro", "rotulo": "Muro", "leva": { "rota": "inicio", "calculadora": { "tipo": "muro" } } },
+          { "id": "calcada", "rotulo": "Calçada", "leva": { "rota": "inicio", "calculadora": { "tipo": "calcada" } } }
+        ]
+      },
+      {
+        "id": "reforma",
+        "rotulo": "Uma reforma",
+        "sub": "Banheiro, cozinha, aumentar a casa",
+        "icone": "tipoReforma",
+        "grava": { "objetivo": "reforma" },
+        "leva": { "rota": "inicio", "calculadora": { "tipo": "reforma-banheiro" }, "observacao": "O título do grupo: a calculadora em Reforma (Reforma de quê?)." },
+        "escolhas": [
+          { "id": "banheiro", "rotulo": "Banheiro", "leva": { "rota": "inicio", "calculadora": { "tipo": "reforma-banheiro" } } },
+          { "id": "cozinha", "rotulo": "Cozinha", "leva": { "rota": "inicio", "calculadora": { "tipo": "reforma-cozinha" } } },
+          { "id": "aumentar", "rotulo": "Aumentar a casa", "leva": { "rota": "inicio", "calculadora": { "tipo": "ampliacao" } } },
+          { "id": "outra", "rotulo": "Outra reforma", "leva": { "rota": "inicio", "calculadora": { "tipo": "cobertura" }, "observacao": "A calculadora em Outra (Qual obra?), começando pela cobertura." } }
+        ]
+      },
+      {
+        "id": "obra-comecada",
+        "rotulo": "Organizar uma obra que já começou",
+        "icone": "placaDeObra",
+        "grava": { "objetivo": "obra-comecada" },
+        "leva": { "rota": "nova-obra", "comObras": "obras" }
+      },
+      {
+        "id": "conhecer",
+        "rotulo": "Só conhecer o app",
+        "icone": "lampada",
+        "grava": {},
+        "leva": { "rota": "inicio", "acao": "obra-de-exemplo", "abrirAObra": true, "comObrasProprias": "obras", "observacao": "Abre o Resumo da obra de exemplo, que vira a obra atual. Quem já tem obra própria vai para a lista das obras e a obra atual não muda." }
+      }
+    ],
+    "pular": { "rotulo": "Pular", "grava": {}, "leva": { "rota": "inicio" } },
+    "semModelo": "Escolha cujo tipo não existe em dados/modelos não aparece; 'Uma casa nova' sem o tipo abre a calculadora como ela estiver."
+  },
+  "perguntas": [
+    {
+      "id": "estado",
+      "texto": "Em que estado é a obra?",
+      "textoNoPerfil": "Em que estado você está?",
+      "porQue": "Para usar o preço de referência do seu estado.",
+      "campo": "uf",
+      "forma": "lista",
+      "opcoes": "estados",
+      "rotuloDaOpcao": "{nome} ({sigla})",
+      "grava": { "uf": "{sigla}" },
+      "extra": { "campo": "cidade", "rotulo": "Cidade (se quiser)", "maximo": 60, "opcional": true },
+      "momento": "primeiro-preco",
+      "soSe": ["preco-por-estado"],
+      "naoAparece": [
+        "O perfil já tem o estado.",
+        "Há sugestão de estado esperando: aparece a sugestão no lugar.",
+        "A pessoa já pulou ou tirou o estado."
+      ],
+      "leva": { "recalcula": true, "efeito": "A conta é refeita com o preço de referência do estado, e o estado vem marcado na obra nova." },
+      "agoraNao": { "efeito": "Fica o preço de referência de sempre. Dá para escolher depois, em Meu perfil." }
+    },
+    {
+      "id": "para-quem",
+      "texto": "Isso é para a sua obra ou para um cliente?",
+      "porQue": "Para o app falar do seu jeito.",
+      "campo": "atuacao",
+      "forma": "botoes",
+      "discreta": true,
+      "momento": "depois-do-resultado",
+      "naoAparece": [
+        "O perfil já sabe quem é a pessoa na obra, venha de onde vier: resposta, a escolha da tela de entrar pelo celular (atuacaoPelaEntrada) ou sugestão aceita.",
+        "A pergunta do estado apareceu neste mesmo resultado.",
+        "A pessoa já pulou esta pergunta ou a de quem é você."
+      ],
+      "opcoes": [
+        { "id": "minha-obra", "rotulo": "Para a minha obra", "grava": { "atuacao": "construir" }, "leva": { "efeito": "O resultado continua com Criar a obra como botão principal." } },
+        { "id": "cliente", "rotulo": "Para um cliente", "grava": {}, "leva": { "pergunta": "quem-e-voce", "semOpcoes": ["construir"], "efeito": "Mandar para o cliente vira o botão principal do resultado." } }
+      ]
+    },
+    {
+      "id": "quem-e-voce",
+      "texto": "Quem é você na obra?",
+      "porQue": "Para o app falar do seu jeito e mostrar primeiro o que você usa.",
+      "campo": "atuacao",
+      "forma": "botoes",
+      "momento": "algo-de-profissional",
+      "tambemDepoisDe": "para-quem:cliente",
+      "naoAparece": [
+        "O perfil já sabe quem é a pessoa na obra, venha de onde vier: resposta, a escolha da tela de entrar pelo celular (atuacaoPelaEntrada) ou sugestão aceita.",
+        "A pessoa já pulou esta pergunta ou a de para quem é."
+      ],
+      "opcoes": [
+        { "id": "construir", "rotulo": "Vou construir ou reformar", "grava": { "atuacao": "construir" }, "leva": {} },
+        { "id": "profissional", "rotulo": "Profissional da construção", "sub": "Pedreiro, eletricista, pintor, empreiteiro…", "grava": { "atuacao": "profissional" }, "leva": { "pergunta": "oficio" } },
+        { "id": "engenheiro-arquiteto", "rotulo": "Engenheiro ou arquiteto", "grava": { "atuacao": "engenheiro-arquiteto" }, "leva": {} },
+        { "id": "loja", "rotulo": "Loja de material", "grava": { "atuacao": "loja" }, "leva": {} },
+        { "id": "outro", "rotulo": "Outro", "grava": { "atuacao": "outro" }, "leva": {} }
+      ]
+    },
+    {
+      "id": "oficio",
+      "texto": "Qual o seu ofício?",
+      "porQue": "Para o app falar do seu trabalho.",
+      "campo": "oficio",
+      "forma": "lista",
+      "opcoes": "oficios",
+      "grava": { "oficio": "{id}" },
+      "momento": "em-seguida",
+      "depoisDe": "quem-e-voce:profissional",
+      "naoAparece": ["O perfil já tem o ofício.", "A pessoa não é profissional da construção."],
+      "semQuemEVoce": "Quem disse na tela de entrar que é profissional (Sou profissional ou Os dois) não passa por Quem é você na obra: o ofício fica em O que falta, em Meu perfil, e a rede de profissionais pergunta na hora dela.",
+      "leva": { "efeito": "Fica no perfil; a rede de profissionais usa." }
+    },
+    {
+      "id": "medidas",
+      "texto": "Já tem as medidas?",
+      "porQue": "Sem elas, dá para medir pela foto.",
+      "campo": null,
+      "forma": "botoes",
+      "momento": "calculadora-sem-medida",
+      "soSe": ["rota-medir"],
+      "agoraNao": false,
+      "porQueSemAgoraNao": "Tenho já fecha a pergunta; começar a digitar também.",
+      "naoAparece": [
+        "Já foi respondida uma vez.",
+        "A rota medir não existe neste app: a opção some e, sem ela, a pergunta não muda nada."
+      ],
+      "opcoes": [
+        { "id": "tenho", "rotulo": "Tenho", "grava": {}, "leva": { "foco": "primeira-medida" } },
+        { "id": "pela-foto", "rotulo": "Medir pela foto", "soSe": ["rota-medir"], "grava": {}, "leva": { "rota": "medir", "volta": "inicio" } }
+      ]
+    }
+  ],
+  "sugestoes": [
+    {
+      "id": "sugestao-estado",
+      "campo": "uf",
+      "junto": ["cidade"],
+      "de": ["obra", "calculadora"],
+      "texto": "Usar {uf} como seu estado?",
+      "linha": { "obra": "Da obra {obra}.", "calculadora": "Da calculadora.", "pacote": "Das obras da sua conta." },
+      "porQue": "O estado escolhe o preço de referência.",
+      "opcoes": [
+        { "id": "usar", "rotulo": "Usar {uf}" },
+        { "id": "nao", "rotulo": "Não" }
+      ],
+      "momento": "tela-inicial",
+      "vezes": 1
+    },
+    {
+      "id": "sugestao-profissional",
+      "campo": "atuacao",
+      "de": ["equipe"],
+      "valorPeloPapel": {
+        "construtor": "profissional",
+        "executor": "profissional",
+        "paisagista": "profissional",
+        "engenheiro": "engenheiro-arquiteto",
+        "arquiteto": "engenheiro-arquiteto"
+      },
+      "texto": {
+        "profissional": "Marcar você como profissional da construção?",
+        "engenheiro-arquiteto": "Marcar você como engenheiro ou arquiteto?"
+      },
+      "linha": { "equipe": "Você entrou na obra {obra} pelo convite." },
+      "porQue": "Para o app falar do seu jeito.",
+      "naoAparece": [
+        "O perfil já sabe quem é a pessoa na obra, venha de onde vier: resposta, a escolha da tela de entrar pelo celular (atuacaoPelaEntrada) ou sugestão aceita."
+      ],
+      "opcoes": [
+        { "id": "usar", "rotulo": "Sim" },
+        { "id": "nao", "rotulo": "Não" }
+      ],
+      "momento": "tela-inicial",
+      "vezes": 1
+    }
+  ],
+  "campos": [
+    { "campo": "nome", "rotulo": "Seu nome", "porQue": "Para aparecer quando você convida alguém para a obra." },
+    { "campo": "objetivo", "rotulo": "O que você quer fazer", "porQue": "Para a calculadora abrir no tipo de obra certo." },
+    { "campo": "uf", "rotulo": "Seu estado", "porQue": "Para usar o preço de referência do seu estado." },
+    { "campo": "cidade", "rotulo": "Sua cidade", "porQue": "Para a obra nova já vir com a cidade." },
+    { "campo": "atuacao", "rotulo": "Quem é você na obra", "porQue": "Para o app falar do seu jeito." },
+    { "campo": "oficio", "rotulo": "Ofício", "porQue": "Para o app falar do seu trabalho.", "soSe": "atuacao:profissional" },
+    { "campo": "celular", "rotulo": "Celular", "porQue": "Só para guardar na nuvem ou usar em outro aparelho.", "soNoModoServidor": true, "soDaConta": true }
+  ],
+  "valores": {
+    "objetivo": {
+      "construir": "Uma casa nova",
+      "uma-area": "Só uma área",
+      "reforma": "Uma reforma",
+      "obra-comecada": "Organizar uma obra que já começou"
+    },
+    "atuacao": {
+      "construir": "Vou construir ou reformar",
+      "profissional": "Profissional da construção",
+      "engenheiro-arquiteto": "Engenheiro ou arquiteto",
+      "loja": "Loja de material",
+      "outro": "Outro"
+    }
+  },
+  "origens": {
+    "resposta": "você respondeu",
+    "obra": "da obra {obra}",
+    "calculadora": "da calculadora",
+    "entrar": "da tela de entrar",
+    "equipe": "do convite da obra {obra}",
+    "conta": "da sua conta",
+    "obraQueSaiu": "de uma obra sua"
+  },
+  "objetivoPeloTipo": {
+    "casa-terrea": "construir",
+    "sobrado": "construir",
+    "galpao": "construir",
+    "curral": "construir",
+    "area-gourmet": "uma-area",
+    "piscina": "uma-area",
+    "garagem": "uma-area",
+    "muro": "uma-area",
+    "calcada": "uma-area",
+    "cerca": "uma-area",
+    "fossa": "uma-area",
+    "jardim": "uma-area",
+    "ducha": "uma-area",
+    "deck": "uma-area",
+    "reforma-banheiro": "reforma",
+    "reforma-cozinha": "reforma",
+    "ampliacao": "reforma",
+    "cobertura": "reforma",
+    "laje": "reforma"
+  },
+  "quemValeMais": {
+    "observacao": "Informado (a pessoa disse) vale mais do que deduzido (o app viu); deduzido nunca troca informado. Detalhes em docs/inicio-do-app.md, seção 7.4.",
+    "informado": ["resposta", "entrar", "conta"],
+    "deduzido": ["obra", "calculadora", "equipe"]
+  },
+  "atuacaoPelaEntrada": {
+    "observacao": "A tela de entrar (js/telas/entrar.js), no caminho pelo número do celular, já pergunta 'O que você vai fazer no app?' e grava a escolha em contas.perfis. Essa escolha é resposta (origem 'entrar'): vira a atuação do perfil e o app não pergunta de novo. Só vale para conta com celular: a conta só com o nome e a conta inicial ganham ['construir'] sozinhas, sem pergunta (padrão, não resposta). A primeira regra de pelosPerfis que casa decide.",
+    "soComCelular": true,
+    "origem": "entrar",
+    "pelosPerfis": [
+      { "tem": "profissional", "atuacao": "profissional" },
+      { "tem": "construir", "atuacao": "construir" }
+    ],
+    "escolhas": {
+      "construir": { "rotulo": "Vou construir", "perfis": ["construir"], "atuacao": "construir" },
+      "profissional": { "rotulo": "Sou profissional", "perfis": ["profissional"], "atuacao": "profissional" },
+      "os-dois": { "rotulo": "Os dois", "perfis": ["construir", "profissional"], "atuacao": "profissional" }
+    }
+  },
+  "perfisDaConta": {
+    "observacao": "Como a resposta de quem é você acerta contas.perfis, a lista que a tela inicial e Configurações já usam. Muda só quando a pessoa diz no app (pergunta, Meu perfil, sugestão aceita); a escolha da tela de entrar já é a lista e não é refeita. 'profissional' nunca sai; 'construir' só entra quando a pessoa responde construir. A lista que a conta ganhou sozinha (padrao) é trocada pela primeira resposta.",
+    "valores": ["construir", "profissional"],
+    "poe": {
+      "construir": "construir",
+      "profissional": "profissional",
+      "engenheiro-arquiteto": "profissional",
+      "loja": null,
+      "outro": null
+    },
+    "nuncaTira": ["profissional"],
+    "padrao": ["construir"],
+    "ehPadraoQuando": "A conta não tem celular, a lista é exatamente o padrão e o perfil ainda não tem atuação informada.",
+    "primeiraRespostaTrocaOPadrao": true
+  },
+  "estados": [
+    { "sigla": "AC", "nome": "Acre" },
+    { "sigla": "AL", "nome": "Alagoas" },
+    { "sigla": "AP", "nome": "Amapá" },
+    { "sigla": "AM", "nome": "Amazonas" },
+    { "sigla": "BA", "nome": "Bahia" },
+    { "sigla": "CE", "nome": "Ceará" },
+    { "sigla": "DF", "nome": "Distrito Federal" },
+    { "sigla": "ES", "nome": "Espírito Santo" },
+    { "sigla": "GO", "nome": "Goiás" },
+    { "sigla": "MA", "nome": "Maranhão" },
+    { "sigla": "MT", "nome": "Mato Grosso" },
+    { "sigla": "MS", "nome": "Mato Grosso do Sul" },
+    { "sigla": "MG", "nome": "Minas Gerais" },
+    { "sigla": "PA", "nome": "Pará" },
+    { "sigla": "PB", "nome": "Paraíba" },
+    { "sigla": "PR", "nome": "Paraná" },
+    { "sigla": "PE", "nome": "Pernambuco" },
+    { "sigla": "PI", "nome": "Piauí" },
+    { "sigla": "RJ", "nome": "Rio de Janeiro" },
+    { "sigla": "RN", "nome": "Rio Grande do Norte" },
+    { "sigla": "RS", "nome": "Rio Grande do Sul" },
+    { "sigla": "RO", "nome": "Rondônia" },
+    { "sigla": "RR", "nome": "Roraima" },
+    { "sigla": "SC", "nome": "Santa Catarina" },
+    { "sigla": "SP", "nome": "São Paulo" },
+    { "sigla": "SE", "nome": "Sergipe" },
+    { "sigla": "TO", "nome": "Tocantins" }
+  ],
+  "oficios": [
+    { "id": "pedreiro", "rotulo": "Pedreiro" },
+    { "id": "mestre-de-obras", "rotulo": "Mestre de obras" },
+    { "id": "servente", "rotulo": "Servente ou ajudante" },
+    { "id": "empreiteiro", "rotulo": "Empreiteiro ou construtor" },
+    { "id": "eletricista", "rotulo": "Eletricista" },
+    { "id": "encanador", "rotulo": "Encanador" },
+    { "id": "pintor", "rotulo": "Pintor" },
+    { "id": "gesseiro", "rotulo": "Gesseiro" },
+    { "id": "carpinteiro", "rotulo": "Carpinteiro" },
+    { "id": "armador", "rotulo": "Armador" },
+    { "id": "azulejista", "rotulo": "Azulejista" },
+    { "id": "serralheiro", "rotulo": "Serralheiro" },
+    { "id": "marceneiro", "rotulo": "Marceneiro" },
+    { "id": "vidraceiro", "rotulo": "Vidraceiro" },
+    { "id": "telhadista", "rotulo": "Telhadista" },
+    { "id": "jardineiro", "rotulo": "Jardineiro" },
+    { "id": "outro", "rotulo": "Outro" }
+  ]
+}

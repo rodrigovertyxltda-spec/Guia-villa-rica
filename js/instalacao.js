@@ -10,8 +10,11 @@
 // - linkDoApp: "https://..." → o endereço do app fora do Claude (o link do GitHub), para o "Abrir o app sem IA".
 // - planta3d: true → a Planta 3D e o vídeo aparecem (grupo Projetos, barra, rota e menu da obra); ausente ou false →
 //   somem do app (fora do MVP: decisão do dono; conferência da junção A1, 07/12/2026).
+// - rede: true → a rede de profissionais (Marco 6) aparece: achar profissional, consultas online, pedidos de orçamento e
+//   "Sou profissional" (grupo Equipe, Mais, barra, rotas, "Para hoje", convite, Tijolos); ausente ou false → somem do
+//   app (fora do MVP: decisão do dono; junção do MVP, etapa B, 07/12/2026).
 // Só entra endereço que começa com https:// (o resto vale como ausente).
-// Arquivo ausente ou quebrado vale como o padrão: sem código, sem conta inicial, sem liberação, sem links e sem 3D.
+// Arquivo ausente ou quebrado vale como o padrão: sem código, sem conta inicial, sem liberação, sem links, sem 3D e sem a rede.
 
 /** Menor número de iterações aceito para a senha de liberação. */
 export const MINIMO_DE_ITERACOES_DA_LIBERACAO = 600000;
@@ -19,10 +22,10 @@ export const MINIMO_DE_ITERACOES_DA_LIBERACAO = 600000;
 const HEX = /^(?:[0-9a-f]{2})+$/;
 
 /** O padrão do repositório: abre sem código, pede só o nome e não libera pagamento. */
-export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false });
+export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false, rede: false });
 
 /** As partes do app com chave na instalação (fora do MVP: desligadas no padrão). */
-export const PARTES_COM_CHAVE = Object.freeze(['planta3d']);
+export const PARTES_COM_CHAVE = Object.freeze(['planta3d', 'rede']);
 
 /** O endereço começa com o esquema seguro e um servidor logo depois. */
 const COMECO_SEGURO = /^https:\/\/[^/]/;
@@ -66,7 +69,7 @@ function lerLiberacao(bruto) {
  * Confere o que veio do arquivo e devolve só o que o app entende. Nunca falha.
  * @param {any} bruto conteúdo de dados/instalacao.json (ou qualquer outra coisa)
  * @returns {{acessoPorCodigo: boolean, contaInicial: {nome: string}|null, liberacao: {sal: string, iteracoes: number, resultado: string}|null,
- *   linkComIA: string|null, linkDoApp: string|null}}
+ *   linkComIA: string|null, linkDoApp: string|null, planta3d: boolean, rede: boolean}}
  */
 export function normalizarInstalacao(bruto) {
   if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return INSTALACAO_PADRAO;
@@ -77,6 +80,7 @@ export function normalizarInstalacao(bruto) {
     linkComIA: linkSeguro(bruto.linkComIA, 'claude.ai'),
     linkDoApp: linkSeguro(bruto.linkDoApp),
     planta3d: bruto.planta3d === true,
+    rede: bruto.rede === true,
   });
 }
 

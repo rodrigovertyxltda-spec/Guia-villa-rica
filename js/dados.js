@@ -7,7 +7,7 @@
 // A API está descrita no README, em "Dados".
 
 import * as tempo from './tempo.js';
-import { COLECOES_DO_COFRE } from './nucleo/modelo.js';
+import { COLECOES_DO_COFRE, COLECOES_DA_REDE as DA_REDE } from './nucleo/modelo.js';
 
 const PREFIXO = 'goi-';
 // Nome de coleção: começa com minúscula; aceita maiúscula no meio porque o contrato tem nomes como "orcamentoLinhas".
@@ -30,11 +30,15 @@ export function ficaNoAparelho(colecao, doc) {
 }
 
 /**
- * Campos que o cofre põe dentro de um documento comum (os dados de compra da casa). O documento sincroniza,
- * mas estes campos não: saem da cópia que vai para a fila de envio e, no que chega de fora, vale o que já
- * está neste aparelho.
+ * Campos só deste aparelho dentro de um documento comum: os que o cofre põe (os dados de compra da casa) e a vaga da
+ * reserva de consulta no movimento de Tijolos. O documento sincroniza, mas estes campos não: saem da cópia que vai
+ * para a fila de envio e, no que chega de fora, vale o que já está neste aparelho.
  */
-export const CAMPOS_SO_DO_APARELHO = Object.freeze({ casas: Object.freeze(['compras']) });
+export const CAMPOS_SO_DO_APARELHO = Object.freeze({
+  casas: Object.freeze(['compras']),
+  // A vaga da reserva de consulta ('<id do profissional>/<início>'): diz com quem e quando foi a consulta (Marco 6).
+  tijolos: Object.freeze(['vaga']),
+});
 
 function semCamposDoAparelho(colecao, doc) {
   const campos = CAMPOS_SO_DO_APARELHO[colecao];
@@ -50,6 +54,16 @@ function semCamposDoAparelho(colecao, doc) {
  */
 export const COLECOES_DE_PESSOAS = Object.freeze(['contas', 'membros', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fiscal']);
 
+/**
+ * Coleções da rede de profissionais (Marco 6: cadastro, consultas, chat, recebimentos, saques, chave Pix, pedidos de
+ * orçamento, trabalhos e avaliações). Como as de pessoas: ficam no aparelho e no backup, não entram na fila de envio
+ * nem são aceitas de fora. A sincronização delas espera o servidor (docs/interfaces.md, "Rede").
+ */
+export const COLECOES_DA_REDE = DA_REDE;
+
+/** Todas as coleções que a sincronização não envia nem recebe por serem de pessoas: as de pessoas e as da rede. */
+export const COLECOES_QUE_NAO_SINCRONIZAM = Object.freeze([...COLECOES_DE_PESSOAS, ...COLECOES_DA_REDE]);
+
 /** Campos que saem vazios na cópia enviada: em nome de quem saem as notas (nome e CPF ou CNPJ). */
 export const CAMPOS_QUE_SAEM_VAZIOS = Object.freeze({
   obras: Object.freeze({ notaEm: Object.freeze({ nome: '', documento: '' }) }),
@@ -64,20 +78,22 @@ export const COLECOES_QUE_NAO_ENTRAM = Object.freeze(['tijolos']);
 
 /**
  * true para o registro do histórico que fala de uma pessoa da equipe, de um membro ou de um pagamento: o alvo é de
- * uma coleção de pessoas (pagamentos/…, vales/…, presencas/…, equipe/…, combinados/…, membros/…, fiscal/…). O texto
- * dele traz nome e valor ("marcou pago: <nome>, R$ …"), então ele fica no aparelho como as pessoas.
+ * uma coleção de pessoas (pagamentos/…, vales/…, presencas/…, equipe/…, combinados/…, membros/…, fiscal/…) ou da
+ * rede (consultas/…, profissionais/…, recebimentos/…). O texto dele traz nome e valor ("marcou pago: <nome>, R$ …"),
+ * então ele fica no aparelho como as pessoas.
  */
 export function historicoDePessoa(colecao, doc) {
   if (colecao !== 'historico' || !doc || typeof doc.alvo !== 'string') return false;
-  return COLECOES_DE_PESSOAS.includes(doc.alvo.split('/')[0]);
+  return COLECOES_QUE_NAO_SINCRONIZAM.includes(doc.alvo.split('/')[0]);
 }
 
 /**
  * true para o documento que a sincronização não envia nem recebe: o que é só deste aparelho (ficaNoAparelho),
- * as coleções com dados de pessoas e o histórico que fala delas (historicoDePessoa).
+ * as coleções com dados de pessoas e as da rede (COLECOES_QUE_NAO_SINCRONIZAM) e o histórico que fala delas
+ * (historicoDePessoa).
  */
 export function naoSincroniza(colecao, doc) {
-  return ficaNoAparelho(colecao, doc) || COLECOES_DE_PESSOAS.includes(colecao) || historicoDePessoa(colecao, doc);
+  return ficaNoAparelho(colecao, doc) || COLECOES_QUE_NAO_SINCRONIZAM.includes(colecao) || historicoDePessoa(colecao, doc);
 }
 
 /** Texto da pendência de pagamento da equipe na cópia que sai: sem nome, sem valor e sem a pessoa. */
@@ -209,6 +225,8 @@ export const CAMPOS_PESSOAIS = Object.freeze({
   membros: ['celular'],
   equipe: ['cpf', 'pix'],
   fornecedores: ['whatsapp'],
+  chavesPix: ['chave'],
+  saques: ['chavePix'],
 });
 
 // ───────────────────────── ids ─────────────────────────
@@ -475,13 +493,15 @@ function motorBanco(db) {
       const fim = fimDaTransacao(tx);
       const deposito = tx.objectStore('docs');
       const atuais = new Array(chaves.length).fill(null);
-      let daColecao = null;
-      let faltam = chaves.length + 1;
+      // Uma coleção ou várias (o saque confere recebimentos e saques juntos): todas lidas na MESMA transação.
+      const colecoes = Array.isArray(c) ? c : [c];
+      const daColecao = [];
+      let faltam = chaves.length + colecoes.length;
       let saida = [];
       let falha = null;
       const concluir = () => {
         try {
-          saida = fn(daColecao || [], atuais) || [];
+          saida = fn(daColecao, atuais) || [];
           for (const r of saida) deposito.put(r);
         } catch (erro) {
           falha = erro;
@@ -489,12 +509,14 @@ function motorBanco(db) {
           try { tx.abort(); } catch { /* já terminou */ }
         }
       };
-      const lista = deposito.index('porColecao').getAll(IDBKeyRange.only(c));
-      lista.onsuccess = () => {
-        daColecao = lista.result || [];
-        faltam -= 1;
-        if (!faltam) concluir();
-      };
+      for (const nome of colecoes) {
+        const lista = deposito.index('porColecao').getAll(IDBKeyRange.only(nome));
+        lista.onsuccess = () => {
+          daColecao.push(...(lista.result || []));
+          faltam -= 1;
+          if (!faltam) concluir();
+        };
+      }
       chaves.forEach((k, i) => {
         const leitura = deposito.get(k);
         leitura.onsuccess = () => {
@@ -569,7 +591,8 @@ function motorMemoria() {
       return saida;
     },
     async transformarComColecao(c, chaves, fn) {
-      const daColecao = [...docs.values()].filter((r) => r.c === c).map(copia);
+      const colecoes = Array.isArray(c) ? c : [c];
+      const daColecao = [...docs.values()].filter((r) => colecoes.includes(r.c)).map(copia);
       const saida = fn(daColecao, chaves.map((k) => copia(docs.get(k)))) || [];
       for (const r of saida) docs.set(r.k, copia(r));
       return saida;
@@ -915,10 +938,21 @@ async function gravarNaMesmaTransacao(pares, opcoes = {}) {
   const motor = await abrir();
   const chaves = comId.map(({ colecao, doc }) => `${colecao}/${doc.id}`);
   const conferir = opcoes.conferir || null;
-  if (conferir) conferirColecao(conferir.colecao);
+  const variasColecoes = Boolean(conferir) && Array.isArray(conferir.colecao);
+  if (conferir) (variasColecoes ? conferir.colecao : [conferir.colecao]).forEach(conferirColecao);
   const filtroDaConferencia = conferir ? (filtroDe(conferir.onde) || (() => true)) : null;
+  // Uma coleção: `se` recebe a lista; várias: um objeto { coleção: lista }.
+  const lidosParaConferir = (daColecao) => {
+    if (!variasColecoes) return daColecao.map((r) => structuredClone(r.d)).filter(filtroDaConferencia);
+    const porColecao = Object.fromEntries(conferir.colecao.map((nome) => [nome, []]));
+    for (const r of daColecao) {
+      const doc = structuredClone(r.d);
+      if (porColecao[r.c] && filtroDaConferencia(doc)) porColecao[r.c].push(doc);
+    }
+    return porColecao;
+  };
   const decidir = (daColecao, atuais) => {
-    if (conferir && !conferir.se(daColecao.map((r) => structuredClone(r.d)).filter(filtroDaConferencia))) {
+    if (conferir && !conferir.se(lidosParaConferir(daColecao))) {
       // O que está no banco agora não deixa gravar (outra aba chegou antes, por exemplo): não grava nada.
       gravou = false;
       prontos = [];
@@ -963,16 +997,22 @@ async function gravarNaMesmaTransacao(pares, opcoes = {}) {
  * a leitura da coleção e a gravação acontecem na MESMA transação, então duas abas não passam juntas
  * pela mesma conferência (a segunda já vê o que a primeira gravou).
  * Serve para gastar Tijolos: "o saldo ainda cobre?" e o lançamento do gasto não podem se separar.
- * @param {{colecao: string, onde?: object|function}} alvo a coleção conferida (com os removidos; filtre em `se`)
- * @param {(docs: object[]) => boolean} se recebe os documentos da coleção; true para gravar
+ * @param {{colecao?: string, colecoes?: string[], onde?: object|function}} alvo a coleção conferida (com os removidos;
+ *   filtre em `se`); com `colecoes`, várias coleções lidas na mesma transação (o mesmo `onde` vale para todas)
+ * @param {(docs: object[]|Object<string, object[]>) => boolean} se recebe os documentos da coleção (com `colecoes`, um
+ *   objeto { coleção: documentos }); true para gravar
  * @param {{colecao: string, doc: object}[]} pares o que gravar
  * @returns {Promise<{gravou: boolean, docs: object[]}>} gravou: false quando a conferência não deixou
  */
 export async function gravarSeConferir(alvo, se, pares) {
-  if (!alvo || typeof alvo.colecao !== 'string') throw new TypeError('a conferência precisa da coleção');
+  const varias = alvo && Array.isArray(alvo.colecoes);
+  if (!alvo || (varias ? !alvo.colecoes.length || alvo.colecoes.some((c) => typeof c !== 'string') : typeof alvo.colecao !== 'string')) {
+    throw new TypeError('a conferência precisa da coleção');
+  }
   if (typeof se !== 'function') throw new TypeError('a conferência precisa da função que decide');
   if (!pares || !pares.length) return { gravou: false, docs: [] };
-  const { gravou, prontos } = await gravarNaMesmaTransacao(pares, { conferir: { colecao: alvo.colecao, onde: alvo.onde, se } });
+  const colecao = varias ? [...new Set(alvo.colecoes)] : alvo.colecao;
+  const { gravou, prontos } = await gravarNaMesmaTransacao(pares, { conferir: { colecao, onde: alvo.onde, se } });
   return { gravou, docs: prontos.map(({ doc }) => structuredClone(doc)) };
 }
 
@@ -1190,7 +1230,8 @@ export async function espaco() {
 /**
  * Documentos que ainda não foram enviados: [{ colecao, doc }].
  * Nunca traz o que é só deste aparelho (controle de carga e o que veio do cofre), mesmo que a marca de
- * envio tenha chegado ligada por um backup antigo, nem as coleções com dados de pessoas (COLECOES_DE_PESSOAS), nem o
+ * envio tenha chegado ligada por um backup antigo, nem as coleções com dados de pessoas e as da rede
+ * (COLECOES_QUE_NAO_SINCRONIZAM), nem o
  * histórico que fala delas. Em obras e casas, `notaEm` vai vazio; no fechamento, sem nome e valor da equipe
  * (copiaParaEnviar).
  */
@@ -1321,10 +1362,13 @@ export function emOrdemNoAparelho(nome, fn) {
 /**
  * Chaves locais que "apagar os dados" e "importar backup" não tocam: o aparelho continua liberado, com o mesmo
  * tema, as contagens de senhas erradas (da liberação e do cofre) continuam (senão apagar ou importar zeraria a
- * espera) e a data do último backup feito neste aparelho também.
+ * espera) e a data do último backup feito neste aparelho também. A marca das boas-vindas ("goi-boas-vindas", só
+ * { vista }: o aparelho já as viu; docs/inicio-do-app.md, seção 7.5) também fica: depois de apagar, o app abre na tela
+ * de entrar, como antes. A escolha feita nelas ("goi-boas-vindas-escolha") é dado da pessoa e sai com o resto.
  */
 export const CHAVES_QUE_FICAM = Object.freeze([
   `${PREFIXO}acesso`, `${PREFIXO}tema`, `${PREFIXO}liberacao-tentativas`, `${PREFIXO}cofre-tentativas`, `${PREFIXO}ultimo-backup`,
+  `${PREFIXO}boas-vindas`,
 ]);
 
 /**

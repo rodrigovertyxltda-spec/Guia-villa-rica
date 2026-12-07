@@ -3,7 +3,8 @@
 import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import { html, aviso, botao, celular, etiqueta, lista, nota, secao } from '../../ui.js';
-import { ordenarMembros, papelEDisciplinas, participa, situacaoDe } from './regras.js';
+import { parteLigada } from '../../instalacao.js';
+import { ordenarMembros, papelEDisciplinas, participa, situacaoDe, soAPropriaEquipe } from './regras.js';
 import {
   OBSERVADAS, etiquetaDaSituacao, gereAsPessoas, meuMembroId, podeVerCelular, podeVerPessoa, rotaDaPessoa, rotaDoConvidar,
   selosDeSimulacao, titularDeVerdade,
@@ -49,7 +50,11 @@ export async function renderPessoas(ctx, obraId) {
 
   let convidar = '';
   if (podeConvidar) {
+    // Seção 5.3: quem convida qualquer papel chama o próprio profissional ou escolhe um da rede (a busca, 'profissionais';
+    // no perfil, "Chamar para a obra" cria o convite pelo mesmo caminho). Fora do MVP: só com a chave 'rede' ligada.
+    const daRede = parteLigada('rede') && !soAPropriaEquipe(ctx.papel);
     convidar = html`<div class="acoes">${botao({ rotulo: 'Convidar pessoa', href: `#${rotaDoConvidar(obraId)}`, icone: 'enviar', largo: true })}
+      ${daRede ? botao({ rotulo: 'Escolher da rede', href: '#profissionais', icone: 'pessoa', tipo: 'secundario', largo: true, dados: { caminho: 'rede' } }) : ''}
       <p class="explica">O convite sai pelo WhatsApp. O link leva só um código sorteado e o papel.</p></div>`;
   } else if (permissao.motivo === 'obra-fechada' && (ctx.papel === 'titular' || ctx.papel === 'consultor')) {
     convidar = nota({ tipo: 'info', texto: permissao.texto });

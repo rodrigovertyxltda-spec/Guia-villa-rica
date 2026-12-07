@@ -12,6 +12,7 @@ import { verPendente, pegarPendente, esquecerPendente, anotarLeitura, moverPende
 import { obraDoDestino } from '../inicio/obra-atual.js';
 import { marcaLidoPelaIA, linhaDePrivacidade, pensandoEm } from '../ia-selo.js';
 import { campoComVoz } from '../voz.js';
+import { campoComDuvida } from '../duvida.js';
 import {
   html, botao, campo, cartao, lista, nota, secao, etiqueta, selo, aviso, copiar, dinheiro, lerDinheiro, vazio,
   data as dataNaTela, dataHora, numero, linhaValor, escolherArquivo, reduzirImagem,
@@ -379,7 +380,7 @@ async function renderComprei(ctx, _obra, origemId) {
   }) : nota({ tipo: 'info', texto: 'Compra direta no balcão, sem pedido. Se tiver os itens, ponha um; se não, só o valor.' })}
     ${cartaoDaNota(ctx, notaEm)}
     <form data-acao="registrar-compra" class="pilha" novalidate>
-      ${camposDaLoja}
+      ${campoComDuvida(camposDaLoja, 'compras', { rotulo: 'lançar a compra' })}
       ${cotacao ? camposDaCotacao : html`
         ${campo({ tipo: 'select', nome: 'tipo', rotulo: 'É compra de', opcoes: [{ valor: 'material', rotulo: 'Material' }, { valor: 'servico', rotulo: 'Serviço' }] })}
         ${material.length ? campo({ tipo: 'select', nome: 'item', rotulo: 'Item da lista (opcional)', opcoes: [{ valor: '', rotulo: 'Sem item da lista' }, ...opcoesDeItens(material, d.etapas, d.locais)] }) : ''}

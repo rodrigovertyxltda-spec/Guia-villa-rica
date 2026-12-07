@@ -10,6 +10,7 @@ import * as tempo from './tempo.js';
 import { NOME, NOMES_ANTIGOS } from './marca.js';
 import { semOCofreDaConta } from './nucleo/privacidade.js';
 import { conferirTijolosDoBackup } from './nucleo/tijolos.js';
+import { manterEncerradasDoAparelho } from './nucleo/consultas.js';
 import { tabelaDeTijolos } from './permissoes.js';
 
 // Data (instante) do último backup entregue neste aparelho (chave "goi-ultimo-backup").
@@ -286,7 +287,9 @@ export async function exportar(o = {}) {
  * @returns {Promise<{ok: boolean, motivo?: string, geradoEm?: string, registros?: number, arquivos?: number, tamanho?: number,
  *   naoBatem?: number, aplicar?: Function}>} naoBatem: quantos lançamentos de Tijolos e planos não batem com a tabela
  *   do app (conferência barata; veja conferirTijolosDoBackup em js/nucleo/tijolos.js)
- *   aplicar({ aoAndar }) substitui tudo do app pelo conteúdo do backup e devolve { registros, arquivos, ignorados, comDefeito }.
+ *   aplicar({ aoAndar }) substitui tudo do app pelo conteúdo do backup e devolve { registros, arquivos, ignorados, comDefeito,
+ *   mantidas }; mantidas: consultas que já tinham terminado neste aparelho e ficaram como estavam (com o acerto da
+ *   reserva), mesmo abertas no backup (veja manterEncerradasDoAparelho em js/nucleo/consultas.js).
  */
 export async function ler(arquivo) {
   let indice;
@@ -357,9 +360,12 @@ export async function ler(arquivo) {
     }
     const temConta = typeof conteudo.conta === 'string' && pares.some((p) => p.colecao === 'contas' && p.doc.id === conteudo.conta && !p.doc.removido);
     if (temConta) dados.local.gravar('sessao', { conta: conteudo.conta, verComo: null });
-    const registros = await dados.substituirDocumentos(pares);
+    // Consulta que já terminou neste aparelho não reabre com o backup de antes, e o acerto da reserva (consumo,
+    // devolução) que já existe aqui fica: os Tijolos do app não voltam duas vezes (conferência do Marco 6).
+    const juntos = manterEncerradasDoAparelho(pares, await dados.tudo());
+    const registros = await dados.substituirDocumentos(juntos.pares);
     andar();
-    return { registros, arquivos: manifesto.length - comDefeito, ignorados, comDefeito };
+    return { registros, arquivos: manifesto.length - comDefeito, ignorados, comDefeito, mantidas: juntos.mantidas };
   }
 
   return {

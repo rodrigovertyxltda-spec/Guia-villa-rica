@@ -1,0 +1,9 @@
+{
+  "versao": 1,
+  "provisorio": true,
+  "observacao": "Frases da tela de boas-vindas (rota boas-vindas): a primeira abertura num aparelho novo, sem conta inicial na instalação. O nome do app vem de js/marca.js (NOME), nunca daqui. A pergunta da tela e as opções ficam em dados/perguntas-iniciais.json (entrada). A junção troca 'frase' e 'linha' pelo texto aprovado do conceito e põe 'provisorio': false; cada uma cabe em duas linhas de 360 px (limites abaixo). Texto entra na tela como texto, nunca como HTML. Fluxo e regras em docs/inicio-do-app.md.",
+  "frase": "Faça a conta da sua obra antes de contratar.",
+  "linha": "Para quem vai construir ou reformar e para quem trabalha em obra.",
+  "pergunta": "o-que-fazer",
+  "limites": { "frase": 60, "linha": 80 }
+}

@@ -20,6 +20,7 @@ import {
 import {
   html, cartao, lista, secao, botao, nota, linhaValor, selo, aviso, folha, tijolosComIcone, dataHora, dataCurta, comoFunciona,
 } from '../../ui.js';
+import { ladoComDuvida } from '../duvida.js';
 import {
   OBSERVADAS, quemE, lerParaFechamento, agoraNoAparelho, rotaDaPendencia, rotaDaSemana, rotaDoDia, textoDoMomento,
   textoDoDia, textoDaHora, semanasFechadas, seloSimulado, semAcesso, quantasPendencias, nadaPendente, ONDE_RESOLVE,
@@ -335,7 +336,7 @@ export async function renderFechamento(ctx, obraId) {
     ${cartaoDaSemana(ctx, obra, semana, quem)}
     ${arquivada ? '' : secao(semana.jaFechada ? 'Para a semana seguinte' : 'O que falta', html`
       <p class="mudo pequeno">Abrir esta lista não custa nada. Cada linha leva para onde ela se resolve.${quem.veValores ? '' : ' Valores e lojas aparecem só para quem vê preços.'}</p>
-      ${listaDePendencias(obraId, pendencias, { podeAbrir: (tipo) => resolveAqui(ctx, tipo) })}`, exemplo ? selo('exemplo') : '')}
+      ${listaDePendencias(obraId, pendencias, { podeAbrir: (tipo) => resolveAqui(ctx, tipo) })}`, ladoComDuvida(exemplo ? selo('exemplo') : '', 'fechamento', { rotulo: 'fechar a semana' }))}
     ${cartaoDeAtualizar(ctx, obra, semana, quem)}
     ${secaoDasSemanas(obraId, base.fechamentos)}
     ${arquivada ? '' : secao('Dia do fechamento', html`<div class="pilha-p" data-dia-do-fechamento>

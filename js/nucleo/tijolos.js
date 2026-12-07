@@ -49,6 +49,14 @@
 //   cicloInicio (no gasto feito dentro do plano: o dia em que o ciclo dele começou; é por ele que o limite conta, e
 //   não pela data do gasto, que muda de dia quando o fuso do aparelho muda; no crédito grátis, o começo do ciclo),
 //   vence (no crédito do mês: o último dia em que ele vale) e venceuDe (no vencimento: o id do crédito que venceu).
+//
+// Reserva de Tijolos do app (Marco 6, consulta online): tipo 'reserva' (TIPOS_DA_RESERVA), quantidade negativa, alvo
+// único por consulta ('consultas/<id>'), soPagos (true: sai só de Tijolos do app pagos, comprados ou do plano, nunca
+// dos grátis do mês) e vaga (a vaga do profissional: dois clientes não reservam a mesma). A reserva já tira do saldo.
+// O acerto, uma vez por reserva e na mesma transação: 'gasto' de 0 com reservaDe e consumido (a parte que virou
+// gasto), 'ajuste' com estornoDe (a parte que volta, para os mesmos baldes de onde saiu: primeiro os comprados, depois
+// os do plano) e, quando o que volta é do plano e o ciclo dele já acabou, 'vencimento' com venceuDaDevolucao (vence
+// na hora).
 
 import { ehDia, somarDias, diasEntre, formatarDiaCurto } from './datas.js';
 
@@ -82,6 +90,13 @@ export const ACAO_DO_BOTAO_DA_COTACAO = Object.freeze({ 'simular-resposta': 'cot
 
 export const TIPOS_DE_MOVIMENTO = Object.freeze(['boas-vindas', 'compra', 'plano', 'gasto', 'ajuste', 'gratis', 'vencimento']);
 
+/**
+ * Tipo de movimento da reserva de Tijolos do app (consulta online, Marco 6). Fica fora de TIPOS_DE_MOVIMENTO (a lista
+ * de antes não muda), mas `movimento()` aceita: a reserva JÁ TIRA do saldo (quantidade negativa) e depois vira gasto
+ * (consumida) ou volta (devolvida), toda ou em parte. Veja a seção "Reserva de Tijolos do app" no fim do arquivo.
+ */
+export const TIPOS_DA_RESERVA = Object.freeze(['reserva']);
+
 /** Nome de cada tipo de movimento no extrato. Na tela, sempre "Tijolos do app" ("pacote" é só o pacote de conteúdo). */
 export const NOMES_DOS_TIPOS = Object.freeze({
   'boas-vindas': 'Boas-vindas',
@@ -91,6 +106,7 @@ export const NOMES_DOS_TIPOS = Object.freeze({
   ajuste: 'Acerto',
   gratis: 'Tijolos do app do mês (grátis)',
   vencimento: 'Tijolos do app do mês que venceram',
+  reserva: 'Reservado para consulta',
 });
 
 /**
@@ -112,8 +128,21 @@ export const DIAS_DE_AVISO_DO_FIM = 7;
 /** Texto do extrato para o crédito liberado pela senha de liberação. */
 export const TEXTO_LIBERADO_POR_SENHA = 'liberado por senha';
 
-/** Tipos de pedido da loja: Tijolos do app avulsos (lista "pacotes" da tabela) ou plano. */
-export const TIPOS_DE_PEDIDO = Object.freeze(['pacote', 'plano']);
+/**
+ * Tipos de pedido da loja: Tijolos do app avulsos (um item da lista "pacotes" da tabela), vários pacotes numa compra só
+ * ('pacotes': a compra que cobre o que falta para uma consulta, com uma senha só) ou plano.
+ */
+export const TIPOS_DE_PEDIDO = Object.freeze(['pacote', 'pacotes', 'plano']);
+
+/**
+ * Quantos pacotes cabem numa compra só (pedido 'pacotes'): mais que isso, a pessoa escolhe na lista da loja. É um
+ * limite de segurança da conta (um pedido mexido não cria milhares de créditos), não um número da tabela: a consulta
+ * mais cara de dados/rede.json cabe com folga.
+ */
+export const MAXIMO_DE_PACOTES_NUMA_COMPRA = 40;
+
+/** O que é o pedido de vários pacotes, no resumo e no comprovante (na tela, "pacote" é só o pacote de conteúdo). */
+export const TEXTO_DA_COMPRA_DE_VARIOS = 'Tijolos do app avulsos, numa compra só';
 
 /**
  * Meios de pagamento que a tabela pode citar no pacote (campo `pagamento`). O plano aceita todos. Nenhum está ligado
@@ -262,6 +291,129 @@ export function tijolosGratisPorMes(tabela) {
 export function pacoteDaTabela(id, tabela) {
   const lista = tabela && Array.isArray(tabela.pacotes) ? tabela.pacotes : [];
   return lista.find((p) => p && p.id === id) || null;
+}
+
+/**
+ * Nome curto do pacote, sem o "dá N cotações" do rótulo: é o que a loja mostra quando a compra é para uma consulta.
+ * Vem do campo `nome` da tabela; sem ele, o rótulo até o primeiro " · ".
+ * @param {{nome?: string, rotulo?: string, tijolos?: number}|null} linha
+ * @returns {string}
+ */
+export function nomeDoPacote(linha) {
+  if (!linha) return '';
+  if (typeof linha.nome === 'string' && linha.nome.trim()) return linha.nome.trim();
+  const rotulo = typeof linha.rotulo === 'string' ? linha.rotulo.split(' · ')[0].trim() : '';
+  return rotulo || `${inteiro(linha.tijolos)} ${NOMES_DOS_TIPOS.compra}`;
+}
+
+/** O preço do pacote serve para somar (centavos inteiros, acima de zero)? Pacote "a definir" (null) não entra na conta. */
+function precoQueSoma(linha) {
+  return Boolean(linha) && Number.isInteger(linha.preco) && linha.preco > 0;
+}
+
+/**
+ * A compra mais barata que cobre o que falta, só com os pacotes da tabela (nenhum preço novo): pode ser um pacote, o
+ * mesmo pacote mais de uma vez ou pacotes diferentes, numa compra só. Entre as de menor preço, a que dá mais Tijolos do
+ * app; empatou, a de menos pacotes; empatou de novo, a que usa os primeiros pacotes da tabela.
+ * Só entram pacotes com preço (centavos acima de zero) e com Tijolos do app.
+ * @param {number} falta Tijolos do app que faltam (inteiro acima de zero)
+ * @param {object} tabela conteúdo de dados/tijolos.json
+ * @returns {{itens: {item: string, vezes: number}[], tijolos: number, preco: number, pacotes: number}|null}
+ *   itens do maior pacote para o menor; tijolos e preco (centavos) somados; pacotes: quantos ao todo. null quando a falta não é um
+ *   inteiro acima de zero, quando nenhum pacote tem preço ou quando a compra passaria de MAXIMO_DE_PACOTES_NUMA_COMPRA.
+ */
+export function compraQueCobre(falta, tabela) {
+  const n = Number(falta);
+  if (!Number.isInteger(n) || n <= 0) return null;
+  const pacotes = (tabela && Array.isArray(tabela.pacotes) ? tabela.pacotes : [])
+    .filter((p) => p && typeof p.id === 'string' && p.id && inteiro(p.tijolos) > 0 && precoQueSoma(p));
+  if (!pacotes.length) return null;
+  const tamanhos = pacotes.map((p) => inteiro(p.tijolos));
+  // Nem o limite de pacotes do maior deles cobre: a conta nem começa (e não anda de um em um até um número enorme).
+  if (n > MAXIMO_DE_PACOTES_NUMA_COMPRA * Math.max(...tamanhos)) return null;
+  // Com todo preço acima de zero, a compra mais barata nunca passa do que falta em um pacote inteiro ou mais
+  // (tirar um pacote ainda cobriria e sairia mais barato): basta olhar até falta + o maior pacote.
+  const limite = n + Math.max(...tamanhos);
+  // Para cada total exato de Tijolos do app: o menor preço e, no empate, o menor número de pacotes; e o último pacote.
+  const preco = new Array(limite).fill(Infinity);
+  const quantos = new Array(limite).fill(Infinity);
+  const ultimo = new Array(limite).fill(-1);
+  preco[0] = 0;
+  quantos[0] = 0;
+  for (let t = 1; t < limite; t += 1) {
+    for (let i = 0; i < pacotes.length; i += 1) {
+      const antes = t - tamanhos[i];
+      if (antes < 0 || preco[antes] === Infinity) continue;
+      const p = preco[antes] + pacotes[i].preco;
+      const q = quantos[antes] + 1;
+      if (p < preco[t] || (p === preco[t] && q < quantos[t])) {
+        preco[t] = p;
+        quantos[t] = q;
+        ultimo[t] = i;
+      }
+    }
+  }
+  // O menor preço entre os totais que cobrem; no mesmo preço, o total maior (t só cresce no laço: "<=" fica com ele).
+  // No mesmo total, o menor número de pacotes já veio da conta acima.
+  let melhor = -1;
+  for (let t = n; t < limite; t += 1) {
+    if (preco[t] !== Infinity && (melhor < 0 || preco[t] <= preco[melhor])) melhor = t;
+  }
+  if (melhor < 0 || quantos[melhor] > MAXIMO_DE_PACOTES_NUMA_COMPRA) return null;
+  const vezes = pacotes.map(() => 0);
+  for (let t = melhor; t > 0; t -= tamanhos[ultimo[t]]) vezes[ultimo[t]] += 1;
+  const itens = pacotes.map((p, i) => ({ item: p.id, vezes: vezes[i], tamanho: tamanhos[i] }))
+    .filter((x) => x.vezes > 0)
+    .sort((a, b) => b.tamanho - a.tamanho)
+    .map(({ item, vezes: v }) => ({ item, vezes: v }));
+  return { itens, tijolos: melhor, preco: preco[melhor], pacotes: quantos[melhor] };
+}
+
+/**
+ * Os itens de um pedido 'pacotes', conferidos com a tabela: cada item é um pacote da tabela, uma vez só na lista, com
+ * `vezes` inteiro de 1 em diante, e o total de pacotes vai até MAXIMO_DE_PACOTES_NUMA_COMPRA. Saem do maior pacote
+ * para o menor.
+ * @returns {{item: string, vezes: number, linha: object}[]|null} null quando a lista não tem essa forma
+ */
+function itensDoPedido(itens, tabela) {
+  if (!Array.isArray(itens) || !itens.length || itens.length > MAXIMO_DE_PACOTES_NUMA_COMPRA) return null;
+  const vistos = new Set();
+  let total = 0;
+  for (const x of itens) {
+    if (!x || typeof x !== 'object' || typeof x.item !== 'string' || !x.item || vistos.has(x.item)) return null;
+    if (!Number.isInteger(x.vezes) || x.vezes < 1) return null;
+    vistos.add(x.item);
+    total += x.vezes;
+  }
+  if (total > MAXIMO_DE_PACOTES_NUMA_COMPRA) return null;
+  const lista = tabela && Array.isArray(tabela.pacotes) ? tabela.pacotes : [];
+  const saida = [];
+  for (const linha of lista) {
+    const x = linha && itens.find((i) => i.item === linha.id);
+    if (x) saida.push({ item: linha.id, vezes: x.vezes, linha });
+  }
+  // Do maior pacote para o menor (no empate, a ordem da tabela).
+  return saida.length === itens.length ? saida.sort((a, b) => inteiro(b.linha.tijolos) - inteiro(a.linha.tijolos)) : null;
+}
+
+/**
+ * Cada pacote de um pedido 'pacotes', um por um (o mesmo pacote duas vezes aparece duas vezes), do maior para o menor.
+ * É assim que a liberação grava: um crédito de 'compra' por pacote, igual ao de comprar cada um, todos na mesma
+ * transação e com uma senha só.
+ * @param {{itens: {item: string, vezes: number}[]}} pedido
+ * @param {object} tabela
+ * @returns {{item: string, tijolos: number, preco: number|null, rotulo: string}[]} vazio quando os itens não valem
+ */
+export function partesDoPedido(pedido, tabela) {
+  const itens = pedido && pedido.tipo === 'pacotes' ? itensDoPedido(pedido.itens, tabela) : null;
+  if (!itens) return [];
+  const partes = [];
+  for (const { item, vezes, linha } of itens) {
+    for (let k = 0; k < vezes; k += 1) {
+      partes.push({ item, tijolos: inteiro(linha.tijolos), preco: linha.preco ?? null, rotulo: String(linha.rotulo || NOMES_DOS_TIPOS.compra) });
+    }
+  }
+  return partes;
 }
 
 /**
@@ -571,6 +723,23 @@ function emOrdemDeVencimento(a, b) {
   return a.vence.localeCompare(b.vence) || String(a.criadoEm).localeCompare(String(b.criadoEm)) || a.id.localeCompare(b.id);
 }
 
+/** A reserva de consulta que só sai de Tijolos do app pagos (comprados e do plano), nunca dos grátis do mês. */
+function ehReservaSoPaga(m) {
+  return TIPOS_DA_RESERVA.includes(m.tipo) && m.soPagos === true;
+}
+
+/**
+ * Em que ordem as partes de uma reserva voltam: primeiro o que saiu dos comprados (não vencem), depois o que saiu
+ * dos lotes do plano, do que vence por último para o que vence primeiro. O que não volta (a parte consumida) fica,
+ * assim, com os Tijolos do app do plano que venceriam antes.
+ * @param {{lote: string|null, quantidade: number}[]} partes
+ * @returns {number[]} índices das partes
+ */
+function ordemDaDevolucaoDaReserva(partes) {
+  const indices = partes.map((_, i) => i);
+  return [...indices.filter((i) => !partes[i].lote), ...indices.filter((i) => partes[i].lote).reverse()];
+}
+
 /**
  * Refaz o extrato em ordem e diz quanto sobra de cada lote de Tijolos do app do mês (os grátis e os do plano que não
  * acumula). Regras:
@@ -579,7 +748,10 @@ function emOrdemDeVencimento(a, b) {
  * - o vencimento ('vencimento', com `venceuDe`) zera o lote;
  * - a devolução de um gasto (`estornoDe`) volta para os lotes de onde ele saiu, se eles ainda valem no dia da
  *   devolução; o resto fica com os comprados;
- * - todo o resto que entra (avulsos, boas-vindas de antes, planos antigos, acertos) é comprado: não vence.
+ * - todo o resto que entra (avulsos, boas-vindas de antes, planos antigos, acertos) é comprado: não vence;
+ * - a reserva de consulta ('reserva' com soPagos) sai como um gasto, mas sem os lotes grátis; a devolução dela
+ *   (`estornoDe`, total ou em partes) volta primeiro para os comprados e depois para os lotes do plano de onde saiu
+ *   (os que ainda valem no dia da devolução; o que é de lote vencido fica para o vencimento do acerto).
  * Relógio parado ou fora de ordem: no mesmo instante, créditos antes de vencimentos, vencimentos antes do que sai e
  * devoluções por último; vencimento que aparece antes do crédito dele (ou devolução antes do gasto) espera por ele.
  * @param {object[]} movimentos extrato da conta (qualquer ordem)
@@ -599,7 +771,32 @@ export function lotesDoMes(movimentos, diaDe = null) {
   const vencidosAntes = new Set();
   const usoDoGasto = new Map();
   const devolucoesEsperando = new Map();
+  // Reserva de Tijolos do app (consulta): o que ainda não voltou de cada parte dela (veja devolverDaReserva).
+  const reservas = new Set();
+  const restoDasPartes = new Map();
+  const devolverDaReserva = (reservaId, valor, dia) => {
+    const partes = usoDoGasto.get(reservaId) || [];
+    if (!restoDasPartes.has(reservaId)) restoDasPartes.set(reservaId, partes.map((p) => p.quantidade));
+    const restos = restoDasPartes.get(reservaId);
+    let falta = valor;
+    for (const i of ordemDaDevolucaoDaReserva(partes)) {
+      if (falta <= 0) break;
+      const volta = Math.min(falta, restos[i]);
+      if (volta <= 0) continue;
+      restos[i] -= volta;
+      falta -= volta;
+      const lote = partes[i].lote ? lotes.get(partes[i].lote) : null;
+      // Dos comprados: volta para os comprados (não entra em lote). Do plano: volta para o lote se ele ainda vale no
+      // dia da devolução; se o ciclo dele já acabou, o acerto grava um vencimento do mesmo tanto (vence na hora).
+      if (!lote || lote.venceu || (ehDia(dia) && lote.vence < dia)) continue;
+      lote.resto += volta;
+    }
+  };
   const devolver = (gastoId, valor, dia) => {
+    if (reservas.has(gastoId)) {
+      devolverDaReserva(gastoId, valor, dia);
+      return;
+    }
     let falta = valor;
     for (const parte of usoDoGasto.get(gastoId) || []) {
       if (falta <= 0) break;
@@ -636,7 +833,10 @@ export function lotesDoMes(movimentos, diaDe = null) {
       }
     } else if (q < 0) {
       const dia = diaDoMovimento(m);
-      const abertos = [...lotes.values()].filter((l) => !l.venceu && l.resto > 0 && (!ehDia(dia) || l.vence >= dia)).sort(emOrdemDeVencimento);
+      // A reserva de consulta só com Tijolos do app pagos (soPagos): os grátis do mês ficam de fora.
+      const soPagos = ehReservaSoPaga(m);
+      if (TIPOS_DA_RESERVA.includes(m.tipo)) reservas.add(m.id);
+      const abertos = [...lotes.values()].filter((l) => !l.venceu && l.resto > 0 && (!ehDia(dia) || l.vence >= dia) && (!soPagos || l.tipo !== 'gratis')).sort(emOrdemDeVencimento);
       let falta = -q;
       const partes = [];
       for (const lote of abertos) {
@@ -976,7 +1176,7 @@ function pedidoDoMovimento(p) {
  *   cicloInicio?: string, vence?: string, venceuDe?: string}} m
  */
 export function movimento(m) {
-  if (!TIPOS_DE_MOVIMENTO.includes(m.tipo)) throw new Error(`tipo de movimento desconhecido: ${m.tipo}`);
+  if (!TIPOS_DE_MOVIMENTO.includes(m.tipo) && !TIPOS_DA_RESERVA.includes(m.tipo)) throw new Error(`tipo de movimento desconhecido: ${m.tipo}`);
   const pronto = {
     id: m.id,
     conta: m.conta,
@@ -1001,6 +1201,14 @@ export function movimento(m) {
   if (ehDia(m.vence)) pronto.vence = m.vence;
   // No vencimento: o crédito que venceu.
   if (m.venceuDe) pronto.venceuDe = String(m.venceuDe);
+  // Reserva de consulta (Marco 6): só com Tijolos do app pagos; a vaga do profissional que ela segura.
+  if (m.soPagos === true) pronto.soPagos = true;
+  if (m.vaga) pronto.vaga = String(m.vaga);
+  // Acerto da reserva: a reserva acertada (no gasto que a consome) e quanto dela virou gasto.
+  if (m.reservaDe) pronto.reservaDe = String(m.reservaDe);
+  if (Number.isInteger(m.consumido) && m.consumido >= 0) pronto.consumido = m.consumido;
+  // Vencimento dos Tijolos do app do plano que voltaram depois do fim do ciclo: a devolução que os trouxe.
+  if (m.venceuDaDevolucao) pronto.venceuDaDevolucao = String(m.venceuDaDevolucao);
   return pronto;
 }
 
@@ -1130,6 +1338,11 @@ export function detalheDoMovimento(m, tabela = null) {
   if (m.liberacao === 'senha') partes.push(TEXTO_LIBERADO_POR_SENHA);
   if (ehLoteDoMes(m)) partes.push(`valem até ${formatarDiaCurto(m.vence)}, não acumulam`);
   if (m.tipo === 'boas-vindas') partes.push(TEXTO_DAS_BOAS_VINDAS_ANTIGAS);
+  // Reserva da consulta online e o acerto dela (o título já diz qual consulta).
+  if (TIPOS_DA_RESERVA.includes(m.tipo)) partes.push(DETALHES_DA_RESERVA.reserva);
+  if (m.tipo === 'gasto' && m.reservaDe) partes.push(DETALHES_DA_RESERVA.consumo);
+  if (m.tipo === 'ajuste' && m.estornoDe && m.acao === ACAO_DA_CONSULTA) partes.push(DETALHES_DA_RESERVA.devolucao);
+  if (m.tipo === 'vencimento' && m.venceuDaDevolucao) partes.push(DETALHES_DA_RESERVA.vencimento);
   return partes.join(' · ');
 }
 
@@ -1162,6 +1375,7 @@ export function tijolosDoPlano(plano, tabela) {
 export function creditoDoPedido(pedido, tabela) {
   if (!pedido) return 0;
   if (pedido.tipo === 'pacote') return inteiro(pacoteDaTabela(pedido.item, tabela)?.tijolos);
+  if (pedido.tipo === 'pacotes') return partesDoPedido(pedido, tabela).reduce((soma, p) => soma + p.tijolos, 0);
   if (pedido.tipo === 'plano') return tijolosDoPlano(pedido.item, tabela);
   return 0;
 }
@@ -1173,6 +1387,11 @@ export function creditoDoPedido(pedido, tabela) {
 export function precoDoPedido(pedido, tabela) {
   if (!pedido) return null;
   if (pedido.tipo === 'pacote') return pacoteDaTabela(pedido.item, tabela)?.preco ?? null;
+  if (pedido.tipo === 'pacotes') {
+    // Vários pacotes: a soma, em centavos; um pacote "a definir" deixa a soma a definir.
+    const partes = partesDoPedido(pedido, tabela);
+    return partes.length && partes.every((p) => Number.isInteger(p.preco) && p.preco >= 0) ? partes.reduce((soma, p) => soma + p.preco, 0) : null;
+  }
   if (pedido.tipo === 'plano') {
     const linha = planoDaTabela(pedido.item, tabela);
     return (pedido.periodo === 'anual' ? linha?.precoAnual : linha?.preco) ?? null;
@@ -1187,6 +1406,10 @@ export function precoDoPedido(pedido, tabela) {
  */
 export function itemForaDaTabela(pedido, tabela) {
   if (!pedido || typeof pedido !== 'object' || !TIPOS_DE_PEDIDO.includes(pedido.tipo)) return false;
+  // Vários pacotes: fora da tabela quando algum dos itens escritos não está (mais) na lista "pacotes".
+  if (pedido.tipo === 'pacotes') {
+    return Array.isArray(pedido.itens) && pedido.itens.some((x) => x && typeof x.item === 'string' && x.item && !pacoteDaTabela(x.item, tabela));
+  }
   if (typeof pedido.item !== 'string' || !pedido.item) return false;
   return pedido.tipo === 'pacote' ? !pacoteDaTabela(pedido.item, tabela) : !planoAVenda(pedido.item, tabela);
 }
@@ -1194,18 +1417,42 @@ export function itemForaDaTabela(pedido, tabela) {
 /**
  * Pedido da loja de Tijolos do app, montado só com o que a tabela diz: o que é, quantos Tijolos do app entram e o
  * valor sugerido. Não grava nada. Item que a tabela não tem, tipo desconhecido ou período que não existe: null.
- * @param {{tipo: 'pacote'|'plano', item: string, periodo?: 'mensal'|'anual'}} escolha plano sem período vale 'mensal'
+ * @param {{tipo: 'pacote'|'pacotes'|'plano', item?: string, itens?: {item: string, vezes: number}[], periodo?: 'mensal'|'anual'}} escolha
+ *   plano sem período vale 'mensal'; 'pacotes': vários pacotes numa compra só (itens: os ids da lista "pacotes", cada
+ *   um uma vez, com quantas vezes; até MAXIMO_DE_PACOTES_NUMA_COMPRA ao todo)
  * @param {object} tabela conteúdo de dados/tijolos.json
- * @returns {{tipo: 'pacote'|'plano', item: string, periodo: 'mensal'|'anual'|null, rotulo: string, tijolos: number,
- *   preco: number|null, dias: number|null, ciclos: number|null, incluso: string[], pagamento: string[], sugerido: true}|null}
- *   preco: centavos (do mês ou do ano, conforme o período); tijolos: no plano, os de cada ciclo;
- *   pagamento: como o pedido pode ser pago quando o pagamento de verdade for ligado (o pacote, como a tabela diz; o
- *   plano, todos os MEIOS_DE_PAGAMENTO);
+ * @returns {{tipo: 'pacote'|'pacotes'|'plano', item: string|null, periodo: 'mensal'|'anual'|null, rotulo: string, tijolos: number,
+ *   preco: number|null, dias: number|null, ciclos: number|null, incluso: string[], pagamento: string[], sugerido: true,
+ *   itens?: {item: string, vezes: number, nome: string, tijolos: number, preco: number|null}[]}|null}
+ *   preco: centavos (do mês ou do ano, conforme o período; em 'pacotes', a soma); tijolos: no plano, os de cada ciclo;
+ *   em 'pacotes', a soma; pagamento: como o pedido pode ser pago quando o pagamento de verdade for ligado (o pacote,
+ *   como a tabela diz; em 'pacotes', só os meios que TODOS os pacotes aceitam; o plano, todos os MEIOS_DE_PAGAMENTO);
  *   dias: quantos dias o plano vale a partir da liberação; ciclos: quantos ciclos de Tijolos do app o pedido dá
- *   (os dois null no pedido de Tijolos do app avulsos).
+ *   (os dois null no pedido de Tijolos do app avulsos). 'pacotes': item null, itens com o nome curto de cada pacote
+ *   (nomeDoPacote, sem o "dá N cotações") e rotulo TEXTO_DA_COMPRA_DE_VARIOS (com um pacote só, o nome dele).
  */
 export function montarPedido(escolha, tabela) {
   if (!escolha || !TIPOS_DE_PEDIDO.includes(escolha.tipo)) return null;
+  if (escolha.tipo === 'pacotes') {
+    const itens = itensDoPedido(escolha.itens, tabela);
+    if (!itens || itens.some((x) => !inteiro(x.linha.tijolos))) return null;
+    const pedido = { tipo: 'pacotes', itens: itens.map(({ item, vezes }) => ({ item, vezes })) };
+    const total = itens.reduce((soma, x) => soma + x.vezes, 0);
+    return {
+      tipo: 'pacotes',
+      item: null,
+      periodo: null,
+      itens: itens.map(({ item, vezes, linha }) => ({ item, vezes, nome: nomeDoPacote(linha), tijolos: inteiro(linha.tijolos), preco: linha.preco ?? null })),
+      rotulo: total === 1 ? nomeDoPacote(itens[0].linha) : TEXTO_DA_COMPRA_DE_VARIOS,
+      tijolos: creditoDoPedido(pedido, tabela),
+      preco: precoDoPedido(pedido, tabela),
+      dias: null,
+      ciclos: null,
+      incluso: [],
+      pagamento: MEIOS_DE_PAGAMENTO.filter((m) => itens.every((x) => pagamentoDoPacote(x.linha).includes(m))),
+      sugerido: true,
+    };
+  }
   if (escolha.tipo === 'pacote') {
     const linha = pacoteDaTabela(escolha.item, tabela);
     if (!linha || !inteiro(linha.tijolos)) return null;
@@ -1306,6 +1553,19 @@ export function jaComprou(movimentos) {
 /** Id do movimento de crédito de um pedido: um pedido, um crédito por ciclo. Só letras e números, como os ids do app. */
 export function idDoCredito(pedidoId, ciclo = 1) {
   return Number.isInteger(ciclo) && ciclo > 1 ? `lib${pedidoId}c${ciclo}` : `lib${pedidoId}`;
+}
+
+/**
+ * Id e chave do crédito de cada pacote de um pedido 'pacotes' (parte 1, 2, …): a parte 1 tem o id e a chave de um
+ * pedido de um pacote só (idDoCredito, 'pedido/<id>'); as outras, 'lib<id>p<n>' e 'pedido/<id>/<n>'.
+ * @param {string} pedidoId
+ * @param {number} parte de 1 em diante
+ * @returns {{id: string, alvo: string}}
+ */
+export function creditoDaParte(pedidoId, parte) {
+  return Number.isInteger(parte) && parte > 1
+    ? { id: `lib${pedidoId}p${parte}`, alvo: `pedido/${pedidoId}/${parte}` }
+    : { id: idDoCredito(pedidoId), alvo: `pedido/${pedidoId}` };
 }
 
 /** Chave do crédito de um ciclo de um pedido de plano: 'plano/<id do pedido>/ciclo/<n>'. */
@@ -1567,7 +1827,9 @@ export function planoPertoDoFim(assinatura, hoje) {
  * Aponta o que não bate com a tabela do app: Tijolos do app de boas-vindas (das contas de antes) diferentes da tabela
  * ou repetidos na mesma conta, grátis do mês diferentes da tabela, Tijolos do app de um pedido (avulsos ou de um
  * ciclo do plano) diferentes do que a tabela dá para ele, o mesmo crédito (a mesma chave) duas vezes, vencimento que
- * põe Tijolos do app, e plano com prazo longe demais (mais de dois anos depois de hoje) ou que a tabela não tem.
+ * põe Tijolos do app, plano com prazo longe demais (mais de dois anos depois de hoje) ou que a tabela não tem, e o
+ * acerto de reserva de consulta que não fecha (mais de um consumo ou devolução, consumido + devolvido acima da
+ * reserva, consumo sem a reserva, vencimento acima do que voltou).
  * Uma tabela que mudou de valores depois do backup também aparece aqui: por isso a tela só avisa, não recusa.
  * @param {{colecao: string, doc: object}[]} pares documentos do backup
  * @param {object} tabela conteúdo de dados/tijolos.json
@@ -1605,7 +1867,40 @@ export function conferirTijolosDoBackup(pares, tabela, hoje) {
       if (quantidade > 0 || repetido(m)) tijolos.push(m);
     } else if ((m.tipo === 'compra' || m.tipo === 'plano') && m.pedido) {
       if (quantidade !== creditoDoPedido(m.pedido, tabela) || repetido(m)) tijolos.push(m);
+    } else if (TIPOS_DA_RESERVA.includes(m.tipo)) {
+      // A reserva de consulta só tira, e é uma por consulta (a mesma chave duas vezes não bate).
+      if (quantidade >= 0 || repetido(m)) tijolos.push(m);
     }
+  }
+  // O acerto de cada reserva (conferência do Marco 6): no máximo um consumo e uma devolução; o consumo não mexe no
+  // saldo (quantidade 0); consumido + devolvido não passa da reserva; o vencimento da devolução não passa dela.
+  const vivosDoBackup = lista.filter((p) => p && p.colecao === 'tijolos' && p.doc && !p.doc.removido).map((p) => p.doc);
+  const reservas = new Map(vivosDoBackup.filter((m) => TIPOS_DA_RESERVA.includes(m.tipo)).map((m) => [m.id, m]));
+  const jaMarcados = new Set(tijolos.map((m) => m.id));
+  const marcar = (m) => {
+    if (jaMarcados.has(m.id)) return;
+    jaMarcados.add(m.id);
+    tijolos.push(m);
+  };
+  for (const m of vivosDoBackup) {
+    // Consumo de reserva sem a reserva no backup.
+    if (m.tipo === 'gasto' && m.reservaDe && !reservas.has(m.reservaDe)) marcar(m);
+  }
+  for (const reserva of reservas.values()) {
+    const total = Math.abs(Math.round(Number(reserva.quantidade) || 0));
+    const consumos = vivosDoBackup.filter((m) => m.tipo === 'gasto' && m.reservaDe === reserva.id);
+    const devolucoes = vivosDoBackup.filter((m) => m.tipo === 'ajuste' && m.estornoDe === reserva.id);
+    const idsDasDevolucoes = new Set(devolucoes.map((m) => m.id));
+    const vencidos = vivosDoBackup.filter((m) => m.tipo === 'vencimento' && idsDasDevolucoes.has(m.venceuDaDevolucao));
+    const consumido = consumos.reduce((t, m) => t + (Number.isInteger(m.consumido) ? m.consumido : 0), 0);
+    const devolvido = devolucoes.reduce((t, m) => t + Math.round(Number(m.quantidade) || 0), 0);
+    const vencido = vencidos.reduce((t, m) => t + Math.abs(Math.round(Number(m.quantidade) || 0)), 0);
+    consumos.slice(1).forEach(marcar);
+    devolucoes.slice(1).forEach(marcar);
+    consumos.filter((m) => Math.round(Number(m.quantidade) || 0) !== 0 || !Number.isInteger(m.consumido) || m.consumido < 0).forEach(marcar);
+    devolucoes.filter((m) => Math.round(Number(m.quantidade) || 0) <= 0).forEach(marcar);
+    if (consumido + devolvido > total) [...consumos, ...devolucoes].forEach(marcar);
+    if (vencido > devolvido) vencidos.forEach(marcar);
   }
   // Dois anos à frente: um plano anual renovado antes do fim chega perto disso; mais longe que isso não bate.
   const limite = ehDia(hoje) ? somarDias(hoje, DIAS_DO_PERIODO.anual + DIAS_DO_PERIODO.anual) : null;
@@ -1616,4 +1911,304 @@ export function conferirTijolosDoBackup(pares, tabela, hoje) {
     if (!planoDaTabela(a.plano, tabela) || (ehDia(a.ate) && limite && a.ate > limite)) contas.push(par.doc);
   }
   return { tijolos, contas, total: tijolos.length + contas.length };
+}
+
+// ───────────────────────── Reserva de Tijolos do app (consulta online, Marco 6) ─────────────────────────
+//
+// A consulta com profissional é paga com Tijolos do app que ficam RESERVADOS até ela acontecer. A reserva é um
+// movimento do extrato que já tira do saldo (o saldo continua a soma do extrato). Depois, uma vez só, o acerto:
+// a parte consumida vira gasto (sem mexer no saldo de novo: o gasto de acerto tem quantidade 0) e a parte devolvida
+// volta para os mesmos baldes de onde saiu. Com soPagos (dados/rede.json, consulta.soTijolosPagos), a reserva só sai
+// de Tijolos do app pagos: os comprados e os do plano. Os grátis do mês não pagam consulta.
+
+/** A linha da tela de Tijolos do app e da loja sobre quem paga as consultas com profissionais. */
+export const TEXTO_DAS_CONSULTAS = 'Consultas com profissionais: pagas com Tijolos do app comprados ou do plano.';
+
+/** A reserva em uma linha, na tela de Tijolos do app. */
+export const TEXTO_DA_RESERVA_EM_UMA_LINHA = 'Ao marcar a consulta, os Tijolos do app dela ficam reservados: saem do saldo e, se ela não acontecer, voltam.';
+
+/** As linhas pequenas do extrato para a reserva e o acerto dela. */
+export const DETALHES_DA_RESERVA = Object.freeze({
+  reserva: 'fica reservado até a consulta; depois, é usado ou volta',
+  consumo: 'já tinham saído do saldo na reserva',
+  devolucao: 'voltaram para o saldo',
+  vencimento: 'voltaram depois do fim do ciclo do plano',
+});
+
+/**
+ * Quantos Tijolos do app estão reservados agora: as reservas de consulta ainda sem acerto. Já estão fora do saldo
+ * (a reserva é um movimento negativo do extrato); a tela mostra numa linha para o saldo não parecer menor sem motivo.
+ * @param {object[]} movimentos extrato da conta
+ * @returns {number}
+ */
+export function tijolosReservados(movimentos) {
+  const vivos = (movimentos || []).filter((m) => m && !m.removido);
+  const acertadas = new Set(vivos.filter((m) => (m.tipo === 'gasto' && m.reservaDe) || (m.tipo === 'ajuste' && m.estornoDe)).map((m) => m.reservaDe || m.estornoDe));
+  return vivos.filter((m) => ehReservaViva(m) && !acertadas.has(m.id)).reduce((soma, m) => soma + Math.abs(quantidadeDe(m)), 0);
+}
+
+/** A frase da folha de trava da consulta (no lugar de "Os seus Tijolos do app não bastam"). */
+export const TEXTO_DA_RESERVA_SO_PAGOS = 'A consulta só pode ser paga com Tijolos do app comprados ou do plano.';
+
+/** A frase a mais da folha quando a pessoa tem grátis do mês, que não pagam consulta. */
+export const TEXTO_DOS_GRATIS_NA_RESERVA = 'Os Tijolos do app grátis do mês não pagam consulta.';
+
+/** A ação gravada na reserva e no acerto dela. */
+export const ACAO_DA_CONSULTA = 'consulta';
+
+function ehReservaViva(m) {
+  return Boolean(m) && !m.removido && TIPOS_DA_RESERVA.includes(m.tipo);
+}
+
+/** 'AAAA-MM-DDTHH:MM' (o horário da consulta no relógio do app) em dia e hora; null quando não é um horário. */
+function lerHorario(momento) {
+  const [dia, hora, ...resto] = String(momento || '').split('T');
+  return !resto.length && ehDia(dia) && /^\d\d:\d\d$/.test(hora || '') ? { dia, hora } : null;
+}
+
+/** "consulta de 10/12 às 14:00" (vazio quando não é um horário). */
+function textoDaConsultaDe(momento) {
+  const h = lerHorario(momento);
+  return h ? `consulta de ${formatarDiaCurto(h.dia)} às ${h.hora}` : '';
+}
+
+/**
+ * O texto da reserva no extrato: "Reservado para a consulta de 10/12 às 14:00".
+ * @param {string} inicio o horário da consulta, 'AAAA-MM-DDTHH:MM' (relógio do app)
+ */
+export function textoDaReserva(inicio) {
+  const de = textoDaConsultaDe(inicio);
+  return de ? `Reservado para a ${de}` : 'Reservado para consulta';
+}
+
+/** "Consulta de 10/12 às 14:00: 150 Tijolos do app usados" (o gasto que consome a reserva). */
+export function textoDoConsumo(inicio, n) {
+  const de = textoDaConsultaDe(inicio);
+  return `${de ? `C${de.slice(1)}` : 'Consulta'}: ${tijolosDoApp(n)} usados`;
+}
+
+/** "Devolvidos da consulta de 10/12 às 14:00" (a devolução da reserva). */
+export function textoDaDevolucao(inicio) {
+  const de = textoDaConsultaDe(inicio);
+  return de ? `Devolvidos da ${de}` : 'Devolvidos da consulta';
+}
+
+/** "Venceram 30 Tijolos do app do plano que voltaram depois do fim do ciclo". */
+export function textoDoVencimentoDaDevolucao(n) {
+  const q = Math.abs(Math.round(Number(n) || 0));
+  return q === 1
+    ? 'Venceu 1 Tijolo do app do plano que voltou depois do fim do ciclo'
+    : `Venceram ${q} Tijolos do app do plano que voltaram depois do fim do ciclo`;
+}
+
+/** A reserva desta consulta (a chave `alvo`, por exemplo 'consultas/<id>') que está no extrato, ou null. */
+export function reservaDoAlvo(movimentos, alvo) {
+  if (!alvo) return null;
+  return (movimentos || []).find((m) => ehReservaViva(m) && m.alvo === String(alvo)) || null;
+}
+
+/**
+ * Como está a reserva de uma consulta.
+ * @param {object[]} movimentos extrato da conta (ou os movimentos que têm a reserva e o acerto dela)
+ * @param {string} alvo chave da consulta
+ * @returns {{reserva: object, quantidade: number, aberta: boolean, consumido: number, devolvido: number,
+ *   vencido: number}|null} aberta: ainda sem acerto (os Tijolos do app estão reservados); consumido: o que virou gasto;
+ *   devolvido: o que voltou; vencido: o que voltou do plano depois do fim do ciclo e venceu na hora. null sem reserva.
+ */
+export function situacaoDaReserva(movimentos, alvo) {
+  const reserva = reservaDoAlvo(movimentos, alvo);
+  if (!reserva) return null;
+  const vivos = (movimentos || []).filter((m) => m && !m.removido);
+  const consumos = vivos.filter((m) => m.tipo === 'gasto' && m.reservaDe === reserva.id);
+  const devolucoes = vivos.filter((m) => m.tipo === 'ajuste' && m.estornoDe === reserva.id);
+  const idsDasDevolucoes = new Set(devolucoes.map((m) => m.id));
+  const vencidos = vivos.filter((m) => m.tipo === 'vencimento' && idsDasDevolucoes.has(m.venceuDaDevolucao));
+  const soma = (lista, ler) => lista.reduce((total, m) => total + ler(m), 0);
+  return {
+    reserva,
+    quantidade: Math.abs(quantidadeDe(reserva)),
+    aberta: !consumos.length && !devolucoes.length,
+    consumido: soma(consumos, (m) => (Number.isInteger(m.consumido) ? m.consumido : 0)),
+    devolvido: soma(devolucoes, quantidadeDe),
+    vencido: soma(vencidos, (m) => Math.abs(quantidadeDe(m))),
+  };
+}
+
+/**
+ * A vaga do profissional (por exemplo '<profissional>/2026-12-10T14:00') está presa por uma reserva sem acerto?
+ * É o que impede, na mesma transação da reserva, dois clientes de marcar o mesmo horário do mesmo profissional.
+ * @param {object[]} movimentos os movimentos que têm esta vaga (de qualquer conta)
+ * @param {string} vaga
+ * @returns {object|null} a reserva que segura a vaga, ou null
+ */
+export function vagaOcupada(movimentos, vaga) {
+  if (!vaga) return null;
+  const vivos = (movimentos || []).filter((m) => m && !m.removido);
+  const acertadas = new Set(vivos.filter((m) => (m.tipo === 'gasto' && m.reservaDe) || (m.tipo === 'ajuste' && m.estornoDe)).map((m) => m.reservaDe || m.estornoDe));
+  return vivos.find((m) => ehReservaViva(m) && m.vaga === String(vaga) && !acertadas.has(m.id)) || null;
+}
+
+/**
+ * O saldo que paga consulta: o que dá para usar hoje menos o que sobra dos grátis do mês.
+ * @param {object[]} movimentos extrato da conta
+ * @param {string} hoje dia local
+ * @param {(instante: string) => string} [diaDe] veja lotesDoMes
+ * @returns {{pago: number, usavel: number, gratis: number}} pago: comprados + do plano que valem hoje
+ */
+export function saldoPago(movimentos, hoje, diaDe = null) {
+  const separado = separarSaldo(movimentos, hoje, diaDe);
+  const gratis = separado.lotes.filter((l) => l.tipo === 'gratis').reduce((soma, l) => soma + l.resto, 0);
+  return { pago: Math.max(0, separado.usavel - gratis), usavel: separado.usavel, gratis: Math.min(gratis, Math.max(0, separado.usavel)) };
+}
+
+/**
+ * Dá para reservar esta quantidade? Com soPagos (o padrão), só o saldo pago conta.
+ * @param {object[]} movimentos extrato da conta
+ * @param {number} quantidade Tijolos do app da consulta (inteiro maior que zero)
+ * @param {{hoje: string, diaDe?: Function, soPagos?: boolean}} o
+ * @returns {{ok: boolean, motivo: null|'quantidade'|'tijolos', quantidade: number, falta: number, saldo: number,
+ *   saldoPago: number}} saldo: o que dá para usar hoje; saldoPago: o que paga consulta
+ */
+export function podeReservar(movimentos, quantidade, o = {}) {
+  const q = Number(quantidade);
+  const s = saldoPago(movimentos, o.hoje, o.diaDe || null);
+  const base = { quantidade: Number.isInteger(q) ? q : 0, saldo: s.usavel, saldoPago: s.pago };
+  if (!Number.isInteger(q) || q <= 0) return { ...base, ok: false, motivo: 'quantidade', falta: 0 };
+  const disponivel = o.soPagos === false ? s.usavel : s.pago;
+  const falta = Math.max(0, q - Math.max(0, disponivel));
+  return { ...base, ok: falta === 0, motivo: falta === 0 ? null : 'tijolos', falta };
+}
+
+/**
+ * A folha de trava da consulta, no mesmo formato da folha de trava das ações (folhaDeTrava): "Faltam N Tijolos do
+ * app", "A consulta só pode ser paga com Tijolos do app comprados ou do plano.", com "Comprar Tijolos do app" e
+ * "Ver planos".
+ * @param {{falta: number, saldo?: number, saldoPago?: number}} trava o que podeReservar devolveu
+ * @returns {{titulo: string, texto: string, botoes: Array<{id: 'comprar'|'planos', rotulo: string}>, aguardando: boolean}}
+ */
+export function folhaDaReserva(trava) {
+  const falta = inteiro(trava && trava.falta);
+  const temGratis = inteiro(trava && trava.saldo) > inteiro(trava && trava.saldoPago);
+  const partes = [TEXTO_DA_RESERVA_SO_PAGOS, temGratis ? TEXTO_DOS_GRATIS_NA_RESERVA : '', 'O que já está registrado continua aberto para ver.'];
+  return {
+    titulo: falta === 1 ? 'Falta 1 Tijolo do app' : `Faltam ${falta} Tijolos do app`,
+    texto: partes.filter(Boolean).join(' '),
+    botoes: BOTOES_DA_TRAVA.map((b) => ({ ...b })),
+    aguardando: false,
+  };
+}
+
+/**
+ * Aviso de antes de marcar: parte dos Tijolos do app da consulta sairia de um lote do plano que vence ANTES do dia da
+ * consulta. Se eles voltarem depois do fim do ciclo (consulta cancelada perto da hora, profissional que falta), vencem
+ * na hora. Simula a reserva como lotesDoMes faria hoje (lotes do plano, do que vence antes, e depois os comprados).
+ * @param {object[]} movimentos extrato da conta
+ * @param {number} quantidade
+ * @param {string} diaDaConsulta 'AAAA-MM-DD'
+ * @param {string} hoje
+ * @param {(instante: string) => string} [diaDe]
+ * @returns {{quantidade: number, vence: string, texto: string}|null}
+ */
+export function avisoDoCicloDaReserva(movimentos, quantidade, diaDaConsulta, hoje, diaDe = null) {
+  const q = Math.round(Number(quantidade) || 0);
+  if (q <= 0 || !ehDia(diaDaConsulta)) return null;
+  let falta = q;
+  let antes = 0;
+  let vence = null;
+  for (const lote of separarSaldo(movimentos, hoje, diaDe).lotes.filter((l) => l.tipo !== 'gratis')) {
+    if (falta <= 0) break;
+    const sai = Math.min(falta, lote.resto);
+    falta -= sai;
+    if (lote.vence < diaDaConsulta && sai > 0) {
+      antes += sai;
+      if (!vence || lote.vence < vence) vence = lote.vence;
+    }
+  }
+  if (!antes) return null;
+  const quantos = antes === 1 ? '1 Tijolo do app do plano usado nesta consulta vence' : `${antes} Tijolos do app do plano usados nesta consulta vencem`;
+  return {
+    quantidade: antes,
+    vence,
+    texto: `${quantos} em ${formatarDiaCurto(vence)}, antes do dia da consulta. Se a consulta não acontecer e eles voltarem depois desse dia, vencem na hora.`,
+  };
+}
+
+/**
+ * A pergunta de antes de reservar: "Vai reservar 150 Tijolos do app", com o aviso do fim do ciclo quando houver.
+ * @param {{custo: number, saldo: number, aviso?: {texto: string}|null}} o saldo: o saldo pago
+ * @returns {{titulo: string, texto: string, sim: string, nao: string}}
+ */
+export function confirmacaoDaReserva(o) {
+  const c = Math.round(Number(o && o.custo) || 0);
+  const s = Math.round(Number(o && o.saldo) || 0);
+  const partes = [
+    `Ficam reservados até a consulta acontecer. Você tem ${tijolosDoApp(s)} comprados ou do plano.`,
+    o && o.aviso && o.aviso.texto ? o.aviso.texto : '',
+    'Quer continuar?',
+  ];
+  return { titulo: `Vai reservar ${tijolosDoApp(c)}`, texto: partes.filter(Boolean).join(' '), sim: 'Reservar', nao: 'Agora não' };
+}
+
+/**
+ * Quanto do acerto vai para cada lado, hoje. A parte que volta sai primeiro dos comprados e depois dos lotes do plano
+ * (do que vence por último para o que vence primeiro); o que volta para um lote do plano cujo ciclo já acabou vence na
+ * hora (`vence`).
+ * @param {object[]} movimentos extrato da conta (com a reserva)
+ * @param {object} reserva o movimento da reserva
+ * @param {number|'tudo'} devolver quanto volta (o resto é consumido)
+ * @param {string} hoje dia local do acerto
+ * @param {(instante: string) => string} [diaDe]
+ * @returns {{consumir: number, devolver: number, vence: number}} consumir + devolver = a reserva inteira
+ */
+export function acertoDaReserva(movimentos, reserva, devolver, hoje, diaDe = null) {
+  const total = Math.abs(quantidadeDe(reserva));
+  const volta = devolver === 'tudo' ? total : Math.min(total, Math.max(0, Math.round(Number(devolver) || 0)));
+  const { lotes, usoDoGasto } = lotesDoMes(movimentos, diaDe);
+  const partes = (reserva && usoDoGasto.get(reserva.id)) || [{ lote: null, quantidade: total }];
+  const porId = new Map(lotes.map((l) => [l.id, l]));
+  let falta = volta;
+  let vence = 0;
+  for (const i of ordemDaDevolucaoDaReserva(partes)) {
+    if (falta <= 0) break;
+    const sai = Math.min(falta, partes[i].quantidade);
+    falta -= sai;
+    const lote = partes[i].lote ? porId.get(partes[i].lote) : null;
+    if (lote && (lote.venceu || (ehDia(hoje) && lote.vence < hoje))) vence += sai;
+  }
+  return { consumir: total - volta, devolver: volta, vence };
+}
+
+/** Ids fixos do acerto de uma reserva: duas abas acertando a mesma reserva gravam os MESMOS movimentos. */
+export function idsDoAcerto(reservaId) {
+  return { consumo: `cons${reservaId}`, devolucao: `devo${reservaId}`, vencimento: `vdev${reservaId}` };
+}
+
+/**
+ * Os movimentos do acerto (não grava nada): o gasto de 0 que consome (quando há o que consumir), a devolução (quando
+ * algo volta) e o vencimento do que voltou do plano depois do fim do ciclo (quando houver).
+ * @param {{reserva: object, acerto: {consumir: number, devolver: number, vence: number}, criadoEm: string,
+ *   inicio?: string, quemNome?: string}} o inicio: o horário da consulta ('AAAA-MM-DDTHH:MM'), para os textos
+ * @returns {object[]}
+ */
+export function movimentosDoAcerto(o) {
+  const { reserva, acerto } = o;
+  const ids = idsDoAcerto(reserva.id);
+  const comum = { conta: reserva.conta, obra: null, acao: reserva.acao || ACAO_DA_CONSULTA, vaga: reserva.vaga, quemNome: o.quemNome, criadoEm: o.criadoEm };
+  const linhas = [];
+  if (acerto.consumir > 0) {
+    linhas.push(movimento({
+      ...comum, id: ids.consumo, tipo: 'gasto', quantidade: 0, alvo: reserva.alvo, reservaDe: reserva.id, consumido: acerto.consumir, motivo: textoDoConsumo(o.inicio, acerto.consumir),
+    }));
+  }
+  if (acerto.devolver > 0) {
+    linhas.push(movimento({
+      ...comum, id: ids.devolucao, tipo: 'ajuste', quantidade: acerto.devolver, estornoDe: reserva.id, motivo: textoDaDevolucao(o.inicio),
+    }));
+  }
+  if (acerto.devolver > 0 && acerto.vence > 0) {
+    linhas.push(movimento({
+      ...comum, id: ids.vencimento, tipo: 'vencimento', quantidade: -Math.min(acerto.vence, acerto.devolver), alvo: `vencimento/devolucao/${ids.devolucao}`, venceuDaDevolucao: ids.devolucao, motivo: textoDoVencimentoDaDevolucao(Math.min(acerto.vence, acerto.devolver)),
+    }));
+  }
+  return linhas;
 }

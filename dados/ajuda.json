@@ -1,0 +1,935 @@
+{
+  "versao": 1,
+  "observacao": "Banco de respostas do assistente de dúvidas (pedido do dono, 06/12/2026). Cada assunto tem uma chave estável, o título, a resposta curta do próprio app (funciona sem internet), as perguntas comuns com resposta curta e, quando houver, irPara: a chave de uma função de js/comandos.js ou de um destino abaixo. Regra do dono: o banco de dados e a métrica do app fazem as contas; o app e a IA explicam, não sugerem. Sem preço, sem número de custo, sem recomendar material, loja ou profissional.",
+  "campos": "assuntos[]: chave, titulo, resposta (2 a 4 frases), perguntas[] (3 a 5: pergunta, resposta, irPara?, depoisDaJuncao?), irPara?, lugares[] (onde fica o botão de dúvida: um lugar da calculadora 'calc-*' ou a chave de uma função de js/comandos.js), relacionados[] (outros assuntos), contexto[] (o que pode ir para a IA junto da dúvida: tipo, medidas, padrao, lazer), palavras[] (o jeito que a pessoa fala, sem acento), depoisDaJuncao? ({caminho, resposta?, perguntas?, irPara?}: o texto que vale quando o caminho novo estiver ligado). destinos: os lugares que não estão em js/comandos.js, cada um com o caminho que precisa estar ligado. caminhosLigados: os caminhos novos que já existem nesta cópia (a junção liga).",
+  "caminhos": {
+    "so-uma-area": "O caminho \"Só uma área\" da calculadora (ligado na junção do MVP, etapa B).",
+    "medir": "A tela \"Medir pela foto\", rota medir (ligado na junção do MVP, etapa B)."
+  },
+  "caminhosLigados": ["so-uma-area", "medir"],
+  "destinos": {
+    "medir": { "nome": "Medir pela foto", "endereco": "medir", "caminho": "medir" }
+  },
+  "assuntos": [
+    {
+      "chave": "so-area-de-lazer",
+      "titulo": "Fazer só a área de lazer",
+      "resposta": "Dá para calcular só a área de lazer, sem a casa. Na calculadora, toque em Piscina ou em Área gourmet; na Área gourmet, ponha só a medida da parte coberta, sem o terreno. Para muro, toque em Muro; para garagem ou calçada, escreva na barra de baixo o que vai fazer e a medida, como \"garagem de 5 por 6\". Se já sabe os metros quadrados, toque em \"Sei só a área\".",
+      "perguntas": [
+        {
+          "pergunta": "Não sei a medida da área. Como meço?",
+          "resposta": "Com a trena, meça a largura e o comprimento do espaço, em metros. Ponha os dois na calculadora e o app faz a conta da área.",
+          "irPara": "calculadora",
+          "depoisDaJuncao": {
+            "caminho": "medir",
+            "resposta": "Com a trena, meça a largura e o comprimento do espaço, em metros, e ponha os dois na calculadora. Também dá para usar \"Medir pela foto\": o app faz a conta da medida.",
+            "irPara": "medir"
+          }
+        },
+        {
+          "pergunta": "E se eu quiser ver o que cabe no quintal?",
+          "resposta": "Escolha Casa e ponha a medida do terreno e a da casa que já existe. Em \"O que fazer com esse espaço?\", toque em \"Escolher eu mesmo\" e marque o que quer. A área de lazer aparece numa linha só dela no resultado.",
+          "irPara": "calculadora"
+        },
+        {
+          "pergunta": "A casa já existe. Preciso pôr a casa na conta?",
+          "resposta": "Não. Para saber só da área de lazer, calcule só o pedaço novo, pelo tipo dele. A casa entra só quando você quer ver o que cabe no terreno."
+        },
+        {
+          "pergunta": "Quero jardim, ducha ou deck. Onde fica?",
+          "resposta": "Jardim, ducha e deck entram pelo resto do terreno. Escolha Casa, ponha o terreno e a casa e marque os itens em \"Escolher eu mesmo\".",
+          "irPara": "calculadora"
+        },
+        {
+          "pergunta": "O app cria uma obra só da área de lazer?",
+          "resposta": "Cria. Depois de calcular, toque em \"Criar a obra e ver o orçamento\": a obra nasce só com o pedaço calculado. O app mostra antes se gasta Tijolos do app.",
+          "irPara": "calculadora"
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": [],
+      "relacionados": ["calc-lazer", "medir-lazer", "calc-so-uma-area"],
+      "contexto": ["tipo", "medidas", "padrao", "lazer"],
+      "palavras": [
+        "so a area de lazer", "so area de lazer", "so o lazer", "so a parte de lazer", "fazer area de lazer", "fazer a area de lazer",
+        "area de lazer", "area de lazer da casa", "area de lazer da minha casa", "area de lazer aqui de casa", "lazer da casa", "lazer de casa",
+        "fazer a area aqui de casa", "area aqui de casa", "a area aqui de casa", "fazer so a area", "so a medida da area",
+        "so a medida", "por so a medida", "colocar so a medida", "medida so da area", "ver so a medida", "medida da area de lazer",
+        "nao achei onde colocar a medida", "nao acho onde colocar a medida", "onde coloco a medida da area", "so a churrasqueira",
+        "so a piscina", "so a area gourmet", "so o quintal", "fazer o quintal", "arrumar o quintal", "area de churrasco da casa",
+        "sem a casa", "sem calcular a casa", "nao quero calcular a casa", "casa ja pronta", "ja tenho a casa"
+      ],
+      "depoisDaJuncao": {
+        "caminho": "so-uma-area",
+        "resposta": "Dá para calcular só a área de lazer, sem a casa. Na calculadora, toque em \"Só uma área\", diga qual área é e ponha a medida dela. A casa não entra na conta.",
+        "irPara": "calculadora"
+      }
+    },
+    {
+      "chave": "calc-tipo",
+      "titulo": "Tipo de obra",
+      "resposta": "O tipo diz o que você quer fazer: Casa, Sobrado, Piscina, Área gourmet, Reforma, Muro ou Outra. Cada tipo pede as medidas certas para ele. Para os outros, como garagem, calçada, galpão, telhado e ampliação, toque em Outra e escolha na lista \"Qual obra?\". Ou escreva na barra de baixo o que vai fazer e a medida, como \"garagem de 5 por 6\": a calculadora abre nesse tipo.",
+      "perguntas": [
+        {
+          "pergunta": "A minha obra não está na lista. E agora?",
+          "resposta": "Toque em Outra: a calculadora mostra a lista \"Qual obra?\" com os outros tipos que o app calcula. Ou escreva na barra de baixo o que vai fazer e a medida, como \"garagem de 5 por 6\". Em Obras, Nova obra, o campo \"Tipo de obra\" tem a lista de todos."
+        },
+        {
+          "pergunta": "Vou aumentar a casa. Qual tipo é?",
+          "resposta": "Aumentar a casa é Ampliação. Escreva na barra de baixo, por exemplo, \"ampliação de 20 m²\", e ponha só a medida da parte nova."
+        },
+        {
+          "pergunta": "Qual a diferença entre Casa e Sobrado?",
+          "resposta": "Casa é térrea, tudo no chão. Sobrado tem mais de um andar, e aí você diz quantos."
+        },
+        {
+          "pergunta": "É reforma de banheiro ou de cozinha. Onde fica?",
+          "resposta": "Toque em Reforma e escolha banheiro ou cozinha em \"Reforma de quê?\". Ponha a área do cômodo."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["calc-tipo"],
+      "relacionados": ["calc-casa-existente", "calc-so-uma-area"],
+      "contexto": ["tipo"],
+      "palavras": [
+        "tipo de obra", "tipo da obra", "qual tipo", "que tipo", "escolher o tipo", "tipo", "minha obra nao esta na lista",
+        "nao acho o tipo", "nao tem o tipo", "outra obra", "diferenca entre casa e sobrado", "casa ou sobrado", "casa terrea",
+        "sobrado", "galpao", "telhado", "garagem", "calcada", "ampliacao", "reforma de banheiro", "reforma de cozinha"
+      ]
+    },
+    {
+      "chave": "calc-medidas",
+      "titulo": "Área e medidas da obra",
+      "resposta": "A área é o tamanho do chão da obra, em metros quadrados (m²). Ponha a largura e o comprimento em metros: o app multiplica um pelo outro e mostra a área na hora. Se já sabe a área, toque em \"Sei só a área\" e ponha só ela.",
+      "perguntas": [
+        {
+          "pergunta": "Como meço a largura e o comprimento?",
+          "resposta": "Com a trena, meça de parede a parede, pelo lado de fora da construção. A largura é o lado menor e o comprimento, o maior."
+        },
+        {
+          "pergunta": "A casa não é um retângulo. E agora?",
+          "resposta": "Divida a casa em retângulos, meça cada um e some as áreas. Ponha o total em \"Sei só a área\"."
+        },
+        {
+          "pergunta": "No sobrado, ponho a área de um andar ou de todos?",
+          "resposta": "Ponha a largura e o comprimento do térreo e diga quantos andares: o app soma os andares. Em \"Sei só a área\", ponha a área de todos os andares juntos."
+        },
+        {
+          "pergunta": "Ponho a medida do terreno aqui?",
+          "resposta": "Não. Aqui vai só a medida da construção. O terreno tem o bloco dele, Terreno, e nunca entra na área construída."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["calc-medidas", "calc-area"],
+      "relacionados": ["medir-piso", "medir-trena"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "area", "area construida", "metragem", "metros quadrados", "metro quadrado", "m2", "largura", "comprimento",
+        "largura e comprimento", "medida da casa", "medida da obra", "tamanho da casa", "tamanho da obra", "sei so a area",
+        "so sei a area", "onde coloco a area", "colocar a area", "medida da area", "nao e retangulo", "casa torta",
+        "area de cada andar", "area do sobrado"
+      ]
+    },
+    {
+      "chave": "calc-terreno",
+      "titulo": "Terreno",
+      "resposta": "O terreno é o lote inteiro, não só a casa. Ponha a frente e o comprimento em metros; se o fundo tem outra largura, toque em \"O fundo é diferente da frente\". Com o terreno e a casa, o app mostra quanto sobra livre e desenha o terreno visto de cima.",
+      "perguntas": [
+        {
+          "pergunta": "Só sei a área do terreno.",
+          "resposta": "Toque em \"Sei só a área do terreno\" e ponha os metros quadrados. O desenho supõe o formato do terreno, então confira."
+        },
+        {
+          "pergunta": "Como meço o terreno?",
+          "resposta": "Com a trena, meça a frente de uma divisa à outra e o comprimento da frente até o fundo. Se o terreno é torto, meça também o fundo."
+        },
+        {
+          "pergunta": "O terreno entra na área construída?",
+          "resposta": "Não. A área construída é só a da casa. O terreno entra na conta da limpeza do lote e mostra o espaço que sobra."
+        },
+        {
+          "pergunta": "Preciso do terreno para calcular?",
+          "resposta": "Não. Sem o terreno, o app calcula só a casa. Com ele, aparece também o resto do terreno para a área de lazer."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["calc-terreno"],
+      "relacionados": ["medir-terreno", "calc-lazer"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "terreno", "lote", "medida do terreno", "tamanho do terreno", "area do terreno", "frente do terreno", "fundo do terreno",
+        "frente e fundo", "fundo diferente", "terreno torto", "so sei a area do terreno", "quintal todo", "o que sobra do terreno"
+      ]
+    },
+    {
+      "chave": "calc-padrao",
+      "titulo": "Padrão de acabamento",
+      "resposta": "O padrão diz o tipo de acabamento: Simples, Médio ou Alto. Ele muda o material e a mão de obra da conta, como piso, louças e pintura. O Médio já vem marcado, e quem escolhe é você.",
+      "perguntas": [
+        {
+          "pergunta": "Qual a diferença entre os padrões?",
+          "resposta": "Simples usa acabamento básico; Médio, o comum; Alto, acabamento mais fino. A conta de cada um sai das tabelas do app."
+        },
+        {
+          "pergunta": "Qual padrão eu escolho?",
+          "resposta": "Quem escolhe é você. Toque em cada um e veja a faixa mudar na hora, sem gastar nada."
+        },
+        {
+          "pergunta": "O padrão muda a área de lazer?",
+          "resposta": "Muda. Em \"Sugerir pelo padrão\", os itens e os tamanhos saem da lista do app para o padrão marcado."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["calc-padrao"],
+      "relacionados": ["calc-resultado"],
+      "contexto": ["tipo", "padrao"],
+      "palavras": [
+        "padrao", "padrao de acabamento", "acabamento", "simples medio ou alto", "padrao simples", "padrao medio", "padrao alto",
+        "economico", "qual padrao", "diferenca entre os padroes", "alto padrao", "acabamento fino"
+      ]
+    },
+    {
+      "chave": "calc-comodos",
+      "titulo": "Quartos, banheiros e andares",
+      "resposta": "Toque em − e + para dizer quantos quartos, banheiros e andares a obra tem. Eles mudam a conta de paredes, portas, louças e instalações. Suíte, lavabo, varanda e garagem você pode escrever na barra de baixo, numa frase.",
+      "perguntas": [
+        {
+          "pergunta": "Suíte conta como quarto?",
+          "resposta": "Conta. A suíte é um quarto com banheiro e já entra no número de quartos."
+        },
+        {
+          "pergunta": "Lavabo conta como banheiro?",
+          "resposta": "Não. Lavabo é o banheiro pequeno, sem chuveiro, e tem campo próprio. Escreva na barra, por exemplo: casa com lavabo."
+        },
+        {
+          "pergunta": "Onde ponho os andares?",
+          "resposta": "Os andares aparecem quando o tipo é Sobrado. Na Casa, tudo fica no térreo."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["calc-comodos"],
+      "relacionados": ["calc-medidas"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "comodos", "comodo", "quartos", "quarto", "banheiros", "banheiro", "andares", "andar", "suite", "suites", "lavabo",
+        "varanda", "quantos quartos", "quantos banheiros", "mais e menos", "dormitorio"
+      ]
+    },
+    {
+      "chave": "calc-lazer",
+      "titulo": "O resto do terreno e a área de lazer",
+      "resposta": "Com o terreno e a casa, o app mostra quanto sobra livre. Você escolhe: \"Não construir agora\", \"Sugerir pelo padrão\" ou \"Escolher eu mesmo\". A sugestão sai da lista do app, pelo padrão e pelo espaço que sobra; quem decide é você.",
+      "perguntas": [
+        {
+          "pergunta": "O que entra na área de lazer?",
+          "resposta": "Os itens da lista do app: churrasqueira, área gourmet, piscina, jardim, ducha, deck, calçada, garagem e muro. Cada um com o tamanho que cabe no espaço."
+        },
+        {
+          "pergunta": "Posso tirar um item?",
+          "resposta": "Pode. Toque no X ao lado do item e a conta refaz na hora."
+        },
+        {
+          "pergunta": "Quero calcular só a área de lazer, sem a casa.",
+          "resposta": "Dá. Calcule pelo tipo do pedaço que vai fazer, como Piscina ou Área gourmet, e ponha só a medida dele.",
+          "irPara": "calculadora",
+          "depoisDaJuncao": {
+            "caminho": "so-uma-area",
+            "resposta": "Dá. Na calculadora, toque em \"Só uma área\" e ponha só a medida da área de lazer.",
+            "irPara": "calculadora"
+          }
+        },
+        {
+          "pergunta": "Por que um item não coube?",
+          "resposta": "Cada item pede um tamanho mínimo, e o app mostra esse tamanho ao lado do nome. O espaço livre pode somar bastante e mesmo assim não ter esse tamanho inteiro num lugar só. O app também deixa uma parte livre para circular."
+        },
+        {
+          "pergunta": "A área de lazer vira outra obra?",
+          "resposta": "Pode virar. Marque \"Criar também a área de lazer como outra obra na mesma casa\"; o app mostra antes os Tijolos do app de cada uma."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["calc-lazer"],
+      "relacionados": ["so-area-de-lazer", "medir-lazer"],
+      "contexto": ["tipo", "medidas", "padrao", "lazer"],
+      "palavras": [
+        "lazer", "area de lazer", "resto do terreno", "espaco livre", "sobra do terreno", "o que fazer com esse espaco",
+        "sugerir pelo padrao", "escolher eu mesmo", "nao construir agora", "churrasqueira", "piscina", "jardim", "ducha", "deck",
+        "item nao coube", "nao coube", "tirar item", "desenho do terreno", "croqui"
+      ]
+    },
+    {
+      "chave": "calc-so-uma-area",
+      "titulo": "Só uma área",
+      "resposta": "Para calcular só um pedaço, sem a casa, toque no tipo desse pedaço: Piscina, Área gourmet, Reforma ou Muro. Para garagem, calçada ou ampliação, escreva na barra de baixo o que vai fazer e a medida, como \"calçada de 10 por 1\". Ponha só a medida do pedaço; se já sabe a área, toque em \"Sei só a área\".",
+      "perguntas": [
+        {
+          "pergunta": "A medida é em metro ou em metro quadrado?",
+          "resposta": "Largura e comprimento vão em metros (m). A área, que é um vezes o outro, fica em metros quadrados (m²)."
+        },
+        {
+          "pergunta": "Dá para calcular duas áreas juntas?",
+          "resposta": "Pelo tipo, uma de cada vez. Para ver várias no mesmo terreno, escolha Casa, ponha o terreno e a casa e marque os itens em \"Escolher eu mesmo\".",
+          "irPara": "calculadora"
+        },
+        {
+          "pergunta": "Como meço a área?",
+          "resposta": "Com a trena, meça a largura e o comprimento do espaço. Ponha os dois e o app faz a conta.",
+          "depoisDaJuncao": {
+            "caminho": "medir",
+            "resposta": "Com a trena, meça a largura e o comprimento do espaço e ponha os dois. Também dá para usar \"Medir pela foto\".",
+            "irPara": "medir"
+          }
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["calc-so-uma-area"],
+      "relacionados": ["so-area-de-lazer", "medir-trena"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "so uma area", "so um pedaco", "uma area so", "calcular so uma parte", "so uma parte", "so um comodo", "so a garagem",
+        "so a calcada", "so o muro", "calcular so", "sem a casa toda", "duas areas", "area separada"
+      ],
+      "depoisDaJuncao": {
+        "caminho": "so-uma-area",
+        "resposta": "Toque em \"Só uma área\" e diga qual área é. Ponha a largura e o comprimento dela. A casa que já existe é opcional e não entra na conta.",
+        "perguntas": [
+          {
+            "pergunta": "A medida é em metro ou em metro quadrado?",
+            "resposta": "Largura e comprimento vão em metros (m). A área, que é um vezes o outro, fica em metros quadrados (m²)."
+          },
+          {
+            "pergunta": "Dá para calcular duas áreas juntas?",
+            "resposta": "Faça uma de cada vez em \"Só uma área\". Para ver várias no mesmo terreno, escolha Casa e marque os itens em \"Escolher eu mesmo\".",
+            "irPara": "calculadora"
+          },
+          {
+            "pergunta": "Como meço a área?",
+            "resposta": "Com a trena, meça a largura e o comprimento do espaço e ponha os dois. Também dá para usar \"Medir pela foto\".",
+            "irPara": "calculadora",
+            "depoisDaJuncao": {
+              "caminho": "medir",
+              "resposta": "Com a trena, meça a largura e o comprimento do espaço e ponha os dois. Também dá para usar \"Medir pela foto\".",
+              "irPara": "medir"
+            }
+          }
+        ],
+        "irPara": "calculadora"
+      }
+    },
+    {
+      "chave": "calc-casa-existente",
+      "titulo": "Casa que já existe",
+      "resposta": "Se a casa já existe, calcule só a parte nova. Toque em \"Só uma área\", escolha a área e ponha só a medida dela. A medida da casa é opcional e fica fora da conta.",
+      "perguntas": [
+        {
+          "pergunta": "A casa já está no app. Como faço uma obra nova nela?",
+          "resposta": "Abra Memória da casa: lá dá para começar uma obra nova na mesma casa.",
+          "irPara": "casa"
+        },
+        {
+          "pergunta": "Quero fazer só a área de lazer da minha casa.",
+          "resposta": "Calcule só o pedaço de lazer pelo tipo dele e ponha a medida desse espaço. A casa não precisa entrar.",
+          "irPara": "calculadora",
+          "depoisDaJuncao": {
+            "caminho": "so-uma-area",
+            "resposta": "Na calculadora, toque em \"Só uma área\" e ponha a medida da área de lazer. A casa não precisa entrar.",
+            "irPara": "calculadora"
+          }
+        },
+        {
+          "pergunta": "Vou fazer um quarto a mais.",
+          "resposta": "É uma ampliação. Toque em \"Só uma área\", escolha Ampliação e ponha a medida da parte nova. Em \"Quartos novos\", diga quantos quartos ela tem.",
+          "irPara": "calculadora"
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["calc-casa-existente"],
+      "relacionados": ["so-area-de-lazer", "calc-tipo"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "casa que ja existe", "casa ja existe", "casa pronta", "minha casa ja esta pronta", "ja moro na casa", "casa de pe",
+        "aumentar a casa", "aumentar casa", "ampliar a casa", "ampliar", "puxadinho", "quarto a mais", "mais um quarto",
+        "reformar a casa", "obra nova na mesma casa", "casa antiga"
+      ]
+    },
+    {
+      "chave": "frase-da-obra",
+      "titulo": "A frase e o tipo da obra",
+      "resposta": "Escreva numa frase o que vai fazer e a medida, como \"piscina de 6 por 3\" ou \"muro de 30 metros com 2 de altura\". O app lê a frase, escolhe o tipo e preenche as medidas para você conferir. Se o tipo saiu trocado, mude no campo \"Tipo de obra\"; se a obra não está na lista, escolha \"Outro tipo (montar por serviços)\".",
+      "perguntas": [
+        {
+          "pergunta": "Quero fazer só a área de lazer. O que escrevo?",
+          "resposta": "Escreva só o pedaço novo e a medida dele, como \"piscina de 6 por 3\" ou \"garagem de 5 por 6\". A casa que já existe não precisa entrar na frase."
+        },
+        {
+          "pergunta": "Apareceu \"Não entendi\". E agora?",
+          "resposta": "É a parte da frase que ficou fora da estimativa. Para calcular esse pedaço, faça outra obra só com ele, como \"piscina de 6 por 3\"."
+        },
+        {
+          "pergunta": "O tipo saiu trocado. Como mudo?",
+          "resposta": "Toque no campo \"Tipo de obra\" e escolha o que vai fazer. As medidas mudam para as que esse tipo pede."
+        },
+        {
+          "pergunta": "Preciso escrever a frase?",
+          "resposta": "Não. Na tela inicial, a calculadora faz a conta: toque no tipo e ponha as medidas.",
+          "irPara": "calculadora"
+        }
+      ],
+      "irPara": "nova-obra",
+      "lugares": [],
+      "relacionados": ["calc-so-uma-area", "calc-tipo"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "frase", "frase da obra", "o que escrever", "o que escrevo", "como escrever", "como escrevo", "escrever a frase",
+        "conte em uma frase", "montar estimativa", "o app nao entendeu", "nao entendeu a frase", "tipo trocado", "tipo errado",
+        "trocar o tipo", "mudar o tipo", "outro tipo", "montar por servicos", "criar obra", "nova obra"
+      ]
+    },
+    {
+      "chave": "calc-resultado",
+      "titulo": "O resultado da conta",
+      "resposta": "O resultado é uma faixa: a obra deve ficar entre os dois valores mostrados. A conta usa as medidas, o padrão e as tabelas de preço de referência do app; é um orçamento prévio, para ter uma ideia. O selo \"preço de exemplo\" quer dizer que esses preços só mostram como o app funciona: não são os de uma loja nem os da sua cidade. O preço de verdade muda com a região, a loja e as escolhas.",
+      "perguntas": [
+        {
+          "pergunta": "Esse preço é de verdade?",
+          "resposta": "É uma estimativa pelas tabelas do app, não o preço de uma loja. Com o selo \"preço de exemplo\", o valor serve só para ver como a conta funciona."
+        },
+        {
+          "pergunta": "Por que é uma faixa e não um valor só?",
+          "resposta": "Porque cada obra muda com o terreno, a região e as escolhas. A faixa mostra onde a obra deve cair."
+        },
+        {
+          "pergunta": "O que é o valor por m²?",
+          "resposta": "É o total dividido pela área. Serve para comparar obras de tamanhos diferentes."
+        },
+        {
+          "pergunta": "Posso mandar o resultado para alguém?",
+          "resposta": "Pode. Toque em \"Mandar no WhatsApp\": vai o resumo da conta, sem o seu nome nem o seu telefone."
+        },
+        {
+          "pergunta": "Calcular gasta Tijolos do app?",
+          "resposta": "Não. Calcular é de graça. Criar a obra com o orçamento completo pode gastar, e o app mostra antes."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["calc-resultado"],
+      "relacionados": ["orcamento-previo", "preco-origem"],
+      "contexto": ["tipo", "medidas", "padrao"],
+      "palavras": [
+        "resultado", "faixa", "fica entre", "quanto custa", "quanto vai custar", "quanto fica", "quanto sai", "valor da obra",
+        "custo da obra", "por m2", "por metro quadrado", "valor por metro", "por que deu esse valor", "deu muito", "deu pouco",
+        "calcular gasta", "calcular e de graca", "mandar o resultado", "preco de verdade", "valor de verdade", "preco e de verdade",
+        "preco real", "valor real", "preco esta certo", "valor esta certo", "conta esta certa", "preco de exemplo", "selo de exemplo"
+      ]
+    },
+    {
+      "chave": "orcamento-previo",
+      "titulo": "Orçamento prévio",
+      "resposta": "Orçamento prévio é uma estimativa feita pelo app com as suas medidas e as tabelas de referência. Serve para ter uma ideia do gasto antes de começar. Não é projeto nem proposta de quem vai fazer a obra: as quantidades e os preços de verdade vêm depois, com o profissional e as lojas.",
+      "perguntas": [
+        {
+          "pergunta": "O orçamento do app vale como contrato?",
+          "resposta": "Não. É uma estimativa para planejar. O valor fechado vem da proposta de quem vai fazer o serviço e das lojas."
+        },
+        {
+          "pergunta": "O que o app calcula?",
+          "resposta": "A lista de material, a mão de obra estimada e o total por etapa, pelas medidas e pelo padrão. Tudo sai das tabelas do app."
+        },
+        {
+          "pergunta": "Como vejo o gasto de verdade?",
+          "resposta": "As compras que você lança aparecem na Planilha, ao lado do orçado. Assim dá para ver a diferença.",
+          "irPara": "planilha"
+        },
+        {
+          "pergunta": "O que só o profissional faz?",
+          "resposta": "Projeto, cálculo da estrutura e a responsabilidade técnica pela obra. O app ajuda a planejar; essas partes são com o engenheiro ou o arquiteto. Confirme com o engenheiro."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["orcamento"],
+      "relacionados": ["so-o-profissional", "preco-origem"],
+      "contexto": ["tipo", "padrao"],
+      "palavras": [
+        "orcamento previo", "orcamento", "estimativa", "o que e orcamento", "orcamento do app", "orcamento vale",
+        "vale como contrato", "contrato", "orcamento de verdade", "orcamento real", "orcado", "previa do custo"
+      ]
+    },
+    {
+      "chave": "so-o-profissional",
+      "titulo": "O que só o profissional faz",
+      "resposta": "O app faz a estimativa, a lista de material e a organização da obra. Projeto, cálculo da estrutura, os papéis da prefeitura e a responsabilidade técnica ficam com o engenheiro ou o arquiteto. Confirme com o engenheiro.",
+      "perguntas": [
+        {
+          "pergunta": "O app substitui o engenheiro?",
+          "resposta": "Não. O app ajuda a planejar e a controlar a obra. Estrutura, projeto e decisões técnicas são com o profissional. Confirme com o engenheiro."
+        },
+        {
+          "pergunta": "Como chamo o engenheiro ou o arquiteto para a obra?",
+          "resposta": "Em Pessoas e convites, toque em Convidar e escolha o papel da pessoa.",
+          "irPara": "pessoas"
+        },
+        {
+          "pergunta": "O app diz a grossura da laje ou o ferro da viga?",
+          "resposta": "Não. Isso é cálculo de estrutura, feito pelo engenheiro. O app mostra só uma estimativa de material para planejar. Confirme com o engenheiro."
+        }
+      ],
+      "irPara": "pessoas",
+      "lugares": [],
+      "relacionados": ["orcamento-previo"],
+      "contexto": [],
+      "palavras": [
+        "so o profissional", "o que o profissional faz", "o que o engenheiro faz", "engenheiro", "arquiteto", "precisa de engenheiro",
+        "preciso de engenheiro", "substitui o engenheiro", "responsabilidade tecnica", "art", "rrt", "estrutura", "calculo da estrutura",
+        "viga", "pilar", "laje", "fundacao", "ferragem", "projeto estrutural"
+      ]
+    },
+    {
+      "chave": "preco-origem",
+      "titulo": "De onde vem o preço",
+      "resposta": "O app usa dois tipos de preço. A referência vem de uma tabela de custos de obra, por estado e por mês; o preço de loja é o que as lojas mandam quando você faz cotação. Onde aparece o selo \"preço de exemplo\", o preço é só para mostrar como o app funciona.",
+      "perguntas": [
+        {
+          "pergunta": "Por que o preço da loja é diferente do app?",
+          "resposta": "A referência é uma média para planejar. A loja tem o preço dela, do dia, com o frete e a entrega dela."
+        },
+        {
+          "pergunta": "O app diz qual loja escolher?",
+          "resposta": "Não. Na cotação, o app junta as propostas lado a lado para você comparar. Quem escolhe a loja é você.",
+          "irPara": "compras"
+        },
+        {
+          "pergunta": "O preço já tem a mão de obra?",
+          "resposta": "A estimativa separa material e mão de obra. A mão de obra de verdade é a que você combina com a equipe."
+        },
+        {
+          "pergunta": "O que é preço de exemplo?",
+          "resposta": "É um preço inventado para mostrar como o app funciona. Não serve para fechar negócio."
+        }
+      ],
+      "irPara": "compras",
+      "lugares": ["lojas"],
+      "relacionados": ["compras", "calc-resultado"],
+      "contexto": [],
+      "palavras": [
+        "de onde vem o preco", "de onde sai o preco", "onde vem o preco", "preco de referencia", "referencia do estado",
+        "tabela de preco", "tabela de precos", "preco da loja", "preco de loja", "preco do app", "preco de exemplo",
+        "preco diferente", "preco esta certo", "preco atualizado", "preco do material", "preco da mao de obra",
+        "preco de verdade", "valor de verdade", "preco e de verdade", "preco real", "valor real", "valor esta certo"
+      ]
+    },
+    {
+      "chave": "medir-foto",
+      "titulo": "Medir pela foto",
+      "resposta": "Medir pela foto ainda não está nesta versão do app. Por enquanto, meça com a trena: largura e comprimento, em metros. Ponha as medidas na calculadora e o app faz a conta.",
+      "perguntas": [
+        {
+          "pergunta": "A medida pela foto é exata?",
+          "resposta": "É aproximada. Para comprar material ou combinar o serviço, confira com a trena."
+        },
+        {
+          "pergunta": "Como meço sem trena?",
+          "resposta": "Sem trena dá para ter só uma ideia, contando os pisos do chão ou os blocos da parede. Para a conta valer, meça com a trena."
+        },
+        {
+          "pergunta": "Onde ponho a medida depois?",
+          "resposta": "Na calculadora, nos campos de largura e comprimento, ou em \"Sei só a área\".",
+          "irPara": "calculadora"
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": ["medir"],
+      "relacionados": ["medir-trena", "calc-medidas"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "medir pela foto", "medida pela foto", "medir com foto", "medir com a foto", "foto para medir", "tirar a medida pela foto",
+        "medir com o celular", "medir pelo celular", "medir sem trena", "sem trena", "nao tenho trena", "foto mede"
+      ],
+      "depoisDaJuncao": {
+        "caminho": "medir",
+        "resposta": "Em \"Medir pela foto\", você tira a foto do lugar e segue os passos da tela; o app faz a conta da medida. A medida pela foto é aproximada: para comprar material, confira com a trena.",
+        "irPara": "medir"
+      }
+    },
+    {
+      "chave": "medir-trena",
+      "titulo": "Medir com a trena",
+      "resposta": "Estique a trena reta, rente ao chão ou à parede, de uma ponta à outra. Anote em metros: 3 metros e 40 centímetros é 3,40. Meça cada lado duas vezes; se der diferente, meça de novo.",
+      "perguntas": [
+        {
+          "pergunta": "Como anoto a medida?",
+          "resposta": "Em metros, com vírgula: 2 metros e 50 centímetros é 2,50. O app aceita vírgula ou ponto."
+        },
+        {
+          "pergunta": "Lado grande: como meço sozinho?",
+          "resposta": "Prenda a ponta da trena num prego ou peça para alguém segurar. Assim a trena fica reta e a medida sai certa."
+        },
+        {
+          "pergunta": "Meço por dentro ou por fora?",
+          "resposta": "Para a área construída, meça por fora das paredes. Para o piso e a pintura de um cômodo, meça por dentro."
+        },
+        {
+          "pergunta": "E se o lado for torto?",
+          "resposta": "Meça o lado em partes retas e some. No terreno, meça a frente e o fundo e use \"O fundo é diferente da frente\"."
+        }
+      ],
+      "lugares": [],
+      "relacionados": ["medir-parede", "medir-piso", "medir-terreno"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "trena", "medir com a trena", "medir com trena", "como medir", "como tirar a medida", "tirar a medida", "tirar medida",
+        "anotar a medida", "como anoto", "metro e centimetro", "centimetros", "medir sozinho", "por dentro ou por fora", "lado torto"
+      ]
+    },
+    {
+      "chave": "medir-parede",
+      "titulo": "Medir parede",
+      "resposta": "Meça o comprimento da parede, de canto a canto, e a altura, do chão até o teto. A área da parede é o comprimento vezes a altura, em m². Para portas e janelas grandes, meça cada uma do mesmo jeito e desconte. A altura vai no campo \"Altura das paredes\", em Obras, Nova obra, depois de escolher o tipo; no muro, a calculadora pede o comprimento e a altura.",
+      "perguntas": [
+        {
+          "pergunta": "Para que serve a medida da parede?",
+          "resposta": "Para ter a quantidade de reboco, pintura ou revestimento. Ponha a altura em \"Altura das paredes\", em Obras, Nova obra: o app faz a conta das paredes pela área da obra e por essa altura.",
+          "irPara": "nova-obra"
+        },
+        {
+          "pergunta": "Como meço a altura sem escada?",
+          "resposta": "Encoste a ponta da trena no chão e estique para cima, rente à parede, com alguém segurando no alto."
+        },
+        {
+          "pergunta": "É muro. Como faço?",
+          "resposta": "Escolha Muro na calculadora e ponha o comprimento e a altura do muro.",
+          "irPara": "calculadora"
+        }
+      ],
+      "lugares": [],
+      "relacionados": ["medir-trena", "medir-piso"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "medir parede", "medir a parede", "medida da parede", "area da parede", "tamanho da parede", "metragem da parede",
+        "altura da parede", "parede", "pintura da parede", "reboco", "revestimento da parede", "azulejo", "medir muro", "medir o muro"
+      ]
+    },
+    {
+      "chave": "medir-piso",
+      "titulo": "Medir piso",
+      "resposta": "Meça a largura e o comprimento do cômodo, por dentro, de parede a parede. A área do piso é um vezes o outro, em m². Se o cômodo tem um canto a mais, divida em retângulos, meça cada um e some.",
+      "perguntas": [
+        {
+          "pergunta": "Para que serve a área do piso?",
+          "resposta": "Para a conta de contrapiso, piso e rodapé. Na loja, o piso é vendido por m²."
+        },
+        {
+          "pergunta": "Como meço um cômodo em L?",
+          "resposta": "Divida o L em dois retângulos. Meça cada um, faça largura vezes comprimento e some os dois."
+        },
+        {
+          "pergunta": "Garagem e calçada também?",
+          "resposta": "Do mesmo jeito: largura vezes comprimento do espaço. Para a calçada em volta da casa, meça a volta e a largura da calçada."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": [],
+      "relacionados": ["medir-trena", "calc-medidas"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "medir piso", "medir o piso", "medida do piso", "area do piso", "metragem do piso", "piso", "chao", "medir o chao",
+        "contrapiso", "porcelanato", "ceramica", "medir comodo", "medir o comodo", "comodo em l", "medir a garagem", "medir a calcada"
+      ]
+    },
+    {
+      "chave": "medir-lazer",
+      "titulo": "Medir a área de lazer",
+      "resposta": "Veja onde vai cada coisa e meça o espaço dela: largura e comprimento, em metros. Na piscina, a medida é a da água; na churrasqueira e na área gourmet, a da parte coberta. Ponha cada medida no tipo certo da calculadora.",
+      "perguntas": [
+        {
+          "pergunta": "Meço o quintal todo?",
+          "resposta": "Para ver o que cabe, meça o terreno todo e a casa. Para calcular um pedaço, meça só o espaço dele."
+        },
+        {
+          "pergunta": "A medida da piscina é com a borda?",
+          "resposta": "Na calculadora, a piscina é o tamanho da água, o espelho d'água. O piso em volta é outra parte."
+        },
+        {
+          "pergunta": "Não sei o tamanho que quero.",
+          "resposta": "Com o terreno e a casa na calculadora, \"Sugerir pelo padrão\" mostra tamanhos que cabem, pela lista do app. Quem decide é você.",
+          "irPara": "calculadora"
+        },
+        {
+          "pergunta": "Dá para medir pela foto?",
+          "resposta": "Ainda não nesta versão do app. Por enquanto, meça com a trena.",
+          "depoisDaJuncao": {
+            "caminho": "medir",
+            "resposta": "Dá: em \"Medir pela foto\", tire a foto do espaço e siga os passos. Confira com a trena antes de comprar material.",
+            "irPara": "medir"
+          }
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": [],
+      "relacionados": ["so-area-de-lazer", "calc-lazer"],
+      "contexto": ["tipo", "medidas", "lazer"],
+      "palavras": [
+        "medir area de lazer", "medir a area de lazer", "como medir a area de lazer", "tamanho da area de lazer",
+        "medir o quintal", "medir quintal", "medir a piscina", "tamanho da piscina", "medida da piscina", "medir a churrasqueira",
+        "tamanho da churrasqueira", "medir area gourmet", "tamanho da area gourmet", "espelho d agua"
+      ]
+    },
+    {
+      "chave": "medir-terreno",
+      "titulo": "Medir o terreno",
+      "resposta": "Meça a frente do terreno, de uma divisa à outra, e o comprimento, da frente até o fundo. Se o fundo tem outra largura, meça também o fundo. Os papéis do terreno costumam trazer as medidas: confira com eles.",
+      "perguntas": [
+        {
+          "pergunta": "O terreno é torto. Como faço?",
+          "resposta": "Meça a frente, o fundo e os dois lados. Na calculadora, use \"O fundo é diferente da frente\" e o app faz a conta.",
+          "irPara": "calculadora"
+        },
+        {
+          "pergunta": "Onde acho a medida do terreno nos papéis?",
+          "resposta": "Na escritura, na matrícula do imóvel ou no carnê do imposto do imóvel."
+        },
+        {
+          "pergunta": "O terreno tem morro. Meço como?",
+          "resposta": "Meça na horizontal, com a trena esticada e reta, sem acompanhar o chão. Terreno em declive pede atenção na fundação. Confirme com o engenheiro."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": [],
+      "relacionados": ["calc-terreno", "medir-trena"],
+      "contexto": ["tipo", "medidas"],
+      "palavras": [
+        "medir o terreno", "medir terreno", "como medir o terreno", "tirar a medida do terreno", "medida do lote", "medir o lote",
+        "terreno torto", "terreno inclinado", "terreno em declive", "morro", "escritura", "matricula", "divisa"
+      ]
+    },
+    {
+      "chave": "tijolos",
+      "titulo": "Tijolos do app e plano",
+      "resposta": "Tijolos do app são os créditos do app. Algumas ações gastam Tijolos do app, como criar a obra com o orçamento completo; calcular na calculadora é de graça. Antes de gastar, o app mostra quanto vai usar. Todo mês entram Tijolos do app grátis; com plano, entram mais e algumas ações não gastam.",
+      "perguntas": [
+        {
+          "pergunta": "Tijolo do app é o tijolo da obra?",
+          "resposta": "Não. Tijolos do app são créditos. Quando você pede material, tijolo é sempre o material da obra."
+        },
+        {
+          "pergunta": "Os Tijolos do app vencem?",
+          "resposta": "Os grátis do mês e os do plano vencem no fim do ciclo de 30 dias. Os comprados não vencem."
+        },
+        {
+          "pergunta": "O que é o plano?",
+          "resposta": "O plano dá Tijolos do app a cada ciclo e deixa algumas ações sem gastar, até um número de vezes por ciclo. Os detalhes estão em Planos.",
+          "irPara": "tijolos-planos"
+        },
+        {
+          "pergunta": "Onde vejo o meu saldo?",
+          "resposta": "No botão pequeno de Tijolos do app, no alto da tela, ou em Tijolos do app.",
+          "irPara": "tijolos"
+        }
+      ],
+      "irPara": "tijolos",
+      "lugares": ["tijolos", "tijolos-planos", "tijolos-comprar"],
+      "relacionados": ["calc-resultado"],
+      "contexto": [],
+      "palavras": [
+        "tijolos", "tijolos do app", "tijolo do app", "credito", "creditos", "saldo", "meu saldo", "plano", "planos", "assinatura",
+        "o que e o plano", "quanto custa o plano", "comprar tijolos", "tijolos vencem", "gasta tijolos", "gastar tijolos",
+        "uso justo", "extrato"
+      ]
+    },
+    {
+      "chave": "compras",
+      "titulo": "Compras e cotação",
+      "resposta": "O caminho é: pedir o material, juntar os pedidos numa cotação e mandar para as lojas. As respostas das lojas chegam como propostas, lado a lado. Você escolhe, registra a compra e marca quando o material chegou.",
+      "perguntas": [
+        {
+          "pergunta": "Como peço material?",
+          "resposta": "Em Pedir material, escreva ou fale o que falta, com a quantidade.",
+          "irPara": "pedir"
+        },
+        {
+          "pergunta": "Como mando a cotação?",
+          "resposta": "Em Compras e cotações, abra a cotação e mande pelo seu WhatsApp ou pelo app. O app mostra antes se gasta Tijolos do app.",
+          "irPara": "compras"
+        },
+        {
+          "pergunta": "Comprei sem cotação. Como lanço?",
+          "resposta": "Use Registrar compra: ponha a loja, o valor e, se tiver, a nota.",
+          "irPara": "comprei"
+        },
+        {
+          "pergunta": "Qual loja eu escolho?",
+          "resposta": "Quem escolhe é você. O app mostra as propostas lado a lado, com a entrega e o frete de cada uma.",
+          "irPara": "compras"
+        }
+      ],
+      "irPara": "compras",
+      "lugares": ["compras", "pedir", "comprei"],
+      "relacionados": ["preco-origem", "material-do-mes"],
+      "contexto": [],
+      "palavras": [
+        "compras", "compra", "cotacao", "cotacoes", "cotar", "proposta", "propostas", "pedir material", "pedido de material",
+        "como peco material", "mandar cotacao", "comprei", "registrar compra", "lancar compra", "material chegou", "entrega",
+        "qual loja", "comparar lojas", "loja"
+      ]
+    },
+    {
+      "chave": "material-do-mes",
+      "titulo": "Material do mês",
+      "resposta": "Material do mês é o pacote do mês para o contador: as compras, as notas e os pagamentos do mês, em PDF e em CSV. Você gera e manda para o contador pelo WhatsApp. Gerar de novo o mesmo mês não gasta.",
+      "perguntas": [
+        {
+          "pergunta": "O que vai no material do mês?",
+          "resposta": "Os lançamentos do mês e o que ainda falta de nota. O CSV abre como planilha."
+        },
+        {
+          "pergunta": "O app calcula os meus impostos?",
+          "resposta": "Não. A estimativa de impostos é só uma ideia, para conferir com o contador.",
+          "irPara": "estimativa-de-impostos"
+        },
+        {
+          "pergunta": "Como mando para o contador?",
+          "resposta": "Depois de gerar, toque em enviar: vai pelo seu WhatsApp, com um link."
+        },
+        {
+          "pergunta": "Falta a nota de uma compra.",
+          "resposta": "Abra Notas e contador: lá aparecem as compras sem nota, para pôr a foto da nota.",
+          "irPara": "fiscal"
+        }
+      ],
+      "irPara": "material-do-mes",
+      "lugares": ["material-do-mes", "fiscal"],
+      "relacionados": ["compras", "fechamento"],
+      "contexto": [],
+      "palavras": [
+        "material do mes", "pacote do contador", "contador", "mandar para o contador", "relatorio do mes", "fechar o mes",
+        "notas do mes", "nota fiscal", "notas fiscais", "imposto", "impostos", "csv", "pdf do mes"
+      ]
+    },
+    {
+      "chave": "equipe",
+      "titulo": "Equipe",
+      "resposta": "Em Equipe você cadastra quem trabalha na obra e o combinado de cada um: diária, empreitada, por m² ou fixo. A presença marca quem veio; a folha junta presenças, medições e vales e mostra quanto pagar a cada pessoa. O app faz a conta, e quem paga é você.",
+      "perguntas": [
+        {
+          "pergunta": "Como cadastro um pedreiro?",
+          "resposta": "Em Equipe, toque em Cadastrar pessoa e preencha o nome, a função e o combinado.",
+          "irPara": "equipe"
+        },
+        {
+          "pergunta": "Como marco a presença?",
+          "resposta": "Em Presenças, marque quem veio no dia, o dia inteiro ou meio dia.",
+          "irPara": "presencas"
+        },
+        {
+          "pergunta": "Empreitada ou diária: qual é melhor?",
+          "resposta": "Quem decide é você, com a pessoa. O app aceita os dois e faz a conta de cada um."
+        },
+        {
+          "pergunta": "Onde vejo quanto pagar?",
+          "resposta": "Em Pagamentos e folha: o app soma o período de cada pessoa e desconta os vales.",
+          "irPara": "pagamentos"
+        }
+      ],
+      "irPara": "equipe",
+      "lugares": ["equipe", "presencas", "pagamentos", "pagamentos-feitos"],
+      "relacionados": ["fechamento", "fotos"],
+      "contexto": [],
+      "palavras": [
+        "equipe", "pedreiro", "servente", "ajudante", "funcionario", "cadastrar pessoa", "cadastrar pedreiro", "presenca",
+        "marcar presenca", "quem veio", "diaria", "empreitada", "combinado", "folha", "pagar o pessoal", "pagar pedreiro",
+        "vale", "vales", "quanto pagar"
+      ]
+    },
+    {
+      "chave": "fotos",
+      "titulo": "Fotos da obra",
+      "resposta": "Tire fotos do andamento de cada etapa: o app guarda com o dia e o lugar da obra. Pela foto, o app sugere quanto a etapa andou, e você confirma ou corrige. Antes de fechar a parede, fotografe os canos e os fios em Canos e fios.",
+      "perguntas": [
+        {
+          "pergunta": "Para que servem as fotos?",
+          "resposta": "Para acompanhar a obra, confirmar medição e lembrar por onde passam canos e fios."
+        },
+        {
+          "pergunta": "Quem confirma a medição?",
+          "resposta": "Quem tem a permissão de confirmar, como o titular da obra. A folha usa só a medição confirmada.",
+          "irPara": "medicoes"
+        },
+        {
+          "pergunta": "Por que fotografar canos e fios?",
+          "resposta": "Depois que a parede fecha, a foto mostra por onde eles passam. Ajuda num conserto ou numa reforma.",
+          "irPara": "embutidos"
+        },
+        {
+          "pergunta": "Como tiro uma foto?",
+          "resposta": "Toque em Tirar foto, escolha a etapa e fotografe.",
+          "irPara": "fotografar"
+        }
+      ],
+      "irPara": "fotos",
+      "lugares": ["fotos", "fotografar", "galeria", "medicoes", "embutidos"],
+      "relacionados": ["equipe", "fechamento"],
+      "contexto": [],
+      "palavras": [
+        "fotos", "foto", "tirar foto", "fotografar", "foto da obra", "fotos da obra", "galeria", "medicao", "confirmar medicao",
+        "andamento", "canos e fios", "canos", "fios", "embutidos", "foto do andamento"
+      ]
+    },
+    {
+      "chave": "fechamento",
+      "titulo": "Fechar a semana",
+      "resposta": "No dia marcado, o app junta a semana: o que falta lançar, a planilha da semana e o relatório em PDF. Você confere a lista do que falta e fecha. As semanas fechadas ficam guardadas para consulta.",
+      "perguntas": [
+        {
+          "pergunta": "O que aparece em \"o que falta\"?",
+          "resposta": "O que ficou sem lançar ou sem conferir na semana. Resolva e volte para fechar."
+        },
+        {
+          "pergunta": "Como mudo o dia do fechamento?",
+          "resposta": "Em Dia do fechamento, escolha o dia e a hora.",
+          "irPara": "fechamento-dia"
+        },
+        {
+          "pergunta": "Fechar a semana gasta Tijolos do app?",
+          "resposta": "Pode gastar, uma vez por semana em cada obra; com plano, sai sem gastar até um número de vezes por ciclo. O app mostra antes."
+        },
+        {
+          "pergunta": "Posso mandar o relatório da semana?",
+          "resposta": "Pode. Depois de fechar, mande o PDF da semana pelo WhatsApp."
+        }
+      ],
+      "irPara": "fechamento",
+      "lugares": ["fechamento", "fechamento-dia"],
+      "relacionados": ["equipe", "material-do-mes"],
+      "contexto": [],
+      "palavras": [
+        "fechar a semana", "fechamento", "fechamento da semana", "fechar semana", "fechamento de sexta", "dia do fechamento",
+        "relatorio da semana", "planilha da semana", "semana fechada", "o que falta"
+      ]
+    },
+    {
+      "chave": "assistente",
+      "titulo": "Sobre este assistente",
+      "resposta": "Aqui você tira dúvidas sobre o app. A primeira resposta é do próprio app e funciona sem internet. Com a IA ligada, dá para perguntar com as suas palavras: ela explica, mas não dá preço, não indica loja, material ou profissional e não decide por você.",
+      "perguntas": [
+        {
+          "pergunta": "Por que a IA não dá preço?",
+          "resposta": "As contas são do app, pelas tabelas dele. A IA só explica."
+        },
+        {
+          "pergunta": "O que vai para a IA?",
+          "resposta": "Só a sua dúvida, o assunto e o mínimo da tela, como o tipo de obra e a medida. Nome, telefone, CPF, Pix, valores e senhas não vão."
+        },
+        {
+          "pergunta": "A IA está desligada. E agora?",
+          "resposta": "As respostas do app continuam aqui, sem internet. A IA só funciona quando o app está aberto dentro do Claude."
+        }
+      ],
+      "lugares": ["assistente"],
+      "relacionados": [],
+      "contexto": [],
+      "palavras": [
+        "assistente", "ajuda", "duvida", "tirar duvida", "como funciona o assistente", "ia", "inteligencia artificial",
+        "perguntar para a ia", "a ia da preco", "o que vai para a ia", "ia desligada"
+      ]
+    }
+  ]
+}

@@ -734,7 +734,10 @@ const PALAVRAS_VAZIAS = new Set((
   + 'total tamanho medida medidas medindo mede area largura comprimento altura metragem cada tipo padrao acabamento '
   + 'm m2 km x aproximadamente quase novo nova simples como quanto quantos qual '
   + 'orcamento orcar estimativa estimar custo custa calcular preco valor material materiais lista '
-  + 'sitio fazenda chacara terreno lote quintal fundo fundos frente lado lados rua cidade bairro num numa volta redor esquina'
+  + 'sitio fazenda chacara terreno lote quintal fundo fundos frente lado lados rua cidade bairro num numa volta redor esquina '
+  // para quem é a obra (achado 13 da junção B: "do cliente" não é item da obra)
+  + 'pro cliente clientes dono dona donos donas proprietario proprietaria patrao patroa morador moradora moradores '
+  + 'familia senhor senhora seu sua dele dela deles delas'
 ).split(' '));
 // Ligações que ficam no meio do trecho ("garagem para 2 carros"), mas nunca no começo nem no fim.
 const LIGACOES = new Set('de da do das dos para pra com sem em no na nos nas por'.split(' '));

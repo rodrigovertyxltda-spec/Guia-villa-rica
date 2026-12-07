@@ -1,0 +1,325 @@
+/* Medir pela foto (js/telas/fotos/medir.js): a foto com a referência e as medidas marcadas, a lupa, as ferramentas,
+   a lista das medidas e o desenho "Como fotografar". Celular primeiro (360 px): nada aqui tem largura fixa maior que a
+   tela. Cores só pelas variáveis de css/base.css; o desenho da foto (canvas) lê as mesmas variáveis. */
+
+.medir { min-width: 0; }
+.medir .nota { min-width: 0; }
+
+/* ───────── de onde vem a foto ───────── */
+.medir-origens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.medir-privado { margin: 0; }
+
+/* ───────── as fotos desta medição (uma ou várias) ───────── */
+.medir-fotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  min-width: 0;
+}
+.medir-foto-chip {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--e3);
+  border: 2px solid var(--borda);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-p);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.medir-foto-chip[aria-pressed='true'] {
+  border-color: var(--sel-borda);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+}
+
+/* ───────── o passo de agora ───────── */
+.medir-passo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+  padding: var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.medir-passo-numero {
+  margin: 0;
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-pp);
+  font-weight: 600;
+  color: var(--texto-2);
+}
+.medir-passo-titulo {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.medir-passo-texto { margin: 0; overflow-wrap: anywhere; }
+/* As escolhas e os botões do passo ficam embaixo da foto. */
+.medir-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+}
+.medir-opcoes:empty { display: none; }
+.medir-contagem {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.medir-tamanho {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+}
+.medir-tamanho .campo { min-width: 0; }
+.medir-tamanho > .medir-tamanho-largo { grid-column: 1 / -1; }
+.medir-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.medir-botoes > .botao { flex: 1 1 130px; }
+
+/* "Aproxime a foto…": a referência está pequena demais na tela para o dedo. */
+.medir-dica-forte { font-weight: 700; }
+
+/* "Abrindo a foto 3 de 8…": o leitor de tela lê sozinho (aria-live); vazio, não ocupa lugar (mas continua lá). */
+.medir-progresso {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.medir-progresso:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Enquanto as fotos abrem, os botões de foto ficam marcados como ocupados. */
+.medir [aria-busy='true'] { opacity: 0.7; cursor: progress; }
+
+/* "A referência está deitada ou em pé?": dois botões grandes, cada um com o desenho do jeito. */
+.medir-posicoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.medir-posicao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e1);
+  min-height: 88px;
+  padding: var(--e2);
+  border: 2px solid var(--borda);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+}
+.medir-posicao-desenho { width: 48px; height: 32px; }
+.medir-posicao-desenho rect { fill: var(--campo-fundo); stroke: var(--texto); stroke-width: 2.5; }
+
+/* ───────── a foto, com a referência e as medidas ───────── */
+.medir-moldura {
+  position: relative;
+  min-width: 0;
+}
+.medir-quadro {
+  position: relative;
+  width: 100%;
+  height: 300px; /* a tela acerta pela proporção da foto (até 62% da altura da janela) */
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+}
+.medir-tela {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.medir-tela:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
+.medir-quadro[data-arrastando='sim'] .medir-tela { cursor: grabbing; }
+
+/* Lupa: aparece em cima do dedo enquanto ele arrasta um ponto (o dedo cobre o ponto). */
+.medir-lupa {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 128px;
+  height: 128px;
+  border: 3px solid var(--painel);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--texto), var(--sombra);
+  background: var(--painel-2);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ───────── ferramentas: aproximar, afastar, ver inteira, desfazer ───────── */
+.medir-ferramentas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  min-width: 0;
+}
+.medir-ferramentas .botao-icone {
+  border: 1.5px solid var(--borda);
+  background: var(--painel);
+}
+.medir-ferramentas .botao { min-height: 44px; }
+.medir-ferramentas .medir-desfazer { margin-left: auto; }
+
+/* Ponto escolhido: as setas mexem 1 ponto da foto de cada vez (para acertar sem o dedo). */
+.medir-ajuste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  min-width: 0;
+  padding: var(--e2) var(--e3);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.medir-ajuste-texto {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--letra-p);
+  overflow-wrap: anywhere;
+}
+.medir-ajuste .botao-icone {
+  border: 1.5px solid var(--borda);
+  background: var(--painel-2);
+}
+.medir-seta-cima .icone { transform: rotate(-90deg); }
+.medir-seta-baixo .icone { transform: rotate(90deg); }
+.medir-ajuste .botao { min-height: 44px; }
+
+/* ───────── lista das medidas ───────── */
+.medir-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.medir-item {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--texto);
+  text-align: left;
+}
+.medir-item-marca {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--trena);
+  color: var(--trena-marca);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.medir-item-meio { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.medir-item-nome { font-weight: 700; overflow-wrap: anywhere; }
+.medir-item-sub { color: var(--texto-2); font-size: var(--letra-p); overflow-wrap: anywhere; }
+.medir-item-valor {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.medir-item-valor strong { display: block; font-size: 1.1rem; white-space: nowrap; }
+.medir-item-valor span { display: block; color: var(--texto-2); font-size: var(--letra-pp); white-space: nowrap; }
+.medir-item[data-recusada='sim'] .medir-item-marca { background: var(--nota-alerta-fundo); color: var(--alerta); }
+
+/* ───────── ações do fim ───────── */
+.medir-obra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e1) var(--e2);
+  min-width: 0;
+}
+.medir-obra p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+/* ───────── "Como fotografar": o desenho ───────── */
+.medir-como {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+  margin: 0;
+}
+.medir-como figure { margin: 0; min-width: 0; }
+.medir-como svg { display: block; width: 100%; height: auto; }
+.medir-como figcaption {
+  margin-top: var(--e1);
+  font-size: var(--letra-p);
+  font-weight: 700;
+  text-align: center;
+}
+.medir-como-passos { margin: 0; padding-left: 1.2em; }
+.medir-como-passos li + li { margin-top: var(--e1); }
+.medir-des-fundo { fill: var(--painel-2); stroke: var(--linha); stroke-width: 1.5; }
+.medir-des-parede { fill: var(--painel); stroke: var(--borda); stroke-width: 2; }
+.medir-des-folha { fill: var(--campo-fundo); stroke: var(--texto); stroke-width: 2; }
+.medir-des-trena { fill: none; stroke: var(--trena); stroke-width: 4; stroke-linecap: round; }
+.medir-des-ponta { fill: var(--trena-marca); }
+.medir-des-celular { fill: var(--texto); }
+.medir-des-tela { fill: var(--painel-suave); }
+.medir-des-ok { fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.medir-des-nao { fill: none; stroke: var(--perigo); stroke-width: 3; stroke-linecap: round; }
+
+/* As fotos da obra para escolher (na folha). */
+.medir-escolha-grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--e2);
+}
+.medir-escolha-foto {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 0;
+  border: 2px solid var(--linha);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+  overflow: hidden;
+}
+.medir-escolha-foto img { display: block; width: 100%; height: 88px; object-fit: cover; }
+.medir-escolha-foto:focus-visible { outline-offset: 2px; }

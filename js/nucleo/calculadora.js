@@ -23,6 +23,8 @@ import { orcamentoDaObra, FATOR_MINIMO, FATOR_MAXIMO } from './orcamento.js';
 import { estimarComEscolhas, orcamentoComEscolhas } from './detalhes.js';
 import { custo as custoEmTijolos, contaUsoNoPlano } from './tijolos.js';
 import { avisoDoCusto } from './referencias.js';
+import { orcamentoComReferencia } from './orcamento-referencia.js';
+import { ufValida } from './precos-oficiais.js';
 import { lerQuantidade, formatarQuantidade, formatarReais } from './dinheiro.js';
 import { PADROES } from './modelo.js';
 
@@ -211,7 +213,78 @@ export function limparEntrada(entrada) {
   if (lazer) limpa.lazer = lazer;
   const detalhes = detalhesGuardaveis(e.detalhes);
   if (detalhes) limpa.detalhes = detalhes;
+  // O que já existe (js/nucleo/imovel-e-area.js, limparDoImovel): a resposta de "A casa já existe?" e "Sei só a área".
+  if (e.casaExiste === true || e.casaExiste === false) limpa.casaExiste = e.casaExiste;
+  if (e.imovelSoArea === true) limpa.imovelSoArea = true;
+  // O caminho "Só uma área" (junção do MVP, etapa B): a obra é só a área; a casa que já existe fica fora da conta.
+  if (e.soUmaArea === true) limpa.soUmaArea = true;
   return limpa;
+}
+
+/**
+ * A medida da foto ("Usar na calculadora", js/telas/fotos/medir.js) no campo certo da calculadora (junção do MVP,
+ * etapa B): a área (m²) vai para o campo da área (com "Só sei a área"); o comprimento (m), para o primeiro lado vazio
+ * da construção (largura, depois comprimento) ou, nos tipos sem lados (o muro), para o primeiro campo em metros vazio
+ * (senão, o primeiro). Tipo sem campo que receba a medida: null (a calculadora diz que não coube).
+ * @param {object} entrada limparEntrada
+ * @param {object} modelo o modelo do tipo da calculadora
+ * @param {{tipo: 'area'|'comprimento', valor: number}} medida
+ * @returns {{entrada: object, campo: string, rotulo: string, texto: string}|null}
+ */
+export function entradaComMedidaDaFoto(entrada, modelo, medida) {
+  const forma = formaDoModelo(modelo);
+  if (!forma || !ehObjeto(medida) || !['area', 'comprimento'].includes(medida.tipo)) return null;
+  if (typeof medida.valor !== 'number' || !Number.isFinite(medida.valor) || medida.valor <= 0) return null;
+  const e = limparEntrada(entrada);
+  const texto = formatarQuantidade(Math.round(medida.valor * 100) / 100);
+  const vazio = (campo) => !(typeof e.valores[campo] === 'string' && e.valores[campo].trim());
+  const defs = new Map(modelo.campos.filter(ehObjeto).map((c) => [c.campo, c]));
+  let campo = null;
+  let soArea = e.soArea;
+  // "Só uma área" com a área de lazer (achado da conferência da etapa B): a medida é da área (os campos do terreno, que
+  // na tela se chamam "Área de lazer"), nunca da casa que já existe.
+  if (e.soUmaArea === true && e.casaExiste === true && forma.moradia && forma.terreno) {
+    let terrenoSoArea = e.terrenoSoArea;
+    if (medida.tipo === 'area') {
+      campo = forma.terrenoArea;
+      terrenoSoArea = true;
+    } else {
+      campo = [forma.terreno.largura, forma.terreno.comprimento].find(vazio) || forma.terreno.largura;
+      terrenoSoArea = false;
+    }
+    if (!campo) return null;
+    const rotulos = { [forma.terreno.largura]: 'Área de lazer: largura', [forma.terreno.comprimento]: 'Área de lazer: comprimento', [forma.terrenoArea]: 'Área de lazer' };
+    return {
+      entrada: limparEntrada({ ...e, terrenoSoArea, valores: { ...e.valores, [campo]: texto } }),
+      campo,
+      rotulo: rotulos[campo] || 'Área de lazer',
+      texto: `${texto} ${medida.tipo === 'area' ? 'm²' : 'm'}`,
+    };
+  }
+  if (medida.tipo === 'area') {
+    if (forma.lados) {
+      campo = forma.lados.area;
+      soArea = true;
+    } else {
+      const def = forma.campos.find((d) => d.unidade === 'm²');
+      campo = def ? def.campo : null;
+    }
+  } else if (forma.lados) {
+    campo = [forma.lados.largura, forma.lados.comprimento].find(vazio) || forma.lados.largura;
+    soArea = false;
+  } else {
+    const emMetros = forma.campos.filter((d) => d.unidade === 'm');
+    const def = emMetros.find((d) => vazio(d.campo)) || emMetros[0];
+    campo = def ? def.campo : null;
+  }
+  if (!campo) return null;
+  const def = defs.get(campo) || { rotulo: campo };
+  return {
+    entrada: limparEntrada({ ...e, soArea, valores: { ...e.valores, [campo]: texto } }),
+    campo,
+    rotulo: String(def.rotulo || campo),
+    texto: `${texto} ${medida.tipo === 'area' ? 'm²' : 'm'}`,
+  };
 }
 
 /** Como a pessoa quer o resto do terreno: não construir agora, sugerir pelo padrão ou escolher ela mesma. */
@@ -467,7 +540,10 @@ export function calcularFaixa(entrada, bases) {
   } catch {
     return { ok: false, motivo: 'faltou', texto: 'Falta informar as medidas.', campos: [] };
   }
-  const orcamento = orcamentoComEscolhas(estimativa, bases.contexto);
+  // O preço de referência do estado (docs/precos-oficiais.md): com a UF, a mesma conta do Resumo e da aba Orçamento da
+  // obra criada (orcamentoComReferencia, com as etapas da estimativa e o padrão); sem ela, o preço de loja de sempre.
+  const ref = referenciaDaConta(estimativa, bases);
+  const orcamento = ref ? ref.orcamento : orcamentoComEscolhas(estimativa, bases.contexto);
   if (!(orcamento.total > 0)) return { ok: false, motivo: 'sem-preco', texto: 'Sem preço de referência para este tipo de obra agora.', campos: [] };
   const faixa = {
     minimo: Math.max(0, Math.floor(orcamento.minimo / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA),
@@ -505,6 +581,40 @@ export function calcularFaixa(entrada, bases) {
       ? { respostas: estimativa.escolhas.respostas, avisos: estimativa.escolhas.avisos, pendentes: estimativa.escolhas.pendentes }
       : null,
     linha: LINHA_DA_ESTIMATIVA,
+    referencia: ref ? resumoDaReferencia(ref, bases.contexto) : null,
+  };
+}
+
+/**
+ * A conta com o preço de referência do estado (orcamentoComReferencia), ou null sem UF válida.
+ * @param {object} estimativa estimarComEscolhas
+ * @param {{referencia?: {uf: string, tabelas: unknown[], dePara?: object|null}|null, contexto: object}} bases
+ */
+function referenciaDaConta(estimativa, bases) {
+  const r = bases && ehObjeto(bases.referencia) ? bases.referencia : null;
+  const uf = r ? ufValida(r.uf) : null;
+  if (!uf) return null;
+  return orcamentoComReferencia(estimativa.itens, bases.contexto, estimativa.etapas, uf, {
+    tabelas: Array.isArray(r.tabelas) ? r.tabelas : [], dePara: r.dePara ?? null, padrao: estimativa.parametros?.padrao, faixas: estimativa.escolhas?.faixas,
+  });
+}
+
+/**
+ * De onde vem o preço (para a linha embaixo da faixa): o estado, o mês da referência, se ela entrou no total, se está
+ * "a conferir na fonte oficial" e as frases de explicacaoDaReferenciaDaObra (a primeira diz a origem e o mês).
+ * mesDaLoja: o mês da tabela do preço de loja (o contexto da conta).
+ */
+function resumoDaReferencia(ref, contexto) {
+  return {
+    uf: ref.uf,
+    mes: ref.mes,
+    noTotal: ref.referenciaNoTotal,
+    aConferir: ref.aConferir !== false,
+    etapas: ref.etapasComReferencia,
+    daReferencia: ref.daReferencia,
+    lojaDaObraInteira: ref.lojaDaObraInteira,
+    mesDaLoja: contexto && typeof contexto.mes === 'string' ? contexto.mes : null,
+    frases: Array.isArray(ref.explicacao?.frases) ? [...ref.explicacao.frases] : [],
   };
 }
 
@@ -743,6 +853,170 @@ const AREA_DE_LAZER = /(^| )(area|espaco|parte) (de |do )?lazer( |$)|(^| )lazer(
  */
 export function falaDaAreaDeLazer(texto) {
   return typeof texto === 'string' && AREA_DE_LAZER.test(textoPlano(texto));
+}
+
+// "Só uma área" (junção do MVP, etapa B): a frase pede só uma área de uma casa que já existe ("só a área de lazer",
+// "a área aqui de casa", "lazer 6 por 8 no fundo de casa").
+const SO_UMA_AREA = / (so|somente|apenas) (a |uma )?(area|parte) | area (aqui )?(de|da|do|no|na|em) (minha |nossa )?casa | (no|na|do|da) (fundo|quintal) (de|da|do) (minha |nossa )?casa | casa ja (existe|esta pronta|pronta) | ja tenho (a )?casa /;
+// A casa que já existe com um pedaço da área de lazer ("a área de lazer da minha casa", "minha casa já tá pronta, quero
+// a piscina"): as mesmas frases que a barra leva para cá (js/nucleo/intencao.js).
+const DA_CASA_QUE_EXISTE = / (da|na|pra|para) (minha|nossa) casa | (da|na) casa (dele|dela|deles|delas) | aqui (de|da|em|na) casa | casa (ja )?(ta|esta|tah) pronta | casa (ja )?(existe|esta de pe|ta de pe) | casa que ja (existe|tenho) /;
+const PEDACO_DE_LAZER = / (lazer|piscinas?|gourmet|churrasqueiras?|churrasco|quintal|deck|ducha) /;
+
+/**
+ * A frase pede só uma área de uma casa que já existe? Também a área de lazer com o terreno e sem a casa ("área de lazer
+ * num terreno de 6 por 8 com piscina e churrasqueira"): o terreno é a área. Regras do app (a IA não decide).
+ * @param {string} texto
+ * @returns {boolean}
+ */
+export function falaDeSoUmaArea(texto) {
+  if (typeof texto !== 'string') return false;
+  const t = textoPlano(texto);
+  if (SO_A_CASA.test(t)) return false;
+  if (SO_UMA_AREA.test(t) || (DA_CASA_QUE_EXISTE.test(t) && PEDACO_DE_LAZER.test(t))) return true;
+  return AREA_DE_LAZER.test(t) && / terreno /.test(t) && !/ (casa|sobrado|quartos?|banheiros?) /.test(t);
+}
+
+/**
+ * A frase diz que a casa já existe ("minha casa já tá pronta", "a casa já existe", "aqui de casa"), sem dizer qual
+ * área: com tipoDaAreaNaFrase, "minha casa já tá pronta, quero fazer o muro" vai para o caminho "Só uma área".
+ * @param {string} texto
+ * @returns {boolean}
+ */
+export function falaDaCasaQueExiste(texto) {
+  if (typeof texto !== 'string') return false;
+  const t = textoPlano(texto);
+  return !SO_A_CASA.test(t) && (SO_UMA_AREA.test(t) || DA_CASA_QUE_EXISTE.test(t));
+}
+
+/** Os tipos do caminho "Só uma área": a área de lazer (a casa que já existe) e as obras de uma área só. */
+export const AREA_DE_LAZER_DO_CAMINHO = 'casa-terrea';
+
+/**
+ * A área que a frase pede, pelas palavras dos modelos (dados/modelos/*.json), sem contar a casa que já existe: "a casa
+ * já existe, quero fazer só a garagem" é a garagem (a leitura de sempre acha a casa, que vem primeiro). Só os tipos do
+ * caminho que não são moradia; a palavra mais longa ganha ("reforma do banheiro" antes de "banheiro"). A área de lazer
+ * ("área de lazer com piscina e churrasqueira") fica de fora: a piscina e a churrasqueira são itens dela. null sem área.
+ * @param {string} texto
+ * @param {object[]} modelos
+ * @param {string[]} tiposDaArea os tipos que separam (tiposComImovel)
+ * @returns {string|null}
+ */
+export function tipoDaAreaNaFrase(texto, modelos, tiposDaArea = []) {
+  if (typeof texto !== 'string' || falaDaAreaDeLazer(texto)) return null;
+  const t = textoPlano(texto);
+  let achado = null;
+  for (const m of Array.isArray(modelos) ? modelos : []) {
+    if (!ehObjeto(m) || !tiposDaArea.includes(m.tipo)) continue;
+    const forma = formaDoModelo(m);
+    if (forma && forma.moradia) continue;
+    for (const palavra of Array.isArray(m.palavras) ? m.palavras : []) {
+      const p = textoPlano(palavra);
+      if (p.trim() && t.includes(p) && (!achado || p.length > achado.tamanho)) achado = { tipo: m.tipo, tamanho: p.length };
+    }
+  }
+  return achado ? achado.tipo : null;
+}
+
+/**
+ * A entrada no caminho "Só uma área" com o tipo dado: a casa já existe (casaExiste) e fica fora da conta (soUmaArea);
+ * a área de lazer começa em "Sugerir pelo padrão" (aqui ela é a obra, então "Não construir agora" não vale).
+ * @param {object|null} base a entrada de agora (as medidas e o padrão ficam)
+ * @param {string} tipo
+ * @returns {object} limparEntrada
+ */
+export function entradaDoCaminho(base, tipo) {
+  const e = limparEntrada({ ...(ehObjeto(base) ? base : {}), tipo, soUmaArea: true, casaExiste: true });
+  const semModo = !e.lazer || !e.lazer.modo || e.lazer.modo === 'nao';
+  return tipo === AREA_DE_LAZER_DO_CAMINHO && semModo ? limparEntrada({ ...e, lazer: { ...(e.lazer || {}), modo: 'sugerir' } }) : e;
+}
+
+/**
+ * A medida que a leitura da barra deixou fora dos campos: a dúvida "terreno ou construção?" ("lazer 6 por 8") ou o
+ * terreno de um tipo sem o bloco do terreno ("área de lazer num terreno de 6 por 8 com piscina": a leitura acha a
+ * piscina, e o 6 por 8 fica em doTerreno). null sem medida.
+ * @param {object|null} lido a leitura (obras.lerFrase(...).lido)
+ * @returns {{largura: number, comprimento: number}|{area: number}|null}
+ */
+export function medidaDaLeituraParaArea(lido) {
+  if (!ehObjeto(lido)) return null;
+  const ok = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
+  const duvida = (Array.isArray(lido.duvidas) ? lido.duvidas : []).find((d) => ehObjeto(d) && d.campo === 'terrenoOuConstrucao');
+  if (duvida && ok(duvida.largura) && ok(duvida.comprimento)) return { largura: duvida.largura, comprimento: duvida.comprimento };
+  if (duvida && ok(duvida.area)) return { area: duvida.area };
+  const doTerreno = (Array.isArray(lido.doTerreno) ? lido.doTerreno : []).filter(ok);
+  if (doTerreno.length >= 2) return { largura: doTerreno[0], comprimento: doTerreno[1] };
+  if (doTerreno.length === 1) return { area: doTerreno[0] };
+  return null;
+}
+
+/**
+ * A entrada da calculadora no caminho "Só uma área", a partir do que a barra leu (entradaDaLeitura) e da área de lazer
+ * da frase (lerLazerDaFrase). A casa já existe (casaExiste) e fica fora da conta (soUmaArea). Na área de lazer, a medida
+ * que a frase deu é a da área (o terreno da obra): "num terreno de 6 por 8" fica no terreno; "lazer 6 por 8" (sem
+ * terreno) também vai para o terreno; a medida da casa que já existe é opcional. Nos outros tipos (garagem, muro,
+ * calçada, reforma...), as medidas ficam como a barra leu.
+ * @param {object|null} lida entradaDaLeitura (ou null, quando a barra não achou tipo)
+ * @param {object} anterior a entrada de agora (o padrão fica)
+ * @param {object|null} lazerLido lerLazerDaFrase
+ * @param {object[]} modelos
+ * @param {string[]} [tiposDaArea] os tipos que separam (tiposComImovel); sem a lista, só a área de lazer
+ * @param {{daAreaDeLazer?: boolean, medida?: {largura?: number, comprimento?: number, area?: number}|null}} [o]
+ *   daAreaDeLazer: a frase fala da área de lazer (falaDaAreaDeLazer): "com piscina e churrasqueira" são itens dela, não
+ *   a obra da piscina; medida: a medida que a leitura deixou fora dos campos (medidaDaLeituraParaArea)
+ * @returns {object|null}
+ */
+export function entradaDeSoUmaArea(lida, anterior, lazerLido, modelos, tiposDaArea = [], o = {}) {
+  const lista = Array.isArray(modelos) ? modelos : [];
+  const antes = limparEntrada(anterior);
+  const nova = ehObjeto(lida) ? limparEntrada(lida) : null;
+  const doTipo = nova ? lista.find((m) => m.tipo === nova.tipo) : null;
+  const forma = formaDoModelo(doTipo);
+  const padrao = nova && nova.padrao ? nova.padrao : antes.padrao;
+  const opcoes = ehObjeto(o) ? o : {};
+  // Garagem, muro, calçada, reforma...: o tipo lido, com a casa que já existe fora da conta.
+  if (doTipo && !(forma && forma.moradia) && tiposDaArea.includes(doTipo.tipo) && opcoes.daAreaDeLazer !== true) {
+    return limparEntrada({ ...nova, padrao, soUmaArea: true, casaExiste: true });
+  }
+  const modelo = lista.find((m) => m.tipo === AREA_DE_LAZER_DO_CAMINHO);
+  const f = formaDoModelo(modelo);
+  if (!modelo || !f || !f.terreno || !f.lados) return null;
+  const v = nova && nova.tipo === modelo.tipo ? nova.valores : {};
+  const tem = (campo) => typeof v[campo] === 'string' && v[campo].trim() !== '';
+  const valores = {};
+  let terrenoSoArea = false;
+  if (tem(f.terreno.largura) || tem(f.terreno.comprimento)) {
+    valores[f.terreno.largura] = v[f.terreno.largura] || '';
+    valores[f.terreno.comprimento] = v[f.terreno.comprimento] || '';
+  } else if (f.terrenoArea && tem(f.terrenoArea)) {
+    valores[f.terrenoArea] = v[f.terrenoArea];
+    terrenoSoArea = true;
+  } else if (tem(f.lados.largura) || tem(f.lados.comprimento)) {
+    // "lazer 6 por 8 no fundo de casa": a medida é a da área de lazer, não a de uma casa nova.
+    valores[f.terreno.largura] = v[f.lados.largura] || '';
+    valores[f.terreno.comprimento] = v[f.lados.comprimento] || '';
+  } else if (f.terrenoArea && tem(f.lados.area)) {
+    valores[f.terrenoArea] = v[f.lados.area];
+    terrenoSoArea = true;
+  } else if (ehObjeto(opcoes.medida)) {
+    // A medida que a leitura deixou fora dos campos ("6 x 8 é o terreno ou a construção?", "num terreno de 6 por 8"
+    // na conta da piscina): no caminho "Só uma área", é a medida da área de lazer.
+    const { largura, comprimento, area } = opcoes.medida;
+    const ok = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
+    if (ok(largura) && ok(comprimento)) {
+      valores[f.terreno.largura] = formatarQuantidade(largura);
+      valores[f.terreno.comprimento] = formatarQuantidade(comprimento);
+    } else if (f.terrenoArea && ok(area)) {
+      valores[f.terrenoArea] = formatarQuantidade(area);
+      terrenoSoArea = true;
+    }
+  }
+  const doLazer = lazerDaLeitura(lazerLido);
+  const lazerDaArea = doLazer && doLazer.modo !== 'nao' ? doLazer : { modo: 'sugerir' };
+  return limparEntrada({
+    tipo: modelo.tipo, padrao, valores, lazer: lazerDaArea, soUmaArea: true, casaExiste: true,
+    ...(terrenoSoArea ? { terrenoSoArea: true } : {}),
+  });
 }
 
 /**
@@ -1045,6 +1319,48 @@ function itemPronto(base, forma, medidas) {
 }
 
 /**
+ * O tamanho mínimo que o item pede, em texto ("3 × 3 m", "8 m²"; com o piso em volta, "3 × 5 m e o piso em volta"),
+ * e a área dele no chão (m², com o piso). null quando o item não tem um tamanho para dizer (o contorno, o muro).
+ */
+function minimoDoItem(item) {
+  const t = ehObjeto(item.tamanho) ? item.tamanho : {};
+  const menor = (par) => (Array.isArray(par) ? Math.min(...par) : Number(par));
+  if (t.tipo === 'lados') {
+    const l = menor(t.largura);
+    const c = menor(t.comprimento);
+    if (!(l > 0 && c > 0)) return null;
+    const m = numeroPositivo(t.margem, 0);
+    const lados = `${formatarQuantidade(Math.min(l, c))} × ${formatarQuantidade(Math.max(l, c))} m`;
+    return { texto: m ? `${lados} e o piso em volta` : lados, area: (l + 2 * m) * (c + 2 * m) };
+  }
+  if (t.tipo === 'unidade') {
+    const lado = numeroPositivo(t.lado, 1.5) || 1.5;
+    const q = Math.max(1, Math.round(numeroPositivo(t.quantidade, 1)));
+    return { texto: `${formatarQuantidade(lado)} × ${formatarQuantidade(lado * q)} m`, area: lado * lado * q };
+  }
+  if (t.tipo === 'fracao') {
+    const minimo = numeroPositivo(t.minimo, 2) || 2;
+    return { texto: `${formatarQuantidade(minimo)} m²`, area: minimo };
+  }
+  return null;
+}
+
+/**
+ * O item que não coube, com o porquê (achado da conferência da etapa B: "Não coube" ao lado de "Fica livre: 127 m²"
+ * parecia contradição): pede (o tamanho mínimo) e motivo — 'falta-espaco' (o que sobra é menor que o item) ou
+ * 'formato' (a soma dá, mas o espaço livre não tem esse tamanho num lugar só).
+ */
+function naoCoube(item, sobra) {
+  const minimo = minimoDoItem(item);
+  return {
+    chave: item.chave,
+    nome: item.nome,
+    pede: minimo ? minimo.texto : null,
+    motivo: minimo && minimo.area <= sobra + QUASE ? 'formato' : 'falta-espaco',
+  };
+}
+
+/**
  * Escolhe o tamanho e o lugar de cada item, na ordem da prioridade. sugerindo: só entra o item com a área livre mínima
  * dele (os escolhidos pela pessoa entram se couberem).
  */
@@ -1058,9 +1374,13 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
   const fora = [];
   const naoCouberam = [];
   const regiao = () => regiaoDoFundo(terreno, casa, contorno, espacos);
+  // Sem a casa ("Só uma área", a medida da casa que já existe não veio): a calçada em volta da casa, a da frente e o
+  // muro do lote ficam de fora (a área de lazer é só o terreno dado).
+  const semCasa = !(casa.largura > 0);
   for (const item of lista) {
+    if (semCasa && ['contorno', 'frente', 'perimetro'].includes(item.tamanho && item.tamanho.tipo)) continue;
     if (sugerindo && livre < item.areaMinimaLivre) {
-      naoCouberam.push({ chave: item.chave, nome: item.nome });
+      naoCouberam.push({ ...naoCoube(item, sobra), motivo: 'falta-espaco' });
       continue;
     }
     const t = item.tamanho;
@@ -1079,7 +1399,7 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
         fora.push(itemPronto(item, 'contorno', { area: c.area, largura: c.largura, partes: c.partes }));
       } else {
         contorno = antes;
-        naoCouberam.push({ chave: item.chave, nome: item.nome });
+        naoCouberam.push(naoCoube(item, sobra));
       }
     } else if (t.tipo === 'fracao') {
       const minimo = numeroPositivo(t.minimo, 2) || 2;
@@ -1087,7 +1407,7 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
       if (alvo <= sobra + QUASE && !flexivel) {
         flexivel = { item, alvo, minimo };
         sobra -= alvo;
-      } else naoCouberam.push({ chave: item.chave, nome: item.nome });
+      } else naoCouberam.push(naoCoube(item, sobra));
     } else if (t.tipo === 'lados' || t.tipo === 'unidade') {
       const margem = numeroPositivo(t.margem, 0);
       const quantidade = t.tipo === 'unidade' ? Math.max(1, Math.round(numeroPositivo(t.quantidade, 1))) : null;
@@ -1103,7 +1423,7 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
         break;
       }
       if (!aceito) {
-        naoCouberam.push({ chave: item.chave, nome: item.nome });
+        naoCouberam.push(naoCoube(item, sobra));
         continue;
       }
       sobra -= aceito.ret.w * aceito.ret.c;
@@ -1112,7 +1432,7 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
         : { largura: aceito.tam.largura, comprimento: aceito.tam.comprimento, area: arred(aceito.tam.largura * aceito.tam.comprimento, 1) };
       fixos.push({ item: itemPronto(item, t.tipo === 'unidade' ? 'unidade' : 'lados', { ...medidas, margem }), ret: aceito.ret });
     } else {
-      naoCouberam.push({ chave: item.chave, nome: item.nome });
+      naoCouberam.push(naoCoube(item, sobra));
     }
   }
   const arrumado = arrumar(fixos.map((f) => f.ret), regiao(), espacos.entreItens) || { lugares: [], fileiras: [] };
@@ -1151,7 +1471,7 @@ function encaixarItens(lista, { terreno, casa, livre, lazer, sugerindo }) {
         ...itemPronto(flexivel.item, 'fracao', { largura: Math.min(o.w, c), comprimento: Math.max(o.w, c), area: arred(o.w * c, 1) }),
         lugar: { x: arred(o.x), y: arred(y), w: o.w, c, margem: 0 },
       });
-    } else naoCouberam.push({ chave: flexivel.item.chave, nome: flexivel.item.nome });
+    } else naoCouberam.push(naoCoube(flexivel.item, sobra + flexivel.alvo));
   }
   const ordem = new Map(lista.map((i, n) => [i.chave, n]));
   const todos = [...itens, ...fora].sort((a, b) => ordem.get(a.chave) - ordem.get(b.chave));
@@ -1179,12 +1499,20 @@ export function planoDoLazer(entrada, modelo, lazer) {
   if (!forma || !forma.moradia) return { ok: false, motivo: 'nao-se-aplica' };
   if (!lazerValido(lazer)) return { ok: false, motivo: 'sem-dados' };
   const terreno = terrenoDaEntrada(e, modelo, lazer);
-  const casa = casaDaEntrada(e, modelo);
+  const lida = casaDaEntrada(e, modelo);
   if (!terreno) return { ok: false, motivo: 'sem-terreno' };
-  if (!casa) return { ok: false, motivo: 'sem-casa', terreno };
+  // "Só uma área" (junção do MVP, etapa B): a casa já existe e a medida dela é opcional. A medida dada é a da própria
+  // área de lazer (achado da conferência da etapa B: antes, a casa que já existe tirava espaço dela): a casa nunca
+  // ocupa a área nem entra na conta; fica só como referência (separarLazer). Sem a calçada em volta da casa, a da frente
+  // e o muro (que dependem da casa e do lote).
+  const semCasa = e.soUmaArea === true && e.casaExiste === true;
+  if (!lida && !semCasa) return { ok: false, motivo: 'sem-casa', terreno };
+  const casa = semCasa || !lida ? { largura: 0, comprimento: 0, projecao: 0, andares: 1, suposta: false } : lida;
   const livre = arred(Math.max(0, terreno.area - casa.projecao));
   const espacos = espacosDe(lazer);
-  const noTerreno = colocarCasa(terreno, casa, espacos);
+  const noTerreno = semCasa
+    ? { x: arred(Math.max(terreno.frente, terreno.fundo) / 2), y: 0, largura: 0, comprimento: 0 }
+    : colocarCasa(terreno, casa, espacos);
   if (!noTerreno || livre < 1) return { ok: false, motivo: 'sem-espaco', terreno, casa, livre };
   const contexto = { terreno, casa: noTerreno, livre, lazer };
   const sugestao = encaixarItens(itensDoPadrao(lazer, e.padrao), { ...contexto, sugerindo: true });
@@ -1213,6 +1541,7 @@ export function planoDoLazer(entrada, modelo, lazer) {
     ok: true,
     terreno,
     casa: { ...casa, lugar: noTerreno },
+    ...(semCasa ? { semCasa: true } : {}),
     livre,
     folga: folgaDe(lazer),
     textoDaFolga: ehObjeto(lazer.folga) && typeof lazer.folga.texto === 'string' ? lazer.folga.texto : '',
@@ -1250,8 +1579,10 @@ function faixaArredondada(minimo, maximo) {
  * O custo da área de lazer: cada item pelo modelo dele (mesmo estimador), as etapas viram linhas "serviço, medida,
  * local" (o local é o item) e o total é o de montarLivre com essas linhas, as mesmas que criam a obra.
  * @param {object} plano planoDoLazer (ok)
- * @param {{modelos: object[], lazer: object, composicoes: object, contexto: object, hoje: string, agora: string}} bases
- *   modelos: os de dados/modelos; contexto: o mesmo contexto de preço da casa (tabela do mês e padrão)
+ * @param {{modelos: object[], lazer: object, composicoes: object, contexto: object, hoje: string, agora: string,
+ *   referencia?: {uf: string, tabelas: unknown[], dePara?: object|null}|null}} bases
+ *   modelos: os de dados/modelos; contexto: o mesmo contexto de preço da casa (tabela do mês e padrão); referencia: a
+ *   do estado do perfil (a mesma de calcularFaixa)
  * @returns {{ok: false, motivo: 'sem-itens'|'sem-preco', texto: string}
  *   | {ok: true, total: number, faixa: {minimo: number, maximo: number}, bruto: {minimo: number, maximo: number},
  *     itens: Array<object & {total: number}>, linhas: Array<{servico: string, medida: number, local: string}>,
@@ -1292,12 +1623,19 @@ export function custoDoLazer(plano, bases) {
   // As linhas juntas (o mesmo serviço no mesmo item vira uma linha só), com as medidas como vão para a obra.
   const juntas = montarLivre(linhas, { ...comum, parametros: { padrao: plano.padrao } }).parametros.servicos;
   const montada = montarLivre(juntas, { ...comum, parametros: { padrao: plano.padrao } });
-  const orcamento = orcamentoDaObra(montada.itens, bases.contexto);
+  // Com o estado do perfil, o preço de referência do estado, a mesma conta da obra criada (orcamentoComReferencia com
+  // as etapas e o padrão: achado da conferência da etapa B, antes a área de lazer ficava só no preço de loja na
+  // calculadora e com a referência na obra criada); sem ele, o preço de loja de sempre.
+  const ref = referenciaDoLazer(montada, plano.padrao, bases);
+  const orcamento = ref ? ref.orcamento : orcamentoDaObra(montada.itens, bases.contexto);
   if (!(orcamento.total > 0)) return { ok: false, motivo: 'sem-preco', texto: 'Sem preço de referência para a área de lazer agora.' };
   const localDe = new Map(montada.locais.map((l) => [l.nome, l.id]));
   const itens = comConta.map((item) => {
     const id = localDe.get(item.local);
-    const total = orcamentoDaObra(montada.itens.filter((i) => i.local === id), bases.contexto).total;
+    const total = ref
+      ? montada.etapas.filter((e) => e.local === id && ref.porEtapa[e.id]).reduce((soma, e) => soma + ref.porEtapa[e.id].valor, 0)
+        + orcamentoDaObra(montada.itens.filter((i) => i.local === id && !montada.etapas.some((e) => e.id === i.etapa)), bases.contexto).total
+      : orcamentoDaObra(montada.itens.filter((i) => i.local === id), bases.contexto).total;
     return { ...item, total: Math.round(total / ARREDONDAR_A_FAIXA) * ARREDONDAR_A_FAIXA };
   });
   return {
@@ -1308,7 +1646,18 @@ export function custoDoLazer(plano, bases) {
     itens,
     linhas: juntas.map((l) => ({ servico: l.servico, medida: l.medida, local: l.local })),
     semConta,
+    referencia: ref ? resumoDaReferencia(ref, bases.contexto) : null,
   };
+}
+
+/** A conta da área de lazer com o preço de referência do estado, ou null sem UF válida. */
+function referenciaDoLazer(montada, padrao, bases) {
+  const r = bases && ehObjeto(bases.referencia) ? bases.referencia : null;
+  const uf = r ? ufValida(r.uf) : null;
+  if (!uf) return null;
+  return orcamentoComReferencia(montada.itens, bases.contexto, montada.etapas, uf, {
+    tabelas: Array.isArray(r.tabelas) ? r.tabelas : [], dePara: r.dePara ?? null, padrao,
+  });
 }
 
 /** "Total: entre R$ X e R$ Y": a casa e a área de lazer somadas, arredondadas para fora. */
@@ -1370,7 +1719,7 @@ export function desenhoDoTerreno(plano, o = {}) {
   const contornoItem = plano.itens.find((i) => i.forma === 'contorno');
   const contorno = contornoItem ? contornoItem.partes.map((p) => ({ ...ret(p.x, p.y, p.w, p.c), cor: contornoItem.cor })) : [];
   const calcadaDaFrente = frente ? { ...ret(esquerda(0), -frente.comprimento, terreno.frente, frente.comprimento), cor: frente.cor, nome: frente.nome } : null;
-  const casaRet = ret(c.x, c.y, c.largura, c.comprimento);
+  const casaRet = plano.semCasa ? null : ret(c.x, c.y, c.largura, c.comprimento);
   const metrosDaRegua = [1, 2, 5, 10, 20, 50].find((m) => m * escala >= 40) || 50;
   const baseY = py(-abaixo);
   return {
@@ -1378,7 +1727,7 @@ export function desenhoDoTerreno(plano, o = {}) {
     altura: arred(baseY + embaixo, 1),
     escala,
     lote,
-    casa: { ...casaRet, nome: 'Casa', rotulo: rotular(casaRet, 'Casa'), metros: { largura: c.largura, comprimento: c.comprimento } },
+    casa: casaRet ? { ...casaRet, nome: 'Casa', rotulo: rotular(casaRet, 'Casa'), metros: { largura: c.largura, comprimento: c.comprimento } } : null,
     itens,
     contorno,
     calcadaDaFrente,
@@ -1497,6 +1846,8 @@ export function lazerParaORascunho(custo, plano) {
     faixa: { ...custo.faixa },
     padrao: plano.padrao,
     criar: plano.criar === true,
+    // A referência do estado entrou no total (achado da conferência da etapa B): a conferência diz de onde vem a faixa.
+    ...(custo.referencia && custo.referencia.noTotal && custo.referencia.etapas > 0 ? { referencia: { uf: custo.referencia.uf, noTotal: true } } : {}),
   };
 }
 

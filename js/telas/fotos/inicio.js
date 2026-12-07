@@ -10,6 +10,7 @@ import { medicoesParaConfirmar } from '../../nucleo/medicoes.js';
 import { orcadoPorEtapa } from '../../nucleo/orcamento.js';
 import { itemAtivo } from '../../nucleo/modelo.js';
 import { html, botao, cartao, lista, nota, progresso, secao } from '../../ui.js';
+import { linhaComDuvida } from '../duvida.js';
 import { rota, veFotos, semAcesso, lerBase, etapasPermitidas, enderecosDasFotos, grade, nomeDaEtapa, textoDoTipo, maisNovasPrimeiro } from './comum.js';
 import { lerSequencia, esquecerSequencia } from './sequencia.js';
 
@@ -70,7 +71,7 @@ export async function renderInicio(ctx) {
     icone: 'camera',
     sub: resumoDaFila,
     destaque: true,
-    conteudo: html`<p class="explica">Uma foto de cada etapa em andamento, uma por vez. Funciona sem internet e não gasta Tijolos do app.</p>
+    conteudo: html`${linhaComDuvida(html`<p class="explica">Uma foto de cada etapa em andamento, uma por vez. Funciona sem internet e não gasta Tijolos do app.</p>`, 'fotos', { rotulo: 'as fotos da obra' })}
       ${!podeMandar ? nota({ tipo: 'info', texto: porta.texto || 'Você só vê as fotos desta obra.' }) : ''}`,
     rodape: botoes || undefined,
   })}</div>

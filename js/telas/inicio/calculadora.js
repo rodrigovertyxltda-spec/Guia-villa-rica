@@ -20,17 +20,25 @@ import * as tempo from '../../tempo.js';
 import * as obras from '../../obras.js';
 import * as sessao from '../../sessao.js';
 import * as permissoes from '../../permissoes.js';
+import * as perfil from '../../perfil.js';
 import { NOME } from '../../marca.js';
 import {
   atalhosDeTipo, atalhoDoTipo, formaDoModelo, limparEntrada, areaNaHora, avisoDaArea, calcularFaixa, resumoParaMandar,
   entendidoDaCalculadora, fraseDaCalculadora, entradaDaLeitura, extrasDoModelo, lazerForaDaConta, PADROES_DA_CALCULADORA,
   terrenoDaEntrada, planoDoLazer, custoDoLazer, faixaDoTotal, desenhoDoTerreno, itensParaEscolher, linhaDoItem, nomeDaConstrucao,
   lerLazerDaFrase, conferirLazerDaIA, entradaDoLazerLido, falaSoDoLazer, tijolosDasDuasObras, lazerParaORascunho, resumoComLazer, falaDaAreaDeLazer,
+  entradaComMedidaDaFoto, falaDeSoUmaArea, entradaDeSoUmaArea, entradaDoCaminho, medidaDaLeituraParaArea, AREA_DE_LAZER_DO_CAMINHO, tipoDaAreaNaFrase, falaDaCasaQueExiste,
   TEXTO_DO_CROQUI, TEXTO_SEM_LAZER,
 } from '../../nucleo/calculadora.js';
-import { formatarQuantidade } from '../../nucleo/dinheiro.js';
-import { html, botao, nota, dinheiro, tijolosComIcone, selo, icone } from '../../ui.js';
+import { formatarQuantidade, formatarReais } from '../../nucleo/dinheiro.js';
+import {
+  separar, orcamentoDaArea, desenhoDaSeparacao, linhasDaSeparacao, imovelParaAObra, tiposComImovel, CAMPOS_DO_IMOVEL,
+  TEXTO_FORA_DO_ORCAMENTO,
+} from '../../nucleo/imovel-e-area.js';
+import { html, botao, nota, dinheiro, tijolosComIcone, selo, icone, mes, aviso } from '../../ui.js';
+import { tomarValorParaCalculadora, valorSeparadoParaCalculadora } from '../fotos/medida-para-calculadora.js';
 import { blocoDoTipo } from '../../nucleo/detalhes.js';
+import { botaoDuvida, linhaComDuvida } from '../duvida.js';
 import { mostrarParaCopiar } from '../../compartilhar.js';
 
 const CHAVE = 'calculadora';
@@ -39,17 +47,47 @@ const TIPO_INICIAL = 'casa-terrea';
 const ICONE_DO_TIPO = Object.freeze({
   casa: 'tipoCasa', sobrado: 'tipoSobrado', piscina: 'tipoPiscina', gourmet: 'tipoGourmet', reforma: 'tipoReforma', muro: 'tipoMuro', outra: 'tipoOutra',
 });
+// "Só uma área" (junção do MVP, etapa B; docs/imovel-e-area.md): a casa que já existe fica fora da conta. O botão fica
+// na fila dos tipos, logo depois de Casa e Sobrado (a primeira pergunta: casa nova, só uma área, reforma).
+const ROTULO_SO_UMA_AREA = 'Só uma área';
+// Logo depois de Casa (achado da conferência da etapa B: na terceira posição, a pílula ficava cortada em 390 px).
+const POSICAO_DO_SO_UMA_AREA = 1;
+const NOME_DA_AREA_DE_LAZER = 'Área de lazer';
 
 /** O nome do evento que a barra de baixo manda para a calculadora. */
 export const EVENTO_DE_PREENCHER = 'goi-preencher-calculadora';
+/** O nome do evento que refaz a conta (a pergunta do estado respondida: o preço passa a ser o do estado). */
+export const EVENTO_DE_REFAZER = 'goi-refazer-calculadora';
 
 /** A última conta desta conta neste aparelho (ou a calculadora vazia). */
 export function entradaGuardada(modelos) {
   const guardado = dados.local.ler(CHAVE);
   const entrada = guardado && guardado.conta === sessao.contaAtivaId() ? limparEntrada(guardado.entrada) : limparEntrada({});
   if (!modelos.some((m) => m.tipo === entrada.tipo)) entrada.tipo = modelos.some((m) => m.tipo === TIPO_INICIAL) ? TIPO_INICIAL : (modelos[0] ? modelos[0].tipo : '');
-  return entrada;
+  // A medida da foto ("Usar na calculadora", na tela de medir) entra no campo certo (área ou comprimento) e fica na
+  // conta guardada; a tela de medir esquece o valor. ligarCalculadora põe o foco no campo e diz onde ela entrou.
+  if (!sessao.contaAtivaId() || !valorSeparadoParaCalculadora()) return entrada;
+  const medida = tomarValorParaCalculadora();
+  const modelo = modelos.find((m) => m.tipo === entrada.tipo) || null;
+  const daFoto = medida ? entradaComMedidaDaFoto(entrada, modelo, medida) : null;
+  if (!daFoto) {
+    // O tipo de agora não tem campo para essa medida (a área no muro, o comprimento na reforma de banheiro): a tela
+    // avisa em vez de perder a medida calada (achado da conferência da etapa B).
+    if (medida) {
+      const texto = `${formatarQuantidade(medida.valor)} ${medida.tipo === 'area' ? 'm²' : 'm'}`;
+      medidaQueChegou = { conta: sessao.contaAtivaId(), semCampo: true, tipo: medida.tipo, texto, nome: modelo ? String(modelo.nome || modelo.tipo) : '' };
+    }
+    return entrada;
+  }
+  guardar(daFoto.entrada);
+  medidaQueChegou = { conta: sessao.contaAtivaId(), campo: daFoto.campo, rotulo: daFoto.rotulo, texto: daFoto.texto };
+  return daFoto.entrada;
 }
+
+// A medida da foto que acabou de entrar na conta guardada (entradaGuardada): a calculadora mostra uma vez.
+let medidaQueChegou = null;
+// A conta estava na tela quando a pessoa tocou num botão de dúvida da calculadora (a conta ativa): na volta, refaz.
+let contaNaDuvida = null;
 
 function guardar(entrada) {
   dados.local.gravar(CHAVE, { conta: sessao.contaAtivaId(), entrada: limparEntrada(entrada) });
@@ -108,6 +146,111 @@ function terrenoPreenchido(entrada, forma) {
   return Boolean(entrada.terrenoSoArea || entrada.fundoDiferente || campos.some((c) => String(v[c] ?? '').trim() !== ''));
 }
 
+// ───────── "Só uma área": o que já existe e a área da obra (js/nucleo/imovel-e-area.js) ─────────
+
+const DO_IMOVEL = new Map(CAMPOS_DO_IMOVEL.map((d) => [d.campo, d]));
+
+/**
+ * Os tipos do caminho "Só uma área": a área de lazer (da casa térrea que já existe) primeiro e as obras de uma área só
+ * (garagem, muro, calçada, piscina, reforma de um cômodo...), pelo nome. O sobrado sai: a área de lazer é a mesma.
+ * @returns {Array<{tipo: string, nome: string, onde: string}>}
+ */
+export function tiposDoCaminho(modelos, lazer) {
+  const todos = tiposComImovel(modelos, lazer).filter((t) => t.onde !== 'lazer' || t.tipo === AREA_DE_LAZER_DO_CAMINHO);
+  const daArea = todos.filter((t) => t.tipo === AREA_DE_LAZER_DO_CAMINHO).map((t) => ({ ...t, nome: NOME_DA_AREA_DE_LAZER }));
+  return [...daArea, ...todos.filter((t) => t.tipo !== AREA_DE_LAZER_DO_CAMINHO)];
+}
+
+/**
+ * O botão de dúvida ao lado de cada campo da calculadora (js/telas/duvida.js; lista em ONDE_ENTRA): a chave do assunto
+ * de dados/ajuda.json e o nome para o leitor de tela ("Dúvida sobre ...").
+ */
+const DUVIDA = Object.freeze({
+  // O título fala da conta toda (o orçamento prévio); "Só uma área" tem o botão dele na escolha da área (achado da
+  // conferência da etapa B: dois "?" iguais, no título e em "Qual área?").
+  titulo: ['orcamento-previo', 'o orçamento prévio'],
+  tipo: ['calc-tipo', 'o tipo de obra'],
+  terreno: ['calc-terreno', 'o terreno'],
+  medidas: ['calc-medidas', 'as medidas e a área'],
+  comodos: ['calc-comodos', 'quartos, banheiros e andares'],
+  padrao: ['calc-padrao', 'o padrão de acabamento'],
+  lazer: ['calc-lazer', 'o resto do terreno e a área de lazer'],
+  resultado: ['calc-resultado', 'o resultado da conta'],
+  tijolos: ['tijolos', 'os Tijolos do app'],
+  caminho: ['calc-so-uma-area', 'calcular só uma área'],
+  casaExistente: ['calc-casa-existente', 'a casa que já existe'],
+});
+const duvida = (qual) => botaoDuvida(DUVIDA[qual][0], { rotulo: DUVIDA[qual][1] });
+const comDuvida = (conteudo, qual) => linhaComDuvida(conteudo, DUVIDA[qual][0], { rotulo: DUVIDA[qual][1] });
+
+/** No caminho "Só uma área", a obra é a área de lazer (a casa que já existe fica fora). */
+function ehDaAreaDeLazer(entrada) {
+  return entrada.soUmaArea === true && entrada.tipo === AREA_DE_LAZER_DO_CAMINHO;
+}
+
+/** A separação de agora: só no caminho "Só uma área" (fora dele, a conta de sempre). */
+function separacaoDe(entrada, modelo, lazer) {
+  if (entrada.soUmaArea !== true || !modelo) return null;
+  const sep = separar(entrada, modelo, lazer);
+  return sep.ok && sep.separa ? sep : null;
+}
+
+/** O resto do terreno na tela: na casa de sempre e na área de lazer do caminho "Só uma área"; nos outros, nada. */
+function planoNaTela(entrada, modelo, lazer) {
+  if (!lazer) return null;
+  if (entrada.soUmaArea === true && !ehDaAreaDeLazer(entrada)) return null;
+  return planoDoLazer(entrada, modelo, lazer);
+}
+
+/**
+ * O bloco "O que já existe" (cinza, opcional): largura × comprimento (ou só a área), os andares e onde fica no
+ * terreno. Fica fora do orçamento. Tipos sem o bloco do terreno (piscina, calçada) ganham "Tenho a medida do terreno",
+ * para o desenho e o espaço livre.
+ */
+function htmlDoImovel(entrada, modelo, forma, sep) {
+  if (!sep || sep.onde === 'lazer') return '';
+  const v = entrada.valores;
+  const lado = (campo, dica) => entradaDeNumero(campo, `${DO_IMOVEL.get(campo).rotulo} (m)`, v[campo], { classe: 'calc-lado', soLeitor: true, dica });
+  const medidas = entrada.imovelSoArea
+    ? entradaDeNumero('imovelArea', `${DO_IMOVEL.get('imovelArea').rotulo} (m²)`, v.imovelArea)
+    : html`<div class="calc-lados">
+        ${lado('imovelLargura', 'largura')}
+        <span class="calc-vezes" aria-hidden="true">×</span>
+        ${lado('imovelComprimento', 'comprimento')}
+      </div>`;
+  const comTerreno = Boolean((forma && forma.casa) || entrada.comTerreno);
+  const ondeDaObra = sep.onde === 'sobre' || sep.onde === 'divisa' ? [] : ['areaDaFrente', 'areaDoLado'];
+  // Aberto quando alguma distância já está preenchida (nada fica escondido valendo na conta).
+  const comDistancia = ['imovelDaFrente', 'imovelDoLado', ...ondeDaObra].some((campo) => String(v[campo] ?? '').trim() !== '');
+  const distancias = comTerreno ? html`<details class="calc-onde" data-calc-onde${comDistancia ? html` open` : ''}>
+      <summary class="calc-link">Onde fica no terreno (opcional)</summary>
+      <p class="calc-linha">Medido da frente (a rua) e do lado esquerdo de quem olha da rua.</p>
+      ${['imovelDaFrente', 'imovelDoLado', ...ondeDaObra].map((campo) => entradaDeNumero(campo, `${DO_IMOVEL.get(campo).rotulo} (m)`, v[campo]))}
+    </details>` : '';
+  // Piscina e calçada não têm o bloco do terreno no modelo: a mesma marca do muro, com os mesmos campos.
+  const pedeTerreno = !(forma && forma.terreno) && (sep.onde === 'fora' || sep.onde === 'colada');
+  const terreno = pedeTerreno ? html`<div class="calc-terreno">
+      <label class="campo campo-marca calc-marca"><input type="checkbox" name="calc-com-terreno" data-calc-com-terreno${entrada.comTerreno ? html` checked` : ''}><span>Tenho a medida do terreno</span></label>
+      ${entrada.comTerreno ? html`<div class="calc-lados" data-calc-terreno>
+        ${entradaDeNumero('terrenoLargura', 'Terreno: largura (m)', v.terrenoLargura, { classe: 'calc-lado' })}
+        <span class="calc-vezes" aria-hidden="true">×</span>
+        ${entradaDeNumero('terrenoComprimento', 'Terreno: comprimento (m)', v.terrenoComprimento, { classe: 'calc-lado' })}
+      </div>` : ''}
+    </div>` : '';
+  return html`<div class="calc-bloco calc-bloco-imovel" role="group" aria-labelledby="calc-bloco-imovel" data-calc-bloco="imovel">
+      <div class="calc-bloco-topo">
+        <p class="calc-bloco-nome" id="calc-bloco-imovel">O que já existe (opcional)</p>
+        <button class="calc-link" type="button" data-acao="calc-imovel-so-area" aria-pressed="${entrada.imovelSoArea ? 'true' : 'false'}">${entrada.imovelSoArea ? 'Tenho a largura e o comprimento' : 'Sei só a área'}</button>
+        ${duvida('casaExistente')}
+      </div>
+      ${medidas}
+      <div class="calc-contadores">${contador(DO_IMOVEL.get('imovelAndares'), 'Andares', v.imovelAndares)}</div>
+      <p class="calc-linha" data-calc-fora-do-orcamento>${TEXTO_FORA_DO_ORCAMENTO}</p>
+      ${distancias}
+    </div>
+    ${terreno}`;
+}
+
 /**
  * Casa e sobrado: a casa primeiro e, embaixo, o terreno (decisão do dono, 06/12/2026). O terreno começa fechado num
  * link "Tenho as medidas do terreno" (conferência do Painel da obra) e abre com o toque ou quando já tem medida.
@@ -145,35 +288,82 @@ function blocosDaCasa(entrada, modelo, forma, o = {}) {
         <p class="calc-bloco-nome" id="calc-bloco-casa">${forma.moradia && forma.andares ? 'Casa (o térreo, no chão)' : nomeDaConstrucao(modelo).nome}</p>
         ${entrada.soArea ? '' : html`<span class="calc-bloco-un">em metros</span>`}
         <button class="calc-link" type="button" data-acao="calc-so-area" aria-pressed="${entrada.soArea ? 'true' : 'false'}">${entrada.soArea ? 'Tenho a largura e o comprimento' : 'Sei só a área'}</button>
+        ${duvida('medidas')}
       </div>
       ${casa}
     </div>`;
+  const blocoDoTerreno = html`<div class="calc-bloco" role="group" aria-labelledby="calc-bloco-terreno" data-calc-bloco="terreno">
+      <div class="calc-bloco-topo">
+        <p class="calc-bloco-nome" id="calc-bloco-terreno">Terreno</p>
+        ${entrada.terrenoSoArea ? '' : html`<span class="calc-bloco-un">em metros</span>`}
+        ${duvida('terreno')}
+        ${soArea}
+      </div>
+      ${terreno}
+    </div>`;
+  // "Só uma área" com a área de lazer (achado da conferência da etapa B): só a medida da própria área (largura ×
+  // comprimento, ou "Sei só a área"); a casa que já existe fica num "A casa que já existe (opcional)" fechado, cinza,
+  // fora do orçamento (docs/imovel-e-area.md). Os campos são os do terreno do modelo (a área de lazer ocupa a medida
+  // dada inteira; a casa nunca tira espaço dela).
+  if (o.daArea) {
+    const area = entrada.terrenoSoArea
+      ? html`${entradaDeNumero(forma.terrenoArea, 'Área de lazer (m²)', v[forma.terrenoArea])}`
+      : html`<div class="calc-lados">
+          ${entradaDeNumero(forma.terreno.largura, 'Largura da área de lazer (m)', v[forma.terreno.largura], { classe: 'calc-lado', soLeitor: true, dica: 'largura' })}
+          <span class="calc-vezes" aria-hidden="true">×</span>
+          ${entradaDeNumero(forma.terreno.comprimento, 'Comprimento da área de lazer (m)', v[forma.terreno.comprimento], { classe: 'calc-lado', soLeitor: true, dica: 'comprimento' })}
+        </div>`;
+    const daCasa = [forma.lados.largura, forma.lados.comprimento, forma.lados.area]
+      .some((campo) => String(v[campo] ?? '').trim() !== '');
+    return html`<div class="calc-bloco" role="group" aria-labelledby="calc-bloco-terreno" data-calc-bloco="terreno">
+        <div class="calc-bloco-topo">
+          <p class="calc-bloco-nome" id="calc-bloco-terreno">Área de lazer</p>
+          ${entrada.terrenoSoArea ? '' : html`<span class="calc-bloco-un">em metros</span>`}
+          <button class="calc-link" type="button" data-acao="calc-terreno-so-area" aria-pressed="${entrada.terrenoSoArea ? 'true' : 'false'}">${entrada.terrenoSoArea ? 'Tenho a largura e o comprimento' : 'Sei só a área'}</button>
+        </div>
+        ${area}
+      </div>
+      <details class="calc-onde calc-bloco-imovel" data-calc-bloco="casa"${daCasa ? html` open` : ''}>
+        <summary class="calc-link" id="calc-bloco-casa">A casa que já existe (opcional)</summary>
+        <div class="calc-bloco-topo">
+          <button class="calc-link" type="button" data-acao="calc-so-area" aria-pressed="${entrada.soArea ? 'true' : 'false'}">${entrada.soArea ? 'Tenho a largura e o comprimento' : 'Sei só a área'}</button>
+          ${duvida('casaExistente')}
+        </div>
+        ${casa}
+        <p class="calc-linha" data-calc-fora-do-orcamento>${TEXTO_FORA_DO_ORCAMENTO}</p>
+      </details>`;
+  }
   if (!o.terrenoAberto && !terrenoPreenchido(entrada, forma)) {
     return html`${blocoDaCasa}
       <button class="calc-link calc-abrir-terreno" type="button" data-acao="calc-terreno-abrir" aria-expanded="false" data-calc-terreno-fechado>${icone('mais')}<span>Tenho as medidas do terreno</span></button>`;
   }
   return html`${blocoDaCasa}
-    <div class="calc-bloco" role="group" aria-labelledby="calc-bloco-terreno" data-calc-bloco="terreno">
-      <div class="calc-bloco-topo">
-        <p class="calc-bloco-nome" id="calc-bloco-terreno">Terreno</p>
-        ${entrada.terrenoSoArea ? '' : html`<span class="calc-bloco-un">em metros</span>`}
-        ${soArea}
-      </div>
-      ${terreno}
-    </div>`;
+    ${blocoDoTerreno}`;
 }
 
 /**
  * O miolo da calculadora (tipo, medidas, quartos, padrão, terreno): redesenhado quando o tipo muda.
- * @param {{terrenoAberto?: boolean}} [o] terrenoAberto: a pessoa tocou em "Tenho as medidas do terreno" (só na tela)
+ * @param {{terrenoAberto?: boolean, lazer?: object|null}} [o] terrenoAberto: a pessoa tocou em "Tenho as medidas do
+ *   terreno" (só na tela); lazer: dados/lazer.json (o caminho "Só uma área" precisa dele)
  */
 function miolo(entrada, modelos, o = {}) {
   const modelo = modelos.find((m) => m.tipo === entrada.tipo) || null;
   const forma = formaDoModelo(modelo);
   const atalhos = atalhosDeTipo(modelos);
-  const atalho = modelo ? atalhoDoTipo(modelo.tipo, modelos) : null;
+  const lazer = o.lazer || null;
+  const caminho = lazer ? tiposDoCaminho(modelos, lazer) : [];
+  // O caminho "Só uma área" só aparece com os tipos que separam (dados/lazer.json carregado).
+  const soUmaArea = entrada.soUmaArea === true && caminho.some((t) => t.tipo === entrada.tipo);
+  const atalho = modelo && !soUmaArea ? atalhoDoTipo(modelo.tipo, modelos) : null;
   const v = entrada.valores;
-  const escolhaDoTipo = atalho && atalho.tipos.length > 1 ? html`<div class="calc-campo" data-calc-subtipo-caixa>
+  const sep = soUmaArea ? separacaoDe(entrada, modelo, lazer) : null;
+  const escolhaDaArea = soUmaArea ? html`<div class="calc-campo" data-calc-subtipo-caixa>
+      ${comDuvida(html`<label class="calc-rotulo" for="calc-subtipo">Qual área?</label>`, 'caminho')}
+      <select class="entrada" id="calc-subtipo" name="calc-subtipo" data-calc-subtipo>
+        ${caminho.map((t) => html`<option value="${t.tipo}"${t.tipo === entrada.tipo ? html` selected` : ''}>${t.nome}</option>`)}
+      </select>
+    </div>` : '';
+  const escolhaDoTipo = soUmaArea ? escolhaDaArea : atalho && atalho.tipos.length > 1 ? html`<div class="calc-campo" data-calc-subtipo-caixa>
       <label class="calc-rotulo" for="calc-subtipo">${atalho.chave === 'reforma' ? 'Reforma de quê?' : 'Qual obra?'}</label>
       <select class="entrada" id="calc-subtipo" name="calc-subtipo" data-calc-subtipo>
         ${atalho.tipos.map((t) => html`<option value="${t.tipo}"${t.tipo === entrada.tipo ? html` selected` : ''}>${t.nome}</option>`)}
@@ -181,7 +371,7 @@ function miolo(entrada, modelos, o = {}) {
     </div>` : '';
   let medidas = '';
   if (forma && forma.casa) {
-    medidas = blocosDaCasa(entrada, modelo, forma, o);
+    medidas = blocosDaCasa(entrada, modelo, forma, { ...o, daArea: soUmaArea && ehDaAreaDeLazer(entrada) });
   } else if (forma && forma.lados) {
     const defs = new Map(modelo.campos.map((c) => [c.campo, c]));
     medidas = entrada.soArea
@@ -192,10 +382,11 @@ function miolo(entrada, modelos, o = {}) {
           ${entradaDeNumero(forma.lados.comprimento, 'Comprimento (m)', v[forma.lados.comprimento], { classe: 'calc-lado' })}
         </div>
         <p class="calc-area" data-calc-area aria-live="polite">${textoDaArea(areaNaHora(entrada, modelo), forma, modelo)}</p>`;
-    medidas = html`${medidas}<button class="calc-link" type="button" data-acao="calc-so-area" aria-pressed="${entrada.soArea ? 'true' : 'false'}">${entrada.soArea ? 'Tenho a largura e o comprimento' : 'Sei só a área'}</button>`;
+    medidas = html`${medidas}<div class="calc-area-linha calc-area-linha-duvida"><button class="calc-link" type="button" data-acao="calc-so-area" aria-pressed="${entrada.soArea ? 'true' : 'false'}">${entrada.soArea ? 'Tenho a largura e o comprimento' : 'Sei só a área'}</button>${duvida('medidas')}</div>`;
   }
   const campos = forma ? forma.campos.map((def) => entradaDeNumero(def.campo, `${def.rotulo}${def.unidade ? ` (${def.unidade})` : ''}`, v[def.campo])) : [];
-  const contadores = forma ? [
+  // Na área de lazer do caminho "Só uma área", a casa já existe: quartos, banheiros e andares não entram.
+  const contadores = forma && !(soUmaArea && ehDaAreaDeLazer(entrada)) ? [
     forma.quartos ? contador(forma.quartos, 'Quartos', v.quartos) : '',
     forma.banheiros ? contador(forma.banheiros, 'Banheiros', v.banheiros) : '',
     forma.andares ? contador(forma.andares, 'Andares', v[forma.andares.campo]) : '',
@@ -214,14 +405,19 @@ function miolo(entrada, modelos, o = {}) {
   const linhaDosExtras = extras.length ? html`<p class="calc-extras" data-calc-extras>Da sua frase também: ${extras.map((x) => (typeof x.valor === 'boolean' ? `${curto(x.rotulo)}${x.valor ? '' : ' (não)'}` : `${curto(x.rotulo)} ${formatarQuantidade(x.valor)}`)).join('; ')}.</p>` : '';
   // A moldura mostra a sombra na borda da fila quando há mais tipos para o lado (achado da conferência da junção A2,
   // 07/12/2026: em 390 e 360 px, "Área gourmet", "Reforma", "Muro" e "Outra" ficavam fora da tela sem aviso).
+  const chips = atalhos.map((a) => html`<button class="calc-chip calc-tipo" type="button" data-acao="calc-tipo" data-chave="${a.chave}" aria-pressed="${atalho && atalho.chave === a.chave ? 'true' : 'false'}">${icone(ICONE_DO_TIPO[a.chave] || 'tipoOutra')}<span>${a.rotulo}</span></button>`);
+  if (caminho.length) {
+    chips.splice(Math.min(POSICAO_DO_SO_UMA_AREA, chips.length), 0, html`<button class="calc-chip calc-tipo" type="button" data-acao="calc-so-uma-area" aria-pressed="${soUmaArea ? 'true' : 'false'}">${icone('tipoArea')}<span>${ROTULO_SO_UMA_AREA}</span></button>`);
+  }
   return html`<div class="calc-tipos-moldura" data-calc-tipos-moldura><div class="calc-tipos" role="group" aria-label="Tipo de obra" data-calc-tipos>
-      ${atalhos.map((a) => html`<button class="calc-chip calc-tipo" type="button" data-acao="calc-tipo" data-chave="${a.chave}" aria-pressed="${atalho && atalho.chave === a.chave ? 'true' : 'false'}">${icone(ICONE_DO_TIPO[a.chave] || 'tipoOutra')}<span>${a.rotulo}</span></button>`)}
+      ${chips}${duvida('tipo')}
     </div></div>
     ${escolhaDoTipo}
-    <div class="calc-medidas${forma && forma.casa ? ' calc-medidas-casa' : ''}" role="group" aria-label="Medidas">${medidas}${campos}</div>
-    ${contadores.length ? html`<div class="calc-contadores">${contadores}</div>` : ''}
+    <div class="calc-medidas${forma && forma.casa ? ' calc-medidas-casa' : ''}" role="group" aria-label="Medidas"${soUmaArea ? html` data-calc-so-uma-area="${entrada.tipo}"` : ''}>${medidas}${campos}</div>
+    ${contadores.length ? html`<div class="calc-contadores-linha"><div class="calc-contadores">${contadores}</div>${duvida('comodos')}</div>` : ''}
+    ${htmlDoImovel(entrada, modelo, forma, sep)}
     <div class="calc-padroes" role="group" aria-label="Padrão de acabamento">
-      <span class="calc-rotulo">Padrão</span>
+      <span class="calc-rotulo calc-rotulo-duvida">Padrão${duvida('padrao')}</span>
       ${PADROES_DA_CALCULADORA.map((p) => html`<button class="calc-chip calc-padrao" type="button" data-acao="calc-padrao" data-valor="${p.valor}" aria-pressed="${entrada.padrao === p.valor ? 'true' : 'false'}">${p.rotulo}</button>`)}
     </div>
     ${terreno}
@@ -234,6 +430,20 @@ const MODOS = Object.freeze([
   Object.freeze({ modo: 'escolher', rotulo: 'Escolher eu mesmo' }),
 ]);
 
+/**
+ * "Não coube no espaço livre: área de churrasqueira coberta (pede 4 × 4 m) e jardim (pede 10 m²)." e o porquê (achado
+ * da conferência da etapa B: ao lado de "Fica livre: 127 m²" a frase parecia contradição). O item precisa caber
+ * inteiro num lugar só; a soma do espaço livre não basta.
+ */
+function htmlDoQueNaoCoube(lista, folga = '') {
+  if (!lista.length) return '';
+  const nomes = nomesEmFrase(lista.map((x) => (x.pede ? `${x.nome} (pede ${x.pede})` : x.nome)));
+  const porQue = lista.some((x) => x.motivo === 'formato')
+    ? 'O espaço livre que sobra não tem esse tamanho inteiro num lugar só.'
+    : 'Não sobra espaço livre para isso.';
+  return html`<p class="calc-linha" data-calc-nao-coube>Não coube no espaço livre: ${nomes}. ${porQue}${folga ? ` ${folga}` : ''}</p>`;
+}
+
 function nomesEmFrase(nomes) {
   const lista = nomes.map((n) => n.toLocaleLowerCase('pt-BR'));
   if (lista.length <= 1) return lista.join('');
@@ -243,6 +453,12 @@ function nomesEmFrase(nomes) {
 /** "Sobram uns N m² livres no terreno. O que fazer com esse espaço?" (só com o terreno e a casa). */
 function htmlDoResto(plano, entrada, lazer) {
   if (!plano) return '';
+  const daArea = ehDaAreaDeLazer(entrada);
+  if (!plano.ok && daArea) {
+    // "Só uma área": a casa que já existe é opcional; a medida que falta é a da própria área de lazer.
+    if (plano.motivo === 'sem-espaco') return html`<p class="calc-lazer-nota" data-calc-sem-espaco>A área de lazer ficou pequena demais. Confira a medida.</p>`;
+    return html`<p class="calc-lazer-nota" data-calc-lazer-falta>Para a área de lazer, diga a largura e o comprimento dela.</p>`;
+  }
   if (!plano.ok) {
     if (plano.motivo === 'sem-espaco') return html`<p class="calc-lazer-nota" data-calc-sem-espaco>A casa ocupa o terreno todo: não sobra espaço livre.</p>`;
     const pedidos = entrada.lazer && Array.isArray(entrada.lazer.escolhidos) ? entrada.lazer.escolhidos : [];
@@ -264,10 +480,12 @@ function htmlDoResto(plano, entrada, lazer) {
   const sugestao = plano.modo === 'sugerir' && plano.itens.length
     ? html`<p class="calc-lazer-nota" data-calc-sugestao>Pelo padrão ${PADROES_DA_CALCULADORA.find((p) => p.valor === plano.padrao)?.rotulo.toLocaleLowerCase('pt-BR') || ''}: ${nomesEmFrase(plano.itens.map((i) => i.nome))}.</p>`
     : '';
+  const livre = formatarQuantidade(Math.floor(plano.livre), 0);
+  const titulo = daArea ? `Uns ${livre} m² livres para a área de lazer. O que pôr nela?` : `Sobram uns ${livre} m² livres no terreno. Quer que eu sugira o que fazer?`;
   return html`<div class="calc-lazer" data-calc-lazer-caixa>
-    <p class="calc-lazer-titulo" data-calc-livre="${String(Math.floor(plano.livre))}">Sobram uns ${formatarQuantidade(Math.floor(plano.livre), 0)} m² livres no terreno. Quer que eu sugira o que fazer?</p>
-    <div class="calc-modos" role="group" aria-label="O resto do terreno">
-      ${MODOS.map((m) => html`<button class="calc-modo" type="button" data-acao="calc-lazer-modo" data-modo="${m.modo}" aria-pressed="${plano.modo === m.modo ? 'true' : 'false'}"${m.modo === 'sugerir' && plano.sugeridos.length ? html` data-cabe` : ''}>${m.rotulo}</button>`)}
+    ${comDuvida(html`<p class="calc-lazer-titulo" data-calc-livre="${String(Math.floor(plano.livre))}">${titulo}</p>`, 'lazer')}
+    <div class="calc-modos${daArea ? ' calc-modos-2' : ''}" role="group" aria-label="${daArea ? 'A área de lazer' : 'O resto do terreno'}">
+      ${MODOS.filter((m) => !(daArea && m.modo === 'nao')).map((m) => html`<button class="calc-modo" type="button" data-acao="calc-lazer-modo" data-modo="${m.modo}" aria-pressed="${plano.modo === m.modo ? 'true' : 'false'}"${m.modo === 'sugerir' && plano.sugeridos.length ? html` data-cabe` : ''}>${m.rotulo}</button>`)}
     </div>
     ${sugestao}
     ${escolher}
@@ -282,13 +500,13 @@ function htmlDoResto(plano, entrada, lazer) {
  */
 export function htmlDaCalculadora(entrada, modelos, lazer = null) {
   const modelo = modelos.find((m) => m.tipo === entrada.tipo) || null;
-  const plano = lazer ? planoDoLazer(entrada, modelo, lazer) : null;
+  const plano = planoNaTela(entrada, modelo, lazer);
   return html`<section class="calc" data-calculadora aria-labelledby="calc-titulo">
     <span class="calc-trena" aria-hidden="true"></span>
-    <h2 class="calc-titulo" id="calc-titulo">Quanto custa a sua obra?</h2>
+    <div class="calc-titulo-linha"><h2 class="calc-titulo" id="calc-titulo">Quanto custa a sua obra?</h2>${duvida('titulo')}</div>
     <p class="calc-sub">Ponha as medidas e veja na hora.</p>
     <form class="calc-form" data-calc-form data-acao="calc-enviar" novalidate>
-      <div data-calc-miolo>${miolo(entrada, modelos)}</div>
+      <div data-calc-miolo>${miolo(entrada, modelos, { lazer })}</div>
       <div data-calc-lazer>${htmlDoResto(plano, entrada, lazer)}</div>
       <div data-calc-duvida></div>
       <div class="calc-acoes" data-acao-principal>${botao({ rotulo: 'Calcular', acao: 'calc-calcular', icone: 'certo', largo: true, envia: true, dados: { principal: '' } })}</div>
@@ -346,6 +564,102 @@ function htmlDoCroqui(plano) {
   </figure>`;
 }
 
+/**
+ * O desenho do que já existe e da área da obra (desenhoDaSeparacao): o mesmo jeito do desenho do terreno, em SVG com o
+ * texto como texto. O que já existe em cinza ("Já existe"), a área da obra destacada, o muro e a cerca na divisa.
+ */
+function htmlDoDesenhoDaSeparacao(d) {
+  const ponto = ([x, y]) => `${x},${y}`;
+  const retangulo = (r, marca) => html`<rect class="croqui-${r.cor || 'calcada'}" x="${String(r.x)}" y="${String(r.y)}" width="${String(r.w)}" height="${String(r.h)}"${marca ? html` ${marca}` : ''}></rect>`;
+  const rotulo = (r, texto, numero = '') => (r.rotulo && r.rotulo.dentro
+    ? html`<text class="croqui-texto" x="${String(r.x + r.w / 2)}" y="${String(r.y + r.h / 2)}" text-anchor="middle" dominant-baseline="central">${r.rotulo.texto || texto}</text>`
+    : numero ? html`<text class="croqui-texto croqui-numero" x="${String(r.x + r.w / 2)}" y="${String(r.y + r.h / 2)}" text-anchor="middle" dominant-baseline="central">${String(numero)}</text>` : '');
+  const metros = (r) => (r.metros ? html`data-metros-largura="${String(r.metros.largura)}" data-metros-comprimento="${String(r.metros.comprimento)}"` : '');
+  const legenda = [
+    ...d.legenda.map((l) => html`<li data-croqui-cor="${l.cor}"><span class="croqui-cor croqui-${l.cor}" aria-hidden="true"></span><span>${l.texto}</span></li>`),
+    ...d.itens.map((i) => html`<li data-croqui-item="${i.chave}"><span class="croqui-cor croqui-${i.cor || 'calcada'}" aria-hidden="true"></span><span>${i.rotulo && !i.rotulo.dentro ? `${i.numero}. ` : ''}${i.nome}</span></li>`),
+  ];
+  return html`<figure class="calc-croqui" data-calc-separa-desenho="${d.onde}">
+    <svg class="croqui" viewBox="0 0 ${String(d.largura)} ${String(d.altura)}" role="img" aria-labelledby="separa-titulo" data-escala="${String(d.escala)}">
+      <title id="separa-titulo">Desenho visto de cima: a frente embaixo, o que já existe em cinza e a área da obra em destaque.</title>
+      ${d.lote ? html`<polygon class="croqui-lote${d.muro ? ' croqui-muro' : ''}" points="${d.lote.map(ponto).join(' ')}" data-croqui-lote></polygon>` : ''}
+      ${d.contorno.map((r) => retangulo(r))}
+      ${d.calcadaDaFrente ? retangulo(d.calcadaDaFrente) : ''}
+      ${d.imovel ? html`${retangulo(d.imovel, html`data-croqui-existente ${metros(d.imovel)}`)}${rotulo(d.imovel, d.imovel.nome)}` : ''}
+      ${d.itens.map((i) => html`${i.piso ? retangulo({ ...i.piso, cor: 'piso' }) : ''}${retangulo(i, html`data-croqui-desenho="${i.chave}"`)}${rotulo(i, i.nome, i.numero)}`)}
+      ${d.area ? html`${retangulo(d.area, html`data-croqui-obra ${metros(d.area)}`)}${rotulo(d.area, d.area.nome)}` : ''}
+      ${d.divisa ? html`<polyline class="croqui-divisa" points="${d.divisa.pontos.map(ponto).join(' ')}" data-croqui-divisa="${String(d.divisa.metros)}"></polyline>` : ''}
+      <text class="croqui-texto croqui-rua" x="${String(d.rua.x)}" y="${String(d.rua.y)}">${d.rua.texto}</text>
+      <line class="croqui-regua" x1="${String(d.regua.x)}" y1="${String(d.regua.y)}" x2="${String(d.regua.x + d.regua.w)}" y2="${String(d.regua.y)}"></line>
+      <text class="croqui-texto croqui-rua" x="${String(d.regua.x + d.regua.w / 2)}" y="${String(d.regua.y - 5)}" text-anchor="middle" data-croqui-regua="${String(d.regua.metros)}">${`${d.regua.metros} m`}</text>
+    </svg>
+    ${legenda.length ? html`<ul class="croqui-legenda" data-croqui-legenda>${legenda}</ul>` : ''}
+    <figcaption class="croqui-linha" data-croqui-linha>${d.texto}</figcaption>
+    ${d.suposto ? html`<p class="croqui-linha" data-croqui-suposto>Com só a área, o desenho supõe o formato.</p>` : ''}
+  </figure>`;
+}
+
+/** O que já existe, o que entra no orçamento, o que fica livre, o desenho, os avisos e as explicações. */
+function htmlDaSeparacaoNoResultado(sep) {
+  if (!sep || !sep.separa) return '';
+  const d = desenhoDaSeparacao(sep, { largura: 320, alturaMaxima: 420 });
+  return html`<div class="calc-separa" data-calc-separa="${sep.onde}">
+    <ul class="calc-separa-linhas" data-calc-separa-linhas>${linhasDaSeparacao(sep).map((t) => html`<li>${t}</li>`)}</ul>
+    ${d ? htmlDoDesenhoDaSeparacao(d) : ''}
+    ${sep.avisos.length ? html`<div class="calc-avisos" data-calc-separa-avisos>${sep.avisos.map((a) => html`<p class="calc-aviso" data-aviso="${a.codigo}">${a.texto}</p>`)}</div>` : ''}
+    ${sep.notas.map((t) => html`<p class="calc-linha" data-calc-nota-de-estrutura>${t}</p>`)}
+  </div>`;
+}
+
+/**
+ * "Só uma área" com a área de lazer: o resultado é só a área de lazer (a faixa, os itens com o X, o desenho) e a obra
+ * dela. A casa que já existe fica fora do total.
+ */
+function htmlDoResultadoSoDoLazer(custo, sep, det, extra = {}) {
+  if (!custo.ok) return html`<div data-calc-erro="${custo.motivo}">${nota({ tipo: 'alerta', texto: custo.texto })}</div>`;
+  const naoCouberam = sep.plano && sep.plano.ok ? sep.plano.naoCouberam.filter((x) => !sep.plano.tirados.includes(x.chave)) : [];
+  const custoDeUma = det.usoDoPlano ? 0 : Math.max(0, Math.round(Number(det.custo) || 0));
+  return html`<div class="calc-saida" data-calc-saida data-calc-so-da-area="lazer" data-calc-conta-total="${custo.total}">
+    ${comDuvida(html`<p class="calc-faixa" data-calc-faixa><span class="calc-fica">Área de lazer: entre </span><strong class="v" data-calc-minimo="${custo.faixa.minimo}">${dinheiro(custo.faixa.minimo)}</strong> e <strong class="v" data-calc-maximo="${custo.faixa.maximo}">${dinheiro(custo.faixa.maximo)}</strong></p>`, 'resultado')}
+    <p class="calc-linha forte" data-calc-texto-da-separacao>${TEXTO_FORA_DO_ORCAMENTO}</p>
+    <ul class="calc-itens" data-calc-itens>
+      ${custo.itens.map((i) => html`<li class="calc-item" data-calc-item="${i.chave}">
+        <span class="calc-item-texto"><span class="forte">${i.nome} ${i.tamanhoTexto}</span>${i.complemento ? html`<span class="calc-item-mais">${i.complemento}</span>` : ''}</span>
+        <button class="calc-tirar" type="button" data-acao="calc-tirar" data-chave="${i.chave}" aria-label="Tirar ${i.nome.toLocaleLowerCase('pt-BR')}" title="Tirar">${icone('fechar')}</button>
+      </li>`)}
+    </ul>
+    ${htmlDoQueNaoCoube(naoCouberam)}
+    ${htmlDaSeparacaoNoResultado(sep)}
+    ${htmlDaOrigem(custo, extra.mesDaLoja)}
+    ${comDuvida(html`<p class="calc-custo" data-calc-custo>Criar a obra da área de lazer: ${textoDoCusto(det)}</p>`, 'tijolos')}
+    ${!det.ok ? html`<p class="calc-custo-falta" data-calc-sem-saldo>${det.texto}</p>` : ''}
+    <div class="calc-botoes">
+      ${botao({ rotulo: `Criar a obra da área de lazer${tijolosDoBotao(custoDeUma)}`, acao: 'calc-criar', icone: 'pa', largo: true })}
+      ${botao({ rotulo: 'Mandar no WhatsApp', acao: 'calc-whatsapp', icone: 'enviar', tipo: 'secundario', largo: true })}
+      ${botao({ rotulo: 'Limpar', acao: 'calc-limpar', icone: 'lixeira', tipo: 'texto', largo: true })}
+    </div>
+  </div>`;
+}
+
+/**
+ * O resumo para o WhatsApp no caminho "Só uma área": a conta só da área (ou só da área de lazer), as linhas da
+ * separação e o nome do app. Sem nome, endereço nem telefone.
+ */
+function resumoDaSeparacao(r, sep, nomeDoApp) {
+  const linhas = linhasDaSeparacao(sep);
+  if (sep.onde !== 'lazer') {
+    const partes = resumoParaMandar(r, nomeDoApp).split('\n');
+    const assinatura = partes.pop();
+    return [...partes, ...linhas, assinatura].join('\n');
+  }
+  return [
+    `Quanto custa a área de lazer: ${r.itens.map((i) => linhaDoItem(i).toLocaleLowerCase('pt-BR')).join('; ')}.`,
+    `Fica entre ${formatarReais(r.faixa.minimo)} e ${formatarReais(r.faixa.maximo)}.`,
+    ...linhas,
+    `Calculado no ${String(nomeDoApp || '').trim()}.`,
+  ].join('\n');
+}
+
 /** A área de lazer no resultado: a faixa, os itens com o tamanho e o X de cada um, e o total. */
 function htmlDoLazerNoResultado(plano, custo, r) {
   if (!plano || !plano.ok) return '';
@@ -365,7 +679,7 @@ function htmlDoLazerNoResultado(plano, custo, r) {
         <button class="calc-tirar" type="button" data-acao="calc-tirar" data-chave="${i.chave}" aria-label="Tirar ${i.nome.toLocaleLowerCase('pt-BR')}" title="Tirar">${icone('fechar')}</button>
       </li>`)}
     </ul>
-    ${naoCouberam.length ? html`<p class="calc-linha" data-calc-nao-coube>Não coube no espaço livre: ${nomesEmFrase(naoCouberam.map((x) => x.nome))}.${plano.textoDaFolga ? ` ${plano.textoDaFolga}` : ''}</p>` : ''}
+    ${htmlDoQueNaoCoube(naoCouberam, plano.textoDaFolga)}
     ${total ? html`<p class="calc-total" data-calc-total>Total: entre <strong data-calc-total-minimo="${total.faixa.minimo}">${dinheiro(total.faixa.minimo)}</strong> e <strong data-calc-total-maximo="${total.faixa.maximo}">${dinheiro(total.faixa.maximo)}</strong></p>` : ''}
   </div>`;
 }
@@ -402,8 +716,8 @@ function htmlDoResultado(r, det, extra = {}) {
   const avisos = [...(r.avisos || []).map((a) => a.texto), ...(r.avisoDoCusto ? [r.avisoDoCusto.texto] : [])];
   const criarLazer = comLazer && plano.criar === true;
   const linhaDoCusto = comLazer && duas
-    ? html`<p class="calc-custo" data-calc-custo>Criar a obra da casa: ${textoDeTijolos(duas.casa, det)}${criarLazer ? html`. A área de lazer, outra obra na mesma casa: ${duas.lazer > 0 ? html`mais ${tijolosComIcone(duas.lazer)}` : textoDeTijolos(0, det)}` : ''}</p>`
-    : html`<p class="calc-custo" data-calc-custo>${extra.criar}: ${textoDoCusto(det)}</p>`;
+    ? comDuvida(html`<p class="calc-custo" data-calc-custo>Criar a obra da casa: ${textoDeTijolos(duas.casa, det)}${criarLazer ? html`. A área de lazer, outra obra na mesma casa: ${duas.lazer > 0 ? html`mais ${tijolosComIcone(duas.lazer)}` : textoDeTijolos(0, det)}` : ''}</p>`, 'tijolos')
+    : comDuvida(html`<p class="calc-custo" data-calc-custo>${extra.criar}: ${textoDoCusto(det)}</p>`, 'tijolos');
   const semSaldo = !det.ok ? det.texto : (criarLazer && duas && !duas.cobre ? 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.' : '');
   // O botão diz o que cria e quanto custa (conferência do Painel da obra): "Criar a obra da casa (20 Tijolos)" ou
   // "Criar casa e lazer (40 Tijolos)".
@@ -416,17 +730,20 @@ function htmlDoResultado(r, det, extra = {}) {
   // responde a pergunta de uma parte; achado da conferência da junção A2, 07/12/2026: nada de beco sem saída).
   const soMaoDeObra = Boolean(extra.maoDeObra && r.maoDeObra && !comTerreno);
   const faixaToda = soMaoDeObra
-    ? html`<p class="calc-faixa" data-calc-faixa data-calc-mao-de-obra><span class="calc-fica">Mão de obra: entre </span><strong class="v" data-calc-mao-minimo="${r.maoDeObra.minimo}">${dinheiro(r.maoDeObra.minimo)}</strong> e <strong class="v" data-calc-mao-maximo="${r.maoDeObra.maximo}">${dinheiro(r.maoDeObra.maximo)}</strong></p>
+    ? html`${comDuvida(html`<p class="calc-faixa" data-calc-faixa data-calc-mao-de-obra><span class="calc-fica">Mão de obra: entre </span><strong class="v" data-calc-mao-minimo="${r.maoDeObra.minimo}">${dinheiro(r.maoDeObra.minimo)}</strong> e <strong class="v" data-calc-mao-maximo="${r.maoDeObra.maximo}">${dinheiro(r.maoDeObra.maximo)}</strong></p>`, 'resultado')}
       <p class="calc-parte" data-calc-com-material>Com o material: entre <strong data-calc-minimo="${r.faixa.minimo}">${dinheiro(r.faixa.minimo)}</strong> e <strong data-calc-maximo="${r.faixa.maximo}">${dinheiro(r.faixa.maximo)}</strong></p>`
-    : html`<p class="calc-faixa" data-calc-faixa><span class="calc-fica">${comTerreno ? 'Casa: entre ' : 'Fica entre '}</span><strong class="v" data-calc-minimo="${r.faixa.minimo}">${dinheiro(r.faixa.minimo)}</strong> e <strong class="v" data-calc-maximo="${r.faixa.maximo}">${dinheiro(r.faixa.maximo)}</strong></p>
+    : html`${comDuvida(html`<p class="calc-faixa" data-calc-faixa><span class="calc-fica">${comTerreno ? 'Casa: entre ' : 'Fica entre '}</span><strong class="v" data-calc-minimo="${r.faixa.minimo}">${dinheiro(r.faixa.minimo)}</strong> e <strong class="v" data-calc-maximo="${r.faixa.maximo}">${dinheiro(r.faixa.maximo)}</strong></p>`, 'resultado')}
       ${r.porM2 ? html`<p class="calc-por-m2" data-calc-por-m2>uns ${dinheiro(r.porM2)} por m²</p>` : ''}`;
-  return html`<div class="calc-saida" data-calc-saida>
+  return html`<div class="calc-saida" data-calc-saida data-calc-conta-total="${r.total}"${r.soDaArea ? html` data-calc-so-da-area="${r.onde || ''}"` : ''}>
     ${faixaToda}
     <p class="calc-area-usada" data-calc-area-usada>${linhaDaArea(r)}</p>
+    ${r.soDaArea ? html`<p class="calc-linha forte" data-calc-texto-da-separacao>${r.texto}</p>` : ''}
+    ${htmlDaSeparacaoNoResultado(extra.separacao)}
     ${htmlDoLazerNoResultado(plano, custo, r)}
     ${comTerreno ? htmlDoCroqui(plano) : ''}
     ${avisos.length ? html`<div class="calc-avisos" data-calc-avisos>${avisos.map((t) => html`<p class="calc-aviso">${t}</p>`)}</div>` : ''}
-    <p class="calc-linha" data-calc-linha>${r.linha} ${selo('exemplo', 'preço de exemplo')}</p>
+    <p class="calc-linha" data-calc-linha>${r.linha}</p>
+    ${htmlDaOrigem(r, extra.mesDaLoja)}
     ${respondidas ? html`<p class="calc-linha" data-calc-com-escolhas>Com as suas respostas do "Detalhar a obra".</p>` : ''}
     ${extra.comPerguntas ? html`<div class="calc-detalhar" data-calc-detalhar>
       <p class="calc-linha">Quer o preço mais certo? Responda umas perguntas sobre a sua obra.</p>
@@ -441,6 +758,73 @@ function htmlDoResultado(r, det, extra = {}) {
       ${botao({ rotulo: 'Limpar', acao: 'calc-limpar', icone: 'lixeira', tipo: 'texto', largo: true })}
     </div>
   </div>`;
+}
+
+/**
+ * De onde vem o preço, com o mês (docs/precos-oficiais.md), embaixo da faixa: com o estado do perfil, a referência
+ * pública do estado (a frase de fraseDaReferencia, "…, SP, outubro de 2026. Não é cotação da sua loja. A conferir na
+ * fonte oficial.") e o resto no preço de loja de exemplo, com o selo e "a conferir"; sem o estado, ou no padrão em que o
+ * total segue o preço de loja, o preço de loja de exemplo com o mês, "a conferir na fonte oficial" (não tem valor
+ * oficial). As outras frases ficam em "De onde vem o preço", fechado. O "Detalhar a obra" usa as mesmas frases, numa
+ * linha corrida (htmlDaOrigemCurta; achado da conferência da etapa B).
+ * @param {{referencia?: object|null}} r o resultado de calcularFaixa (ou de custoDoLazer)
+ * @param {string|null} mesDaLoja o mês da tabela de loja ('2026-11'), quando a conta não traz
+ */
+export function htmlDaOrigem(r, mesDaLoja) {
+  const o = partesDaOrigem(r, mesDaLoja);
+  return html`<div class="calc-origem" data-calc-origem="${o.qual}" data-calc-uf="${o.uf}" data-calc-mes="${o.mes}">
+    ${o.linhas.map((t) => html`<p class="calc-linha">${t}</p>`)}
+    ${selo('exemplo', 'preço de exemplo')}
+    ${o.mais.length ? html`<details class="calc-de-onde" data-calc-de-onde><summary>De onde vem o preço</summary>${o.mais.map((t) => html`<p class="calc-linha">${t}</p>`)}</details>` : ''}
+  </div>`;
+}
+
+/**
+ * As mesmas frases de htmlDaOrigem numa linha corrida, com o selo no fim (o "Detalhar a obra": em 360 × 640 a linha
+ * em blocos empurrava a primeira opção para baixo da barra). Sem o "De onde vem o preço".
+ * @param {{referencia?: object|null}} r
+ * @param {string|null} mesDaLoja
+ */
+export function htmlDaOrigemCurta(r, mesDaLoja) {
+  const o = partesDaOrigem(r, mesDaLoja);
+  return html`<span class="calc-origem-curta" data-calc-origem="${o.qual}" data-calc-uf="${o.uf}" data-calc-mes="${o.mes}">${o.linhas.join(' ')} ${selo('exemplo', 'preço de exemplo')}</span>`;
+}
+
+/** As frases da origem do preço (htmlDaOrigem e htmlDaOrigemCurta). */
+function partesDaOrigem(r, mesDaLoja) {
+  const ref = r.referencia;
+  const mesLoja = (ref && ref.mesDaLoja) || mesDaLoja;
+  const daLoja = mesLoja ? `preço de loja de exemplo, ${mes(mesLoja)}` : 'preço de loja de exemplo';
+  const usa = Boolean(ref && ref.noTotal && ref.etapas > 0);
+  const [primeira, ...resto] = ref ? ref.frases : [];
+  // Com o estado, "O resto" (as etapas sem referência) continua preço de loja de exemplo: com o selo e o "a conferir"
+  // também (achado da conferência da etapa B: antes a linha do resto saía sem os dois).
+  const linhas = usa
+    ? [primeira, `O resto: ${daLoja}. Não tem valor oficial: a conferir na fonte oficial.`]
+    : [`${daLoja.charAt(0).toUpperCase()}${daLoja.slice(1)}. Não tem valor oficial: a conferir na fonte oficial.`];
+  return {
+    linhas,
+    mais: usa ? resto : (ref ? ref.frases : []),
+    qual: usa ? 'estado' : 'loja',
+    uf: ref ? ref.uf : '',
+    mes: usa ? ref.mes : (mesLoja || ''),
+  };
+}
+
+/**
+ * O estado do perfil (perfil.ufDoPerfilAgora) e as tabelas de referência pública dele (precos.referenciasDaUF), para a
+ * conta; null sem estado (a conta fica no preço de loja de exemplo, e a pergunta do estado aparece no primeiro preço).
+ * @returns {Promise<{uf: string, tabelas: object[], dePara: object|null, atualizando: Promise<object>|null}|null>}
+ */
+export async function referenciaDoPerfil() {
+  try {
+    const uf = await perfil.ufDoPerfilAgora();
+    if (!uf) return null;
+    const refs = await precos.referenciasDaUF(uf);
+    return refs && refs.uf ? { uf: refs.uf, tabelas: refs.tabelas, dePara: refs.dePara, atualizando: refs.atualizando } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Lê o formulário para a entrada (o que a pessoa digitou fica como texto; a conta lê depois). */
@@ -496,6 +880,7 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
   let terrenoAberto = false; // a pessoa tocou em "Tenho as medidas do terreno" (só nesta tela; não fica guardado)
   let resultado = null;
   let doLazer = null; // { plano, custo } da última conta
+  let separacao = null; // separar() da última conta, no caminho "Só uma área" (o que já existe fica fora do orçamento)
   let duvida = null; // { texto, opcoes, reler }
   // A frase que veio da barra (e o que a IA leu dela): enquanto a pessoa não muda nada na calculadora, "Criar a obra"
   // leva a frase para a conferência, como antes ("Você escreveu", "Lido da sua frase").
@@ -505,6 +890,7 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
   const limparSaida = () => {
     resultado = null;
     doLazer = null;
+    separacao = null;
     saida().replaceChildren();
   };
   // A fila dos tipos corre de lado: o tipo escolhido fica à vista depois de redesenhar (sem mexer na rolagem da tela).
@@ -535,7 +921,7 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
   // A letra chega depois da tela: as pílulas mudam de largura.
   if (globalThis.document && document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (secao.isConnected) marcarBordas(); }).catch(() => {});
   const desenharMiolo = () => {
-    secao.querySelector('[data-calc-miolo]').innerHTML = miolo(entrada, modelos, { terrenoAberto }).toString();
+    secao.querySelector('[data-calc-miolo]').innerHTML = miolo(entrada, modelos, { terrenoAberto, lazer }).toString();
     mostrarOTipo();
   };
   // O resto do terreno: aparece quando o terreno e a casa estão preenchidos (o cartão cresce aos poucos).
@@ -543,8 +929,7 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
   const desenharResto = (forcar = false) => {
     const caixa = secao.querySelector('[data-calc-lazer]');
     if (!caixa) return;
-    const plano = lazer ? planoDoLazer(entrada, modeloAgora(), lazer) : null;
-    const novo = htmlDoResto(plano, entrada, lazer).toString();
+    const novo = htmlDoResto(planoNaTela(entrada, modeloAgora(), lazer), entrada, lazer).toString();
     if (!forcar && novo === restoDesenhado) return;
     restoDesenhado = novo;
     caixa.innerHTML = novo;
@@ -584,7 +969,9 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
   secao.addEventListener('change', (evento) => {
     const el = evento.target;
     if (el instanceof HTMLSelectElement && el.hasAttribute('data-calc-subtipo')) {
-      entrada = limparEntrada({ ...lerDaTela(secao, entrada), tipo: el.value, soArea: false, extras: undefined, detalhes: undefined });
+      const lida = { ...lerDaTela(secao, entrada), soArea: false, extras: undefined, detalhes: undefined };
+      // "Só uma área": a outra área continua no caminho (a casa que já existe fora da conta).
+      entrada = entrada.soUmaArea === true ? entradaDoCaminho(lida, el.value) : limparEntrada({ ...lida, tipo: el.value });
       redesenhar('[data-calc-subtipo]');
       return;
     }
@@ -613,6 +1000,7 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
   });
 
   let ultimaPermissao = null; // permissoes.contexto(null) da última conta
+  let mesDaLoja = null; // o mês da tabela de preço de loja da última conta
   let comPerguntas = false; // o tipo da última conta tem perguntas no banco do "Detalhar a obra"
   // A conta se refaz sozinha a cada toque no lazer: dois toques seguidos fazem duas contas, e só a última aparece.
   let vezDaConta = 0;
@@ -622,7 +1010,10 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
     const { criar, de } = nomeDaConstrucao(modeloAgora());
     const lido = daFrase && daFrase.lazerLido;
     const falouDeLazer = Boolean(lido && ((Array.isArray(lido.itens) && lido.itens.length) || lido.geral === true));
-    saida().innerHTML = htmlDoResultado(resultado, foraDaObra.detalhe('estimativa'), { plano, custo: doLazer && doLazer.custo, duas, criar, de, comPerguntas, maoDeObra: entrada.maoDeObra === true, falouDeLazer }).toString();
+    const det = foraDaObra.detalhe('estimativa');
+    saida().innerHTML = (separacao && separacao.onde === 'lazer'
+      ? htmlDoResultadoSoDoLazer(resultado, separacao, det, { mesDaLoja })
+      : htmlDoResultado(resultado, det, { plano, custo: doLazer && doLazer.custo, duas, criar, de, comPerguntas, maoDeObra: entrada.maoDeObra === true, falouDeLazer, mesDaLoja, separacao })).toString();
     if (manterFoco) {
       const marca = secao.querySelector('[data-calc-criar-lazer]');
       if (marca) marca.focus();
@@ -644,23 +1035,36 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
     const vez = ++vezDaConta;
     if (botaoDeCalcular) botaoDeCalcular.disabled = true;
     try {
-      const [composicoes, referencias, mes, tabela, foraDaObra, banco] = await Promise.all([
+      const [composicoes, referencias, mesDaTabela, tabela, foraDaObra, banco, refs] = await Promise.all([
         bases.composicoes(), bases.referencias().catch(() => null), precos.mesAtual(), precos.tabelaInteira(), permissoes.contexto(null),
-        bases.detalhesOuNada(),
+        bases.detalhesOuNada(), referenciaDoPerfil(),
       ]);
-      const contexto = await bases.contextoDaObra({ padrao: entrada.padrao, tabelaPrecos: { regiao: tabela.regiao, mes } });
+      const contexto = await bases.contextoDaObra({ padrao: entrada.padrao, tabelaPrecos: { regiao: tabela.regiao, mes: mesDaTabela } });
       if (vez !== vezDaConta) return;
       const hoje = tempo.diaLocal();
       const agora = tempo.agora();
-      // As respostas do "Detalhar a obra" (entrada.detalhes) entram na conta pelo banco de perguntas.
-      resultado = calcularFaixa(entrada, { modelo, composicoes, contexto, referencias, detalhes: banco, hoje, agora });
+      mesDaLoja = contexto && typeof contexto.mes === 'string' ? contexto.mes : mesDaTabela;
+      // As respostas do "Detalhar a obra" (entrada.detalhes) entram na conta pelo banco de perguntas. Com o estado do
+      // perfil, o preço de referência do estado (a mesma conta do orçamento da obra criada).
+      // "Só uma área": o que já existe fica fora do orçamento; só a área da obra entra na conta (orcamentoDaArea, com
+      // as mesmas bases e o mesmo preço do estado).
+      separacao = separacaoDe(entrada, modelo, lazer);
+      const daConta = { modelo, composicoes, contexto, referencias, detalhes: banco, hoje, agora, referencia: refs };
+      resultado = separacao ? orcamentoDaArea(entrada, { ...daConta, modelos, lazer }) : calcularFaixa(entrada, daConta);
+      if (refs && refs.atualizando) {
+        // O servidor mandou um mês novo: a conta se refaz com ele (a tela não espera o servidor).
+        refs.atualizando.then((a) => { if (a && a.ok && secao.isConnected && vez === vezDaConta) calcular(null, { rolar: false }); }).catch(() => {});
+      }
       comPerguntas = Boolean(modelo && blocoDoTipo(banco, modelo.tipo));
       doLazer = null;
-      if (resultado.ok && lazer) {
+      if (separacao && separacao.onde === 'lazer') {
+        // A área de lazer da casa que já existe: o X de cada item tira da conta, como no resto do terreno.
+        if (resultado.ok) doLazer = { plano: separacao.plano, custo: resultado };
+      } else if (resultado.ok && lazer && entrada.soUmaArea !== true) {
         const plano = planoDoLazer(entrada, modelo, lazer);
         if (plano.ok) {
           const custo = plano.modo !== 'nao' && plano.itens.length
-            ? custoDoLazer(plano, { modelos, lazer, composicoes, contexto, hoje, agora })
+            ? custoDoLazer(plano, { modelos, lazer, composicoes, contexto, hoje, agora, referencia: refs })
             : null;
           doLazer = { plano, custo };
         }
@@ -670,7 +1074,8 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
       mostrarResultado(foraDaObra);
       if (!resultado.ok) {
         const campo = (resultado.campos || [])[0];
-        const alvo = campo ? secao.querySelector(`[data-calc-valor="${campo}"]`) : null;
+        // Na área de lazer sem a medida: o cursor no terreno.
+        const alvo = campo ? secao.querySelector(`[data-calc-valor="${campo}"]`) : (ehDaAreaDeLazer(entrada) ? secao.querySelector('[data-calc-bloco=terreno] input') : null);
         if (alvo) alvo.focus();
         return;
       }
@@ -686,7 +1091,7 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
 
   const passo = (el, quanto) => {
     const campo = el.dataset.campo;
-    const def = (modeloAgora()?.campos || []).find((c) => c.campo === campo);
+    const def = (modeloAgora()?.campos || []).find((c) => c.campo === campo) || DO_IMOVEL.get(campo);
     const caixa = secao.querySelector(`[data-calc-conta="${campo}"]`);
     if (!def || !caixa) return;
     const atual = Number(caixa.textContent) || 0;
@@ -709,8 +1114,10 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
       if (!atalho) return;
       const tipo = atalho.tipos.some((t) => t.tipo === entrada.tipo) ? entrada.tipo : atalho.tipos[0].tipo;
       const lida = lerDaTela(secao, entrada);
+      // Saiu do caminho "Só uma área": a conta de sempre (a casa volta a entrar; a área de lazer volta a ser sob pedido).
+      const foraDoCaminho = lida.soUmaArea === true ? { soUmaArea: undefined, casaExiste: undefined, imovelSoArea: undefined, lazer: undefined } : {};
       // Outro tipo, outra conta: a pergunta da mão de obra era do tipo de antes.
-      entrada = limparEntrada({ ...lida, tipo, soArea: false, extras: tipo === lida.tipo ? lida.extras : undefined, detalhes: tipo === lida.tipo ? lida.detalhes : undefined, maoDeObra: tipo === lida.tipo && lida.maoDeObra === true });
+      entrada = limparEntrada({ ...lida, ...foraDoCaminho, tipo, soArea: false, extras: tipo === lida.tipo ? lida.extras : undefined, detalhes: tipo === lida.tipo ? lida.detalhes : undefined, maoDeObra: tipo === lida.tipo && lida.maoDeObra === true });
       duvida = null;
       desenharDuvida();
       redesenhar(`[data-acao=calc-tipo][data-chave="${atalho.chave}"]`);
@@ -718,6 +1125,22 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
     'calc-so-area': () => {
       entrada = limparEntrada({ ...lerDaTela(secao, entrada), soArea: !entrada.soArea });
       redesenhar('[data-acao=calc-so-area]');
+    },
+    // "Só uma área": a casa que já existe fica fora da conta; começa na área de lazer (ou fica na área de agora).
+    'calc-so-uma-area': () => {
+      if (!lazer) return;
+      const lida = lerDaTela(secao, entrada);
+      const doCaminho = tiposDoCaminho(modelos, lazer);
+      const tipo = lida.soUmaArea === true && doCaminho.some((t) => t.tipo === lida.tipo) ? lida.tipo : AREA_DE_LAZER_DO_CAMINHO;
+      entrada = entradaDoCaminho({ ...lida, extras: undefined, detalhes: undefined, maoDeObra: undefined }, tipo);
+      duvida = null;
+      daFrase = null;
+      desenharDuvida();
+      redesenhar('[data-acao=calc-so-uma-area]');
+    },
+    'calc-imovel-so-area': () => {
+      entrada = limparEntrada({ ...lerDaTela(secao, entrada), imovelSoArea: !entrada.imovelSoArea });
+      redesenhar('[data-acao=calc-imovel-so-area]');
     },
     'calc-fundo': () => {
       entrada = limparEntrada({ ...lerDaTela(secao, entrada), fundoDiferente: !entrada.fundoDiferente });
@@ -803,13 +1226,20 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
       if (!modelo || !resultado || !resultado.ok) return;
       entrada = lerDaTela(secao, entrada);
       guardar(entrada);
-      const plano = doLazer && doLazer.plano ? { ...doLazer.plano, criar: Boolean(entrada.lazer && entrada.lazer.criar === true) } : null;
+      const soDoLazer = Boolean(separacao && separacao.onde === 'lazer');
+      const plano = doLazer && doLazer.plano ? { ...doLazer.plano, criar: soDoLazer || Boolean(entrada.lazer && entrada.lazer.criar === true) } : null;
       const doLazerNoRascunho = plano && doLazer.custo ? lazerParaORascunho(doLazer.custo, plano) : null;
-      const comLazer = doLazerNoRascunho ? { lazer: doLazerNoRascunho } : {};
+      // O que já existe vai junto (obras.parametros.imovel): na área de lazer, só a obra dela nasce.
+      const imovel = separacao ? imovelParaAObra(separacao, entrada) : null;
+      const comLazer = { ...(doLazerNoRascunho ? { lazer: doLazerNoRascunho } : {}), ...(imovel ? { imovel } : {}) };
       // A frase da barra sem mudança nas medidas da casa: a conferência lê a frase (ou o que a IA leu dela), como antes.
       const semLazer = (e) => JSON.stringify({ ...limparEntrada(e), lazer: undefined });
       const mesmaDaFrase = daFrase && semLazer(entrada) === semLazer(daFrase.entrada);
-      if (mesmaDaFrase) {
+      if (soDoLazer) {
+        // A casa já existe: a conferência mostra só a área de lazer (a frase diz isso, sem a casa).
+        const itens = doLazer.custo.itens.map((i) => linhaDoItem(i).toLocaleLowerCase('pt-BR')).join('; ');
+        obras.guardarRascunho({ frase: `Área de lazer na casa que já existe: ${itens}.`, ...comLazer });
+      } else if (mesmaDaFrase) {
         obras.guardarRascunho({ frase: daFrase.frase, respostas: daFrase.respostas, ...(daFrase.entendido ? { origem: 'ia', entendido: daFrase.entendido } : {}), ...comLazer });
       } else {
         obras.guardarRascunho({ frase: fraseDaCalculadora(entrada, modelo), origem: 'calculadora', entendido: entendidoDaCalculadora(entrada, modelo), detalhes: entrada.detalhes, ...comLazer });
@@ -818,11 +1248,16 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
     },
     'calc-whatsapp': async () => {
       if (!resultado || !resultado.ok) return;
+      if (separacao) {
+        await mandarResumo(resumoDaSeparacao(resultado, separacao, NOME));
+        return;
+      }
       const custo = doLazer && doLazer.plano && doLazer.plano.modo !== 'nao' ? doLazer.custo : null;
       await mandarResumo(custo && custo.ok ? resumoComLazer(resultado, custo, NOME) : resumoParaMandar(resultado, NOME));
     },
     'calc-limpar': () => {
-      entrada = limparEntrada({ tipo: entrada.tipo });
+      // "Só uma área": continua no caminho, na mesma área.
+      entrada = entrada.soUmaArea === true ? entradaDoCaminho({ padrao: entrada.padrao }, entrada.tipo) : limparEntrada({ tipo: entrada.tipo });
       terrenoAberto = false;
       duvida = null;
       daFrase = null;
@@ -850,7 +1285,61 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
    * resposta. Sem tipo de obra, mas com a área de lazer ("quero um jardim e uma ducha"), marca os itens em "Escolher eu
    * mesmo" na casa de agora. Devolve false quando a leitura não serve (a barra pergunta).
    */
+  /**
+   * A frase pede só uma área da casa que já existe ("quero fazer a área aqui de casa", "só a área de lazer", "lazer 6
+   * por 8 no fundo de casa"): a calculadora entra no caminho "Só uma área", com a medida da frase na área (o terreno
+   * da área de lazer) e a casa que já existe fora da conta. Com a medida, a conta já sai; sem ela, o cursor vai para o
+   * primeiro campo vazio.
+   */
+  function preencherSoUmaArea(leitura, frase, lazerLido) {
+    const texto = frase && typeof frase.frase === 'string' ? frase.frase : '';
+    if (!lazer) return false;
+    const doCaminho = tiposDoCaminho(modelos, lazer);
+    // "A casa já existe, quero fazer o muro": a leitura acha a casa (vem primeiro); a frase é lida de novo como a área
+    // que ela pede (as medidas que a frase disse, lidas como desse tipo).
+    const tipoDaFrase = tipoDaAreaNaFrase(texto, modelos, doCaminho.map((t) => t.tipo));
+    if (!falaDeSoUmaArea(texto) && !(tipoDaFrase && falaDaCasaQueExiste(texto))) return false;
+    const achouACasa = !leitura || !leitura.modelo || Boolean(formaDoModelo(leitura.modelo)?.moradia);
+    if (tipoDaFrase && achouACasa) {
+      obras.lerFrase(texto, tipoDaFrase)
+        .then((outra) => aplicarSoUmaArea(outra, texto, lazerLido, doCaminho))
+        .catch(() => aplicarSoUmaArea(null, texto, lazerLido, doCaminho));
+      return true;
+    }
+    return aplicarSoUmaArea(leitura, texto, lazerLido, doCaminho);
+  }
+
+  function aplicarSoUmaArea(leitura, texto, lazerLido, doCaminho) {
+    const lida = leitura && leitura.modelo ? entradaDaLeitura(leitura, entrada, lazerLido) : null;
+    const nova = entradaDeSoUmaArea(lida, entrada, lazerLido, modelos, doCaminho.map((t) => t.tipo), {
+      daAreaDeLazer: falaDaAreaDeLazer(texto), medida: medidaDaLeituraParaArea(leitura && leitura.lido),
+    });
+    if (!nova || !doCaminho.some((t) => t.tipo === nova.tipo)) return false;
+    entrada = entradaDoCaminho(nova, nova.tipo);
+    duvida = null;
+    daFrase = null;
+    desenharMiolo();
+    desenharDuvida();
+    desenharResto(true);
+    limparSaida();
+    entrada = lerDaTela(secao, entrada);
+    guardar(entrada);
+    secao.scrollIntoView({ block: 'start' });
+    const modelo = modeloAgora();
+    const pronto = ehDaAreaDeLazer(entrada)
+      ? planoDoLazer(entrada, modelo, lazer).ok
+      : Object.values(entrada.valores).some((v) => String(v ?? '').trim() !== '');
+    if (pronto) {
+      calcular();
+      return true;
+    }
+    const vazio = [...secao.querySelectorAll('[data-calc-miolo] [data-calc-valor]')].find((el) => !el.value.trim());
+    if (vazio) vazio.focus();
+    return true;
+  }
+
   function preencher(leitura, reler, frase = null, lazerLido = null, maoDeObra = false) {
+    if (!maoDeObra && preencherSoUmaArea(leitura, frase, lazerLido)) return true;
     let nova = leitura && leitura.modelo ? entradaDaLeitura(leitura, entrada, lazerLido) : null;
     // "quanto cobrar de mão de obra num banheiro de 4 m²": o resultado mostra a parte da mão de obra.
     if (nova && maoDeObra) nova = limparEntrada({ ...nova, maoDeObra: true });
@@ -901,11 +1390,39 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
 
   // De volta da conversa "Detalhar a obra" (com respostas): a faixa nova já aparece, sem tocar em "Calcular".
   if (entrada && entrada.detalhes) calcular();
+  // De volta do assistente (o botão de dúvida, js/telas/duvida.js), com a conta na tela quando saiu: a conta volta
+  // como estava, sem tocar em "Calcular" de novo (junção do MVP, etapa B).
+  else if (contaNaDuvida && contaNaDuvida === sessao.contaAtivaId()) calcular(null, { rolar: false });
+  contaNaDuvida = null;
+  secao.addEventListener('click', (evento) => {
+    const alvo = evento.target instanceof Element ? evento.target.closest('a[data-duvida]') : null;
+    if (alvo) contaNaDuvida = resultado ? sessao.contaAtivaId() : null;
+  });
+  // De volta da tela de medir ("Usar na calculadora"): a medida já está no campo (entradaGuardada); o campo ganha o
+  // foco e a tela diz onde ela entrou.
+  const daFoto = medidaQueChegou;
+  medidaQueChegou = null;
+  if (daFoto && daFoto.conta === sessao.contaAtivaId() && daFoto.semCampo) {
+    const outra = daFoto.tipo === 'area' ? 'o comprimento' : 'a área';
+    aviso(`Esta medida (${daFoto.texto}) não tem campo em "${daFoto.nome}": escolha outro tipo de obra ou meça ${outra}.`, { tipo: 'info' });
+  } else if (daFoto && daFoto.conta === sessao.contaAtivaId()) {
+    const campo = secao.querySelector(`[data-calc-valor="${daFoto.campo}"]`);
+    if (campo) {
+      campo.setAttribute('data-calc-da-foto', '');
+      campo.focus();
+    }
+    aviso(`A medida da foto entrou em "${daFoto.rotulo}": ${daFoto.texto}.`, { tipo: 'ok' });
+  }
 
   secao.addEventListener(EVENTO_DE_PREENCHER, (evento) => {
     const d = evento.detail || {};
     const frase = typeof d.frase === 'string' ? { frase: d.frase, entendido: d.entendido || null, respostas: {} } : null;
     const lazerLido = lazerDaFrase(d.frase, d.entendido);
     if (preencher(d.leitura, d.reler, frase, lazerLido, d.maoDeObra === true)) evento.preventDefault();
+  });
+  // A pergunta do estado, respondida debaixo do resultado (js/telas/perguntas-nas-telas.js): a conta se refaz com o
+  // preço de referência do estado, sem pular a tela.
+  secao.addEventListener(EVENTO_DE_REFAZER, () => {
+    if (resultado) calcular(null, { rolar: false });
   });
 }

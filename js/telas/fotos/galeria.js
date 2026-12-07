@@ -166,6 +166,7 @@ export async function renderFoto(ctx, obraId, fotoId) {
       <p class="mudo pequeno">Dois dedos ou a roda do mouse aproximam; toque duas vezes para aproximar ou voltar à foto inteira.</p>`
     : nota({ tipo: 'alerta', texto: 'O arquivo desta foto não está neste aparelho.' })}
     ${cartao({ conteudo: html`${detalhes}` })}
+    ${endereco ? botao({ rotulo: 'Medir', href: `#medir-${foto.id}`, tipo: 'secundario', icone: 'fotoComMedida', largo: true, dados: { 'medir-foto': foto.id } }) : ''}
     ${botao({ rotulo: 'Ver todas as fotos', href: `#${rota(ctx.obraId, 'galeria')}`, tipo: 'secundario', icone: 'voltar', largo: true })}
   </div>`);
 

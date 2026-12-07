@@ -18,6 +18,7 @@ import {
   esperaItens, itensDoPedidoPorFoto, fotosDoPedido,
 } from '../../nucleo/pedidos.js';
 import { campoComVoz } from '../voz.js';
+import { campoComDuvida, ladoComDuvida } from '../duvida.js';
 import { linhaDePrivacidade, TEXTO_TENTAR } from '../ia-selo.js';
 import {
   rota, lerDaObra, lerDaMesmaObra, quemAge, exigir, podeCotar, itensDeMaterial, opcoesDeItens, lojasConhecidas, lojasPadrao, etiquetaDoPedido,
@@ -141,7 +142,7 @@ async function renderCompras(ctx) {
     ${cartao}
     ${secao('Pedidos em aberto', abertos.length
     ? lista(abertos.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes)))
-    : vazio({ icone: 'sacoDeCimento', titulo: 'Nenhum pedido em aberto', texto: pede ? 'Falta material? Fale ou escreva o pedido, como no WhatsApp: o app organiza.' : 'Quando alguém pedir material, o pedido aparece aqui.', pequeno: true, acoes: botao({ rotulo: 'Ver a lista de material', href: `#obra-${ctx.obraId}-lista`, tipo: 'secundario', icone: 'caderneta' }) }), undefined, 'sacoDeCimento')}
+    : vazio({ icone: 'sacoDeCimento', titulo: 'Nenhum pedido em aberto', texto: pede ? 'Falta material? Fale ou escreva o pedido, como no WhatsApp: o app organiza.' : 'Quando alguém pedir material, o pedido aparece aqui.', pequeno: true, acoes: botao({ rotulo: 'Ver a lista de material', href: `#obra-${ctx.obraId}-lista`, tipo: 'secundario', icone: 'caderneta' }) }), ladoComDuvida('', 'compras', { rotulo: 'compras e cotação' }), 'sacoDeCimento')}
     ${fechados.length ? secao('Comprados', lista(fechados.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes))), undefined, 'caixaDePapelao') : ''}
     ${cancelados.length ? html`<details class="recolhe"><summary>Cancelados (${cancelados.length})</summary><div class="recolhe-corpo">${lista(cancelados.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes)))}</div></details>` : ''}
   </div>
@@ -527,7 +528,7 @@ async function renderPedir(ctx, _obra, itemId) {
     titulo: 'Fale ou escreva o pedido',
     icone: 'balao',
     conteudo: html`<form data-acao="por-texto" class="pilha-p" novalidate>
-        ${campoComVoz({ tipo: 'textarea', nome: 'texto', rotulo: 'O que você precisa?', linhas: 2, maximo: 500, valor: textoDaBarra, exemplo: '10 sacos de cimento para amanhã', dica: 'Quantidade, unidade e nome. O que não estiver na lista da obra entra como item fora da lista.' })}
+        ${campoComDuvida(campoComVoz({ tipo: 'textarea', nome: 'texto', rotulo: 'O que você precisa?', linhas: 2, maximo: 500, valor: textoDaBarra, exemplo: '10 sacos de cimento para amanhã', dica: 'Quantidade, unidade e nome. O que não estiver na lista da obra entra como item fora da lista.' }), 'compras', { rotulo: 'pedir material' })}
         ${botao({ rotulo: 'Entender e pôr no pedido', envia: true, tipo: 'secundario', largo: true })}
         <p class="mudo pequeno" data-leitura role="status"${r.leitura ? '' : cru(' hidden')}>${r.leitura}</p>
         <div data-ia-pensando-pedido></div>

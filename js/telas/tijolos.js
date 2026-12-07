@@ -15,15 +15,18 @@ import * as pagamentos from '../servicos/pagamentos.js';
 import { extrato, contexto, tabelaDeTijolos } from '../permissoes.js';
 import {
   tabelaDeCustos, limitesDoPlanoNaTela, usoDoPlanoNaTela, textoDoMovimento, detalheDoMovimento, mensagemDeBoasVindas,
+  TEXTO_DAS_CONSULTAS, TEXTO_DA_RESERVA_EM_UMA_LINHA, tijolosReservados,
   TEXTO_VALOR_A_DEFINIR, DIAS_DO_PERIODO, DIAS_DO_CICLO, assinaturaDoPedido, trocaDePlano, planoVigente,
-  textoDoSaldoDoMes, textoDoSaldoComprado, tijolosGratisPorMes, parteDaAcao, textoComAsPartes,
+  textoDoSaldoDoMes, textoDoSaldoComprado, tijolosGratisPorMes, parteDaAcao, textoComAsPartes, compraQueCobre, montarPedido,
 } from '../nucleo/tijolos.js';
 import * as tempo from '../tempo.js';
 import { parteLigada } from '../instalacao.js';
 import {
   html, botao, campo, cartao, secao, lista, linhaValor, nota, vazio, etiqueta, aviso, numero,
   dinheiro, data, dataHora, rotaDaTrava, esquecerRotaDaTrava, tijolosComIcone, comoFunciona, recadoJaLido,
+  faltaDaCompra, esquecerFaltaDaCompra,
 } from '../ui.js';
+import { ladoComDuvida, linhaComDuvida } from './duvida.js';
 
 /** Quantas linhas do extrato aparecem antes de "Ver o extrato inteiro". */
 const LINHAS_DO_EXTRATO = 30;
@@ -132,7 +135,29 @@ function nomeComPeriodo(rotulo, tipo, periodo) {
 /** "O que é" no resumo e no comprovante: o pacote é uma quantidade de Tijolos do app, e vai com o ícone. */
 function oQueE(rotulo, tipo, periodo) {
   const nome = nomeComPeriodo(rotulo, tipo, periodo);
-  return tipo === 'pacote' ? comIcone(nome) : nome;
+  return tipo === 'pacote' || tipo === 'pacotes' ? comIcone(nome) : nome;
+}
+
+/** Quantos pacotes um pedido de pacotes tem ao todo (o mesmo pacote duas vezes conta duas). */
+function pacotesDoPedido(p) {
+  return p && Array.isArray(p.itens) ? p.itens.reduce((soma, x) => soma + (Number(x.vezes) || 0), 0) : 0;
+}
+
+/** "300 Tijolos do app (2 vezes)": o nome curto, com quantas vezes quando é mais de uma. */
+function nomeComVezes(x) {
+  return x.vezes > 1 ? `${x.nome} (${x.vezes} vezes)` : x.nome;
+}
+
+/**
+ * Os pacotes de uma compra de vários pacotes, um por linha: o nome curto, os Tijolos do app e o preço sugerido
+ * (no resumo do pedido, no comprovante e na compra que cobre o que falta).
+ * @param {{nome: string, vezes: number, tijolos: number, preco: number|null}[]} itens
+ */
+function linhasDosPacotes(itens) {
+  return html`<div class="pilha-p" data-pacotes-da-compra>${itens.map((x) => linhaValor(
+    nomeComVezes(x),
+    comIcone(`${tijolos(x.tijolos * x.vezes)} · ${valorSugerido(typeof x.preco === 'number' ? x.preco * x.vezes : null)}`),
+  ))}</div>`;
 }
 
 /**
@@ -262,6 +287,9 @@ async function renderInicio(ctx) {
   const visiveis = inteiro ? movimentos : movimentos.slice(0, LINHAS_DO_EXTRATO);
   const mensagem = mensagemDeBoasVindas(tabela);
 
+  // Reservados para consultas: já fora do saldo (a reserva é um movimento do extrato), numa linha.
+  const reservados = tijolosReservados(movimentos);
+
   const cartaoDoSaldo = cartao({
     destaque: true,
     titulo: 'Seu saldo',
@@ -269,6 +297,7 @@ async function renderInicio(ctx) {
     sub: 'O saldo é a soma do extrato.',
     conteudo: html`<p class="numero-grande tijolos-saldo" data-saldo-da-loja="${saldo}">${comIcone(tijolos(saldo))}</p>
       ${linhasDoSaldo(perm)}
+      ${reservados ? html`<p class="mudo pequeno" data-saldo-reservado="${reservados}">${tijolos(reservados)} ${reservados === 1 ? 'reservado' : 'reservados'} para consultas, já fora do saldo.</p>` : ''}
       <div class="tijolos-plano" data-plano="${situacao.plano}">
         <p class="rotulo">Plano</p>
         <p data-texto-do-plano>${textoDoPlano(situacao)}</p>
@@ -295,7 +324,9 @@ async function renderInicio(ctx) {
       <li><div class="lista-item" data-acao-de-custo="ver-e-registrar"><span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">Ver a obra e registrar o dia a dia</span>
         <span class="lista-sub">Compra feita, foto, presença, pagamento, backup e reabrir um arquivo já gerado</span></span>
         <span class="lista-lado">sem custo</span></span></div></li>
-    </ul>`, undefined, 'tabela');
+    </ul>
+    ${parteLigada('rede') ? html`<p class="mudo pequeno" data-linha-das-consultas>${TEXTO_DAS_CONSULTAS}</p>
+    <p class="mudo pequeno" data-linha-da-reserva>${TEXTO_DA_RESERVA_EM_UMA_LINHA}</p>` : ''}`, ladoComDuvida('', 'tijolos', { rotulo: 'os Tijolos do app' }), 'tabela');
 
   const linhas = visiveis.map((m) => {
     const detalhe = detalheDoMovimento(m, tabela);
@@ -336,10 +367,40 @@ async function renderInicio(ctx) {
 
 // ───────────────────────── #tijolos-comprar: Tijolos do app avulsos ─────────────────────────
 
+/**
+ * O alto da loja quando ela abre pela folha da consulta ("Faltam N: comprar Tijolos do app"): quanto falta e a compra
+ * que cobre, já escolhida (regras.compraQueCobre: a mais barata com os pacotes da tabela, numa compra só e com uma
+ * senha só). Sem pacote com preço, só a frase do que falta.
+ */
+function alvoDaCompra(falta, pedido) {
+  const frase = falta.para === 'consulta' ? `Para esta consulta faltam ${tijolos(falta.falta)}.` : `Faltam ${tijolos(falta.falta)}.`;
+  const varios = pedido ? pacotesDoPedido(pedido) > 1 : false;
+  const compra = pedido ? cartao({
+    titulo: varios ? 'A compra que cobre o que falta, numa compra só' : 'A compra que cobre o que falta',
+    conteudo: html`
+      ${linhasDosPacotes(pedido.itens)}
+      ${linhaValor('Tijolos do app que entram', comIcone(tijolos(pedido.tijolos)))}
+      ${linhaValor('Preço sugerido', valorSugerido(pedido.preco))}
+      ${textoDoPagamento(pedido.pagamento) ? html`<p class="mudo pequeno">${textoDoPagamento(pedido.pagamento)}</p>` : ''}
+      <p class="mudo pequeno">É a compra de menor preço com os Tijolos do app à venda${varios ? '; uma senha libera tudo' : ''}.</p>`,
+    rodape: botao({ rotulo: 'Continuar com esta compra', acao: 'escolher-o-que-falta', icone: 'avancar', largo: true }),
+  }) : '';
+  return html`<div class="pilha" data-para-a-compra="${falta.para || ''}" data-falta="${falta.falta}">
+    <p class="forte" data-frase-da-falta>${comIcone(frase)}</p>
+    ${falta.para === 'consulta' ? html`<p class="mudo pequeno">Só Tijolos do app comprados ou do plano pagam consulta.</p>` : ''}
+    ${compra}
+  </div>`;
+}
+
 async function renderComprar(ctx) {
   const [avulsos, planos, tabela] = await Promise.all([pagamentos.avulsos(), pagamentos.planos(), tabelaDeTijolos()]);
   const gratis = tijolosGratisPorMes(tabela);
   const plano = planos[0] || null;
+  // Veio da folha da consulta: a loja diz quanto falta e já traz a compra que cobre. Nessa entrada, os pacotes aparecem
+  // pelo nome curto (sem o "dá N cotações") e qualquer escolha vira um pedido de pacotes.
+  const falta = faltaDaCompra();
+  const sugerida = falta ? compraQueCobre(falta.falta, tabela) : null;
+  const pedidoSugerido = sugerida ? montarPedido({ tipo: 'pacotes', itens: sugerida.itens }, tabela) : null;
   const textoDaAssinatura = [
     gratis ? `Sem plano, todo mês entram ${tijolos(gratis)} grátis, que não acumulam.` : '',
     plano ? `Com o ${plano.nome}, entram ${tijolos(plano.tijolosPorMes)} a cada ciclo de ${DIAS_DO_CICLO} dias${gratis ? ' no lugar deles' : ''}, e o dia a dia sai sem gastar, com uso justo.` : 'Com um plano, o dia a dia sai sem gastar, com uso justo.',
@@ -350,17 +411,21 @@ async function renderComprar(ctx) {
   const plantas = tabelaDeCustos(tabela).filter((c) => ACOES_DAS_PLANTAS.includes(c.acao) && c.descricao && !c.emBreve && naLoja(c.acao))
     .sort((a, b) => ACOES_DAS_PLANTAS.indexOf(a.acao) - ACOES_DAS_PLANTAS.indexOf(b.acao))
     .map((c) => ({ acao: c.acao, texto: String(c.descricao).split('. ')[0].replace(/\.$/, '') }));
+  const tituloDosAvulsos = pedidoSugerido ? 'Ou escolha outra quantidade' : 'Tijolos do app avulsos';
   ctx.mostrar(html`
-    <p class="mudo">Escolha quantos Tijolos do app você quer. Depois vem o resumo do pedido e o pagamento.</p>
-    ${avulsos.length ? secao('Tijolos do app avulsos', html`<div data-avulsos>${lista(avulsos.map((a) => ({
-    titulo: a.rotulo,
+    ${falta
+    ? alvoDaCompra(falta, pedidoSugerido)
+    : linhaComDuvida(html`<p class="mudo">Escolha quantos Tijolos do app você quer. Depois vem o resumo do pedido e o pagamento.</p>`, 'tijolos', { rotulo: 'comprar Tijolos do app' })}
+    ${avulsos.length ? secao(tituloDosAvulsos, html`<div data-avulsos>${lista(avulsos.map((a) => ({
+    titulo: falta ? a.nome : a.rotulo,
     sub: comIcone([tijolos(a.tijolos), textoDoPagamento(a.pagamento)].filter(Boolean).join(' · ')),
     lado: valorSugerido(a.preco),
     icone: 'tijolo',
     acao: 'escolher-avulso',
     dados: { item: a.id },
   })))}</div>
-      <p class="mudo pequeno">Preços sugeridos. Tijolos do app comprados não vencem. O app gasta primeiro os do mês e depois os comprados.</p>`, undefined, 'tijolos') : vazio({ icone: 'tijolos', titulo: 'Nenhum pacote de Tijolos do app à venda agora', pequeno: true, acoes: botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario' }) })}
+      <p class="mudo pequeno">Preços sugeridos. Tijolos do app comprados não vencem. O app gasta primeiro os do mês e depois os comprados.</p>
+      ${parteLigada('rede') ? html`<p class="mudo pequeno" data-linha-das-consultas>${TEXTO_DAS_CONSULTAS}</p>` : ''}`, undefined, 'tijolos') : vazio({ icone: 'tijolos', titulo: 'Nenhum pacote de Tijolos do app à venda agora', pequeno: true, acoes: botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario' }) })}
     ${plantas.length ? secao('Plantas da obra', html`<div class="pilha-p" data-plantas-por-obra>
       <ul class="tijolos-incluso">${plantas.map((p) => html`<li data-planta-por-obra="${p.acao}">${comIcone(p.texto)}</li>`)}</ul>
       <p class="mudo pequeno">Sempre em Tijolos do app, com ou sem plano. Abrir de novo, trocar de opção ou mudar as medidas não gasta outra vez.</p>
@@ -369,15 +434,18 @@ async function renderComprar(ctx) {
       ${botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario', largo: true })}</div>`, undefined, 'cofrinho')}
     ${nota({ tipo: 'info', texto: AVISO_DO_TIJOLO })}`);
 
+  const pedirEIr = async (escolha) => {
+    const r = await comecarPedido(escolha);
+    if (!r.ok) {
+      aviso(FORA_DA_TABELA.pacote, { tipo: 'erro' });
+      return;
+    }
+    ctx.ir('tijolos-pedido');
+  };
   ctx.acoes({
-    'escolher-avulso': async (el) => {
-      const r = await comecarPedido({ tipo: 'pacote', item: el.dataset.item });
-      if (!r.ok) {
-        aviso(FORA_DA_TABELA.pacote, { tipo: 'erro' });
-        return;
-      }
-      ctx.ir('tijolos-pedido');
-    },
+    // Pela folha da consulta, o pacote da lista também sai como pedido de pacotes (o nome curto, sem "dá N cotações").
+    'escolher-avulso': (el) => pedirEIr(falta ? { tipo: 'pacotes', itens: [{ item: el.dataset.item, vezes: 1 }] } : { tipo: 'pacote', item: el.dataset.item }),
+    'escolher-o-que-falta': () => (pedidoSugerido ? pedirEIr({ tipo: 'pacotes', itens: sugerida.itens }) : undefined),
   });
 }
 
@@ -439,7 +507,7 @@ async function renderPlanos(ctx) {
     ${secao('Uso justo', html`<div class="pilha-p" data-uso-justo-da-loja>
       <p class="mudo">Uso justo é quantas vezes por ciclo cada ação sai sem gastar no plano. Passou dele, a ação gasta Tijolos do app como sem plano, e o app pergunta antes.</p>
       ${gratis ? html`<p class="mudo" data-sem-plano>Sem plano: todo mês entram ${tijolos(gratis)} grátis, que não acumulam. Tudo o que custa sai deles e, depois, dos comprados, que não vencem.</p>` : ''}
-    </div>`, undefined, 'prancheta')}
+    </div>`, ladoComDuvida('', 'tijolos', { rotulo: 'os planos' }), 'prancheta')}
     ${secaoDasCondicoes(tabela)}
     ${comoFunciona(html`<ul class="como-funciona-lista">
       <li>O plano vale a partir da liberação: ${DIAS_MENSAL} dias no mensal, ${DIAS_ANUAL} no anual.</li>
@@ -521,10 +589,11 @@ async function renderPedido(ctx) {
     titulo: 'Resumo do pedido',
     conteudo: html`
         ${linhaValor('O que é', oQueE(p.rotulo, p.tipo, p.periodo))}
+        ${p.tipo === 'pacotes' && pacotesDoPedido(p) > 1 ? linhasDosPacotes(p.itens) : ''}
         ${linhaValor(p.tipo === 'plano' ? 'Tijolos do app do plano' : 'Tijolos do app que entram', tijolosDoPedido(p))}
         ${vale}
         ${linhaValor('Preço sugerido', valorSugerido(p.preco))}
-        ${p.tipo === 'pacote' && textoDoPagamento(p.pagamento) ? html`<p class="mudo pequeno" data-pagamento-do-pedido>${textoDoPagamento(p.pagamento)}</p>` : ''}
+        ${p.tipo !== 'plano' && textoDoPagamento(p.pagamento) ? html`<p class="mudo pequeno" data-pagamento-do-pedido>${textoDoPagamento(p.pagamento)}</p>` : ''}
         ${linhaValor('Conta que recebe', p.contaNome || 'sua conta')}`,
   })}</div>
     ${renova ? html`<div data-renovacao>${nota({ tipo: 'info', texto: `Renovação: os dias que faltam no plano atual continuam valendo. O plano passa a valer até ${data(depois.ate)}.` })}</div>` : ''}
@@ -605,6 +674,8 @@ async function renderPagamento(ctx) {
       if (r.ok) {
         comprovanteAtual = r.comprovante;
         if (pedidoAtual && pedido && pedidoAtual.id === pedido.id) pedidoAtual = null;
+        // A compra que cobria o que faltava já entrou: a loja deixa de dizer "faltam N" (a rota para voltar fica).
+        esquecerFaltaDaCompra();
         // A conferência da senha leva de meio a dois segundos no celular: se a pessoa já saiu do pagamento,
         // ela não é puxada de volta. Recebe um aviso com o caminho para o comprovante.
         if (form.isConnected) {
@@ -648,6 +719,7 @@ async function renderComprovante(ctx) {
     sub: 'Liberação de Tijolos do app neste app. Não é recibo de pagamento.',
     conteudo: html`
         ${linhaValor('O que é', oQueE(c.rotulo, c.tipo, c.periodo))}
+        ${c.tipo === 'pacotes' && pacotesDoPedido(c) > 1 ? linhasDosPacotes(c.itens) : ''}
         ${linhaValor('Tijolos do app que entraram', comIcone(`+${numero(c.tijolos, 0)}`))}
         ${proximos}
         ${linhaValor('Preço sugerido', valorSugerido(c.preco))}

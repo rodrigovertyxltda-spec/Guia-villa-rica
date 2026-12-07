@@ -1,0 +1,199 @@
+/* Assistente de dúvidas (rota "assistente", js/telas/assistente.js): o assunto, a resposta do app, as perguntas
+   comuns, o campo da dúvida, a conversa desta visita e "Voltar para onde eu estava".
+   Só variáveis do css/base.css (vale nos dois temas, cara nova). Toque de 44 px ou mais (var(--alvo)). */
+
+.assist { min-width: 0; }
+
+/* A cabeça: "Dúvida sobre" e o nome do assunto. */
+.assist-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-width: 0;
+}
+.assist-cab-icone {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--alvo);
+  height: var(--alvo);
+  border-radius: var(--raio-m);
+  background: var(--sel-fundo);
+  color: var(--acao-texto);
+}
+.assist-cab-texto { min-width: 0; }
+.assist-cab-sobre {
+  margin: 0;
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+}
+.assist-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* A resposta do app (e a de cada pergunta comum). */
+.assist-texto {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.assist-ir {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.assist-ir .botao { min-height: var(--alvo); }
+.assist-destino {
+  margin: 0;
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+
+/* Perguntas comuns: tocar abre a resposta logo embaixo. */
+.assist-comuns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.assist-comum {
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  min-width: 0;
+}
+.assist-comum > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding: var(--e2) var(--e3);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--texto);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.assist-comum > summary::-webkit-details-marker { display: none; }
+.assist-comum > summary::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-left: auto;
+  border-right: 2px solid var(--texto-2);
+  border-bottom: 2px solid var(--texto-2);
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+.assist-comum[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.assist-comum > summary:focus-visible { outline-offset: -3px; border-radius: var(--raio-m); }
+.assist-comum-resposta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: 0 var(--e3) var(--e3);
+}
+
+/* O campo da dúvida e os botões. */
+.assist-pergunta .botao { min-height: var(--alvo); }
+.assist-linha {
+  margin: 0;
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+
+/* A conversa desta visita. */
+.assist-conversa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+}
+.assist-conversa:empty { display: none; }
+.assist-troca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  min-width: 0;
+}
+.assist-feita {
+  align-self: flex-end;
+  max-width: 88%;
+  margin: 0;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.assist-resposta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  min-width: 0;
+}
+.assist-resposta-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0;
+  font-size: var(--letra-p);
+  font-weight: 600;
+  color: var(--texto-2);
+}
+
+/* Sem assunto: a busca e a lista dos assuntos. */
+.assist-busca .entrada { min-height: var(--alvo); }
+.assist-assuntos .lista-item { min-height: var(--alvo); }
+.assist-achados:empty { display: none; }
+
+.assist-voltar { min-height: var(--alvo); }
+
+/* "Ver todos os assuntos": link com alvo de toque inteiro. */
+.assist-ver-assuntos {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+  min-width: var(--alvo);
+}
+
+/* O botão de dúvida nas telas (js/telas/duvida.js): ao lado do rótulo de um campo, de um título ou de uma linha.
+   A linha não cresce por causa dele além do alvo de toque; o rótulo encolhe e quebra, o botão nunca. */
+.linha-com-duvida {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  min-width: 0;
+}
+.linha-com-duvida > :first-child:not(.botao-duvida) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.linha-com-duvida-so { justify-content: flex-end; }
+.linha-com-duvida > h2,
+.linha-com-duvida > h3,
+.linha-com-duvida > p { margin: 0; }
+/* O botão de dúvida usa a mesma cor do "Tirar dúvida" do grupo Mais (o balão roxo): é o mesmo lugar, de qualquer tela.
+   O contorno e a interrogação vão na cor do texto, para a interrogação ler bem nos dois temas. */
+.botao-duvida { color: var(--texto); flex-shrink: 0; }
+.botao-icone.botao-duvida .ic { --ic-cheio: var(--cheio-mais); --ic-x: var(--x-mais); }
+.lado-com-duvida { display: inline-flex; align-items: center; gap: var(--e1); }
+.botao-duvida .icone { width: 24px; height: 24px; }
+/* Na legenda de um bloco (fieldset), o botão fica na mesma linha do nome do bloco. */
+legend .botao-duvida { vertical-align: middle; margin-inline-start: var(--e1); }
+/* Na fila de botões do alto (Lojas), o botão de dúvida fica encostado à direita, mesmo quando desce de linha. */
+.acoes-lado > .botao-duvida { margin-inline-start: auto; }

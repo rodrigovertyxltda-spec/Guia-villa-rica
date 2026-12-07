@@ -12,10 +12,12 @@ import {
   interpretar, completar, montarLivre, camposDoModelo, registrosDoExemplo, avisosDasMedidas, TIPOS_COM_MODELO,
 } from './nucleo/estimador.js';
 import { orcamentoDaObra, orcadoPorEtapa, obraUsaExemplo } from './nucleo/orcamento.js';
+import { orcamentoComReferencia } from './nucleo/orcamento-referencia.js';
 import { avancoDaObra, fimPrevistoDaObra } from './nucleo/cronograma.js';
 import { DIA_DE_FECHAMENTO_PADRAO } from './nucleo/datas.js';
 import { UFS, PADROES } from './nucleo/modelo.js';
 import { formatarQuantidade, lerQuantidade } from './nucleo/dinheiro.js';
+import { imovelGuardavel } from './nucleo/imovel-e-area.js';
 import { avisoDoCusto } from './nucleo/referencias.js';
 import {
   estimarComEscolhas, orcamentoComEscolhas, detalhesGuardaveis, escolhasDaObra, camposDasRespostas, campoDigitadoVence, mesmasRespostas,
@@ -63,7 +65,12 @@ function lazerGuardavel(lazer) {
   const minimo = centavos(lazer.faixa?.minimo);
   const maximo = centavos(lazer.faixa?.maximo);
   if (!itens.length || !linhas.length || minimo === null || maximo === null) return null;
-  return { itens, linhas, faixa: { minimo, maximo }, padrao: PADROES.includes(lazer.padrao) ? lazer.padrao : 'medio', criar: lazer.criar !== false };
+  // De onde vem a faixa (achado da conferência da etapa B): com a referência do estado no total, a tela diz isso.
+  const uf = typeof lazer.referencia?.uf === 'string' && /^[A-Z]{2}$/.test(lazer.referencia.uf) ? lazer.referencia.uf : null;
+  return {
+    itens, linhas, faixa: { minimo, maximo }, padrao: PADROES.includes(lazer.padrao) ? lazer.padrao : 'medio', criar: lazer.criar !== false,
+    ...(uf && lazer.referencia.noTotal === true ? { referencia: { uf, noTotal: true } } : {}),
+  };
 }
 
 function entendidoGuardavel(entendido) {
@@ -95,6 +102,9 @@ export function guardarRascunho(rascunho) {
   const respostas = respostasValidas(rascunho.respostas);
   if (Object.keys(respostas).length) guardado.respostas = respostas;
   const entendido = entendidoGuardavel(rascunho.entendido);
+  // O que já existe (calculadora, js/nucleo/imovel-e-area.js): vai junto, conferido.
+  const imovel = imovelGuardavel(rascunho.imovel);
+  if (imovel) guardado.imovel = imovel;
   if (entendido) {
     guardado.entendido = entendido;
     guardado.origem = rascunho.origem === 'calculadora' ? 'calculadora' : 'ia';
@@ -111,6 +121,8 @@ export function guardarRascunho(rascunho) {
 function lerGuardado(guardado) {
   const lido = { frase: guardado.frase.slice(0, TAMANHO_DA_FRASE), tipo: typeof guardado.tipo === 'string' ? guardado.tipo : null };
   const respostas = respostasValidas(guardado.respostas);
+  const imovel = imovelGuardavel(guardado.imovel);
+  if (imovel) lido.imovel = imovel;
   if (Object.keys(respostas).length) lido.respostas = respostas;
   const entendido = ORIGENS_DO_ENTENDIDO.includes(guardado.origem) ? entendidoGuardavel(guardado.entendido) : null;
   if (entendido) {
@@ -571,7 +583,7 @@ export async function criarObraLivre(pedido) {
   const servicos = composicoes?.servicos || {};
   const linhas = (pedido.linhas || [])
     .filter((l) => l && Object.hasOwn(servicos, l.servico) && typeof l.medida === 'number' && Number.isFinite(l.medida) && l.medida > 0 && l.medida <= 1e6)
-    .slice(0, MAXIMO_DE_SERVICOS)
+    .slice(0, pedido.lazer === true ? MAXIMO_DE_SERVICOS_DO_LAZER : MAXIMO_DE_SERVICOS)
     .map((l) => ({ servico: l.servico, medida: l.medida, local: limpar(l.local, 60) }));
   if (!linhas.length) return { ok: false, motivo: 'faltou', texto: 'Escolha pelo menos um serviço e informe a medida dele.' };
 
@@ -645,7 +657,8 @@ async function gravarObraNova({ obraId, conta, estimativa, pedido, frase, tabela
     horaFechamento: '16:00',
     raioKm: 15,
     lojasCredenciadas: 'perguntar',
-    parametros: { ...estimativa.parametros, frase },
+    // O que já existe (calculadora, js/nucleo/imovel-e-area.js): só referência, fora do orçamento.
+    parametros: { ...estimativa.parametros, frase, ...(imovelGuardavel(pedido.imovel) ? { imovel: imovelGuardavel(pedido.imovel) } : {}) },
     exemplo: false,
   };
 
@@ -725,24 +738,33 @@ export async function escolhasGuardadas(obra) {
 /**
  * Números do resumo da obra: orçamento, faixa, quanto está confirmado, avanço e contagens.
  * A faixa usa as escolhas do "Detalhar a obra" guardadas na obra (`escolhas`): a mesma da calculadora e da conversa.
+ * O orçamento é o mesmo da aba Orçamento (js/telas/obra/orcamento.js): orcamentoComReferencia com as mesmas
+ * entradas (docs/precos-oficiais.md, "Como ligar no orçamento"); `referencia` traz os dois preços.
  * @param {object} obra documento da obra
- * @returns {Promise<{orcamento: object, exemplo: boolean, mes: string|null, contexto: object, locais: object[], etapas: object[],
+ * @returns {Promise<{orcamento: object, referencia: object, atualizandoReferencia: Promise<object>|null, exemplo: boolean,
+ *   mes: string|null, contexto: object, locais: object[], etapas: object[],
  *   listaDeItens: object[], itens: number, materiais: number, maoDeObra: number, estimados: number, revisoes: object[], avanco: number,
  *   inicioPrevisto: string|null, fimPrevisto: string|null, temEstrutural: boolean, escolhas: object|null}>}
  */
 export async function resumoDaObra(obra) {
-  const [locais, etapas, itens, revisoes, contexto, escolhas] = await Promise.all([
+  const [locais, etapas, itens, revisoes, contexto, escolhas, refs] = await Promise.all([
     dados.listar('locais', { obra: obra.id, ordem: 'ordem' }),
     dados.listar('etapas', { obra: obra.id, ordem: 'ordem' }),
     dados.listar('itens', { obra: obra.id }),
     dados.listar('revisoes', { obra: obra.id }),
     bases.contextoDaObra(obra),
     escolhasGuardadas(obra),
+    precos.referenciasDaUF(obra.uf),
   ]);
   const ativos = itens.filter((i) => i.ativo !== false);
-  const orcamento = orcamentoDaObra(itens, contexto, { etapas, faixas: escolhas?.faixas });
+  const referencia = orcamentoComReferencia(itens, contexto, etapas, obra.uf, {
+    tabelas: refs.tabelas, dePara: refs.dePara, padrao: obra.padrao, faixas: escolhas?.faixas,
+  });
+  const orcamento = referencia.orcamento;
   return {
     orcamento,
+    referencia,
+    atualizandoReferencia: refs.atualizando,
     escolhas,
     exemplo: obraUsaExemplo(obra),
     mes: contexto.mes,
@@ -875,7 +897,8 @@ async function estimarDeNovo(obra, detalhes, novoId) {
  * @param {{versao: number, respostas: Record<string, string>}} detalhes
  * @returns {Promise<{ok: true, antes: {total: number, minimo: number, maximo: number},
  *   depois: {total: number, minimo: number, maximo: number}, mexido: ReturnType<typeof oQueJaMexeu>, semMudanca: boolean,
- *   mesmasEscolhas: boolean} | {ok: false, motivo: string, texto: string}>} semMudanca: aplicar não mudaria nada no
+ *   mesmasEscolhas: boolean, referenciaNoTotal: boolean} | {ok: false, motivo: string, texto: string}>} antes e depois:
+ *   o orçamento como o Resumo mostra (com a referência do estado da obra, onde há); semMudanca: aplicar não mudaria nada no
  *   orçamento (a tela não oferece "Aplicar": nada a cobrar), porque as respostas são as mesmas (mesmasEscolhas) ou
  *   porque o total, a faixa e a lista de material ficam iguais (mesmasEscolhas false: a tela oferece só guardar)
  */
@@ -897,6 +920,7 @@ export async function previaDaAplicacao(obraId, detalhes) {
     mexido: oQueJaMexeu(lido),
     semMudanca: mesmasEscolhas || conta.igual,
     mesmasEscolhas,
+    referenciaNoTotal: conta.referenciaNoTotal,
   };
 }
 
@@ -907,13 +931,25 @@ export async function previaDaAplicacao(obraId, detalhes) {
  */
 async function antesEDepois(obra, lido, novo) {
   const atuais = await escolhasGuardadas(obra);
-  const agora = orcamentoDaObra(lido.itens, novo.contexto, { etapas: lido.etapas, faixas: atuais?.faixas });
-  const depois = orcamentoComEscolhas(novo.estimativa, novo.contexto);
-  const antes = { total: agora.total, minimo: agora.minimo, maximo: agora.maximo };
-  const comEscolhas = { total: depois.total, minimo: depois.minimo, maximo: depois.maximo };
+  // As mesmas contas do Resumo e da aba Orçamento: com o estado da obra, a referência pública onde há
+  // (docs/precos-oficiais.md, "Como ligar no orçamento"); "antes" é o que o Resumo mostra hoje e "depois", o que ele
+  // mostra depois de aplicar.
+  const agora = await orcamentoDaTela(obra, lido.itens, lido.etapas, novo.contexto, atuais?.faixas);
+  const depois = await orcamentoDaTela(obra, novo.estimativa.itens, novo.estimativa.etapas, novo.contexto, novo.estimativa.escolhas?.faixas);
+  const antes = { total: agora.orcamento.total, minimo: agora.orcamento.minimo, maximo: agora.orcamento.maximo };
+  const comEscolhas = { total: depois.orcamento.total, minimo: depois.orcamento.minimo, maximo: depois.orcamento.maximo };
   const igual = antes.total === comEscolhas.total && antes.minimo === comEscolhas.minimo && antes.maximo === comEscolhas.maximo
     && mesmaLista({ locais: lido.locais, etapas: lido.etapas, itens: lido.itens }, novo.estimativa);
-  return { antes, depois: comEscolhas, igual };
+  return { antes, depois: comEscolhas, igual, referenciaNoTotal: agora.referenciaNoTotal || depois.referenciaNoTotal };
+}
+
+/**
+ * O orçamento como o Resumo e a aba Orçamento mostram, de uma lista qualquer da obra (a gravada ou uma estimativa nova):
+ * orcamentoComReferencia com o estado e o padrão da obra e a faixa das escolhas.
+ */
+async function orcamentoDaTela(obra, itens, etapas, contexto, faixas) {
+  const refs = await precos.referenciasDaUF(obra.uf);
+  return orcamentoComReferencia(itens, contexto, etapas, obra.uf, { tabelas: refs.tabelas, dePara: refs.dePara, padrao: obra.padrao, faixas });
 }
 
 /**
@@ -1002,7 +1038,7 @@ export async function aplicarEscolhasNaObra(obraId, detalhes, opcoes = {}) {
   if (!gasto.ok) return { ok: false, motivo: gasto.motivo || 'tijolos', texto: gasto.texto || 'Não deu para aplicar agora.', avisado: gasto.avisado === true };
   if (gasto.repetido) return { ok: false, motivo: 'repetido', texto: 'Estas escolhas já foram aplicadas.' };
   await sessao.registrar(obraId, 'aplicou as escolhas do "Detalhar a obra" no orçamento', `obras/${obraId}`);
-  return { ok: true, total: orcamentoComEscolhas(estimativa, novo.contexto).total, gasto };
+  return { ok: true, total: (await orcamentoDaTela(obraNova, estimativa.itens, estimativa.etapas, novo.contexto, estimativa.escolhas?.faixas)).orcamento.total, gasto };
 }
 
 /**

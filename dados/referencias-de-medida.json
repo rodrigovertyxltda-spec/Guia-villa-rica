@@ -1,0 +1,178 @@
+{
+  "versao": 1,
+  "observacao": "Referências de tamanho conhecido para medir pela foto (js/nucleo/medir-foto.js). Tamanhos em centímetros. Quem faz a conta é o app, nunca a IA. A medida pela foto é sempre aproximada.",
+  "aviso": "Medida aproximada. Confira com a trena antes de comprar material.",
+  "privacidade": "A foto fica só neste aparelho. Ela só sai se você mandar.",
+  "margem": "A margem vem do tamanho da referência na foto e da resolução da foto: quanto maior a referência aparece, menor a margem.",
+  "comoFotografar": [
+    {
+      "chave": "de-frente",
+      "texto": "Fique de frente para a parede, ou bem em cima do chão que vai medir."
+    },
+    {
+      "chave": "mesmo-plano",
+      "texto": "Encoste a referência na parede ou no chão que vai medir, no mesmo plano."
+    },
+    {
+      "chave": "inteiro",
+      "texto": "A referência e o que vai medir aparecem inteiros na foto."
+    },
+    {
+      "chave": "perto",
+      "texto": "Quanto maior a referência aparece na foto, menor a margem."
+    }
+  ],
+  "jeitos": {
+    "dois-pontos": {
+      "nome": "2 pontas",
+      "texto": "Escala simples. Só vale para foto tirada de frente.",
+      "marcar": "Toque nas duas pontas da referência."
+    },
+    "quatro-cantos": {
+      "nome": "4 cantos",
+      "texto": "O app corrige a foto um pouco torta e mede no mesmo plano da referência.",
+      "marcar": "Toque nos 4 cantos da referência, em qualquer ordem."
+    }
+  },
+  "referencias": [
+    {
+      "chave": "regua",
+      "nome": "Régua ou trena",
+      "jeitos": [
+        "dois-pontos"
+      ],
+      "informa": "informa",
+      "tamanho": null,
+      "minimo": 5,
+      "maximo": 1000,
+      "folga": 0.2,
+      "pergunta": "Quantos centímetros entre as duas marcas?",
+      "marcar": "Toque nas duas marcas da trena que você leu.",
+      "comoUsar": "Estique a trena encostada na parede ou no chão e tire a foto de frente. Marque duas marcas da trena e diga quantos centímetros há entre elas."
+    },
+    {
+      "chave": "folha-a4",
+      "nome": "Folha A4",
+      "jeitos": [
+        "quatro-cantos",
+        "dois-pontos"
+      ],
+      "informa": "nao",
+      "tamanho": {
+        "largura": 21,
+        "altura": 29.7
+      },
+      "folga": 0.1,
+      "marcar": "Toque nos 4 cantos da folha.",
+      "marcarDoisPontos": "Toque nas 2 pontas de um lado da folha.",
+      "perguntaDoisPontos": "Qual lado da folha você marcou?",
+      "comoUsar": "Prenda uma folha A4 lisa na parede, ou deixe no chão que vai medir. Ela mede 21 × 29,7 cm."
+    },
+    {
+      "chave": "cartao",
+      "nome": "Cartão de banco",
+      "jeitos": [
+        "quatro-cantos",
+        "dois-pontos"
+      ],
+      "informa": "nao",
+      "tamanho": {
+        "largura": 8.56,
+        "altura": 5.4
+      },
+      "folga": 0.05,
+      "marcar": "Toque nos 4 cantos do cartão.",
+      "marcarDoisPontos": "Toque nas 2 pontas de um lado do cartão.",
+      "perguntaDoisPontos": "Qual lado do cartão você marcou?",
+      "comoUsar": "Serve qualquer cartão desse tamanho (8,56 × 5,4 cm), de loja ou de transporte. Se for de banco, cubra os números com um papel, sem cobrir os cantos. É pequeno: tire a foto mais de perto."
+    },
+    {
+      "chave": "porta",
+      "nome": "Porta",
+      "jeitos": [
+        "quatro-cantos"
+      ],
+      "informa": "confirma",
+      "tamanho": {
+        "largura": 80,
+        "altura": 210
+      },
+      "opcoes": [
+        {
+          "largura": 60,
+          "altura": 210
+        },
+        {
+          "largura": 70,
+          "altura": 210
+        },
+        {
+          "largura": 80,
+          "altura": 210
+        },
+        {
+          "largura": 90,
+          "altura": 210
+        }
+      ],
+      "minimo": 40,
+      "maximo": 300,
+      "folga": 1,
+      "pergunta": "Confirme o tamanho da porta (a parte que abre).",
+      "marcar": "Toque nos 4 cantos da porta, sem o batente.",
+      "comoUsar": "Use a porta fechada, na parede que vai medir. O comum é 80 × 210 cm, mas confira com a trena: o tamanho muda de porta para porta."
+    },
+    {
+      "chave": "azulejo",
+      "nome": "Azulejo ou piso",
+      "jeitos": [
+        "quatro-cantos",
+        "dois-pontos"
+      ],
+      "informa": "informa",
+      "tamanho": null,
+      "opcoes": [
+        {
+          "largura": 20,
+          "altura": 20
+        },
+        {
+          "largura": 30,
+          "altura": 30
+        },
+        {
+          "largura": 45,
+          "altura": 45
+        },
+        {
+          "largura": 60,
+          "altura": 60
+        }
+      ],
+      "minimo": 2,
+      "maximo": 300,
+      "folga": 0.3,
+      "pergunta": "Qual o tamanho da peça, em centímetros?",
+      "marcar": "Toque nos 4 cantos de uma peça inteira, sem o rejunte.",
+      "marcarDoisPontos": "Toque nas 2 pontas de um lado da peça, sem o rejunte.",
+      "perguntaDoisPontos": "Quantos centímetros tem o lado da peça que você marcou?",
+      "comoUsar": "Escolha uma peça inteira na parede ou no chão que vai medir. O tamanho está na caixa, ou meça uma peça com a trena."
+    },
+    {
+      "chave": "outra",
+      "nome": "Outra coisa de tamanho conhecido",
+      "jeitos": [
+        "quatro-cantos",
+        "dois-pontos"
+      ],
+      "informa": "informa",
+      "tamanho": null,
+      "minimo": 2,
+      "maximo": 1000,
+      "folga": 0.5,
+      "pergunta": "Qual o tamanho, em centímetros?",
+      "marcar": "Toque nos 4 cantos, ou nas 2 pontas.",
+      "comoUsar": "Use algo reto que você já mediu, encostado na parede ou no chão que vai medir. Com 4 cantos, o app corrige a foto um pouco torta; com 2 pontas, só vale foto de frente."
+    }
+  ]
+}

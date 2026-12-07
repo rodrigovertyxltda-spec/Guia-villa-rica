@@ -437,6 +437,20 @@
 .calc-custo { font-size: 13.5px; line-height: 1.4; }
 .calc-linha,
 .calc-area-usada { color: var(--texto-2); }
+/* De onde vem o preço, com o mês (junção do MVP, etapa B: preço de referência do estado). */
+.calc-origem { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.calc-de-onde > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.calc-de-onde > p + p { margin-top: 4px; }
 .calc-avisos { display: flex; flex-direction: column; gap: 4px; }
 .calc-aviso,
 .calc-custo-falta {
@@ -1208,3 +1222,43 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   .zap-texto { padding-left: 12px; padding-right: 8px; }
   .zap-texto::placeholder { font-size: var(--letra-p); }
 }
+
+/* O que já existe e a área da obra (js/nucleo/imovel-e-area.js): a pergunta, o bloco e o desenho. */
+.calc-pergunta { display: flex; flex-direction: column; gap: 6px; }
+.calc-modos.calc-modos-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.calc-bloco-imovel .calc-contadores { grid-template-columns: minmax(0, 200px); margin-top: 4px; }
+.calc-onde { display: flex; flex-direction: column; gap: 6px; }
+.calc-onde > summary { display: flex; align-items: center; min-height: 44px; margin-left: 0; cursor: pointer; list-style: none; }
+.calc-onde > summary::-webkit-details-marker { display: none; }
+.calc-separa { display: flex; flex-direction: column; gap: 6px; }
+.calc-separa-linhas { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--letra-p); line-height: 1.35; overflow-wrap: anywhere; }
+/* No desenho (papel claro nos dois temas, cores fixas como o resto do desenho): o que já existe cinza e tracejado,
+   a área da obra destacada, o muro ou a cerca como uma linha grossa na divisa. */
+.croqui .croqui-existente { fill: #D4D4D4; stroke: #6A6A6A; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.croqui .croqui-obra { fill: #F4C95D; stroke: #8A5A00; stroke-width: 2; }
+.croqui-divisa { fill: none; stroke: #8A5A00; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.croqui-cor.croqui-existente { background: #D4D4D4; border-style: dashed; }
+.croqui-cor.croqui-obra { background: #F4C95D; border-color: #8A5A00; }
+/* "Só uma área" (junção do MVP, etapa B): o que já existe, cinza e opcional, fica fora do orçamento. */
+.calc-bloco.calc-bloco-imovel { background: var(--painel-suave); border: 1px dashed var(--borda); padding-bottom: var(--e2); }
+.calc-bloco-imovel .calc-bloco-nome,
+.calc-bloco-imovel [data-calc-fora-do-orcamento] { color: var(--texto-2); }
+
+/* Junção do MVP, etapa B: o botão de dúvida ao lado dos campos da calculadora (js/telas/duvida.js). O alvo fica com
+   44 px; a margem negativa deixa a linha com a altura do texto (o "Calcular" continua à vista sem rolar). */
+.calc .botao-duvida { width: 44px; height: 44px; margin-block: -10px; }
+.calc-bloco-topo > .botao-duvida { align-self: center; }
+.calc-tipos > .botao-duvida { align-self: center; margin-block: 0; }
+.calc-contadores-linha { display: flex; align-items: center; gap: var(--e1); }
+.calc-contadores-linha > .calc-contadores { flex: 1 1 auto; min-width: 0; }
+.calc-contadores-linha > .botao-duvida { margin: 0 -10px 0 0; }
+/* Com o botão do lado, a caixa fica mais estreita: o nome usa a largura da caixa toda, por baixo das pontas do − e do +
+   (os sinais ficam no meio dos botões, longe do texto); o toque atravessa o nome e os alvos seguem com 44 px. */
+.calc-contadores-linha .calc-contador-nome { grid-column: 1 / -1; position: relative; z-index: 1; pointer-events: none; white-space: nowrap; }
+/* O título fica numa linha só: o botão vai no canto do cartão, fora do texto (no celular o título enche a linha). */
+.calc-titulo-linha { padding-inline-end: 22px; }
+.calc-titulo-linha > .botao-duvida { position: absolute; top: 2px; right: 2px; margin: 0; }
+.calc-rotulo-duvida { display: inline-flex; align-items: center; gap: 2px; }
+.calc-area-linha-duvida { justify-content: space-between; }
+.calc .linha-com-duvida > .calc-faixa,
+.calc .linha-com-duvida > .calc-custo { margin: 0; }

@@ -1,7 +1,7 @@
 {
   "exemplo": true,
   "aviso": "cadastros inventados para demonstração: não são empresas nem pessoas reais e não têm telefone",
-  "campos": "distanciaKm: número fixo. avaliacao: avaliação de 0 a 5. prazoDias: prazo de entrega. pedidoMinimo: centavos. categorias: as mesmas do campo grupo de dados/precos-exemplo.json.",
+  "campos": "distanciaKm: número fixo. avaliacao: avaliação de 0 a 5; avaliacoes: quantas avaliações. prazoDias: prazo de entrega. pedidoMinimo: centavos. categorias: as mesmas do campo grupo de dados/precos-exemplo.json. Profissionais (Marco 6): profissoes (ids de dados/profissoes.json), formacao {nivel, curso}, registro {conselho, numero, uf} (número só com zeros: registro de exemplo, informado e não conferido), uf, cidades, pessoa (fisica|juridica), temEmpresa, nomeDaEmpresa, cobrancas [{forma (id de dados/rede.json), valorMin, valorMax (centavos) ou percentual, aCombinar, observacao}], precoDaConsulta (centavos, em reais, por consulta; null: não dá consulta online), aceiteReferencia (aceitou que o preço entre na referência anônima), online (online agora, de exemplo), agenda [{diaDaSemana 0 domingo a 6 sábado, inicio, fim}].",
   "categorias": [
     "material básico",
     "madeira e telhado",
@@ -15,25 +15,2671 @@
     "locação e entulho"
   ],
   "lojas": [
-    { "id": "lojaexemploa", "obra": null, "nome": "Loja Exemplo A", "whatsapp": "", "categorias": ["material básico", "ferragens", "hidráulica", "elétrica"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 3, "avaliacao": 4.6, "prazoDias": 1, "pedidoMinimo": 15000, "exemplo": true },
-    { "id": "lojaexemplob", "obra": null, "nome": "Loja Exemplo B", "whatsapp": "", "categorias": ["material básico", "madeira e telhado"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 6, "avaliacao": 4.2, "prazoDias": 2, "pedidoMinimo": 30000, "exemplo": true },
-    { "id": "lojaexemploc", "obra": null, "nome": "Loja Exemplo C", "whatsapp": "", "categorias": ["acabamento", "tintas", "hidráulica"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 8, "avaliacao": 4.8, "prazoDias": 3, "pedidoMinimo": 20000, "exemplo": true },
-    { "id": "lojaexemplod", "obra": null, "nome": "Loja Exemplo D", "whatsapp": "", "categorias": ["elétrica", "ferragens"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 11, "avaliacao": 4.0, "prazoDias": 1, "pedidoMinimo": 10000, "exemplo": true },
-    { "id": "lojaexemploe", "obra": null, "nome": "Loja Exemplo E", "whatsapp": "", "categorias": ["agropecuária", "madeira e telhado", "ferragens"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 14, "avaliacao": 4.4, "prazoDias": 4, "pedidoMinimo": 25000, "exemplo": true },
-    { "id": "lojaexemplof", "obra": null, "nome": "Loja Exemplo F", "whatsapp": "", "categorias": ["estrutura metálica", "ferragens"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 19, "avaliacao": 4.3, "prazoDias": 7, "pedidoMinimo": 100000, "exemplo": true },
-    { "id": "lojaexemplog", "obra": null, "nome": "Loja Exemplo G", "whatsapp": "", "categorias": ["locação e entulho"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 9, "avaliacao": 3.9, "prazoDias": 1, "pedidoMinimo": 0, "exemplo": true },
-    { "id": "lojaexemploh", "obra": null, "nome": "Loja Exemplo H", "whatsapp": "", "categorias": ["material básico", "acabamento", "tintas", "elétrica", "hidráulica"], "origem": "credenciado", "indicadoPor": null, "indicadoPorNome": "", "distanciaKm": 26, "avaliacao": 4.7, "prazoDias": 2, "pedidoMinimo": 50000, "exemplo": true }
+    {
+      "id": "lojaexemploa",
+      "obra": null,
+      "nome": "Loja Exemplo A",
+      "whatsapp": "",
+      "categorias": [
+        "material básico",
+        "ferragens",
+        "hidráulica",
+        "elétrica"
+      ],
+      "origem": "credenciado",
+      "indicadoPor": null,
+      "indicadoPorNome": "",
+      "distanciaKm": 3,
+      "avaliacao": 4.6,
+      "prazoDias": 1,
+      "pedidoMinimo": 15000,
+      "exemplo": true
+    },
+    {
+      "id": "lojaexemplob",
+      "obra": null,
+      "nome": "Loja Exemplo B",
+      "whatsapp": "",
+      "categorias": [
+        "material básico",
+        "madeira e telhado"
+      ],
+      "origem": "credenciado",
+      "indicadoPor": null,
+      "indicadoPorNome": "",
+      "distanciaKm": 6,
+      "avaliacao": 4.2,
+      "prazoDias": 2,
+      "pedidoMinimo": 30000,
+      "exemplo": true
+    },
+    {
+      "id": "lojaexemploc",
+      "obra": null,
+      "nome": "Loja Exemplo C",
+      "whatsapp": "",
+      "categorias": [
+        "acabamento",
+        "tintas",
+        "hidráulica"
+      ],
+      "origem": "credenciado",
+      "indicadoPor": null,
+      "indicadoPorNome": "",
+      "distanciaKm": 8,
+      "avaliacao": 4.8,
+      "prazoDias": 3,
+      "pedidoMinimo": 20000,
+      "exemplo": true
+    },
+    {
+      "id": "lojaexemplod",
+      "obra": null,
+      "nome": "Loja Exemplo D",
+      "whatsapp": "",
+      "categorias": [
+        "elétrica",
+        "ferragens"
+      ],
+      "origem": "credenciado",
+      "indicadoPor": null,
+      "indicadoPorNome": "",
+      "distanciaKm": 11,
+      "avaliacao": 4,
+      "prazoDias": 1,
+      "pedidoMinimo": 10000,
+      "exemplo": true
+    },
+    {
+      "id": "lojaexemploe",
+      "obra": null,
+      "nome": "Loja Exemplo E",
+      "whatsapp": "",
+      "categorias": [
+        "agropecuária",
+        "madeira e telhado",
+        "ferragens"
+      ],
+      "origem": "credenciado",
+      "indicadoPor": null,
+      "indicadoPorNome": "",
+      "distanciaKm": 14,
+      "avaliacao": 4.4,
+      "prazoDias": 4,
+      "pedidoMinimo": 25000,
+      "exemplo": true
+    },
+    {
+      "id": "lojaexemplof",
+      "obra": null,
+      "nome": "Loja Exemplo F",
+      "whatsapp": "",
+      "categorias": [
+        "estrutura metálica",
+        "ferragens"
+      ],
+      "origem": "credenciado",
+      "indicadoPor": null,
+      "indicadoPorNome": "",
+      "distanciaKm": 19,
+      "avaliacao": 4.3,
+      "prazoDias": 7,
+      "pedidoMinimo": 100000,
+      "exemplo": true
+    },
+    {
+      "id": "lojaexemplog",
+      "obra": null,
+      "nome": "Loja Exemplo G",
+      "whatsapp": "",
+      "categorias": [
+        "locação e entulho"
+      ],
+      "origem": "credenciado",
+      "indicadoPor": null,
+      "indicadoPorNome": "",
+      "distanciaKm": 9,
+      "avaliacao": 3.9,
+      "prazoDias": 1,
+      "pedidoMinimo": 0,
+      "exemplo": true
+    },
+    {
+      "id": "lojaexemploh",
+      "obra": null,
+      "nome": "Loja Exemplo H",
+      "whatsapp": "",
+      "categorias": [
+        "material básico",
+        "acabamento",
+        "tintas",
+        "elétrica",
+        "hidráulica"
+      ],
+      "origem": "credenciado",
+      "indicadoPor": null,
+      "indicadoPorNome": "",
+      "distanciaKm": 26,
+      "avaliacao": 4.7,
+      "prazoDias": 2,
+      "pedidoMinimo": 50000,
+      "exemplo": true
+    }
   ],
   "profissionais": [
-    { "id": "profissionalexemploa", "nome": "Engenheira Exemplo A", "papel": "engenheiro", "especialidade": "Estrutura e fundação", "distanciaKm": 5, "avaliacao": 4.7, "exemplo": true },
-    { "id": "profissionalexemplob", "nome": "Arquiteto Exemplo B", "papel": "arquiteto", "especialidade": "Projeto de casa e de reforma", "distanciaKm": 7, "avaliacao": 4.5, "exemplo": true },
-    { "id": "profissionalexemploc", "nome": "Paisagista Exemplo C", "papel": "paisagista", "especialidade": "Jardim e área externa", "distanciaKm": 12, "avaliacao": 4.4, "exemplo": true },
-    { "id": "profissionalexemplod", "nome": "Construtor Exemplo D", "papel": "construtor", "especialidade": "Casa, muro e reforma", "distanciaKm": 4, "avaliacao": 4.6, "exemplo": true },
-    { "id": "profissionalexemploe", "nome": "Eletricista Exemplo E", "papel": "executor", "especialidade": "Instalação elétrica", "distanciaKm": 6, "avaliacao": 4.3, "exemplo": true },
-    { "id": "profissionalexemplof", "nome": "Cerqueiro Exemplo F", "papel": "executor", "especialidade": "Cerca e curral", "distanciaKm": 18, "avaliacao": 4.8, "exemplo": true }
+    {
+      "id": "profissionalexemploa",
+      "nome": "Engenheira Exemplo A",
+      "papel": "engenheiro",
+      "especialidade": "Estrutura e fundação",
+      "distanciaKm": 5,
+      "avaliacao": 4.7,
+      "avaliacoes": 23,
+      "exemplo": true,
+      "profissoes": [
+        "engenheiro-civil",
+        "engenheiro-calculista"
+      ],
+      "formacao": {
+        "nivel": "superior",
+        "curso": "Engenharia civil"
+      },
+      "registro": {
+        "conselho": "CREA",
+        "numero": "000000",
+        "uf": "MG"
+      },
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo A",
+      "cobrancas": [
+        {
+          "forma": "projeto",
+          "valorMin": 250000,
+          "valorMax": 800000,
+          "observacao": "projeto estrutural de casa"
+        },
+        {
+          "forma": "visita",
+          "valorMin": 30000,
+          "valorMax": 30000,
+          "observacao": "visita técnica"
+        }
+      ],
+      "precoDaConsulta": 15000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 1,
+          "inicio": "09:00",
+          "fim": "12:00"
+        },
+        {
+          "diaDaSemana": 3,
+          "inicio": "14:00",
+          "fim": "18:00"
+        }
+      ]
+    },
+    {
+      "id": "profissionalexemplob",
+      "nome": "Arquiteto Exemplo B",
+      "papel": "arquiteto",
+      "especialidade": "Projeto de casa e de reforma",
+      "distanciaKm": 7,
+      "avaliacao": 4.5,
+      "avaliacoes": 31,
+      "exemplo": true,
+      "profissoes": [
+        "arquiteto"
+      ],
+      "formacao": {
+        "nivel": "pós-graduação",
+        "curso": "Arquitetura e urbanismo"
+      },
+      "registro": {
+        "conselho": "CAU",
+        "numero": "000000",
+        "uf": "SP"
+      },
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo B"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 4000,
+          "valorMax": 9000,
+          "observacao": "projeto arquitetônico"
+        },
+        {
+          "forma": "percentual",
+          "percentual": 8,
+          "observacao": "acompanhamento da obra"
+        }
+      ],
+      "precoDaConsulta": 20000,
+      "aceiteReferencia": true,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 2,
+          "inicio": "10:00",
+          "fim": "12:00"
+        },
+        {
+          "diaDaSemana": 4,
+          "inicio": "10:00",
+          "fim": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "profissionalexemploc",
+      "nome": "Paisagista Exemplo C",
+      "papel": "paisagista",
+      "especialidade": "Jardim e área externa",
+      "distanciaKm": 12,
+      "avaliacao": 4.4,
+      "avaliacoes": 9,
+      "exemplo": true,
+      "profissoes": [
+        "paisagista"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Paisagismo"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo B"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "projeto",
+          "valorMin": 80000,
+          "valorMax": 300000,
+          "observacao": "projeto de jardim"
+        },
+        {
+          "forma": "m2",
+          "valorMin": 3000,
+          "valorMax": 6000,
+          "observacao": "implantação"
+        }
+      ],
+      "precoDaConsulta": 8000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 6,
+          "inicio": "09:00",
+          "fim": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "profissionalexemplod",
+      "nome": "Construtor Exemplo D",
+      "papel": "construtor",
+      "especialidade": "Casa, muro e reforma",
+      "distanciaKm": 4,
+      "avaliacao": 4.6,
+      "avaliacoes": 40,
+      "exemplo": true,
+      "profissoes": [
+        "construtor",
+        "mestre-de-obras"
+      ],
+      "formacao": {
+        "nivel": "técnico",
+        "curso": "Edificações"
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo D",
+      "cobrancas": [
+        {
+          "forma": "empreitada",
+          "valorMin": null,
+          "valorMax": null,
+          "aCombinar": true,
+          "observacao": "depende do serviço"
+        },
+        {
+          "forma": "m2",
+          "valorMin": 90000,
+          "valorMax": 140000,
+          "observacao": "casa pronta, mão de obra"
+        }
+      ],
+      "precoDaConsulta": 10000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 1,
+          "inicio": "18:00",
+          "fim": "20:00"
+        },
+        {
+          "diaDaSemana": 5,
+          "inicio": "18:00",
+          "fim": "20:00"
+        }
+      ]
+    },
+    {
+      "id": "profissionalexemploe",
+      "nome": "Eletricista Exemplo E",
+      "papel": "executor",
+      "especialidade": "Instalação elétrica",
+      "distanciaKm": 6,
+      "avaliacao": 4.3,
+      "avaliacoes": 17,
+      "exemplo": true,
+      "profissoes": [
+        "eletricista"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Instalações elétricas"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo C"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "ponto",
+          "valorMin": 6000,
+          "valorMax": 9000,
+          "observacao": "ponto elétrico"
+        },
+        {
+          "forma": "diaria",
+          "valorMin": 25000,
+          "valorMax": 25000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 5000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 2,
+          "inicio": "19:00",
+          "fim": "21:00"
+        }
+      ]
+    },
+    {
+      "id": "profissionalexemplof",
+      "nome": "Cerqueiro Exemplo F",
+      "papel": "executor",
+      "especialidade": "Cerca e curral",
+      "distanciaKm": 18,
+      "avaliacao": 4.8,
+      "avaliacoes": 12,
+      "exemplo": true,
+      "profissoes": [
+        "cerqueiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "GO",
+      "cidades": [
+        "Cidade Exemplo D"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "metro",
+          "valorMin": 1500,
+          "valorMax": 2500,
+          "observacao": "cerca de arame"
+        },
+        {
+          "forma": "diaria",
+          "valorMin": 15000,
+          "valorMax": 15000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "pedreiroexemplog",
+      "nome": "Pedreiro Exemplo G",
+      "papel": "executor",
+      "especialidade": "Alvenaria e reboco",
+      "distanciaKm": 3,
+      "avaliacao": 4.6,
+      "avaliacoes": 28,
+      "exemplo": true,
+      "profissoes": [
+        "pedreiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 18000,
+          "valorMax": 22000,
+          "observacao": ""
+        },
+        {
+          "forma": "m2",
+          "valorMin": 3500,
+          "valorMax": 4500,
+          "observacao": "reboco"
+        }
+      ],
+      "precoDaConsulta": 3000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 6,
+          "inicio": "08:00",
+          "fim": "10:00"
+        }
+      ]
+    },
+    {
+      "id": "pedreiraexemploh",
+      "nome": "Pedreira Exemplo H",
+      "papel": "executor",
+      "especialidade": "Reforma de banheiro e cozinha",
+      "distanciaKm": 6,
+      "avaliacao": 4.9,
+      "avaliacoes": 15,
+      "exemplo": true,
+      "profissoes": [
+        "pedreiro",
+        "azulejista"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Assentamento de revestimento"
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 20000,
+          "valorMax": 20000,
+          "observacao": ""
+        },
+        {
+          "forma": "m2",
+          "valorMin": 5000,
+          "valorMax": 7000,
+          "observacao": "porcelanato"
+        }
+      ],
+      "precoDaConsulta": 4000,
+      "aceiteReferencia": true,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 6,
+          "inicio": "09:00",
+          "fim": "11:00"
+        }
+      ]
+    },
+    {
+      "id": "pedreiroexemploi",
+      "nome": "Pedreiro Exemplo I",
+      "papel": "executor",
+      "especialidade": "Muro e calçada",
+      "distanciaKm": 9,
+      "avaliacao": 4.2,
+      "avaliacoes": 8,
+      "exemplo": true,
+      "profissoes": [
+        "pedreiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo E"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 15000,
+          "valorMax": 18000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": true,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "pedreiroexemploj",
+      "nome": "Pedreiro Exemplo J",
+      "papel": "executor",
+      "especialidade": "Laje e fundação",
+      "distanciaKm": 11,
+      "avaliacao": 4.5,
+      "avaliacoes": 21,
+      "exemplo": true,
+      "profissoes": [
+        "pedreiro",
+        "concreteiro"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Leitura de projeto"
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo E"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 25000,
+          "valorMax": 25000,
+          "observacao": ""
+        },
+        {
+          "forma": "empreitada",
+          "valorMin": null,
+          "valorMax": null,
+          "aCombinar": true,
+          "observacao": "bater laje: depende da área"
+        }
+      ],
+      "precoDaConsulta": 3000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 0,
+          "inicio": "17:00",
+          "fim": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "pedreiroexemplok",
+      "nome": "Pedreiro Exemplo K",
+      "papel": "executor",
+      "especialidade": "Casa do começo ao fim",
+      "distanciaKm": 14,
+      "avaliacao": 4.4,
+      "avaliacoes": 33,
+      "exemplo": true,
+      "profissoes": [
+        "pedreiro"
+      ],
+      "formacao": {
+        "nivel": "técnico",
+        "curso": "Edificações"
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo K",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 20000,
+          "valorMax": 23000,
+          "observacao": ""
+        },
+        {
+          "forma": "m2",
+          "valorMin": 4000,
+          "valorMax": 5000,
+          "observacao": "alvenaria"
+        }
+      ],
+      "precoDaConsulta": 5000,
+      "aceiteReferencia": true,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 3,
+          "inicio": "19:00",
+          "fim": "21:00"
+        }
+      ]
+    },
+    {
+      "id": "pedreiroexemplol",
+      "nome": "Pedreiro Exemplo L",
+      "papel": "executor",
+      "especialidade": "Reboco e contrapiso",
+      "distanciaKm": 20,
+      "avaliacao": 4,
+      "avaliacoes": 5,
+      "exemplo": true,
+      "profissoes": [
+        "pedreiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo F"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 19000,
+          "valorMax": 19000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "eletricistaexemplom",
+      "nome": "Eletricista Exemplo M",
+      "papel": "executor",
+      "especialidade": "Quadro de luz e padrão",
+      "distanciaKm": 5,
+      "avaliacao": 4.7,
+      "avaliacoes": 26,
+      "exemplo": true,
+      "profissoes": [
+        "eletricista"
+      ],
+      "formacao": {
+        "nivel": "técnico",
+        "curso": "Eletrotécnica"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo C"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "ponto",
+          "valorMin": 8000,
+          "valorMax": 8000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 6000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 1,
+          "inicio": "19:00",
+          "fim": "21:00"
+        },
+        {
+          "diaDaSemana": 4,
+          "inicio": "19:00",
+          "fim": "21:00"
+        }
+      ]
+    },
+    {
+      "id": "eletricistaexemplon",
+      "nome": "Eletricista Exemplo N",
+      "papel": "executor",
+      "especialidade": "Elétrica e câmeras",
+      "distanciaKm": 10,
+      "avaliacao": 4.1,
+      "avaliacoes": 7,
+      "exemplo": true,
+      "profissoes": [
+        "eletricista",
+        "cftv-alarme"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Instalações elétricas"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo G"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "ponto",
+          "valorMin": 7000,
+          "valorMax": 10000,
+          "observacao": ""
+        },
+        {
+          "forma": "unidade",
+          "valorMin": 15000,
+          "valorMax": 25000,
+          "observacao": "câmera instalada"
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": true,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "eletricistaexemploo",
+      "nome": "Eletricista Exemplo O",
+      "papel": "executor",
+      "especialidade": "Elétrica de casa nova",
+      "distanciaKm": 13,
+      "avaliacao": 4.5,
+      "avaliacoes": 19,
+      "exemplo": true,
+      "profissoes": [
+        "eletricista"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Instalações elétricas"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo C"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo O",
+      "cobrancas": [
+        {
+          "forma": "ponto",
+          "valorMin": 5000,
+          "valorMax": 7000,
+          "observacao": ""
+        },
+        {
+          "forma": "empreitada",
+          "valorMin": null,
+          "valorMax": null,
+          "aCombinar": true,
+          "observacao": "depende do serviço"
+        }
+      ],
+      "precoDaConsulta": 4000,
+      "aceiteReferencia": true,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 6,
+          "inicio": "08:00",
+          "fim": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "eletricistaexemplop",
+      "nome": "Eletricista Exemplo P",
+      "papel": "executor",
+      "especialidade": "Manutenção elétrica",
+      "distanciaKm": 16,
+      "avaliacao": 3.9,
+      "avaliacoes": 4,
+      "exemplo": true,
+      "profissoes": [
+        "eletricista"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo G"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "ponto",
+          "valorMin": 9000,
+          "valorMax": 9000,
+          "observacao": ""
+        },
+        {
+          "forma": "visita",
+          "valorMin": 8000,
+          "valorMax": 8000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 3000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 2,
+          "inicio": "12:00",
+          "fim": "13:00"
+        }
+      ]
+    },
+    {
+      "id": "pintorexemploq",
+      "nome": "Pintor Exemplo Q",
+      "papel": "executor",
+      "especialidade": "Pintura e textura",
+      "distanciaKm": 4,
+      "avaliacao": 4.6,
+      "avaliacoes": 22,
+      "exemplo": true,
+      "profissoes": [
+        "pintor"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 1500,
+          "valorMax": 2500,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": true,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "pintoraexemplor",
+      "nome": "Pintora Exemplo R",
+      "papel": "executor",
+      "especialidade": "Pintura de fachada",
+      "distanciaKm": 8,
+      "avaliacao": 4.8,
+      "avaliacoes": 14,
+      "exemplo": true,
+      "profissoes": [
+        "pintor"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Pintura predial"
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo E"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 1800,
+          "valorMax": 1800,
+          "observacao": ""
+        },
+        {
+          "forma": "diaria",
+          "valorMin": 18000,
+          "valorMax": 18000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 3000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 6,
+          "inicio": "14:00",
+          "fim": "16:00"
+        }
+      ]
+    },
+    {
+      "id": "pintorexemplos",
+      "nome": "Pintor Exemplo S",
+      "papel": "executor",
+      "especialidade": "Pintura e forro de gesso",
+      "distanciaKm": 12,
+      "avaliacao": 4.3,
+      "avaliacoes": 10,
+      "exemplo": true,
+      "profissoes": [
+        "pintor",
+        "gesseiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 2000,
+          "valorMax": 3000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": true,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "pintorexemplot",
+      "nome": "Pintor Exemplo T",
+      "papel": "executor",
+      "especialidade": "Pintura de casa inteira",
+      "distanciaKm": 17,
+      "avaliacao": 4.2,
+      "avaliacoes": 6,
+      "exemplo": true,
+      "profissoes": [
+        "pintor"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo F"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 1600,
+          "valorMax": 1600,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": true,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "arquitetaexemplou",
+      "nome": "Arquiteta Exemplo U",
+      "papel": "arquiteto",
+      "especialidade": "Interiores e reforma",
+      "distanciaKm": 9,
+      "avaliacao": 4.9,
+      "avaliacoes": 37,
+      "exemplo": true,
+      "profissoes": [
+        "arquiteto",
+        "designer-interiores"
+      ],
+      "formacao": {
+        "nivel": "superior",
+        "curso": "Arquitetura e urbanismo"
+      },
+      "registro": {
+        "conselho": "CAU",
+        "numero": "000000",
+        "uf": "SP"
+      },
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo B"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo U",
+      "cobrancas": [
+        {
+          "forma": "projeto",
+          "valorMin": 300000,
+          "valorMax": 1200000,
+          "observacao": "projeto de reforma"
+        },
+        {
+          "forma": "hora",
+          "valorMin": 15000,
+          "valorMax": 15000,
+          "observacao": "consultoria"
+        }
+      ],
+      "precoDaConsulta": 25000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 1,
+          "inicio": "14:00",
+          "fim": "18:00"
+        },
+        {
+          "diaDaSemana": 2,
+          "inicio": "14:00",
+          "fim": "18:00"
+        },
+        {
+          "diaDaSemana": 3,
+          "inicio": "14:00",
+          "fim": "18:00"
+        }
+      ]
+    },
+    {
+      "id": "engenheiroexemplov",
+      "nome": "Engenheiro Exemplo V",
+      "papel": "engenheiro",
+      "especialidade": "Projeto elétrico e padrão de energia",
+      "distanciaKm": 15,
+      "avaliacao": 4.4,
+      "avaliacoes": 11,
+      "exemplo": true,
+      "profissoes": [
+        "engenheiro-eletricista"
+      ],
+      "formacao": {
+        "nivel": "superior",
+        "curso": "Engenharia elétrica"
+      },
+      "registro": {
+        "conselho": "CREA",
+        "numero": "000000",
+        "uf": "PR"
+      },
+      "uf": "PR",
+      "cidades": [
+        "Cidade Exemplo H"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "projeto",
+          "valorMin": 120000,
+          "valorMax": 400000,
+          "observacao": "projeto elétrico"
+        },
+        {
+          "forma": "ponto",
+          "valorMin": 3000,
+          "valorMax": 5000,
+          "observacao": "projeto por ponto"
+        }
+      ],
+      "precoDaConsulta": 12000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 4,
+          "inicio": "08:00",
+          "fim": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "encanadorexemplow",
+      "nome": "Encanador Exemplo W",
+      "papel": "executor",
+      "especialidade": "Vazamento e caixa d'água",
+      "distanciaKm": 7,
+      "avaliacao": 4.5,
+      "avaliacoes": 18,
+      "exemplo": true,
+      "profissoes": [
+        "encanador"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Instalações hidráulicas"
+      },
+      "registro": null,
+      "uf": "RJ",
+      "cidades": [
+        "Cidade Exemplo I"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "ponto",
+          "valorMin": 7000,
+          "valorMax": 12000,
+          "observacao": ""
+        },
+        {
+          "forma": "visita",
+          "valorMin": 10000,
+          "valorMax": 10000,
+          "observacao": "caça-vazamento"
+        }
+      ],
+      "precoDaConsulta": 4000,
+      "aceiteReferencia": false,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 5,
+          "inicio": "18:00",
+          "fim": "20:00"
+        }
+      ]
+    },
+    {
+      "id": "encanadoraexemplox",
+      "nome": "Encanadora Exemplo X",
+      "papel": "executor",
+      "especialidade": "Hidráulica e gás",
+      "distanciaKm": 10,
+      "avaliacao": 4.7,
+      "avaliacoes": 9,
+      "exemplo": true,
+      "profissoes": [
+        "encanador",
+        "instalador-gas"
+      ],
+      "formacao": {
+        "nivel": "técnico",
+        "curso": "Saneamento"
+      },
+      "registro": null,
+      "uf": "RJ",
+      "cidades": [
+        "Cidade Exemplo I"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "ponto",
+          "valorMin": 8000,
+          "valorMax": 11000,
+          "observacao": ""
+        },
+        {
+          "forma": "diaria",
+          "valorMin": 24000,
+          "valorMax": 24000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 5000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 3,
+          "inicio": "08:00",
+          "fim": "10:00"
+        }
+      ]
+    },
+    {
+      "id": "mestreexemploy",
+      "nome": "Mestre Exemplo Y",
+      "papel": "construtor",
+      "especialidade": "Toca a obra com a equipe",
+      "distanciaKm": 8,
+      "avaliacao": 4.6,
+      "avaliacoes": 29,
+      "exemplo": true,
+      "profissoes": [
+        "mestre-de-obras",
+        "encarregado"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Mestre de obras"
+      },
+      "registro": null,
+      "uf": "BA",
+      "cidades": [
+        "Cidade Exemplo J"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 28000,
+          "valorMax": 32000,
+          "observacao": ""
+        },
+        {
+          "forma": "mensal",
+          "valorMin": 600000,
+          "valorMax": 750000,
+          "observacao": "acompanhando a obra"
+        }
+      ],
+      "precoDaConsulta": 6000,
+      "aceiteReferencia": false,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 0,
+          "inicio": "18:00",
+          "fim": "20:00"
+        }
+      ]
+    },
+    {
+      "id": "ajudanteexemploz",
+      "nome": "Ajudante Exemplo Z",
+      "papel": "executor",
+      "especialidade": "Servente de obra",
+      "distanciaKm": 2,
+      "avaliacao": 4.2,
+      "avaliacoes": 12,
+      "exemplo": true,
+      "profissoes": [
+        "ajudante"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 10000,
+          "valorMax": 12000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "carpinteiroexemplob",
+      "nome": "Carpinteiro Exemplo B",
+      "papel": "executor",
+      "especialidade": "Fôrma e madeiramento de telhado",
+      "distanciaKm": 9,
+      "avaliacao": 4.5,
+      "avaliacoes": 16,
+      "exemplo": true,
+      "profissoes": [
+        "carpinteiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo E"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 22000,
+          "valorMax": 22000,
+          "observacao": ""
+        },
+        {
+          "forma": "m2",
+          "valorMin": 4500,
+          "valorMax": 6000,
+          "observacao": "madeiramento de telhado"
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "armadorexemploc",
+      "nome": "Armador Exemplo C",
+      "papel": "executor",
+      "especialidade": "Armação de laje e viga",
+      "distanciaKm": 7,
+      "avaliacao": 4.3,
+      "avaliacoes": 9,
+      "exemplo": true,
+      "profissoes": [
+        "armador"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 21000,
+          "valorMax": 21000,
+          "observacao": ""
+        },
+        {
+          "forma": "empreitada",
+          "valorMin": null,
+          "valorMax": null,
+          "aCombinar": true,
+          "observacao": "depende do serviço"
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "telhadistaexemplod",
+      "nome": "Telhadista Exemplo D",
+      "papel": "executor",
+      "especialidade": "Telhado e calha",
+      "distanciaKm": 12,
+      "avaliacao": 4.6,
+      "avaliacoes": 20,
+      "exemplo": true,
+      "profissoes": [
+        "telhadista",
+        "calheiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "PR",
+      "cidades": [
+        "Cidade Exemplo H"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 3000,
+          "valorMax": 5000,
+          "observacao": "telhado de cerâmica"
+        },
+        {
+          "forma": "metro",
+          "valorMin": 4000,
+          "valorMax": 6000,
+          "observacao": "calha"
+        }
+      ],
+      "precoDaConsulta": 3000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 6,
+          "inicio": "07:00",
+          "fim": "08:00"
+        }
+      ]
+    },
+    {
+      "id": "gesseiraexemploe",
+      "nome": "Gesseira Exemplo E",
+      "papel": "executor",
+      "especialidade": "Forro, sanca e drywall",
+      "distanciaKm": 11,
+      "avaliacao": 4.7,
+      "avaliacoes": 24,
+      "exemplo": true,
+      "profissoes": [
+        "gesseiro"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Drywall"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo C"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo E",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 6000,
+          "valorMax": 9000,
+          "observacao": "forro de gesso"
+        },
+        {
+          "forma": "m2",
+          "valorMin": 9000,
+          "valorMax": 13000,
+          "observacao": "parede de drywall"
+        }
+      ],
+      "precoDaConsulta": 4000,
+      "aceiteReferencia": false,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 5,
+          "inicio": "17:00",
+          "fim": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "azulejistaexemplof",
+      "nome": "Azulejista Exemplo F",
+      "papel": "executor",
+      "especialidade": "Porcelanato grande",
+      "distanciaKm": 6,
+      "avaliacao": 4.8,
+      "avaliacoes": 30,
+      "exemplo": true,
+      "profissoes": [
+        "azulejista"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Assentamento de porcelanato"
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 5000,
+          "valorMax": 8000,
+          "observacao": "porcelanato"
+        },
+        {
+          "forma": "diaria",
+          "valorMin": 26000,
+          "valorMax": 26000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 4000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 6,
+          "inicio": "12:00",
+          "fim": "14:00"
+        }
+      ]
+    },
+    {
+      "id": "marmoristaexemplog",
+      "nome": "Marmorista Exemplo G",
+      "papel": "executor",
+      "especialidade": "Bancada e soleira",
+      "distanciaKm": 14,
+      "avaliacao": 4.4,
+      "avaliacoes": 13,
+      "exemplo": true,
+      "profissoes": [
+        "marmorista"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "RS",
+      "cidades": [
+        "Cidade Exemplo K"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo G",
+      "cobrancas": [
+        {
+          "forma": "metro",
+          "valorMin": 45000,
+          "valorMax": 90000,
+          "observacao": "bancada de granito"
+        },
+        {
+          "forma": "unidade",
+          "valorMin": 8000,
+          "valorMax": 15000,
+          "observacao": "soleira"
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "serralheiroexemploh",
+      "nome": "Serralheiro Exemplo H",
+      "papel": "executor",
+      "especialidade": "Portão e grade",
+      "distanciaKm": 10,
+      "avaliacao": 4.5,
+      "avaliacoes": 17,
+      "exemplo": true,
+      "profissoes": [
+        "serralheiro"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Solda"
+      },
+      "registro": null,
+      "uf": "BA",
+      "cidades": [
+        "Cidade Exemplo J"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 40000,
+          "valorMax": 70000,
+          "observacao": "portão de ferro"
+        },
+        {
+          "forma": "empreitada",
+          "valorMin": null,
+          "valorMax": null,
+          "aCombinar": true,
+          "observacao": "estrutura metálica: depende do projeto"
+        }
+      ],
+      "precoDaConsulta": 5000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 2,
+          "inicio": "18:00",
+          "fim": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "vidraceiraexemploi",
+      "nome": "Vidraceira Exemplo I",
+      "papel": "executor",
+      "especialidade": "Box e espelho",
+      "distanciaKm": 9,
+      "avaliacao": 4.6,
+      "avaliacoes": 11,
+      "exemplo": true,
+      "profissoes": [
+        "vidraceiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "RS",
+      "cidades": [
+        "Cidade Exemplo K"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo I",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 35000,
+          "valorMax": 55000,
+          "observacao": "vidro temperado"
+        },
+        {
+          "forma": "unidade",
+          "valorMin": 60000,
+          "valorMax": 120000,
+          "observacao": "box de banheiro"
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "marceneiroexemploj",
+      "nome": "Marceneiro Exemplo J",
+      "papel": "executor",
+      "especialidade": "Cozinha e armário planejado",
+      "distanciaKm": 13,
+      "avaliacao": 4.7,
+      "avaliacoes": 25,
+      "exemplo": true,
+      "profissoes": [
+        "marceneiro",
+        "montador-moveis"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Marcenaria"
+      },
+      "registro": null,
+      "uf": "PR",
+      "cidades": [
+        "Cidade Exemplo H"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo J",
+      "cobrancas": [
+        {
+          "forma": "metro",
+          "valorMin": 150000,
+          "valorMax": 250000,
+          "observacao": "armário planejado"
+        },
+        {
+          "forma": "unidade",
+          "valorMin": 8000,
+          "valorMax": 15000,
+          "observacao": "montagem de móvel"
+        }
+      ],
+      "precoDaConsulta": 8000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 4,
+          "inicio": "19:00",
+          "fim": "21:00"
+        }
+      ]
+    },
+    {
+      "id": "tecnicaexemplok",
+      "nome": "Técnica Exemplo K",
+      "papel": "construtor",
+      "especialidade": "Projeto simples e acompanhamento",
+      "distanciaKm": 6,
+      "avaliacao": 4.5,
+      "avaliacoes": 14,
+      "exemplo": true,
+      "profissoes": [
+        "tecnico-edificacoes"
+      ],
+      "formacao": {
+        "nivel": "técnico",
+        "curso": "Edificações"
+      },
+      "registro": {
+        "conselho": "CFT",
+        "numero": "000000",
+        "uf": "PE"
+      },
+      "uf": "PE",
+      "cidades": [
+        "Cidade Exemplo L"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "projeto",
+          "valorMin": 80000,
+          "valorMax": 200000,
+          "observacao": "projeto de casa térrea"
+        },
+        {
+          "forma": "visita",
+          "valorMin": 15000,
+          "valorMax": 15000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 7000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 1,
+          "inicio": "18:00",
+          "fim": "20:00"
+        },
+        {
+          "diaDaSemana": 3,
+          "inicio": "18:00",
+          "fim": "20:00"
+        }
+      ]
+    },
+    {
+      "id": "topografoexemplol",
+      "nome": "Topógrafo Exemplo L",
+      "papel": "executor",
+      "especialidade": "Levantamento e marcação do terreno",
+      "distanciaKm": 16,
+      "avaliacao": 4.4,
+      "avaliacoes": 10,
+      "exemplo": true,
+      "profissoes": [
+        "tecnico-agrimensura"
+      ],
+      "formacao": {
+        "nivel": "técnico",
+        "curso": "Agrimensura"
+      },
+      "registro": {
+        "conselho": "CFT",
+        "numero": "000000",
+        "uf": "GO"
+      },
+      "uf": "GO",
+      "cidades": [
+        "Cidade Exemplo D"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "visita",
+          "valorMin": 50000,
+          "valorMax": 90000,
+          "observacao": "levantamento do lote"
+        },
+        {
+          "forma": "diaria",
+          "valorMin": 60000,
+          "valorMax": 60000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 9000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 2,
+          "inicio": "08:00",
+          "fim": "10:00"
+        }
+      ]
+    },
+    {
+      "id": "tecnicoagricolaexemplom",
+      "nome": "Técnico agrícola Exemplo M",
+      "papel": "construtor",
+      "especialidade": "Curral, cerca e irrigação",
+      "distanciaKm": 22,
+      "avaliacao": 4.6,
+      "avaliacoes": 8,
+      "exemplo": true,
+      "profissoes": [
+        "tecnico-agricola",
+        "cerqueiro"
+      ],
+      "formacao": {
+        "nivel": "técnico",
+        "curso": "Agropecuária"
+      },
+      "registro": {
+        "conselho": "CRT",
+        "numero": "000000",
+        "uf": "GO"
+      },
+      "uf": "GO",
+      "cidades": [
+        "Cidade Exemplo D"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "visita",
+          "valorMin": 25000,
+          "valorMax": 25000,
+          "observacao": ""
+        },
+        {
+          "forma": "empreitada",
+          "valorMin": null,
+          "valorMax": null,
+          "aCombinar": true,
+          "observacao": "depende do serviço"
+        }
+      ],
+      "precoDaConsulta": 6000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 5,
+          "inicio": "07:00",
+          "fim": "09:00"
+        }
+      ]
+    },
+    {
+      "id": "designerexemplon",
+      "nome": "Designer Exemplo N",
+      "papel": "arquiteto",
+      "especialidade": "Sala, quarto e cozinha",
+      "distanciaKm": 8,
+      "avaliacao": 4.8,
+      "avaliacoes": 27,
+      "exemplo": true,
+      "profissoes": [
+        "designer-interiores"
+      ],
+      "formacao": {
+        "nivel": "superior",
+        "curso": "Design de interiores"
+      },
+      "registro": null,
+      "uf": "RJ",
+      "cidades": [
+        "Cidade Exemplo I"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 5000,
+          "valorMax": 12000,
+          "observacao": "projeto de interiores"
+        },
+        {
+          "forma": "hora",
+          "valorMin": 12000,
+          "valorMax": 12000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 12000,
+      "aceiteReferencia": true,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 1,
+          "inicio": "10:00",
+          "fim": "12:00"
+        },
+        {
+          "diaDaSemana": 5,
+          "inicio": "10:00",
+          "fim": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "orcamentistaexemploo",
+      "nome": "Orçamentista Exemplo O",
+      "papel": "consultor",
+      "especialidade": "Levantamento de material e custo",
+      "distanciaKm": 5,
+      "avaliacao": 4.5,
+      "avaliacoes": 15,
+      "exemplo": true,
+      "profissoes": [
+        "orcamentista"
+      ],
+      "formacao": {
+        "nivel": "tecnólogo",
+        "curso": "Construção de edifícios"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo G"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "projeto",
+          "valorMin": 50000,
+          "valorMax": 150000,
+          "observacao": "orçamento completo"
+        },
+        {
+          "forma": "percentual",
+          "percentual": 1,
+          "observacao": "sobre o valor da obra"
+        }
+      ],
+      "precoDaConsulta": 9000,
+      "aceiteReferencia": false,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 2,
+          "inicio": "09:00",
+          "fim": "12:00"
+        },
+        {
+          "diaDaSemana": 4,
+          "inicio": "09:00",
+          "fim": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "consultoraexemplop",
+      "nome": "Consultora Exemplo P",
+      "papel": "consultor",
+      "especialidade": "Acompanha a obra pelo dono",
+      "distanciaKm": 7,
+      "avaliacao": 4.7,
+      "avaliacoes": 19,
+      "exemplo": true,
+      "profissoes": [
+        "consultor-de-obra",
+        "fiscal-de-obra"
+      ],
+      "formacao": {
+        "nivel": "superior",
+        "curso": "Engenharia civil"
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo P",
+      "cobrancas": [
+        {
+          "forma": "mensal",
+          "valorMin": 150000,
+          "valorMax": 300000,
+          "observacao": "visitas semanais"
+        },
+        {
+          "forma": "hora",
+          "valorMin": 15000,
+          "valorMax": 15000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 15000,
+      "aceiteReferencia": false,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 1,
+          "inicio": "08:00",
+          "fim": "10:00"
+        },
+        {
+          "diaDaSemana": 4,
+          "inicio": "08:00",
+          "fim": "10:00"
+        }
+      ]
+    },
+    {
+      "id": "peritoexemploq",
+      "nome": "Perito Exemplo Q",
+      "papel": "consultor",
+      "especialidade": "Trinca, infiltração e vistoria de entrega",
+      "distanciaKm": 12,
+      "avaliacao": 4.3,
+      "avaliacoes": 7,
+      "exemplo": true,
+      "profissoes": [
+        "perito",
+        "vistoria-imovel"
+      ],
+      "formacao": {
+        "nivel": "pós-graduação",
+        "curso": "Perícia de engenharia"
+      },
+      "registro": null,
+      "uf": "RJ",
+      "cidades": [
+        "Cidade Exemplo I"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "visita",
+          "valorMin": 60000,
+          "valorMax": 150000,
+          "observacao": "laudo"
+        },
+        {
+          "forma": "m2",
+          "valorMin": 300,
+          "valorMax": 600,
+          "observacao": "vistoria de entrega"
+        }
+      ],
+      "precoDaConsulta": 18000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 3,
+          "inicio": "14:00",
+          "fim": "17:00"
+        }
+      ]
+    },
+    {
+      "id": "avaliadoraexemplor",
+      "nome": "Avaliadora Exemplo R",
+      "papel": "consultor",
+      "especialidade": "Avaliação de casa e terreno",
+      "distanciaKm": 10,
+      "avaliacao": 4.4,
+      "avaliacoes": 6,
+      "exemplo": true,
+      "profissoes": [
+        "avaliador-imoveis"
+      ],
+      "formacao": {
+        "nivel": "superior",
+        "curso": "Arquitetura e urbanismo"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo B"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "visita",
+          "valorMin": 80000,
+          "valorMax": 200000,
+          "observacao": "laudo de avaliação"
+        }
+      ],
+      "precoDaConsulta": 15000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 5,
+          "inicio": "14:00",
+          "fim": "16:00"
+        }
+      ]
+    },
+    {
+      "id": "impermeabilizadorexemplos",
+      "nome": "Impermeabilizador Exemplo S",
+      "papel": "executor",
+      "especialidade": "Laje e banheiro",
+      "distanciaKm": 9,
+      "avaliacao": 4.5,
+      "avaliacoes": 12,
+      "exemplo": true,
+      "profissoes": [
+        "impermeabilizador"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Impermeabilização"
+      },
+      "registro": null,
+      "uf": "BA",
+      "cidades": [
+        "Cidade Exemplo J"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 4000,
+          "valorMax": 8000,
+          "observacao": "manta asfáltica"
+        },
+        {
+          "forma": "visita",
+          "valorMin": 10000,
+          "valorMax": 10000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 4000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 6,
+          "inicio": "10:00",
+          "fim": "11:00"
+        }
+      ]
+    },
+    {
+      "id": "instaladorexemplot",
+      "nome": "Instalador Exemplo T",
+      "papel": "executor",
+      "especialidade": "Split e manutenção",
+      "distanciaKm": 7,
+      "avaliacao": 4.6,
+      "avaliacoes": 21,
+      "exemplo": true,
+      "profissoes": [
+        "ar-condicionado"
+      ],
+      "formacao": {
+        "nivel": "técnico",
+        "curso": "Refrigeração e climatização"
+      },
+      "registro": null,
+      "uf": "PE",
+      "cidades": [
+        "Cidade Exemplo L"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "unidade",
+          "valorMin": 35000,
+          "valorMax": 60000,
+          "observacao": "instalação de split"
+        },
+        {
+          "forma": "visita",
+          "valorMin": 12000,
+          "valorMax": 12000,
+          "observacao": "limpeza"
+        }
+      ],
+      "precoDaConsulta": 5000,
+      "aceiteReferencia": false,
+      "online": true,
+      "agenda": [
+        {
+          "diaDaSemana": 2,
+          "inicio": "18:00",
+          "fim": "20:00"
+        }
+      ]
+    },
+    {
+      "id": "instaladoraexemplou",
+      "nome": "Instaladora Exemplo U",
+      "papel": "executor",
+      "especialidade": "Placa solar em casa",
+      "distanciaKm": 19,
+      "avaliacao": 4.5,
+      "avaliacoes": 9,
+      "exemplo": true,
+      "profissoes": [
+        "energia-solar"
+      ],
+      "formacao": {
+        "nivel": "tecnólogo",
+        "curso": "Sistemas de energia"
+      },
+      "registro": null,
+      "uf": "GO",
+      "cidades": [
+        "Cidade Exemplo D"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo U",
+      "cobrancas": [
+        {
+          "forma": "empreitada",
+          "valorMin": null,
+          "valorMax": null,
+          "aCombinar": true,
+          "observacao": "depende da conta de luz"
+        },
+        {
+          "forma": "visita",
+          "valorMin": 15000,
+          "valorMax": 15000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 8000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 4,
+          "inicio": "14:00",
+          "fim": "16:00"
+        }
+      ]
+    },
+    {
+      "id": "operadorexemplov",
+      "nome": "Operador Exemplo V",
+      "papel": "executor",
+      "especialidade": "Retroescavadeira e demolição",
+      "distanciaKm": 15,
+      "avaliacao": 4.4,
+      "avaliacoes": 13,
+      "exemplo": true,
+      "profissoes": [
+        "operador-maquinas",
+        "demolicao"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Operação de máquinas"
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo E"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "hora",
+          "valorMin": 18000,
+          "valorMax": 22000,
+          "observacao": "retroescavadeira"
+        },
+        {
+          "forma": "m2",
+          "valorMin": 2500,
+          "valorMax": 4000,
+          "observacao": "demolição"
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "poceiroexemplow",
+      "nome": "Poceiro Exemplo W",
+      "papel": "executor",
+      "especialidade": "Poço e cisterna",
+      "distanciaKm": 25,
+      "avaliacao": 4.2,
+      "avaliacoes": 6,
+      "exemplo": true,
+      "profissoes": [
+        "poceiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "BA",
+      "cidades": [
+        "Cidade Exemplo J"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "metro",
+          "valorMin": 15000,
+          "valorMax": 30000,
+          "observacao": "poço semiartesiano"
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "piscineiroexemplox",
+      "nome": "Piscineiro Exemplo X",
+      "papel": "executor",
+      "especialidade": "Manutenção de piscina",
+      "distanciaKm": 8,
+      "avaliacao": 4.6,
+      "avaliacoes": 16,
+      "exemplo": true,
+      "profissoes": [
+        "piscineiro"
+      ],
+      "formacao": {
+        "nivel": "curso livre",
+        "curso": "Tratamento de água"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo C"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "mensal",
+          "valorMin": 25000,
+          "valorMax": 40000,
+          "observacao": "manutenção semanal"
+        },
+        {
+          "forma": "visita",
+          "valorMin": 12000,
+          "valorMax": 12000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 3000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 1,
+          "inicio": "07:00",
+          "fim": "08:00"
+        }
+      ]
+    },
+    {
+      "id": "jardineiraexemploy",
+      "nome": "Jardineira Exemplo Y",
+      "papel": "executor",
+      "especialidade": "Grama e poda",
+      "distanciaKm": 6,
+      "avaliacao": 4.7,
+      "avaliacoes": 18,
+      "exemplo": true,
+      "profissoes": [
+        "jardineiro"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "PR",
+      "cidades": [
+        "Cidade Exemplo H"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "diaria",
+          "valorMin": 16000,
+          "valorMax": 16000,
+          "observacao": ""
+        },
+        {
+          "forma": "m2",
+          "valorMin": 1000,
+          "valorMax": 1800,
+          "observacao": "plantio de grama"
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    },
+    {
+      "id": "tecnicoexemploz",
+      "nome": "Técnico de segurança Exemplo Z",
+      "papel": "consultor",
+      "especialidade": "Segurança na obra",
+      "distanciaKm": 11,
+      "avaliacao": 4.3,
+      "avaliacoes": 5,
+      "exemplo": true,
+      "profissoes": [
+        "tecnico-seguranca"
+      ],
+      "formacao": {
+        "nivel": "técnico",
+        "curso": "Segurança do trabalho"
+      },
+      "registro": null,
+      "uf": "SP",
+      "cidades": [
+        "Cidade Exemplo G"
+      ],
+      "pessoa": "fisica",
+      "temEmpresa": false,
+      "nomeDaEmpresa": "",
+      "cobrancas": [
+        {
+          "forma": "visita",
+          "valorMin": 20000,
+          "valorMax": 20000,
+          "observacao": ""
+        },
+        {
+          "forma": "mensal",
+          "valorMin": 120000,
+          "valorMax": 180000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": 6000,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": [
+        {
+          "diaDaSemana": 3,
+          "inicio": "07:00",
+          "fim": "08:00"
+        }
+      ]
+    },
+    {
+      "id": "limpezaexemploa",
+      "nome": "Equipe de limpeza Exemplo A",
+      "papel": "executor",
+      "especialidade": "Limpeza fina pós-obra",
+      "distanciaKm": 5,
+      "avaliacao": 4.8,
+      "avaliacoes": 24,
+      "exemplo": true,
+      "profissoes": [
+        "limpeza-pos-obra"
+      ],
+      "formacao": {
+        "nivel": "sem formação",
+        "curso": ""
+      },
+      "registro": null,
+      "uf": "MG",
+      "cidades": [
+        "Cidade Exemplo A"
+      ],
+      "pessoa": "juridica",
+      "temEmpresa": true,
+      "nomeDaEmpresa": "Empresa Exemplo A",
+      "cobrancas": [
+        {
+          "forma": "m2",
+          "valorMin": 800,
+          "valorMax": 1500,
+          "observacao": ""
+        },
+        {
+          "forma": "diaria",
+          "valorMin": 15000,
+          "valorMax": 15000,
+          "observacao": ""
+        }
+      ],
+      "precoDaConsulta": null,
+      "aceiteReferencia": false,
+      "online": false,
+      "agenda": []
+    }
   ],
   "contadores": [
-    { "id": "contadorexemploa", "nome": "Contadora Exemplo A", "especialidade": "Obras e pessoas físicas", "distanciaKm": 5, "avaliacao": 4.6, "exemplo": true },
-    { "id": "contadorexemplob", "nome": "Contador Exemplo B", "especialidade": "Pequenas empresas e obras", "distanciaKm": 10, "avaliacao": 4.4, "exemplo": true }
+    {
+      "id": "contadorexemploa",
+      "nome": "Contadora Exemplo A",
+      "especialidade": "Obras e pessoas físicas",
+      "distanciaKm": 5,
+      "avaliacao": 4.6,
+      "exemplo": true
+    },
+    {
+      "id": "contadorexemplob",
+      "nome": "Contador Exemplo B",
+      "especialidade": "Pequenas empresas e obras",
+      "distanciaKm": 10,
+      "avaliacao": 4.4,
+      "exemplo": true
+    }
   ]
 }

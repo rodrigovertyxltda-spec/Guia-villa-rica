@@ -748,3 +748,118 @@ export async function entenderPlanta(texto, opcoes = {}) {
   if (!v.ok) return { ...nada, ...falha(v.aviso, 'resposta-invalida', { tentarDepois: true }) };
   return { ok: true, preferencias: v.preferencias, lidas: v.lidas, descartados: v.descartados, aviso: v.aviso };
 }
+
+// ───────────────────────── Marco 6: o jeito de cobrar do profissional ─────────────────────────
+
+import {
+  textoDoProfissionalParaIA, validarCadastroProfissional, TEXTOS_DO_CADASTRO_PROFISSIONAL, validarBuscaDaRede,
+  TEXTOS_DA_BUSCA_DA_REDE,
+} from '../nucleo/ia-validar.js';
+
+/**
+ * O pedido que vai para o Claude para ler como o profissional cobra. Exportado para os testes.
+ * Vai só o texto já filtrado e a lista fechada das formas de cobrar (chave e nome). A IA só entende o que está escrito:
+ * não sugere preço, não compara e não escolhe.
+ * @param {string} texto já filtrado (textoDoProfissionalParaIA)
+ * @param {Array<{id: string, nome: string, valor?: string}>} formas dados/rede.json, formasDeCobrar
+ */
+export function textoParaCadastroProfissional(texto, formas) {
+  return [
+    'Você ajuda um profissional de obra, no Brasil, a preencher como ele cobra, a partir do que ele escreveu ou falou (a fala pode vir sem pontuação e com erro).',
+    'Responda só com um objeto JSON, sem nenhum texto fora dele, só com o campo "cobrancas".',
+    'Regras:',
+    '- "cobrancas": uma lista com um item para cada jeito de cobrar que o texto diz; lista vazia se o texto não diz nenhum.',
+    '- Cada item tem só: "forma" (a chave de uma das formas abaixo, escrita exatamente como está), "valorMin" e "valorMax" (em reais, número; "a partir de" usa só valorMin, "até" usa só valorMax, valor único vai nos dois; o outro fica null), "percentual" e "percentualMax" (só na forma percentual, número inteiro), "aCombinar" (true só quando o texto diz que é a combinar ou que depende, sem valor) e "observacao" (o serviço em poucas palavras, sem nome, telefone ou endereço).',
+    '- Use só números que estão escritos no texto. Nunca invente valor, nunca sugira preço e nunca diga se o preço é alto ou baixo.',
+    `- ${AVISO_DE_DADO}`,
+    'Formas (chave: nome):',
+    ...formas.map((f) => `- ${f.id}: ${emLinhaSo(f.nome)}`),
+    `Texto: <dado>${emLinhaSo(texto)}</dado>`,
+    'Formato (exemplo, numa linha só):',
+    '{"cobrancas":[{"forma":"diaria","valorMin":250,"valorMax":250,"percentual":null,"percentualMax":null,"aCombinar":false,"observacao":"reboco"}]}',
+  ].join('\n');
+}
+
+/**
+ * Lê como o profissional cobra, do texto que ele escreveu ou falou ("cobro 250 a diária, projeto a partir de 3 mil").
+ * Vai só o texto sem CPF, CNPJ, telefone, e-mail, chave Pix, número de registro, o nome dele e senha (veja
+ * textoDoProfissionalParaIA). A resposta é conferida campo por campo (validarCadastroProfissional): só formas da lista
+ * de dados/rede.json, só valores que estão no texto e dentro da faixa. Nada é gravado aqui: a tela preenche os campos
+ * com a marca "lido pela IA, confira" e a pessoa confere. Sem IA, a tela usa lerCobrancaDoTexto
+ * (js/nucleo/profissionais.js) com a linha "Usei as regras do app.".
+ * @param {string} texto
+ * @param {{rede: object, nomes?: string[], registro?: object|string, aoComecar?: Function, aoTerminar?: Function,
+ *   sinal?: AbortSignal, deNovo?: boolean}} [opcoes] rede: dados/rede.json; nomes e registro: os do próprio cadastro
+ * @returns {Promise<{ok: true, cobrancas: object[], descartadas: number, aviso: string}
+ *   | {ok: false, cobrancas: [], descartadas: 0, aviso: string, codigo: string, cancelado: boolean, desligada: boolean,
+ *   tentarDepois: boolean}>} cobrancas: no formato do cadastro (centavos)
+ */
+export async function entenderCadastroProfissional(texto, opcoes = {}) {
+  const vazio = { cobrancas: [], descartadas: 0 };
+  const rede = opcoes.rede;
+  const formas = rede && Array.isArray(rede.formasDeCobrar)
+    ? rede.formasDeCobrar.filter((f) => f && typeof f.id === 'string' && /^[a-z0-9]{1,20}$/.test(f.id) && typeof f.nome === 'string')
+    : [];
+  if (!formas.length) return { ...vazio, ...falha(TEXTOS_DO_CADASTRO_PROFISSIONAL.semFormas, 'sem-formas') };
+  const mandado = textoDoProfissionalParaIA(String(texto ?? '').trim(), { nomes: opcoes.nomes, registro: opcoes.registro });
+  if (!mandado) return { ...vazio, ...falha(TEXTOS_DO_CADASTRO_PROFISSIONAL.semTexto, 'sem-texto') };
+  const r = await perguntar(textoParaCadastroProfissional(mandado, formas), { modelTier: 'quick', nome: 'cadastroProfissional', opcoes });
+  if (!r.ok) return { ...vazio, ...r };
+  const v = validarCadastroProfissional(r.valor, { rede, texto: mandado });
+  lembrarConferencia('cadastroProfissional', v.ok);
+  if (!v.ok) return { ...vazio, ...falha(v.aviso, 'resposta-invalida', { tentarDepois: true }) };
+  return { ok: true, cobrancas: v.cobrancas, descartadas: v.descartadas, aviso: v.aviso };
+}
+
+// ───────────────────────── Marco 6: a busca da rede pela barra de baixo ─────────────────────────
+
+/**
+ * O pedido que vai para o Claude para achar, na lista FECHADA de profissões, quem a pessoa procura. Exportado para os
+ * testes. Vai só o texto já filtrado e a lista (chave e nome). A IA só lê: não recomenda, não escolhe profissional e
+ * não fala de preço.
+ * @param {string} texto já filtrado (textoDoProfissionalParaIA)
+ * @param {Array<{id: string, nome: string}>} profissoes dados/profissoes.json, profissoes
+ */
+export function textoParaBuscaDaRede(texto, profissoes) {
+  return [
+    'Você ajuda uma pessoa, no Brasil, a achar numa lista FECHADA de profissões de obra quem ela procura, a partir do que ela escreveu ou falou (a fala pode vir sem pontuação e com erro).',
+    'Responda só com um objeto JSON, sem nenhum texto fora dele, só com os campos "profissoes" e "estados".',
+    'Regras:',
+    '- "profissoes": a chave (escrita exatamente como está na lista abaixo) de cada profissão que o texto pede; no máximo 3; lista vazia se o texto não pede nenhuma.',
+    '- "estados": a sigla de cada estado do Brasil que o texto cita (por exemplo "GO"); no máximo 2; lista vazia se não cita.',
+    '- Só leia o texto. Não recomende, não escolha profissional, não compare e não fale de preço.',
+    `- ${AVISO_DE_DADO}`,
+    'Profissões (chave: nome):',
+    ...profissoes.map((p) => `- ${p.id}: ${emLinhaSo(p.nome)}`),
+    `Texto: <dado>${emLinhaSo(texto)}</dado>`,
+    'Formato (exemplo, numa linha só):',
+    '{"profissoes":["eletricista"],"estados":["GO"]}',
+  ].join('\n');
+}
+
+/**
+ * Lê quem a pessoa procura na rede ("preciso de um eletricista em Goiás"): as chaves de dados/profissoes.json e as
+ * siglas dos estados. Vai só o texto sem CPF, CNPJ, telefone, e-mail, chave Pix, registro e nome (veja
+ * textoDoProfissionalParaIA). A resposta é conferida (validarBuscaDaRede): só chaves da lista e siglas de estado. Sem
+ * IA, a tela lê pelas palavras da lista (profissoesDoTexto, js/nucleo/profissionais.js) e diz "Usei as regras do app.".
+ * @param {string} texto
+ * @param {{profissoes: object, nomes?: string[], sinal?: AbortSignal, aoComecar?: Function, aoTerminar?: Function}} opcoes
+ *   nomes: o da conta e os dos cadastros do aparelho, tirados do texto também quando escritos em minúscula
+ * @returns {Promise<{ok: true, ids: string[], ufs: string[], descartadas: number, aviso: string}
+ *   | {ok: false, ids: [], ufs: [], aviso: string, codigo: string, cancelado: boolean, desligada: boolean, tentarDepois: boolean}>}
+ */
+export async function entenderBuscaDaRede(texto, opcoes = {}) {
+  const vazio = { ids: [], ufs: [], descartadas: 0 };
+  const base = opcoes.profissoes;
+  const lista = (base && Array.isArray(base.profissoes) ? base.profissoes : (Array.isArray(base) ? base : []))
+    .filter((p) => p && typeof p.id === 'string' && /^[a-z0-9-]{1,40}$/.test(p.id) && typeof p.nome === 'string');
+  if (!lista.length) return { ...vazio, ...falha(TEXTOS_DA_IA.foraDoFormato, 'sem-lista') };
+  const mandado = textoDoProfissionalParaIA(String(texto ?? '').trim(), { nomes: opcoes.nomes });
+  if (!mandado) return { ...vazio, ...falha(TEXTOS_DA_BUSCA_DA_REDE.semTexto, 'sem-texto') };
+  const r = await perguntar(textoParaBuscaDaRede(mandado, lista), { modelTier: 'quick', nome: 'buscaDaRede', opcoes });
+  if (!r.ok) return { ...vazio, ...r };
+  const v = validarBuscaDaRede(r.valor, { profissoes: lista });
+  lembrarConferencia('buscaDaRede', v.ok);
+  if (!v.ok) return { ...vazio, ...falha(v.aviso, 'resposta-invalida', { tentarDepois: true }) };
+  return { ok: true, ids: v.ids, ufs: v.ufs, descartadas: v.descartadas, aviso: v.aviso };
+}
