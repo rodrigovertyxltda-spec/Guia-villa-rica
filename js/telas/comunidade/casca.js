@@ -1,5 +1,5 @@
 // Comunidade: a casca do espaço (desenho, seções 2.3, 2.4 e 3.1). O cabeçalho próprio (símbolo e nome nas telas
-// principais, "Voltar" e título nas de dentro; à direita os avisos do espaço e "Voltar à obra", em toda tela), a barra
+// principais, "Voltar" e título nas de dentro; à direita os avisos do espaço e "Voltar ao app", em toda tela), a barra
 // de baixo própria (5 botões iguais), os estados de toda tela (desligada, sem servidor, sem conta, sessão vencida, erro,
 // saiu, suspenso, carregando, sem internet) e a guarda de cada rota (idade, região e perfil vão para a entrada).
 // Nada daqui lê ou grava a obra: tudo passa pela porta (js/servicos/comunidade.js).
@@ -50,7 +50,7 @@ function botaoDosAvisos() {
   return html`<a class="botao-icone esp-cab-avisos" href="#comunidade-avisos" data-esp-avisos aria-label="${novidade ? t('cabecalho.avisosNovos') : t('cabecalho.avisos')}" title="${t('cabecalho.avisos')}">${iconeDoEspaco('apito')}<span class="esp-pontinho" data-esp-pontinho${novidade ? '' : cru(' hidden')}></span></a>`;
 }
 
-/** "Voltar à obra": em toda tela do espaço, no mesmo lugar, sempre com o texto (nunca só o ícone). */
+/** "Voltar ao app": em toda tela do espaço, no mesmo lugar, sempre com o texto (nunca só o ícone). */
 export function botaoVoltarAObra(classe = 'esp-cab-obra') {
   return html`<a class="${classe}" href="#inicio" data-esp-obra>${ui.icone('placaDeObra')}<span>${t('cabecalho.obra')}</span></a>`;
 }

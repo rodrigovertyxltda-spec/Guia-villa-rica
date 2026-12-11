@@ -866,9 +866,8 @@ export function linhasDaSeparacao(sep) {
   if (sep.imovel) {
     const andares = sep.imovel.andares > 1 ? `, ${sep.imovel.andares} andares` : '';
     linhas.push(`Já existe: ${m2(sep.imovel.area)} construídos${andares}. Fica fora do orçamento.`);
-  } else {
-    linhas.push('Já existe: fica fora do orçamento.');
   }
+  // Sem a medida do que já existe, nada de linha solta: o resultado já diz, logo acima, que o que existe fica fora.
   if (sep.onde === 'lazer') {
     if (sep.orcamento.itens.length) linhas.push(`Entra no orçamento: ${sep.orcamento.itens.map((i) => i.nome.toLocaleLowerCase('pt-BR')).join(', ')}.`);
   } else if (sep.orcamento.entra === 'perimetro') {

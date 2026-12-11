@@ -121,7 +121,7 @@ export const GRUPOS = Object.freeze([
     ]),
   }),
   Object.freeze({
-    chave: 'mais', nome: 'Mais', icone: 'caixaDeFerramentas', sub: 'Pessoas, consulta, mensagens, fontes e o app',
+    chave: 'mais', nome: 'Mais', icone: 'caixaDeFerramentas', sub: 'Dúvidas, fontes, perfil e o app',
     palavras: Object.freeze([]),
     funcoes: Object.freeze([
       f({ id: 'assistente', nome: 'Tirar dúvida', sub: 'Pergunte sobre qualquer parte do app', icone: 'duvida', rota: 'assistente', palavras: ['tirar duvida', 'tirar uma duvida', 'tenho uma duvida', 'assistente de duvidas'] }),

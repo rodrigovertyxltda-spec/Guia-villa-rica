@@ -5,7 +5,7 @@
   "campos": "folga: fração do espaço livre que fica livre para circular (referência de conforto). itens: a lista fechada do que a calculadora conhece; modelo: o tipo de obra que dá o custo (dados/modelos ou os modelos deste arquivo); medidas: o campo do modelo que recebe cada medida do tamanho; palavras: como a pessoa fala (sem acento). padroes: para cada padrão de acabamento, os itens sugeridos com tamanho, parâmetros do modelo, área livre mínima para caber e prioridade (quando não cabe tudo, sai primeiro o de menor prioridade). tamanho.tipo: lados (largura e comprimento de mínimo a máximo, em metros; margem é o piso em volta que o item já traz), fracao (parte do espaço que sobra, com mínimo e máximo em m²), contorno (faixa em volta da casa), perimetro (em volta do terreno), frente (faixa na frente do terreno, fora dele), unidade (peça pequena, com o lado do quadrado que ocupa). espacos: distâncias do desenho em metros (passagem entre a casa e o fundo, entre um item e outro, da divisa; frenteDaCasa: o máximo de espaço desenhado na frente da casa; proporcaoSuposta: quando a pessoa dá só a área do terreno, o desenho supõe o comprimento igual à frente vezes esse número).",
   "folga": {
     "fracao": 0.3,
-    "texto": "Uns 30% do espaço livre ficam livres para circular. É referência de conforto, não regra."
+    "texto": "Uns 30% do espaço ficam para circular. É referência de conforto, não regra."
   },
   "espacos": {
     "texto": "Distâncias do desenho, em metros (referência de conforto para o estudo, não regra).",

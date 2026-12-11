@@ -458,6 +458,26 @@ function passoCidade(ctx, mostrar) {
   });
 }
 
+/**
+ * Só na demonstração (o teste pelo link, que não sai do aparelho): diz em que estado o teste está aberto, para quem
+ * escolheu a própria cidade fora dele não ficar parado aqui (achado da junção D). O que vai ao servidor não muda.
+ */
+async function mostrarDicaDoTeste(ctx) {
+  if (!porta.emDemonstracao()) return;
+  try {
+    const r = await fetch(new URL('../../../dados/comunidade-abertura-demo.json', import.meta.url));
+    const abertura = r.ok ? await r.json() : null;
+    const ufs = [...new Set((Array.isArray(abertura?.regioes) ? abertura.regioes : [])
+      .filter((x) => x && x.fase === 'aberta' && typeof x.uf === 'string').map((x) => x.uf))];
+    const el = ctx.raiz.querySelector('[data-esp-dica-do-teste]');
+    if (!el || !ufs.length) return;
+    el.textContent = t('entrar.regiaoNoTeste', { uf: ufs.join(', ') });
+    el.hidden = false;
+  } catch {
+    // sem o arquivo: a tela segue sem a dica
+  }
+}
+
 /** "Ainda não abriu na sua cidade": convite (o código do link já vem no campo) ou lista de espera. */
 function passoFechada(ctx, mostrar) {
   const cidade = memoria.cidade;
@@ -468,6 +488,7 @@ function passoFechada(ctx, mostrar) {
     <span class="esp-passo-desenho azulejo g-comunidade" aria-hidden="true">${iconeDoEspaco('mapaDaCidade')}</span>
     ${tituloDoPasso(t('entrar.regiaoTitulo'))}
     <p class="mudo">${t('entrar.regiaoLinha')}</p>
+    <p class="esp-dica-do-teste" data-esp-dica-do-teste hidden></p>
     <p class="esp-cidade-atual" data-esp-cidade-atual><span>${cidade.nome}/${cidade.uf}</span>
       ${ui.botao({ rotulo: t('comum.mudar'), acao: 'trocar-cidade', tipo: 'texto' })}</p>
     ${memoria.esperando ? html`<div class="pilha" data-esp-esperando>
@@ -483,6 +504,7 @@ function passoFechada(ctx, mostrar) {
     ${memoria.esperando ? '' : ui.botao({ rotulo: t('entrar.esperar'), acao: 'esperar', icone: 'apito', tipo: 'secundario', largo: true })}
     ${ui.botao({ rotulo: t('cabecalho.obra'), href: '#inicio', icone: 'placaDeObra', tipo: 'texto', largo: true })}
   </section>`);
+  mostrarDicaDoTeste(ctx);
   const campo = ctx.raiz.querySelector('input[name="codigo"]');
   if (campo) {
     campo.setAttribute('autocapitalize', 'none');

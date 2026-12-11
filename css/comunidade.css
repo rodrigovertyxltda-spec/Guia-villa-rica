@@ -94,11 +94,11 @@
   }
   .esp-nome-curto { display: inline; }
   .esp-cab .esp-cab-titulo { font-size: 1rem; }
-  /* 5.6cqi é 20 px a 360 px: com a letra grande o nome cabe ao lado do sino e de "Voltar à obra"; com a letra normal
+  /* 5.6cqi é 20 px a 360 px: com a letra grande o nome cabe ao lado do sino e de "Voltar ao app"; com a letra normal
      fica 1.12rem, como antes. */
   .esp-cab .esp-cab-nome { font-size: clamp(0.95rem, 5.6cqi, 1.12rem); }
   /* Nas telas de dentro o título desce para uma linha só dele, embaixo de "Voltar" e dos dois botões da direita
-     ("Voltar à obra" continua no mesmo lugar, no alto à direita), e cabe inteiro. */
+     ("Voltar ao app" continua no mesmo lugar, no alto à direita), e cabe inteiro. */
   .esp-cab:not(.esp-cab-principal) .esp-cab-linha { flex-wrap: wrap; row-gap: 0; }
   .esp-cab:not(.esp-cab-principal) .esp-cab-esquerda { display: contents; }
   .esp-cab:not(.esp-cab-principal) .esp-cab-lado { margin-left: auto; }
@@ -108,7 +108,7 @@
     padding: 0 var(--e2) var(--e1);
   }
 }
-/* "Voltar à obra": sempre com o texto, no mesmo lugar em toda tela do espaço. */
+/* "Voltar ao app": sempre com o texto, no mesmo lugar em toda tela do espaço. */
 .esp-cab-obra {
   display: inline-flex;
   align-items: center;

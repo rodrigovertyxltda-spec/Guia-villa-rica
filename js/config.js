@@ -12,7 +12,7 @@ import { entregarArquivo } from './compartilhar.js';
 import { estadoSemInternet, ir } from './app.js';
 import * as aparelho from './aparelho.js';
 import * as auth from './servicos/auth.js';
-import { parteLigada, testeDoEspacoLigado, ligarTesteDoEspaco, desligarTesteDoEspaco } from './instalacao.js';
+import { parteLigada, testeDoEspacoLigado, ligarTesteDoEspaco, desligarTesteDoEspaco, lerInstalacao, CHAVE_DO_TESTE_DO_ESPACO } from './instalacao.js';
 import { NOME_DO_ESPACO } from './nucleo/comunidade-nome.js';
 import * as sync from './servicos/sync.js';
 import * as precos from './servicos/precos.js';
@@ -176,8 +176,23 @@ export async function fluxoImportar() {
 
 const SEM_ESPACO = Object.freeze({ html: '', acoes: {} });
 
+/**
+ * O espaço tem por que aparecer nas Configurações? Ligado nesta instalação (o teste no aparelho já conta) ou com alguma
+ * chave goi-comunidade-* guardada aqui (para "Meus dados" de quem já tem perfil). Sem nada disso, nenhum arquivo do
+ * espaço é pedido (achado da junção D: o espaço desligado não faz pedido de rede).
+ */
+async function espacoTemPorQueAparecer() {
+  try {
+    if ((await lerInstalacao()).comunidade === true) return true;
+  } catch {
+    // sem a instalação: segue pelo que há no aparelho
+  }
+  return dados.local.chaves().some((k) => k.startsWith('goi-comunidade') && k !== CHAVE_DO_TESTE_DO_ESPACO);
+}
+
 /** As opções do espaço nas Configurações do app (nada quando ele não aparece nem tem perfil neste aparelho). */
 async function opcoesDoEspaco() {
+  if (!(await espacoTemPorQueAparecer())) return SEM_ESPACO;
   try {
     return await (await import('./telas/comunidade/config.js')).opcoesNoApp();
   } catch {
