@@ -7,7 +7,7 @@ import * as ui from './ui.js';
 import * as sessao from './sessao.js';
 import * as permissoes from './permissoes.js';
 import * as acesso from './acesso.js';
-import { lerInstalacao, parteLigada, conferirLinkDeTeste, usarGuardaDoTeste } from './instalacao.js';
+import { lerInstalacao, parteLigada, conferirLinkDeTeste, usarGuardaDoTeste, ligarPorTeste } from './instalacao.js';
 import * as conteudo from './conteudo.js';
 import * as aparelho from './aparelho.js';
 import { entrarSoComNome } from './servicos/auth.js';
@@ -33,7 +33,7 @@ export const AREAS = Object.freeze([
   'inicio', 'entrar', 'obra', 'compras', 'mensagens', 'fotos', 'equipe', 'revisoes', 'pessoas',
   'fechamento', 'fiscal', 'documentos', 'vida', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
   'fontes', 'estilos', 'detalhar', 'assistente', 'boas-vindas', 'perfil',
-  'rede', 'consulta-online', 'profissional',
+  'rede', 'consulta-online', 'profissional', 'loja',
   // O espaço da Comunidade: todas as rotas com parte 'comunidade'. Com a chave da instalação desligada o arquivo nem é
   // carregado (AREAS_COM_CHAVE): nenhuma rota é registrada e o endereço dá a tela "não encontrada" do app.
   'comunidade',
@@ -122,6 +122,26 @@ const elBarra = () => document.getElementById('barra');
 // A última frase mandada pela barra de baixo ("preciso de um eletricista"): quando a barra abre a busca da rede
 // (Marco 6), a busca recebe a frase para ler a profissão. Só fica alguns minutos e só vale para essa rota.
 const ROTA_DA_BUSCA_DA_REDE = 'profissionais';
+const ROTA_DA_LOJA = 'loja';
+
+// ───────────────────────── link de teste da loja ─────────────────────────
+// Pedido do dono (11/12/2026): o endereço do app com "#teste-loja" liga a Loja do app em DEMONSTRAÇÃO só no aparelho
+// que abrir. A marca fica numa chave local ("goi-loja-teste"), fora do banco do app; o "#teste-loja" some do endereço
+// depois de lido. Vale até "Desligar o teste da loja" (Configurações), que apaga a marca e os dados da demonstração.
+export const ROTA_DO_TESTE_DA_LOJA = 'teste-loja';
+export const CHAVE_DO_TESTE_DA_LOJA = 'loja-teste';
+
+/** O teste da loja está ligado neste aparelho? (A instalação passa a ver a parte 'loja' ligada.) */
+export function testeDaLojaLigado() {
+  return dados.local.ler(CHAVE_DO_TESTE_DA_LOJA) === 'sim';
+}
+
+/** Liga ou desliga o teste da loja neste aparelho (só a marca; os dados da demonstração saem por js/servicos/loja.js). */
+export function marcarTesteDaLoja(ligado) {
+  if (ligado) dados.local.gravar(CHAVE_DO_TESTE_DA_LOJA, 'sim');
+  else dados.local.apagar(CHAVE_DO_TESTE_DA_LOJA);
+  ligarPorTeste('loja', Boolean(ligado));
+}
 const VALIDADE_DA_FRASE_MS = 5 * 60 * 1000;
 let fraseDaBarra = null; // { texto, em }
 
@@ -140,6 +160,14 @@ function guardarFraseDaBarra(barra) {
 function irPelaBarra(ir, rota) {
   const frase = fraseDaBarra && performance.now() - fraseDaBarra.em < VALIDADE_DA_FRASE_MS ? fraseDaBarra.texto : '';
   fraseDaBarra = null;
+  // A Loja do app: "comprar cimento" abre a loja já procurando o que a pessoa escreveu.
+  if (rota === ROTA_DA_LOJA && frase) {
+    import('./telas/loja.js')
+      .then((m) => m.buscarPelaBarra(frase))
+      .catch((erro) => console.error('Não deu para levar a frase para a loja:', erro))
+      .finally(() => ir(rota));
+    return;
+  }
   if (rota !== ROTA_DA_BUSCA_DA_REDE || !frase) {
     ir(rota);
     return;
@@ -420,6 +448,13 @@ async function navegar(opcoes = {}) {
     substituir('inicio');
     return;
   }
+  // O link de teste da loja: grava a marca neste aparelho e tira o "#teste-loja" do endereço.
+  if (rota === ROTA_DO_TESTE_DA_LOJA) {
+    marcarTesteDaLoja(true);
+    substituir('inicio');
+    return;
+  }
+  ligarPorTeste('loja', testeDaLojaLigado());
 
   encerrarTela();
 

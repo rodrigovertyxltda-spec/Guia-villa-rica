@@ -425,7 +425,8 @@ async function renderComprar(ctx) {
     dados: { item: a.id },
   })))}</div>
       <p class="mudo pequeno">Preços sugeridos. Tijolos do app comprados não vencem. O app gasta primeiro os do mês e depois os comprados.</p>
-      ${parteLigada('rede') ? html`<p class="mudo pequeno" data-linha-das-consultas>${TEXTO_DAS_CONSULTAS}</p>` : ''}`, undefined, 'tijolos') : vazio({ icone: 'tijolos', titulo: 'Nenhum pacote de Tijolos do app à venda agora', pequeno: true, acoes: botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario' }) })}
+      ${parteLigada('rede') ? html`<p class="mudo pequeno" data-linha-das-consultas>${TEXTO_DAS_CONSULTAS}</p>` : ''}
+      ${parteLigada('loja') ? html`<p class="mudo pequeno" data-linha-da-loja>Na Loja do app, só os Tijolos comprados pagam material. Os grátis do mês, os do plano e os de brinde não pagam loja.</p>` : ''}`, undefined, 'tijolos') : vazio({ icone: 'tijolos', titulo: 'Nenhum pacote de Tijolos do app à venda agora', pequeno: true, acoes: botao({ rotulo: 'Ver planos', href: '#tijolos-planos', tipo: 'secundario' }) })}
     ${plantas.length ? secao('Plantas da obra', html`<div class="pilha-p" data-plantas-por-obra>
       <ul class="tijolos-incluso">${plantas.map((p) => html`<li data-planta-por-obra="${p.acao}">${comIcone(p.texto)}</li>`)}</ul>
       <p class="mudo pequeno">Sempre em Tijolos do app, com ou sem plano. Abrir de novo, trocar de opção ou mudar as medidas não gasta outra vez.</p>

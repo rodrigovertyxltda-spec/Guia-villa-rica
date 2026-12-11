@@ -19,6 +19,7 @@ import {
   filtrosDaListaDe, definirFiltrosDaLista, temFiltro, nadaAchado, naoEncontrado, rotuloDoTipoDeLocal,
 } from './comum.js';
 import { ajustarQuantidade, informarPreco } from './acoes.js';
+import { parteLigada } from '../../instalacao.js';
 import { cartaoDosDadosTecnicos } from './dados-tecnicos.js';
 
 /** Linhas desenhadas de cada vez (no grupo da etapa e no resultado de busca). */
@@ -199,6 +200,7 @@ export async function renderLista(ctx, obraId) {
       <p class="mudo" data-contagem-da-lista>${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${itens.length - confirmados} estimados · ${confirmados} confirmados</p>
       ${obra.pacote === true ? '' : html`<p class="mudo pequeno">Quantidades estimadas: ${SELO_REFERENCIA}.</p>`}
     </header>
+    ${parteLigada('loja') ? botao({ rotulo: 'Comprar esta lista', href: `#loja-lista-${obraId}-lista`, icone: 'sacolaDeCompras', tipo: 'texto', dados: { 'comprar-esta-lista': 'lista' } }) : ''}
     <div data-area-dos-filtros>${filtros()}</div>
     <div class="pilha" data-resultado aria-live="polite" data-local="${f.local}" data-etapa="${f.etapa}" data-origem="${f.origem}" data-busca="${f.busca}">${resultado()}</div>
     ${podePedir(ctx) ? acaoPrincipal(botao({ rotulo: 'Pedir material', href: `#${rotaDaObra(obraId, 'pedir')}`, icone: 'carrinho', largo: true, dados: { 'pedir-material': 'lista' } })) : ''}`);

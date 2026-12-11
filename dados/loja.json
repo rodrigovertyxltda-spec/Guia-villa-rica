@@ -1,0 +1,18 @@
+{
+  "sugerido": true,
+  "observacao": "Valores sugeridos pelo app, para o dono confirmar: comissão, brinde por compra, raio de entrega padrão e o saldo da demonstração.",
+  "comissaoPercentual": 8,
+  "comissaoSobreFrete": false,
+  "brindePorCompra": 10,
+  "brindeValidadeDias": 30,
+  "raioDeEntregaPadraoKm": 10,
+  "demonstracao": {
+    "tijolosComprados": 500,
+    "tijolosGratis": 50
+  },
+  "textos": {
+    "soComprados": "Só Tijolos comprados pagam produto de loja. Os grátis do mês e os de brinde são para usar no app.",
+    "demonstracao": "Demonstração: nenhum dinheiro passa pelo app. As lojas são de exemplo e o saldo é de mentira.",
+    "dinheiro": "Com dinheiro de verdade, quem guarda o valor e repassa à loja é um provedor de pagamento autorizado, nunca o app."
+  }
+}

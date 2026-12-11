@@ -22,6 +22,10 @@
 //   nada sai do aparelho. A marca fica na chave local CHAVE_DO_TESTE_DO_ESPACO (fora do banco do app) e vale até
 //   "Desligar o teste" nas Configurações. O arquivo publicado continua com as duas chaves em false, e o link de teste
 //   não é rota nem aparece em tela nenhuma.
+// - loja: true → a Loja do app aparece (comprar material com Tijolos do app ou Pix, "Sou loja"), em DEMONSTRAÇÃO nesta
+//   versão sem servidor; ausente ou false → some do app (decisão do dono, 11/12/2026). O link de teste "#teste-loja" liga
+//   a loja só no aparelho que abrir (js/app.js grava a marca local e chama ligarPorTeste; este arquivo não lê o
+//   armazenamento do navegador).
 // Só entra endereço que começa com https:// (o resto vale como ausente).
 // Arquivo ausente ou quebrado vale como o padrão: sem código, sem conta inicial, sem liberação, sem links, sem 3D e sem a rede.
 
@@ -31,10 +35,10 @@ export const MINIMO_DE_ITERACOES_DA_LIBERACAO = 600000;
 const HEX = /^(?:[0-9a-f]{2})+$/;
 
 /** O padrão do repositório: abre sem código, pede só o nome e não libera pagamento. */
-export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false, rede: false, comunidade: false, mostrarExemplos: false });
+export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false, rede: false, comunidade: false, mostrarExemplos: false, loja: false });
 
 /** As partes do app com chave na instalação (fora do MVP: desligadas no padrão). */
-export const PARTES_COM_CHAVE = Object.freeze(['planta3d', 'rede', 'comunidade']);
+export const PARTES_COM_CHAVE = Object.freeze(['planta3d', 'rede', 'comunidade', 'loja']);
 
 /** O endereço começa com o esquema seguro e um servidor logo depois. */
 const COMECO_SEGURO = /^https:\/\/[^/]/;
@@ -78,7 +82,7 @@ function lerLiberacao(bruto) {
  * Confere o que veio do arquivo e devolve só o que o app entende. Nunca falha.
  * @param {any} bruto conteúdo de dados/instalacao.json (ou qualquer outra coisa)
  * @returns {{acessoPorCodigo: boolean, contaInicial: {nome: string}|null, liberacao: {sal: string, iteracoes: number, resultado: string}|null,
- *   linkComIA: string|null, linkDoApp: string|null, planta3d: boolean, rede: boolean}}
+ *   linkComIA: string|null, linkDoApp: string|null, planta3d: boolean, rede: boolean, loja: boolean}}
  */
 export function normalizarInstalacao(bruto) {
   if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return INSTALACAO_PADRAO;
@@ -92,6 +96,7 @@ export function normalizarInstalacao(bruto) {
     rede: bruto.rede === true,
     comunidade: bruto.comunidade === true,
     mostrarExemplos: bruto.mostrarExemplos === true,
+    loja: bruto.loja === true,
   });
 }
 
@@ -166,6 +171,25 @@ export function comOTesteDoEspaco(instalacao, ligado = testeDoEspacoLigado()) {
 let pronta = null;
 let lida = null;
 
+// Partes ligadas só neste aparelho pelo link de teste (a loja: "#teste-loja"). Quem liga é js/app.js, pela marca local.
+const ligadasPorTeste = new Set();
+
+/**
+ * Liga (ou desliga) uma parte só neste aparelho, pelo link de teste. Só vale para a loja.
+ * @param {string} parte
+ * @param {boolean} ligada
+ */
+export function ligarPorTeste(parte, ligada) {
+  if (parte !== 'loja') return;
+  if (ligada) ligadasPorTeste.add(parte);
+  else ligadasPorTeste.delete(parte);
+}
+
+/** A parte está ligada pelo link de teste neste aparelho? */
+export function ligadaPorTeste(parte) {
+  return ligadasPorTeste.has(parte);
+}
+
 /**
  * A parte do app está ligada nesta instalação? Parte sem chave: sempre. Antes de ler o arquivo (ou sem ele), vale o
  * padrão (desligada). O app lê a instalação antes de abrir qualquer tela (js/app.js, navegar).
@@ -174,6 +198,7 @@ let lida = null;
  */
 export function parteLigada(parte, instalacao = lida || INSTALACAO_PADRAO) {
   if (!PARTES_COM_CHAVE.includes(parte)) return true;
+  if (ligadasPorTeste.has(parte)) return true;
   return Boolean(instalacao && instalacao[parte] === true);
 }
 

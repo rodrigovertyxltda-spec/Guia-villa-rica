@@ -1,0 +1,79 @@
+{
+  "exemplo": true,
+  "aviso": "Lojas inventadas para a demonstração da Loja do app: não são empresas reais, não têm telefone nem endereço e aparecem em qualquer cidade.",
+  "lojas": [
+    {
+      "id": "lojaexemplodeposito",
+      "nome": "Depósito de exemplo",
+      "cidade": "",
+      "uf": "",
+      "todasAsCidades": true,
+      "categorias": ["material", "hidraulico", "eletrico"],
+      "entrega": { "propria": true, "raioKm": 10, "bairros": [] },
+      "retirada": true,
+      "frete": 3000,
+      "pedidoMinimo": 5000,
+      "prazoDias": 1,
+      "exemplo": true,
+      "itens": [
+        { "id": "d01", "nome": "Cimento CP II saco de 50 kg", "categoria": "material", "unidade": "saco", "preco": 3890, "quantidade": 400 },
+        { "id": "d02", "nome": "Areia média lavada", "categoria": "material", "unidade": "m³", "preco": 14500, "quantidade": 60 },
+        { "id": "d03", "nome": "Brita 1", "categoria": "material", "unidade": "m³", "preco": 16000, "quantidade": 40 },
+        { "id": "d04", "nome": "Cal hidratada saco de 20 kg", "categoria": "material", "unidade": "saco", "preco": 1690, "quantidade": 200 },
+        { "id": "d05", "nome": "Bloco cerâmico de vedação 9x19x19", "categoria": "material", "unidade": "un", "preco": 120, "quantidade": 20000 },
+        { "id": "d06", "nome": "Aço para armadura CA-50", "categoria": "material", "unidade": "kg", "preco": 890, "quantidade": 3000 },
+        { "id": "d07", "nome": "Tubo de PVC para água 25 mm", "categoria": "hidraulico", "unidade": "m", "preco": 520, "quantidade": 600 },
+        { "id": "d08", "nome": "Tubo de PVC para esgoto 100 mm", "categoria": "hidraulico", "unidade": "m", "preco": 1450, "quantidade": 300 },
+        { "id": "d09", "nome": "Registro de gaveta 3/4", "categoria": "hidraulico", "unidade": "un", "preco": 4290, "quantidade": 50 },
+        { "id": "d10", "nome": "Cabo elétrico flexível 2,5 mm", "categoria": "eletrico", "unidade": "m", "preco": 290, "quantidade": 2000 },
+        { "id": "d11", "nome": "Disjuntor 20 A", "categoria": "eletrico", "unidade": "un", "preco": 1890, "quantidade": 80 },
+        { "id": "d12", "nome": "Eletroduto corrugado 3/4", "categoria": "eletrico", "unidade": "m", "preco": 180, "quantidade": 1500 },
+        { "id": "d13", "nome": "Prego 18x27", "categoria": "material", "unidade": "kg", "preco": 2290, "quantidade": 0, "acabou": true }
+      ]
+    },
+    {
+      "id": "lojaexemploacabamento",
+      "nome": "Casa de acabamento de exemplo",
+      "cidade": "",
+      "uf": "",
+      "todasAsCidades": true,
+      "categorias": ["acabamento", "ferramenta", "material"],
+      "entrega": { "propria": true, "raioKm": 15, "bairros": [] },
+      "retirada": true,
+      "frete": 4500,
+      "pedidoMinimo": 0,
+      "prazoDias": 2,
+      "exemplo": true,
+      "itens": [
+        { "id": "a01", "nome": "Cimento CP II saco de 50 kg", "categoria": "material", "unidade": "saco", "preco": 4190, "quantidade": 120 },
+        { "id": "a02", "nome": "Argamassa colante saco de 20 kg", "categoria": "acabamento", "unidade": "saco", "preco": 2290, "quantidade": 300 },
+        { "id": "a03", "nome": "Rejunte cinza", "categoria": "acabamento", "unidade": "kg", "preco": 690, "quantidade": 200 },
+        { "id": "a04", "nome": "Tinta acrílica branca", "categoria": "acabamento", "unidade": "L", "preco": 2190, "quantidade": 400 },
+        { "id": "a05", "nome": "Selador acrílico", "categoria": "acabamento", "unidade": "L", "preco": 1490, "quantidade": 200 },
+        { "id": "a06", "nome": "Piso cerâmico 60x60", "categoria": "acabamento", "unidade": "m²", "preco": 4990, "quantidade": 500 },
+        { "id": "a07", "nome": "Colher de pedreiro", "categoria": "ferramenta", "unidade": "un", "preco": 3490, "quantidade": 20 },
+        { "id": "a08", "nome": "Trena de 5 m", "categoria": "ferramenta", "unidade": "un", "preco": 2990, "quantidade": 15 }
+      ]
+    },
+    {
+      "id": "lojaexemploeletro",
+      "nome": "Eletro de exemplo",
+      "cidade": "",
+      "uf": "",
+      "todasAsCidades": true,
+      "categorias": ["eletrodomestico", "eletrico"],
+      "entrega": { "propria": true, "raioKm": 30, "bairros": [] },
+      "retirada": true,
+      "frete": 0,
+      "pedidoMinimo": 0,
+      "prazoDias": 3,
+      "exemplo": true,
+      "itens": [
+        { "id": "e01", "nome": "Geladeira duas portas", "categoria": "eletrodomestico", "unidade": "un", "preco": 289900, "quantidade": 6, "garantia": "Garantia de 1 ano informada pela loja de exemplo." },
+        { "id": "e02", "nome": "Fogão de 4 bocas", "categoria": "eletrodomestico", "unidade": "un", "preco": 99900, "quantidade": 8, "garantia": "Garantia de 1 ano informada pela loja de exemplo." },
+        { "id": "e03", "nome": "Máquina de lavar 12 kg", "categoria": "eletrodomestico", "unidade": "un", "preco": 219900, "quantidade": 4, "garantia": "Garantia de 1 ano informada pela loja de exemplo." },
+        { "id": "e04", "nome": "Chuveiro elétrico", "categoria": "eletrico", "unidade": "un", "preco": 8990, "quantidade": 30, "garantia": "Garantia de 6 meses informada pela loja de exemplo." }
+      ]
+    }
+  ]
+}

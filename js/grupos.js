@@ -45,6 +45,11 @@ export const GRUPOS = Object.freeze([
       f({ id: 'lista', nome: 'Lista de material', sub: 'Tudo o que a obra vai usar', icone: 'caderneta', sufixo: 'lista', palavras: ['lista de material', 'lista de materiais', 'lista da obra'] }),
       f({ id: 'lojas', nome: 'Lojas', sub: 'As lojas da obra e as indicadas', icone: 'deposito', sufixo: 'lojas', pode: ['verLoja', 'indicarLoja'], palavras: ['lojas', 'loja', 'fornecedor', 'fornecedores'] }),
       f({ id: 'quantitativos', nome: 'Quantitativos', sub: 'Quantidades do projeto', icone: 'trena', sufixo: 'quantitativos', palavras: ['quantitativos', 'quantitativo', 'quantidades do projeto'] }),
+      // A Loja do app (decisão do dono, 11/12/2026): comprar com Tijolos do app ou Pix e o lado da loja. Da pessoa, com ou
+      // sem obra. Só com a chave 'loja' da instalação ligada (ou o link de teste "#teste-loja" neste aparelho).
+      f({ id: 'comprar-material', nome: 'Comprar material', sub: 'Lojas da cidade, com Tijolos ou Pix', icone: 'sacolaDeCompras', rota: 'loja', parte: 'loja', rede: true, palavras: ['comprar material', 'comprar na loja', 'loja do app', 'comprar eletrodomestico'] }),
+      f({ id: 'pedidos-da-loja', nome: 'Meus pedidos na loja', sub: 'Acompanhar e dar o "Recebi"', icone: 'caixaComEtiqueta', rota: 'loja-pedidos', parte: 'loja', rede: true, palavras: ['meus pedidos na loja', 'pedidos na loja', 'acompanhar compra da loja'] }),
+      f({ id: 'sou-loja', nome: 'Sou loja', sub: 'Cadastro, estoque, pedidos e repasses', icone: 'balcaoDaLoja', rota: 'sou-loja', parte: 'loja', rede: true, palavras: ['sou loja', 'cadastrar minha loja', 'minha loja', 'estoque da loja', 'pedidos recebidos', 'meus repasses'] }),
       f({ id: 'quantidades-pela-planta', nome: 'Quantidades pela planta', sub: 'A lista de material pela planta escolhida', icone: 'plantaComRegua', sufixo: 'quantidades-pela-planta', pode: ['ajustarQuantidade'], palavras: ['quantidades pela planta', 'atualizar quantidades', 'recalcular pela planta'] }),
     ]),
   }),
@@ -215,13 +220,15 @@ const SIMBOLO_DO_TRECHO = Object.freeze([
   [/^\^(nova-obra|obras-nova)/, 'pa'],
   [/^\^convite-/, 'convite'],
   [/^\^tijolos/, 'tijolos'],
+  [/^\^sou-loja/, 'balcaoDaLoja'],
+  [/^\^loja-pedido/, 'caixaComEtiqueta'],
 ]);
 
 const SIMBOLO_DA_AREA = Object.freeze({
   obra: 'placaDeObra', compras: 'caminhao', mensagens: 'balao', fotos: 'filme', equipe: 'turma', revisoes: 'carimbo',
   pessoas: 'convite', fechamento: 'folhinha', fiscal: 'notaFiscal', documentos: 'pasta', vida: 'bandeira',
   tijolos: 'tijolos', casa: 'chaveDaCasa', projetos: 'prancha', guias: 'colher', consulta: 'lupa', cofre: 'cofreForte',
-  mais: 'balde', config: 'chaveDeBoca',
+  mais: 'balde', config: 'chaveDeBoca', loja: 'sacolaDeCompras',
 });
 
 let simboloDasFuncoes = null;

@@ -41,6 +41,10 @@ const SINONIMOS = Object.freeze({
   lojas: ['lojas', 'loja', 'fornecedor', 'fornecedores', 'deposito', 'depositos', 'loja de material', 'contato da loja', 'telefone da loja'],
   quantitativos: ['quantitativos', 'quantitativo', 'quantidades do projeto', 'levantamento de quantidades', 'quantidade do projeto'],
   'quantidades-pela-planta': ['quantidades pela planta', 'atualizar quantidades', 'atualizar as quantidades', 'recalcular pela planta', 'medir pela planta', 'atualizar a lista pela planta', 'quantidade de parede', 'quantidade de piso', 'metragem de parede', 'metragem de piso', 'quanto de parede', 'quanto de piso'],
+  // Loja do app (chave 'loja')
+  'comprar-material': ['comprar material', 'comprar na loja', 'comprar cimento', 'comprar areia', 'comprar bloco', 'comprar brita', 'comprar tinta', 'comprar piso', 'comprar fio', 'comprar cano', 'comprar geladeira', 'comprar fogao', 'comprar eletrodomestico', 'comprar a lista da obra', 'comprar a lista', 'comprar esta lista', 'comprar o material da obra', 'loja do app', 'carrinho', 'meu carrinho'],
+  'pedidos-da-loja': ['meus pedidos', 'meus pedidos na loja', 'pedidos na loja', 'minhas compras na loja', 'acompanhar compra', 'acompanhar a compra', 'cade minha compra', 'recebi a compra'],
+  'sou-loja': ['sou loja', 'tenho uma loja', 'cadastrar minha loja', 'cadastrar a minha loja', 'cadastro de loja', 'minha loja', 'vender no app', 'vender pelo app', 'estoque da loja', 'meu estoque', 'cadastrar estoque', 'pedidos recebidos', 'meus repasses', 'repasse da loja'],
   // Equipe
   equipe: ['ver a equipe', 'minha equipe', 'equipe da obra', 'pedreiro', 'pedreiros', 'servente', 'serventes', 'funcionarios', 'funcionario', 'trabalhadores', 'mao de obra', 'quem trabalha', 'turma da obra', 'pessoal da obra', 'empreiteiro', 'diarista', 'diaristas', 'ajudante', 'ajudantes', 'mestre de obras', 'meu pagamento', 'quanto vou receber', 'quanto tenho para receber', 'minha diaria', 'cheguei', 'marcar meu dia'],
   presencas: ['presenca', 'presencas', 'marcar presenca', 'quem veio', 'quem veio hoje', 'chamada', 'ponto', 'bater ponto', 'bater o ponto', 'folha de ponto', 'cartao de ponto', 'quem faltou', 'dias trabalhados', 'dia trabalhado', 'frequencia', 'marcar o dia do pessoal'],
@@ -370,6 +374,11 @@ export const COMANDOS = Object.freeze([
 // "sou profissional" e "sou pedreiro" levam ao cadastro de profissional ('sou-profissional'), que tem as mesmas frases.
 const SO_SEM_A_REDE = Object.freeze({ perfil: Object.freeze(['sou profissional', 'sou pedreiro']) });
 
+// Frases que são das Compras da obra só enquanto a Loja do app está desligada: com a chave 'loja' ligada, "meus pedidos"
+// abre os pedidos na loja ('pedidos-da-loja'), que tem a mesma frase. Com a loja desligada, 'cadastrar loja' continua
+// indicando a loja da obra (Lojas).
+const SO_SEM_A_LOJA = Object.freeze({ compras: Object.freeze(['meus pedidos']) });
+
 /**
  * O índice só com as funções ligadas nesta instalação (a Planta 3D e a rede de profissionais saem com a chave
  * desligada). Com a rede ligada, as frases de SO_SEM_A_REDE saem de "Meu perfil" (ficam com o cadastro de profissional).
@@ -378,8 +387,10 @@ const SO_SEM_A_REDE = Object.freeze({ perfil: Object.freeze(['sou profissional',
 export function comandosLigados(ligada) {
   const liga = typeof ligada === 'function' ? ligada : () => true;
   const comRede = liga('rede') === true;
+  const comLoja = liga('loja') === true;
   return COMANDOS.filter((c) => !c.parte || liga(c.parte)).map((c) => {
-    const tirar = comRede ? SO_SEM_A_REDE[c.chave] : null;
+    const tirar = [...(comRede && SO_SEM_A_REDE[c.chave] ? SO_SEM_A_REDE[c.chave] : []), ...(comLoja && SO_SEM_A_LOJA[c.chave] ? SO_SEM_A_LOJA[c.chave] : [])];
+    if (!tirar.length) return c;
     return tirar ? Object.freeze({ ...c, sinonimos: Object.freeze(c.sinonimos.filter((t) => !tirar.includes(t))) }) : c;
   });
 }

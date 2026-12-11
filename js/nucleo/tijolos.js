@@ -836,7 +836,8 @@ export function lotesDoMes(movimentos, diaDe = null) {
       // A reserva de consulta só com Tijolos do app pagos (soPagos): os grátis do mês ficam de fora.
       const soPagos = ehReservaSoPaga(m);
       if (TIPOS_DA_RESERVA.includes(m.tipo)) reservas.add(m.id);
-      const abertos = [...lotes.values()].filter((l) => !l.venceu && l.resto > 0 && (!ehDia(dia) || l.vence >= dia) && (!soPagos || l.tipo !== 'gratis')).sort(emOrdemDeVencimento);
+      // Compra na loja (js/nucleo/loja.js): sai só dos comprados, nunca de um lote do mês (grátis, brinde ou plano).
+      const abertos = m.soComprados === true ? [] : [...lotes.values()].filter((l) => !l.venceu && l.resto > 0 && (!ehDia(dia) || l.vence >= dia) && (!soPagos || l.tipo !== 'gratis')).sort(emOrdemDeVencimento);
       let falta = -q;
       const partes = [];
       for (const lote of abertos) {
@@ -1203,6 +1204,8 @@ export function movimento(m) {
   if (m.venceuDe) pronto.venceuDe = String(m.venceuDe);
   // Reserva de consulta (Marco 6): só com Tijolos do app pagos; a vaga do profissional que ela segura.
   if (m.soPagos === true) pronto.soPagos = true;
+  // Compra na loja (js/nucleo/loja.js): o gasto sai só dos Tijolos do app comprados.
+  if (m.soComprados === true) pronto.soComprados = true;
   if (m.vaga) pronto.vaga = String(m.vaga);
   // Acerto da reserva: a reserva acertada (no gasto que a consome) e quanto dela virou gasto.
   if (m.reservaDe) pronto.reservaDe = String(m.reservaDe);

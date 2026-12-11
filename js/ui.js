@@ -375,6 +375,26 @@ const DESENHOS = Object.freeze({
     sl: '<path d="M6.4 17.2v1.8M10.2 17.2v1.8M14 17.2v1.8M17.8 17.2v1.8"/>',
   }),
 
+  // Loja do app (decisão do dono, 11/12/2026; só com a chave 'loja' da instalação ligada ou o link de teste).
+  sacolaDeCompras: s('material', 'funcao', { // Comprar material: a sacola com as alças e a etiqueta de preço
+    s: '<path d="M8.4 7.4V6a3.6 3.6 0 0 1 7.2 0v1.4"/>',
+    fs: '<path d="M4.2 7.4h15.6l-1.2 13.2a1 1 0 0 1-1 .9H6.4a1 1 0 0 1-1-.9z"/>',
+    xs: '<path d="M9.4 11.6h5.2l1.6 1.8-1.6 1.8H9.4z"/>',
+    k: '<circle cx="10.8" cy="13.4" r=".8"/>',
+  }),
+  balcaoDaLoja: s('material', 'funcao', { // Sou loja: o balcão com a caixa registradora em cima
+    fs: '<rect x="2.6" y="12.4" width="18.8" height="8.8" rx="1"/>',
+    xs: '<path d="M11.4 5.2h8.2v7.2h-8.2z"/>',
+    d: '<rect x="12.8" y="6.6" width="5.4" height="2.4" rx=".4"/>',
+    si: '<path d="M2.6 15.6h18.8M7 15.6v5.6"/>',
+    s: '<path d="M4.6 12.4V9.6h4.4v2.8"/>',
+  }),
+  caixaComEtiqueta: s('material', 'funcao', { // Meus pedidos na loja: a caixa fechada com a etiqueta do pedido
+    fs: '<path d="M3 7.6L12 3.4l9 4.2v9.2L12 21l-9-4.2z"/>',
+    si: '<path d="M3 7.6l9 4.2 9-4.2M12 11.8V21"/>',
+    xs: '<rect x="14.2" y="12.2" width="4.6" height="3.4" rx=".6"/>',
+  }),
+
   // Equipe.
   turma: s('equipe', 'funcao', { // Equipe: duas pessoas, a da frente de capacete
     fs: '<circle cx="17.2" cy="7.6" r="2.6"/><path d="M15 17.6c.3-3 1.2-4.6 2.2-4.6 1.8 0 3.2 1.6 3.6 4.6z"/><circle cx="9" cy="10.2" r="3.2"/><path d="M2.4 21.4c.5-4 3.1-6.2 6.6-6.2s6.1 2.2 6.6 6.2z"/>',

@@ -1,0 +1,312 @@
+// A Loja do app, o lado da loja ("Sou loja"): cadastro curto, estoque (um por um, colando a lista, edição rápida e
+// "acabou"), pedidos recebidos (confirmar, mudar a quantidade, recusar, separar, saiu para entrega ou pronto para
+// retirar, entregue) e o extrato de repasses (venda, comissão, a receber), tudo em DEMONSTRAÇÃO.
+// O endereço da entrega só aparece no pedido desta loja.
+
+import * as servico from '../../servicos/loja.js';
+import * as regras from '../../nucleo/loja.js';
+import { UFS } from '../../nucleo/modelo.js';
+import { html, botao, vazio, secao, lista, campo, aviso, confirmar, numero, cartao, nota, escolherArquivo, reduzirImagem } from '../../ui.js';
+import {
+  ROTAS, base, preco, recadoDaDemonstracao, etiquetaDaSituacao, linhaDoTempo, itensDoPedido, contasDoPedido, rotaDoRecebido,
+  formularioDoAjuste, quantidadesDoAjuste, TEXTO_DO_MOTIVO,
+} from './comum.js';
+
+function contaDe(ctx) {
+  return ctx.conta ? ctx.conta.id : null;
+}
+
+function semConta() {
+  return vazio({ icone: 'balcaoDaLoja', titulo: 'Entre na sua conta para cadastrar a loja', acoes: botao({ rotulo: 'Entrar', href: '#entrar' }) });
+}
+
+function semLoja() {
+  return vazio({ icone: 'balcaoDaLoja', titulo: 'Cadastre a loja primeiro', texto: 'Leva um minuto: nome, cidade e o que vende.', acoes: botao({ rotulo: 'Cadastrar minha loja', href: `#${ROTAS.cadastro}` }) });
+}
+
+/** 'sou-loja': o resumo da loja (ou o convite para cadastrar). */
+export async function renderSouLoja(ctx) {
+  const conta = contaDe(ctx);
+  if (!conta) return semConta();
+  const { config, valor } = await base();
+  const minha = servico.minhaLoja(conta);
+  if (!minha) {
+    return html`<div class="pilha loja" data-sou-loja="">
+      ${recadoDaDemonstracao(config)}
+      ${vazio({ icone: 'balcaoDaLoja', titulo: 'Venda material e eletrodoméstico pelo app', texto: 'Cadastre a loja, ponha o estoque e receba os pedidos da sua cidade. O cliente paga com Tijolos ou Pix e a loja recebe o repasse.', acoes: botao({ rotulo: 'Cadastrar minha loja', href: `#${ROTAS.cadastro}`, dados: { 'cadastrar-loja': '' } }) })}
+    </div>`;
+  }
+  const pedidos = servico.pedidosDaLoja(minha.id);
+  const novos = pedidos.filter((p) => p.situacao === 'novo').length;
+  const r = await servico.repasses(minha.id);
+  return html`<div class="pilha loja" data-sou-loja="${minha.id}">
+    ${recadoDaDemonstracao(config)}
+    ${cartao({ icone: 'balcaoDaLoja', titulo: minha.nome, sub: `${minha.cidade} - ${minha.uf} · ${minha.categorias.map(regras.nomeDaCategoria).join(', ')}` })}
+    ${lista([
+      { titulo: 'Estoque', sub: `${(minha.itens || []).length} produto(s)`, icone: 'caderneta', href: `#${ROTAS.estoque}`, dados: { 'ir-estoque': '' } },
+      { titulo: 'Pedidos recebidos', sub: novos ? `${novos} novo(s) esperando` : `${pedidos.length} pedido(s)`, icone: 'caixaComEtiqueta', href: `#${ROTAS.recebidos}` },
+      { titulo: 'Repasses', sub: `A receber: ${regras.textoDoPreco(r.liberado + r.aguardando, valor)}`, icone: 'cofrinho', href: `#${ROTAS.repasses}` },
+      { titulo: 'Cadastro da loja', sub: 'Entrega, frete, pedido mínimo e prazo', icone: 'lapis', href: `#${ROTAS.cadastro}` },
+    ])}
+  </div>`;
+}
+
+/** 'sou-loja-cadastro' */
+export async function renderCadastro(ctx) {
+  const conta = contaDe(ctx);
+  if (!conta) return semConta();
+  const { config } = await base();
+  const atual = servico.minhaLoja(conta);
+  const v = atual || { nome: '', cidade: '', uf: '', categorias: [], entrega: { propria: true, raioKm: config.raioDeEntregaPadraoKm, bairros: [] }, retirada: true, frete: 0, pedidoMinimo: 0, prazoDias: 1 };
+  const reais = (c) => (c ? (c / 100).toFixed(2).replace('.', ',') : '');
+  ctx.mostrar(html`<div class="pilha loja" data-cadastro-da-loja>
+    ${recadoDaDemonstracao(config)}
+    <form class="pilha" data-acao="salvar-loja" novalidate>
+      ${campo({ nome: 'nome', rotulo: 'Nome da loja', valor: v.nome, maximo: 80 })}
+      <div class="lado">
+        ${campo({ nome: 'cidade', rotulo: 'Cidade', valor: v.cidade, maximo: 80 })}
+        ${campo({ nome: 'uf', rotulo: 'Estado', tipo: 'select', valor: v.uf, opcoes: [{ valor: '', rotulo: 'Escolha' }, ...UFS.map((u) => ({ valor: u, rotulo: u }))] })}
+      </div>
+      <fieldset class="pilha-p">
+        <legend class="campo-rotulo">O que vende</legend>
+        ${regras.CATEGORIAS.map((c) => campo({ tipo: 'checkbox', nome: `cat-${c.id}`, rotulo: c.nome, marcado: v.categorias.includes(c.id) }))}
+      </fieldset>
+      ${campo({ nome: 'entregaPropria', rotulo: 'A loja entrega?', tipo: 'select', valor: v.entrega.propria ? 'sim' : 'nao', opcoes: [{ valor: 'sim', rotulo: 'Sim, entrega própria' }, { valor: 'nao', rotulo: 'Não, só retirada' }] })}
+      ${campo({ nome: 'raioKm', rotulo: 'Entrega até quantos km', tipo: 'number', modo: 'decimal', valor: v.entrega.raioKm ?? '', dica: `Sugestão: ${config.raioDeEntregaPadraoKm} km.` })}
+      ${campo({ nome: 'bairros', rotulo: 'Ou só nestes bairros (separe com vírgula)', valor: (v.entrega.bairros || []).join(', ') })}
+      ${campo({ nome: 'frete', rotulo: 'Frete (R$)', modo: 'decimal', valor: reais(v.frete) })}
+      ${campo({ nome: 'pedidoMinimo', rotulo: 'Pedido mínimo (R$)', modo: 'decimal', valor: reais(v.pedidoMinimo) })}
+      ${campo({ nome: 'prazoDias', rotulo: 'Prazo de entrega (dias)', tipo: 'number', modo: 'numeric', valor: String(v.prazoDias) })}
+      ${campo({ tipo: 'checkbox', nome: 'retirada', rotulo: 'Dá para retirar na loja', marcado: v.retirada !== false })}
+      <p class="campo-erro" data-erro-da-loja role="alert" hidden></p>
+      ${botao({ rotulo: atual ? 'Salvar' : 'Cadastrar a loja', envia: true, icone: 'certo', largo: true })}
+    </form>
+  </div>`);
+  ctx.acoes({
+    'salvar-loja': async (_f, _e, valores) => {
+      const r = await servico.salvarLoja(conta, {
+        ...valores,
+        categorias: regras.CATEGORIAS.filter((c) => valores[`cat-${c.id}`]).map((c) => c.id),
+        retirada: valores.retirada === true,
+      });
+      if (!r.ok) {
+        const erro = ctx.raiz.querySelector('[data-erro-da-loja]');
+        erro.textContent = Object.values(r.erros).join(' ');
+        erro.hidden = false;
+        return;
+      }
+      aviso(atual ? 'Cadastro salvo.' : 'Loja cadastrada. Agora ponha o estoque.', { tipo: 'ok' });
+      ctx.ir(atual ? ROTAS.souLoja : ROTAS.estoque);
+    },
+  });
+  return undefined;
+}
+
+/** 'sou-loja-estoque' */
+export async function renderEstoque(ctx) {
+  const conta = contaDe(ctx);
+  if (!conta) return semConta();
+  const { config, valor } = await base();
+  const minha = servico.minhaLoja(conta);
+  if (!minha) return semLoja();
+  let foto = null;
+  const itens = minha.itens || [];
+  const reais = (c) => (c / 100).toFixed(2).replace('.', ',');
+  ctx.mostrar(html`<div class="pilha loja" data-estoque="${itens.length}">
+    ${recadoDaDemonstracao(config)}
+    ${botao({ rotulo: 'Colar uma lista de produtos', href: `#${ROTAS.importar}`, tipo: 'secundario', icone: 'copiar', largo: true, dados: { 'colar-lista': '' } })}
+    <details class="recolhe">
+      <summary>Pôr um produto</summary>
+      <form class="pilha recolhe-corpo" data-acao="por-item" novalidate>
+        ${campo({ nome: 'nome', rotulo: 'Produto', maximo: 120 })}
+        <div class="lado">
+          ${campo({ nome: 'unidade', rotulo: 'Unidade', exemplo: 'saco, un, m' })}
+          ${campo({ nome: 'preco', rotulo: 'Preço (R$)', modo: 'decimal' })}
+        </div>
+        ${campo({ nome: 'quantidade', rotulo: 'Quantidade em estoque', tipo: 'number', modo: 'decimal' })}
+        ${campo({ nome: 'categoria', rotulo: 'Categoria', tipo: 'select', valor: '', opcoes: [{ valor: '', rotulo: 'Pelo nome' }, ...regras.CATEGORIAS.map((c) => ({ valor: c.id, rotulo: c.nome }))] })}
+        ${campo({ nome: 'garantia', rotulo: 'Garantia (se tiver)', maximo: 200, exemplo: 'Ex.: 1 ano' })}
+        ${botao({ rotulo: 'Pôr foto (se quiser)', acao: 'foto', tipo: 'texto', icone: 'camera' })}
+        <p class="campo-erro" data-erro-do-item role="alert" hidden></p>
+        ${botao({ rotulo: 'Pôr no estoque', envia: true, tipo: 'secundario', largo: true })}
+      </form>
+    </details>
+    ${itens.length ? html`<ul class="loja-estoque">${itens.map((i) => html`<li class="loja-item-do-estoque" data-item-do-estoque="${i.id}">
+      <p><strong>${i.nome}</strong> <span class="mudo pequeno">${i.unidade} · ${regras.nomeDaCategoria(i.categoria)} · ${preco(i.preco, valor)}</span>${i.acabou ? html` <span data-acabou>${' '}acabou</span>` : ''}</p>
+      <form class="lado loja-edicao-rapida" data-acao="mudar-item" data-item="${i.id}" novalidate>
+        ${campo({ nome: 'preco', rotulo: 'Preço (R$)', modo: 'decimal', valor: reais(i.preco) })}
+        ${campo({ nome: 'quantidade', rotulo: 'Estoque', tipo: 'number', modo: 'decimal', valor: String(i.quantidade) })}
+        ${botao({ rotulo: 'Salvar', envia: true, tipo: 'secundario' })}
+      </form>
+      <div class="lado">
+        ${botao({ rotulo: i.acabou ? 'Voltou ao estoque' : 'Acabou', acao: 'acabou', tipo: 'texto', dados: { item: i.id, acabou: i.acabou ? 'nao' : 'sim' } })}
+        ${botao({ rotulo: 'Tirar', acao: 'tirar', tipo: 'texto', icone: 'lixeira', dados: { item: i.id } })}
+      </div>
+    </li>`)}</ul>` : nota({ tipo: 'info', texto: 'Nenhum produto ainda. Cole a lista ou ponha um por um.' })}
+  </div>`);
+  ctx.acoes({
+    foto: async () => {
+      const arquivo = await escolherArquivo({ aceita: 'image/*' });
+      if (!arquivo) return;
+      const pequena = await reduzirImagem(arquivo, { maximo: 240, qualidade: 0.7 });
+      foto = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => ok(null); r.readAsDataURL(pequena); });
+      aviso(foto ? 'Foto escolhida.' : 'Não deu para ler a foto.', { tipo: foto ? 'ok' : 'erro' });
+    },
+    'por-item': (_f, _e, v) => {
+      const r = regras.validarItem({ ...v, categoria: v.categoria || undefined, foto });
+      if (!r.ok) {
+        const erro = ctx.raiz.querySelector('[data-erro-do-item]');
+        erro.textContent = r.erros.join(' ');
+        erro.hidden = false;
+        return;
+      }
+      servico.porNoEstoque(conta, [r.item]);
+      aviso('Produto no estoque.', { tipo: 'ok' });
+      ctx.atualizar();
+    },
+    'mudar-item': (form, _e, v) => {
+      const r = servico.mudarItem(conta, form.dataset.item, { preco: v.preco, quantidade: v.quantidade, acabou: Number(String(v.quantidade).replace(',', '.')) === 0 });
+      aviso(r.ok ? 'Salvo.' : r.erro, { tipo: r.ok ? 'ok' : 'erro' });
+      if (r.ok) ctx.atualizar();
+    },
+    acabou: (el) => {
+      const item = itens.find((i) => i.id === el.dataset.item);
+      const voltou = el.dataset.acabou === 'nao';
+      servico.mudarItem(conta, el.dataset.item, { acabou: !voltou, quantidade: voltou && item && !(item.quantidade > 0) ? 1 : item.quantidade });
+      ctx.atualizar();
+    },
+    tirar: async (el) => {
+      if (!(await confirmar({ titulo: 'Tirar do estoque?', sim: 'Tirar', nao: 'Voltar' }))) return;
+      servico.tirarItem(conta, el.dataset.item);
+      ctx.atualizar();
+    },
+  });
+  return undefined;
+}
+
+/** 'sou-loja-importar': colar a lista do estoque. */
+export async function renderImportar(ctx) {
+  const conta = contaDe(ctx);
+  if (!conta) return semConta();
+  const { config, valor } = await base();
+  if (!servico.minhaLoja(conta)) return semLoja();
+  let lidos = null;
+  ctx.mostrar(html`<div class="pilha loja" data-importar-estoque>
+    ${recadoDaDemonstracao(config)}
+    <p class="mudo">Uma linha por produto: <strong>nome; unidade; preço; quantidade</strong>. Dá para pôr a categoria no fim.</p>
+    <p class="mudo pequeno">Ex.: cimento 50kg; saco; 38,90; 120</p>
+    <form class="pilha" data-acao="ler-lista" novalidate>
+      ${campo({ nome: 'texto', rotulo: 'A lista', tipo: 'textarea', linhas: 8, maximo: 100000 })}
+      ${botao({ rotulo: 'Ler a lista', envia: true, tipo: 'secundario', largo: true })}
+    </form>
+    <div data-parte="previa"></div>
+  </div>`);
+  const previa = () => ctx.raiz.querySelector('[data-parte="previa"]');
+  ctx.acoes({
+    'ler-lista': (_f, _e, v) => {
+      lidos = regras.importarEstoque(v.texto);
+      previa().innerHTML = html`<div class="pilha" data-lidos="${lidos.itens.length}" data-erros="${lidos.erros.length}">
+        ${lidos.itens.length ? secao(`${lidos.itens.length} produto(s) lidos`, lista(lidos.itens.map((i) => ({ titulo: i.nome, sub: `${i.unidade} · ${regras.nomeDaCategoria(i.categoria)} · estoque ${numero(i.quantidade)}`, lado: regras.textoDoPreco(i.preco, valor) })))) : ''}
+        ${lidos.erros.length ? secao('Não deu para ler', lista(lidos.erros.map((e) => ({ titulo: `Linha ${e.linha}: ${e.texto}`, sub: e.motivo })))) : ''}
+        ${lidos.itens.length ? botao({ rotulo: 'Pôr no estoque', acao: 'confirmar-lista', icone: 'certo', largo: true }) : ''}
+      </div>`.toString();
+    },
+    'confirmar-lista': () => {
+      if (!lidos || !lidos.itens.length) return;
+      servico.porNoEstoque(conta, lidos.itens);
+      aviso(`${lidos.itens.length} produto(s) no estoque.`, { tipo: 'ok' });
+      ctx.ir(ROTAS.estoque);
+    },
+  });
+  return undefined;
+}
+
+/** 'sou-loja-pedidos': os pedidos recebidos. */
+export async function renderRecebidos(ctx) {
+  const conta = contaDe(ctx);
+  if (!conta) return semConta();
+  const { config, valor } = await base();
+  const minha = servico.minhaLoja(conta);
+  if (!minha) return semLoja();
+  const pedidos = servico.pedidosDaLoja(minha.id);
+  return html`<div class="pilha loja" data-pedidos-recebidos="${pedidos.length}">
+    ${recadoDaDemonstracao(config)}
+    ${pedidos.length ? lista(pedidos.map((p) => ({
+      titulo: `${p.itens.length} produto(s) · ${p.entrega.tipo === 'entrega' ? 'entrega' : 'retirada'}`,
+      sub: regras.NOMES_DAS_SITUACOES[p.situacao],
+      lado: regras.textoDoPreco(regras.totalDoPedido(p), valor),
+      icone: 'caixaComEtiqueta',
+      href: `#${rotaDoRecebido(p.id)}`,
+      dados: { recebido: p.id },
+    }))) : vazio({ icone: 'caixaComEtiqueta', titulo: 'Nenhum pedido ainda', texto: 'Os pedidos dos clientes da sua cidade aparecem aqui.', acoes: botao({ rotulo: 'Ver o estoque', href: `#${ROTAS.estoque}`, tipo: 'secundario' }) })}
+  </div>`;
+}
+
+/** 'sou-loja-pedido-<id>': um pedido recebido, com as ações da loja. */
+export async function renderRecebido(ctx, id) {
+  const conta = contaDe(ctx);
+  if (!conta) return semConta();
+  const { config, valor } = await base();
+  const minha = servico.minhaLoja(conta);
+  const pedido = servico.pedido(id);
+  if (!minha || !pedido || pedido.loja !== minha.id) return vazio({ icone: 'caixaComEtiqueta', titulo: 'Pedido não encontrado', acoes: botao({ rotulo: 'Pedidos recebidos', href: `#${ROTAS.recebidos}` }) });
+  const acoes = regras.acoesPossiveis(pedido, 'loja');
+  const repasse = regras.repasseDoPedido(pedido, config);
+  ctx.mostrar(html`<div class="pilha loja" data-pedido-recebido="${pedido.id}">
+    ${recadoDaDemonstracao(config)}
+    <p>${etiquetaDaSituacao(pedido)}</p>
+    ${pedido.problema && pedido.problema.situacao === 'aberto' ? nota({ tipo: 'alerta', titulo: 'O cliente avisou um problema.', texto: pedido.problema.texto }) : ''}
+    ${secao('Itens', itensDoPedido(pedido, valor))}
+    ${contasDoPedido(pedido, valor)}
+    <p class="mudo pequeno" data-endereco-da-entrega>${pedido.entrega.tipo === 'entrega' ? html`Entregar em: ${pedido.entrega.endereco}` : 'O cliente retira na loja.'}</p>
+    <p class="mudo pequeno" data-repasse="${repasse.aReceber}">Repasse: ${regras.textoDoPreco(repasse.aReceber, valor)} (venda ${regras.textoDoPreco(repasse.venda, valor)} menos comissão ${regras.textoDoPreco(repasse.comissao, valor)}) · ${regras.NOMES_DO_REPASSE[repasse.situacao]}.</p>
+    ${secao('Andamento', linhaDoTempo(pedido))}
+    <div class="pilha-p" data-acoes-da-loja>
+      ${acoes.filter((a) => a !== 'ajustar').map((a, i) => botao({ rotulo: regras.NOMES_DAS_ACOES[a], acao: 'loja-faz', dados: { faz: a }, tipo: a === 'recusar' ? 'perigo' : (i === 0 ? 'primario' : 'secundario'), largo: true }))}
+      ${acoes.includes('ajustar') ? formularioDoAjuste(pedido) : ''}
+    </div>
+  </div>`);
+  const agir = async (acao, extra = {}) => {
+    const r = await servico.agir(pedido.id, acao, { quem: 'loja', ...extra });
+    if (!r.ok) {
+      aviso(TEXTO_DO_MOTIVO[r.motivo] || 'Não deu certo. Tente de novo.', { tipo: 'erro' });
+      return;
+    }
+    aviso(acao === 'ajustar' ? 'Quantidade nova mandada ao cliente.' : 'Feito.', { tipo: 'ok' });
+    ctx.atualizar();
+  };
+  ctx.acoes({
+    'loja-faz': async (el) => {
+      if (el.dataset.faz === 'recusar' && !(await confirmar({ titulo: 'Recusar o pedido?', texto: 'Tudo o que o cliente pagou volta para ele.', sim: 'Recusar', nao: 'Voltar', perigo: true }))) return;
+      await agir(el.dataset.faz);
+    },
+    ajustar: (_f, _e, v) => agir('ajustar', { quantidades: quantidadesDoAjuste(pedido, v) }),
+  });
+  return undefined;
+}
+
+/** 'sou-loja-repasses' */
+export async function renderRepasses(ctx) {
+  const conta = contaDe(ctx);
+  if (!conta) return semConta();
+  const { config, valor } = await base();
+  const minha = servico.minhaLoja(conta);
+  if (!minha) return semLoja();
+  const r = await servico.repasses(minha.id);
+  return html`<div class="pilha loja" data-repasses>
+    ${recadoDaDemonstracao(config)}
+    <p class="mudo pequeno">${config.textos && config.textos.dinheiro}</p>
+    <div class="pilha-p loja-contas">
+      <p class="lado entre"><span class="mudo">Vendas</span><span data-vendas="${r.vendas}">${regras.textoDoPreco(r.vendas, valor)}</span></p>
+      <p class="lado entre"><span class="mudo">Comissão (${numero(config.comissaoPercentual)}%)</span><span data-comissao="${r.comissao}">${regras.textoDoPreco(r.comissao, valor)}</span></p>
+      <p class="lado entre"><strong>Liberado</strong><strong data-liberado="${r.liberado}">${regras.textoDoPreco(r.liberado, valor)}</strong></p>
+      <p class="lado entre"><span class="mudo">Esperando o "Recebi"</span><span data-aguardando="${r.aguardando}">${regras.textoDoPreco(r.aguardando, valor)}</span></p>
+    </div>
+    ${r.linhas.length ? lista(r.linhas.map((l) => ({
+      titulo: regras.textoDoPreco(l.aReceber, valor),
+      sub: `Venda ${regras.textoDoPreco(l.venda, valor)} · comissão ${regras.textoDoPreco(l.comissao, valor)} · ${regras.NOMES_DO_REPASSE[l.situacao]}`,
+      href: `#${rotaDoRecebido(l.pedido.id)}`,
+      icone: 'cofrinho',
+    }))) : html`<p class="mudo">Nenhuma venda ainda.</p>`}
+  </div>`;
+}

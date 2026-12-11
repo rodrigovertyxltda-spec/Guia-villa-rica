@@ -19,6 +19,7 @@ import {
   lerDaObra, gruposPorLocal, nomeCurtoDaEtapa, seloDePreco, semPermissaoDeValores, definirFiltrosDaLista, rotaDaObra,
 } from './comum.js';
 import { ladoComDuvida } from '../duvida.js';
+import { parteLigada } from '../../instalacao.js';
 
 const abaPorObra = new Map();
 
@@ -282,6 +283,7 @@ export async function renderOrcamento(ctx, obraId) {
     ${abas({ itens: [{ id: 'etapa', rotulo: 'Por etapa' }, { id: 'local', rotulo: 'Por local' }, { id: 'revisoes', rotulo: 'Revisões' }], ativa: aba, acao: 'aba' })}
     ${secao(aba === 'local' ? 'Por local' : (aba === 'revisoes' ? 'R00 e revisões aprovadas' : 'Por etapa'), corpo, ladoComDuvida(seloDasPartes, 'orcamento-previo', { rotulo: 'o orçamento' }))}
     ${botao({ rotulo: 'Ver planilha', href: `#${rotaDaObra(obraId, 'planilha')}`, icone: 'tabela', tipo: 'secundario', largo: true })}
+    ${parteLigada('loja') ? botao({ rotulo: 'Comprar esta lista', href: `#loja-lista-${obraId}-orcamento`, icone: 'sacolaDeCompras', tipo: 'secundario', largo: true, dados: { 'comprar-esta-lista': 'orcamento' } }) : ''}
     ${podeDetalhar ? botao({ rotulo: 'Detalhar a obra', href: `#${rotaDaObra(obraId, 'detalhar')}`, icone: 'balaoPergunta', tipo: 'secundario', largo: true, dados: { 'entrada-detalhar': '' } }) : ''}
     ${comoFunciona(html`<ul class="como-funciona-lista">
       <li>A faixa de custo varia só na parte estimada: de 85% a 120% dela.</li>

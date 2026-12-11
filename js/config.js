@@ -9,7 +9,8 @@ import * as backup from './backup.js';
 import * as marca from './marca.js';
 import { blocoDaIA, acoesDoOutroLink } from './telas/link-ia.js';
 import { entregarArquivo } from './compartilhar.js';
-import { estadoSemInternet, ir } from './app.js';
+import { estadoSemInternet, ir, testeDaLojaLigado, marcarTesteDaLoja } from './app.js';
+import { apagarDemonstracao } from './servicos/loja.js';
 import * as aparelho from './aparelho.js';
 import * as auth from './servicos/auth.js';
 import { parteLigada, testeDoEspacoLigado, ligarTesteDoEspaco, desligarTesteDoEspaco, lerInstalacao, CHAVE_DO_TESTE_DO_ESPACO } from './instalacao.js';
@@ -483,6 +484,12 @@ async function render(ctx) {
       </div>
     </details>
 
+    ${testeDaLojaLigado() ? ui.secao('Teste da loja', ui.cartao({
+      selos: ui.selo('exemplo', 'demonstração'),
+      conteudo: html`<p class="mudo">A Loja do app está ligada só neste aparelho, em demonstração. Desligar apaga as lojas, o estoque, os pedidos e o saldo da demonstração.</p>`,
+      rodape: ui.botao({ rotulo: 'Desligar o teste da loja', acao: 'desligar-teste-da-loja', tipo: 'secundario', icone: 'sacolaDeCompras' }),
+    }), undefined, 'sacolaDeCompras') : ''}
+
     ${ui.secao('Apagar', ui.cartao({
       conteudo: html`<p class="mudo">Apaga as obras, pessoas, fotos e notas deste app, neste aparelho.</p>`,
       rodape: ui.botao({ rotulo: 'Apagar os dados', acao: 'apagar', tipo: 'perigo', icone: 'lixeira' }),
@@ -502,6 +509,14 @@ async function render(ctx) {
     },
     exportar: () => fluxoExportar(),
     importar: () => fluxoImportar(),
+    'desligar-teste-da-loja': async () => {
+      const ok = await ui.confirmar({ titulo: 'Desligar o teste da loja?', texto: 'A loja some deste aparelho e os dados da demonstração saem. As compras que já entraram na obra continuam.', sim: 'Desligar', nao: 'Voltar' });
+      if (!ok) return;
+      apagarDemonstracao();
+      marcarTesteDaLoja(false);
+      ui.aviso('O teste da loja foi desligado.', { tipo: 'ok' });
+      ctx.atualizar();
+    },
     ...acoesDoOutroLink({ exportar: fluxoExportar }),
     apagar: async () => {
       if (await fluxoApagar()) ctx.ir('entrar');
