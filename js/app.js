@@ -7,7 +7,7 @@ import * as ui from './ui.js';
 import * as sessao from './sessao.js';
 import * as permissoes from './permissoes.js';
 import * as acesso from './acesso.js';
-import { lerInstalacao, parteLigada } from './instalacao.js';
+import { lerInstalacao, parteLigada, conferirLinkDeTeste, usarGuardaDoTeste } from './instalacao.js';
 import * as conteudo from './conteudo.js';
 import * as aparelho from './aparelho.js';
 import { entrarSoComNome } from './servicos/auth.js';
@@ -21,6 +21,10 @@ import { simboloDaRota } from './grupos.js';
 
 const { html } = ui;
 
+// O teste do espaço só neste aparelho (js/instalacao.js) guarda a marca dele pelas chaves locais do app. Fica aqui,
+// antes de qualquer leitura da instalação: js/instalacao.js não importa nada.
+usarGuardaDoTeste(dados.local);
+
 /** Valor de `exemplo` da rota de obra cuja marca "preço de exemplo" depende da obra aberta. */
 export const EXEMPLO_PELA_OBRA = 'obra';
 
@@ -30,7 +34,16 @@ export const AREAS = Object.freeze([
   'fechamento', 'fiscal', 'documentos', 'vida', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
   'fontes', 'estilos', 'detalhar', 'assistente', 'boas-vindas', 'perfil',
   'rede', 'consulta-online', 'profissional',
+  // O espaço da Comunidade: todas as rotas com parte 'comunidade'. Com a chave da instalação desligada o arquivo nem é
+  // carregado (AREAS_COM_CHAVE): nenhuma rota é registrada e o endereço dá a tela "não encontrada" do app.
+  'comunidade',
 ]);
+
+/**
+ * Áreas que só são carregadas com a parte ligada na instalação (área → parte de js/instalacao.js). Desligada, nada do
+ * arquivo é baixado nem roda (desenho da Comunidade, seções 2.8 e 2.10).
+ */
+export const AREAS_COM_CHAVE = Object.freeze({ comunidade: 'comunidade' });
 
 /** Abas da barra de baixo da obra. `areas`: arquivos de js/telas/ cujas rotas acendem a aba. */
 export const ABAS_DA_OBRA = Object.freeze([
@@ -235,10 +248,17 @@ function registrarBloco(area, def) {
   registro.blocos.push({ ...def, area, simulado: def.simulado === true, exemplo: marcaDeExemplo(def.exemplo) });
 }
 
+/** Carrega o arquivo de uma área; área com chave (AREAS_COM_CHAVE) só depois de ler a instalação, e só se ligada. */
+function importarArea({ area, caminho }) {
+  const parte = AREAS_COM_CHAVE[area];
+  if (!parte) return import(caminho);
+  return lerInstalacao().catch(() => null).then(() => (parteLigada(parte) ? import(caminho) : {}));
+}
+
 function carregarTelas() {
   if (!carregado) {
     const fontes = [...AREAS.map((a) => ({ area: a, caminho: `./telas/${a}.js` })), { area: 'config', caminho: './config.js' }];
-    carregado = Promise.allSettled(fontes.map((f) => import(f.caminho))).then((resultados) => {
+    carregado = Promise.allSettled(fontes.map((f) => importarArea(f))).then((resultados) => {
       resultados.forEach((r, i) => {
         const { area } = fontes[i];
         if (r.status !== 'fulfilled') {
@@ -992,8 +1012,12 @@ async function desenharCasca() {
     const chave = `${rota}|${perm.conta ? perm.conta.id : ''}`;
     if (barra.dataset.barraDe !== chave) {
       barra.innerHTML = '';
-      barra.className = 'barra barra-zap';
-      barra.setAttribute('aria-label', 'Escrever, falar, foto ou anexo');
+      // A barra do espaço da Comunidade (barra: 'comunidade'): a própria, de 5 botões; o nome "Navegação do …" quem põe
+      // é ela (js/telas/comunidade/casca.js, barraDoEspaco).
+      const doEspaco = def.barra === 'comunidade';
+      barra.className = doEspaco ? 'barra barra-comunidade' : 'barra barra-zap';
+      if (doEspaco) barra.removeAttribute('aria-label');
+      else barra.setAttribute('aria-label', 'Escrever, falar, foto ou anexo');
       barra.dataset.barraDe = chave;
       try {
         guardarFraseDaBarra(barra);
@@ -1246,7 +1270,15 @@ export async function iniciar() {
     'ver-como': () => abrirVerComo(),
     'sair-do-ver-como': () => sessao.sairDoVerComo(),
   });
-  window.addEventListener('hashchange', () => navegar());
+  window.addEventListener('hashchange', () => {
+    // O link de teste do espaço aberto com o app já na tela: a marca fica guardada neste aparelho e o app abre de
+    // novo, porque a instalação é lida uma vez por partida (js/instalacao.js, conferirLinkDeTeste).
+    if (conferirLinkDeTeste()) {
+      location.reload();
+      return;
+    }
+    navegar();
+  });
   dados.aoMudar(aoMudarDados);
   sessao.aoMudar(() => navegar({ manterRolagem: true }));
   const primeiraTela = navegar();

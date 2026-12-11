@@ -1,0 +1,632 @@
+/* Comunidade, parte 4: publicar (escolha do tipo, rascunhos, montar), revisar (conferência de cada foto, "Como vai
+   ficar") e o editor de foto. Celular primeiro (360 e 390 px, também com fonte grande); cor só pelas variáveis de
+   css/base.css, então os dois temas saem juntos; todo alvo de toque com 44 px ou mais. */
+
+/* ───────── escolher o tipo ───────── */
+.esp-publicar,
+.esp-montar,
+.esp-revisar,
+.esp-editar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+  min-width: 0;
+}
+.esp-tipos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+}
+.esp-tipo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e1);
+  height: 100%;
+  min-height: 132px;
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+  color: var(--texto);
+  text-decoration: none;
+}
+.esp-tipo:active { background: var(--painel-2); }
+.esp-tipo-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 14px;
+}
+.esp-tipo-icone .icone { width: 30px; height: 30px; }
+.esp-tipo-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.esp-tipo-linha {
+  color: var(--texto-2);
+  font-size: var(--letra-p);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+/* Fonte grande ou tela estreita: um cartão por linha, com o desenho do lado. */
+@media (max-width: 359px) {
+  .esp-tipos { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ───────── rascunhos, teto e avisos de linha ───────── */
+.esp-rascunhos { display: flex; flex-direction: column; gap: var(--e2); }
+.esp-rascunhos > p { margin: 0; }
+.esp-rascunhos-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.esp-rascunho {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.esp-rascunho-abrir {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--alvo);
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e2) var(--e3);
+  border: 0;
+  border-radius: var(--raio-m);
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.esp-rascunho-icone { display: inline-flex; flex: none; }
+.esp-rascunho-icone .icone { width: 28px; height: 28px; }
+.esp-rascunho-textos { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.esp-rascunho-nome { font-weight: 700; }
+.esp-rascunho-resumo {
+  color: var(--texto-2);
+  font-size: var(--letra-p);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.esp-rascunho-velho {
+  align-self: flex-start;
+  padding: 2px var(--e2);
+  border-radius: var(--raio-p);
+  background: var(--nota-alerta-fundo);
+  color: var(--alerta);
+  font-size: var(--letra-pp);
+  font-weight: 700;
+}
+.esp-rascunho > .botao-icone { margin-right: var(--e1); }
+
+.esp-teto,
+.esp-precisa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-m);
+  background: var(--nota-alerta-fundo);
+  color: var(--texto);
+}
+.esp-precisa { background: var(--nota-info-fundo); }
+.esp-teto-titulo {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  font-weight: 700;
+}
+.esp-teto-titulo .icone { width: 22px; height: 22px; flex: none; color: var(--alerta); }
+.esp-teto-lista { margin: 0; padding-left: var(--e5); }
+.esp-teto-lista li { overflow-wrap: break-word; }
+.esp-teto-lista li + li { margin-top: var(--e1); }
+.esp-teto-tipo { font-weight: 600; }
+.esp-precisa > p { margin: 0; }
+.esp-linha-nota {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--nota-info-fundo);
+  color: var(--texto);
+  font-size: var(--letra-p);
+  line-height: 1.35;
+}
+.esp-linha-nota .icone { width: 20px; height: 20px; flex: none; }
+
+/* ───────── montar ───────── */
+.esp-montar-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+.esp-montar-topo > div { min-width: 0; }
+.esp-montar-topo p { margin: 2px 0 0; }
+.esp-montar-parte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+}
+.esp-montar-parte:empty { display: none; }
+.esp-montar-parte > p { margin: 0; }
+.esp-montar-linha { margin: 0; font-size: var(--letra-p); }
+.esp-montar-pegar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.esp-montar-pegar > .botao { flex: 1 1 10em; min-height: var(--alvo); }
+.esp-montar-textos { display: flex; flex-direction: column; gap: var(--e3); }
+.esp-montar-guardado {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  font-size: var(--letra-p);
+}
+.esp-montar-guardado .icone { width: 18px; height: 18px; flex: none; }
+.esp-montar-cidade,
+.esp-montar-marcar { display: flex; flex-direction: column; gap: var(--e2); }
+.esp-montar-cidade-nome { margin: 0; overflow-wrap: anywhere; }
+.esp-montar-marcar > p { margin: 0; }
+
+/* As fotos do rascunho: em grade, com o papel (Antes, Durante, Depois) num botão em cima da foto. */
+.esp-fotos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.esp-foto {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--raio-p);
+  overflow: hidden;
+  background: var(--painel-2);
+}
+.esp-foto > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.esp-foto-papel {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: calc(100% - 8px);
+  padding: 0 var(--e2);
+  border: 2px solid var(--borda);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-pp);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.esp-foto-papel[data-papel='depois'] { background: var(--sel-fundo); border-color: var(--sel-borda); color: var(--sel-texto); }
+.esp-foto > .botao-icone {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+}
+/* Antes e depois lado a lado (o mesmo jeito na montagem e na prévia). */
+.esp-antes-depois {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  border-radius: var(--raio-p);
+  overflow: hidden;
+  background: var(--linha);
+}
+.esp-antes-depois figure { position: relative; margin: 0; aspect-ratio: 3 / 4; background: var(--painel-2); }
+.esp-antes-depois img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.esp-antes-depois figcaption {
+  position: absolute;
+  left: var(--e2);
+  top: var(--e2);
+  padding: 2px var(--e2);
+  border-radius: var(--raio-p);
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-pp);
+  font-weight: 700;
+}
+
+/* Perguntas de uma escolha (lugar, pessoas, quem vê): cada opção é uma linha inteira de toque. */
+.esp-pergunta { gap: var(--e2); }
+.esp-opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--alvo);
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  cursor: pointer;
+}
+.esp-opcao:has(input:checked) { border-color: var(--sel-borda); background: var(--sel-fundo); color: var(--sel-texto); }
+.esp-opcao input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--acao); }
+.esp-opcao-textos { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.esp-opcao-textos > span:first-child { font-weight: 600; }
+.esp-chips-grupo .esp-chips { max-height: 40vh; overflow-y: auto; padding: 2px; }
+.esp-sem-cidade { margin: 0; }
+
+/* Cidades atendidas e amigos marcados: linha com o nome e o botão de tirar. */
+.esp-marcados {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.esp-marcado {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding-left: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.esp-marcado > :first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.esp-marcar-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+/* "Falta: …" em cima do botão Revisar ou Publicar. */
+.esp-falta {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--texto-2);
+  font-size: var(--letra-p);
+  line-height: 1.3;
+}
+
+/* ───────── meme ───────── */
+.esp-meme-modos { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.esp-meme-modo { flex: 1 1 8em; justify-content: center; }
+.esp-meme-modo .icone { width: 22px; height: 22px; }
+.esp-moldes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.esp-molde-botao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e1);
+  width: 100%;
+  min-height: var(--alvo);
+  padding: var(--e2) var(--e1);
+  border: 2px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-pp);
+  font-weight: 700;
+  cursor: pointer;
+}
+.esp-molde-botao[aria-pressed='true'] { border-color: var(--sel-borda); background: var(--sel-fundo); color: var(--sel-texto); }
+.esp-molde { display: block; width: 100%; max-width: 88px; height: auto; }
+.esp-meme-montado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+  text-align: center;
+}
+.esp-meme-linha {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.esp-meme-imagem { width: 100%; display: flex; justify-content: center; }
+.esp-meme-imagem .esp-molde { max-width: 160px; }
+.esp-meme-foto { display: block; max-width: 100%; max-height: 50vh; border-radius: var(--raio-p); object-fit: contain; }
+.esp-meme-previa { display: flex; flex-direction: column; gap: var(--e2); }
+
+/* ───────── conferência de cada foto ───────── */
+.esp-conf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+  /* A largura que vale para os 4 desenhos é a desta caixa, medida na letra de agora (abaixo). */
+  container-type: inline-size;
+}
+.esp-conf-foto {
+  display: flex;
+  justify-content: center;
+  border-radius: var(--raio-m);
+  overflow: hidden;
+  background: var(--painel-2);
+}
+.esp-conf-foto img {
+  display: block;
+  max-width: 100%;
+  max-height: 52vh;
+  height: auto;
+  object-fit: contain;
+}
+.esp-conf-fachada {
+  margin: 0;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--nota-alerta-fundo);
+  color: var(--texto);
+  font-size: var(--letra-p);
+  font-weight: 600;
+}
+.esp-conf-linha { margin: 0; font-weight: 700; }
+.esp-conf-desenhos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.esp-conf-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e1);
+  text-align: center;
+  font-size: var(--letra-pp);
+  font-weight: 600;
+  line-height: 1.2;
+  /* Palavra só quebra se não couber nem sozinha na linha. Sem hífen automático: o navegador hifeniza "(cri-ança)"
+     mesmo quando a palavra cabe inteira na linha de baixo. */
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+.esp-conf-item svg { display: block; width: 100%; max-width: 64px; height: auto; }
+/* Fonte grande ou tela estreita: os 4 desenhos em duas linhas. A medida é em rem (a letra do aparelho): com a letra
+   maior, cabem menos letras na mesma largura e a troca vem antes. "adolescente)" cabe inteira em 4 colunas só com a
+   caixa de umas 22 letras de largura (390 px com a letra normal); em 360 px, ou com a letra grande, ficam 2 colunas. */
+@container (max-width: 22rem) {
+  .esp-conf-desenhos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.esp-conf-acoes > .botao { flex: 1 1 12em; }
+
+/* O que a IA disse: só aviso, em cima da foto. */
+.esp-ia:empty { display: none; }
+.esp-ia-linha { margin: 0; font-size: var(--letra-p); }
+.esp-ia-avisos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding: var(--e2) var(--e3);
+  border-left: 4px solid var(--alerta);
+  border-radius: var(--raio-p);
+  background: var(--nota-alerta-fundo);
+  color: var(--texto);
+}
+.esp-ia-lista { margin: 0; padding-left: var(--e4); font-weight: 600; }
+.esp-ia-lista li + li { margin-top: 2px; }
+.esp-ia-decide { margin: 0; color: var(--texto-2); font-size: var(--letra-p); }
+
+/* ───────── "Como vai ficar" ───────── */
+.esp-previa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+  min-width: 0;
+}
+.esp-previa-topo { display: flex; align-items: center; gap: var(--e3); }
+.esp-previa-topo > div { min-width: 0; }
+.esp-previa-topo p { margin: 0; overflow-wrap: anywhere; }
+.esp-previa-tipo { font-weight: 700; }
+.esp-previa-fotos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  border-radius: var(--raio-p);
+  overflow: hidden;
+}
+.esp-previa-fotos li:only-child { grid-column: 1 / -1; }
+.esp-previa-fotos img { display: block; width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.esp-previa-fotos li:only-child img { aspect-ratio: auto; max-height: 52vh; object-fit: contain; background: var(--painel-2); }
+.esp-previa-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.esp-previa-meme-marcas { display: flex; flex-direction: column; gap: var(--e1); }
+.esp-previa-meme-marcas p { margin: 0; overflow-wrap: anywhere; }
+.esp-previa-etiquetas,
+.esp-previa-marcados {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1);
+}
+.esp-previa-etiquetas li {
+  padding: 2px var(--e2);
+  border-radius: 999px;
+  background: var(--painel-2);
+  font-size: var(--letra-p);
+  font-weight: 600;
+}
+.esp-previa-marcados li { font-size: var(--letra-p); }
+.esp-previa-quem { margin: 0; font-size: var(--letra-p); }
+
+/* O trecho que o filtro pegou: fundo de marca-texto e um traço embaixo (não depende só da cor). */
+.esp-marca {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--marca-texto);
+  color: inherit;
+  text-decoration: underline wavy var(--alerta);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.esp-motivos-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-m);
+  background: var(--nota-alerta-fundo);
+  color: var(--texto);
+}
+.esp-motivos { margin: 0; padding-left: var(--e5); }
+.esp-motivos li + li { margin-top: var(--e1); }
+.esp-trocar {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  font-weight: 700;
+}
+.esp-trocar .icone { width: 22px; height: 22px; flex: none; color: var(--alerta); }
+.esp-trocar-campos { display: flex; flex-direction: column; gap: var(--e3); }
+.esp-revisar-acoes > .botao { flex: 1 1 10em; }
+
+/* ───────── editor de foto (folha de tela inteira) ───────── */
+.folha.esp-editor { align-items: stretch; }
+.folha.esp-editor .folha-painel {
+  max-width: none;
+  max-height: none;
+  height: 100%;
+  border-radius: 0;
+  border: 0;
+}
+.folha.esp-editor .folha-painel::before { display: none; }
+.folha.esp-editor .folha-corpo { flex: 1 1 auto; }
+.esp-editor-miolo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  max-width: var(--largura);
+  margin: 0 auto;
+}
+.esp-editor-quadro {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Folga de meia alça (22 px) em volta da foto: a alça do corte tem 44 x 44 px de toque e metade dela fica fora da
+     foto, no canto. O quadro é que recebe o toque (editor-foto.js). */
+  padding: 22px;
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  overflow: hidden;
+  touch-action: pinch-zoom;
+}
+.esp-editor-vista {
+  display: block;
+  max-width: 100%;
+  max-height: 55vh;
+  max-height: 55dvh;
+  touch-action: pinch-zoom;
+}
+/* Com uma ferramenta de dedo ligada (cortar, borrar, tarja), o arrasto é do editor, não da página. */
+.esp-editor-quadro.esp-editor-dedo,
+.esp-editor-vista.esp-editor-dedo { touch-action: none; }
+.esp-editor-vista.esp-editor-dedo { cursor: crosshair; }
+.esp-editor-ferramentas { justify-content: center; }
+.esp-editor-ferramentas .icone { width: 22px; height: 22px; }
+.esp-editor-painel { gap: var(--e3); }
+.esp-editor-linha,
+.esp-editor-onde { margin: 0; font-size: var(--letra-p); }
+.esp-editor-onde { font-weight: 600; }
+.esp-editor-quadrado { gap: var(--e3); }
+.esp-editor-setas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.esp-editor-seta,
+.esp-editor-tamanho > .botao { min-height: var(--alvo); }
+.esp-editor-seta .icone { width: 20px; height: 20px; }
+.esp-editor-tamanho {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.esp-editor-fim {
+  position: sticky;
+  bottom: calc(-1 * (var(--e5) + var(--baixo-seguro)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e2) 0 var(--e2);
+  background: var(--painel);
+  border-top: 1px solid var(--linha);
+}
+.esp-editor-voltas { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.esp-editor-voltas > .botao { flex: 1 1 9em; min-height: var(--alvo); }
+
+/* ───────── editar uma publicação ───────── */
+.esp-editar > fieldset { margin: 0; }

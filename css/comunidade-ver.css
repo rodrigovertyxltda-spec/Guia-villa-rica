@@ -1,0 +1,651 @@
+/* Comunidade: as telas de ver (parte 5): início, cartão de publicação, publicação aberta e comentários, perfis,
+   Procurar, amigos e guardados. Só variáveis de css/base.css; nada de cor escrita aqui. Celular primeiro (360 e
+   390 px), alvos de 44 px, letra grande sem quebrar. */
+
+/* ───────── listas ───────── */
+.esp-lista-pub,
+.esp-pessoas,
+.esp-trabalhos,
+.esp-comentarios,
+.esp-respostas,
+.esp-sugestoes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+}
+.esp-item { min-width: 0; }
+.esp-sub {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+.esp-sub-pequeno { font-size: 1rem; }
+
+/* ───────── filtros do início (rolam de lado, sem a página rolar) ───────── */
+.esp-filtros {
+  display: flex;
+  gap: var(--e2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--e4));
+  padding: 2px var(--e4);
+}
+.esp-filtros::-webkit-scrollbar { display: none; }
+.esp-filtros .esp-chip { flex: none; white-space: nowrap; }
+.esp-regioes { display: flex; flex-direction: column; gap: var(--e1); }
+.esp-regioes:empty { display: none; }
+.esp-regiao {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  margin: 0;
+}
+.esp-regiao .icone { width: 18px; height: 18px; flex: none; }
+
+/* ───────── cartão de publicação ───────── */
+.esp-pub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  min-width: 0;
+  padding: var(--e3);
+  border: 1px solid var(--borda-cartao);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+}
+.esp-pub:focus { outline: 3px solid var(--foco); outline-offset: 2px; }
+.esp-pub-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e2);
+  min-width: 0;
+}
+.esp-pub-autor {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-width: 0;
+  min-height: var(--alvo);
+  color: inherit;
+  text-decoration: none;
+}
+.esp-pub-quem { display: flex; flex-direction: column; min-width: 0; }
+.esp-pub-nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.esp-pub-linha {
+  color: var(--texto-2);
+  font-size: var(--letra-p);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.esp-pub-selos { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--e1); }
+.esp-pub-tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  align-self: flex-start;
+  padding: 2px var(--e2);
+  border-radius: 999px;
+  background: var(--painel-2);
+  color: var(--texto-2);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-pp);
+  font-weight: 700;
+}
+.esp-pub-tipo .icone { width: 18px; height: 18px; }
+.esp-pub-motivo { margin: 0; color: var(--perigo); font-size: var(--letra-p); }
+.esp-pub-motivo.mudo { color: var(--texto-2); }
+.esp-pub-naocopie {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--nota-alerta-fundo);
+  color: var(--texto);
+  font-weight: 700;
+}
+.esp-pub-naocopie .icone { width: 20px; height: 20px; flex: none; }
+.esp-pub-texto {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.esp-pub-texto:focus { outline: none; }
+.esp-pub-texto-curto {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.esp-pub-vermais,
+.esp-pub-porque,
+.esp-coment-responder,
+.esp-respondendo-cancelar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alvo);
+  padding: 0 var(--e1);
+  border: 0;
+  background: none;
+  color: var(--acao-texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-p);
+  font-weight: 700;
+  cursor: pointer;
+}
+.esp-pub-porque { color: var(--texto-2); font-weight: 600; }
+.esp-pub-porque .icone { width: 18px; height: 18px; }
+.esp-pub-extra { margin: 0; color: var(--texto-2); font-size: var(--letra-p); overflow-wrap: anywhere; }
+
+/* Fotos: a primeira grande; as outras passam de lado; Antes e Depois lado a lado. */
+.esp-pub-fotos { position: relative; margin: 0 calc(-1 * var(--e3)); }
+.esp-pub-trilho {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.esp-pub-trilho::-webkit-scrollbar { display: none; }
+.esp-pub-foto {
+  position: relative;
+  flex: 0 0 100%;
+  margin: 0;
+  scroll-snap-align: start;
+}
+.esp-pub-foto-botao {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--painel-2);
+  cursor: zoom-in;
+}
+.esp-pub-foto-botao img,
+.esp-pub-foto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.esp-pub-papel {
+  position: absolute;
+  left: var(--e2);
+  top: var(--e2);
+  padding: 2px var(--e2);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-pp);
+  font-weight: 700;
+}
+.esp-pub-conta {
+  position: absolute;
+  right: var(--e2);
+  top: var(--e2);
+  margin: 0;
+  padding: 2px var(--e2);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-size: var(--letra-pp);
+  font-weight: 700;
+}
+.esp-pub-ad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 calc(-1 * var(--e3));
+}
+.esp-pub-ad .esp-pub-foto-botao img { aspect-ratio: 3 / 4; }
+.esp-pub-aberta .esp-pub-fotos,
+.esp-pub-aberta .esp-pub-ad { margin: 0; }
+/* Antes de a foto chegar, a imagem fica transparente (e não escondida): o texto alternativo continua valendo para o
+   leitor de tela, e o botão da foto nunca fica sem nome. */
+img[data-esp-foto]:not([src]) { opacity: 0; }
+
+/* Meme de molde (sem foto): o texto em volta do desenho. */
+.esp-meme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e4) var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+  text-align: center;
+}
+.esp-meme-texto {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.esp-meme-desenho .icone { width: 88px; height: 88px; }
+
+/* Linha de ações: Mandou bem, Comentar, Guardar e o menu. */
+.esp-pub-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1);
+  margin-top: var(--e1);
+  padding-top: var(--e2);
+  border-top: 1px solid var(--linha);
+}
+.esp-pub-acoes .botao-icone { margin-left: auto; }
+.esp-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alvo);
+  padding: 0 var(--e2);
+  border: 0;
+  border-radius: var(--raio-botao);
+  background: none;
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-p);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.esp-acao .icone { width: 22px; height: 22px; flex: none; }
+.esp-acao-acesa { background: var(--sel-fundo); color: var(--sel-texto); }
+.esp-acao-n {
+  min-width: 1.6em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--contagem-fundo);
+  color: var(--contagem-texto);
+  font-size: var(--letra-pp);
+  text-align: center;
+}
+.esp-pub-autor-linha { display: flex; }
+
+/* Foto inteira (folha), com "Aproximar". */
+.esp-foto-inteira {
+  max-height: 70vh;
+  overflow: auto;
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+}
+.esp-foto-inteira img { display: block; width: 100%; height: auto; }
+.esp-foto-inteira[data-perto='sim'] img { width: 220%; max-width: none; }
+
+/* ───────── fotos pequenas das pessoas ───────── */
+.esp-av {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--painel-2);
+  color: var(--texto-2);
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+}
+.esp-av-img { width: 100%; height: 100%; object-fit: cover; }
+.esp-av .icone { width: 26px; height: 26px; }
+.esp-av-grande { width: 96px; height: 96px; font-size: 2rem; }
+.esp-av-grande .icone { width: 56px; height: 56px; }
+
+/* ───────── linha de perfil (Procurar, amigos, guardados, "Quem já está aqui") ───────── */
+.esp-pessoas > li { container: esp-pessoa / inline-size; }
+.esp-pessoa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e2);
+  min-width: 0;
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--borda-cartao);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.esp-pessoa-abre {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-width: 0;
+  min-height: var(--alvo);
+  color: inherit;
+  text-decoration: none;
+}
+.esp-pessoa-texto { display: flex; flex-direction: column; min-width: 0; }
+.esp-pessoa-apelido { font-weight: 700; overflow-wrap: anywhere; }
+.esp-pessoa-linha { color: var(--texto-2); font-size: var(--letra-p); overflow-wrap: break-word; }
+.esp-pessoa-selos { display: flex; flex-wrap: wrap; gap: var(--e1); margin-top: 2px; }
+.esp-pessoa-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--e1);
+}
+/* Mais de um botão (Adicionar e "Agora não"; Aceitar e Recusar): vão para a linha de baixo, o nome fica inteiro. */
+.esp-pessoa:has(.esp-pessoa-acoes > :nth-child(2)) .esp-pessoa-acoes { grid-column: 1 / -1; }
+.esp-pessoa > :only-child { grid-column: 1 / -1; }
+/* Linha estreita (360 px com a letra grande; 19em é 304 px com a letra normal): o botão desce e o nome, o ofício e a
+   cidade ficam com a largura toda, sem quebrar palavra no meio (rodada 1, achado 14). */
+@container esp-pessoa (max-width: 19em) {
+  .esp-pessoa-acoes { grid-column: 1 / -1; }
+}
+.esp-pessoa-acoes .botao { min-height: var(--alvo); }
+
+/* ───────── início: Começando e o fim da lista ───────── */
+.esp-comecando { align-items: stretch; padding: var(--e4); }
+.esp-comecando .esp-estado-desenho { align-self: center; }
+.esp-comecando-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  text-align: center;
+}
+.esp-fim { align-items: stretch; padding: var(--e4) 0; text-align: center; }
+.esp-fim-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  margin: 0;
+  font-weight: 700;
+}
+.esp-fim-titulo .icone { width: 22px; height: 22px; flex: none; }
+
+/* ───────── publicação aberta e comentários ───────── */
+.esp-pub-ferramentas,
+.esp-pub-de-quem-ve { gap: var(--e2); }
+.esp-esperando {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0;
+}
+.esp-esperando .icone { width: 20px; height: 20px; flex: none; }
+.esp-coment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  border: 1px solid var(--borda-cartao);
+}
+.esp-coment-resposta { border: 0; border-left: 3px solid var(--linha); border-radius: 0; padding: var(--e1) 0 var(--e1) var(--e3); }
+.esp-respostas { gap: var(--e2); margin-top: var(--e1); }
+.esp-coment-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+  min-width: 0;
+}
+.esp-coment-autor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  min-width: 0;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.esp-coment-autor .esp-av { width: 32px; height: 32px; }
+.esp-coment-texto { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.45; }
+.esp-coment-acoes { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
+.esp-coment-acoes .botao-icone { margin-left: auto; }
+/* O campo de comentar fica embaixo, sempre à vista. */
+.esp-comentar-lugar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 calc(-1 * var(--e4));
+  padding: var(--e3) var(--e4) calc(var(--e3) + var(--baixo-seguro));
+  background: var(--fundo);
+  border-top: 1px solid var(--linha);
+}
+/* Com a barra do espaço à vista, o campo para logo acima dela. */
+.app.com-barra-zap:has(> .barra-comunidade:not([hidden])) .esp-comentar-lugar {
+  bottom: calc(var(--barra-altura) + var(--baixo-seguro));
+  padding-bottom: var(--e3);
+}
+.esp-comentar { gap: var(--e2); }
+.esp-comentar-linha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  min-width: 0;
+}
+.esp-comentar-linha > .voz-grupo { flex: 1 1 auto; min-width: 0; }
+.esp-comentar .campo { margin: 0; }
+.esp-comentar .campo > label { font-size: var(--letra-p); }
+.esp-comentar textarea.entrada { min-height: calc(2 * 1.4em + 22px); max-height: 30vh; }
+/* "Comentar": o botão de mandar, na altura do campo (o rótulo fica em cima). */
+.esp-comentar-enviar {
+  flex: none;
+  margin-top: calc(var(--letra-p) * 1.4 + 6px);
+  border-radius: 50%;
+  background: var(--acao);
+  color: var(--sobre-acao);
+}
+.esp-comentar-enviar .icone { width: 22px; height: 22px; }
+.esp-respondendo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  margin: 0;
+  padding: 0 0 0 var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+  font-size: var(--letra-p);
+}
+.esp-respondendo[hidden] { display: none; }
+.esp-comentar-fechado {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0;
+}
+.esp-comentar-fechado .icone { width: 20px; height: 20px; flex: none; }
+
+/* ───────── perfil ───────── */
+/* A cabeça (foto e nomes) com o menu ao lado; "o que faz" e "desde" embaixo, na largura toda. */
+.esp-perfil-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--e2);
+  min-width: 0;
+}
+.esp-perfil-topo > .esp-perfil-cabeca { grid-column: 1; grid-row: 1; }
+.esp-perfil-topo > .botao-icone { grid-column: 2; grid-row: 1; }
+.esp-perfil-topo > :not(.esp-perfil-cabeca):not(.botao-icone) { grid-column: 1 / -1; }
+.esp-perfil-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e3);
+  min-width: 0;
+}
+.esp-perfil-nomes { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 9em; }
+.esp-perfil-apelido {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+.esp-perfil-oficios { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.esp-perfil-cidade { display: flex; align-items: center; gap: var(--e1); margin: 0; }
+.esp-perfil-cidade .icone { width: 18px; height: 18px; flex: none; }
+.esp-perfil-selos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1); margin: 0; }
+.esp-selo-botao {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--alvo);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+/* O selo de base.css não quebra a linha; dentro do perfil, em 360 px com letra grande, ele quebra em vez de passar da
+   coluna dos nomes. */
+/* Numa linha, --raio-m é a mesma pílula; em duas, vira canto arredondado (a pílula cortaria a letra nas pontas). */
+.esp-selo-botao .selo { max-width: 100%; white-space: normal; overflow-wrap: anywhere; border-radius: var(--raio-m); }
+.esp-perfil-oquefaz { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.45; }
+.esp-perfil-botoes { gap: var(--e2); }
+.esp-perfil-botoes .botao[aria-pressed='true'] { background: var(--sel-fundo); color: var(--sel-texto); border-color: var(--sel-borda); }
+.esp-meu-servico { gap: var(--e2); }
+.esp-recusada-acoes { gap: var(--e1); margin-top: var(--e2); }
+.esp-eu-menu .lista { margin: 0; }
+.esp-eu-menu .esp-pontinho { position: static; display: inline-block; }
+/* As três abas de "Meu perfil" sempre à vista: a 360 px, "Recusadas" desce de linha em vez de ficar cortada na borda.
+   Ao abrir pela publicação, a tela rola até elas (scroll-margin deixa o cabeçalho fixo de fora). */
+.esp-perfil-publicacoes { scroll-margin-top: calc(var(--alvo) + var(--e4)); }
+.esp-perfil-publicacoes .abas { flex-wrap: wrap; overflow-x: visible; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+
+/* ───────── mudar perfil ───────── */
+.esp-grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.esp-grupo > legend { padding: 0; margin-bottom: var(--e1); }
+.esp-foto-botoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.esp-foto-botoes .botao { flex: 1 1 10em; }
+.esp-editar-perfil .esp-av-grande { width: 120px; height: 120px; }
+[data-esp-apelido-sugestoes][hidden] { display: none; }
+
+/* ───────── Procurar ───────── */
+.esp-busca { gap: var(--e2); }
+.esp-sugestoes { gap: var(--e1); }
+.esp-sugestoes[hidden] { display: none; }
+/* "Nada encontrado" fica sempre na página (vazio, sem altura) para o leitor de tela ler quando a frase entra; vazio,
+   a margem negativa desfaz o espaço entre as linhas da busca (.esp-busca). */
+.esp-busca-nada { margin: 0; overflow-wrap: anywhere; }
+.esp-busca-nada:empty { margin-top: calc(-1 * var(--e2)); }
+.esp-sugerido {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  width: 100%;
+  min-height: var(--alvo);
+  padding: 0 var(--e3);
+  border: 1px solid var(--borda-cartao);
+  border-radius: var(--raio-p);
+  background: var(--painel);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.esp-sugerido .icone { width: 20px; height: 20px; flex: none; }
+.esp-procurar-cidade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+.esp-procurar-cidade > p { display: flex; align-items: center; gap: var(--e1); margin: 0; font-weight: 700; }
+.esp-procurar-cidade .icone { width: 20px; height: 20px; flex: none; }
+.esp-trabalho {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 64px;
+  padding: var(--e2);
+  border: 1px solid var(--borda-cartao);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: inherit;
+  text-decoration: none;
+}
+.esp-trabalho-midia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+}
+.esp-trabalho-foto { width: 100%; height: 100%; object-fit: cover; }
+.esp-trabalho-sem-foto .icone { width: 30px; height: 30px; }
+.esp-trabalho-texto { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.esp-trabalho-servico { font-weight: 700; overflow-wrap: anywhere; }
+.esp-trabalho-linha { color: var(--texto-2); font-size: var(--letra-p); overflow-wrap: anywhere; }
+
+/* ───────── tela estreita (360 px): a linha de ações aperta um pouco ───────── */
+@media (max-width: 380px) {
+  .esp-pub-acoes { gap: 2px; }
+  .esp-acao { padding: 0 6px; }
+}
+
+/* ───────── trecho marcado pelo filtro, embaixo do campo (comentário, "o que faz"; desenho, seção 7.4) ───────── */
+.esp-trechos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin: 0;
+  padding: var(--e2) var(--e3);
+  border: 1px dashed var(--alerta);
+  border-radius: var(--raio-p);
+  background: var(--painel);
+  list-style: none;
+  font-size: var(--letra-p);
+}
+.esp-trechos[hidden] { display: none; }
+.esp-trecho { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e1) var(--e2); min-width: 0; }
+/* O mesmo marca-texto de "Como vai ficar" (fundo e traço embaixo: não depende só da cor). */
+.esp-trecho .esp-marca {
+  max-width: 100%;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--marca-texto);
+  color: inherit;
+  text-decoration: underline wavy var(--alerta);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.esp-trecho-motivo { min-width: 0; overflow-wrap: anywhere; }

@@ -25,6 +25,7 @@
 // Puro: só dados (roda também no Node). Quem pode abrir é conferido na tela (js/telas/inicio/barra.js).
 
 import { GRUPOS } from './grupos.js';
+import { NOME_DO_ESPACO, PALAVRA_DO_ESPACO } from './nucleo/comunidade-nome.js';
 
 /** Sinônimos a mais de cada função de js/grupos.js (as palavras de lá entram também). */
 const SINONIMOS = Object.freeze({
@@ -215,7 +216,8 @@ const ALTERNATIVAS = Object.freeze({ cronograma: 'etapas', presencas: 'equipe', 
 
 // Campos da regra de quem abre (os de js/grupos.js), copiados como estão.
 // `parte`: a chave da instalação que liga a função (js/instalacao.js, parteLigada); desligada, a função sai do índice.
-const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'aberta', 'criaObra', 'trabalha', 'semExemplo', 'pagaTijolos', 'parte', 'semObra', 'rede'];
+// `foraDosGrupos`: a função não está em nenhum grupo (só a entrada do espaço da Comunidade).
+const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'aberta', 'criaObra', 'trabalha', 'semExemplo', 'pagaTijolos', 'parte', 'semObra', 'rede', 'foraDosGrupos'];
 
 /**
  * As profissões que a barra reconhece para abrir a busca da rede (os nomes de dados/profissoes.json que mais se falam,
@@ -325,6 +327,9 @@ const EXTRAS = Object.freeze([
   { grupo: 'mais', fn: { id: 'duvida-preco', nome: 'O preço da conta é de verdade?', icone: 'duvida', rota: 'assistente-calc-resultado', palavras: ['preco e de verdade', 'preco de verdade', 'valor de verdade', 'valor e de verdade', 'preco e real', 'valor e real', 'preco real', 'preco esta certo', 'preco ta certo', 'valor esta certo', 'o que e preco de exemplo'] } },
   { grupo: 'mais', fn: { id: 'duvida-tijolos', nome: 'O que são os Tijolos do app', icone: 'duvida', rota: 'assistente-tijolos', palavras: ['o que sao tijolos', 'o que sao os tijolos', 'o que e tijolos', 'o que e tijolo', 'o que sao tijolos do app', 'o que e tijolos do app', 'o que e tijolo do app', 'para que serve os tijolos', 'para que servem os tijolos', 'pra que serve tijolos', 'como funcionam os tijolos', 'como funciona os tijolos'] } },
   { grupo: 'mais', fn: { id: 'tijolos-comprar', nome: 'Comprar Tijolos do app', icone: 'tijolos', rota: 'tijolos-comprar', pagaTijolos: true, palavras: ['comprar tijolos do app', 'comprar tijolo do app', 'comprar creditos', 'comprar credito', 'recarga', 'recarregar', 'colocar credito', 'mais tijolos do app'] } },
+  // O espaço da Comunidade (desenho da Comunidade, seção 2.7): fora dos grupos, só leva até a entrada do espaço. Sai do
+  // índice quando o espaço não aparece para a pessoa (js/telas/inicio/barra.js manda ligadaComOEspaco).
+  { grupo: null, fn: { id: 'comunidade', nome: NOME_DO_ESPACO, icone: 'capacetesConversando', rota: 'comunidade', parte: 'comunidade', foraDosGrupos: true, palavras: ['comunidade', 'abrir a comunidade', PALAVRA_DO_ESPACO.toLowerCase(), NOME_DO_ESPACO.toLowerCase(), 'rede de trabalho', 'rede social do app', 'postar foto do servico', 'mostrar meu trabalho', 'memes de obra', 'conversar com outros profissionais', 'meus amigos do app'] } },
 ]);
 
 // Palavras a mais dos grupos (o nome do grupo entra também, menos "Mais", que é palavra comum).

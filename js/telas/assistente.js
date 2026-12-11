@@ -311,6 +311,8 @@ function funcoesQueAbre(c, banco) {
     // leva.
     if (comando.tipo === 'grupo' || String(comando.rota || '').startsWith('assistente')) continue;
     if (DESTINOS_SO_DO_APP.includes(comando.chave)) continue;
+    // O espaço da Comunidade é à parte (foraDosGrupos): a resposta da IA não leva até ele nem recebe o nome dele.
+    if (comando.foraDosGrupos) continue;
     if (destinoDoIrPara(comando.chave, c, banco)) saida.push({ chave: comando.chave, nome: comando.nome });
   }
   for (const [chave, d] of Object.entries((banco && banco.destinos) || {})) {

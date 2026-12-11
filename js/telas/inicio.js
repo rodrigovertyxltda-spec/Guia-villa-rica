@@ -34,6 +34,7 @@ import {
 import { desenharBarra } from './inicio/barra.js';
 import { htmlDaCalculadora, ligarCalculadora, entradaGuardada } from './inicio/calculadora.js';
 import { contextoDosGrupos, gruposVisiveis, gradeDosGrupos, destinoDaFuncao, rotas as rotasDosGrupos } from './grupo.js';
+import { parteLigada } from '../instalacao.js';
 
 export { OBRAS_PARA_TER_BUSCA };
 
@@ -100,8 +101,43 @@ function aplicarOlho(esconder) {
   if (saldo) saldo.setAttribute('aria-label', rotuloDoSaldo(saldo.dataset.saldoDoInicio, esconder));
 }
 
+// ── O espaço da Comunidade (desenho da Comunidade, seções 2.2 e 2.5): só com a chave `comunidade` da instalação.
+// Desligada, nada do espaço é carregado nem desenhado aqui.
+
+const SEM_ESPACO = Object.freeze({ html: '', acoes: {} });
+
+/** O botão do espaço, logo à esquerda do saldo (ele mesmo some quando o espaço não aparece para a pessoa). */
+async function botaoDoEspacoOuNada() {
+  if (!parteLigada('comunidade')) return SEM_ESPACO;
+  try {
+    return (await import('./comunidade/botao.js')).botaoDoEspaco();
+  } catch {
+    return SEM_ESPACO;
+  }
+}
+
+// A conferência da novidade do botão: ao abrir a tela inicial e a cada 5 minutos enquanto ela está aberta. Uma só,
+// mesmo com a tela se redesenhando; para quando a pessoa sai da tela inicial.
+let pararANovidade = null;
+const naTelaInicial = () => ['', '#', '#inicio'].includes(location.hash || '');
+
+function vigiarOEspaco(ctx) {
+  if (!parteLigada('comunidade')) return;
+  ctx.aoSair(() => {
+    if (naTelaInicial() || !pararANovidade) return;
+    pararANovidade();
+    pararANovidade = null;
+  });
+  if (pararANovidade) return;
+  pararANovidade = () => {};
+  import('../servicos/comunidade/novidade.js').then((m) => {
+    if (pararANovidade) pararANovidade = m.vigiarNovidade();
+  }).catch(() => { pararANovidade = null; });
+}
+
 async function cabecalho({ perm }) {
   const conta = perm.conta;
+  const espaco = await botaoDoEspacoOuNada();
   const escondido = numerosEscondidos() && olhoNaTela;
   const saldo = Math.max(0, Math.round(Number(perm.saldo) || 0));
   // O saldo pequeno (do mês + comprados): um toque abre Tijolos do app. Zerado, na cor de alerta.
@@ -112,6 +148,7 @@ async function cabecalho({ perm }) {
       <div class="banco-linha">
         <div class="topo-marca banco-marca">${logo()}<span class="cab-nome">${NOME}</span></div>
         <div class="topo-lado saldo-lado">
+          ${espaco.html}
           ${saldoPequeno}
           <button class="botao-icone banco-icone" type="button" data-acao="ver-avisos" data-avisos="${quantosParaFazer}" aria-label="${textoDoSino(quantosParaFazer)}" title="Avisos">${icone('sino')}${quantosParaFazer ? html`<span class="banco-conta" data-avisos-quantos aria-hidden="true">${quantosParaFazer > 9 ? '9+' : String(quantosParaFazer)}</span>` : ''}</button>
           ${conta ? html`<a class="botao-icone banco-icone" href="#config" aria-label="Configurações" title="Configurações">${icone('chaveDeBoca')}</a>` : ''}
@@ -123,6 +160,7 @@ async function cabecalho({ perm }) {
       </div>
     </div>`,
     acoes: {
+      ...espaco.acoes,
       'ver-avisos': () => {
         const bloco = document.querySelector('#tela [data-para-fazer]');
         if (!bloco) {
@@ -563,6 +601,7 @@ async function render(ctx) {
   olhoNaTela = Boolean(ctx.raiz.querySelector('[data-acao=olho]'));
   if (tinhaOlho !== olhoNaTela && numerosEscondidos()) aplicarOlho(olhoNaTela);
   if (comCalculadora) ligarCalculadora(ctx, { modelos, entrada, lazer });
+  vigiarOEspaco(ctx);
 
   // O aviso de conteúdo novo pode chegar depois da tela (a conferência usa a rede), e a carga do pacote pode
   // terminar depois dela: a tela se refaz sozinha, menos quando a pessoa está escrevendo.

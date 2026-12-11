@@ -1,0 +1,769 @@
+/* Estilos do espaço da comunidade (desenho, seção 3.1): o cabeçalho próprio, a barra de baixo do espaço, o botão do
+   espaço no cabeçalho da tela inicial (com a legenda), os cartões comuns e os estados de toda tela. Toda cor vem das
+   variáveis de css/base.css (tema claro e escuro mudam sozinhos). Alvo de toque: 44 px ou mais. */
+
+/* ───────── família dos ícones do espaço ───────── */
+/* A cor do espaço é a da família `comunidade` (desenho 2.4: um rosa-terra próprio). Os tokens --az-comunidade,
+   --cheio-comunidade e --x-comunidade são criados pela junção em css/base.css, nos dois temas; até lá, a reserva é a
+   família da Equipe (nenhuma cor escrita aqui). */
+.fam-comunidade, .g-comunidade {
+  --az: var(--az-comunidade, var(--az-equipe));
+  --ic-cheio: var(--cheio-comunidade, var(--cheio-equipe));
+  --ic-x: var(--x-comunidade, var(--x-equipe));
+}
+
+/* ───────── cabeçalho do espaço ───────── */
+/* O app põe `topo-proprio` (fundo do cabeçalho, sem linha). No espaço o cabeçalho fica grudado no alto. */
+.topo.topo-proprio:has(.esp-cab) {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.esp-cab {
+  /* O cabeçalho mede a própria largura em "em": em 360 px, ou com a letra grande, ele fica "estreito" (abaixo). */
+  container: esp-cab / inline-size;
+  font-size: 1rem;
+  color: var(--cab-texto);
+  --ic-linha: var(--cab-texto);
+  /* Sinal de onde a pessoa está (2.4): a faixa fina no alto, na cor do espaço. */
+  border-top: 4px solid var(--cheio-comunidade, var(--cheio-equipe));
+}
+.esp-cab-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  min-height: 60px;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: var(--e1) var(--e2) var(--e1) 6px;
+}
+.esp-cab-esquerda {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+.esp-cab-principal .esp-cab-esquerda { padding-left: var(--e2); }
+.esp-cab-lado {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  flex: none;
+}
+.esp-cab .botao-icone { color: var(--cab-texto); }
+.esp-cab .botao-icone:hover { background: var(--cab-hover); }
+.esp-cab .ic { --ic-d: var(--cab-recorte); }
+.esp-cab-simbolo {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+.esp-cab-simbolo .icone { width: 24px; height: 24px; }
+.esp-cab .esp-cab-titulo {
+  margin: 0;
+  min-width: 0;
+  color: var(--cab-texto);
+  font-family: var(--fonte-titulo);
+  font-size: 1.1rem;
+  line-height: 1.2;
+  /* O título nunca é cortado (o .topo-titulo do app corta na segunda linha): quebra entre as palavras. */
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+  overflow-wrap: break-word;
+}
+.esp-cab .esp-cab-nome { font-size: 1.22rem; }
+/* O nome do espaço é uma palavra só: nunca quebra no meio ("Interag" / "e" com a letra grande a 360 px; rodada 1,
+   achado 14). Se a linha aperta, a letra diminui (veja o @container abaixo). */
+.esp-cab .esp-cab-titulo.esp-cab-nome { overflow-wrap: normal; white-space: nowrap; }
+.esp-nome-curto { display: none; }
+/* Cabeçalho estreito (360 px, ou 390 px com a letra grande): 24em é 384 px com a letra normal. */
+@container esp-cab (max-width: 24em) {
+  /* Nas telas principais o nome inteiro sai da vista (o leitor de tela continua lendo o nome inteiro) e fica a
+     palavra do espaço ao lado do símbolo. */
+  .esp-nome-longo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .esp-nome-curto { display: inline; }
+  .esp-cab .esp-cab-titulo { font-size: 1rem; }
+  /* 5.6cqi é 20 px a 360 px: com a letra grande o nome cabe ao lado do sino e de "Voltar à obra"; com a letra normal
+     fica 1.12rem, como antes. */
+  .esp-cab .esp-cab-nome { font-size: clamp(0.95rem, 5.6cqi, 1.12rem); }
+  /* Nas telas de dentro o título desce para uma linha só dele, embaixo de "Voltar" e dos dois botões da direita
+     ("Voltar à obra" continua no mesmo lugar, no alto à direita), e cabe inteiro. */
+  .esp-cab:not(.esp-cab-principal) .esp-cab-linha { flex-wrap: wrap; row-gap: 0; }
+  .esp-cab:not(.esp-cab-principal) .esp-cab-esquerda { display: contents; }
+  .esp-cab:not(.esp-cab-principal) .esp-cab-lado { margin-left: auto; }
+  .esp-cab:not(.esp-cab-principal) .esp-cab-titulo {
+    order: 1;
+    flex: 1 0 100%;
+    padding: 0 var(--e2) var(--e1);
+  }
+}
+/* "Voltar à obra": sempre com o texto, no mesmo lugar em toda tela do espaço. */
+.esp-cab-obra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--alvo);
+  max-width: 7.6em;
+  padding: 4px 10px 4px 8px;
+  border: 1.5px solid var(--cab-texto2);
+  border-radius: 999px;
+  color: var(--cab-texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-p);
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+}
+.esp-cab-obra:hover { background: var(--cab-hover); }
+.esp-cab-obra .icone { width: 20px; height: 20px; flex: none; }
+.esp-cab-obra .ic { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); }
+.esp-cab-avisos { position: relative; }
+
+/* O pontinho de novidade (avisos, conversas, botão do espaço). */
+.esp-pontinho {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--conta-fundo);
+  box-shadow: 0 0 0 2px var(--cab-recorte);
+  pointer-events: none;
+}
+.esp-pontinho[hidden] { display: none; }
+
+/* ───────── barra de baixo do espaço ───────── */
+.barra.barra-comunidade {
+  display: block;
+  padding: 0 0 var(--baixo-seguro);
+  background: var(--painel);
+  border-top: 1px solid var(--linha);
+}
+.barra.barra-comunidade[hidden] { display: none; }
+.esp-barra {
+  display: flex;
+  max-width: var(--largura);
+  margin: 0 auto;
+  container: esp-barra / inline-size;
+}
+.esp-barra-item {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--barra-altura);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  color: var(--texto-2);
+  text-decoration: none;
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-pp);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.esp-barra-icone {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 32px;
+  border-radius: 999px;
+}
+.esp-barra-icone .icone { width: 24px; height: 24px; }
+.esp-barra-icone .esp-pontinho { top: 2px; right: 10px; box-shadow: 0 0 0 2px var(--painel); }
+.esp-barra-rotulo {
+  /* "Conversas" inteiro com a letra grande (era "Conver..." a 360 e 390 px; rodada 1, achado 14): a letra do rótulo
+     acompanha a largura da barra (3.7cqi é 13 px a 360 px) e nunca passa da letra pequena do app. */
+  font-size: min(1em, 3.7cqi);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.esp-barra-item[aria-current='page'] { color: var(--acao-texto); font-weight: 700; }
+.esp-barra-item[aria-current='page'] .esp-barra-icone { background: var(--sel-fundo); color: var(--texto); }
+.esp-barra-item:focus-visible { outline-offset: -3px; }
+/* O app marca `com-barra-zap` em toda barra própria; a do espaço tem altura fixa e não mede o teclado. */
+.app.com-barra-zap:has(> .barra-comunidade:not([hidden])) .tela {
+  padding-bottom: calc(var(--barra-altura) + var(--baixo-seguro) + var(--e6));
+}
+.app.com-barra-zap:has(> .barra-comunidade:not([hidden])) .acao-principal {
+  bottom: calc(var(--barra-altura) + var(--baixo-seguro) + var(--e2));
+}
+body:has(.barra-comunidade:not([hidden])) .avisos:not(.avisos-no-alto) {
+  bottom: calc(var(--barra-altura) + var(--baixo-seguro) + var(--e3));
+}
+
+/* ───────── botão do espaço no cabeçalho da tela inicial ───────── */
+/* Desenho 2.2: toque de 48 × 44 px, desenho de 20 px e a palavra do espaço embaixo em 11 px (como os outros textos
+   deste cabeçalho, em px: com a letra grande do celular o botão não cresce). Se a palavra não couber, o botão alarga
+   em vez de cortar a palavra (min-width, não width). */
+.banco-espaco-lugar { display: inline-flex; }
+.banco-espaco-lugar[hidden] { display: none; }
+.banco-icone.banco-espaco {
+  width: auto;
+  min-width: 48px;
+  height: 44px;
+  min-height: 44px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px;
+  border-radius: 12px;
+}
+.banco-icone.banco-espaco .icone { width: 20px; height: 20px; }
+.banco-espaco .ic { --ic-cheio: var(--cheio-comunidade, var(--cheio-equipe)); --ic-x: var(--x-comunidade, var(--x-equipe)); }
+.banco-espaco-legenda {
+  font-family: var(--fonte-rotulo);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cab-texto);
+  white-space: nowrap;
+}
+.banco-espaco-ponto { top: 0; right: 4px; }
+
+/* Com o botão do espaço à vista, o nome do app ao lado do logo aparece inteiro ou some (o logo fica); nunca cortado
+   com reticências (desenho 2.2). Duas regras:
+   - não coube na linha do logo: o nome desce para uma segunda linha, que fica fora do corte da marca (o leitor de tela
+     continua lendo o nome);
+   - linha estreita para a letra de agora (22rem: 352 px com a letra normal, 458 px com a letra grande): o nome sai da
+     vista do mesmo jeito. Com a letra grande, num celular, ele some sempre. */
+.banco-linha:has(.banco-espaco-lugar:not([hidden])) {
+  container: banco-linha / inline-size;
+}
+.banco-linha:has(.banco-espaco-lugar:not([hidden])) .banco-marca {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  height: 44px;
+  overflow: hidden;
+}
+.banco-linha:has(.banco-espaco-lugar:not([hidden])) .banco-marca .logo { margin-block: 12px; }
+.banco-linha:has(.banco-espaco-lugar:not([hidden])) .cab-nome {
+  flex: none;
+  max-width: 100%;
+  line-height: 44px;
+  text-overflow: clip;
+}
+@container banco-linha (max-width: 22rem) {
+  .banco-marca .cab-nome {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ───────── telas e passos ───────── */
+.esp-tela,
+.esp-passo { min-width: 0; }
+.esp-subtitulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+.esp-passo-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  line-height: 1.2;
+  outline: none;
+}
+.esp-passo-desenho {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+}
+.esp-passo-desenho .icone { width: 44px; height: 44px; }
+/* Voltar e Seguir: no pé da tela, sempre à vista. */
+.esp-passo-acoes {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin-left: calc(-1 * var(--e4));
+  margin-right: calc(-1 * var(--e4));
+  padding: var(--e3) var(--e4) calc(var(--e3) + var(--baixo-seguro));
+  background: var(--fundo);
+  border-top: 1px solid var(--linha);
+}
+.esp-passo-acoes > .botao { flex: 1 1 9em; min-height: var(--alvo); }
+.esp-sugestao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-m);
+  background: var(--nota-info-fundo);
+}
+.esp-sugestao[hidden] { display: none; }
+
+/* ───────── faixas (exemplo, sem internet, parado) ───────── */
+.esp-faixa {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio-p);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-p);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.esp-faixa .icone { width: 20px; height: 20px; flex: none; }
+.esp-faixa-demo { background: var(--selo-exemplo-fundo); color: var(--selo-exemplo-texto); }
+.esp-faixa-rede { background: var(--nota-alerta-fundo); color: var(--texto); }
+.esp-faixa-parada { background: var(--nota-perigo-fundo); color: var(--texto); }
+
+/* ───────── estados de toda tela ───────── */
+.esp-estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e6) var(--e4);
+  text-align: center;
+}
+.esp-estado > p { margin: 0; max-width: 30em; }
+.esp-estado-desenho {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+}
+.esp-estado-desenho .icone { width: 44px; height: 44px; }
+.esp-estado-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+.esp-estado-acoes { width: 100%; max-width: 22em; }
+.esp-esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.esp-esqueleto-cartao {
+  height: 112px;
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+}
+.esp-esqueleto-cartao + .esp-esqueleto-cartao { height: 76px; }
+@media (prefers-reduced-motion: no-preference) {
+  .esp-esqueleto-cartao { animation: esp-esqueleto-pisca 1.8s ease-in-out infinite; }
+}
+@keyframes esp-esqueleto-pisca {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* ───────── listas curtas ───────── */
+.esp-linhas,
+.esp-linhas-simples {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  text-align: left;
+}
+.esp-linhas > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+}
+.esp-linhas .icone { width: 22px; height: 22px; flex: none; }
+.esp-linhas-simples > li { padding-left: var(--e4); position: relative; }
+.esp-linhas-simples > li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--texto-2);
+}
+.esp-numero {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0;
+}
+.esp-numero .icone { width: 20px; height: 20px; flex: none; }
+
+/* ───────── escolha da cidade ───────── */
+.esp-cidade { display: flex; flex-direction: column; gap: var(--e3); }
+.esp-cidade-busca { display: flex; flex-direction: column; gap: var(--e2); }
+.esp-cidade-busca[hidden] { display: none; }
+.esp-cidade-atual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0;
+  font-weight: 700;
+}
+.esp-cidade-escolhida { margin: 0; font-weight: 700; }
+.esp-cidades {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.esp-cidade-item {
+  width: 100%;
+  min-height: var(--alvo);
+  padding: var(--e2) var(--e3);
+  border: 1.5px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--painel);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.esp-cidade-item[aria-pressed='true'] {
+  background: var(--sel-fundo);
+  border-color: var(--sel-borda);
+  color: var(--sel-texto);
+  font-weight: 700;
+}
+
+/* ───────── chips (ofícios) ───────── */
+.esp-chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.esp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--e3);
+  border: 2px solid var(--borda);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-p);
+  font-weight: 700;
+  cursor: pointer;
+}
+.esp-chip[aria-pressed='true'] {
+  background: var(--sel-fundo);
+  border-color: var(--sel-borda);
+  color: var(--sel-texto);
+}
+.esp-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.esp-oficios { max-height: 46vh; overflow-y: auto; padding: 2px; }
+
+/* ───────── foto e prévia do perfil ───────── */
+.esp-foto-previa {
+  display: flex;
+  justify-content: center;
+  padding: var(--e2) 0;
+}
+.esp-foto-redonda {
+  width: 120px;
+  height: 120px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--painel-2);
+  border: 3px solid var(--painel);
+  box-shadow: 0 0 0 1px var(--borda-cartao);
+}
+.esp-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--az-comunidade, var(--az-equipe));
+  color: var(--texto);
+  --ic-cheio: var(--cheio-comunidade, var(--cheio-equipe));
+  --ic-x: var(--x-comunidade, var(--x-equipe));
+}
+.esp-avatar-grande { width: 120px; height: 120px; }
+.esp-avatar-grande .icone { width: 64px; height: 64px; }
+.esp-avatar-letra {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  box-shadow: 0 0 0 1px var(--borda-cartao);
+}
+.esp-perfil-previa { display: flex; flex-direction: column; gap: var(--e3); }
+.esp-perfil-previa-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-width: 0;
+}
+.esp-perfil-previa-topo .esp-foto-redonda,
+.esp-perfil-previa-topo .esp-avatar-grande { width: 72px; height: 72px; }
+.esp-perfil-previa-topo .esp-avatar-grande .icone { width: 40px; height: 40px; }
+.esp-perfil-previa-topo .esp-avatar-letra { min-width: 24px; height: 24px; right: 0; bottom: 0; font-size: var(--letra-p); }
+
+/* ───────── diretrizes (sete cartões com desenho) ───────── */
+.esp-dirs-bloco { display: flex; flex-direction: column; gap: var(--e3); }
+.esp-dirs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+/* Na entrada os cartões vão de lado, um de cada vez (rolar com o dedo). A lista e cada cartão são "position: relative"
+   para o corte da lista valer também para os textos só do leitor de tela (.so-leitor, position absolute): sem isso eles
+   escapam do corte e alargam a página inteira. */
+.esp-dirs-lado {
+  position: relative;
+  flex-direction: row;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: var(--e2);
+  overscroll-behavior-x: contain;
+}
+.esp-dirs-lado > li { position: relative; flex: 0 0 85%; scroll-snap-align: start; display: flex; }
+.esp-dirs-lado > li > .esp-dir { width: 100%; }
+.esp-dir {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e4);
+  border: 1px solid var(--borda-cartao);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+}
+.esp-dir-desenho { display: flex; justify-content: center; }
+.esp-dir-desenho .esp-desenho { width: 100%; max-width: 192px; height: auto; }
+.esp-dir-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+.esp-dir-linha { margin: 0; }
+.esp-dir-pode,
+.esp-dir-naopode {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  margin: 0;
+  font-size: var(--letra-p);
+}
+.esp-dir-pode .icone,
+.esp-dir-naopode .icone { width: 20px; height: 20px; flex: none; }
+.esp-dir-pode .icone { color: var(--ok); }
+.esp-dir-naopode .icone { color: var(--perigo); }
+.esp-dir-resumo { margin: 0; }
+.esp-dir-fim { margin: 0; font-size: var(--letra-p); color: var(--texto-2); }
+
+/* Os desenhos (diretrizes e conferência de foto): traço dos ícones, cores pelas variáveis. */
+.esp-desenho { display: block; width: 96px; height: 64px; }
+.dd .dd-linha { fill: none; stroke: var(--texto); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dd .dd-fundo { fill: var(--painel-2); }
+.dd .dd-cheio { fill: var(--cheio-comunidade, var(--cheio-equipe)); }
+.dd .dd-claro { fill: var(--painel); }
+.dd .dd-claro-traco { fill: none; stroke: var(--painel); stroke-width: 2; stroke-linecap: round; }
+.dd .dd-tinta { fill: var(--texto); }
+.dd .dd-alerta { fill: var(--alerta); }
+.dd .dd-risco { fill: none; stroke: var(--perigo); stroke-width: 3.5; stroke-linecap: round; }
+.dd .dd-ok { fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* A conferência de foto: os quatro desenhos com a frase embaixo. */
+.esp-conferencia {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+}
+.esp-conferencia > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e1);
+  text-align: center;
+  font-size: var(--letra-p);
+}
+
+/* ───────── ordem do Início (por que aparece isso) ───────── */
+.esp-ordem-frase { margin: 0; font-weight: 600; }
+.esp-pesos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.esp-peso { display: flex; flex-direction: column; gap: var(--e1); }
+.esp-peso-rotulo { font-size: var(--letra-p); font-weight: 600; }
+.esp-peso-trilho {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--painel-2);
+  overflow: hidden;
+}
+.esp-peso-barra {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--acao);
+}
+.esp-peso-barra[data-tamanho='1'] { width: 10%; }
+.esp-peso-barra[data-tamanho='2'] { width: 20%; }
+.esp-peso-barra[data-tamanho='3'] { width: 30%; }
+.esp-peso-barra[data-tamanho='4'] { width: 40%; }
+.esp-peso-barra[data-tamanho='5'] { width: 50%; }
+.esp-peso-barra[data-tamanho='6'] { width: 60%; }
+.esp-peso-barra[data-tamanho='7'] { width: 70%; }
+.esp-peso-barra[data-tamanho='8'] { width: 80%; }
+.esp-peso-barra[data-tamanho='9'] { width: 90%; }
+.esp-peso-barra[data-tamanho='10'] { width: 100%; }
+
+/* ───────── convites ───────── */
+.esp-convite-form[hidden] { display: none; }
+.esp-convites-quantos { margin: 0; font-weight: 700; }
+.esp-convites {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.esp-convite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3) var(--e4);
+  border: 1px solid var(--borda-cartao);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+}
+.esp-convite-codigo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  margin: 0;
+}
+.esp-codigo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.esp-convite-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.esp-convite-acoes > .botao { flex: 1 1 10em; }
+
+/* ───────── configurações ───────── */
+.esp-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: var(--e4);
+  border: 1px solid var(--borda-cartao);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+}
+.esp-chave-bloco { display: flex; flex-direction: column; gap: var(--e1); }
+.esp-chave { font-weight: 600; }
+.esp-escolha {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+}
+.esp-escolha > legend { padding: 0; margin-bottom: var(--e1); font-weight: 700; }
+.esp-radio { font-weight: 500; }
+.esp-bloqueados { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--e2); }
+.esp-bloqueado {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--alvo);
+}
+.esp-bloqueado-nome { flex: 1 1 auto; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+/* "Apagar meu perfil": só vale segurando; o fundo enche da esquerda para a direita. */
+.esp-segurar {
+  position: relative;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.esp-segurar-enche {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: var(--sobre-perigo);
+  opacity: 0.3;
+  pointer-events: none;
+  transition: width 0.15s ease-out;
+}
+.esp-segurar-texto { position: relative; }
+.esp-segurar.esp-segurando .esp-segurar-enche { width: 100%; transition: width 2s linear; }
+.esp-segurar.esp-cheio .esp-segurar-enche { width: 100%; transition: none; }

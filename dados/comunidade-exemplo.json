@@ -1,0 +1,566 @@
+{
+  "versao": 1,
+  "observacao": "Exemplos da demonstração sem servidor (desenho da Comunidade, 4.8 e 6). Tudo aqui é inventado e marcado com exemplo: true; aparece só sem servidor e com mostrarExemplos ligado. As fotos são desenhos (campo desenho, pelo nome); as datas são contadas para trás a partir de agora (publicadaHaDias, criadoHaDias, aprovadoHaDias).",
+  "perfis": [
+    {
+      "id": "exemploperfil001",
+      "exemplo": true,
+      "apelido": "Exemplo Pedreiro",
+      "foto": null,
+      "desenho": "capacete",
+      "oficios": [
+        "pedreiro"
+      ],
+      "cidade": {
+        "codigo": "3509502",
+        "nome": "Campinas",
+        "uf": "SP"
+      },
+      "oQueFaz": "Levanto parede, faço reboco e contrapiso. Serviço limpo e caprichado.",
+      "ofereceServico": true,
+      "soOlhar": false,
+      "situacao": "aprovado",
+      "selo": null,
+      "privacidade": {
+        "publicacoes": "todos",
+        "mensagens": "todos",
+        "comentarios": "todos",
+        "aparecerEmProcurar": true,
+        "sugerirParaAmizade": true
+      },
+      "aprovadoHaDias": 90
+    },
+    {
+      "id": "exemploperfil002",
+      "exemplo": true,
+      "apelido": "Exemplo Pintora",
+      "foto": null,
+      "desenho": "capacete",
+      "oficios": [
+        "pintor"
+      ],
+      "cidade": {
+        "codigo": "3552205",
+        "nome": "Sorocaba",
+        "uf": "SP"
+      },
+      "oQueFaz": "Pintura de dentro e de fora, massa corrida e textura.",
+      "ofereceServico": true,
+      "soOlhar": false,
+      "situacao": "aprovado",
+      "selo": null,
+      "privacidade": {
+        "publicacoes": "todos",
+        "mensagens": "todos",
+        "comentarios": "todos",
+        "aparecerEmProcurar": true,
+        "sugerirParaAmizade": true
+      },
+      "aprovadoHaDias": 75
+    },
+    {
+      "id": "exemploperfil003",
+      "exemplo": true,
+      "apelido": "Exemplo Eletricista",
+      "foto": null,
+      "desenho": "capacete",
+      "oficios": [
+        "eletricista"
+      ],
+      "cidade": {
+        "codigo": "3543402",
+        "nome": "Ribeirão Preto",
+        "uf": "SP"
+      },
+      "oQueFaz": "Instalação elétrica de casa, quadro de luz e iluminação.",
+      "ofereceServico": true,
+      "soOlhar": false,
+      "situacao": "aprovado",
+      "selo": null,
+      "privacidade": {
+        "publicacoes": "todos",
+        "mensagens": "todos",
+        "comentarios": "todos",
+        "aparecerEmProcurar": true,
+        "sugerirParaAmizade": true
+      },
+      "aprovadoHaDias": 60
+    },
+    {
+      "id": "exemploperfil004",
+      "exemplo": true,
+      "apelido": "Exemplo Mestre de Obras",
+      "foto": null,
+      "desenho": "capacete",
+      "oficios": [
+        "mestre-de-obras",
+        "pedreiro"
+      ],
+      "cidade": {
+        "codigo": "3549904",
+        "nome": "São José dos Campos",
+        "uf": "SP"
+      },
+      "oQueFaz": "Toco a obra do começo ao fim, com a equipe certa em cada etapa.",
+      "ofereceServico": true,
+      "soOlhar": false,
+      "situacao": "aprovado",
+      "selo": null,
+      "privacidade": {
+        "publicacoes": "todos",
+        "mensagens": "todos",
+        "comentarios": "todos",
+        "aparecerEmProcurar": true,
+        "sugerirParaAmizade": true
+      },
+      "aprovadoHaDias": 120
+    },
+    {
+      "id": "exemploperfil005",
+      "exemplo": true,
+      "apelido": "Exemplo Azulejista",
+      "foto": null,
+      "desenho": "capacete",
+      "oficios": [
+        "azulejista"
+      ],
+      "cidade": {
+        "codigo": "3506003",
+        "nome": "Bauru",
+        "uf": "SP"
+      },
+      "oQueFaz": "Piso, porcelanato e revestimento de parede.",
+      "ofereceServico": true,
+      "soOlhar": false,
+      "situacao": "aprovado",
+      "selo": null,
+      "privacidade": {
+        "publicacoes": "todos",
+        "mensagens": "todos",
+        "comentarios": "todos",
+        "aparecerEmProcurar": true,
+        "sugerirParaAmizade": true
+      },
+      "aprovadoHaDias": 45
+    },
+    {
+      "id": "exemploperfil006",
+      "exemplo": true,
+      "apelido": "Exemplo Ajudante",
+      "foto": null,
+      "desenho": "capacete",
+      "oficios": [
+        "ajudante"
+      ],
+      "cidade": {
+        "codigo": "3525904",
+        "nome": "Jundiaí",
+        "uf": "SP"
+      },
+      "oQueFaz": "Ajudante de obra, aprendendo o ofício todo dia.",
+      "ofereceServico": false,
+      "soOlhar": false,
+      "situacao": "aprovado",
+      "selo": null,
+      "privacidade": {
+        "publicacoes": "todos",
+        "mensagens": "todos",
+        "comentarios": "todos",
+        "aparecerEmProcurar": false,
+        "sugerirParaAmizade": false
+      },
+      "aprovadoHaDias": 20
+    }
+  ],
+  "publicacoes": [
+    {
+      "id": "exemplopublic001",
+      "exemplo": true,
+      "autor": "exemploperfil001",
+      "tipo": "servico",
+      "texto": "Levanto parede, faço reboco e contrapiso. Atendo Campinas e Valinhos.",
+      "extra": {
+        "oficios": [
+          "pedreiro"
+        ],
+        "servicos": [
+          "alvenaria",
+          "reboco",
+          "contrapiso"
+        ],
+        "cidadesAtendidas": [
+          {
+            "codigo": "3509502",
+            "nome": "Campinas",
+            "uf": "SP"
+          },
+          {
+            "codigo": "3556206",
+            "nome": "Valinhos",
+            "uf": "SP"
+          }
+        ],
+        "lugar": "meu"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploParedeDepois",
+          "alt": "Parede rebocada e lisa"
+        }
+      ],
+      "cidade": {
+        "codigo": "3509502",
+        "nome": "Campinas",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 30
+    },
+    {
+      "id": "exemplopublic002",
+      "exemplo": true,
+      "autor": "exemploperfil001",
+      "tipo": "trabalho",
+      "texto": "Parede levantada e rebocada, tudo no nível e no esquadro.",
+      "extra": {
+        "servicos": [
+          "reboco"
+        ],
+        "lugar": "cliente-deixou"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploParedeAntes",
+          "alt": "Parede de bloco sem reboco",
+          "papel": "antes"
+        },
+        {
+          "desenho": "exemploParedeDepois",
+          "alt": "A mesma parede rebocada",
+          "papel": "depois"
+        }
+      ],
+      "cidade": {
+        "codigo": "3509502",
+        "nome": "Campinas",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 2
+    },
+    {
+      "id": "exemplopublic003",
+      "exemplo": true,
+      "autor": "exemploperfil002",
+      "tipo": "trabalho",
+      "texto": "Sala pintada: massa corrida, lixa e duas demãos de tinta.",
+      "extra": {
+        "servicos": [
+          "massa-corrida"
+        ],
+        "lugar": "cliente-deixou"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploSalaAntes",
+          "alt": "Sala com parede manchada",
+          "papel": "antes"
+        },
+        {
+          "desenho": "exemploSalaDurante",
+          "alt": "Parede com massa corrida",
+          "papel": "durante"
+        },
+        {
+          "desenho": "exemploSalaDepois",
+          "alt": "Sala pintada",
+          "papel": "depois"
+        }
+      ],
+      "cidade": {
+        "codigo": "3552205",
+        "nome": "Sorocaba",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 3
+    },
+    {
+      "id": "exemplopublic004",
+      "exemplo": true,
+      "autor": "exemploperfil005",
+      "tipo": "trabalho",
+      "texto": "Banheiro com porcelanato novo no piso e na parede.",
+      "extra": {
+        "servicos": [
+          "porcelanato"
+        ],
+        "lugar": "cliente-deixou"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploBanheiroAntes",
+          "alt": "Banheiro antes da reforma",
+          "papel": "antes"
+        },
+        {
+          "desenho": "exemploBanheiroDepois",
+          "alt": "Banheiro com porcelanato",
+          "papel": "depois"
+        }
+      ],
+      "cidade": {
+        "codigo": "3506003",
+        "nome": "Bauru",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 5
+    },
+    {
+      "id": "exemplopublic005",
+      "exemplo": true,
+      "autor": "exemploperfil004",
+      "tipo": "obra",
+      "texto": "Dia de bater a laje. A equipe chegou cedo e deu tudo certo.",
+      "extra": {
+        "momento": "laje",
+        "lugar": "cliente-deixou"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploLaje",
+          "alt": "Laje sendo concretada"
+        }
+      ],
+      "cidade": {
+        "codigo": "3549904",
+        "nome": "São José dos Campos",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 1
+    },
+    {
+      "id": "exemplopublic006",
+      "exemplo": true,
+      "autor": "exemploperfil004",
+      "tipo": "obra",
+      "texto": "Madeiramento pronto. Agora é a vez da telha.",
+      "extra": {
+        "momento": "telhado",
+        "lugar": "cliente-deixou"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploTelhado",
+          "alt": "Madeiramento do telhado pronto"
+        }
+      ],
+      "cidade": {
+        "codigo": "3549904",
+        "nome": "São José dos Campos",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 8
+    },
+    {
+      "id": "exemplopublic007",
+      "exemplo": true,
+      "autor": "exemploperfil003",
+      "tipo": "dica",
+      "texto": "Antes de mexer na tomada, desligue o disjuntor do circuito e confira com o testador.",
+      "extra": {
+        "assunto": "eletrica"
+      },
+      "fotos": [],
+      "cidade": {
+        "codigo": "3543402",
+        "nome": "Ribeirão Preto",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 4
+    },
+    {
+      "id": "exemplopublic008",
+      "exemplo": true,
+      "autor": "exemploperfil001",
+      "tipo": "dica",
+      "texto": "Em dia quente, molhe o bloco antes de assentar: a massa pega melhor e não racha.",
+      "extra": {
+        "assunto": "alvenaria"
+      },
+      "fotos": [],
+      "cidade": null,
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 6
+    },
+    {
+      "id": "exemplopublic009",
+      "exemplo": true,
+      "autor": "exemploperfil005",
+      "tipo": "tendencia",
+      "texto": "Peça grande no piso: menos rejunte aparecendo e mais cuidado no nivelamento.",
+      "extra": {
+        "assunto": "piso-e-revestimento",
+        "lugar": "nao-da-para-saber"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploPisoGrande",
+          "alt": "Piso de peça grande, só o detalhe"
+        }
+      ],
+      "cidade": null,
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 10
+    },
+    {
+      "id": "exemplopublic010",
+      "exemplo": true,
+      "autor": "exemploperfil006",
+      "tipo": "dia-a-dia",
+      "texto": "Almoço na obra depois de uma manhã de concreto.",
+      "extra": {
+        "pessoasNaFoto": "nao"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploMarmita",
+          "alt": "Marmita em cima de um bloco"
+        }
+      ],
+      "cidade": {
+        "codigo": "3525904",
+        "nome": "Jundiaí",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 1
+    },
+    {
+      "id": "exemplopublic011",
+      "exemplo": true,
+      "autor": "exemploperfil002",
+      "tipo": "causo",
+      "texto": "O cliente pediu branco gelo. Mostrei dez tons de branco e ele escolheu o primeiro.",
+      "extra": {},
+      "fotos": [],
+      "cidade": null,
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 2
+    },
+    {
+      "id": "exemplopublic012",
+      "exemplo": true,
+      "autor": "exemploperfil003",
+      "tipo": "meme",
+      "texto": "",
+      "extra": {
+        "molde": "betoneira",
+        "textoDeCima": "Quando o cliente fala",
+        "textoDeBaixo": "é só uma tomadinha"
+      },
+      "fotos": [],
+      "cidade": null,
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 3
+    }
+  ],
+  "comentarios": [
+    {
+      "id": "exemplocoment001",
+      "exemplo": true,
+      "publicacao": "exemplopublic002",
+      "autor": "exemploperfil004",
+      "texto": "Ficou no esquadro. Mandou bem!",
+      "respostaA": null,
+      "criadoHaDias": 1
+    },
+    {
+      "id": "exemplocoment002",
+      "exemplo": true,
+      "publicacao": "exemplopublic004",
+      "autor": "exemploperfil002",
+      "texto": "Acabamento caprichado.",
+      "respostaA": null,
+      "criadoHaDias": 4
+    },
+    {
+      "id": "exemplocoment003",
+      "exemplo": true,
+      "publicacao": "exemplopublic007",
+      "autor": "exemploperfil001",
+      "texto": "Dica boa. Sempre testo antes de abrir a caixinha.",
+      "respostaA": null,
+      "criadoHaDias": 3
+    },
+    {
+      "id": "exemplocoment004",
+      "exemplo": true,
+      "publicacao": "exemplopublic011",
+      "autor": "exemploperfil005",
+      "texto": "Toda obra tem um desses!",
+      "respostaA": null,
+      "criadoHaDias": 1
+    }
+  ],
+  "conversas": [
+    {
+      "id": "exemploconver001",
+      "exemplo": true,
+      "com": "exemploperfil001",
+      "situacao": "aberta",
+      "cartao": {
+        "publicacao": "exemplopublic002"
+      },
+      "mensagens": [
+        {
+          "id": "exemplomensag001",
+          "de": "outro",
+          "tipo": "texto",
+          "texto": "Oi! Vi que você gostou do serviço da parede. Quer saber como foi feito?",
+          "criadoHaDias": 1
+        }
+      ]
+    }
+  ]
+}

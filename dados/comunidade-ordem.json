@@ -1,0 +1,34 @@
+{
+  "versao": 1,
+  "pesos": { "amizade": 30, "perto": 25, "interesse": 20, "qualidade": 15, "novidade": 10 },
+  "perto": { "mesmaCidade": 100, "mesmoEstado": 50, "outraRegiaoAberta": 10, "semCidade": 30 },
+  "qualidade": { "antesEDepois": 40, "textoDoQueFoiFeito": 25, "oficioMarcado": 15, "amigosMarcados": 10, "assunto": 10 },
+  "interesse": { "guardar": 6, "comentar": 3, "janelaDias": 30, "umaVezPorConta": true, "teto": 100 },
+  "novidade": { "meiaVidaDias": 7, "maisVelhaDias": 60 },
+  "jaVista": { "sairDepoisDe": 2 },
+  "variedade": { "seguidasDoMesmoPerfil": 2, "seguidasDoMesmoTipo": 3 },
+  "tipos": { "servico": 100, "trabalho": 100, "obra": 90, "dica": 80, "tendencia": 70, "dia-a-dia": 60, "causo": 50, "meme": 40 },
+  "humor": { "tipos": ["causo", "meme"], "noMaximo": 1, "aCada": 5 },
+  "verMenos": { "autorDias": 30, "tipoDias": 14, "fator": 0.2 },
+  "porque": { "minimoDeContas": 3 },
+  "procurar": {
+    "pessoas": { "criterios": ["mesmaCidade", "servicoFeitoRecente", "mesmoEstado"], "servicoFeitoRecenteDias": 90,
+                 "desempate": ["rodizioDoDia", "id"] },
+    "servicosFeitos": { "criterios": ["mesmaCidade", "antesEDepois", "maisNova"], "desempate": ["id"] }
+  },
+  "quemJaEsta": { "quantos": 6, "criterios": ["mesmaCidade", "servicoFeitoRecente"], "desempate": ["rodizioDoDia", "id"] },
+  "sugestoes": {
+    "quantos": 10,
+    "daCidade": { "criterios": ["mesmoOficio"] },
+    "doOficio": { "criterios": ["mesmaCidade", "mesmoEstado"] },
+    "desempate": ["rodizioDoDia", "id"],
+    "agoraNaoDias": 90
+  },
+  "filtros": {
+    "tudo": null,
+    "servicos-feitos": ["trabalho", "servico", "obra"],
+    "dicas-e-tendencias": ["dica", "tendencia"],
+    "dia-a-dia": ["dia-a-dia"],
+    "so-humor": ["causo", "meme"]
+  }
+}

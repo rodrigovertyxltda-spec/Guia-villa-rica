@@ -134,6 +134,8 @@
   --az-projetos: #DAE3F4; --cheio-projetos: #2F64C2; --x-projetos: #F2B21B;
   --az-papeis: #DAD9D7; --cheio-papeis: #A6A49F; --x-papeis: #F2B21B;
   --az-mais: #EAE1FB; --cheio-mais: #8A5BE6; --x-mais: #F2B21B;
+  /* O espaço da Comunidade: um rosa-terra próprio. Cor provisória, a confirmar com o dono e a cara nova. */
+  --az-comunidade: #F6DCE6; --cheio-comunidade: #B8436F; --x-comunidade: #F2B21B;
   /* Miolo dos tipos mais escuro que o azulejo e que o chip escolhido (#E4E0D8 sumia: 1,09 e 1,16). */
   --az-tipo: #F2F0EC; --cheio-tipo: #CFC8BA; --x-tipo: #C4583A;
   --cheio-tijolo: #CC5B3A; --x-tijolo: #F2B21B;
@@ -219,6 +221,8 @@
   --az-projetos: #1E3354; --cheio-projetos: #2F64C2; --x-projetos: #F2B21B;
   --az-papeis: #404343; --cheio-papeis: #A6A49F; --x-papeis: #F2B21B;
   --az-mais: #3A2F5C; --cheio-mais: #8A5BE6; --x-mais: #F2B21B;
+  /* Comunidade: provisória, a confirmar com o dono e a cara nova. */
+  --az-comunidade: #4A2232; --cheio-comunidade: #B8436F; --x-comunidade: #F2B21B;
   --az-tipo: #2A2D31; --cheio-tipo: #7E7B74; --x-tipo: #C4583A;
   --cheio-tijolo: #CC5B3A; --x-tijolo: #F2B21B;
   --cheio-neutro: #F2B21B; --x-neutro: #F07A3A;
@@ -256,6 +260,7 @@
 .fam-projetos, .g-projetos { --az: var(--az-projetos); --ic-cheio: var(--cheio-projetos); --ic-x: var(--x-projetos); }
 .fam-papeis, .g-papeis { --az: var(--az-papeis); --ic-cheio: var(--cheio-papeis); --ic-x: var(--x-papeis); }
 .fam-mais, .g-mais { --az: var(--az-mais); --ic-cheio: var(--cheio-mais); --ic-x: var(--x-mais); }
+.fam-comunidade, .g-comunidade { --az: var(--az-comunidade); --ic-cheio: var(--cheio-comunidade); --ic-x: var(--x-comunidade); }
 .fam-tijolo, .g-tijolo { --ic-cheio: var(--cheio-tijolo); --ic-x: var(--x-tijolo); }
 .fam-tipo, .g-tipo { --az: var(--az-tipo); --ic-cheio: var(--cheio-tipo); --ic-x: var(--x-tipo); }
 .ic[data-ic='tipoPiscina'] { --ic-x: var(--cheio-fotos); }

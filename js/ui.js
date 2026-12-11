@@ -5,6 +5,9 @@
 
 import * as tempo from './tempo.js';
 import { paraCentavos } from './nucleo/dinheiro.js';
+// Os desenhos dos ícones do espaço da Comunidade (família 'comunidade'): um módulo folha, sem importação, e sem roda
+// com este arquivo (quem desenha com eles, js/telas/comunidade/icones.js, importa os dois).
+import { DESENHOS_DA_COMUNIDADE } from './telas/comunidade/desenhos-dos-icones.js';
 
 // ───────────────────────── texto seguro ─────────────────────────
 
@@ -248,7 +251,8 @@ export function etiqueta(texto, tom = 'neutro') {
 // As cores ficam no CSS (css/base.css, ".ic" e ".fam-<família>"): o contorno é a cor do texto (currentColor), então um
 // ícone pequeno no meio de qualquer tela continua legível; o miolo e o detalhe vêm da família por variável CSS.
 // Família: o grupo da primeira tela (obras, material, equipe, dinheiro, fotos, projetos, papeis, mais), 'tijolo',
-// 'tipo' (tipos de obra da calculadora) ou 'util' (glifos de ação e de conteúdo e os ícones neutros do cabeçalho).
+// 'tipo' (tipos de obra da calculadora), 'util' (glifos de ação e de conteúdo e os ícones neutros do cabeçalho) ou
+// 'comunidade' (os do espaço da Comunidade, desenhados em js/telas/comunidade/desenhos-dos-icones.js).
 // Papel: 'grupo' (os 8 da grade), 'funcao' (um por função e lugar fixo), 'tipo' (tipo de obra) ou 'glifo'.
 
 const s = (fam, papel, camadas) => Object.freeze({ fam, papel, ...camadas });
@@ -709,6 +713,10 @@ const DESENHOS = Object.freeze({
   lista: s('util', 'glifo', { s: '<path d="M9 6h11M9 12h11M9 18h11"/>', k: '<circle cx="4.6" cy="6" r="1.3"/><circle cx="4.6" cy="12" r="1.3"/><circle cx="4.6" cy="18" r="1.3"/>' }),
   grafico: s('util', 'glifo', { s: '<path d="M4 3.6v16.8h16.4M8.6 16.4v-4M13 16.4V8.4M17.4 16.4v-6"/>' }),
   celular: s('util', 'glifo', { s: '<rect x="6.4" y="2.6" width="11.2" height="18.8" rx="2.2"/>', si: '<path d="M10.6 18.2h2.8"/>' }),
+
+  // Os do espaço da Comunidade (família 'comunidade'; nenhum repete um desenho daqui:
+  // testes/unidade/comunidade-icones.test.js).
+  ...DESENHOS_DA_COMUNIDADE,
 });
 
 // Nomes de antes (os 39 de hoje e os provisórios das telas de grupo) continuam valendo: cada um abre o desenho novo
@@ -752,7 +760,7 @@ export function nomeDoIcone(nome) {
   return null;
 }
 
-/** A família de cor do ícone (o grupo da primeira tela, 'tijolo', 'tipo' ou 'util'). */
+/** A família de cor do ícone (o grupo da primeira tela, 'tijolo', 'tipo', 'util' ou 'comunidade'). */
 export function familiaDoIcone(nome) {
   const chave = nomeDoIcone(nome);
   return chave ? DESENHOS[chave].fam : 'util';
@@ -869,7 +877,7 @@ export function lista(itens) {
   return html`<ul class="lista">${linhas}</ul>`;
 }
 
-const GRUPOS_DE_COR = new Set(['obras', 'material', 'equipe', 'dinheiro', 'fotos', 'projetos', 'papeis', 'mais']);
+const GRUPOS_DE_COR = new Set(['obras', 'material', 'equipe', 'dinheiro', 'fotos', 'projetos', 'papeis', 'mais', 'comunidade']);
 
 /** As iniciais de um nome ("Ana Exemplo" → "AE"; "Ana" → "A"; sem nome → "?"). */
 export function iniciais(nome) {

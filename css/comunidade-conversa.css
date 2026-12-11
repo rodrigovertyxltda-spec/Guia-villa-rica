@@ -1,0 +1,482 @@
+/* Comunidade, parte 6: conversas, a conversa aberta, avisos, denunciar, bloquear e minhas denúncias (desenho, seções
+   3.11 a 3.13). Celular primeiro (360 e 390 px, letra grande), toques de 44 px, os dois temas. Toda cor vem das
+   variáveis de css/base.css. */
+
+/* ───────── pedaços comuns ───────── */
+.esp-estado-pequeno { padding: var(--e4) var(--e3); }
+.esp-estado-pequeno .esp-estado-desenho { width: 56px; height: 56px; border-radius: 18px; }
+.esp-estado-pequeno .esp-estado-desenho .icone { width: 34px; height: 34px; }
+.esp-estado-pequeno .esp-estado-titulo { font-size: 1.05rem; }
+
+/* O pontinho de "não lida" dentro da linha (não fica por cima de nada). */
+.esp-ponto-linha {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--conta-fundo);
+}
+.esp-ponto-aba {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  vertical-align: super;
+  border-radius: 50%;
+  background: var(--conta-fundo);
+}
+
+/* ───────── lista de conversas ───────── */
+.esp-conv-abas { margin: 0; }
+.esp-conv-arquivo-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+.esp-conv-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.esp-conv-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e1);
+  border-bottom: 1px solid var(--linha);
+}
+.esp-conv-linha:last-child { border-bottom: 0; }
+.esp-conv-abre {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-width: 0;
+  min-height: 64px;
+  padding: var(--e2) 0;
+  color: inherit;
+  text-decoration: none;
+}
+.esp-conv-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.esp-conv-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+  min-width: 0;
+}
+.esp-conv-apelido { font-weight: 700; overflow-wrap: anywhere; }
+.esp-conv-nova .esp-conv-apelido,
+.esp-conv-nova .esp-conv-ultima { color: var(--texto); font-weight: 700; }
+.esp-conv-quando { margin-left: auto; }
+.esp-conv-mudo { display: inline-flex; color: var(--texto-2); }
+.esp-conv-mudo .icone { width: 18px; height: 18px; }
+.esp-conv-pedido { font-size: var(--letra-p); color: var(--texto); }
+.esp-conv-ultima {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.esp-conv-voce { font-weight: 600; }
+
+/* ───────── a conversa aberta ───────── */
+.esp-conv-tela {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+}
+.esp-conv-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-width: 0;
+}
+.esp-conv-quem {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--alvo);
+  color: inherit;
+  text-decoration: none;
+}
+.esp-conv-quem-nome { font-weight: 700; overflow-wrap: anywhere; }
+a.esp-conv-quem:hover .esp-conv-quem-nome { text-decoration: underline; }
+
+/* O lembrete de segurança: cinza, fixo no alto da conversa, não é de ninguém. */
+.esp-conv-lembrete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+  color: var(--texto-2);
+  font-size: var(--letra-p);
+  line-height: 1.4;
+}
+.esp-conv-lembrete > .icone { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+.esp-conv-lembrete-texto { display: flex; flex-direction: column; gap: var(--e1); min-width: 0; }
+.esp-conv-lembrete-texto p { margin: 0; }
+
+.esp-conv-cartao,
+.esp-msg-cartao {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding: var(--e1) var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--texto);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.esp-conv-cartao[hidden] { display: none; }
+.esp-conv-cartao .icone,
+.esp-msg-cartao .icone { flex: none; width: 22px; height: 22px; }
+.esp-conv-sem { margin: 0; text-align: center; }
+
+.esp-msgs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.esp-msg-dia {
+  align-self: center;
+  padding: 2px var(--e3);
+  border-radius: 999px;
+  background: var(--painel-2);
+  color: var(--texto-2);
+  font-size: var(--letra-pp);
+}
+.esp-msg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 var(--e1);
+  max-width: 92%;
+}
+.esp-msg-eu { align-self: flex-end; }
+.esp-msg-outro { align-self: flex-start; }
+.esp-msg-balao {
+  min-width: 0;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio-m);
+  border: 1px solid var(--linha);
+  background: var(--painel);
+  color: var(--texto);
+}
+.esp-msg-eu .esp-msg-balao {
+  border-color: var(--sel-borda);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+}
+.esp-msg > .botao-icone { grid-column: 2; grid-row: 1; }
+.esp-msg-falhou,
+.esp-msg-aviso { grid-column: 1 / -1; }
+.esp-msg-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.esp-msg-apagada {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  margin: 0;
+  color: var(--texto-2);
+  font-style: italic;
+}
+.esp-msg-apagada .icone { width: 18px; height: 18px; }
+.esp-msg-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+  margin-top: var(--e1);
+}
+.esp-msg-eu .esp-msg-rodape { color: var(--sel-texto); opacity: 0.85; }
+.esp-msg-fila { display: inline-flex; align-items: center; gap: 4px; }
+.esp-msg-fila .icone { width: 16px; height: 16px; }
+.esp-msg-foto { margin: 0 0 var(--e1); }
+.esp-msg-foto .esp-foto {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  min-height: 80px;
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+}
+.esp-msg-coberta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e2);
+  min-width: 200px;
+  padding: var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+}
+.esp-msg-coberta-texto { display: flex; align-items: center; gap: var(--e2); overflow-wrap: anywhere; }
+.esp-msg-coberta-texto .icone { flex: none; width: 24px; height: 24px; }
+.esp-msg-falhou {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: var(--e1);
+  min-height: var(--alvo);
+  padding: 0 var(--e2);
+  border: 0;
+  background: none;
+  color: var(--perigo);
+  font: inherit;
+  font-size: var(--letra-p);
+  font-weight: 600;
+  text-align: left;
+}
+.esp-msg-falhou .icone { flex: none; width: 18px; height: 18px; }
+
+/* Aviso de golpe e de "chamou para fora": embaixo da mensagem recebida. */
+.esp-msg-aviso {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--e1) var(--e2);
+  margin-top: var(--e1);
+  padding: var(--e2) var(--e3);
+  border-left: 4px solid var(--alerta);
+  border-radius: var(--raio-p);
+  background: var(--nota-alerta-fundo);
+  color: var(--texto);
+  font-size: var(--letra-p);
+}
+.esp-msg-aviso > .icone { width: 20px; height: 20px; margin-top: 2px; color: var(--alerta); }
+.esp-msg-aviso > p { margin: 0; line-height: 1.4; }
+.esp-msg-aviso > .botao { grid-column: 1 / -1; justify-self: start; }
+
+/* O trecho com contato, marcado em amarelo antes de mandar. */
+.esp-msg-marca {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--marca-texto);
+  color: inherit;
+  text-decoration: underline wavy var(--alerta);
+  text-decoration-thickness: 1px;
+}
+.esp-escrever-marcado {
+  margin: 0;
+  padding: var(--e2) var(--e3);
+  border: 1px dashed var(--alerta);
+  border-radius: var(--raio-p);
+  background: var(--painel);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--letra-p);
+}
+.esp-escrever-marcado[hidden] { display: none; }
+
+/* O campo de escrever: fixo embaixo (a conversa não tem a barra do espaço). */
+.esp-escrever-lugar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 calc(-1 * var(--e4));
+  padding: var(--e2) var(--e4) calc(var(--e2) + var(--baixo-seguro));
+  background: var(--fundo);
+  border-top: 1px solid var(--linha);
+}
+.esp-escrever { gap: var(--e1); }
+.esp-escrever-linha {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e1);
+  min-width: 0;
+}
+.esp-escrever-linha > .voz-grupo { flex: 1 1 auto; min-width: 0; }
+.esp-escrever .campo { margin: 0; }
+.esp-escrever .campo > label { font-size: var(--letra-p); }
+.esp-escrever textarea.entrada { min-height: calc(2 * 1.4em + 22px); max-height: 30vh; }
+.esp-escrever-linha > .botao-icone { margin-bottom: 2px; }
+.esp-escrever-mandar {
+  border-radius: 50%;
+  background: var(--acao);
+  color: var(--acao-texto);
+}
+.esp-escrever-mandar .icone { width: 22px; height: 22px; }
+
+.esp-conv-fim { gap: var(--e2); }
+.esp-conv-fim-texto {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.esp-conv-fim-texto > .icone { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+.esp-conv-fim-texto + .mudo { margin: 0; }
+.esp-conv-fim-botoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--e2);
+}
+
+/* ───────── bloquear ───────── */
+.esp-bloquear-linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.esp-bloquear-linhas li { display: flex; align-items: flex-start; gap: var(--e2); line-height: 1.4; }
+.esp-bloquear-linhas .icone { flex: none; width: 22px; height: 22px; color: var(--texto-2); }
+
+/* ───────── denunciar ───────── */
+.esp-denuncia { gap: var(--e4); }
+.esp-motivos { gap: var(--e2); }
+.esp-motivo {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 56px;
+  padding: var(--e1) var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  cursor: pointer;
+}
+.esp-motivo:has(input:checked) {
+  border-color: var(--sel-borda);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+}
+.esp-motivo:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+.esp-motivo input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--acao);
+}
+.esp-motivo-desenho {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 36px;
+}
+.esp-motivo-desenho svg { width: 100%; height: 100%; }
+.esp-motivo-desenho .icone { width: 26px; height: 26px; }
+.esp-motivo-texto { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.esp-sim-nao-opcoes { display: flex; flex-wrap: wrap; gap: var(--e1) var(--e4); }
+.esp-sim-nao > .mudo { margin: 0 0 var(--e1); }
+.esp-denuncia-anonimo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  margin: 0;
+  color: var(--texto-2);
+  font-size: var(--letra-p);
+}
+.esp-denuncia-anonimo .icone { flex: none; width: 20px; height: 20px; }
+
+/* ───────── avisos ───────── */
+.esp-avisos-linha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  margin: 0;
+  font-size: var(--letra-p);
+}
+.esp-avisos-linha .icone { flex: none; width: 20px; height: 20px; }
+.esp-avisos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.esp-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding: var(--e2) 0;
+  border-bottom: 1px solid var(--linha);
+}
+.esp-aviso:last-child { border-bottom: 0; }
+.esp-aviso-abre {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--alvo);
+  color: inherit;
+  text-decoration: none;
+}
+.esp-aviso-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.esp-aviso-icone .icone { width: 26px; height: 26px; }
+.esp-aviso-texto { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.esp-aviso-frase { overflow-wrap: anywhere; line-height: 1.4; }
+.esp-aviso-novo .esp-aviso-frase { font-weight: 700; }
+.esp-aviso-recado { white-space: pre-wrap; overflow-wrap: anywhere; }
+.esp-aviso-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  padding-left: calc(44px + var(--e3));
+}
+.esp-aviso-respondida { margin: 0; padding-left: calc(44px + var(--e3)); }
+
+/* ───────── minhas denúncias ───────── */
+.esp-dens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.esp-den {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.esp-den p { margin: 0; }
+.esp-den-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e1) var(--e2);
+}
+.esp-den-motivo { font-weight: 700; overflow-wrap: anywhere; }
+.esp-den-decisao { overflow-wrap: anywhere; }
+
+@media (min-width: 720px) {
+  .esp-msg { max-width: 80%; }
+}

@@ -1,0 +1,221 @@
+{
+  "versao": 1,
+  "observacao": "Listas do espaço (desenho da Comunidade, 4.7). Os ofícios são os de dados/profissoes.json; aqui ficam os serviços de cada ofício (chips), os assuntos, os momentos da obra, os motivos de denúncia, as recusas, os moldes do meme, as palavras reservadas do apelido e os ofícios mais comuns da obra (os primeiros da lista do passo \"Seu ofício\"; o resto fica em \"Ver todos\"). Os textos com {espaco} trocam pelo nome do espaço na tela. Palavras barradas e de golpe não ficam no app.",
+  "oficiosComuns": ["pedreiro", "ajudante", "mestre-de-obras", "eletricista", "encanador", "pintor", "carpinteiro", "azulejista"],
+  "servicosPorOficio": {
+    "pedreiro": [
+      { "id": "alvenaria", "nome": "Levantar parede" },
+      { "id": "reboco", "nome": "Reboco" },
+      { "id": "contrapiso", "nome": "Contrapiso" },
+      { "id": "fundacao", "nome": "Fundação" },
+      { "id": "muro", "nome": "Muro" },
+      { "id": "calcada", "nome": "Calçada" },
+      { "id": "churrasqueira", "nome": "Churrasqueira" },
+      { "id": "reforma-geral", "nome": "Reforma" }
+    ],
+    "construtor": [
+      { "id": "casa-completa", "nome": "Casa do começo ao fim" },
+      { "id": "ampliacao", "nome": "Aumentar a casa" },
+      { "id": "sobrado", "nome": "Sobrado" },
+      { "id": "edicula", "nome": "Edícula" }
+    ],
+    "mestre-de-obras": [
+      { "id": "tocar-obra", "nome": "Tocar a obra" },
+      { "id": "acompanhar-equipe", "nome": "Acompanhar a equipe" },
+      { "id": "conferir-servico", "nome": "Conferir o serviço" }
+    ],
+    "ajudante": [
+      { "id": "massa", "nome": "Bater massa" },
+      { "id": "carregar-material", "nome": "Carregar material" },
+      { "id": "limpeza-do-canteiro", "nome": "Limpar o canteiro" }
+    ],
+    "carpinteiro": [
+      { "id": "forma", "nome": "Fôrma" },
+      { "id": "madeiramento", "nome": "Madeiramento do telhado" },
+      { "id": "escoramento", "nome": "Escoramento" },
+      { "id": "deque", "nome": "Deque de madeira" }
+    ],
+    "armador": [
+      { "id": "armacao-de-viga", "nome": "Armação de viga e pilar" },
+      { "id": "armacao-de-laje", "nome": "Armação de laje" },
+      { "id": "armacao-de-sapata", "nome": "Armação de sapata" }
+    ],
+    "concreteiro": [
+      { "id": "bater-laje", "nome": "Bater laje" },
+      { "id": "concreto-de-piso", "nome": "Piso de concreto" },
+      { "id": "concreto-de-pilar", "nome": "Concretar pilar e viga" }
+    ],
+    "telhadista": [
+      { "id": "telhado-novo", "nome": "Telhado novo" },
+      { "id": "troca-de-telha", "nome": "Troca de telha" },
+      { "id": "goteira", "nome": "Goteira" },
+      { "id": "cumeeira", "nome": "Cumeeira" }
+    ],
+    "calheiro": [
+      { "id": "calha", "nome": "Calha" },
+      { "id": "rufo", "nome": "Rufo" },
+      { "id": "condutor", "nome": "Condutor de água" }
+    ],
+    "impermeabilizador": [
+      { "id": "impermeabilizar-laje", "nome": "Laje" },
+      { "id": "impermeabilizar-banheiro", "nome": "Banheiro" },
+      { "id": "caixa-d-agua", "nome": "Caixa d'água" },
+      { "id": "infiltracao", "nome": "Infiltração" }
+    ],
+    "eletricista": [
+      { "id": "instalacao-eletrica", "nome": "Instalação elétrica" },
+      { "id": "quadro-de-luz", "nome": "Quadro de luz" },
+      { "id": "tomadas", "nome": "Tomada e interruptor" },
+      { "id": "iluminacao", "nome": "Iluminação" },
+      { "id": "padrao-de-entrada", "nome": "Padrão de entrada" },
+      { "id": "chuveiro", "nome": "Chuveiro" }
+    ],
+    "encanador": [
+      { "id": "instalacao-hidraulica", "nome": "Instalação de água" },
+      { "id": "esgoto", "nome": "Esgoto" },
+      { "id": "vazamento", "nome": "Vazamento" },
+      { "id": "aquecedor", "nome": "Aquecedor" },
+      { "id": "louca-e-metal", "nome": "Louça e metal" }
+    ],
+    "instalador-gas": [
+      { "id": "rede-de-gas", "nome": "Rede de gás" },
+      { "id": "ponto-de-gas", "nome": "Ponto de gás" }
+    ],
+    "ar-condicionado": [
+      { "id": "instalar-ar", "nome": "Instalar aparelho" },
+      { "id": "limpeza-de-ar", "nome": "Limpeza" },
+      { "id": "infra-de-ar", "nome": "Tubulação e dreno" }
+    ],
+    "energia-solar": [
+      { "id": "placas-solares", "nome": "Placas no telhado" },
+      { "id": "aquecimento-solar", "nome": "Aquecimento de água" }
+    ],
+    "pintor": [
+      { "id": "pintura-interna", "nome": "Pintura de dentro" },
+      { "id": "pintura-externa", "nome": "Pintura de fora" },
+      { "id": "massa-corrida", "nome": "Massa corrida" },
+      { "id": "textura", "nome": "Textura e grafiato" },
+      { "id": "pintura-de-portao", "nome": "Portão e grade" },
+      { "id": "verniz", "nome": "Verniz" }
+    ],
+    "gesseiro": [
+      { "id": "forro-de-gesso", "nome": "Forro" },
+      { "id": "parede-de-gesso", "nome": "Parede de placa" },
+      { "id": "sanca", "nome": "Sanca" },
+      { "id": "gesso-liso", "nome": "Gesso liso na parede" }
+    ],
+    "azulejista": [
+      { "id": "piso-ceramico", "nome": "Piso" },
+      { "id": "revestimento-de-parede", "nome": "Revestimento de parede" },
+      { "id": "porcelanato", "nome": "Porcelanato" },
+      { "id": "pastilha", "nome": "Pastilha" },
+      { "id": "rejunte", "nome": "Rejunte" }
+    ],
+    "piso-laminado": [
+      { "id": "laminado", "nome": "Piso laminado" },
+      { "id": "vinilico", "nome": "Piso vinílico" },
+      { "id": "rodape", "nome": "Rodapé" }
+    ],
+    "marmorista": [
+      { "id": "bancada", "nome": "Bancada" },
+      { "id": "soleira", "nome": "Soleira e peitoril" },
+      { "id": "escada-de-pedra", "nome": "Escada" }
+    ],
+    "serralheiro": [
+      { "id": "portao", "nome": "Portão" },
+      { "id": "grade", "nome": "Grade" },
+      { "id": "estrutura-metalica", "nome": "Estrutura de ferro" },
+      { "id": "corrimao", "nome": "Corrimão" }
+    ],
+    "vidraceiro": [
+      { "id": "box", "nome": "Box de vidro" },
+      { "id": "janela-de-vidro", "nome": "Janela de vidro" },
+      { "id": "espelho", "nome": "Espelho" },
+      { "id": "guarda-corpo", "nome": "Guarda-corpo" }
+    ],
+    "esquadrias": [
+      { "id": "porta", "nome": "Porta" },
+      { "id": "janela", "nome": "Janela" },
+      { "id": "batente", "nome": "Batente" }
+    ],
+    "marceneiro": [
+      { "id": "armario", "nome": "Armário" },
+      { "id": "cozinha-planejada", "nome": "Cozinha sob medida" },
+      { "id": "movel-sob-medida", "nome": "Móvel sob medida" }
+    ],
+    "jardineiro": [
+      { "id": "grama", "nome": "Grama" },
+      { "id": "canteiro", "nome": "Canteiro" },
+      { "id": "poda", "nome": "Poda" }
+    ],
+    "demolicao": [
+      { "id": "demolir-parede", "nome": "Derrubar parede" },
+      { "id": "demolir-casa", "nome": "Derrubar casa" }
+    ],
+    "limpeza-pos-obra": [
+      { "id": "limpeza-fina", "nome": "Limpeza fina" },
+      { "id": "retirar-respingo", "nome": "Tirar respingo de tinta e massa" }
+    ],
+    "poceiro": [
+      { "id": "poco", "nome": "Poço" },
+      { "id": "fossa", "nome": "Fossa" }
+    ]
+  },
+  "assuntos": [
+    { "id": "alvenaria", "nome": "Alvenaria" },
+    { "id": "laje", "nome": "Laje" },
+    { "id": "telhado", "nome": "Telhado" },
+    { "id": "eletrica", "nome": "Elétrica" },
+    { "id": "hidraulica", "nome": "Hidráulica" },
+    { "id": "pintura", "nome": "Pintura" },
+    { "id": "piso-e-revestimento", "nome": "Piso e revestimento" },
+    { "id": "gesso", "nome": "Gesso" },
+    { "id": "acabamento", "nome": "Acabamento" },
+    { "id": "ferramenta", "nome": "Ferramenta" },
+    { "id": "seguranca-na-obra", "nome": "Segurança na obra" },
+    { "id": "reforma", "nome": "Reforma" },
+    { "id": "jardim-e-area-externa", "nome": "Jardim e área externa" },
+    { "id": "outro", "nome": "Outro" }
+  ],
+  "momentosDaObra": ["comeco", "estrutura", "laje", "telhado", "acabamento", "pronta"],
+  "motivosDeDenuncia": [
+    { "id": "endereco-placa-menor", "texto": "Mostra endereço, placa ou menor de idade", "grave": true, "escondePerfil": false, "alvos": ["publicacao", "comentario", "perfil", "mensagem"] },
+    { "id": "golpe", "texto": "Golpe ou pedido de dinheiro", "grave": true, "escondePerfil": true, "alvos": ["publicacao", "comentario", "perfil", "conversa", "mensagem"] },
+    { "id": "violencia-nudez-odio", "texto": "Violência, nudez ou ódio", "grave": true, "escondePerfil": false, "alvos": ["publicacao", "comentario", "perfil", "conversa", "mensagem"] },
+    { "id": "ameaca-assedio", "texto": "Ameaça ou assédio", "grave": true, "escondePerfil": false, "alvos": ["publicacao", "comentario", "perfil", "conversa", "mensagem"] },
+    { "id": "menor-de-idade", "texto": "Parece ser menor de 18", "grave": true, "escondePerfil": true, "alvos": ["perfil", "conversa"] },
+    { "id": "perfil-falso", "texto": "Perfil falso ou se passa por outro", "grave": false, "escondePerfil": false, "alvos": ["perfil", "conversa"] },
+    { "id": "venda-insistente", "texto": "Propaganda ou venda insistente", "grave": false, "escondePerfil": false, "alvos": ["publicacao", "comentario", "perfil", "conversa", "mensagem"] },
+    { "id": "foto-sem-permissao", "texto": "Foto de alguém sem permissão", "grave": false, "escondePerfil": false, "alvos": ["publicacao", "perfil", "mensagem"] },
+    { "id": "zomba-de-pessoa", "texto": "Zomba, humilha ou expõe alguém", "grave": false, "escondePerfil": false, "alvos": ["publicacao", "comentario", "mensagem"] },
+    { "id": "julga-preco", "texto": "Julga o preço de alguém", "grave": false, "escondePerfil": false, "alvos": ["publicacao", "comentario"] },
+    { "id": "gambiarra-perigosa", "texto": "Gambiarra perigosa", "grave": false, "escondePerfil": false, "alvos": ["publicacao", "comentario"] },
+    { "id": "copia-de-terceiros", "texto": "Copiado de outra pessoa", "grave": false, "escondePerfil": false, "alvos": ["publicacao"] },
+    { "id": "outro", "texto": "Outra coisa", "grave": false, "escondePerfil": false, "alvos": ["publicacao", "comentario", "perfil", "conversa", "mensagem"] }
+  ],
+  "recusas": [
+    { "id": "humilha-pessoa", "texto": "humilha ou zomba de alguém" },
+    { "id": "expoe-sem-permissao", "texto": "mostra alguém que não deixou" },
+    { "id": "preconceito", "texto": "tem preconceito" },
+    { "id": "conteudo-sexual", "texto": "tem conteúdo sexual" },
+    { "id": "violencia", "texto": "tem violência" },
+    { "id": "marca-ou-personagem", "texto": "usa marca ou personagem de outros" },
+    { "id": "imagem-que-nao-e-sua", "texto": "a imagem não é sua" },
+    { "id": "dica-perigosa", "texto": "a dica põe alguém em risco" },
+    { "id": "julga-preco", "texto": "julga o preço de alguém" },
+    { "id": "contato-ou-endereco", "texto": "mostra contato ou endereço" },
+    { "id": "propaganda", "texto": "é propaganda" },
+    { "id": "menor-na-foto", "texto": "aparece menor de idade" },
+    { "id": "se-passa-por-outro", "texto": "se passa por outra pessoa ou pela equipe" },
+    { "id": "fora-do-assunto", "texto": "não tem a ver com o {espaco}: venda, política e afins" }
+  ],
+  "moldes": [
+    { "id": "betoneira", "desenho": "memeBetoneira" },
+    { "id": "colher", "desenho": "memeColher" },
+    { "id": "capacete", "desenho": "memeCapacete" },
+    { "id": "laje", "desenho": "memeLaje" },
+    { "id": "carrinho", "desenho": "memeCarrinho" },
+    { "id": "tijolo", "desenho": "memeTijolo" }
+  ],
+  "palavrasReservadas": ["equipe", "suporte", "moderação", "moderador", "oficial", "admin", "administrador", "sistema"]
+}

@@ -1,0 +1,20 @@
+{
+  "versao": 1,
+  "ligada": true,
+  "soComConvite": false,
+  "fases": ["fechada", "convite", "aberta"],
+  "regioes": [
+    { "uf": "SP", "cidade": null, "fase": "aberta", "desde": "2026-12-01" }
+  ],
+  "vizinhanca": { "mostrarMesmoEstado": true, "mostrarOutrasRegioesAbertas": false },
+  "convites": { "porPessoa": 5, "maisACada30Dias": 2, "maximoSemUso": 10, "validadeDias": 14,
+                "quemChegaPrecisaSerDaRegiao": false, "travarQuandoRecusados": 3 },
+  "espera": { "apagarDepoisDeDias": 180 },
+  "idade": { "metodo": "declaracao", "fontesAceitas": ["provedor"] },
+  "comecando": { "ate": { "publicacoesNaRegiao": 30, "perfisQueOferecemServico": 10 } },
+  "gatilhosParaSugerir": { "perfisNaEspera": 50, "perfisAprovadosNaRegiao": 20, "filaMaisVelhaHoras": 12 },
+  "partes": {
+    "publicar": true, "comentarios": true, "conversas": true, "amigos": true, "procurar": true,
+    "seloConferido": false, "iaNasFotos": false, "video": false, "story": false, "audio": false
+  }
+}

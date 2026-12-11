@@ -45,6 +45,9 @@ import {
 } from '../../nucleo/comandos.js';
 import { comandosLigados, comandoDaChave, EXEMPLOS_DA_BARRA } from '../../comandos.js';
 import { parteLigada } from '../../instalacao.js';
+// O espaço da Comunidade só entra na barra quando aparece para a pessoa (desenho da Comunidade, seção 2.7). Módulo
+// folha: com a chave da instalação desligada, nada mais do espaço é carregado.
+import { ligadaComOEspaco } from '../../servicos/comunidade/aparece.js';
 import { html, cru, botao, lista, nota, folha, aviso, escolherArquivo, icone, ligar, selo, ICONES } from '../../ui.js';
 import { botaoDoMicrofone, linhaDaVoz } from '../voz.js';
 import { pensandoEm, marcaLidoPelaIA, linhaDasRegras, linhaDePrivacidade, TEXTO_TENTAR } from '../ia-selo.js';
@@ -440,7 +443,7 @@ export async function entenderTexto(texto, o) {
   const falaDeLazer = doLazer.itens.length > 0 || doLazer.nada || Boolean(lazer && falaDaAreaDeLazer(texto));
   // A função do app ou o número da obra que o texto pede (regras do app, js/nucleo/comandos.js).
   const obrasDaPessoa = obrasParaComando(c);
-  const comando = lerComando(texto, comandosLigados(parteLigada), obrasDaPessoa);
+  const comando = lerComando(texto, comandosLigados(ligadaComOEspaco(parteLigada)), obrasDaPessoa);
   const numero = perguntaDeNumero(texto);
   const funcao = numero || comando.funcoes[0] || null;
   // Sem obra (semObra), a pergunta de custo de uma obra vai para a calculadora mesmo sem a medida (junção A1).
@@ -949,7 +952,7 @@ async function respostaDeNumero(chave, c, obraCitada = null) {
 /** A lista FECHADA que vai para a IA: só as funções (e ações) que o papel da pessoa abre agora, e os números. */
 function listaParaIA(c) {
   const funcoes = [];
-  for (const comando of comandosLigados(parteLigada)) {
+  for (const comando of comandosLigados(ligadaComOEspaco(parteLigada))) {
     if (comando.chave === 'inicio') continue;
     const d = destinoDoComando(comando, c);
     const acoes = [];

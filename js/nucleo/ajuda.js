@@ -757,7 +757,9 @@ export function vocabularioDoApp(banco) {
     variante(a.depoisDaJuncao);
   }
   for (const d of Object.values(b.destinos)) juntar(d.nome);
-  for (const c of COMANDOS) juntar(c.nome);
+  // A entrada do espaço da Comunidade (foraDosGrupos) fica de fora: o nome dela leva o nome do app, que aqui tem que
+  // continuar sendo marca (a resposta da IA não fala do app pelo nome).
+  for (const c of COMANDOS) if (!c.foraDosGrupos) juntar(c.nome);
   return saida;
 }
 

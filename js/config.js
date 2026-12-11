@@ -12,7 +12,8 @@ import { entregarArquivo } from './compartilhar.js';
 import { estadoSemInternet, ir } from './app.js';
 import * as aparelho from './aparelho.js';
 import * as auth from './servicos/auth.js';
-import { parteLigada } from './instalacao.js';
+import { parteLigada, testeDoEspacoLigado, ligarTesteDoEspaco, desligarTesteDoEspaco } from './instalacao.js';
+import { NOME_DO_ESPACO } from './nucleo/comunidade-nome.js';
 import * as sync from './servicos/sync.js';
 import * as precos from './servicos/precos.js';
 
@@ -148,14 +149,17 @@ export async function fluxoImportar() {
       importar: async (el) => {
         el.disabled = true;
         const andamento = ui.aviso('Importando o backup…', { duracao: 0 });
+        const teste = testeDoEspacoLigado();
         try {
           const r = await lido.aplicar();
+          manterOTeste(teste);
           andamento.fechar();
           f.fechar(true);
           const mantidas = r.mantidas ? ` ${r.mantidas === 1 ? '1 consulta que já tinha terminado neste aparelho ficou' : `${r.mantidas} consultas que já tinham terminado neste aparelho ficaram`} como estava${r.mantidas === 1 ? '' : 'm'}.` : '';
           ui.aviso(`Backup importado: ${r.registros} registros e ${r.arquivos} arquivos.${r.comDefeito ? ` ${r.comDefeito} arquivos estavam com defeito e ficaram de fora.` : ''}${mantidas}`, { tipo: 'ok' });
           ir('inicio');
         } catch (erro) {
+          manterOTeste(teste);
           andamento.fechar();
           el.disabled = false;
           console.error('Erro ao importar o backup:', erro);
@@ -165,6 +169,71 @@ export async function fluxoImportar() {
     },
   });
   return (await f.fechada) === true;
+}
+
+// ── O espaço da Comunidade (desenho da Comunidade, seções 2.8 e 4.2): a chave "Mostrar" (ou, com a instalação
+// desligada e perfil criado neste aparelho, só "Meus dados") e o que ele guardou no aparelho.
+
+const SEM_ESPACO = Object.freeze({ html: '', acoes: {} });
+
+/** As opções do espaço nas Configurações do app (nada quando ele não aparece nem tem perfil neste aparelho). */
+async function opcoesDoEspaco() {
+  try {
+    return await (await import('./telas/comunidade/config.js')).opcoesNoApp();
+  } catch {
+    return SEM_ESPACO;
+  }
+}
+
+/**
+ * Apaga o banco e as chaves do espaço neste aparelho (vale também com a instalação desligada) e o que a entrada dele
+ * guardou na memória (a cidade e o rascunho do perfil). Nunca falha.
+ */
+async function apagarOEspacoDoAparelho() {
+  try {
+    await (await import('./servicos/comunidade.js')).apagarTudoDoAparelho();
+    (await import('./telas/comunidade/entrar.js')).esquecerEntrada();
+  } catch {
+    // sem o espaço nesta cópia: nada a apagar
+  }
+}
+
+// ── Teste do espaço só neste aparelho (pedido do dono, 07/12/2026; js/instalacao.js): quem abriu o app pelo link de
+// teste vê aqui "Desligar o teste". Sem o teste ligado, nada disto aparece.
+
+/**
+ * "Apagar os dados" e "Importar backup" apagam as chaves locais do app. O teste ligado pelo link continua valendo até
+ * a pessoa tocar em "Desligar o teste": quem apaga ou importa lê antes se o teste estava ligado e chama isto logo
+ * depois, na mesma volta (sem espera no meio: o aviso de "apagar" dos dados redesenha a tela e fecha a folha).
+ */
+function manterOTeste(estavaLigado) {
+  if (estavaLigado) ligarTesteDoEspaco();
+}
+
+/** O cartão do teste nas Configurações (só com o teste ligado neste aparelho). */
+function blocoDoTeste() {
+  if (!testeDoEspacoLigado()) return '';
+  return ui.secao('Teste', ui.cartao({
+    selos: [ui.selo('exemplo', 'exemplo')],
+    conteudo: html`<p class="mudo" data-teste-do-espaco>O ${NOME_DO_ESPACO} está ligado para teste só neste aparelho. Tudo lá é exemplo e nada sai do aparelho.</p>`,
+    rodape: ui.botao({ rotulo: 'Desligar o teste', acao: 'desligar-teste', tipo: 'secundario' }),
+  }));
+}
+
+/** "Desligar o teste": apaga o que o espaço guardou neste aparelho e a marca do teste, e abre o app de novo, sem ele. */
+async function desligarOTeste(el) {
+  const ok = await ui.confirmar({ titulo: 'Desligar o teste?', texto: 'O que você fez no teste é apagado deste aparelho. As suas obras ficam como estão.', sim: 'Desligar', nao: 'Voltar' });
+  if (!ok) return;
+  if (el) el.disabled = true;
+  await apagarOEspacoDoAparelho();
+  desligarTesteDoEspaco();
+  // A instalação é lida uma vez por partida: o app abre de novo na tela inicial, já sem o espaço.
+  try {
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+  } catch {
+    // sem histórico: abre de novo no mesmo endereço
+  }
+  location.reload();
 }
 
 /** Fluxo de apagar os dados: explica, oferece o backup e apaga só o que é deste app. */
@@ -183,7 +252,11 @@ export async function fluxoApagar() {
       antes: () => fluxoExportar(),
       apagar: async (el) => {
         el.disabled = true;
+        // O espaço da Comunidade antes: o aviso de "apagar" dos dados redesenha a tela (e fecha esta folha) logo depois.
+        const teste = testeDoEspacoLigado();
+        await apagarOEspacoDoAparelho();
         await dados.apagarTudo();
+        manterOTeste(teste);
         f.fechar(true);
         ui.aviso('Dados apagados deste aparelho.', { tipo: 'ok' });
       },
@@ -357,7 +430,7 @@ async function render(ctx) {
   // com o padrão "vou construir" sem ter sido perguntada: não mostra (conferência da junção A1, 07/12/2026).
   const perguntouPerfil = Boolean(conta && conta.celular);
   const perfis = (perguntouPerfil && Array.isArray(conta.perfis) ? conta.perfis : []).map((p) => ({ construir: 'vou construir', profissional: 'sou profissional' }[p] || p)).join(' e ');
-  const [espaco, semInternet, tabela, avancado, daIA] = await Promise.all([blocoEspaco(), blocoSemInternet(), blocoPrecos(), blocoAvancado(), blocoDaIA()]);
+  const [espaco, semInternet, tabela, avancado, daIA, doEspaco] = await Promise.all([blocoEspaco(), blocoSemInternet(), blocoPrecos(), blocoAvancado(), blocoDaIA(), opcoesDoEspaco()]);
 
   ctx.mostrar(html`
     ${conta ? ui.secao('Conta', ui.cartao({
@@ -380,6 +453,10 @@ async function render(ctx) {
     }), undefined, 'baixar')}
 
     ${ui.secao('Neste aparelho', ui.cartao({ conteudo: html`<div class="pilha">${blocoDoAparelho()}${semInternet}${espaco}</div>` }), undefined, 'celular')}
+
+    ${blocoDoTeste()}
+
+    ${doEspaco.html}
 
     ${ui.secao('Tabela de preços', ui.cartao({ selos: [ui.selo('simulacao'), ui.selo('exemplo')], conteudo: html`<div class="pilha">${tabela}</div>` }), undefined, 'tabela')}
 
@@ -424,6 +501,8 @@ async function render(ctx) {
       }
     },
     ...ligarAvancado(ctx),
+    ...doEspaco.acoes,
+    'desligar-teste': (el) => desligarOTeste(el),
   });
 }
 
