@@ -12,7 +12,7 @@ import * as permissoes from '../../permissoes.js';
 import * as tempo from '../../tempo.js';
 import { ajusteManualDeVarios } from '../../nucleo/revisoes.js';
 import {
-  quantidadesPelaPlanta, gruposDaProposta, mudancasDaProposta, ESCOLHA_PRIMEIRO, ORIGEM_DA_PLANTA, TEXTO_DA_ORIGEM, MOTIVOS,
+  quantidadesPelaPlanta, quantidadesPeloLevantamento, gruposDaProposta, mudancasDaProposta, ESCOLHA_PRIMEIRO, ORIGEM_DA_PLANTA, TEXTO_DA_ORIGEM, MOTIVOS,
 } from '../../nucleo/planta-quantidades.js';
 import { textoDaArea, metros } from '../../nucleo/planta.js';
 import { orcamentoDaObra, valorDoItem } from '../../nucleo/orcamento.js';
@@ -71,22 +71,87 @@ export async function aplicarPelaPlanta({ obra, conferir = null }) {
     const igual = conferir.length === mudancas.length && conferir.every((c, i) => c.item === mudancas[i].item && Number(c.quantidade) === mudancas[i].quantidade);
     if (!igual) return { ok: false, recalcular: true, texto: 'A lista mudou enquanto você olhava. A conta foi refeita: confira e toque de novo.' };
   }
+  return gravarAjuste({
+    obra, itens: lido.itens, mudancas, quem, contexto, origem: ORIGEM_DA_PLANTA, textoDaOrigem: TEXTO_DA_ORIGEM,
+    planta: { opcao: lido.planta.opcao.id, assinatura: lido.planta.opcao.assinatura || '', nome: lido.planta.opcao.nome || '' },
+  });
+}
+
+/** A origem gravada no ajuste feito pelo levantamento da planta anexada (js/telas/levantamento.js). */
+export const ORIGEM_DO_LEVANTAMENTO = 'levantamento';
+const TEXTO_DO_LEVANTAMENTO = 'pelo levantamento da planta anexada';
+
+/**
+ * A proposta do levantamento para uma obra: as mesmas regras do "Atualizar quantidades pela planta" (item
+ * confirmado nunca muda; só item estimado ligado à planta). Nada é gravado.
+ * @param {object} obra
+ * @param {object} medidas levantamento.medidasDoLevantamento
+ * @returns {Promise<{proposta: object, itens: object[], contexto: object}>}
+ */
+export async function propostaDoLevantamento(obra, medidas) {
+  const [itens, etapas, locais, composicoes, modelo, contexto] = await Promise.all([
+    dados.listar('itens', { obra: obra.id }),
+    dados.listar('etapas', { obra: obra.id }),
+    dados.listar('locais', { obra: obra.id }),
+    bases.composicoes(),
+    obra.tipo && obra.tipo !== 'livre' ? bases.modelo(obra.tipo).catch(() => null) : Promise.resolve(null),
+    bases.contextoDaObra(obra),
+  ]);
+  const validos = itens.filter(vale);
+  const proposta = quantidadesPeloLevantamento({
+    medidas, itens: validos, etapas: etapas.filter(vale), locais: locais.filter(vale), modelo, composicoes, livre: !modelo,
+  });
+  return { proposta, itens: validos, contexto };
+}
+
+/**
+ * Aplica o levantamento na obra como UM ajuste (a mesma gravação do "Aplicar como ajuste" pela planta). A planta
+ * anexada (Blob) fica guardada no arquivo da revisão do ajuste.
+ * @param {{obra: object, medidas: object, arquivo?: Blob|null, conferir?: Array<{item: string, quantidade: number}>}} pedido
+ */
+export async function aplicarPeloLevantamento({ obra, medidas, arquivo = null, conferir = null }) {
+  const pode = await permissoes.podeFazer('ajustarQuantidade', { obra: obra.id });
+  if (!pode.ok) return { ok: false, texto: pode.texto || 'Você não pode ajustar quantidades nesta obra.' };
+  const [lido, quem] = await Promise.all([propostaDoLevantamento(obra, medidas), sessao.atuante(obra)]);
+  if (!lido.proposta.ok) return { ok: false, texto: lido.proposta.texto };
+  const mudancas = mudancasDaProposta(lido.proposta);
+  if (!mudancas.length) return { ok: false, texto: 'O levantamento não muda nenhuma quantidade desta obra.' };
+  if (mudancas.some((m) => !(m.quantidade >= 0 && m.quantidade <= QUANTIDADE_MAXIMA))) return { ok: false, texto: 'Uma quantidade ficou fora do normal. Confira as medidas.' };
+  if (Array.isArray(conferir)) {
+    const igual = conferir.length === mudancas.length && conferir.every((c, i) => c.item === mudancas[i].item && Number(c.quantidade) === mudancas[i].quantidade);
+    if (!igual) return { ok: false, recalcular: true, texto: 'A lista mudou enquanto você olhava. A conta foi refeita: confira e toque de novo.' };
+  }
+  let arquivoId = null;
+  if (arquivo instanceof Blob && arquivo.size > 0) arquivoId = await dados.gravarArquivo(arquivo, { nome: String(arquivo.name || 'planta') });
+  const r = await gravarAjuste({
+    obra, itens: lido.itens, mudancas, quem, contexto: lido.contexto, origem: ORIGEM_DO_LEVANTAMENTO, textoDaOrigem: TEXTO_DO_LEVANTAMENTO, arquivo: arquivoId,
+  });
+  if (!r.ok && arquivoId) await dados.apagarArquivo(arquivoId);
+  return r;
+}
+
+/**
+ * Grava as mudanças como UM ajuste do autor (revisão sem número, valendo na hora), numa transação só, se nenhum item
+ * mudou no meio. arquivo: o id do arquivo da planta anexada (levantamento), guardado na revisão do ajuste.
+ */
+async function gravarAjuste({ obra, itens, mudancas, quem, contexto, origem, textoDaOrigem, planta = null, arquivo = null }) {
   let feito;
   try {
     feito = ajusteManualDeVarios({
-      itens: lido.itens,
+      itens,
       mudancas,
       autor: autorDe(quem),
       autorNome: quem?.nome || 'Sem nome',
-      origem: ORIGEM_DA_PLANTA,
-      planta: { opcao: lido.planta.opcao.id, assinatura: lido.planta.opcao.assinatura || '', nome: lido.planta.opcao.nome || '' },
+      origem,
+      ...(planta ? { planta } : {}),
       novoId: dados.novoId,
       agora: tempo.agora(),
     }, contexto);
   } catch (erro) {
     return { ok: false, recalcular: true, texto: erro && /confirmado/.test(erro.message) ? 'Item confirmado só muda por nova revisão de profissional.' : 'A lista mudou. A conta foi refeita: confira e toque de novo.' };
   }
-  const antes = new Map(lido.itens.map((i) => [i.id, Number(i.quantidade)]));
+  if (arquivo) feito.revisao = { ...feito.revisao, arquivo };
+  const antes = new Map(itens.map((i) => [i.id, Number(i.quantidade)]));
   const mudados = new Map(feito.itens.filter((i) => mudancas.some((m) => m.item === i.id)).map((i) => [i.id, i]));
   const pares = [{ colecao: 'revisoes', doc: feito.revisao }];
   for (const [id, novo] of mudados) {
@@ -104,7 +169,7 @@ export async function aplicarPelaPlanta({ obra, conferir = null }) {
     pares,
   );
   if (!r.gravou) return { ok: false, recalcular: true, texto: 'A lista mudou enquanto você olhava. A conta foi refeita: confira e toque de novo.' };
-  await sessao.registrar(obra.id, `ajustou ${mudancas.length} ${mudancas.length === 1 ? 'quantidade' : 'quantidades'} ${TEXTO_DA_ORIGEM}`, `revisoes/${feito.revisao.id}`);
+  await sessao.registrar(obra.id, `ajustou ${mudancas.length} ${mudancas.length === 1 ? 'quantidade' : 'quantidades'} ${textoDaOrigem}`, `revisoes/${feito.revisao.id}`);
   return { ok: true, revisao: r.docs[0], quantos: mudancas.length };
 }
 
@@ -115,7 +180,7 @@ function lista2(valores, fazer) {
 }
 
 /** "piso pela planta: 11,8 m²", "6 portas pela planta: 1 de 0,90 × 2,10…" */
-function textoDaBase(base, medidas) {
+export function textoDaBase(base, medidas) {
   if (!base) return '';
   if (base.medida === 'portas' || base.medida === 'janelas') {
     const nome = base.medida === 'portas' ? ['porta', 'portas'] : ['janela', 'janelas'];
@@ -132,7 +197,7 @@ function textoDaBase(base, medidas) {
   return '';
 }
 
-function linhaDoItem(l, o) {
+export function linhaDoItem(l, o) {
   let lado = '';
   let selos = '';
   if (o.vePrecos) {
@@ -151,7 +216,7 @@ function linhaDoItem(l, o) {
   };
 }
 
-function blocoDoNaoMudou(naoMudam) {
+export function blocoDoNaoMudou(naoMudam) {
   if (!naoMudam.length) return '';
   const porMotivo = new Map();
   for (const l of naoMudam) {

@@ -484,6 +484,44 @@
       ]
     },
     {
+      "chave": "o-agronomo",
+      "titulo": "O que faz o engenheiro agrônomo",
+      "resposta": "O engenheiro agrônomo cuida do solo, da água e das plantas do terreno. Na obra, ele pode fazer a análise do solo, o projeto de irrigação e de drenagem e acompanhar o plantio e a retirada de árvores. Em lote rural, ele ajuda no cadastro ambiental rural e na recuperação de área degradada.",
+      "perguntas": [
+        {
+          "pergunta": "Para que serve a análise do solo?",
+          "resposta": "Ela mostra como é a terra do terreno antes de mexer nela, para o jardim, a horta ou o pomar. Para a fundação da casa, quem decide é o engenheiro civil. Confirme com o engenheiro."
+        },
+        {
+          "pergunta": "O agrônomo faz projeto de irrigação e de drenagem?",
+          "resposta": "Sim. Ele pode desenhar a irrigação do jardim, da horta ou do pomar e o caminho da água da chuva no terreno rural."
+        },
+        {
+          "pergunta": "E para cortar ou plantar árvore no terreno?",
+          "resposta": "O agrônomo ajuda a levantar as árvores do terreno, a dizer como elas estão e a juntar os papéis do pedido de autorização, quando houver um. Quem decide é a prefeitura ou o órgão ambiental da sua região."
+        },
+        {
+          "pergunta": "O agrônomo e o paisagista fazem a mesma coisa?",
+          "resposta": "Não. O paisagista desenha o jardim e a área verde; o agrônomo cuida do solo, da água e da saúde das plantas. Os dois podem trabalhar juntos no mesmo projeto."
+        },
+        {
+          "pergunta": "Como chamo o agrônomo para a obra?",
+          "resposta": "Em Pessoas e convites, toque em Convidar e escolha o papel Agrônomo.",
+          "irPara": "pessoas"
+        }
+      ],
+      "irPara": "pessoas",
+      "lugares": [],
+      "relacionados": ["so-o-profissional"],
+      "contexto": [],
+      "palavras": [
+        "agronomo", "agronoma", "engenheiro agronomo", "o que faz o agronomo", "agronomia", "laudo de solo", "analise de solo",
+        "analise do solo", "irrigacao", "projeto de irrigacao", "drenagem rural", "arborizacao", "corte de arvore", "cortar arvore",
+        "plantar arvore", "manejo de arvores", "cadastro ambiental rural", "recuperacao de area degradada", "area degradada",
+        "projeto de pomar"
+      ]
+    },
+    {
       "chave": "preco-origem",
       "titulo": "De onde vem o preço",
       "resposta": "O app usa dois tipos de preço. A referência vem de uma tabela de custos de obra, por estado e por mês; o preço de loja é o que as lojas mandam quando você faz cotação. Onde aparece o selo \"preço de exemplo\", o preço é só para mostrar como o app funciona.",

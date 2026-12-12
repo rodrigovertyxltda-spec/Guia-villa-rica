@@ -9,9 +9,9 @@
   "mostrarExemplos": true,
   "loja": true,
   "liberacao": {
-    "sal": "6f12d197075f3f8fa921f4f571ecdf47",
+    "sal": "66152ed71b867585e39a53ae2d72e6f5",
     "iteracoes": 600000,
-    "resultado": "0d1571ac28f56a09cf87fa4f169ba1e643775c23ca8d365fd0dc2669d2cb910f"
+    "resultado": "781ee870cb9d1b0fe52a940a7e5003c4ecf41f4aaac4c6186b78c0cc00692f8a"
   },
   "linkComIA": "https://claude.ai/artifact/J7yHhv8sQHCa2JEMxVsRmX",
   "linkDoApp": "https://rodrigovertyxltda-spec.github.io/Guia-villa-rica/"

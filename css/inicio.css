@@ -1945,9 +1945,30 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
 .rapido-mais-menos:disabled { opacity: 0.45; cursor: default; }
 .rapido-conta { min-width: 92px; text-align: center; font-size: 14.5px; white-space: nowrap; }
 .rapido-conta strong { font-size: 17px; font-variant-numeric: tabular-nums; }
-.rapido-croqui-caixa { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.2; }
-.rapido-croqui { display: grid; place-items: center; width: 88px; height: 88px; border-radius: var(--raio-m); background: var(--painel-2); }
-.rapido-croqui svg { display: block; width: 100%; height: 100%; padding: 6px; }
+/* O lado da planta: o desenho pequeno (com a área) em cima e "Anexar planta" embaixo, na altura dos dois contadores. */
+.rapido-planta-lado { flex: 1 1 auto; min-width: 0; max-width: 150px; display: flex; flex-direction: column; gap: 6px; }
+.rapido-croqui-caixa { height: 48px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; line-height: 1.2; border-radius: var(--raio-m); background: var(--painel-2); }
+.rapido-croqui { display: grid; place-items: center; width: 48px; height: 48px; flex: none; }
+.rapido-croqui svg { display: block; width: 100%; height: 100%; padding: 4px; }
+.rapido-anexar {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1.5px solid var(--acao);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--acao-texto, var(--acao));
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+.rapido-anexar .icone { width: 20px; height: 20px; flex: none; }
 .rapido-croqui-vazio { font-size: 13px; color: var(--texto-2); }
 .rapido-croqui-area { font-size: 12.5px; color: var(--texto-2); }
 .croqui-rapido-casa { fill: var(--painel); stroke: var(--texto); }
@@ -1971,7 +1992,7 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   .rapido-aba { padding: 0 12px; }
   .rapido-link { font-size: 14px; }
   .rapido-conta { min-width: 80px; }
-  .rapido-croqui { width: 80px; height: 80px; }
+  .rapido-anexar { font-size: 12.5px; }
 }
 /* Tela baixa (360 × 640): tudo um pouco mais junto, e a linha das dicas da barra fica guardada na tela inicial (não
    cabe junto com os atalhos); nas outras telas ela some ao rolar, como nas telas altas. */

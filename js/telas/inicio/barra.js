@@ -24,6 +24,7 @@
 // O texto da pessoa (e o que a IA devolve) vai para a tela como texto, nunca como HTML. O texto que vai para a IA
 // passa pelo filtro de CPF, telefone, e-mail e Pix.
 
+import { anexarPlanta } from '../levantamento.js';
 import * as permissoes from '../../permissoes.js';
 import * as obras from '../../obras.js';
 import * as bases from '../../bases.js';
@@ -1214,10 +1215,11 @@ function esconderDicasAoRolar(barra, form) {
   barra.addEventListener('barra-saiu', () => window.removeEventListener('scroll', aoRolar), { once: true });
 }
 
-/** As opções da folha "Anexar": só os caminhos que já existem (a foto da obra, medir, a nota e o projeto). */
+/** As opções da folha "Anexar": só os caminhos que já existem (a foto da obra, medir, o levantamento, a nota e o projeto). */
 const OPCOES_DE_ANEXAR = Object.freeze([
   { valor: 'foto', titulo: 'Foto da obra', sub: 'Do andamento de uma etapa', icone: 'camera', aceita: 'image/*', obra: true },
   { valor: 'medir', titulo: 'Medir pela foto', sub: 'Meça a parede ou o cômodo', icone: 'fotoComMedida', aceita: null, obra: false },
+  { valor: 'levantamento', titulo: 'Levantamento pela planta', sub: 'Mede paredes, piso e material pela planta', icone: 'plantaComClipe', aceita: null, obra: false },
   { valor: 'nota', titulo: 'Nota ou recibo', sub: 'Vai para "Comprei" com a nota junto', icone: 'documento', aceita: 'image/*,application/pdf,.pdf', obra: true },
   { valor: 'projeto', titulo: 'Planta ou projeto', sub: 'Junto de uma revisão de projeto', icone: 'lapis', aceita: 'image/*,application/pdf,.pdf', obra: true },
 ]);
@@ -1269,6 +1271,12 @@ export async function abrirAnexar(o) {
           f.fechar(null);
           o.ir('medir');
           return undefined;
+        }
+        if (op.valor === 'levantamento') {
+          // O seletor abre direto do toque; com o arquivo, a tela do levantamento lê a planta.
+          const escolha = anexarPlanta(o.ir);
+          f.fechar(null);
+          return escolha;
         }
         if (semObra) {
           f.fechar(null);

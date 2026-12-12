@@ -89,7 +89,7 @@ export function ehAutor(revisao, quem) {
 }
 
 /**
- * Disciplinas em que quem está agindo monta revisão: só para engenheiro, arquiteto e paisagista, e só as
+ * Disciplinas em que quem está agindo monta revisão: só para engenheiro, arquiteto, paisagista e agrônomo, e só as
  * escolhidas no convite (lista vazia: todas as da obra, pela regra de js/nucleo/revisoes.js).
  */
 export function disciplinasDoAtuante(quem, itens, revisoes, membros) {

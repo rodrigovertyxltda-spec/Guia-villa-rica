@@ -53,6 +53,14 @@ export function lazerOuNada() {
   return lazer().catch(() => null);
 }
 
+/**
+ * Taxas de referência dos bancos, faixas do Minha Casa, Minha Vida, TR e encargos (estimativa) para o simulador de
+ * financiamento da obra: dados/financiamento.json. Valores de referência, a confirmar no banco.
+ */
+export function financiamento() {
+  return lerJson('financiamento.json');
+}
+
 /** Multiplicadores do padrão de acabamento: dados/padroes.json. */
 export function padroes() {
   return lerJson('padroes.json');

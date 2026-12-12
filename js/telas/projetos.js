@@ -3,6 +3,7 @@
 // js/telas/conteudo/visor.js.
 
 import { renderProjetos, renderProjeto, renderImagemDaObra } from './conteudo/pranchas.js';
+import { rotas as rotasDoLevantamento } from './levantamento.js';
 
 export const rotas = [
   {
@@ -16,4 +17,6 @@ export const rotas = [
   { padrao: /^obra-([a-z0-9]+)-projeto-([a-z0-9]+)$/, titulo: 'Projeto', simulado: false, exemplo: false, render: renderProjeto },
   // Imagem da obra do pacote (3D ou foto do resumo), aberta no mesmo visor das pranchas. O número começa em 1.
   { padrao: /^obra-([a-z0-9]+)-imagem-([a-z0-9]+)$/, titulo: 'Imagem da obra', simulado: false, exemplo: false, render: renderImagemDaObra },
+  // Levantamento pela planta anexada (DXF, PDF ou foto): 'levantamento', fora da obra (js/telas/levantamento.js).
+  ...rotasDoLevantamento,
 ];

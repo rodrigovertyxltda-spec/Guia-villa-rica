@@ -5,7 +5,7 @@
 //   'liberar' só pode se o titular ligou essa ação para a pessoa
 
 export const PAPEIS = Object.freeze([
-  'titular', 'consultor', 'engenheiro', 'arquiteto', 'paisagista', 'construtor', 'executor', 'contador',
+  'titular', 'consultor', 'engenheiro', 'arquiteto', 'paisagista', 'agronomo', 'construtor', 'executor', 'contador',
 ]);
 
 export const NOMES_PAPEIS = Object.freeze({
@@ -14,6 +14,7 @@ export const NOMES_PAPEIS = Object.freeze({
   engenheiro: 'Engenheiro',
   arquiteto: 'Arquiteto',
   paisagista: 'Paisagista',
+  agronomo: 'Agrônomo',
   construtor: 'Construtor',
   executor: 'Executor',
   contador: 'Contador',
@@ -73,7 +74,7 @@ const S = 'sim';
 const N = 'nao';
 const L = 'liberar';
 
-// Colunas: titular, consultor, projetista (engenheiro, arquiteto e paisagista), construtor, executor, contador.
+// Colunas: titular, consultor, projetista (engenheiro, arquiteto, paisagista e agrônomo), construtor, executor, contador.
 const LINHAS = {
   //                        titular consultor projetista construtor executor contador
   verPrecos:             [S, S, L, L, N, N],
@@ -122,7 +123,7 @@ const LINHAS = {
   confirmarRecebimento:  [S, S, N, N, S, N],
 };
 
-const COLUNA = { titular: 0, consultor: 1, engenheiro: 2, arquiteto: 2, paisagista: 2, construtor: 3, executor: 4, contador: 5 };
+const COLUNA = { titular: 0, consultor: 1, engenheiro: 2, arquiteto: 2, paisagista: 2, agronomo: 2, construtor: 3, executor: 4, contador: 5 };
 
 function montarMatriz() {
   const matriz = {};

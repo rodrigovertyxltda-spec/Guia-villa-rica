@@ -145,3 +145,26 @@
 }
 .visor-ir { display: flex; justify-content: center; }
 .visor-escolha { max-width: 220px; }
+
+/* Levantamento pela planta (js/telas/levantamento.js): a tabela dos cômodos para conferir, sem rolar para o lado. */
+.levantamento-topo h2 { margin: 0; }
+.levantamento-topo p { margin: 2px 0 0; overflow-wrap: anywhere; }
+.levantamento-tabela-caixa { overflow-x: auto; margin-inline: -4px; }
+.levantamento-tabela { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.levantamento-tabela th { font-size: 12.5px; font-weight: 600; color: var(--texto-2); text-align: left; padding: 0 3px 4px; }
+.levantamento-tabela th:nth-child(2), .levantamento-tabela th:nth-child(3) { width: 64px; }
+.levantamento-tabela th:nth-child(4) { width: 50px; text-align: right; }
+.levantamento-tabela th:nth-child(5) { width: 44px; }
+.levantamento-tabela td { padding: 3px; vertical-align: middle; }
+.levantamento-tabela .entrada { width: 100%; min-height: 48px; padding-inline: 8px; }
+.levantamento-numero { text-align: right; font-variant-numeric: tabular-nums; }
+.levantamento-area { text-align: right; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--texto-2); white-space: nowrap; }
+.levantamento-estimado { color: var(--alerta, #B45309); font-weight: 700; }
+.levantamento-tirar { width: 44px; height: 48px; font-size: 22px; }
+.levantamento-grupo { margin: 0; padding: var(--e3); border: var(--borda-cartao); border-radius: var(--raio); display: flex; flex-direction: column; gap: 8px; }
+.levantamento-grupo legend { font-weight: 700; padding: 0 4px; }
+.levantamento-linha { display: flex; align-items: center; gap: 6px; }
+.levantamento-linha > span:first-child { flex: 1 1 auto; min-width: 0; }
+.levantamento-linha .entrada { width: 64px; min-height: 48px; flex: none; padding-inline: 8px; }
+.levantamento-linha .levantamento-qtd { width: 52px; }
+.levantamento-dica { margin: 0; }

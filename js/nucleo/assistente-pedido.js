@@ -59,7 +59,7 @@ const QUEM = [
   'genro', 'nora', 'primo', 'prima', 'neto', 'neta', 'sobrinho', 'sobrinha', 'namorado', 'namorada', 'noivo', 'noiva',
   'compadre', 'comadre', 'padrinho', 'madrinha', 'vizinho', 'vizinha', 'amigo', 'amiga', 'colega', 'chefe',
   'pedreiro', 'servente', 'ajudante', 'mestre de obras', 'mestre', 'encarregado', 'engenheiro', 'engenheira', 'arquiteto',
-  'arquiteta', 'eletricista', 'encanador', 'bombeiro', 'pintor', 'pintora', 'carpinteiro', 'marceneiro', 'serralheiro',
+  'arquiteta', 'agrônomo', 'agrônoma', 'agronomo', 'agronoma', 'eletricista', 'encanador', 'bombeiro', 'pintor', 'pintora', 'carpinteiro', 'marceneiro', 'serralheiro',
   'gesseiro', 'azulejista', 'empreiteiro', 'construtor', 'dono', 'dona', 'patrão', 'patroa', 'senhor', 'senhora', 'seu',
   'sr.', 'sra.', 'dr.', 'dra.', 'tal de',
 ];

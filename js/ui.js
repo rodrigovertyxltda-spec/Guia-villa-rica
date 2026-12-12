@@ -532,6 +532,13 @@ const DESENHOS = Object.freeze({
     si: '<path d="M14.4 17l1.4 1.5 2.7-2.9M8 7.2h4.6M8 10.2h5.6"/>',
   }),
 
+  casaComMoeda: s('dinheiro', 'funcao', { // Financiamento da obra: casa com a moeda da parcela na frente
+    fs: '<path d="M2.8 11.2L11 3.6l8.2 7.6v9.6H2.8z"/>',
+    s: '<path d="M1.6 12.2L11 3.4l9.4 8.8"/>',
+    xs: '<circle cx="16.4" cy="16.6" r="4.6"/>',
+    si: '<path d="M16.4 14.4v4.4M15 15.6c.2-.6.8-.9 1.5-.9.8 0 1.4.4 1.4 1s-.6.8-1.4.9c-.8.1-1.5.4-1.5 1 0 .6.6 1 1.4 1 .7 0 1.3-.3 1.5-.9"/>',
+  }),
+
   // Fotos.
   camera: s('fotos', 'funcao', { // Tirar foto: câmera
     fs: '<path d="M2.8 8.2a1.6 1.6 0 0 1 1.6-1.6h3l1.6-2.4h6l1.6 2.4h3a1.6 1.6 0 0 1 1.6 1.6v10a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6z"/>',
@@ -579,6 +586,11 @@ const DESENHOS = Object.freeze({
     fs: '<path d="M10.2 6.4l2.4 1-6 13.8-.8-.3z"/><path d="M13.8 6.4l-2.4 1 6 13.8.8-.3z"/>',
     s: '<path d="M12 2.4V1.2M7.6 15.4q4.4 2.4 8.8 0"/>',
     xs: '<circle cx="12" cy="5" r="2.6"/>',
+  }),
+  plantaComClipe: s('projetos', 'funcao', { // Levantamento pela planta: a folha da planta com o clipe do anexo
+    fs: '<rect x="3" y="4.6" width="15.2" height="16.8" rx="1"/>',
+    si: '<path d="M6 8.6h5.6v5.8H6zM11.6 11.4h3.8M8.8 14.4v4"/>',
+    s: '<path d="M18.6 2.4v9.2a2.3 2.3 0 0 1-4.6 0V5.2"/>',
   }),
   cubo: s('projetos', 'funcao', { // Planta 3D e vídeo: cubo
     fs: '<path d="M12 2.6l8.6 4.8v9.4L12 21.6l-8.6-4.8V7.4z"/>',

@@ -23,6 +23,7 @@ export const DESCRICAO_DO_PAPEL = Object.freeze({
   engenheiro: 'Anexa projetos da sua parte e publica revisões.',
   arquiteto: 'Anexa projetos da sua parte e publica revisões.',
   paisagista: 'Anexa projetos da sua parte e publica revisões.',
+  agronomo: 'Anexa projetos da sua parte e publica revisões.',
   construtor: 'Cuida do cronograma, da equipe, dos pedidos e das fotos; prepara o fechamento.',
   executor: 'Vê a etapa da sua parte, pede material, manda fotos e marca o dia trabalhado.',
   contador: 'Vê só a parte fiscal e os fechamentos do mês.',

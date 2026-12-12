@@ -603,6 +603,11 @@ export async function criarObraLivre(pedido) {
     parametros: { padrao },
   });
   if (!estimativa.itens.length) return { ok: false, motivo: 'faltou', texto: 'Esses serviços não geraram nenhum item. Confira as medidas.' };
+  // A planta anexada no levantamento (js/telas/levantamento.js) fica guardada como o arquivo da R00, o mesmo lugar
+  // do arquivo de projeto das revisões (Revisões de projeto → R00 → "Abrir ou baixar").
+  if (pedido.arquivo && dados.idValido(pedido.arquivo) && estimativa.revisoes.length) {
+    estimativa.revisoes[0] = { ...estimativa.revisoes[0], arquivo: pedido.arquivo };
+  }
   return gravarObraNova({
     obraId,
     conta,
@@ -613,7 +618,7 @@ export async function criarObraLivre(pedido) {
     tipo: 'livre',
     area: null,
     padrao,
-    historico: 'criou a obra montada por serviços',
+    historico: pedido.historico === 'levantamento' ? 'criou a obra pelo levantamento da planta' : 'criou a obra montada por serviços',
   });
 }
 

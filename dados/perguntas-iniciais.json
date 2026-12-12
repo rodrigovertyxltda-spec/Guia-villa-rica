@@ -201,7 +201,8 @@
         "executor": "profissional",
         "paisagista": "profissional",
         "engenheiro": "engenheiro-arquiteto",
-        "arquiteto": "engenheiro-arquiteto"
+        "arquiteto": "engenheiro-arquiteto",
+        "agronomo": "profissional"
       },
       "texto": {
         "profissional": "Marcar você como profissional da construção?",

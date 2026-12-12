@@ -87,7 +87,8 @@ function textoDeHoje(dePartida, item) {
   return 'hoje: estimado';
 }
 
-function telaDaR00(ctx, { obra, revisao, lido, vePrecos }) {
+async function telaDaR00(ctx, { obra, revisao, lido, vePrecos }) {
+  const planta = await blocoDaPlantaAnexada(obra, revisao);
   const doPacote = obra.pacote === true || revisao.autorNome === 'projeto';
   const quantos = linhasDaR00.get(revisao.id) || LINHAS_POR_VEZ;
   const { mapaDeItens } = lido;
@@ -139,9 +140,11 @@ function telaDaR00(ctx, { obra, revisao, lido, vePrecos }) {
       <div data-linhas-da-r00="${linhas.length}">${linhas.length ? lista(linhas.slice(0, quantos)) : html`<p class="mudo">Nenhum item.</p>`}</div>
       ${faltam > 0 ? botao({ rotulo: `Mostrar mais (${faltam} ${faltam === 1 ? 'item' : 'itens'})`, acao: 'mais', tipo: 'secundario', largo: true }) : ''}`,
   })}
+    ${planta}
     ${voltarAsRevisoes(obra.id)}
   </div>`);
   ctx.acoes({
+    'abrir-arquivo': () => abrirOuBaixar(revisao),
     mais: () => {
       linhasDaR00.set(revisao.id, quantos + LINHAS_POR_VEZ);
       ctx.atualizar();
@@ -151,26 +154,37 @@ function telaDaR00(ctx, { obra, revisao, lido, vePrecos }) {
 
 // ───────────────────────── ajuste à mão ─────────────────────────
 
-function telaDoAjuste(ctx, { obra, revisao, lido, vePrecos }) {
+/** A planta anexada no levantamento (js/telas/levantamento.js): guardada no arquivo da R00 ou do ajuste. */
+async function blocoDaPlantaAnexada(obra, revisao) {
+  if (!revisao.arquivo) return '';
+  const info = await infoDoProjeto(revisao.arquivo);
+  return html`<div data-planta-anexada>${cartaoDoArquivo({ obraId: obra.id, revisao, info, podeTrocar: false })}</div>`;
+}
+
+async function telaDoAjuste(ctx, { obra, revisao, lido, vePrecos }) {
+  const planta = await blocoDaPlantaAnexada(obra, revisao);
   const linhas = (revisao.mudancas || []).map((m) => {
     const l = linhaDaMudanca(m, lido.mapaDeItens);
     const destino = m.item ? rotaDoItem(obra.id, m.item) : null;
     return { ...l, href: destino && lido.mapaDeItens.has(m.item) ? `#${destino}` : undefined };
   });
-  const pelaPlanta = revisao.origem === ORIGEM_DA_PLANTA;
-  const opcao = pelaPlanta && revisao.planta && revisao.planta.opcao ? ` (opção ${revisao.planta.opcao})` : '';
+  const pelaPlanta = revisao.origem === ORIGEM_DA_PLANTA || revisao.origem === 'levantamento';
+  const textoDaOrigem = revisao.origem === 'levantamento' ? 'pelo levantamento da planta anexada' : TEXTO_DA_ORIGEM;
+  const opcao = revisao.origem === ORIGEM_DA_PLANTA && revisao.planta && revisao.planta.opcao ? ` (opção ${revisao.planta.opcao})` : '';
   ctx.mostrar(html`<div class="pilha revisoes" data-tela-da-revisao="ajuste" data-origem-do-ajuste="${pelaPlanta ? 'planta' : 'mao'}">
-    ${topo(revisao, `${pelaPlanta ? `Ajuste ${TEXTO_DA_ORIGEM}` : 'Ajuste à mão'} · ${revisao.autorNome || 'Sem nome'} · ${data(revisao.decididaEm || revisao.criadoEm)}`)}
+    ${topo(revisao, `${pelaPlanta ? `Ajuste ${textoDaOrigem}` : 'Ajuste à mão'} · ${revisao.autorNome || 'Sem nome'} · ${data(revisao.decididaEm || revisao.criadoEm)}`)}
     ${nota({ tipo: 'info', texto: pelaPlanta
-    ? `Ajuste ${TEXTO_DA_ORIGEM}${opcao}: valeu na hora, não ocupa número de revisão e os itens continuam "estimado".`
+    ? `Ajuste ${textoDaOrigem}${opcao}: valeu na hora, não ocupa número de revisão e os itens continuam "estimado".`
     : 'Ajuste à mão: valeu na hora, não ocupa número de revisão e o item continua "estimado".' })}
     ${cartao({
     titulo: 'O que mudou',
     selos: vePrecos ? seloDePreco(obra) : undefined,
     conteudo: html`${lista(linhas)}${vePrecos ? linhaValor('Impacto', html`<span data-impacto>${textoDoImpacto(revisao, lido.mapaDeItens, lido.contexto)}</span>`) : ''}`,
   })}
+    ${planta}
     ${voltarAsRevisoes(obra.id)}
   </div>`);
+  ctx.acoes({ 'abrir-arquivo': () => abrirOuBaixar(revisao) });
 }
 
 // ───────────────────────── rascunho do profissional ─────────────────────────

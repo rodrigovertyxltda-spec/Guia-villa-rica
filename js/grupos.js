@@ -101,6 +101,9 @@ export const GRUPOS = Object.freeze([
       f({ id: 'material-do-mes', nome: 'Material do mês', sub: 'O pacote do mês para o contador', icone: 'caixaDePapelao', sufixo: 'material-do-mes', pode: ['verFiscal'], soBarra: 'Notas e contador', palavras: ['material do mes', 'pacote do contador', 'mandar para o contador'] }),
       f({ id: 'estimativa-de-impostos', nome: 'Estimativa de impostos', sub: 'Uma ideia, para conferir com o contador', icone: 'porcento', sufixo: 'estimativa-de-impostos', pode: ['verFiscal'], soBarra: 'Notas e contador', palavras: ['impostos', 'imposto', 'inss', 'estimativa de impostos'] }),
       f({ id: 'contadores', nome: 'Falar com um contador', sub: 'Contadores para a obra', icone: 'contador', sufixo: 'contadores', pode: ['verFiscal'], soBarra: 'Notas e contador', palavras: ['contador', 'contadores', 'falar com contador'] }),
+      // Financiamento da obra (pedido do dono, 12/12/2026): simula SAC e PRICE com as taxas de referência dos bancos, o
+      // Minha Casa, Minha Vida e o dinheiro próprio. Abre com ou sem obra; nada é enviado nem guardado.
+      f({ id: 'financiamento', nome: 'Financiamento da obra', sub: 'Simule as parcelas nos bancos', icone: 'casaComMoeda', rota: 'financiamento', principal: true, palavras: ['financiamento', 'financiamento da obra', 'financiar a obra', 'simular financiamento'] }),
       f({ id: 'cofre', nome: 'Cofre', sub: 'A área trancada com senha', icone: 'cofreForte', sufixo: 'cofre', palavras: ['cofre'] }),
       f({ id: 'credito', nome: 'Simular crédito para a obra', sub: 'Só com a sua autorização', icone: 'maoComMoeda', rota: 'credito', prumo: true, credito: true, palavras: ['simular credito', 'credito para a obra', 'emprestimo para a obra'] }),
       f({ id: 'autorizacoes', nome: 'Autorizações', sub: 'O que você autorizou, para ver ou retirar', icone: 'termoAssinado', rota: 'autorizacoes', prumo: true, autorizacoes: true, palavras: ['autorizacoes', 'minhas autorizacoes', 'retirar autorizacao'] }),
@@ -127,6 +130,9 @@ export const GRUPOS = Object.freeze([
       f({ id: 'projetos', nome: 'Projetos', sub: 'Os desenhos da obra: planta, corte e fachada', icone: 'prancha', sufixo: 'projetos', principal: true, palavras: ['projeto', 'projetos', 'pranchas', 'planta baixa'] }),
       f({ id: 'planta', nome: 'Planta', sub: 'Estudo grátis e a planta completa', icone: 'compasso', sufixo: 'planta', principal: true, palavras: ['planta da casa', 'planta do app', 'estudo da planta', 'planta completa'] }),
       // Fora do MVP: só com a chave planta3d de dados/instalacao.json ligada (campo `parte`, js/instalacao.js).
+      // Levantamento pela planta (pedido do dono, 12/12/2026): anexar a planta (DXF, PDF ou foto) e tirar parede, piso e
+      // material. Fora da obra: cria obra nova ou atualiza a obra atual (js/telas/levantamento.js).
+      f({ id: 'levantamento', nome: 'Levantamento pela planta', sub: 'Mede paredes, piso e material pela planta', icone: 'plantaComClipe', rota: 'levantamento', principal: true, palavras: ['levantamento', 'levantamento pela planta', 'quantitativo pela planta', 'quantitativos pela planta', 'anexar planta', 'anexar a planta', 'ler a planta', 'ler planta', 'levantamento de material', 'medir pela planta'] }),
       f({ id: 'planta-3d', nome: 'Planta 3D e vídeo', sub: 'A obra em 3D', icone: 'cubo', sufixo: 'planta-3d', parte: 'planta3d', palavras: ['planta 3d', '3d', 'video da obra'] }),
       f({ id: 'revisoes', nome: 'Revisões de projeto', sub: 'O que mudou e quem aprovou', icone: 'carimbo', sufixo: 'revisoes', palavras: ['revisao', 'revisoes', 'revisao de projeto'] }),
       f({ id: 'locais', nome: 'Locais', sub: 'Cômodos e partes da obra', icone: 'pino', sufixo: 'locais', palavras: ['locais', 'comodos'] }),

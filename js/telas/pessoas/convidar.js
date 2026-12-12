@@ -1,4 +1,4 @@
-// Convidar pessoa: nome, celular digitado, papel e, para engenheiro, arquiteto e paisagista, as disciplinas.
+// Convidar pessoa: nome, celular digitado, papel e, para engenheiro, arquiteto, paisagista e agrônomo, as disciplinas.
 // Titular e consultor convidam qualquer papel (menos titular). O construtor convida só com a permissão ligada pelo
 // titular, e só a própria equipe: papel executor, ligado a uma pessoa já cadastrada na equipe da obra.
 // Convite não gasta Tijolos do app.
@@ -71,6 +71,7 @@ export const QUEM_E_NO_PAPEL = Object.freeze({
   consultor: 'quem cuida da obra pelo dono',
   construtor: 'mestre de obras, empreiteiro',
   executor: 'pedreiro, ajudante',
+  agronomo: 'solo, irrigação, árvores',
 });
 
 /** O rótulo do papel na escolha do convite: o nome do papel e, quando ajuda, quem ele é na obra. */

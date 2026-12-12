@@ -114,7 +114,7 @@ const PALAVRAS_CONHECIDAS = [
   'ano', 'ontem', 'amanha', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo', 'registro', 'chuva',
   'sol', 'vale', 'valor', 'preco', 'custa', 'custo', 'dinheiro', 'conta', 'contas', 'tudo', 'certo', 'errado', 'ok',
   'beleza', 'valeu', 'blz', 'nota', 'notas', 'mestre', 'loja', 'lojas', 'cliente', 'arquiteto', 'engenheiro',
-  'paisagista', 'construtor', 'contador', 'pedreiro', 'servente', 'pintor', 'eletricista', 'encanador', 'pagamento',
+  'paisagista', 'agronomo', 'construtor', 'contador', 'pedreiro', 'servente', 'pintor', 'eletricista', 'encanador', 'pagamento',
   'fazer', 'falta', 'faltou', 'acabou', 'chegou', 'veio', 'vem', 'saiu', 'gastei', 'gasto', 'paguei', 'pago',
 ];
 

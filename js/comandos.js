@@ -133,7 +133,9 @@ const SINONIMOS = Object.freeze({
   // Prumo (só no modo servidor) e crédito (só com a chave do crédito ligada): veja PARTES_QUE_LIGAM.
   // Sem "prumo" sozinho: é também o prumo de pedreiro (dados/materiais.json).
   prumo: ['meu prumo', 'ver meu prumo', 'meu prumo da semana', 'minha pontuacao', 'meu nivel', 'nivel do prumo', 'pontuacao do prumo'],
-  credito: ['simular credito', 'simular um credito', 'credito para a obra', 'credito para obra', 'emprestimo para a obra', 'emprestimo para obra', 'financiar a obra', 'financiamento da obra', 'pegar emprestimo', 'dinheiro emprestado'],
+  credito: ['simular credito', 'simular um credito', 'credito para a obra', 'credito para obra', 'emprestimo para a obra', 'emprestimo para obra', 'pegar emprestimo', 'dinheiro emprestado'],
+  // Financiamento da obra (pedido do dono, 12/12/2026): o simulador, sempre ligado (não pede nada nem envia nada).
+  financiamento: ['financiamento', 'financiamentos', 'financiamento da obra', 'financiamento da casa', 'financiar a obra', 'financiar a casa', 'financiar a construcao', 'financiamento imobiliario', 'financiamento de obra', 'simular financiamento', 'simulacao de financiamento', 'simulador de financiamento', 'financiamento da caixa', 'financiamento na caixa', 'taxa da caixa', 'caixa economica', 'financiar pela caixa', 'banco do brasil', 'sac', 'price', 'tabela price', 'tabela sac', 'sac ou price', 'minha casa minha vida', 'mcmv', 'juros de obra', 'taxa de juros do banco'],
   autorizacoes: ['autorizacoes', 'autorizacao', 'minhas autorizacoes', 'retirar autorizacao', 'cancelar autorizacao', 'tirar a autorizacao', 'quem recebe meus dados'],
   config: ['configuracoes', 'configuracao', 'ajustes', 'ajuste', 'tema escuro', 'modo escuro', 'tema claro', 'modo claro', 'backup', 'fazer backup', 'copia de seguranca', 'apagar os dados', 'sair da conta', 'minha conta', 'letra grande', 'tamanho da letra', 'nuvem', 'guardar na nuvem', 'salvar na nuvem', 'entrar com o numero', 'usar em outro celular', 'outro celular', 'celular novo', 'baixar meus dados', 'apagar minha conta'],
   // "Guardar na nuvem" (só no modo servidor e sem a conta da nuvem: veja PARTES_SO_DO_APP). Com a conta, ou sem
@@ -243,7 +245,7 @@ const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'a
  */
 export const PROFISSOES_DA_BARRA = Object.freeze([
   'arquiteto', 'arquiteta', 'engenheiro', 'engenheira', 'engenheiro civil', 'calculista', 'topografo', 'designer de interiores',
-  'decorador', 'paisagista', 'desenhista', 'orcamentista', 'construtor', 'empreiteiro', 'mestre de obras', 'pedreiro',
+  'decorador', 'paisagista', 'agronomo', 'engenheiro agronomo', 'desenhista', 'orcamentista', 'construtor', 'empreiteiro', 'mestre de obras', 'pedreiro',
   'servente', 'carpinteiro', 'armador', 'telhadista', 'calheiro', 'impermeabilizador', 'cerqueiro', 'eletricista',
   'encanador', 'bombeiro hidraulico', 'pintor', 'gesseiro', 'azulejista', 'marmorista', 'serralheiro', 'vidraceiro',
   'marceneiro', 'montador de moveis', 'jardineiro', 'piscineiro', 'poceiro', 'desentupidor', 'soldador', 'chaveiro',
@@ -345,6 +347,9 @@ const EXTRAS = Object.freeze([
   { grupo: 'mais', fn: { id: 'duvida-padrao', nome: 'O que é o padrão de acabamento', icone: 'duvida', rota: 'assistente-calc-padrao', palavras: ['o que e padrao', 'o que e o padrao', 'o que e padrao medio', 'o que e padrao simples', 'o que e padrao alto', 'o que e padrao de acabamento', 'diferenca entre os padroes', 'qual a diferenca dos padroes', 'qual padrao escolher'] } },
   { grupo: 'mais', fn: { id: 'duvida-preco', nome: 'O preço da conta é de verdade?', icone: 'duvida', rota: 'assistente-calc-resultado', palavras: ['preco e de verdade', 'preco de verdade', 'valor de verdade', 'valor e de verdade', 'preco e real', 'valor e real', 'preco real', 'preco esta certo', 'preco ta certo', 'valor esta certo', 'o que e preco de exemplo'] } },
   { grupo: 'mais', fn: { id: 'duvida-tijolos', nome: 'O que são os Tijolos do app', icone: 'duvida', rota: 'assistente-tijolos', palavras: ['o que sao tijolos', 'o que sao os tijolos', 'o que e tijolos', 'o que e tijolo', 'o que sao tijolos do app', 'o que e tijolos do app', 'o que e tijolo do app', 'para que serve os tijolos', 'para que servem os tijolos', 'pra que serve tijolos', 'como funcionam os tijolos', 'como funciona os tijolos'] } },
+  // O engenheiro agrônomo (12/12/2026): "agrônomo", "laudo de solo", "irrigação" abrem o assistente já no assunto do que
+  // ele faz na obra (dados/ajuda.json, o-agronomo). Com a rede ligada, "preciso de um agrônomo" continua na busca da rede.
+  { grupo: 'mais', fn: { id: 'duvida-agronomo', nome: 'O que faz o engenheiro agrônomo', icone: 'duvida', rota: 'assistente-o-agronomo', palavras: ['agronomo', 'agronoma', 'engenheiro agronomo', 'engenheira agronoma', 'o que faz o agronomo', 'o que faz um agronomo', 'agronomia', 'laudo de solo', 'analise de solo', 'analise do solo', 'irrigacao', 'projeto de irrigacao', 'drenagem rural', 'arborizacao', 'corte de arvore', 'cortar arvore', 'manejo de arvores', 'cadastro ambiental rural', 'recuperacao de area degradada', 'area degradada', 'projeto de pomar'] } },
   { grupo: 'mais', fn: { id: 'tijolos-comprar', nome: 'Comprar Tijolos do app', icone: 'tijolos', rota: 'tijolos-comprar', pagaTijolos: true, palavras: ['comprar tijolos do app', 'comprar tijolo do app', 'comprar creditos', 'comprar credito', 'recarga', 'recarregar', 'colocar credito', 'mais tijolos do app'] } },
   // O espaço da Comunidade (desenho da Comunidade, seção 2.7): fora dos grupos, só leva até a entrada do espaço. Sai do
   // índice quando o espaço não aparece para a pessoa (js/telas/inicio/barra.js manda ligadaComOEspaco).

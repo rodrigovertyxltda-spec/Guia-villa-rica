@@ -193,7 +193,7 @@ export async function pessoasDaObra(obraId) {
     contaAtiva(),
   ]);
   const v = estado().verComo;
-  const ordem = ['titular', 'consultor', 'engenheiro', 'arquiteto', 'paisagista', 'construtor', 'executor', 'contador'];
+  const ordem = ['titular', 'consultor', 'engenheiro', 'arquiteto', 'paisagista', 'agronomo', 'construtor', 'executor', 'contador'];
   return membros
     .map((membro) => {
       const combinado = membro.equipe ? combinados.find((c) => c.pessoa === membro.equipe && c.ativo !== false) : null;

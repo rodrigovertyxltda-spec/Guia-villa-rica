@@ -53,7 +53,7 @@ export async function lojas(filtro = {}) {
 
 /**
  * Profissionais de exemplo da rede.
- * @param {{papel?: string, profissao?: string}} [filtro] papel: 'engenheiro' | 'arquiteto' | 'paisagista' |
+ * @param {{papel?: string, profissao?: string}} [filtro] papel: 'engenheiro' | 'arquiteto' | 'paisagista' | 'agronomo' |
  *   'construtor' | 'executor' | 'consultor'; profissao: id de dados/profissoes.json
  */
 export async function profissionais(filtro = {}) {

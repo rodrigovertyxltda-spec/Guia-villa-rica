@@ -222,6 +222,16 @@ function medidaDaLigacao(ligacao, local, medidas, porLocal) {
   return null;
 }
 
+/** Na obra montada por serviços, o serviço de "Toda a obra" recebe o total do levantamento. */
+function medidaDoTotal(ligacao, medidas) {
+  const t = medidas.totais;
+  if (ligacao.medida === 'piso') return { valor: t.piso, unidade: 'm²' };
+  if (ligacao.medida === 'parede') return { valor: t.parede, unidade: 'm²' };
+  if (ligacao.medida === 'revestimento') return { valor: t.revestimento, unidade: 'm²' };
+  if (ligacao.medida === 'pintura') return { valor: t.pintura, unidade: 'm²' };
+  return medidaDaLigacao(ligacao, null, medidas, new Map());
+}
+
 /**
  * Propõe as quantidades novas pela planta.
  * @param {{opcao: object|null, itens: object[], etapas: object[], locais: object[], modelo: object|null,
@@ -240,7 +250,25 @@ export function quantidadesPelaPlanta(entrada) {
   if (!opcao || !Array.isArray(opcao.pavimentos) || !opcao.pavimentos.length) {
     return { ok: false, motivo: 'sem-opcao', texto: ESCOLHA_PRIMEIRO };
   }
-  const medidas = medidasDaPlanta(opcao);
+  return proporPelasMedidas(medidasDaPlanta(opcao), e, { livre: false });
+}
+
+/**
+ * A mesma proposta pelo levantamento da planta anexada (js/nucleo/levantamento.js, medidasDoLevantamento): as mesmas
+ * regras (item confirmado nunca muda; só item estimado ligado a parede, piso, azulejo, pintura, portas e janelas;
+ * nenhum valor em reais). Os cômodos do levantamento se ligam aos locais da obra pelo tipo, na ordem. Na obra montada
+ * por serviços (livre: sem modelo), a medida que a pessoa deu é a do serviço inteiro: a conta liga direto e o serviço
+ * de um local só ("Toda a obra") recebe o total do levantamento.
+ * @param {{medidas: object, itens: object[], etapas: object[], locais: object[], modelo: object|null,
+ *   composicoes: {servicos: object}, livre?: boolean}} entrada
+ */
+export function quantidadesPeloLevantamento(entrada) {
+  const e = entrada || {};
+  if (!e.medidas || !Array.isArray(e.medidas.retangulos)) return { ok: false, motivo: 'sem-opcao', texto: 'Confira o levantamento primeiro.' };
+  return proporPelasMedidas(e.medidas, e, { livre: e.livre === true });
+}
+
+function proporPelasMedidas(medidas, e, { livre }) {
   const { porLocal, semLocal } = ligarLocais(medidas, e.locais);
   const etapas = new Map((e.etapas || []).filter(vale).map((x) => [x.id, x]));
   const locais = new Map((e.locais || []).filter(vale).map((x) => [x.id, x]));
@@ -269,12 +297,17 @@ export function quantidadesPelaPlanta(entrada) {
     if (!ligacao) { naoMuda('sem-ligacao'); continue; }
     const chaveDaRegra = `${etapa.servico}:${local ? local.id : ''}`;
     if (!regrasVistas.has(chaveDaRegra)) {
-      const regra = regraDaEtapa(e.modelo, etapa.servico, local);
-      const usa = regra ? medidasDaFormula(regra.medida) : null;
-      regrasVistas.set(chaveDaRegra, Boolean(usa && usa.length && usa.every((n) => ligacao.pode.includes(n))));
+      if (livre) regrasVistas.set(chaveDaRegra, true);
+      else {
+        const regra = regraDaEtapa(e.modelo, etapa.servico, local);
+        const usa = regra ? medidasDaFormula(regra.medida) : null;
+        regrasVistas.set(chaveDaRegra, Boolean(usa && usa.length && usa.every((n) => ligacao.pode.includes(n))));
+      }
     }
     if (!regrasVistas.get(chaveDaRegra)) { naoMuda('conta-diferente'); continue; }
-    const base = medidaDaLigacao(ligacao, local, medidas, porLocal);
+    const base = livre && (!local || local.tipo === 'geral') && medidas.totais
+      ? medidaDoTotal(ligacao, medidas)
+      : medidaDaLigacao(ligacao, local, medidas, porLocal);
     if (!base) { naoMuda('fora-do-desenho'); continue; }
     const insumo = (servicos[etapa.servico]?.insumos || []).find((i) => i.codigo === item.codigo && i.unidade === item.unidade);
     if (!insumo) { naoMuda('sem-ligacao'); continue; }

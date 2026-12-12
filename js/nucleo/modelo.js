@@ -97,7 +97,7 @@
 /**
  * @typedef {Comum & {
  *   conta: string|null, nome: string, celular: string,
- *   papel: 'titular'|'consultor'|'engenheiro'|'arquiteto'|'paisagista'|'construtor'|'executor'|'contador',
+ *   papel: 'titular'|'consultor'|'engenheiro'|'arquiteto'|'paisagista'|'agronomo'|'construtor'|'executor'|'contador',
  *   disciplinas: string[], permissoes: string[], situacao: 'convidado'|'ativo'|'removido',
  *   convite: string|null, equipe: string|null
  * }} Membro
@@ -495,10 +495,10 @@ export const UFS = Object.freeze([
 export const SITUACOES_DA_OBRA = Object.freeze(['ativa', 'fechada']);
 export const LOJAS_CREDENCIADAS = Object.freeze(['sempre', 'perguntar', 'nunca']);
 export const PAPEIS_DE_MEMBRO = Object.freeze([
-  'titular', 'consultor', 'engenheiro', 'arquiteto', 'paisagista', 'construtor', 'executor', 'contador',
+  'titular', 'consultor', 'engenheiro', 'arquiteto', 'paisagista', 'agronomo', 'construtor', 'executor', 'contador',
 ]);
 /** Papéis que anexam projeto e publicam revisão. */
-export const PAPEIS_DE_PROJETO = Object.freeze(['engenheiro', 'arquiteto', 'paisagista']);
+export const PAPEIS_DE_PROJETO = Object.freeze(['engenheiro', 'arquiteto', 'paisagista', 'agronomo']);
 export const SITUACOES_DO_MEMBRO = Object.freeze(['convidado', 'ativo', 'removido']);
 export const DISCIPLINAS = Object.freeze([
   'arquitetura', 'estrutura', 'eletrica', 'hidraulica', 'paisagismo', 'outras',
@@ -511,6 +511,7 @@ export const DISCIPLINA_SUGERIDA_DO_PAPEL = Object.freeze({
   engenheiro: 'estrutura',
   arquiteto: 'arquitetura',
   paisagista: 'paisagismo',
+  agronomo: 'outras',
 });
 export const SITUACOES_DA_ETAPA = Object.freeze(['nao-iniciada', 'em-andamento', 'concluida']);
 export const CATEGORIAS_DE_ITEM = Object.freeze(['material', 'mao-de-obra']);
@@ -549,7 +550,7 @@ export const ROTULOS = Object.freeze({
   lojasCredenciadas: { sempre: 'sempre', perguntar: 'perguntar', nunca: 'nunca' },
   papel: {
     titular: 'titular', consultor: 'consultor', engenheiro: 'engenheiro', arquiteto: 'arquiteto',
-    paisagista: 'paisagista', construtor: 'construtor', executor: 'executor', contador: 'contador',
+    paisagista: 'paisagista', agronomo: 'agrônomo', construtor: 'construtor', executor: 'executor', contador: 'contador',
   },
   situacaoDoMembro: { convidado: 'convidado', ativo: 'ativo', removido: 'removido' },
   disciplina: {

@@ -1,0 +1,182 @@
+{
+  "versao": 1,
+  "atualizado": "2026-12-12",
+  "aviso": "Valores de referência para simulação. O app não tem taxa de banco: a pessoa digita a taxa que cada banco propôs. As taxas do Minha Casa, Minha Vida vêm das páginas do governo, com o mês e a situação. TR, seguros e tarifa são estimativas editáveis. Confirme no banco antes de decidir. Nada aqui é oferta.",
+  "fontes": {
+    "mcmv2026": {
+      "nome": "Governo Federal (Secom): nova portaria atualiza limites de renda do Minha Casa, Minha Vida (Portaria MCID nº 333/2026)",
+      "endereco": "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2026/04/nova-portaria-atualiza-limites-de-renda-bruta-familiar-admitidos-para-familias-atendidas-pelo-minha-casa-minha-vida",
+      "mes": "2026-04"
+    },
+    "mcmvTaxas": {
+      "nome": "Ministério das Cidades: Conheça o programa Minha Casa, Minha Vida (tabela de juros por faixa; atualizada em 27/10/2026, faixas de renda antigas na tabela)",
+      "endereco": "https://www.gov.br/cidades/pt-br/assuntos/noticias-1/conheca-o-programa-minha-casa-minha-vida",
+      "mes": "2026-10"
+    },
+    "mcmvClasseMedia": {
+      "nome": "Ministério das Cidades: Minha Casa, Minha Vida Classe Média (atualizada em 28/10/2026)",
+      "endereco": "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/minha-casa-minha-vida-classe-media/minha-casa-minha-vida-classe-media-1",
+      "mes": "2026-10"
+    },
+    "tr": {
+      "nome": "Banco Central do Brasil: comunicado das Taxas Referenciais (TR de 1/7/2026 a 31/7/2026: 0,1711%)",
+      "endereco": "https://www.bcb.gov.br",
+      "mes": "2026-07",
+      "situacao": "a confirmar o mês mais recente: a série da TR não abriu nesta versão"
+    }
+  },
+  "tr": {
+    "percentualAoMes": 0.17,
+    "mes": "2026-07",
+    "situacao": "a confirmar"
+  },
+  "encargos": {
+    "situacao": "estimativa",
+    "mipPercentualAoMes": 0.025,
+    "mipExplica": "Seguro de morte e invalidez, sobre o saldo devedor. Muda com a idade de quem pede.",
+    "dfiPercentualAoMes": 0.008,
+    "dfiExplica": "Seguro de danos ao imóvel, sobre o valor do imóvel.",
+    "taxaDeAdministracaoCentavos": 2500,
+    "taxaDeAdministracaoExplica": "Tarifa mensal do contrato."
+  },
+  "obra": {
+    "mesesPadrao": 12,
+    "mesesMaximo": 36,
+    "situacao": "a confirmar no banco",
+    "explica": "Durante a obra o banco libera o dinheiro por etapa medida. Enquanto isso você paga só os juros e os encargos do que já foi liberado. Quando a obra acaba, começam as parcelas."
+  },
+  "prazo": {
+    "anosPadrao": 30,
+    "mesesMaximo": 420
+  },
+  "bancosExplica": "Só os nomes, para a pessoa dizer de qual banco é a proposta. Sem taxa: a taxa é a que o banco informou.",
+  "bancos": [
+    {
+      "id": "caixa",
+      "nome": "Caixa"
+    },
+    {
+      "id": "bb",
+      "nome": "Banco do Brasil"
+    },
+    {
+      "id": "itau",
+      "nome": "Itaú"
+    },
+    {
+      "id": "bradesco",
+      "nome": "Bradesco"
+    },
+    {
+      "id": "santander",
+      "nome": "Santander"
+    },
+    {
+      "id": "brb",
+      "nome": "BRB"
+    },
+    {
+      "id": "banrisul",
+      "nome": "Banrisul"
+    },
+    {
+      "id": "sicredi",
+      "nome": "Sicredi"
+    },
+    {
+      "id": "sicoob",
+      "nome": "Sicoob"
+    },
+    {
+      "id": "inter",
+      "nome": "Inter"
+    },
+    {
+      "id": "outro",
+      "nome": "Outro"
+    }
+  ],
+  "exemplo": {
+    "taxaAnual": 11,
+    "tipoTaxa": "efetiva",
+    "comTR": true,
+    "texto": "Exemplo: 11% ao ano + TR",
+    "explica": "Número redondo de exemplo, de nenhum banco."
+  },
+  "propostasMaximo": 5,
+  "cotaMaximaPercentual": 80,
+  "mcmv": {
+    "nome": "Minha Casa, Minha Vida",
+    "explica": "Linha do governo com juros menores, pela renda da família. Escolha a faixa: o app não pede a sua renda.",
+    "subsidioExplica": "Nas faixas 1 e 2 pode haver desconto (subsídio) na entrada. O valor depende da renda e da cidade: escreva o valor que o banco informou.",
+    "comTR": true,
+    "tipoTaxa": "nominal",
+    "faixas": [
+      {
+        "id": "f1",
+        "nome": "Faixa 1",
+        "renda": "até R$ 3.200 por mês",
+        "taxaAnual": {
+          "norteNordeste": 4.0,
+          "outras": 4.25
+        },
+        "tetoDoImovelCentavos": 27500000,
+        "tetoExplica": "até R$ 275 mil, conforme a cidade",
+        "subsidio": true,
+        "mes": "2026-10",
+        "fonte": "mcmvTaxas",
+        "situacao": "taxa da menor renda da faixa, para quem tem FGTS; teto por cidade a confirmar"
+      },
+      {
+        "id": "f2",
+        "nome": "Faixa 2",
+        "renda": "de R$ 3.200,01 a R$ 5.000 por mês",
+        "taxaAnual": {
+          "norteNordeste": 6.5,
+          "outras": 7.0
+        },
+        "taxaExplica": "de 4,75% a 7% ao ano, conforme a renda dentro da faixa: a conta usa o maior",
+        "tetoDoImovelCentavos": 27500000,
+        "tetoExplica": "até R$ 275 mil, conforme a cidade",
+        "subsidio": true,
+        "mes": "2026-10",
+        "fonte": "mcmvTaxas",
+        "situacao": "a confirmar"
+      },
+      {
+        "id": "f3",
+        "nome": "Faixa 3",
+        "renda": "de R$ 5.000,01 a R$ 9.600 por mês",
+        "taxaAnual": {
+          "norteNordeste": 7.66,
+          "outras": 8.16
+        },
+        "tetoDoImovelCentavos": 40000000,
+        "tetoExplica": "até R$ 400 mil",
+        "subsidio": false,
+        "mes": "2026-10",
+        "fonte": "mcmvTaxas",
+        "situacao": "taxa a confirmar; teto confirmado (2026)"
+      },
+      {
+        "id": "f4",
+        "nome": "Faixa 4 (classe média)",
+        "renda": "até R$ 13.000 por mês",
+        "taxaAnual": {
+          "norteNordeste": 10.0,
+          "outras": 10.0
+        },
+        "tetoDoImovelCentavos": 60000000,
+        "tetoExplica": "até R$ 600 mil",
+        "subsidio": false,
+        "cotaMaxima": {
+          "sac": 90,
+          "price": 80
+        },
+        "mes": "2026-10",
+        "fonte": "mcmvClasseMedia",
+        "situacao": "confirmada"
+      }
+    ]
+  }
+}

@@ -314,7 +314,7 @@ const MATERIAL = /\b(?:use|usem|utilize|utilizem|coloque|coloquem|ponha|ponham|b
 // escolhe"), chamar profissional ("chame um arquiteto"; "confirme com o engenheiro" é a regra 8 e fica) e a loja perto
 // ("vá na loja de material mais perto"). "Pense na medida" e "pense no formato" são como medir e ficam; "fale com o
 // pedreiro" é a pessoa da própria obra e fica.
-const PROFISSIONAL = '(?:profissiona(?:l|is)|pedreir[oa]s?|arquitet[oa]s?|mestres?|empreiteir[oa]s?|eletricistas?|encanador(?:es)?|pintor(?:es)?|construtor(?:a|as|es)?|paisagistas?|tecnic[oa]s?|especialistas?|vidraceir[oa]s?|serralheir[oa]s?|marceneir[oa]s?|gesseir[oa]s?|piscineir[oa]s?|instalador(?:es)?|empresas?|lojas?|depositos?|fornecedor(?:es)?|madeireiras?)';
+const PROFISSIONAL = '(?:profissiona(?:l|is)|pedreir[oa]s?|arquitet[oa]s?|mestres?|empreiteir[oa]s?|eletricistas?|encanador(?:es)?|pintor(?:es)?|construtor(?:a|as|es)?|paisagistas?|agronom[oa]s?|tecnic[oa]s?|especialistas?|vidraceir[oa]s?|serralheir[oa]s?|marceneir[oa]s?|gesseir[oa]s?|piscineir[oa]s?|instalador(?:es)?|empresas?|lojas?|depositos?|fornecedor(?:es)?|madeireiras?)';
 const ARTIGO = '(?:(?:um|uma|uns|umas|o|a|os|as|seu|sua|algum|alguma|bom|boa|bons|boas)\\s+)*';
 const SUGERE = [
   /\b(?:prefiro|preferimos|eu\s+gosto\s+mais|nos\s+gostamos\s+mais|eu\s+(?:iria|ia)\s+de)\b/u,
@@ -407,7 +407,7 @@ const CHAMA_ALGUEM = /\b(?:chame|chamem|chama|procure|procurem|busque|busquem|pe
 const DA_EQUIPE = new Set([
   'pedreiro', 'pedreiros', 'engenheiro', 'engenheira', 'engenheiros', 'arquiteto', 'arquiteta', 'mestre', 'equipe', 'contador',
   'contadora', 'alguem', 'ajudante', 'ajudantes', 'quem', 'responsavel', 'pessoa', 'pessoas', 'gente', 'turma', 'pessoal',
-  'encarregado', 'encarregada', 'eletricista', 'encanador', 'pintor', 'profissional',
+  'encarregado', 'encarregada', 'eletricista', 'encanador', 'pintor', 'profissional', 'paisagista', 'agronomo', 'agronoma',
 ]);
 const ELEMENTO_DO_APP = new Set([
   'campo', 'campos', 'botao', 'tela', 'lista', 'aba', 'opcao', 'funcao', 'grupo', 'icone', 'barra', 'menu', 'calculadora',

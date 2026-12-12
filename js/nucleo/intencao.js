@@ -356,7 +356,7 @@ const PALAVRA_DE_OBRA = /\b(?:construir|construcao|construcoes|construindo|refor
  * desligada. Uma frase só no app (junção do MVP, etapa C): a da etapa B ("não fazem parte desta versão"), com a
  * leitura mais cuidadosa da junção C0 (pedeOQueOAppNaoFaz).
  */
-export const TEXTO_DO_QUE_O_APP_NAO_FAZ = 'Empréstimo, financiamento e crédito não fazem parte desta versão do app.';
+export const TEXTO_DO_QUE_O_APP_NAO_FAZ = 'Empréstimo e crédito não fazem parte desta versão do app. Para ver as parcelas de um financiamento, abra "Financiamento da obra", no grupo Dinheiro.';
 
 /**
  * O texto pede empréstimo, financiamento ou crédito para a obra (o app ainda não faz)?
@@ -379,6 +379,9 @@ export function pedeOQueOAppNaoFaz(texto, leituras = {}) {
   const l = leituras && typeof leituras === 'object' ? leituras : {};
   // A chave do crédito ligada: a função está no índice e a barra abre ela.
   if (l.funcao && typeof l.funcao === 'object' && l.funcao.chave === 'credito') return false;
+  // O simulador de financiamento (pedido do dono, 12/12/2026) está sempre no índice: "quero financiamento para a obra",
+  // "financiamento da Caixa", "tabela price" abrem o simulador. Empréstimo e crédito seguem fora desta versão.
+  if (l.funcao && typeof l.funcao === 'object' && l.funcao.chave === 'financiamento') return false;
   const simples = textoSimples(texto);
   // Compra ou pagamento já feito: é gasto para anotar (os mesmos testes de entenderIntencao).
   if (COMPRA_FEITA.test(simples) || PAGOU.test(simples)) return false;

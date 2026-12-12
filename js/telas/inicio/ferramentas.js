@@ -6,7 +6,8 @@
 //   detalhado" abre a calculadora inteira já com a medida (e, dali, o "Detalhar a obra").
 // - Planta: quartos e banheiros (a área é a da conta de casa, ou 70 m²); um desenho pequeno dos cômodos, pela regra das plantas (js/nucleo/planta.js),
 //   sem medida, sem nome e sem arquivo. É o mesmo estudo que a tela da planta mostra de graça; a planta completa
-//   continua cobrando os Tijolos do app na tela dela ("Abrir a planta completa" só leva até lá).
+//   continua cobrando os Tijolos do app na tela dela ("Abrir a planta completa" só leva até lá). "Anexar planta" abre o
+//   seletor do aparelho e leva ao levantamento pela planta (js/telas/levantamento.js).
 // Nada aqui grava na obra nem gasta Tijolos do app. O que a pessoa escreve fica só nesta visita.
 
 import * as bases from '../../bases.js';
@@ -17,6 +18,7 @@ import { gerarPlantas, entradaDaObra, plantaSeAplica } from '../../nucleo/planta
 import { formatarQuantidade } from '../../nucleo/dinheiro.js';
 import { html, icone } from '../../ui.js';
 import { referenciaDoPerfil, guardarEntrada } from './calculadora.js';
+import { anexarPlanta } from '../levantamento.js';
 
 /** Os tipos da conta rápida: o modelo, a medida que ele pede e a unidade. */
 export const TIPOS_RAPIDOS = Object.freeze([
@@ -102,7 +104,10 @@ export function htmlDasFerramentas({ comPlanta = true } = {}) {
         ${contador('quartos', 'quartos', estado.quartos, QUARTOS)}
         ${contador('banheiros', 'banheiros', estado.banheiros, BANHEIROS)}
       </div>
-      <span class="rapido-croqui-caixa"><span class="rapido-croqui" data-rapido-croqui role="img" aria-label="Desenho pequeno dos cômodos"></span><span class="rapido-croqui-area" data-rapido-area-da-planta>${formatarQuantidade(areaDaPlanta())} m²</span></span>
+      <span class="rapido-planta-lado">
+        <span class="rapido-croqui-caixa"><span class="rapido-croqui" data-rapido-croqui role="img" aria-label="Desenho pequeno dos cômodos"></span><span class="rapido-croqui-area" data-rapido-area-da-planta>${formatarQuantidade(areaDaPlanta())} m²</span></span>
+        <button class="rapido-anexar" type="button" data-acao="rapido-anexar-planta">${icone('clipe')}<span>Anexar planta</span></button>
+      </span>
     </div>` : ''}
   </section>`;
 }
@@ -292,6 +297,8 @@ export function ligarFerramentas(ctx, { modelos, abrirDetalhado, abrirPlanta }) 
       abrirDetalhado();
     },
     'rapido-planta-completa': () => abrirPlanta(),
+    // Levantamento pela planta: o seletor do aparelho abre direto do toque; com o arquivo, a tela 'levantamento' lê.
+    'rapido-anexar-planta': () => anexarPlanta((rota) => ctx.ir(rota)),
   };
 }
 
