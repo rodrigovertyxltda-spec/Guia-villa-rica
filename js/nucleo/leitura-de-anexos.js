@@ -26,6 +26,9 @@ const LEITORES = new Map();
  *   respostaDoDetalhar?: (parametro: object, o?: {tipo: string}) => ({campo: string, valor: unknown}|{pergunta: string, opcao: string}|null)}} leitor
  *   itensDaMedicao: o que a chave substitui no modelo: uma lista de serviços (["alvenaria"]), { servicos: [...] } ou
  *   uma função (etapa) => boolean
+ *   proposta (opcional): (medicoes, itens, servicos) => { mudam, semItemNoModelo, semItemNaObra, avisos }: o leitor
+ *   troca insumo por insumo (projetos de engenharia: js/nucleo/leitores-de-projeto.js); com ela, itensDaMedicao só
+ *   descreve a ligação
  */
 export function registrarLeitor(tipo, leitor) {
   if (typeof tipo !== 'string' || !tipo || !leitor || typeof leitor !== 'object') throw new TypeError('registrarLeitor(tipo, leitor)');
@@ -149,13 +152,14 @@ registrarLeitor('arquitetonico', { itensDaMedicao: itensDaMedicaoDaArquitetura, 
  * (resposta do "Detalhar a obra"). null quando o leitor não sabe.
  * @param {object} parametro
  * @param {string} tipo o tipo do anexo que deu o parâmetro
+ * @param {{tipoDaObra?: string}} [o] casa-terrea | sobrado (a pergunta do "Detalhar a obra" muda de nome)
  */
-export function alvoDoParametro(parametro, tipo) {
+export function alvoDoParametro(parametro, tipo, o = {}) {
   const l = leitorDoTipo(tipo);
   if (!parametro || !l || typeof l.respostaDoDetalhar !== 'function') return null;
   let alvo = null;
   try {
-    alvo = l.respostaDoDetalhar(parametro, { tipo });
+    alvo = l.respostaDoDetalhar(parametro, { tipo, tipoDaObra: o.tipoDaObra || 'casa-terrea' });
   } catch {
     return null;
   }
@@ -166,8 +170,29 @@ export function alvoDoParametro(parametro, tipo) {
 }
 
 /**
+ * As linhas do leitor (avisos, o que não leu) prontas para a tela: curtas e simples. Sai o exemplo tirado do arquivo
+ * ("ex.: …": texto cru, pode ter nome de loja ou de pessoa) e a linha que fala de norma, lei, imposto ou obrigação.
+ * @param {string|string[]} linhas
+ * @param {number} [maximo]
+ */
+export function linhasParaATela(linhas, maximo = 4) {
+  const lista = Array.isArray(linhas) ? linhas : typeof linhas === 'string' && linhas ? [linhas] : [];
+  const saida = [];
+  for (const bruta of lista) {
+    let t = String(bruta ?? '').replace(/[\u0000-\u001f<>]/g, ' ');
+    t = t.replace(/\s*\(ex\.:[^)]*\)/gi, '').replace(/\s+/g, ' ').trim();
+    if (!t || /\b(nbr|abnt|normas?|leis?|decreto|obrigat[óo]ri[oa]s?|impostos?|tributos?|icms|iss|inss)\b/i.test(t)) continue;
+    if (t.length > 160) t = `${t.slice(0, 157).trimEnd()}…`;
+    if (!saida.includes(t)) saida.push(t);
+    if (saida.length >= maximo) break;
+  }
+  return saida;
+}
+
+/**
  * A leitura de um anexo, limpa: a forma de sempre, com as listas filtradas (o que vem de outro leitor não quebra a
- * tela). Uma leitura que falhou vira { ok: false, naoLido }.
+ * tela). Uma leitura que falhou vira { ok: false, naoLido }. naoLido e avisos (texto ou lista) passam por
+ * linhasParaATela; o trecho cru do arquivo não passa. precisaIA (foto ou PDF escaneado) e foto ficam.
  */
 export function leituraLimpa(lida, tipo) {
   const l = lida && typeof lida === 'object' ? lida : {};
@@ -181,8 +206,10 @@ export function leituraLimpa(lida, tipo) {
     tipo: typeof l.tipo === 'string' ? l.tipo : tipo,
     medicoes,
     parametros,
-    avisos: (Array.isArray(l.avisos) ? l.avisos : []).slice(0, 10).map((a) => texto(a, 300)),
-    naoLido: texto(l.naoLido, 300),
+    avisos: linhasParaATela(l.avisos, 6),
+    naoLido: linhasParaATela(l.naoLido, 3).join(' '),
+    ...(l.precisaIA === true ? { precisaIA: true } : {}),
+    ...(l.foto === true ? { foto: true } : {}),
   };
 }
 

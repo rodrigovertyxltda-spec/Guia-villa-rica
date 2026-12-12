@@ -1626,3 +1626,30 @@ export async function lerPlantaDaFoto(arquivo, opcoes = {}) {
   if (!v.ok) return falha(v.aviso, 'resposta-invalida', { tentarDepois: true });
   return { ok: true, simulado: false, levantamento: v.levantamento, aviso: v.aviso };
 }
+
+// ───────────────────────── projetos de engenharia (foto da folha) ─────────────────────────
+
+/**
+ * Para js/servicos/ia-projetos.js: pergunta ao Claude com a foto de uma folha de projeto (estrutural, elétrico,
+ * hidráulico ou memorial) e confere a resposta com `validar` (pura: js/nucleo/projeto-medicoes.js). O mesmo caminho
+ * da leitura da planta (lerPlantaDaFoto): só a IA da página do Claude, só imagem.
+ * @param {string} pedido o texto do pedido (textoParaProjeto)
+ * @param {Blob} arquivo a imagem
+ * @param {(valor: any) => {ok: boolean, avisos?: string[]}} validar
+ * @param {string} nome o nome da leitura (para pedir sem o cache depois de uma resposta que não passou)
+ * @param {{aoComecar?: Function, aoTerminar?: Function, sinal?: AbortSignal, deNovo?: boolean}} [opcoes]
+ * @returns {Promise<{ok: true, simulado: false, leitura: object} | {ok: false, aviso: string, codigo: string}>}
+ */
+export async function lerFotoDoProjeto(pedido, arquivo, validar, nome, opcoes = {}) {
+  const e = await estadoComoHoje();
+  if (!e.ligada) return falha(e.motivo || TEXTOS_DA_IA.semFotos, 'desligada', { desligada: true });
+  if (!e.imagens) return falha(TEXTOS_DA_IA.semFotos, 'sem-fotos');
+  const problema = conferirFoto(arquivo);
+  if (problema) return falha(problema, 'foto');
+  const r = await perguntar(String(pedido), { modelTier: 'default', imagens: [arquivo], nome, opcoes });
+  if (!r.ok) return r;
+  const v = validar(r.valor);
+  lembrarConferencia(nome, Boolean(v && v.ok));
+  if (!v || !v.ok) return falha((v && v.avisos && v.avisos[v.avisos.length - 1]) || TEXTOS_DA_IA.foraDoFormato, 'resposta-invalida', { tentarDepois: true });
+  return { ok: true, simulado: false, leitura: v };
+}

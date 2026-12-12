@@ -132,7 +132,7 @@ function pontoDeDentro(pontos) {
 }
 
 /** Texto do MTEXT sem os códigos de formato ("\P", "{\fArial;Sala}"). */
-function textoLimpo(t) {
+function textoLimpo(t, maximo = 60) {
   return String(t || '')
     .replace(/\\P/g, ' ')
     .replace(/\\[A-Za-z][^;\\{}]*;/g, '')
@@ -141,7 +141,7 @@ function textoLimpo(t) {
     .replace(/%%[cdpCDP]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 60);
+    .slice(0, maximo);
 }
 
 /** O nome sem a área escrita junto ("SALA 16,91 m²", "SALA A=16,45m²"). */
@@ -233,6 +233,9 @@ function entidades(lista) {
       else if (codigo === 20 && atual.pontos.length) atual.pontos[atual.pontos.length - 1].y = num(valor);
     } else if (codigo === 10) atual.x = num(valor);
     else if (codigo === 20) atual.y = num(valor);
+    else if (codigo === 40) { if (atual.tipo === 'ARC') atual.raio = num(valor); else atual.altura = num(valor); }
+    else if (codigo === 50 && atual.tipo === 'ARC') atual.angulo1 = num(valor);
+    else if (codigo === 51 && atual.tipo === 'ARC') atual.angulo2 = num(valor);
     else if (codigo === 11) { atual.x2 = num(valor); atual.tem11 = true; }
     else if (codigo === 21) atual.y2 = num(valor);
     else if ((codigo === 1 || codigo === 3) && (atual.tipo === 'TEXT' || atual.tipo === 'MTEXT')) atual.texto += valor;
@@ -638,5 +641,40 @@ export function lerDxf(texto) {
     portasPorTamanho: esq.portas.slice(0, 12),
     janelasPorTamanho: esq.janelas.slice(0, 12),
     avisos,
+  };
+}
+
+/**
+ * As peças do DXF já separadas, para os leitores dos projetos de engenharia (js/nucleo/projeto-*.js): linhas,
+ * polilinhas, arcos (com raio e ângulos), textos (com a altura, quando o arquivo diz) e blocos (INSERT: nome, camada,
+ * posição), mais os metros por unidade do desenho ($INSUNITS ou, sem ele, pelo tamanho do desenho).
+ * @param {string} texto o conteúdo do arquivo
+ * @returns {{ok: false, texto: string} | {ok: true, fator: number, unidade: string, unidadeAdivinhada: boolean,
+ *   demais: boolean, linhas: object[], polilinhas: object[], arcos: object[], textos: object[], blocos: object[]}}
+ */
+export function entidadesDoDxf(texto) {
+  if (typeof texto !== 'string' || !texto.trim()) return { ok: false, texto: 'O arquivo está vazio.' };
+  if (texto.length > LIMITE_DO_DXF) return { ok: false, texto: 'O DXF passa de 5 MB. Mande só a folha do projeto.' };
+  if (/^AutoCAD Binary DXF/.test(texto)) return { ok: false, texto: 'Este DXF é binário. Salve de novo como DXF em texto (ASCII).' };
+  const lista = pares(texto);
+  if (!lista || !lista.some(([c, v]) => c === 0 && v === 'SECTION')) return { ok: false, texto: 'Não deu para ler este DXF. Salve de novo como DXF em texto (ASCII).' };
+  const e = entidades(lista);
+  const todos = [];
+  for (const l of e.linhas) todos.push({ x: l.x, y: l.y }, { x: l.x2, y: l.y2 });
+  for (const p of e.polilinhas) for (const q of p.pontos) todos.push(q);
+  for (const b of e.blocos) todos.push({ x: b.x, y: b.y });
+  const cx = todos.length ? caixa(todos) : { x1: 0, y1: 0, x2: 0, y2: 0 };
+  const { fator, adivinhada } = escolherUnidade(e.unidade, Math.max(cx.x2 - cx.x1, cx.y2 - cx.y1));
+  return {
+    ok: true,
+    fator,
+    unidade: NOMES_DAS_UNIDADES[fator],
+    unidadeAdivinhada: adivinhada,
+    demais: e.demais,
+    linhas: e.linhas,
+    polilinhas: e.polilinhas,
+    arcos: e.arcos,
+    textos: e.textos.map((t) => ({ ...t, partes: String(t.texto).split(/\\P/).map((p) => textoLimpo(p, 300)).filter(Boolean), texto: textoLimpo(t.texto, 2000) })),
+    blocos: e.blocos,
   };
 }

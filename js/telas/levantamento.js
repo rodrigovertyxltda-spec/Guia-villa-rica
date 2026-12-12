@@ -43,8 +43,12 @@ import {
   LIMITE_DE_ANEXOS, TIPOS_DE_PROJETO,
 } from '../nucleo/levantamento.js';
 import {
-  TEXTO_SEM_LEITOR, temLeitura, leitorDoTipo, leituraLimpa, parametrosDaArquitetura, alvoDoParametro, linhaDoParametro, entradaComParametros,
+  TEXTO_SEM_LEITOR, temLeitura, leitorDoTipo, leituraLimpa, linhasParaATela, parametrosDaArquitetura, alvoDoParametro, linhaDoParametro, entradaComParametros,
 } from '../nucleo/leitura-de-anexos.js';
+import { SEM_ITEM_NO_MODELO } from '../nucleo/projeto-medicoes.js';
+// Liga os leitores do estrutural, do elétrico, do hidráulico e do memorial ao registro (só o efeito do import).
+import '../nucleo/leitores-de-projeto.js';
+import { lerProjetoComIA } from '../servicos/ia-projetos.js';
 import { LINHA_DA_ESTIMATIVA, PADROES_DA_CALCULADORA, parametrosDaCalculadora, fraseDaCalculadora } from '../nucleo/calculadora.js';
 import { VERSAO_DOS_DETALHES } from '../nucleo/detalhes.js';
 import { gruposDaProposta, juntarPropostas, diferencaGrande } from '../nucleo/planta-quantidades.js';
@@ -297,7 +301,7 @@ function resumoDaLeitura(a) {
   const l = a.leitura || {};
   if (a.tipo !== 'arquitetonico') {
     if (!temLeitura(a.tipo)) return 'Fica guardado. A leitura deste tipo de projeto vem depois.';
-    return 'Este tipo de projeto é lido depois de seguir.';
+    return 'O app lê as quantidades deste projeto depois de seguir.';
   }
   if (l.levantamento) return `${l.levantamento.comodos.length} ${l.levantamento.comodos.length === 1 ? 'cômodo lido' : 'cômodos lidos'}.`;
   if (l.imagem) return 'Imagem da planta.';
@@ -539,13 +543,26 @@ function origemDoArquivo(i) {
   return a.tipo === 'arquitetonico' ? `pela planta ${nome}` : `pelo projeto ${String(TIPOS_DE_PROJETO[a.tipo] || '').toLocaleLowerCase('pt-BR')} ${nome}`;
 }
 
+/** Os campos da casa que o bloco "A casa" já tem: o número de outro arquivo é escolha da pessoa (nunca automático). */
+const CAMPOS_DA_CASA = Object.freeze({ area: 'area', quartos: 'quartos', banheiros: 'banheiros' });
+
+/** casa-terrea | sobrado: a conta de agora (a casa conferida) ou a obra. */
+function tipoDaObraAgora(obra) {
+  if (obra) return obra.tipo === 'sobrado' ? 'sobrado' : 'casa-terrea';
+  return trabalho.casa && Number(trabalho.casa.andares) > 1 ? 'sobrado' : 'casa-terrea';
+}
+
 /**
  * Os parâmetros de todos os arquivos, juntos pelo que mudam na conta (um campo do modelo ou uma pergunta do "Detalhar
  * a obra"): [{chave, alvo, opcoes: [{valor, alvo, i, confianca, parametro}]}]. Valores diferentes para o mesmo alvo
- * ficam lado a lado (a pessoa escolhe). paraOPreco: sem os andares e o pé-direito da arquitetura, que o bloco da
- * casa e a tabela já mostram.
+ * ficam lado a lado (a pessoa escolhe; nunca a média). paraOPreco: sem os andares e o pé-direito da arquitetura, que
+ * o bloco da casa e a tabela já mostram. Área, quartos e banheiros de outro arquivo, diferentes dos da planta, ficam
+ * ao lado do número da planta.
+ * @param {boolean} paraOPreco
+ * @param {object|null} [obra] a obra (o tipo dela dá o nome da pergunta do "Detalhar a obra")
  */
-function gruposDeParametros(paraOPreco) {
+function gruposDeParametros(paraOPreco, obra = null) {
+  const tipoDaObra = tipoDaObraAgora(obra);
   const brutos = [];
   if (trabalho.casa) {
     const daArquitetura = parametrosDaArquitetura({
@@ -561,15 +578,31 @@ function gruposDeParametros(paraOPreco) {
   });
   const grupos = new Map();
   for (const b of brutos) {
-    const alvo = alvoDoParametro(b.p, b.tipo);
+    const alvo = alvoDoParametro(b.p, b.tipo, { tipoDaObra });
     if (!alvo) continue;
+    // Os andares entram pelo bloco da casa: no preço, o "pavimentos" de outro arquivo só aparece na obra.
+    if (paraOPreco && alvo.campo === 'pavimentos') continue;
     const chave = alvo.campo ? `campo:${alvo.campo}` : `detalhar:${alvo.pergunta}`;
     if (!grupos.has(chave)) grupos.set(chave, { chave, alvo, opcoes: [] });
     const g = grupos.get(chave);
     const valor = alvo.campo ? JSON.stringify(alvo.valor) : alvo.opcao;
     if (!g.opcoes.some((o) => o.valor === valor)) g.opcoes.push({ valor, alvo, i: b.i, confianca: b.p.confianca, parametro: b.p });
   }
-  return [...grupos.values()];
+  for (const g of grupos.values()) {
+    // Área, quartos, banheiros: o número da casa (da planta ou escrito) é o "fica como está"; o de outro arquivo,
+    // diferente, vai para a escolha (radio), nunca marcado sozinho. O mesmo número: nada a escolher.
+    const campo = g.alvo.campo && CAMPOS_DA_CASA[g.alvo.campo];
+    if (campo && trabalho.casa && typeof trabalho.casa[campo] === 'number') {
+      g.daCasa = true;
+      g.opcoes = g.opcoes.filter((o) => Number(o.alvo.valor) !== trabalho.casa[campo]);
+    }
+    // Ar-condicionado de um projeto e aquecimento solar de outro: os dois (não é média, é juntar).
+    if (/-conforto$/.test(g.alvo.pergunta || '') && ['ar', 'solar'].every((v) => g.opcoes.some((o) => o.valor === v)) && !g.opcoes.some((o) => o.valor === 'os-dois')) {
+      const base = g.opcoes.find((o) => o.valor === 'ar');
+      g.opcoes.push({ ...base, valor: 'os-dois', alvo: { pergunta: g.alvo.pergunta, opcao: 'os-dois' }, parametro: { ...base.parametro, valor: 'os-dois' }, juntos: true });
+    }
+  }
+  return [...grupos.values()].filter((g) => g.opcoes.length);
 }
 
 /** A opção que vale no grupo: a que a pessoa marcou; sem marcar, a única (menos a de confiança baixa). */
@@ -578,7 +611,7 @@ function escolhaDoGrupo(g) {
     const v = trabalho.escolhas[g.chave];
     return v === '' ? null : g.opcoes[Number(v)] || null;
   }
-  const unica = g.opcoes.length === 1 ? g.opcoes[0] : null;
+  const unica = g.opcoes.length === 1 && !g.daCasa ? g.opcoes[0] : null;
   return unica && unica.confianca !== 'baixa' && !unica.alvo.foraDoPreco ? unica : null;
 }
 
@@ -604,7 +637,7 @@ function cartaoDosParametros(grupos, o) {
   const marcado = (sim) => (sim ? cru(' checked') : '');
   const linhas = grupos.map((g, n) => {
     const escolhida = escolhaDoGrupo(g);
-    if (g.opcoes.length === 1) {
+    if (g.opcoes.length === 1 && !g.daCasa) {
       const op = g.opcoes[0];
       const l = linha(op);
       if (op.alvo.foraDoPreco) return html`<p class="mudo pequeno" data-parametro="${g.chave}">${l.rotulo}: ${l.depois} (${origemDoArquivo(op.i)}). Fica fora do preço da casa.</p>`;
@@ -613,8 +646,8 @@ function cartaoDosParametros(grupos, o) {
     const l0 = linha(g.opcoes[0]);
     return html`<fieldset class="levantamento-grupo" data-parametro="${g.chave}" data-opcoes="${g.opcoes.length}">
       <legend>${l0.rotulo}: os arquivos dizem diferente</legend>
-      <label class="levantamento-parametro"><input type="radio" name="g-${n}" value=""${marcado(!escolhida)}><span>Fica como está: ${l0.antes}</span></label>
-      ${g.opcoes.map((op, k) => html`<label class="levantamento-parametro"><input type="radio" name="g-${n}" value="${k}"${marcado(escolhida === op)}><span>${linha(op).depois} (${origemDoArquivo(op.i)})</span></label>`)}
+      <label class="levantamento-parametro"><input type="radio" name="g-${n}" value=""${marcado(!escolhida)}><span>Fica como está: ${l0.antes}${g.daCasa ? ` (${origemDoArquivo(trabalho.principal >= 0 ? trabalho.principal : -2)})` : ''}</span></label>
+      ${g.opcoes.map((op, k) => html`<label class="levantamento-parametro"><input type="radio" name="g-${n}" value="${k}"${marcado(escolhida === op)}><span>${linha(op).depois} (${op.juntos ? 'os dois projetos juntos' : origemDoArquivo(op.i)})</span></label>`)}
     </fieldset>`;
   });
   return html`<form class="pilha-p" data-acao="lev-parametros" novalidate data-form-parametros>${cartao({
@@ -693,6 +726,13 @@ function linhaDaMudanca(l, origens, daPlanta) {
   };
 }
 
+/** O que mediu cada grupo: a base da planta, ou cada troca do projeto (aço, concreto, forma) uma vez. */
+function basesDoGrupo(g) {
+  const doProjeto = [];
+  for (const l of g.linhas) if (l.base && l.base.texto && !doProjeto.some((b) => b.texto === l.base.texto)) doProjeto.push(l.base);
+  return doProjeto.length ? doProjeto : [g.base];
+}
+
 /** Guarda cada arquivo à parte na obra (uma vez por obra), com o tipo de cada um. */
 async function garantirGuardados(obra) {
   if (trabalho.guardadosDaObra === obra.id) return { ok: true };
@@ -737,14 +777,43 @@ async function fontesDaObra(obra) {
       fontes.push(proposta.ok ? { chave, i, mudam: proposta.mudam, naoMudam: proposta.naoMudam, medidas } : { chave, i, estado: proposta.texto });
     } else if (!temLeitura(a.tipo)) {
       fontes.push({ chave, i, estado: TEXTO_SEM_LEITOR });
+    } else if (a.outra && a.outra.precisaIA) {
+      fontes.push({ chave, i, ...(await estadoSemTexto(a)) });
     } else if (!a.outra || !a.outra.ok || !a.outra.medicoes.length) {
-      fontes.push({ chave, i, estado: `Guardado. ${(a.outra && a.outra.naoLido) || 'O app não achou medidas neste arquivo.'}` });
+      const soEscolhas = Boolean(a.outra && a.outra.ok && a.outra.parametros.length);
+      fontes.push({ chave, i, estado: soEscolhas ? 'Lido. Este arquivo não mede quantidades: o que ele diz da casa está nas escolhas abaixo.' : `Guardado. ${(a.outra && a.outra.naoLido) || 'O app não achou medidas neste arquivo.'}` });
     } else {
       const { proposta } = await propostaDasMedicoesNaObra(obra, a.outra);
-      fontes.push({ chave, i, mudam: proposta.mudam, naoMudam: proposta.naoMudam });
+      fontes.push({ chave, i, mudam: proposta.mudam, naoMudam: proposta.naoMudam, avisos: proposta.avisos || [] });
     }
   }
   return fontes;
+}
+
+/**
+ * Foto ou PDF sem texto de um projeto: a mesma leitura por IA da foto da planta (com a mesma pergunta antes de
+ * gastar), quando a IA existe; sem ela, o arquivo fica guardado e uma linha diz.
+ */
+async function estadoSemTexto(a) {
+  if (!a.outra.foto) return { estado: 'Guardado. Este PDF não tem texto (escaneado). Para a IA ler, anexe uma foto ou print da folha.' };
+  if (!(await iaDisponivel())) return { estado: 'Guardado. Sem a IA, o app não lê esta foto.' };
+  return { estado: a.outra.iaFalhou ? `Não lido. ${a.outra.iaFalhou}` : 'Foto do projeto: a IA lê as quantidades. Depois você confere.', ia: true };
+}
+
+/** O que a leitura do projeto diz além das trocas: o que fica fora da conta, o que conferir e o que não leu. */
+function blocoDaLeituraDoProjeto(a, f) {
+  const l = a && a.tipo !== 'arquitetonico' ? a.outra : null;
+  if (!l || l.precisaIA) return '';
+  const fora = l.medicoes.filter((m) => SEM_ITEM_NO_MODELO.includes(m.chave));
+  const conferir = linhasParaATela([...l.avisos, ...((f && f.avisos) || [])], 4);
+  const naoLido = l.ok && l.medicoes.length ? l.naoLido : '';
+  if (!fora.length && !conferir.length && !naoLido) return '';
+  return html`<div class="pilha-p" data-leitura-do-projeto="${a.tipo}">
+    ${fora.length ? html`<div data-so-informacao="${fora.length}"><p class="mudo pequeno">Lido, só para conferir (fica fora do preço: a conta do app não tem este item):</p>
+      <ul class="levantamento-info">${fora.map((m) => html`<li data-medicao="${m.chave}">${m.nome}: ${formatarQuantidade(m.quantidade)} ${m.unidade}</li>`)}</ul></div>` : ''}
+    ${conferir.length ? html`<div data-conferir-do-projeto="${conferir.length}">${conferir.map((t) => textoMudo(`Confira: ${t}`))}</div>` : ''}
+    ${naoLido ? html`<div data-nao-lido-do-projeto>${textoMudo(`Não lido: ${naoLido}`)}</div>` : ''}
+  </div>`;
 }
 
 /** A entrada da obra, para o "antes" dos parâmetros. */
@@ -781,7 +850,7 @@ async function telaAtualizar(ctx) {
   // campo do modelo (andares, pé-direito, varanda…) só aparece quando é diferente do da obra (a conta da casa
   // inteira: a obra fica como está).
   const entradaObra = entradaDaObra(obra);
-  const grupos = gruposDeParametros(false).map((g) => ({ ...g, linha: linhaDoParametro(g.opcoes[0].parametro, g.opcoes[0].alvo, { entrada: entradaObra, modelo, banco }) }))
+  const grupos = gruposDeParametros(false, obra).map((g) => ({ ...g, linha: linhaDoParametro(g.opcoes[0].parametro, g.opcoes[0].alvo, { entrada: entradaObra, modelo, banco }) }))
     .filter((g) => g.opcoes.length > 1 || g.linha.antes !== g.linha.depois);
   const detalhar = grupos.filter((g) => g.alvo.pergunta);
   const campos = grupos.filter((g) => g.alvo.campo && !g.alvo.foraDoPreco);
@@ -791,17 +860,19 @@ async function telaAtualizar(ctx) {
     const a = trabalho.arquivos[f.i];
     const nome = a ? `${nomeCurtoDaPlanta(a.nome)} · ${TIPOS_DE_PROJETO[a.tipo] || 'Outro'}` : 'Cômodos escritos à mão';
     const minhas = porPlanta.get(f.chave) || [];
+    // "O aço do projeto troca…" vale para todas as etapas: aparece só uma vez por arquivo.
+    const jaDitas = new Set();
     const corpo = f.estado
-      ? html`<p class="mudo" data-estado-do-anexo>${f.estado}</p>`
+      ? html`<p class="mudo" data-estado-do-anexo>${f.estado}</p>${f.ia ? html`${botao({ rotulo: 'Ler este projeto com IA', acao: 'lev-ler-ia-projeto', icone: 'olho', tipo: 'secundario', dados: { i: String(f.i) } })}${textoMudo('A leitura por IA usa Tijolos do app só quando a IA responde.')}` : ''}`
       : minhas.length
         ? gruposDaProposta(minhas).map((g) => html`<div class="revisoes-grupo-planta" data-grupo="${g.chave}">
             <p class="rotulo">${[g.etapaNome, g.localNome].filter(Boolean).join(' · ')}</p>
-            <p class="mudo pequeno">${textoDaBase(g.base, { peDireito: f.medidas ? f.medidas.peDireito : 280 })}</p>
+            ${basesDoGrupo(g).filter((b) => !b || !b.texto || (!jaDitas.has(b.texto) && jaDitas.add(b.texto))).map((b) => html`<p class="mudo pequeno">${textoDaBase(b, { peDireito: f.medidas ? f.medidas.peDireito : 280 })}</p>`)}
             ${lista(g.linhas.map((l) => linhaDaMudanca(l, origens, origemDoArquivo(f.i))))}
           </div>`)
         : html`<p class="mudo" data-estado-do-anexo>${f.mudam && f.mudam.length ? 'As medidas deste arquivo estão na escolha abaixo.' : 'Este arquivo não muda nenhuma quantidade desta obra.'}</p>`;
     return html`<section class="pilha-p" data-anexo-da-leitura="${f.chave}" data-tipo="${a ? a.tipo : 'mao'}" data-mudam="${minhas.length}">
-      <p class="rotulo">${nome}</p>${corpo}</section>`;
+      <p class="rotulo">${nome}</p>${corpo}${blocoDaLeituraDoProjeto(a, f)}</section>`;
   };
   const blocoDosConflitos = conflitos.length ? html`<div class="pilha-p" data-conflitos="${conflitos.length}">
       <p class="rotulo">As plantas mediram diferente</p>
@@ -879,6 +950,22 @@ async function renderLevantamento(ctx) {
         const v = valores[`g-${n}`];
         trabalho.escolhas[chave] = v === undefined ? '' : String(v);
       });
+      ctx.atualizar();
+    },
+    'lev-ler-ia-projeto': async (el) => {
+      const a = trabalho.arquivos[Number(el.dataset.i)];
+      if (!a || !a.outra || !a.outra.precisaIA) return;
+      const obra = trabalho.obraParaAtualizar;
+      const r = await lerProjetoComIA(a.tipo, a.arquivo, { obra: obra ? obra.id : undefined });
+      if (r && r.cancelado) return;
+      if (!r || !r.ok) {
+        const motivo = linhasParaATela(r && r.naoLido, 1)[0] || 'A IA não leu esta imagem.';
+        a.outra = { ...a.outra, iaFalhou: motivo };
+        ctx.atualizar();
+        return;
+      }
+      a.outra = leituraLimpa(r, a.tipo);
+      if (!a.outra.ok && !a.outra.naoLido) a.outra.naoLido = 'A IA não achou medida escrita nesta imagem.';
       ctx.atualizar();
     },
     'lev-tirar-anexo': async (el) => {

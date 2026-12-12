@@ -13,9 +13,13 @@ import * as tempo from '../../tempo.js';
 import { ajusteManualDeVarios } from '../../nucleo/revisoes.js';
 import {
   quantidadesPelaPlanta, quantidadesPeloLevantamento, propostaDasMedicoes, gruposDaProposta, mudancasDaProposta, ESCOLHA_PRIMEIRO, ORIGEM_DA_PLANTA, TEXTO_DA_ORIGEM, MOTIVOS,
+  propostaDosProjetos,
 } from '../../nucleo/planta-quantidades.js';
 import { textoDaArea, metros } from '../../nucleo/planta.js';
+import { formatarQuantidade } from '../../nucleo/dinheiro.js';
 import { leitorDoTipo } from '../../nucleo/leitura-de-anexos.js';
+// Liga os leitores do estrutural, do elétrico, do hidráulico e do memorial ao registro (só o efeito do import).
+import '../../nucleo/leitores-de-projeto.js';
 import { orcamentoDaObra, valorDoItem } from '../../nucleo/orcamento.js';
 import { vale, itemAtivo } from '../../nucleo/modelo.js';
 import { html, botao, cartao, lista, secao, nota, linhaValor, aviso, confirmar, dinheiro, dataCurta, etiqueta } from '../../ui.js';
@@ -114,13 +118,17 @@ export async function propostaDoLevantamento(obra, medidas) {
  */
 export async function propostaDasMedicoesNaObra(obra, leitura) {
   const leitor = leitorDoTipo(leitura && leitura.tipo);
-  if (!leitor || typeof leitor.itensDaMedicao !== 'function') return { proposta: { ok: true, mudam: [], naoMudam: [] }, itens: [] };
+  const vazia = { ok: true, mudam: [], naoMudam: [], semItemNoModelo: [], semItemNaObra: [], avisos: [] };
+  if (!leitor || (typeof leitor.proposta !== 'function' && typeof leitor.itensDaMedicao !== 'function')) return { proposta: vazia, itens: [] };
   const [itens, etapas, locais, composicoes] = await Promise.all([
     dados.listar('itens', { obra: obra.id }), dados.listar('etapas', { obra: obra.id }), dados.listar('locais', { obra: obra.id }), bases.composicoes(),
   ]);
   const validos = itens.filter(vale);
+  if (typeof leitor.proposta === 'function') {
+    return { proposta: { ...vazia, ...propostaDosProjetos({ medicoes: leitura.medicoes || [], proposta: leitor.proposta, itensDaMedicao: leitor.itensDaMedicao, itens: validos, etapas: etapas.filter(vale), locais: locais.filter(vale), composicoes }) }, itens: validos };
+  }
   const proposta = propostaDasMedicoes({ medicoes: leitura.medicoes || [], itensDaMedicao: leitor.itensDaMedicao, itens: validos, etapas: etapas.filter(vale), locais: locais.filter(vale), composicoes });
-  return { proposta, itens: validos };
+  return { proposta: { ...vazia, ...proposta }, itens: validos };
 }
 
 /** O nome curto do arquivo da planta, para mostrar ("planta-casa.pdf"); sem nome, "planta anexada". */
@@ -350,6 +358,8 @@ export function textoDaBase(base, medidas) {
   if (base.medida === 'piso') return `piso pela planta: ${area}`;
   if (base.medida === 'revestimento') return `azulejo pela planta: ${area}`;
   if (base.medida === 'pintura') return `pintura pela planta: ${area} (parede menos azulejo)`;
+  // Projeto de engenharia: o que a medida troca e o número do projeto.
+  if (base.texto) return `${base.texto} Pelo projeto: ${base.unidade === 'm²' ? area : `${formatarQuantidade(base.valor)} ${base.unidade || ''}`.trim()}.`;
   // Medição de outro projeto (leitura-de-anexos): o nome e o número, como o projeto dá.
   if (base.nome) return `${String(base.nome).toLocaleLowerCase('pt-BR')} pelo projeto: ${base.unidade === 'm²' ? area : `${base.valor} ${base.unidade || ''}`.trim()}`;
   return '';

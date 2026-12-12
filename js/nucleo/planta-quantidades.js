@@ -464,3 +464,69 @@ export function propostaDasMedicoes(e) {
   naoMudam.sort(emOrdem);
   return { ok: true, mudam, naoMudam };
 }
+
+/**
+ * Os projetos de engenharia trocam insumo por insumo (o aço da fundação, da estrutura e da laje, somados): a proposta
+ * do leitor (js/nucleo/projeto-medicoes.js) na linha de sempre da tela (de, para, grande, base, etapa, local). Só
+ * item estimado muda; o confirmado que a medida tocaria fica em naoMudam, com o motivo. Nada é gravado.
+ * @param {{medicoes: object[], proposta: Function, itensDaMedicao?: Function, itens: object[], etapas: object[],
+ *   locais?: object[], composicoes: object}} e proposta e itensDaMedicao: os do leitor (js/nucleo/leitores-de-projeto.js)
+ */
+export function propostaDosProjetos(e) {
+  const { medicoes = [], itens = [], etapas = [], locais = [], composicoes = null } = e || {};
+  const leitor = { proposta: e && e.proposta, itensDaMedicao: e && e.itensDaMedicao };
+  if (typeof leitor.proposta !== 'function') return { ok: true, mudam: [], naoMudam: [], semItemNoModelo: [], semItemNaObra: [], avisos: [] };
+  const etapaDe = new Map((etapas || []).filter(vale).map((x) => [x.id, x]));
+  const localDe = new Map((locais || []).filter(vale).map((l) => [l.id, l]));
+  const ativos = (itens || []).filter(vale).filter(itemAtivo).filter((i) => etapaDe.has(i.etapa));
+  const doLeitor = ativos.map((i) => ({
+    id: i.id, servico: etapaDe.get(i.etapa).servico, codigo: i.codigo, unidade: i.unidade, quantidade: Number(i.quantidade) || 0,
+    // Só "estimado" muda (sem origem não é estimado: veio de outro lugar).
+    origem: i.origem || 'sem-origem',
+  }));
+  const r = leitor.proposta(medicoes, doLeitor, composicoes && composicoes.servicos ? composicoes.servicos : {}) || {};
+  const porId = new Map(ativos.map((i) => [i.id, i]));
+  const comum = (item) => {
+    const etapa = etapaDe.get(item.etapa);
+    const local = localDe.get(etapa.local) || null;
+    return {
+      item: item.id, descricao: item.descricao || '', unidade: item.unidade || '', servico: etapa.servico, etapa: etapa.id,
+      etapaNome: etapa.nome || etapa.servico, local: local ? local.id : null, localNome: local ? local.nome || '' : '', ordem: Number(etapa.ordem) || 0,
+    };
+  };
+  const totalDe = (chaves) => (medicoes || []).filter((m) => chaves.includes(m.chave)).reduce((s, m) => s + (Number(m.quantidade) || 0), 0);
+  const mudam = (Array.isArray(r.mudam) ? r.mudam : []).filter((m) => porId.has(m.id)).map((m) => {
+    const chaves = Array.isArray(m.chaves) ? m.chaves : [];
+    const primeira = (medicoes || []).find((x) => chaves.includes(x.chave)) || {};
+    return {
+      ...comum(porId.get(m.id)), de: m.de, para: m.para,
+      base: { medida: m.grupo, texto: m.texto || '', nome: primeira.nome || m.grupo, valor: Math.round(totalDe(chaves) * 100) / 100, unidade: primeira.unidade || '' },
+      ...(diferencaGrande(m.de, m.para) ? { grande: true } : {}),
+    };
+  });
+  // O confirmado que a medida tocaria: fica, com o motivo de sempre.
+  const naoMudam = [];
+  const vistos = new Set(mudam.map((m) => m.item));
+  for (const med of medicoes || []) {
+    const lig = typeof leitor.itensDaMedicao === 'function' ? leitor.itensDaMedicao(med.chave) : null;
+    for (const g of (lig && Array.isArray(lig.grupos) ? lig.grupos : [])) {
+      for (const alvo of g.itens || []) {
+        for (const i of ativos) {
+          if (vistos.has(i.id) || i.origem !== 'confirmado' || etapaDe.get(i.etapa).servico !== alvo.servico || (alvo.insumo && i.codigo !== alvo.insumo)) continue;
+          vistos.add(i.id);
+          naoMudam.push({ ...comum(i), quantidade: Number(i.quantidade) || 0, motivo: 'confirmado', texto: MOTIVOS.confirmado, confirmadoPor: i.confirmadoPor || '' });
+        }
+      }
+    }
+  }
+  const emOrdem = (a, b) => a.ordem - b.ordem || a.etapaNome.localeCompare(b.etapaNome, 'pt-BR') || a.localNome.localeCompare(b.localNome, 'pt-BR')
+    || a.descricao.localeCompare(b.descricao, 'pt-BR') || String(a.item).localeCompare(String(b.item));
+  mudam.sort(emOrdem);
+  naoMudam.sort(emOrdem);
+  return {
+    ok: true, mudam, naoMudam,
+    semItemNoModelo: Array.isArray(r.semItemNoModelo) ? r.semItemNoModelo : [],
+    semItemNaObra: Array.isArray(r.semItemNaObra) ? r.semItemNaObra : [],
+    avisos: Array.isArray(r.avisos) ? r.avisos : [],
+  };
+}
