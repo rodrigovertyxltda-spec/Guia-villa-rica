@@ -241,7 +241,7 @@ export async function renderPlanilha(ctx, obraId) {
       ${html`<div data-gasto-do-mes="${String(g.valor)}">${linhaValor('Gasto deste mês', dinheiro(g.valor))}</div>`}
       ${g.previsto ? html`<div data-previsto-do-mes="${String(g.previsto)}">${linhaValor('Previsto para este mês, pelo cronograma', dinheiro(g.previsto), seloExemplo)}</div>` : ''}
     </div>`,
-    rodape: html`<p class="mudo pequeno">${ctx.pode('verFolha') ? 'Compras com data no mês, pagamentos da equipe pagos no mês e vales dados no mês.' : 'Compras com data no mês.'}${g.previsto ? ' O previsto reparte o orçado de cada etapa pelos dias dela no cronograma.' : ''} É o mesmo número da tela inicial.</p>`,
+    rodape: html`<p class="mudo pequeno">${ctx.pode('verFolha') ? 'Compras com data no mês, pagamentos da equipe pagos no mês e vales dados no mês.' : 'Compras com data no mês.'}${g.previsto ? ' O previsto reparte o orçado de cada etapa pelos dias dela no cronograma.' : ''}</p>`,
   }) : '';
 
   const arquivos = cartao({

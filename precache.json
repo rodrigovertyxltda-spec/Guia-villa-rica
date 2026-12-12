@@ -1,5 +1,5 @@
 {
-  "versao": "451f9debb7e7",
+  "versao": "ed6527a33165",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -253,6 +253,7 @@
     "js/telas/inicio/barra.js",
     "js/telas/inicio/calculadora.js",
     "js/telas/inicio/dica.js",
+    "js/telas/inicio/ferramentas.js",
     "js/telas/inicio/icones.js",
     "js/telas/inicio/lembretes.js",
     "js/telas/inicio/obra-atual.js",

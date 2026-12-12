@@ -267,17 +267,7 @@ async function renderGrupo(ctx, chave) {
       campo.dispatchEvent(new Event('input', { bubbles: true }));
       campo.focus();
     },
-    exemplo: async (el) => {
-      el.disabled = true;
-      try {
-        const obra = await obras.carregarObraDeExemplo(ctx.conta);
-        aviso('Obra de exemplo carregada.', { tipo: 'ok' });
-        ctx.ir(`obra-${obra.id}`);
-      } catch (erro) {
-        el.disabled = false;
-        throw erro;
-      }
-    },
+    exemplo: (el) => carregarExemplo(ctx, el),
   });
   // "Autorizações" aparece quando a conta tem alguma, mesmo com o crédito desligado. O aparelho pode ainda não saber (a
   // pergunta ao servidor sai uma vez por abertura, sem esperar): quando o servidor responder que tem, a tela se
@@ -290,7 +280,44 @@ async function renderGrupo(ctx, chave) {
   }
 }
 
+/** "Obra de exemplo" (a função do grupo Obras): carrega e abre o Resumo dela. */
+async function carregarExemplo(ctx, el) {
+  el.disabled = true;
+  try {
+    const obra = await obras.carregarObraDeExemplo(ctx.conta);
+    aviso('Obra de exemplo carregada.', { tipo: 'ok' });
+    ctx.ir(`obra-${obra.id}`);
+  } catch (erro) {
+    el.disabled = false;
+    throw erro;
+  }
+}
+
+/**
+ * "Todas as funções" (o atalho "Mais" da tela inicial; pedido do dono, 12/12/2026: a tela inicial com 5 atalhos e o
+ * resto a um toque): a grade dos grupos no alto e, embaixo, cada grupo com todas as funções que a pessoa abre agora.
+ * Assim toda função fica a dois toques da tela inicial (Mais e a função). As que têm a porta dentro de outra tela
+ * (soBarra) ficam fora, como na tela do grupo.
+ */
+async function renderFuncoes(ctx) {
+  ctx.observar(['obras', 'membros']);
+  const c = await contextoDosGrupos();
+  const comConta = Boolean(c.foraDaObra && c.foraDaObra.conta);
+  const grupos = gruposVisiveis(c).map((g) => ({ ...g, funcoes: g.funcoes.filter((fn) => !fn.soBarra || (fn.soBarraComConta && !comConta)) })).filter((g) => g.funcoes.length);
+  const daObra = c.daObra && c.daObra.obra;
+  ctx.mostrar(html`<div class="pilha grupo funcoes-todas" data-todas-as-funcoes>
+    ${daObra ? html`<p class="grupo-obra" data-grupo-obra="${daObra.id}">Obra atual: <strong>${daObra.nome || 'Obra sem nome'}</strong></p>` : ''}
+    ${gradeDosGrupos(grupos)}
+    ${grupos.map((g) => html`<section class="funcoes-grupo" data-funcoes-do-grupo="${g.chave}" aria-labelledby="funcoes-${g.chave}">
+      <h2 class="funcoes-grupo-nome" id="funcoes-${g.chave}">${g.nome}</h2>
+      <ul class="grupo-lista" data-funcoes="${g.funcoes.length}">${g.funcoes.map(linhaDaFuncao)}</ul>
+    </section>`)}
+  </div>`);
+  ctx.acoes({ exemplo: (el) => carregarExemplo(ctx, el) });
+}
+
 export const rotas = [
+  { padrao: /^funcoes$/, titulo: 'Todas as funções', simulado: false, exemplo: false, render: renderFuncoes, barraDeBaixo: (barra, info) => desenharBarra(barra, info) },
   // A barra de baixo da tela inicial também aqui: o "Não achou?" escreve nela.
   { padrao: /^grupo-([a-z]+)$/, titulo: 'Funções', simulado: false, exemplo: false, render: renderGrupo, barraDeBaixo: (barra, info) => desenharBarra(barra, info) },
 ];

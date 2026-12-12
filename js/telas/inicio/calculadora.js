@@ -65,6 +65,17 @@ const TEXTO_SO_FAIXA = 'Esta obra pede projeto e cálculo de profissional: o app
 
 /** O nome do evento que a barra de baixo manda para a calculadora. */
 export const EVENTO_DE_PREENCHER = 'goi-preencher-calculadora';
+/**
+ * Com obra, a calculadora inteira fica recolhida na tela inicial (as contas rápidas no lugar dela). Quem precisa dela
+ * aberta (a barra, a conversa do assistente) manda este evento para a caixa recolhida ([data-calc-outra]).
+ */
+export const EVENTO_DE_ABRIR = 'goi-abrir-calculadora';
+
+/** Abre a calculadora recolhida da tela inicial, se estiver recolhida. */
+export function abrirCalculadoraRecolhida(raiz = document) {
+  const caixa = raiz.querySelector('#tela [data-calc-outra]:not([data-aberta])') || raiz.querySelector('[data-calc-outra]:not([data-aberta])');
+  if (caixa) caixa.dispatchEvent(new CustomEvent(EVENTO_DE_ABRIR));
+}
 /** O nome do evento que refaz a conta (a pergunta do estado respondida: o preço passa a ser o do estado). */
 export const EVENTO_DE_REFAZER = 'goi-refazer-calculadora';
 

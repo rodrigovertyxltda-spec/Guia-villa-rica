@@ -19,7 +19,7 @@
 // respostas dão o mesmo preço aqui e na obra.
 
 import { completar, avisosDasMedidas, alertasDoModelo, estimar, montarLivre, detalhesGuardaveis } from './estimador.js';
-import { orcamentoDaObra, FATOR_MINIMO, FATOR_MAXIMO } from './orcamento.js';
+import { orcamentoDaObra, valorDoItem, FATOR_MINIMO, FATOR_MAXIMO } from './orcamento.js';
 import { estimarComEscolhas, orcamentoComEscolhas } from './detalhes.js';
 import { custo as custoEmTijolos, contaUsoNoPlano } from './tijolos.js';
 import { avisoDoCusto } from './referencias.js';
@@ -605,7 +605,34 @@ export function calcularFaixa(entrada, bases) {
       : null,
     linha: LINHA_DA_ESTIMATIVA,
     referencia: ref ? resumoDaReferencia(ref, bases.contexto) : null,
+    principais: materiaisPrincipais(estimativa.itens, bases.contexto),
   };
+}
+
+/**
+ * Os materiais que mais pesam no preço (a conta rápida da tela inicial mostra 2 ou 3): os itens de material da
+ * estimativa somados pelo código do insumo, na ordem do valor (preço de loja do contexto). Sem preço, fora.
+ * @param {object[]} itens os itens da estimativa
+ * @param {object} contexto o contexto de preço
+ * @param {number} [quantos]
+ * @returns {{codigo: string, descricao: string, quantidade: number, unidade: string}[]}
+ */
+export function materiaisPrincipais(itens, contexto, quantos = 3) {
+  const porCodigo = new Map();
+  for (const item of Array.isArray(itens) ? itens : []) {
+    if (!ehObjeto(item) || item.categoria === 'mao-de-obra' || item.ativo === false || !(Number(item.quantidade) > 0)) continue;
+    const { valor } = valorDoItem(item, contexto);
+    if (!(valor > 0)) continue;
+    const chave = String(item.codigo || item.descricao || '');
+    const junto = porCodigo.get(chave) || { codigo: chave, descricao: String(item.descricao || ''), quantidade: 0, unidade: String(item.unidade || ''), valor: 0 };
+    junto.quantidade += Number(item.quantidade);
+    junto.valor += valor;
+    porCodigo.set(chave, junto);
+  }
+  return [...porCodigo.values()]
+    .sort((a, b) => b.valor - a.valor || a.descricao.localeCompare(b.descricao))
+    .slice(0, quantos)
+    .map(({ codigo, descricao, quantidade, unidade }) => ({ codigo, descricao, quantidade: Math.round(quantidade * 100) / 100, unidade }));
 }
 
 /**

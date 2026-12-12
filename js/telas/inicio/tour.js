@@ -21,9 +21,9 @@ const CHAVE = 'tour-visto';
 const PASSOS = Object.freeze([
   { id: 'barra', alvo: '#barra .zap', titulo: 'Fale o que precisa', texto: 'Toque no microfone e diga. O lápis é para escrever.' },
   { id: 'comecar', alvo: '#tela [data-simples="comecar"]', titulo: 'Começar minha obra', texto: 'Escolha o tipo e o tamanho. O preço sai na hora.' },
-  { id: 'quanto-custa', alvo: '#tela [data-simples="quanto-custa"]', titulo: 'Quanto custa?', texto: 'Veja o preço da obra na hora.' },
-  { id: 'medir', alvo: '#tela [data-simples="medir"]', titulo: 'Medir com a foto', texto: 'Tire uma foto e meça a parede.' },
-  { id: 'obra', alvo: '#tela [data-painel-da-obra]', titulo: 'Sua obra agora', texto: 'Os números da obra num lugar só.' },
+  { id: 'obra', alvo: '#tela [data-painel-da-obra]', titulo: 'Sua obra', texto: 'O andamento e a etapa de agora. Toque para abrir a obra.' },
+  { id: 'rapido', alvo: '#tela [data-ferramentas-rapidas]', titulo: 'Contas rápidas', texto: 'O preço e a planta na hora. "Ver detalhado" abre tudo.' },
+  { id: 'atalhos', alvo: '#tela [data-atalhos]', titulo: 'Atalhos', texto: 'Obra, material, dinheiro e projetos. "Mais" mostra todas as funções.' },
   { id: 'calculadora', alvo: '#tela [data-inicio] > [data-calculadora]', titulo: 'Quanto custa?', texto: 'Ponha as medidas e veja o preço.' },
   { id: 'grade', alvo: '#tela [data-grade-dos-grupos]', titulo: 'Tudo do app', texto: 'Cada desenho abre um grupo de funções.' },
   { id: 'abas', alvo: '#abas:not([hidden])', titulo: 'Menu de baixo', texto: 'Início, obras, avisos e ajustes ficam sempre aqui.' },

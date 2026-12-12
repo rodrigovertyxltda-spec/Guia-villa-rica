@@ -26,7 +26,7 @@ import { campoComVoz } from './voz.js';
 import { linhaDePrivacidade, marcaLidoPelaIA, pensandoEm, avisoDaIA, garantirEstilo as garantirEstiloDaIA } from './ia-selo.js';
 import { contextoDosGrupos, destinoDaFuncao, gruposVisiveis } from './grupo.js';
 import { nomesDasPessoasDaConta } from './compras/pedidos.js';
-import { entradaGuardada } from './inicio/calculadora.js';
+import { entradaGuardada, abrirCalculadoraRecolhida } from './inicio/calculadora.js';
 import { DESTINOS_SO_DO_APP } from '../nucleo/assistente-validar.js';
 
 /** Textos da tela (um lugar só). */
@@ -373,9 +373,8 @@ function focarCalculadoraQuandoAbrir(sobre = '') {
     if (!tipos || !tipos.length) return;
     feito = true;
     observador.disconnect();
-    // Com obra aberta, a calculadora fica recolhida em "Quanto custa outra obra?": abre antes.
-    const recolhida = tela.querySelector('[data-calc-outra]:not([data-aberta]) [data-acao=calc-abrir]');
-    if (recolhida) recolhida.click();
+    // Com obra aberta, a calculadora fica recolhida (as contas rápidas no lugar dela): abre antes.
+    abrirCalculadoraRecolhida(tela);
     calc.scrollIntoView({ block: 'start' });
     const doAssunto = !foco ? null : foco.acao ? calc.querySelector(`[data-acao="${foco.acao}"]`) : calc.querySelector(`[data-acao="calc-tipo"][data-chave="${foco.tipo}"]`);
     const alvo = doAssunto || calc.querySelector('[data-acao="calc-tipo"][aria-pressed="true"]') || tipos[0];

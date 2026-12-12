@@ -198,7 +198,9 @@ async function ligarNoInicio(tela, ainda) {
 
   // Embaixo da grade dos grupos (a calculadora e os 8 grupos ficam no alto, sem nada no meio): as sugestões, uma por
   // visita, depois da conferência do perfil (a sugestão que a conferência acabou de criar já aparece nesta abertura).
-  const depoisDe = tela.querySelector('[data-grade-dos-grupos]') || calc || tela.querySelector('[data-painel-da-obra]');
+  // Na tela inicial única (com obra), a calculadora inteira fica recolhida: as sugestões vão embaixo dos 5 atalhos.
+  const calcAVista = calc && !calc.closest('[hidden]') ? calc : null;
+  const depoisDe = tela.querySelector('[data-grade-dos-grupos]') || tela.querySelector('[data-atalhos]') || calcAVista || tela.querySelector('[data-painel-da-obra]');
   const caixa = novaCaixa('tela-inicial');
   if (depoisDe) depoisDe.after(caixa);
   else (tela.querySelector('[data-inicio]') || tela.firstElementChild || tela).prepend(caixa);

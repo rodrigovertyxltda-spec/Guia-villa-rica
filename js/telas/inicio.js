@@ -28,20 +28,22 @@ import { painelDaObra, nomeDaSaudacao } from '../nucleo/painel.js';
 import { SITUACOES_EM_ABERTO } from '../nucleo/pedidos.js';
 import { resumoDoDia } from '../nucleo/ponto.js';
 import { html, cru, botao, cartao, lista, secao, icone, aviso, nota, data, temRascunho, logo, selo, etiqueta, familiaDoIcone, ilustracao, vazio } from '../ui.js';
-import { veFotos, maisNovasPrimeiro } from './fotos/comum.js';
 import { formularioDaFrase, aoEnviarFrase, cartoesParaFazer } from './obra.js';
 import { comecarPedido } from './tijolos.js';
 import {
-  OBRAS_PARA_TER_BUSCA, simples, linhaDaObra, emOrdem, obrasEmOrdem, escolherAtual, escolherObra,
+  OBRAS_PARA_TER_BUSCA, simples, linhaDaObra, emOrdem, obrasEmOrdem, escolherAtual, escolherObra, tipoETamanho, obraAtual,
 } from './inicio/obra-atual.js';
 import { desenharBarra } from './inicio/barra.js';
-import { htmlDaCalculadora, ligarCalculadora, entradaGuardada, medidaChegando, EVENTO_DE_PREENCHER } from './inicio/calculadora.js';
+import { htmlDaCalculadora, ligarCalculadora, entradaGuardada, medidaChegando, EVENTO_DE_PREENCHER, EVENTO_DE_ABRIR } from './inicio/calculadora.js';
 import { contextoDosGrupos, gruposVisiveis, gradeDosGrupos, destinoDaFuncao, rotas as rotasDosGrupos } from './grupo.js';
 import { parteLigada } from '../instalacao.js';
 import { marcarAvisos } from '../abas.js';
 import { agendarTour } from './inicio/tour.js';
 import { temObraDeVerdade, tirarPedidoDoInicio } from './inicio/pedido.js';
 import { dicaDoDia, acoesDaDica, faseDaObra } from './inicio/dica.js';
+import { htmlDasFerramentas, ligarFerramentas } from './inicio/ferramentas.js';
+import { plantaSeAplica } from '../nucleo/planta.js';
+import { GRUPOS } from '../grupos.js';
 import { vigiarEtapas, lembrarEtapasDaObra } from '../festa.js';
 import { novidadeLigada } from '../perfil.js';
 import * as backup from '../backup.js';
@@ -59,10 +61,6 @@ export { OBRAS_PARA_TER_BUSCA };
 /** Quantos itens de "Para hoje" aparecem antes do "Ver tudo". */
 export const PARA_FAZER_NA_TELA = 3;
 
-// O olho do saldo: a escolha fica guardada neste aparelho (chave local "goi-inicio-esconder-numeros").
-const CHAVE_DO_OLHO = 'inicio-esconder-numeros';
-const ESCONDIDO = '•••';
-const ESCONDIDO_EM_REAIS = 'R$ •••';
 // O desenho do cabeçalho (escrito aqui, não vem de fora): guindaste, prédio em alvenaria com andaime e o sol, em traço
 // fino na cor do tema. Fica atrás do texto e não recebe toque.
 const DESENHO_DO_CABECALHO = '<svg class="cab-desenho" viewBox="0 0 170 84" width="124" height="61" aria-hidden="true" focusable="false">'
@@ -72,31 +70,16 @@ const DESENHO_DO_CABECALHO = '<svg class="cab-desenho" viewBox="0 0 170 84" widt
   + '<path d="M70 83V44M94 83V44M118 83V44M66 44h56M66 62h56"/>'
   + '<path d="M70 70h24M70 76h24M82 70v6M76 76v7M88 76v7M94 70h24M94 76h24M106 70v6"/>'
   + '<path d="M124 83V52M136 83V52M124 60h12M124 72h12M124 60l12 12M124 72l12 11"/></g></svg>';
-// Quantas fotos mais novas a tela tenta, quando o arquivo da mais nova não está neste aparelho.
-const FOTOS_PARA_TENTAR = 3;
 
 // A pessoa abriu a calculadora recolhida ("Quanto custa outra obra?") nesta visita: ela fica aberta ao voltar.
 let calculadoraAbertaNaVisita = false;
 
 // Quantos "Para hoje" a tela inicial achou (o número no sino do cabeçalho).
 let quantosParaFazer = 0;
-// O olho fica no cartão da obra, só quando ele mostra valor. Sem o olho na tela, os números aparecem (a escolha guardada
-// volta a valer quando o olho volta): ninguém fica com o saldo escondido sem ter como mostrar.
-let olhoNaTela = true;
-
-function numerosEscondidos() {
-  return dados.local.ler(CHAVE_DO_OLHO) === true;
-}
-
 /** "Bom dia, Ana" ("Boa noite, Seu Zé") pelo relógio do aparelho, em js/tempo.js; sem nome, só "Bom dia". */
 export function saudacaoDe(conta, instante) {
   const nome = primeiroNomeDe(conta);
   return `${tempo.saudacao(instante)}${nome ? `, ${nome}` : ''}`;
-}
-
-/** Texto que o olho esconde: o número real fica em data-mostra e volta ao tocar de novo. */
-function escondivel(texto, escondido, atributos = '', oculto = ESCONDIDO) {
-  return html`<span data-esconde data-mostra="${texto}" data-oculto="${oculto}"${cru(atributos)}>${escondido ? oculto : texto}</span>`;
 }
 
 function primeiroNomeDe(conta) {
@@ -108,9 +91,9 @@ function textoDoSino(n) {
   return n === 1 ? 'Avisos: 1 coisa para fazer' : `Avisos: ${n} coisas para fazer`;
 }
 
-function rotuloDoSaldo(saldo, escondido) {
-  if (!escondido && Number(saldo) === 0) return 'Tijolos do app (créditos do app): 0, acabaram. Abrir Tijolos para comprar';
-  return `Tijolos do app (créditos do app): ${escondido ? 'escondido' : saldo}. Abrir Tijolos`;
+function rotuloDoSaldo(saldo) {
+  if (Number(saldo) === 0) return 'Tijolos do app (créditos do app): 0, acabaram. Abrir Tijolos para comprar';
+  return `Tijolos do app (créditos do app): ${saldo}. Abrir Tijolos`;
 }
 
 // A primeira vez neste aparelho, o saldo do cabeçalho ganha uma linha curta embaixo ("Tijolos: créditos do app"):
@@ -131,13 +114,6 @@ function explicarOSaldo() {
 }
 
 // ───────────────────────── cabeçalho ─────────────────────────
-
-/** Mostra ou esconde os números do cabeçalho e do cartão da obra (o olho). */
-function aplicarOlho(esconder) {
-  for (const s of document.querySelectorAll('#topo [data-esconde], #tela [data-esconde]')) s.textContent = esconder ? (s.dataset.oculto || ESCONDIDO) : s.dataset.mostra;
-  const saldo = document.querySelector('#topo [data-saldo-do-inicio]');
-  if (saldo) saldo.setAttribute('aria-label', rotuloDoSaldo(saldo.dataset.saldoDoInicio, esconder));
-}
 
 // ── O espaço da Comunidade (desenho da Comunidade, seções 2.2 e 2.5): só com a chave `comunidade` da instalação.
 // Desligada, nada do espaço é carregado nem desenhado aqui.
@@ -165,10 +141,12 @@ function vigiarOEspaco(ctx) {
 
 async function cabecalho({ perm }) {
   const conta = perm.conta;
+  // O desenho do canteiro só na tela sem obra (pedido do dono, 12/12/2026): com obra, o cabeçalho fica só com a marca,
+  // a saudação e a data (o desenho fica atrás do texto: tirar não muda a altura).
+  const comObra = await obraAtual().then((r) => Boolean(r && r.atual)).catch(() => false);
   // O selo do Prumo (modo servidor, com a conta da nuvem e o Prumo ligado lá): o último visto nesta visita, para o
   // cabeçalho não piscar; porOSeloDoPrumo põe o de agora quando o servidor responder.
   const seloGuardado = auth.modoServidor() && auth.entrouNoServidor() ? seloDoPrumoNaVisita : '';
-  const escondido = numerosEscondidos() && olhoNaTela;
   const saldo = Math.max(0, Math.round(Number(perm.saldo) || 0));
   // O saldo pequeno (do mês + comprados): um toque abre Tijolos do app. Zerado, na cor de alerta.
   // Modo servidor sem a conta da nuvem: o saldo deste aparelho não vale lá; o botão leva a Tijolos do app sem número.
@@ -177,11 +155,11 @@ async function cabecalho({ perm }) {
   if (perm.pagaTijolos && semContaNoServidor) {
     saldoPequeno = html`<a class="saldo-botao" href="#tijolos" data-saldo-sem-conta aria-label="Tijolos do app: entrar" title="${semContaNoServidor}">${icone('tijolos')}<span>Entrar</span></a>`;
   } else if (perm.pagaTijolos) {
-    saldoPequeno = html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo, escondido)}" title="Tijolos: créditos do app">${icone('tijolos')}${escondivel(String(saldo), escondido, ' data-saldo')}${saldo === 0 ? html`<span class="saldo-alerta" data-saldo-zerado aria-hidden="true">!</span>` : ''}${explicarOSaldo() ? html`<span class="saldo-dica" data-saldo-dica aria-hidden="true">Tijolos: créditos do app</span>` : ''}</a>`;
+    saldoPequeno = html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo)}" title="Tijolos: créditos do app">${icone('tijolos')}<span data-saldo>${String(saldo)}</span>${saldo === 0 ? html`<span class="saldo-alerta" data-saldo-zerado aria-hidden="true">!</span>` : ''}${explicarOSaldo() ? html`<span class="saldo-dica" data-saldo-dica aria-hidden="true">Tijolos: créditos do app</span>` : ''}</a>`;
   }
   return {
-    html: html`<div class="banco cab" data-banco>
-      ${cru(DESENHO_DO_CABECALHO)}
+    html: html`<div class="banco cab" data-banco${comObra ? cru(' data-com-obra') : ''}>
+      ${comObra ? '' : cru(DESENHO_DO_CABECALHO)}
       <div class="banco-linha">
         <div class="topo-marca banco-marca">${logo()}<span class="cab-nome">${NOME}</span></div>
         <div class="topo-lado saldo-lado">
@@ -193,10 +171,12 @@ async function cabecalho({ perm }) {
       </div>
       <div class="cab-ola">
         <h1 class="banco-ola" data-ola>${saudacaoDe(conta)}</h1>
-        <p class="cab-data"><span data-dia-de-hoje>${tempo.diaPorExtenso()}</span><span class="cab-teste" data-faixa-teste>${selo('teste')}</span></p>
+        <p class="cab-data"><span data-dia-de-hoje>${tempo.diaPorExtenso()}</span><button class="cab-teste" type="button" data-faixa-teste data-acao="ver-teste" aria-label="Versão de teste: o que quer dizer">${selo('teste')}</button></p>
       </div>
     </div>`,
     acoes: {
+      // O selo "versão de teste": um toque diz onde ficam os dados (a linha que antes ficava no fim da tela).
+      'ver-teste': () => aviso(auth.linhaDeOndeFicamAsObras() || 'Versão de teste do app.', { tipo: 'info' }),
       'ver-avisos': () => {
         const bloco = document.querySelector('#tela [data-para-fazer]');
         if (!bloco) {
@@ -210,22 +190,6 @@ async function cabecalho({ perm }) {
       },
     },
   };
-}
-
-/** O olho do cartão da obra: esconde ou mostra os números do cartão e o saldo do cabeçalho. */
-function tocarNoOlho(el) {
-  const esconder = !numerosEscondidos();
-  dados.local.gravar(CHAVE_DO_OLHO, esconder);
-  aplicarOlho(esconder);
-  el.setAttribute('aria-pressed', esconder ? 'true' : 'false');
-  el.setAttribute('aria-label', esconder ? 'Mostrar valores' : 'Esconder valores');
-  el.title = el.getAttribute('aria-label');
-}
-
-function botaoDoOlho(escondido) {
-  // O nome do olho em palavras (revisão 3, achado 18): "Esconder valores" / "Mostrar valores".
-  const rotulo = escondido ? 'Mostrar valores' : 'Esconder valores';
-  return html`<button class="botao-icone painel-olho" type="button" data-acao="olho" aria-pressed="${escondido ? 'true' : 'false'}" aria-label="${rotulo}" title="${rotulo}">${icone('olho')}</button>`;
 }
 
 /** Atualiza o número do sino no cabeçalho (os cartões são contados depois do cabeçalho desenhado). */
@@ -343,191 +307,111 @@ function botaoDoExemplo(temExemplo) {
 // ───────────────────────── "Sua obra agora" ─────────────────────────
 
 const FUNCOES = new Map(todasAsFuncoes().map((f) => [f.id, f]));
+const GRUPOS_POR_CHAVE = new Map(GRUPOS.map((g) => [g.chave, g]));
 const destinoDe = (id, c) => (FUNCOES.has(id) ? destinoDaFuncao(FUNCOES.get(id), c) : null);
 
 /**
- * Os números do cartão da obra atual. Cada indicador só existe para quem abre a tela dele; o gasto, só para quem vê
- * preço na obra (critério 4: para os outros o valor nem é lido). Os documentos são lidos em paralelo.
+ * O que o cartão da obra atual precisa (pedido do dono, 12/12/2026: "o cartão mínimo, uma informação pequena e o
+ * andamento"): o andamento do cronograma, pesado pelo orçado de cada etapa (js/nucleo/painel.js). O gasto fica em
+ * Dinheiro, os pedidos em Material e a equipe dentro da obra. Só para quem abre o cronograma ou as etapas.
  */
 async function dadosDoPainel(c) {
   const ctxDaObra = c.daObra;
   const obra = c.atual.obra;
   if (!ctxDaObra || obra.situacao === 'fechada') return { painel: painelDaObra({ obra, hoje: tempo.diaLocal() }), destinos: {} };
-  const destinos = {
-    gasto: ctxDaObra.pode('verPrecos') ? destinoDe('planilha', c) : null,
-    andamento: destinoDe('cronograma', c) || destinoDe('etapas', c),
-    equipe: destinoDe('presencas', c) || destinoDe('equipe', c),
-    pedidos: destinoDe('compras', c),
-  };
-  const podeVerValores = Boolean(destinos.gasto);
-  const comFolha = podeVerValores && ctxDaObra.pode('verFolha');
-  const precisaDoOrcado = Boolean(destinos.andamento) || podeVerValores;
+  const destinos = { andamento: destinoDe('cronograma', c) || destinoDe('etapas', c) };
   const daObra = (colecao) => dados.listar(colecao, { obra: obra.id });
-  const [compras, pagamentosDaObra, vales, etapas, locais, itens, contexto, equipe, presencas, pedidos] = await Promise.all([
-    podeVerValores ? daObra('compras') : [],
-    comFolha ? daObra('pagamentos') : [],
-    comFolha ? daObra('vales') : [],
-    precisaDoOrcado ? daObra('etapas') : [],
-    destinos.andamento ? daObra('locais') : [],
-    precisaDoOrcado ? daObra('itens') : [],
-    precisaDoOrcado ? bases.contextoDaObra(obra).catch(() => null) : null,
-    destinos.equipe ? daObra('equipe') : [],
-    destinos.equipe ? daObra('presencas') : [],
-    destinos.pedidos ? daObra('pedidos') : [],
-  ]);
-  const painel = painelDaObra({
-    obra, hoje: tempo.diaLocal(), compras, pagamentos: pagamentosDaObra, vales, etapas, locais, itens, contexto, equipe, presencas, pedidos,
-    podeVerValores, comMaoDeObra: comFolha,
-  });
-  // Equipe vazia: quem cadastra vai direto para o cadastro.
-  if (destinos.equipe && painel.equipe.vazia) {
-    destinos.equipe = ctxDaObra.pode('cadastrarEquipe') ? { href: `#obra-${obra.id}-equipe-cadastrar` } : destinos.equipe;
-    if (!ctxDaObra.pode('cadastrarEquipe')) painel.equipe.texto = 'Ninguém ainda';
-  }
+  const [etapas, locais, itens, contexto] = destinos.andamento
+    ? await Promise.all([daObra('etapas'), daObra('locais'), daObra('itens'), bases.contextoDaObra(obra).catch(() => null)])
+    : [[], [], [], null];
+  const painel = painelDaObra({ obra, hoje: tempo.diaLocal(), etapas, locais, itens, contexto });
   return { painel, destinos };
 }
 
 /**
- * A última foto da obra atual, para o alto do cartão (enxerto do júri, 06/12/2026): só para quem vê as fotos da obra,
- * pela mesma regra da tela de Fotos (veFotos), e só com o arquivo neste aparelho. O endereço (blob:) é solto pelo app
- * ao trocar de tela. Sem foto, o cartão mostra a fiada de tijolo.
- * @returns {Promise<{endereco: string, quando: string}|null>}
+ * O anel do andamento da obra (pedido do dono, 12/12/2026). Em 0% não há arco nenhum (antes, a ponta redonda de um arco
+ * de tamanho zero desenhava um ponto sozinho). Nos valores pequenos a ponta é reta: a ponta redonda faria de 1% uma
+ * bolinha maior que o próprio arco. O desenho é SVG com atributos (a página não aceita style="" escrito no HTML).
  */
-async function ultimaFoto(c) {
-  const ctxDaObra = c.daObra;
-  if (!ctxDaObra || !ctxDaObra.obra || ctxDaObra.obra.situacao === 'fechada' || !veFotos(ctxDaObra)) return null;
-  try {
-    const fotos = (await dados.listar('fotos', { obra: ctxDaObra.obra.id }))
-      .filter((f) => f && !f.removido && typeof f.arquivo === 'string' && dados.idValido(f.arquivo));
-    for (const f of maisNovasPrimeiro(fotos).slice(0, FOTOS_PARA_TENTAR)) {
-      const endereco = await dados.enderecoDoArquivo(f.arquivo).catch(() => null);
-      if (typeof endereco === 'string' && endereco.startsWith('blob:')) return { endereco, quando: tempo.haQuanto(f.quando || f.criadoEm) };
-    }
-  } catch (erro) {
-    console.error('Não deu para ler a última foto da obra:', erro);
-  }
-  return null;
-}
-
-function trilho(valor, tipo, acima = false) {
-  const v = Math.max(0, Math.min(100, Math.round(Number(valor) || 0)));
-  return html`<span class="progresso-trilho painel-trilho painel-trilho-${tipo}${acima ? ' painel-acima' : ''}" aria-hidden="true"><span class="progresso-barra" data-valor="${v}"></span></span>`;
-}
-
-/** As bolinhas da equipe de hoje: cheias as que estão na obra; até 10 pessoas (mais que isso, só o número). */
-function bolinhas(equipe) {
-  const total = Math.max(0, Math.round(Number(equipe.total) || 0));
-  if (!total || total > 10) return '';
-  const naObra = Math.max(0, Math.min(total, Math.round(Number(equipe.naObra) || 0)));
-  return html`<span class="painel-gente" aria-hidden="true">${Array.from({ length: total }, (_, i) => html`<i class="${i < naObra ? 'dentro' : 'fora'}"></i>`)}</span>`;
-}
-
-function indicador({ id, rotulo, destino, valor, sub = '', barra = '', acima = false, palavra = false, anel = false, falado }) {
-  return html`<a class="painel-indicador${acima ? ' painel-acima' : ''}${anel ? ' painel-com-anel' : ''}" href="${destino.href}" data-indicador="${id}" aria-label="${falado}">
-    <span class="painel-rotulo">${rotulo}</span>
-    <span class="painel-valor${palavra ? ' painel-valor-palavra' : ''}">${valor}</span>
-    ${sub ? html`<span class="painel-sub">${sub}</span>` : ''}
-    ${barra}
-  </a>`;
-}
-
-/**
- * O anel do andamento da obra (pedido do dono, 12/12/2026), no cartão "Sua obra agora": no indicador "Andamento", no
- * lugar do trilho (o mesmo percentual, js/nucleo/painel.js). No canto do indicador, e não ao lado do nome: em 360 px o
- * nome da obra não cabia com o anel, o olho e o "Trocar" na mesma linha. Sem etapas lidas, nada.
- * O desenho é SVG com atributos (a página não aceita style="" escrito no HTML).
- */
-function anelDoAndamento(percentual) {
+export function anelDoAndamento(percentual) {
   const v = Math.max(0, Math.min(100, Math.round(Number(percentual) || 0)));
   const volta = 2 * Math.PI * 20;
   const cheio = ((v / 100) * volta).toFixed(2);
+  const ponta = v >= 6 ? 'round' : 'butt';
+  const arco = v > 0 ? html`<circle class="painel-anel-cheio" cx="24" cy="24" r="20" stroke-linecap="${ponta}" stroke-dasharray="${cheio} ${volta.toFixed(2)}" transform="rotate(-90 24 24)"/>` : '';
   return html`<span class="painel-anel" data-anel-da-obra="${v}" role="img" aria-label="A obra está ${v}% pronta">
-    <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" focusable="false"><circle class="painel-anel-fundo" cx="24" cy="24" r="20"/><circle class="painel-anel-cheio" cx="24" cy="24" r="20" stroke-dasharray="${cheio} ${volta.toFixed(2)}" transform="rotate(-90 24 24)"/></svg>
+    <svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true" focusable="false"><circle class="painel-anel-fundo" cx="24" cy="24" r="20"/>${arco}</svg>
   </span>`;
 }
 
-function htmlDoPainel(c, { painel, destinos }, escondido, foto) {
+/**
+ * O cartão da obra atual, mínimo (pedido do dono, 12/12/2026: "uma informação pequena e o andamento"): o nome, a linha
+ * pequena do tipo e do tamanho, "Agora: <etapa>" e, à direita, o anel do andamento com o percentual no meio. O cartão
+ * inteiro é um toque só: abre a obra. O gasto fica em Dinheiro, os pedidos em Material e a equipe dentro da obra; a
+ * foto da obra fica na tela de Fotos. "Trocar" (pequeno, só o ícone) só com duas obras ou mais, ou com a obra fechada.
+ */
+function htmlDoPainel(c, { painel, destinos }) {
   const obra = c.atual.obra;
   const p = painel;
   const fechada = !p || p.obra.fechada;
-  const comValor = !fechada && Boolean(destinos.gasto && p.gasto);
   const selos = [obra.exemplo ? selo('exemplo', 'obra de exemplo') : '', fechada ? etiqueta('fechada') : ''].filter(Boolean);
-  const comFoto = Boolean(foto) && !fechada;
-  // O nome e os botões: sobre a foto (com o véu) ou embaixo da fiada de tijolo.
-  const linhaDoNome = html`<div class="painel-topo">
-      <a class="painel-nome-link" href="#obra-${obra.id}">
-        <span class="painel-titulo-linha"><span class="painel-titulo">Sua obra agora</span>${selos.length ? html`<span class="selos painel-selos">${selos}</span>` : ''}</span>
+  const trocar = fechada || c.todas.length > 1
+    ? html`<button class="botao-icone painel-trocar" type="button" data-acao="trocar-obra" aria-label="Trocar de obra" title="Trocar de obra">${icone('trocar')}</button>`
+    : '';
+  const sub = tipoETamanho(obra);
+  const a = !fechada && destinos.andamento && p ? p.andamento : null;
+  const comNumero = Boolean(a) && a.percentual !== null;
+  let agora = '';
+  if (a) agora = comNumero ? (a.percentual >= 100 ? 'Obra concluída' : (a.etapa ? `Agora: ${a.etapa}` : '')) : a.texto;
+  const falado = [`Abrir a obra ${obra.nome || 'sem nome'}`, sub, a ? `Andamento: ${a.texto}` : ''].filter(Boolean).join('. ');
+  return html`<section class="painel painel-minimo${trocar ? ' painel-com-trocar' : ''}" data-obra-atual="${obra.id}" data-painel-da-obra${fechada ? cru(' data-fechada') : ''} aria-label="Sua obra agora">
+    <a class="painel-link" href="#obra-${obra.id}" data-abrir-obra aria-label="${falado}">
+      <span class="painel-texto">
+        ${selos.length ? html`<span class="selos painel-selos">${selos}</span>` : ''}
         <span class="painel-nome" data-nome-da-obra-atual>${obra.nome || 'Obra sem nome'}</span>
-      </a>
-      <div class="painel-botoes">
-        ${comValor ? botaoDoOlho(escondido) : ''}
-        ${botao({ rotulo: 'Trocar', acao: 'trocar-obra', icone: 'trocar', tipo: 'secundario' })}
-      </div>
-    </div>`;
-  const alto = comFoto
-    ? html`<div class="painel-foto" data-foto-da-obra>
-        <img class="painel-foto-img" src="${foto.endereco}" alt="" width="480" height="120" decoding="async">
-        <span class="painel-veu" aria-hidden="true"></span>
-        ${foto.quando ? html`<span class="painel-quando" data-foto-quando>Última foto · ${foto.quando}</span>` : ''}
-        ${linhaDoNome}
-      </div>`
-    : html`<span class="fiada" aria-hidden="true" data-fiada></span>${linhaDoNome}`;
-  const todas = html`<a class="painel-todas" href="#obras" data-icone="obras" aria-label="Todas as obras"><span>Todas as obras</span>${icone('avancar')}</a>`;
-  if (fechada) {
-    return html`<section class="painel" data-obra-atual="${obra.id}" data-painel-da-obra data-fechada aria-label="Sua obra agora">
-      ${alto}
-      <p class="painel-fechada" data-painel-fechada>Esta obra está fechada (no arquivo). Toque em "Trocar" para escolher outra.</p>
-      ${todas}
-    </section>`;
-  }
-  const itens = [];
-  if (comValor) {
-    const g = p.gasto;
-    const valor = escondivel(g.texto, escondido, '', ESCONDIDO_EM_REAIS);
-    const sub = g.previsto ? html`de ${escondivel(g.de.replace(/^de /, ''), escondido, '', ESCONDIDO_EM_REAIS)}${g.acima ? ' · acima do previsto' : ''}` : '';
-    itens.push(indicador({
-      id: 'gasto', rotulo: 'Gasto do mês', destino: destinos.gasto, valor, sub, acima: g.acima,
-      barra: g.previsto ? trilho(g.percentual, 'gasto', g.acima) : '',
-      falado: `Gasto do mês${g.acima ? ', acima do previsto' : ''}. Abrir a planilha`,
-    }));
-  }
-  // O número grande e, embaixo, a palavra (júri, seção 11): "42%" / "Alvenaria", "2 de 3" / "na obra", "3" / "abertos".
-  if (destinos.andamento) {
-    const a = p.andamento;
-    const comNumero = a.percentual !== null;
-    itens.push(indicador({
-      id: 'andamento', rotulo: 'Andamento', destino: destinos.andamento,
-      valor: comNumero ? `${a.percentual}%` : a.texto, palavra: !comNumero,
-      sub: comNumero ? (a.percentual >= 100 ? 'Concluída' : a.etapa) : '',
-      barra: comNumero ? anelDoAndamento(a.percentual) : '', anel: comNumero,
-      falado: `Andamento: ${a.texto}. Abrir o cronograma`,
-    }));
-  }
-  if (destinos.equipe) {
-    const e = p.equipe;
-    const comNumero = !e.vazia && e.total > 0;
-    itens.push(indicador({
-      id: 'equipe', rotulo: 'Equipe hoje', destino: destinos.equipe,
-      // Sem ninguém: "Cadastrar" com cara de botão (revisão 3, achado 18).
-      valor: comNumero ? `${e.naObra} de ${e.total}` : html`<span class="painel-cta" data-cadastrar-equipe>${e.texto}</span>`, palavra: !comNumero,
-      sub: comNumero ? 'na obra' : '', barra: bolinhas(e),
-      falado: `Equipe hoje: ${e.texto}. Abrir a equipe`,
-    }));
-  }
-  if (destinos.pedidos) {
-    const n = p.pedidos.abertos;
-    itens.push(indicador({
-      id: 'pedidos', rotulo: 'Pedidos', destino: destinos.pedidos,
-      // Nenhum: "Nenhum aberto" numa linha só (revisão 3, achado 18).
-      valor: n > 0 ? String(n) : 'Nenhum aberto', palavra: n === 0, sub: n === 0 ? '' : (n > 1 ? 'abertos' : 'aberto'),
-      falado: `Pedidos: ${p.pedidos.texto}. Abrir as compras`,
-    }));
-  }
-  return html`<section class="painel${comFoto ? ' painel-com-foto' : ''}" data-obra-atual="${obra.id}" data-painel-da-obra aria-label="Sua obra agora">
-    ${alto}
-    ${itens.length ? html`<div class="painel-indicadores" data-indicadores="${itens.length}">${itens}</div>` : ''}
-    ${todas}
+        ${sub ? html`<span class="painel-tipo" data-tipo-da-obra>${sub}</span>` : ''}
+        ${agora ? html`<span class="painel-agora" data-etapa-de-agora>${agora}</span>` : ''}
+        ${fechada ? html`<span class="painel-fechada" data-painel-fechada>Esta obra está fechada (no arquivo).</span>` : ''}
+      </span>
+      ${comNumero ? html`<span class="painel-andamento" data-indicador="andamento">${anelDoAndamento(a.percentual)}<span class="painel-valor" aria-hidden="true">${a.percentual}%</span></span>` : ''}
+    </a>
+    ${trocar}
   </section>`;
+}
+
+/**
+ * Os 5 atalhos da tela inicial (decisão do dono, 12/12/2026), numa linha: Obra (o Resumo da obra atual), Material,
+ * Dinheiro, Projetos e Mais (todas as funções). O grupo que o papel não abre dá lugar ao melhor que ele abre (Equipe,
+ * Fotos, Papéis), nunca a um buraco. Sem obra, os que pedem obra levam a "Começar minha obra" (com a etiqueta pequena
+ * "precisa de obra" no nome falado), e Mais leva às funções de sempre.
+ * @param {{chave: string, nome: string, icone: string}[]} grupos os grupos que a pessoa abre agora (gruposVisiveis)
+ * @param {{obraId?: string|null, semObra?: boolean}} o
+ */
+function atalhosDoInicio(grupos, { obraId = null, semObra = false } = {}) {
+  const visiveis = new Map(grupos.map((g) => [g.chave, g]));
+  const reserva = ['equipe', 'fotos', 'papeis'].filter((k) => visiveis.has(k));
+  const usados = new Set();
+  const grupoOuReserva = (chave) => {
+    if (semObra || visiveis.has(chave)) return GRUPOS_POR_CHAVE.get(chave);
+    const outra = reserva.find((k) => !usados.has(k));
+    return outra ? GRUPOS_POR_CHAVE.get(outra) : null;
+  };
+  const itens = [];
+  itens.push({ id: 'obra', nome: 'Obra', icone: 'placaDeObra', href: obraId ? `#obra-${obraId}` : null });
+  for (const chave of ['material', 'dinheiro', 'projetos']) {
+    const g = grupoOuReserva(chave);
+    if (!g || usados.has(g.chave)) continue;
+    usados.add(g.chave);
+    itens.push({ id: g.chave, nome: g.nome, icone: g.icone, href: semObra ? null : `#grupo-${g.chave}`, grupo: g.chave });
+  }
+  itens.push({ id: 'mais', nome: 'Mais', icone: 'pontos', href: '#funcoes' });
+  return html`<nav class="atalhos-do-inicio" aria-label="Atalhos" data-atalhos="${itens.length}">
+    ${itens.map((i) => {
+    const desenho = html`<span class="icone-da-grade-desenho azulejo g-${familiaDoIcone(i.icone)}">${icone(i.icone)}</span><span class="icone-da-grade-nome">${i.nome}</span>`;
+    if (i.href) return html`<a class="icone-da-grade atalho-do-inicio" href="${i.href}" data-atalho="${i.id}">${desenho}</a>`;
+    return html`<button class="icone-da-grade atalho-do-inicio" type="button" data-acao="simples-comecar" data-atalho="${i.id}" data-precisa-de-obra aria-label="${i.nome}: precisa de obra. Começar minha obra">${desenho}</button>`;
+  })}
+  </nav>`;
 }
 
 // ───────────────────────── "Para hoje" ─────────────────────────
@@ -597,11 +481,11 @@ function linhaParaHoje(l) {
 }
 
 /** "Para hoje": até 3 e "Ver tudo" quando há mais. Os cartões de hoje primeiro, depois as linhas (num cartão só). */
-function blocoParaHoje(cartoes, linhas, { todos = false } = {}) {
+function blocoParaHoje(cartoes, linhas, { todos = false, naTela = PARA_FAZER_NA_TELA } = {}) {
   const total = cartoes.length + linhas.length;
   if (!total) return '';
-  const aMais = todos ? 0 : total - PARA_FAZER_NA_TELA;
-  const escondido = (i) => (todos || i < PARA_FAZER_NA_TELA ? '' : html` data-a-mais hidden`);
+  const aMais = todos ? 0 : total - naTela;
+  const escondido = (i) => (todos || i < naTela ? '' : html` data-a-mais hidden`);
   return html`<div class="para-hoje" data-para-fazer="${total}">${secao('Para hoje', html`<div class="pilha-p">
     ${cartoes.map((c, i) => html`<div data-para-hoje-item${escondido(i)}>${c}</div>`)}
     ${linhas.length ? html`<ul class="hoje-lista">${linhas.map((l, j) => html`<li data-para-hoje-item${escondido(cartoes.length + j)}>${linhaParaHoje(l)}</li>`)}</ul>` : ''}
@@ -690,18 +574,38 @@ async function lembretesDoInicio(ctx, c) {
   }
 }
 
-/** "Pronto para usar sem internet", uma vez: chega depois da tela (a conferência da cópia leva um instante). */
+// "Pronto para usar sem internet" apareceu nesta visita: a linha fica até "Entendi" ou até sair do app; já está
+// marcada como vista neste aparelho (chave local), então não volta em outra abertura.
+let semInternetNaVisita = false;
+
+/** "Pronto para usar sem internet", uma vez por aparelho: chega depois da tela (a conferência da cópia leva um instante). */
 async function porOProntoSemInternet(ctx) {
   try {
-    if (!falaDoSemInternet()) return;
-    const e = await estadoSemInternet();
-    if (!e.pronto) return;
+    if (!semInternetNaVisita) {
+      if (!falaDoSemInternet()) return;
+      const e = await estadoSemInternet();
+      if (!e.pronto || !falaDoSemInternet()) return;
+      // Visto ao aparecer: a linha não volta numa próxima abertura, mesmo sem o "Entendi".
+      semInternetVisto();
+      semInternetNaVisita = true;
+    }
     const lugar = ctx.raiz && ctx.raiz.isConnected ? ctx.raiz.querySelector('[data-sem-internet-no-inicio]') : null;
     if (!lugar) return;
     lugar.innerHTML = linhaSemInternet().toString();
     lugar.hidden = false;
   } catch {
     /* sem a conferência agora: a linha fica para a próxima abertura */
+  }
+}
+
+/** "Entendi": a linha sai agora e não volta. */
+function fecharSemInternet(ctx) {
+  semInternetVisto();
+  semInternetNaVisita = false;
+  const lugar = ctx.raiz.querySelector('[data-sem-internet-no-inicio]');
+  if (lugar) {
+    lugar.hidden = true;
+    lugar.textContent = '';
   }
 }
 
@@ -785,43 +689,27 @@ export function linhaDoCustoDeCriar(foraDaObra) {
   return `Criar a obra usa ${custo} ${palavra(custo)} — você tem ${saldo}`;
 }
 
-function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null } = {}) {
-  // O alto: uma frase curta com o desenho do canteiro (a tela começa logo embaixo da saudação). Zona do polegar: as
-  // portas e a ação grande embaixo, perto da barra e das abas. A obra de exemplo, quando carregada, num cartão.
+function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null, ferramentas = '', atalhos = '' } = {}) {
+  // A tela inicial única (pedido do dono, 12/12/2026), sem obra: o cartão "Sua obra começa aqui" com "Começar minha
+  // obra", as contas rápidas (o preço e a planta na hora) e os 5 atalhos, numa tela só. A obra de exemplo, quando
+  // carregada, numa linha.
   const cartaoDoExemplo = exemplo ? html`<a class="simples-exemplo" href="#obra-${exemplo.id}" data-simples="exemplo">
       <span class="azulejo g-${familiaDoIcone('casa')} simples-exemplo-icone">${icone('casa')}</span>
       <span class="simples-exemplo-texto"><strong>Obra de exemplo</strong><span>${exemplo.nome || 'Casa de exemplo'}</span></span>
       <span class="simples-exemplo-abrir">Abrir${icone('avancar')}</span>
     </a>` : '';
-  return html`<div class="pilha inicio-simples" data-inicio data-inicio-simples>
+  return html`<div class="pilha inicio-simples inicio-unico" data-inicio data-inicio-simples>
     <section class="simples-heroi" data-simples-heroi aria-labelledby="simples-heroi-titulo">
-      ${ilustracao('placaDeObra')}
       <div class="simples-heroi-texto">
         <h2 id="simples-heroi-titulo">Sua obra começa aqui</h2>
-        <p>Veja o preço, meça com a foto e comece quando quiser.</p>
+        ${custo ? html`<p class="simples-custo" data-custo-de-criar>${icone('tijolos')}<span>${custo}</span></p>` : html`<p>O tipo e o tamanho, conferir e criar.</p>`}
       </div>
+      <button class="botao botao-primario simples-comecar" type="button" data-acao="simples-comecar" data-simples="comecar" data-principal>${icone('placaDeObra')}<span>Começar minha obra</span></button>
     </section>
     ${cartaoDoExemplo}
-    <div class="simples-fim">
-      <div class="simples-portas">
-        <button class="simples-porta" type="button" data-acao="simples-quanto-custa" data-simples="quanto-custa">
-          <span class="azulejo g-${familiaDoIcone('calculadora')} simples-porta-icone">${icone('calculadora')}</span>
-          <strong>Quanto custa?</strong><span>Veja o preço na hora</span>
-        </button>
-        <a class="simples-porta" href="#medir" data-simples="medir">
-          <span class="azulejo g-${familiaDoIcone('fotoComMedida')} simples-porta-icone">${icone('fotoComMedida')}</span>
-          <strong>Medir com a foto</strong><span>Tire a foto e meça</span>
-        </a>
-      </div>
-      <button class="simples-principal" type="button" data-acao="simples-comecar" data-simples="comecar" data-principal>
-        <span class="simples-principal-icone" aria-hidden="true">${icone('placaDeObra')}</span>
-        <span class="simples-principal-texto"><strong>Começar minha obra</strong><span>Tipo e tamanho, conferir e criar.</span></span>
-        ${icone('avancar', 'simples-seta')}
-      </button>
-      ${custo ? html`<p class="simples-custo" data-custo-de-criar>${icone('tijolos')}<span>${custo}</span></p>` : ''}
-      <button class="botao botao-texto simples-ver-tudo" type="button" data-acao="simples-ver-tudo" data-simples="ver-tudo">${icone('pontos')}<span>Ver todas as funções</span></button>
-      ${rodapeDeTeste}
-    </div>
+    ${ferramentas}
+    ${atalhos}
+    ${rodapeDeTeste}
   </div>`;
 }
 
@@ -868,7 +756,15 @@ async function renderAvisos(ctx) {
   const lembretes = await lembretesDoInicio(ctx, c);
   marcarSino(cartoes.length + linhas.length);
   const bloco = blocoParaHoje(cartoes, linhas, { todos: true });
-  if (!bloco && !lembretes) {
+  // A "Dica do dia" (js/telas/inicio/dica.js) saiu da tela inicial (a tela única, sem rolar) e mora aqui, pela fase da
+  // obra atual (0% é a primeira semana).
+  let dica = '';
+  if (c.atual && novidadeLigada('dica')) {
+    const doPainel = await dadosDoPainel(c).catch(() => null);
+    const andamento = doPainel && doPainel.painel && doPainel.painel.andamento ? doPainel.painel.andamento.percentual : null;
+    dica = await dicaDoDia(faseDaObra(andamento));
+  }
+  if (!bloco && !lembretes && !dica) {
     // A aba Avisos é raiz: sem "Voltar para o início" (a aba Início está embaixo); o desenho do sino no lugar do cartão
     // vazio (revisão 3, achado 25).
     ctx.mostrar(html`<div class="pilha" data-avisos-vazio>${vazio({
@@ -879,8 +775,8 @@ async function renderAvisos(ctx) {
     })}</div>`);
     return;
   }
-  ctx.mostrar(html`<div class="pilha" data-avisos>${bloco}${lembretes}</div>`);
-  ctx.acoes(acoesDosLembretes(ctx));
+  ctx.mostrar(html`<div class="pilha" data-avisos>${dica}${bloco}${lembretes}</div>`);
+  ctx.acoes({ ...acoesDosLembretes(ctx), ...acoesDaDica(ctx) });
 }
 
 async function render(ctx) {
@@ -895,12 +791,11 @@ async function render(ctx) {
   const comCalculadora = c.criaObra && modelos.length > 0;
   const entrada = comCalculadora ? entradaGuardada(modelos) : null;
   const grupos = gruposVisiveis(c);
-  const [cartoes, doPainel, linhas, foto] = await Promise.all([
+  const [cartoes, doPainel, linhas] = await Promise.all([
     // Uma vez por obra, só para quem pode agir (cada cartão confere).
     cartoesParaFazer(ctx, [...minhas, ...trabalho.map((t) => t.obra)]),
     atual ? dadosDoPainel(c) : null,
     linhasParaHoje(c),
-    atual ? ultimaFoto(c) : null,
   ]);
   const { carregando, carregandoConteudo, conteudoNovo } = avisosDoConteudo();
   const lembretes = await lembretesDoInicio(ctx, c);
@@ -908,8 +803,7 @@ async function render(ctx) {
   // A carga do pacote passou do tempo de espera da entrada e ainda corre por trás: a lista vazia não quer dizer
   // que o app não tem obras. A tela diz que o conteúdo está chegando e não destaca "Vamos começar".
   const chegando = carregando && semObras;
-  const escondido = numerosEscondidos();
-  const painel = atual && doPainel ? htmlDoPainel(c, doPainel, escondido, foto) : '';
+  const painel = atual && doPainel ? htmlDoPainel(c, doPainel) : '';
   const comeco = semObras && !chegando ? html`<div data-nova-obra>${cartao({
     titulo: 'Vamos começar a sua obra',
     sub: textoDeComeco(ctx),
@@ -923,6 +817,9 @@ async function render(ctx) {
   // sem servidor, só neste aparelho; no modo servidor sem a conta, as obras estão só aqui; com a conta, nenhuma linha.
   const ondeFicam = auth.linhaDeOndeFicamAsObras();
   const rodapeDeTeste = ondeFicam ? html`<p class="inicio-teste" data-linha-de-teste>${ondeFicam}</p>` : '';
+  // Na tela inicial única (com obra, e a simples sem obra), a linha "Versão de teste" não repete o selo do cabeçalho:
+  // o selo pequeno, tocado, diz a mesma coisa. A linha do modo servidor sem a conta (as obras só aqui) continua.
+  const rodapeUnico = ondeFicam && ondeFicam !== auth.TEXTOS_DE_ONDE_FICAM_AS_OBRAS.semServidor ? rodapeDeTeste : '';
   const grade = gradeDosGrupos(grupos);
 
   // Sem obra de verdade: a primeira tela simples (a não ser que a pessoa tenha pedido "Ver tudo" nesta visita).
@@ -944,25 +841,33 @@ async function render(ctx) {
   }
   if (simples && !verTudoNaVisita) {
     const exemplo = minhas.find((o) => o && o.exemplo && o.situacao !== 'fechada') || null;
-    ctx.mostrar(htmlDoInicioSimples(rodapeDeTeste, { custo: custoDeCriar, exemplo }));
+    ctx.mostrar(htmlDoInicioSimples(rodapeUnico, {
+      custo: custoDeCriar, exemplo,
+      ferramentas: comCalculadora ? htmlDasFerramentas({ comPlanta: true }) : '',
+      atalhos: atalhosDoInicio(grupos, { semObra: true }),
+    }));
     marcarSino(cartoes.length + linhas.length);
+    porOProntoSemInternet(ctx);
     const verTudo = (focar) => {
       verTudoNaVisita = true;
       focarCalculadoraDepois = focar;
       ctx.atualizar();
     };
+    const comecar = () => {
+      if (!comCalculadora) {
+        ctx.ir('nova-obra');
+        return;
+      }
+      modoCriarNaVisita = true;
+      ctx.atualizar();
+    };
     ctx.acoes({
+      ...(comCalculadora ? ligarFerramentas(ctx, { modelos, abrirDetalhado: () => verTudo(true), abrirPlanta: comecar }) : {}),
+      'sem-internet-visto': () => fecharSemInternet(ctx),
       // "Começar minha obra": o caminho de criar (o passo na tela e o custo em Tijolos do app antes de começar); o tipo
       // e o tamanho dão o preço antes de qualquer pergunta e o "Criar a obra" do resultado cria a obra com a conta
       // feita. "Quanto custa?" é só a calculadora. Sem a calculadora, a tela "Criar obra".
-      'simples-comecar': () => {
-        if (!comCalculadora) {
-          ctx.ir('nova-obra');
-          return;
-        }
-        modoCriarNaVisita = true;
-        ctx.atualizar();
-      },
+      'simples-comecar': comecar,
       'simples-quanto-custa': () => (comCalculadora ? verTudo(true) : ctx.ir('nova-obra')),
       // "Ver todas as funções": a tela inteira, já na grade das funções (não na calculadora).
       'simples-ver-tudo': () => {
@@ -975,35 +880,32 @@ async function render(ctx) {
     return;
   }
 
-  // Revisão de uso (rodada 2, item 1): com uma obra aberta, quem volta todo dia vê a obra primeiro ("Sua obra agora" e
-  // "Para hoje"); a calculadora desce, recolhida em "Quanto custa outra obra?", e abre com um toque. Sem obra, a
-  // calculadora continua no alto.
-  const obraPrimeiro = Boolean(comCalculadora && painel);
-  // "Dica do dia" (js/telas/inicio/dica.js): só na tela com obra; nos testes de antes, só com o interruptor.
-  // A dica pela fase da obra (o andamento do cartão "Sua obra agora": 0% é a primeira semana).
-  const andamentoAgora = doPainel && doPainel.painel && doPainel.painel.andamento ? doPainel.painel.andamento.percentual : null;
-  const dica = painel && novidadeLigada('dica') ? await dicaDoDia(faseDaObra(andamentoAgora)) : '';
+  // A tela inicial única (pedido do dono, 12/12/2026: "tá poluída"; uma coisa clara agora, o resto a um toque), com
+  // uma obra aberta: o cartão mínimo da obra, as contas rápidas (o preço e a planta na hora, para quem faz a conta),
+  // os 5 atalhos e, só quando há, uma linha do "Para hoje" (o resto na aba Avisos). Tudo numa tela, sem rolar. A
+  // calculadora inteira fica guardada embaixo e abre por "Ver detalhado" (ou pela frase da barra).
+  const obraPrimeiro = Boolean(painel);
   if (atual) {
     vigiarEtapas();
     lembrarEtapasDaObra(atual.obra.id);
   }
   const calcAberta = !obraPrimeiro || calculadoraAbertaNaVisita || medidaChegando();
   const calculadora = comCalculadora ? htmlDaCalculadora(entrada, modelos, lazer) : '';
-  const calcRecolhida = obraPrimeiro ? html`<section class="calc-outra" data-calc-outra${calcAberta ? cru(' data-aberta') : ''}>
-    <button class="calc-outra-abrir" type="button" data-acao="calc-abrir" aria-expanded="${calcAberta ? 'true' : 'false'}"${calcAberta ? cru(' hidden') : ''}>
-      <span class="azulejo g-obras calc-outra-icone">${icone('calculadora')}</span>
-      <span class="calc-outra-texto"><strong>Quanto custa outra obra?</strong><span>Ponha as medidas e veja na hora.</span></span>
-      ${icone('avancar')}
-    </button>
-    <div data-calc-outra-corpo${calcAberta ? '' : cru(' hidden')}>${calculadora}</div>
+  const calcRecolhida = obraPrimeiro && comCalculadora ? html`<section class="calc-outra" data-calc-outra${calcAberta ? cru(' data-aberta') : cru(' hidden')}>
+    <div data-calc-outra-corpo>${calculadora}</div>
   </section>` : '';
-  ctx.mostrar(html`<div class="pilha inicio-banco" data-inicio${comCalculadora ? cru(' data-com-calculadora') : ''}${obraPrimeiro ? cru(' data-obra-primeiro') : ''}>
+  const destinoDaPlanta = atual ? destinoDe('planta', c) : null;
+  const comPlanta = Boolean(destinoDaPlanta && atual && plantaSeAplica(atual.obra.tipo));
+  const ferramentas = obraPrimeiro && comCalculadora ? htmlDasFerramentas({ comPlanta }) : '';
+  const atalhos = obraPrimeiro ? atalhosDoInicio(grupos, { obraId: atual.obra.id }) : '';
+  ctx.mostrar(html`<div class="pilha inicio-banco${obraPrimeiro ? ' inicio-unico' : ''}" data-inicio${comCalculadora ? cru(' data-com-calculadora') : ''}${obraPrimeiro ? cru(' data-obra-primeiro') : ''}>
     ${obraPrimeiro ? painel : (comCalculadora ? calculadora : painel)}
-    ${obraPrimeiro ? blocoParaHoje(cartoes, linhas) : ''}
+    ${ferramentas}
+    ${atalhos}
+    ${obraPrimeiro ? blocoParaHoje(cartoes, linhas, { naTela: 1 }) : ''}
     ${obraPrimeiro ? lembretes : ''}
-    ${obraPrimeiro ? dica : ''}
     ${carregandoConteudo}
-    ${grade}
+    ${obraPrimeiro ? '' : grade}
     ${comeco}
     ${cartaoDoPlano}
     ${obraPrimeiro ? '' : blocoParaHoje(cartoes, linhas)}
@@ -1012,7 +914,7 @@ async function render(ctx) {
     ${conteudoNovo}
     <div data-nuvem-no-inicio hidden></div>
     <div data-sem-internet-no-inicio hidden></div>
-    ${rodapeDeTeste}
+    ${obraPrimeiro ? rodapeUnico : rodapeDeTeste}
   </div>`);
   porOProntoSemInternet(ctx);
   // Modo servidor: o selo do Prumo e o cartão "Guardar na nuvem" chegam depois, sem segurar a tela.
@@ -1022,28 +924,20 @@ async function render(ctx) {
   }
   const totalParaHoje = cartoes.length + linhas.length;
   marcarSino(totalParaHoje);
-  // Sem o olho na tela (o cartão não mostra valor), os números do cabeçalho aparecem.
-  const tinhaOlho = olhoNaTela;
-  olhoNaTela = Boolean(ctx.raiz.querySelector('[data-acao=olho]'));
-  if (tinhaOlho !== olhoNaTela && numerosEscondidos()) aplicarOlho(olhoNaTela);
   if (comCalculadora) ligarCalculadora(ctx, { modelos, entrada, lazer });
   const abrirCalculadora = () => {
     const caixa = ctx.raiz.querySelector('[data-calc-outra]');
     if (!caixa || caixa.hasAttribute('data-aberta')) return false;
     calculadoraAbertaNaVisita = true;
     caixa.setAttribute('data-aberta', '');
-    const corpo = caixa.querySelector('[data-calc-outra-corpo]');
-    if (corpo) corpo.hidden = false;
-    const botaoAbrir = caixa.querySelector('[data-acao=calc-abrir]');
-    if (botaoAbrir) {
-      botaoAbrir.setAttribute('aria-expanded', 'true');
-      botaoAbrir.hidden = true;
-    }
+    caixa.hidden = false;
     return true;
   };
   // A frase da barra ("casa de 8 por 10") preenche a calculadora: recolhida, ela abre antes.
   const secaoDaCalc = ctx.raiz.querySelector('[data-calc-outra] [data-calculadora]');
   if (secaoDaCalc) secaoDaCalc.addEventListener(EVENTO_DE_PREENCHER, () => abrirCalculadora());
+  const caixaDaCalc = ctx.raiz.querySelector('[data-calc-outra]');
+  if (caixaDaCalc) caixaDaCalc.addEventListener(EVENTO_DE_ABRIR, () => abrirCalculadora());
   vigiarOEspaco(ctx);
   if (rolarParaAGradeDepois) {
     rolarParaAGradeDepois = false;
@@ -1072,7 +966,15 @@ async function render(ctx) {
 
   ctx.acoes({
     ...acoesComuns(ctx),
-    olho: tocarNoOlho,
+    ...(ferramentas ? ligarFerramentas(ctx, {
+      modelos,
+      abrirDetalhado: () => {
+        calculadoraAbertaNaVisita = true;
+        focarCalculadoraDepois = true;
+        ctx.atualizar();
+      },
+      abrirPlanta: () => (destinoDaPlanta ? ctx.ir(destinoDaPlanta.rota) : null),
+    }) : {}),
     'trocar-obra': async () => {
       const id = await escolherObra({ todas, atualId: atual ? atual.obra.id : null });
       if (id === 'nova-obra') ctx.ir('obras-nova');
@@ -1091,15 +993,7 @@ async function render(ctx) {
       }
     },
     ...acoesDosLembretes(ctx),
-    ...acoesDaDica(ctx),
-    'sem-internet-visto': () => {
-      semInternetVisto();
-      const lugar = ctx.raiz.querySelector('[data-sem-internet-no-inicio]');
-      if (lugar) {
-        lugar.hidden = true;
-        lugar.textContent = '';
-      }
-    },
+    'sem-internet-visto': () => fecharSemInternet(ctx),
     'nuvem-agora-nao': () => {
       auth.dispensarCartaoDaNuvem();
       cartaoDaNuvemNaVisita = false;

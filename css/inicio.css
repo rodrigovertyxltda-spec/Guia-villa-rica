@@ -1532,8 +1532,15 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   scrollbar-width: none;
 }
 .zap-dicas .zap-exemplo { flex: none; white-space: nowrap; }
-/* Rolando para baixo, a linha das dicas sai (volta ao rolar para cima). */
-.zap[data-voz-primeiro][data-dicas-escondidas] .zap-dicas { display: none !important; }
+/* Rolando para baixo, a linha das dicas sai (volta ao rolar para cima ou no alto): a barra desce pela altura da linha,
+   por transform (nada muda de lugar no layout), e a linha fica por trás das abas. */
+.barra.barra-zap { transform: translateY(0); }
+.barra.barra-zap:has(.zap[data-voz-primeiro][data-dicas-escondidas]) { transform: translateY(var(--dicas-altura, 0px)); }
+.zap[data-voz-primeiro][data-dicas-escondidas] .zap-dicas { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .barra.barra-zap { transition: transform 0.22s ease; }
+  .zap-dicas { transition: opacity 0.18s ease, visibility 0.18s; }
+}
 .zap-fale .zap-botao {
   width: 48px;
   height: 48px;
@@ -1754,8 +1761,6 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   .aba-app .icone { height: 26px; padding: 2px 14px; }
   .aba-app-conta { top: 1px; }
   .app.com-abas .barra.barra-zap { padding-top: 4px; padding-bottom: 4px; }
-  /* Tela baixa: sem a linha das dicas (o microfone, o lápis e o clipe bastam). */
-  .zap[data-voz-primeiro] .zap-dicas { display: none !important; }
   .banco { padding-top: 2px; padding-bottom: 4px; }
   .banco-linha { min-height: 44px; }
   .cab-ola { padding-top: 0; }
@@ -1764,4 +1769,223 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   .app.com-abas .tela:has([data-inicio]) { padding-top: var(--e2); }
   /* O lugar guardado do cabeçalho com a mesma altura do cabeçalho baixo (sem pulo na abertura). */
   [data-reserva-topo] .topo:empty { min-height: 100px; }
+}
+
+/* ───────── a tela inicial única (pedido do dono, 12/12/2026: "tá poluída") ─────────
+   O cabeçalho compacto (a marca e o saldo numa linha; a saudação menor; a data e o selo numa linha pequena), o cartão
+   mínimo da obra, as contas rápidas e os 5 atalhos, numa tela só, sem rolar em 390 × 844. */
+.banco { padding-bottom: 8px; }
+.banco-linha { min-height: 48px; }
+.banco-ola { font-size: 21px; line-height: 1.2; }
+.cab-data { margin-top: 0; font-size: 13.5px; }
+/* O selo "versão de teste" é um botão (o toque explica): o alvo tem 44 px sem crescer a linha. */
+.cab-teste {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+[data-reserva-topo] .topo:empty { min-height: 104px; }
+.app.com-abas .tela:has([data-inicio].inicio-unico) { padding-top: var(--e3); }
+.inicio-unico { gap: var(--e3); }
+
+/* O cartão mínimo da obra: o cartão inteiro abre a obra; "Trocar" ao lado, só com duas obras ou mais. */
+.painel-minimo { flex-direction: row; align-items: stretch; }
+.painel-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 88px;
+  padding: 12px var(--e3) 12px var(--e4);
+  color: var(--texto);
+  text-decoration: none;
+  border-radius: inherit;
+}
+.painel-link:focus-visible { outline-offset: -3px; }
+.painel-texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.painel-minimo .painel-nome { font-size: 19px; -webkit-line-clamp: 1; line-clamp: 1; }
+.painel-tipo { font-size: 13.5px; color: var(--texto-2); line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.painel-agora { font-size: 14px; font-weight: 650; color: var(--texto); line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.painel-minimo .painel-selos { margin: 0 0 2px; }
+.painel-minimo .painel-fechada { padding: 0; font-size: 14px; }
+.painel-andamento { position: relative; flex: none; width: 64px; height: 64px; }
+.painel-andamento .painel-anel { position: static; inset: auto; width: 64px; height: 64px; margin: 0; }
+.painel-andamento .painel-anel svg { width: 64px; height: 64px; }
+.painel-andamento .painel-valor {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+.painel-trocar { flex: none; align-self: center; width: 48px; height: 48px; margin-right: 6px; color: var(--texto-2); }
+.painel-trocar .icone { width: 22px; height: 22px; }
+@media (hover: hover) {
+  .painel-link:hover { background: var(--painel-2); }
+}
+
+/* Os 5 atalhos numa linha: Obra, Material, Dinheiro, Projetos e Mais. */
+.atalhos-do-inicio {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.atalho-do-inicio {
+  min-height: 72px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.atalho-do-inicio .icone-da-grade-nome { -webkit-line-clamp: 1; line-clamp: 1; white-space: nowrap; font-size: 13px; }
+/* Sem obra, os atalhos que pedem obra levam a "Começar minha obra": o desenho mais claro diz que ainda falta a obra. */
+.atalho-do-inicio[data-precisa-de-obra] .icone-da-grade-desenho { opacity: 0.6; }
+@media (prefers-reduced-motion: no-preference) {
+  .atalho-do-inicio .icone-da-grade-desenho { transition: transform 0.12s ease; }
+  .atalho-do-inicio:active .icone-da-grade-desenho { transform: scale(0.94); }
+}
+
+/* As contas rápidas: as abas pequenas (Calcular | Planta), a linha da conta e o desenho. */
+.rapido {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px var(--e3) 12px;
+  border: var(--borda-cartao);
+  border-radius: var(--raio);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+}
+.rapido-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
+.rapido-titulo { margin: 0; font-size: 17px; }
+.rapido-abas { display: inline-flex; padding: 0; border-radius: 999px; background: var(--painel-2); }
+.rapido-aba {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rapido-aba[aria-selected='true'] { background: var(--acao); color: var(--sobre-acao, #FFFFFF); }
+.rapido-links { display: inline-flex; }
+.rapido-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 0 4px 0 8px;
+  border: 0;
+  background: none;
+  color: var(--acao-texto);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rapido-link[hidden] { display: none; }
+.rapido-link .icone { width: 18px; height: 18px; }
+.rapido-painel { display: flex; flex-direction: column; gap: 6px; }
+.rapido-painel[hidden] { display: none; }
+.rapido-linha { display: flex; gap: var(--e2); }
+.rapido-tipo { flex: 1 1 auto; min-width: 0; min-height: 48px; }
+.rapido-medida { position: relative; flex: 0 0 128px; display: flex; }
+.rapido-numero { width: 100%; min-height: 48px; padding-right: 40px; font-variant-numeric: tabular-nums; }
+.rapido-unidade { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--texto-2); font-weight: 600; pointer-events: none; }
+/* O resultado com a altura guardada (duas linhas): a conta chega sem empurrar nada. */
+.rapido-resultado {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 42px;
+  height: 42px;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.rapido-faixa, .rapido-materiais, .rapido-dica { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rapido-faixa strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.rapido-faixa .selo { vertical-align: 1px; }
+.rapido-origem, .rapido-materiais, .rapido-dica { color: var(--texto-2); font-size: 13.5px; }
+.rapido-planta { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--e2); }
+.rapido-contadores { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rapido-contador { display: flex; align-items: center; gap: 6px; }
+.rapido-mais-menos {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border: 1.5px solid var(--linha);
+  border-radius: 50%;
+  background: var(--painel-2);
+  color: var(--texto);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.rapido-mais-menos:disabled { opacity: 0.45; cursor: default; }
+.rapido-conta { min-width: 92px; text-align: center; font-size: 14.5px; white-space: nowrap; }
+.rapido-conta strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.rapido-croqui-caixa { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.2; }
+.rapido-croqui { display: grid; place-items: center; width: 88px; height: 88px; border-radius: var(--raio-m); background: var(--painel-2); }
+.rapido-croqui svg { display: block; width: 100%; height: 100%; padding: 6px; }
+.rapido-croqui-vazio { font-size: 13px; color: var(--texto-2); }
+.rapido-croqui-area { font-size: 12.5px; color: var(--texto-2); }
+.croqui-rapido-casa { fill: var(--painel); stroke: var(--texto); }
+.rapido-croqui rect:not(.croqui-rapido-casa) { stroke: var(--texto-2); stroke-width: 6; }
+.croqui-rapido-social { fill: var(--az-dinheiro, #D3F2E2); }
+.croqui-rapido-intima { fill: var(--az-projetos, #DEE3FF); }
+.croqui-rapido-servico { fill: var(--az-material, #FFDDCB); }
+.croqui-rapido-outra { fill: var(--painel-2); }
+
+/* A tela sem obra: o cartão "Sua obra começa aqui" com "Começar minha obra" ao lado. */
+.inicio-unico .simples-heroi { display: flex; flex-direction: column; align-items: stretch; gap: var(--e2); padding: 12px var(--e4) var(--e3); }
+.inicio-unico .simples-heroi-texto { flex: 1 1 auto; min-width: 0; }
+.inicio-unico .simples-heroi-texto h2 { font-size: 19px; }
+.inicio-unico .simples-heroi-texto p { margin: 2px 0 0; }
+.inicio-unico .simples-heroi .simples-custo { justify-content: flex-start; font-size: 13px; }
+.simples-comecar { flex: none; min-height: 48px; width: 100%; }
+
+@media (max-width: 374px) {
+  .atalho-do-inicio .icone-da-grade-nome { font-size: 12px; }
+  .rapido-medida { flex-basis: 108px; }
+  .rapido-aba { padding: 0 12px; }
+  .rapido-link { font-size: 14px; }
+  .rapido-conta { min-width: 80px; }
+  .rapido-croqui { width: 80px; height: 80px; }
+}
+/* Tela baixa (360 × 640): tudo um pouco mais junto, e a linha das dicas da barra fica guardada na tela inicial (não
+   cabe junto com os atalhos); nas outras telas ela some ao rolar, como nas telas altas. */
+@media (max-height: 700px) {
+  .inicio-unico { gap: var(--e2); }
+  .app.com-abas .tela:has([data-inicio].inicio-unico) { padding-top: var(--e2); }
+  .painel-link { min-height: 72px; padding-block: 8px; }
+  .painel-minimo .painel-nome { font-size: 17px; }
+  .painel-andamento, .painel-andamento .painel-anel, .painel-andamento .painel-anel svg { width: 56px; height: 56px; }
+  .rapido { gap: 6px; padding: 8px var(--e3) 8px; }
+  .rapido-resultado { min-height: 40px; height: 40px; }
+  .atalho-do-inicio { min-height: 66px; }
+  .inicio-unico .simples-heroi { padding-block: 8px 10px; gap: 6px; }
+  .banco-ola { font-size: 19px; }
+  [data-reserva-topo] .topo:empty { min-height: 96px; }
+  body:has([data-inicio].inicio-unico) .zap[data-voz-primeiro] .zap-dicas { display: none !important; }
 }

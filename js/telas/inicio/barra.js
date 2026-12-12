@@ -67,7 +67,7 @@ import { obraAtual, escolherObra } from './obra-atual.js';
 import { contextoDaObra, iconesDaObra } from './icones.js';
 import { guardarPendente } from './pendentes.js';
 import { temObraDeVerdade, pedirAoInicio, guardarIntencaoDeAnexar } from './pedido.js';
-import { EVENTO_DE_PREENCHER } from './calculadora.js';
+import { EVENTO_DE_PREENCHER, abrirCalculadoraRecolhida } from './calculadora.js';
 import { contextoDosGrupos, destinoDaFuncao, gruposVisiveis } from '../grupo.js';
 import { rotaDoPapel } from '../../app.js';
 
@@ -1164,6 +1164,9 @@ async function mostrarDicas(barra, rota = '') {
       caixa.hidden = false;
       return;
     }
+    // A tela inicial com obra (a tela única, pedido do dono, 12/12/2026): sem a linha das dicas. O microfone já diz
+    // "Fale o que precisa", e a tela tem que caber sem rolar.
+    if (rota === 'inicio') return;
     const liberado = (precisa) => (precisa.startsWith('numero:') ? numeroLiberado(precisa.slice(7), c) : Boolean(destinoComAlternativa(precisa, c)));
     const escolhidos = EXEMPLOS_DA_BARRA.filter((ex) => liberado(ex.precisa)).slice(0, 2);
     if (!escolhidos.length) return;
@@ -1182,16 +1185,29 @@ const DICAS_SEM_OBRA = Object.freeze([
 ]);
 
 /**
- * Esconde a linha das dicas quando a tela rola para baixo e mostra de novo quando ela sobe (revisão 3, achado 24: a
- * parte de baixo ocupava quase 190 px em 360 × 740).
+ * Esconde a linha das dicas quando a tela rola para baixo e mostra de novo quando ela sobe ou volta ao alto, em
+ * qualquer altura de tela (revisão 3, achado 24: a parte de baixo ocupava quase 190 px em 360 × 740). A barra desce
+ * pela altura da linha (transform, sem mexer no lugar de nada: nenhum pulo de layout) e a linha some por trás das abas;
+ * quem pediu menos movimento vê a troca sem animação (css/inicio.css).
  */
 function esconderDicasAoRolar(barra, form) {
   let antes = window.scrollY;
   const aoRolar = () => {
     if (!form.isConnected) return;
     const y = window.scrollY;
+    if (y <= 8) {
+      form.removeAttribute('data-dicas-escondidas');
+      antes = y;
+      return;
+    }
     if (Math.abs(y - antes) < 12) return;
-    form.toggleAttribute('data-dicas-escondidas', y > antes && y > 24);
+    const descendo = y > antes;
+    if (descendo && !form.hasAttribute('data-dicas-escondidas')) {
+      const dicas = form.querySelector('[data-barra-dicas]');
+      const altura = dicas && !dicas.hidden ? dicas.getBoundingClientRect().height + 8 : 0;
+      barra.style.setProperty('--dicas-altura', `${Math.ceil(altura)}px`);
+    }
+    form.toggleAttribute('data-dicas-escondidas', descendo);
     antes = y;
   };
   window.addEventListener('scroll', aoRolar, { passive: true });
@@ -1333,9 +1349,8 @@ function focarQuandoAparecer(tela, acao) {
 function focarCalculadora() {
   const calc = document.querySelector('#tela [data-calculadora]');
   if (!calc) return false;
-  // Com obra aberta, a calculadora fica recolhida em "Quanto custa outra obra?": abre antes de pôr o foco.
-  const recolhida = document.querySelector('#tela [data-calc-outra]:not([data-aberta]) [data-acao=calc-abrir]');
-  if (recolhida) recolhida.click();
+  // Com obra aberta, a calculadora fica recolhida (as contas rápidas no lugar dela): abre antes de pôr o foco.
+  abrirCalculadoraRecolhida();
   destacar(calc.querySelector('input:not([type=hidden]):not([disabled]), select, button'));
   return true;
 }

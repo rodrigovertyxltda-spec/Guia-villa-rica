@@ -14,6 +14,23 @@ export const OBRAS_PARA_TER_BUSCA = 7;
 
 const NOME_DO_TIPO = Object.freeze({ ...Object.fromEntries(RESUMO_DOS_TIPOS.map((t) => [t.tipo, t.nome])), livre: 'Obra montada por serviços' });
 
+/**
+ * A linha pequena embaixo do nome da obra no cartão da tela inicial: o tipo e o tamanho ("Casa térrea · 80 m²").
+ * Quando o nome já diz os dois ("Casa térrea de 80 m²"), a linha diz a cidade ou o padrão, para não repetir.
+ * @returns {string} '' quando não há o que dizer
+ */
+export function tipoETamanho(obra) {
+  if (!obra) return '';
+  const tipo = NOME_DO_TIPO[obra.tipo] || '';
+  const area = Number(obra.area) > 0 ? `${String(Number(Number(obra.area).toFixed(2))).replace('.', ',')} m²` : '';
+  const nome = simples(obra.nome);
+  const repete = (!tipo || nome.includes(simples(tipo))) && (!area || nome.includes(simples(area).replace(/\s?m²$/, '')));
+  if (!repete) return [tipo, area].filter(Boolean).join(' · ');
+  const lugar = [obra.cidade, obra.uf].filter(Boolean).join('/');
+  const padrao = obra.padrao && ROTULOS.padrao && ROTULOS.padrao[obra.padrao] ? `Padrão ${String(ROTULOS.padrao[obra.padrao]).toLowerCase()}` : '';
+  return lugar || padrao;
+}
+
 /** Texto sem acento e em minúsculas, para a busca achar "galpao" em "Galpão". */
 export function simples(texto) {
   return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
