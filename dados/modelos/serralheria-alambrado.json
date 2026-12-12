@@ -1,0 +1,31 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "serralheria-alambrado",
+  "nome": "Alambrado (cerca de tela)",
+  "palavras": ["alambrado", "cerca de tela", "cerca de alambrado", "tela de alambrado", "tela galvanizada", "alambrado de quadra"],
+  "metrosSoltos": "comprimento",
+  "partes": ["portao"],
+  "campos": [
+    { "campo": "comprimento", "rotulo": "Comprimento do alambrado", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 2, "maximo": 2000 },
+    { "campo": "altura", "rotulo": "Altura da tela", "tipo": "numero", "unidade": "m", "padrao": 2, "minimo": 1, "maximo": 6, "naCalculadora": true },
+    { "campo": "portao", "rotulo": "Portão de tela (de abrir)", "tipo": "sim-nao", "padrao": false }
+  ],
+  "perguntas": [
+    { "campo": "comprimento", "texto": "Quantos metros de alambrado?" },
+    { "campo": "altura", "texto": "Qual é a altura da tela, em metros?" }
+  ],
+  "derivados": {
+    "postes": "comprimento * (altura + 0.6) / 2.6",
+    "tela": "comprimento * altura"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "serralheria-alambrado-postes", "ordem": 1, "onde": ["geral"], "medida": "postes" },
+    { "servico": "serralheria-alambrado-tela", "ordem": 2, "onde": ["geral"], "medida": "tela" },
+    { "servico": "serralheria-portao-grade", "ordem": 3, "onde": ["geral"], "medida": "se(portao, 1.2 * altura, 0)" },
+    { "servico": "serralheria-portao-abrir", "ordem": 4, "onde": ["geral"], "medida": "se(portao, 1, 0)" }
+  ]
+}

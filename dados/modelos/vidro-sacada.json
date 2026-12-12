@@ -1,0 +1,29 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "vidro-sacada",
+  "nome": "Envidraçamento de sacada",
+  "palavras": ["envidracamento", "envidracamento de sacada", "envidracamento de varanda", "sacada de vidro", "fechamento de sacada", "fechar a sacada", "fechar sacada", "fechamento de varanda", "varanda de vidro", "cortina de vidro", "vidro retratil"],
+  "metrosSoltos": "comprimento",
+  "partes": ["vidroLaminado"],
+  "campos": [
+    { "campo": "comprimento", "rotulo": "Comprimento da sacada (a frente que vai fechar)", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 1, "maximo": 40 },
+    { "campo": "altura", "rotulo": "Altura do vidro", "tipo": "numero", "unidade": "m", "padrao": 2.3, "minimo": 1, "maximo": 3.2, "naCalculadora": true },
+    { "campo": "vidroLaminado", "rotulo": "Vidro laminado (de segurança)", "tipo": "sim-nao", "padrao": false }
+  ],
+  "perguntas": [
+    { "campo": "comprimento", "texto": "Quantos metros de sacada vão ser fechados?" }
+  ],
+  "derivados": {
+    "folhas": "teto(comprimento / 0.6)",
+    "area": "comprimento * altura",
+    "vidroNormal": "se(vidroLaminado, 0, area)",
+    "vidroSeguro": "se(vidroLaminado, area, 0)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "vidro-envidracamento", "ordem": 1, "onde": ["geral"], "medida": "vidroNormal + vidroSeguro * 1.25" }
+  ]
+}

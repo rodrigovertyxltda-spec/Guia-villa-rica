@@ -1,0 +1,34 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "serralheria-guarda-corpo",
+  "nome": "Guarda-corpo e corrimão",
+  "palavras": ["guarda-corpo", "guarda corpo", "guarda-corpos", "corrimao", "corrimoes", "parapeito", "grade de sacada", "grade de varanda", "guarda-corpo de escada", "corrimao de escada", "guarda corpo de sacada", "guarda-corpo de sacada"],
+  "metrosSoltos": "comprimento",
+  "partes": ["soCorrimao", "materialGc"],
+  "campos": [
+    { "campo": "comprimento", "rotulo": "Comprimento", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 0.5, "maximo": 300 },
+    { "campo": "soCorrimao", "rotulo": "Só o corrimão (sem o guarda-corpo)", "tipo": "sim-nao", "padrao": false },
+    { "campo": "materialGc", "rotulo": "Material (1 ferro, 2 inox, 3 alumínio, 4 vidro)", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 4 }
+  ],
+  "perguntas": [
+    { "campo": "comprimento", "texto": "Quantos metros de guarda-corpo ou de corrimão?" }
+  ],
+  "derivados": {
+    "gc": "se(soCorrimao, 0, 1)",
+    "ferro": "se(materialGc == 1, 1, 0)",
+    "inox": "se(materialGc == 2, 1, 0)",
+    "alu": "se(materialGc == 3, 1, 0)",
+    "vid": "se(materialGc == 4, 1, 0)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "guarda-corpo", "ordem": 1, "onde": ["geral"], "medida": "comprimento * gc * ferro" },
+    { "servico": "serralheria-guarda-corpo-inox", "ordem": 1, "onde": ["geral"], "medida": "comprimento * gc * inox" },
+    { "servico": "serralheria-guarda-corpo-aluminio", "ordem": 1, "onde": ["geral"], "medida": "comprimento * gc * alu" },
+    { "servico": "vidro-guarda-corpo", "ordem": 1, "onde": ["geral"], "medida": "comprimento * gc * vid" },
+    { "servico": "serralheria-corrimao", "ordem": 2, "onde": ["geral"], "medida": "comprimento * se(soCorrimao, 1, 0)" }
+  ]
+}

@@ -9,7 +9,7 @@
 import * as servico from '../../servicos/loja.js';
 import * as regras from '../../nucleo/loja.js';
 import { formatarReais } from '../../nucleo/dinheiro.js';
-import { html, botao, secao, aviso, numero, selo, vazio, campo, cartao } from '../../ui.js';
+import { html, botao, secao, aviso, numero, selo, vazio, campo, cartao, icone } from '../../ui.js';
 import { ROTAS, base, recadoDaDemonstracao, etiquetaDaSituacao, rotaDaLoja, rotaDoRecebido, logoDaLoja, seloDePiloto, valorInteiro, TEXTO_DO_MOTIVO } from './comum.js';
 
 export const ROTA_DO_PAINEL = 'painel-loja';
@@ -24,11 +24,11 @@ const ABAS = Object.freeze([
 ]);
 
 /**
- * "Sou lojista" (pedido do dono, 12/12/2026): a entrada visível do painel do lojista dentro da Loja. Leva ao mesmo
+ * "Sou loja" (pedido do dono, 12/12/2026; o mesmo nome do grupo Material desde a rodada 2): a entrada visível do painel do lojista dentro da Loja. Leva ao mesmo
  * "#painel-loja" do link do lojista: entra como a loja piloto, em demonstração, neste aparelho.
  */
 export function entradaDoLojista() {
-  return html`<div data-entrada-do-lojista>${cartao({ icone: 'balcaoDaLoja', titulo: 'Sou lojista', sub: 'Abrir o painel da loja (demonstração)', rodape: botao({ rotulo: 'Abrir o painel da loja', href: `#${ROTA_DO_PAINEL}`, tipo: 'secundario', icone: 'balcaoDaLoja', largo: true, dados: { 'abrir-painel-da-loja': '' } }) })}</div>`;
+  return html`<div data-entrada-do-lojista>${cartao({ icone: 'balcaoDaLoja', titulo: 'Sou loja', sub: 'O painel da loja (demonstração)', rodape: botao({ rotulo: 'Abrir o painel da loja', href: `#${ROTA_DO_PAINEL}`, tipo: 'secundario', icone: 'balcaoDaLoja', largo: true, dados: { 'abrir-painel-da-loja': '' } }) })}</div>`;
 }
 
 /** O alto de toda tela do painel: a loja, as etiquetas, a navegação e "Sair do painel". */
@@ -42,12 +42,18 @@ export function cabecaDoPainel(loja, ativa) {
         <span>${loja.cidade}${loja.uf ? ` - ${loja.uf}` : ''} · painel da loja</span>
         <span class="painel-selos">${seloDePiloto(loja)} ${selo('exemplo', 'demonstração')}</span>
       </div>
+      <a class="painel-sair" href="#${ROTA_PARA_SAIR}" data-sair-do-painel>${icone('sair')}<span>Sair</span></a>
     </div>
     <nav class="painel-nav" aria-label="Painel da loja">
       ${ABAS.map((a) => html`<a class="painel-aba${a.id === ativa ? ' painel-aba-ativa' : ''}" href="#${a.rota || rotaDaLoja(loja.origem || loja.id)}"${a.id === ativa ? ' aria-current="page"' : ''} data-aba-do-painel="${a.id}">${a.rotulo}</a>`)}
     </nav>
-    <a class="painel-sair" href="#${ROTA_PARA_SAIR}" data-sair-do-painel>Sair do painel</a>
   </header>`;
+}
+
+/** O fim de toda tela do painel: o mesmo "Sair", grande, para quem rolou até embaixo. */
+export function rodapeDoPainel(loja) {
+  if (!loja) return '';
+  return html`<div class="painel-rodape" data-painel-rodape>${botao({ rotulo: 'Sair do painel e voltar ao app', href: `#${ROTA_PARA_SAIR}`, icone: 'sair', tipo: 'secundario', largo: true, dados: { 'sair-do-painel-embaixo': '' } })}</div>`;
 }
 
 /** A loja do painel, se o modo painel está ligado (ou null). */
@@ -169,6 +175,7 @@ export async function renderPainel(ctx) {
     </li>`)}</ul>${r.estoqueBaixo.length > 6 ? html`<p class="mudo pequeno">E mais ${r.estoqueBaixo.length - 6} no Estoque.</p>` : ''}` : html`<p class="mudo" data-estoque-baixo="0">Nada abaixo do mínimo.</p>`)}
     ${secao('Últimos pedidos', pedidos.length ? html`<ul class="painel-pedidos" data-ultimos-pedidos>${pedidos.slice(0, 6).map((p) => linhaDoPedidoNoPainel(p, valor))}</ul>
       ${botao({ rotulo: `Ver todos os pedidos (${pedidos.length})`, href: `#${ROTAS.recebidos}`, tipo: 'texto', largo: true })}` : html`<p class="mudo">Nenhum pedido ainda.</p>`)}
+    ${rodapeDoPainel(loja)}
   </div>`);
   ctx.acoes({
     passo: acaoDoPasso(ctx),

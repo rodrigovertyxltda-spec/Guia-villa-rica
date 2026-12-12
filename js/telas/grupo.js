@@ -207,6 +207,23 @@ function linhaDaFuncao(fn) {
   return html`<li><button class="grupo-funcao" type="button" data-acao="${fn.acao}" data-funcao="${fn.id}" data-icone-nome="${fn.icone}">${dentro}</button></li>`;
 }
 
+/**
+ * A lista do grupo: as funções do dia a dia primeiro (principal) e o resto fechado em "Mais opções deste grupo"
+ * (pesquisa com usuários, rodada 2). Sem nenhuma principal à vista para o papel, ou com até 4 no total, vai tudo junto.
+ */
+function listaDoGrupo(funcoes) {
+  const principais = funcoes.filter((fn) => fn.principal);
+  const outras = funcoes.filter((fn) => !fn.principal);
+  if (!principais.length || !outras.length || funcoes.length <= 4) {
+    return html`<ul class="grupo-lista" data-funcoes="${funcoes.length}">${funcoes.map(linhaDaFuncao)}</ul>`;
+  }
+  return html`<ul class="grupo-lista" data-funcoes="${principais.length}">${principais.map(linhaDaFuncao)}</ul>
+    <details class="recolhe grupo-mais-opcoes" data-mais-opcoes="${outras.length}">
+      <summary>Mais opções deste grupo (${outras.length})</summary>
+      <div class="recolhe-corpo"><ul class="grupo-lista">${outras.map(linhaDaFuncao)}</ul></div>
+    </details>`;
+}
+
 async function renderGrupo(ctx, chave) {
   ctx.observar(['obras', 'membros']);
   const grupo = grupoDaChave(chave);
@@ -217,10 +234,13 @@ async function renderGrupo(ctx, chave) {
   }
   ctx.titulo(grupo.nome);
   const c = await contextoDosGrupos();
-  const funcoes = funcoesDoGrupo(grupo, c);
+  // Um caminho só por função (rodada 2): a que tem a porta dentro de outra tela (soBarra) sai da lista; a barra acha.
+  const todas = funcoesDoGrupo(grupo, c);
+  const comConta = Boolean(c.foraDaObra && c.foraDaObra.conta);
+  const funcoes = todas.filter((fn) => !fn.soBarra || (fn.soBarraComConta && !comConta));
   const precisaDeObra = grupo.funcoes.some((fn) => fn.sufixo || fn.casa);
   const daObra = c.daObra && c.daObra.obra;
-  const exemplos = exemplosQueValem(grupo.chave, new Set(funcoes.map((fn) => fn.id)));
+  const exemplos = exemplosQueValem(grupo.chave, new Set(todas.map((fn) => fn.id)));
   ctx.mostrar(html`<div class="pilha grupo" data-grupo-tela="${grupo.chave}">
     <div class="grupo-cab">
       <span class="azulejo grupo-cab-azulejo g-${familiaDoIcone(grupo.icone)}">${iconeDoGrupo(grupo.icone)}</span>
@@ -232,7 +252,7 @@ async function renderGrupo(ctx, chave) {
       </div>
     </div>
     ${funcoes.length
-    ? html`<ul class="grupo-lista" data-funcoes="${funcoes.length}">${funcoes.map(linhaDaFuncao)}</ul>`
+    ? listaDoGrupo(funcoes)
     : vazio({ icone: grupo.icone, titulo: 'Nada aqui para você', texto: precisaDeObra && !daObra ? 'Escolha ou crie uma obra antes.' : 'Estas funções ficam com outras pessoas da obra.', acoes: botao({ rotulo: 'Ver minhas obras', href: '#obras', tipo: 'secundario', icone: 'predios' }) })}
     ${caixaNaoAchou(exemplos)}
     <div class="acoes">${voltar}</div>

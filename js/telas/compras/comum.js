@@ -221,7 +221,22 @@ export function textoDaLinha(linha) {
   // Linha sem quantidade (a pessoa disse só a medida: "cano de cem"): a tela pede a quantidade.
   if (!linha || linha.quantidade === null || linha.quantidade === undefined || linha.quantidade === '') return `${nome}: falta a quantidade`;
   const q = Number(linha.quantidade) || 0;
-  return `${numeroCurto(q)}${unidade ? ` ${unidade}` : ''} de ${nome}`;
+  return `${numeroCurto(q)}${unidade ? ` ${unidadeNoPlural(unidade, q)}` : ''} de ${nome}`;
+}
+
+/**
+ * A unidade por extenso no plural quando a quantidade passa de 1 ("10 sacos", "3 barras", "2 galões"). Sigla
+ * ("m", "m²", "kg", "un") e unidade com espaço ou número ficam como estão. Revisão de uso, rodada 2, item 9.
+ */
+export function unidadeNoPlural(unidade, quantidade) {
+  const u = String(unidade || '');
+  if (!(Math.abs(Number(quantidade)) >= 2) || !/^[a-zà-ú]{4,}$/i.test(u)) return u;
+  if (/[sx]$/i.test(u)) return u;
+  if (/ão$/i.test(u)) return u.replace(/ão$/i, 'ões');
+  if (/[rz]$/i.test(u)) return `${u}es`;
+  if (/l$/i.test(u)) return u.replace(/l$/i, 'is');
+  if (/m$/i.test(u)) return u.replace(/m$/i, 'ns');
+  return `${u}s`;
 }
 
 /** Resumo curto das linhas: "10 saco de Cimento e mais 2 itens". */

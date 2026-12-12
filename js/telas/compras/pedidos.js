@@ -170,6 +170,8 @@ function rascunhoDe(obraId) {
 export async function prepararPedido(obraId, o = {}) {
   const r = rascunhoDe(obraId);
   for (const l of Array.isArray(o.linhas) ? o.linhas : []) porLinhaNo(r.linhas, l);
+  // Vindo da barra com as linhas já entendidas, a tela abre no "Pedido organizado" (revisão de uso, rodada 2, item 9).
+  if (Array.isArray(o.linhas) && o.linhas.length) r.abrirNoOrganizado = true;
   if (typeof o.paraQuando === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.paraQuando)) r.paraQuando = o.paraQuando;
   if (o.urgente === true) r.urgente = true;
   if (typeof o.leitura === 'string' && o.leitura) r.leitura = o.leitura;
@@ -405,6 +407,37 @@ async function renderPedir(ctx, _obra, itemId) {
   // O texto que veio da barra sem ser entendido entra no campo uma vez (a pessoa ajusta e toca "Entender").
   const textoDaBarra = r.texto || '';
   r.texto = '';
+  // "Procurar na lista" (revisão de uso, rodada 2, item 23): a lista da obra tem centenas de itens; o que a pessoa
+  // escreve deixa no menu só os que combinam (e escolhe sozinho quando sobra um).
+  const ligarProcura = (vezes) => {
+    const caixa = ctx.raiz && ctx.raiz.isConnected ? ctx.raiz.querySelector('[data-procurar-na-lista] input') : null;
+    if (!caixa) {
+      if (vezes > 0) setTimeout(() => ligarProcura(vezes - 1), 50);
+      return;
+    }
+    const menu = caixa.form && caixa.form.querySelector('select[name="item"]');
+    if (!menu) return;
+    const todas = [...menu.options].map((o) => ({ valor: o.value, rotulo: o.textContent }));
+    const simples = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    caixa.addEventListener('input', () => {
+      const palavras = simples(caixa.value).split(/\s+/).filter(Boolean);
+      const atual = menu.value;
+      const ficam = todas.filter((o) => !o.valor || palavras.every((p) => simples(o.rotulo).includes(p)));
+      menu.replaceChildren(...ficam.map((o) => new Option(o.valor ? o.rotulo : (ficam.length > 1 ? `Escolha um item (${ficam.length - 1})` : 'Nenhum item com esse nome'), o.valor)));
+      menu.value = ficam.some((o) => o.valor === atual) ? atual : (ficam.length === 2 ? ficam[1].valor : '');
+    });
+  };
+  if (material.length > 12) setTimeout(() => ligarProcura(40), 0);
+  if (r.abrirNoOrganizado) {
+    r.abrirNoOrganizado = false;
+    // A tela entra na página depois deste render: espera ela estar lá e rola até o pedido montado.
+    const rolar = (vezes) => {
+      const alvo = ctx.raiz && ctx.raiz.isConnected ? ctx.raiz.querySelector('[data-pedido-organizado]') : null;
+      if (alvo) alvo.scrollIntoView({ block: 'start' });
+      else if (vezes > 0) setTimeout(() => rolar(vezes - 1), 50);
+    };
+    setTimeout(() => rolar(40), 0);
+  }
   // "Obra: <nome>" com "Trocar": o pedido nunca vai sem o nome da obra à vista (decisão do dono, 06/12/2026).
   const destino = await obraDoDestino(ctx, 'pedir', moverPedido);
 
@@ -540,6 +573,7 @@ async function renderPedir(ctx, _obra, itemId) {
     titulo: 'Da lista da obra',
     icone: 'caderneta',
     conteudo: html`<form data-acao="por-item" class="pilha-p" novalidate>
+        ${material.length > 12 ? html`<div data-procurar-na-lista>${campo({ nome: 'procurar-item', rotulo: 'Procurar na lista', exemplo: 'cimento, areia, tijolo…', completar: 'off' })}</div>` : ''}
         ${campo({ tipo: 'select', nome: 'item', rotulo: 'Item', valor: escolhido ? escolhido.id : '', opcoes: [{ valor: '', rotulo: 'Escolha um item' }, ...opcoesDeItens(material, etapas, locais)] })}
         ${campo({ nome: 'quantidade', rotulo: 'Quantidade', modo: 'decimal', exemplo: '10' })}
         <p class="campo-erro" data-erro hidden>Escolha o item e a quantidade.</p>
@@ -555,11 +589,11 @@ async function renderPedir(ctx, _obra, itemId) {
         <p class="explica">${`Até ${FOTOS_POR_PEDIDO} fotos. Só com a foto, quem compra monta os itens.`}</p>
       </div>`,
   })}
-    ${secao('Pedido organizado', html`<div class="pilha-p">
+    <div data-pedido-organizado>${secao('Pedido organizado', html`<div class="pilha-p">
       <div data-lugar-das-linhas>${linhasOrganizadas(r.linhas)}</div>
       ${listaDeUnidades()}
       ${botao({ rotulo: 'Adicionar item', acao: 'adicionar-item', icone: 'mais', tipo: 'texto' })}
-    </div>`, undefined, 'caderneta')}
+    </div>`, undefined, 'caderneta')}</div>
     <form data-acao="fazer-pedido" class="pilha-p" novalidate>
       ${campo({ tipo: 'date', nome: 'paraQuando', rotulo: 'Para quando', valor: r.paraQuando })}
       ${campo({ tipo: 'checkbox', nome: 'urgente', rotulo: 'Urgente: para hoje', marcado: r.urgente })}

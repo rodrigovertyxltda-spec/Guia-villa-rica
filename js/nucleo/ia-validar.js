@@ -1089,6 +1089,9 @@ const LUGAR_COMUM = new Set([
   'entrada', 'saida', 'cima', 'baixo', 'meio', 'canto', 'cor', 'loja', 'regiao', 'cidade', 'rede', 'agua', 'luz', 'chuva',
   'sol', 'rua', 'varanda', 'escada', 'calcada', 'gourmet', 'servico', 'lavanderia', 'sobrado', 'ampliacao', 'reforma',
   'cobertura', 'cerca', 'curral', 'fossa', 'esgoto', 'sombra', 'noite', 'dia', 'tarde', 'manha', 'frio', 'calor',
+  'predio', 'edificio', 'apartamento', 'apto', 'chale', 'cabana', 'mezanino', 'elevador', 'pilotis', 'andar', 'andares',
+  'portao', 'grade', 'grades', 'corrimao', 'alambrado', 'policarbonato', 'serralheria', 'esquadria', 'esquadrias', 'sacada',
+  'box', 'espelho', 'espelhos', 'envidracamento', 'vidraceiro', 'vidracaria', 'vitrine', 'tampo', 'divisoria',
 ]);
 
 function marcaEmMinuscula(texto, conhecidas) {

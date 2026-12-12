@@ -72,7 +72,7 @@
       },
       {
         "id": "conhecer",
-        "rotulo": "Só conhecer o app",
+        "rotulo": "Ver uma obra de exemplo",
         "icone": "lampada",
         "grava": {},
         "leva": { "rota": "inicio", "acao": "obra-de-exemplo", "abrirAObra": true, "comObrasProprias": "obras", "observacao": "Abre o Resumo da obra de exemplo, que vira a obra atual. Quem já tem obra própria vai para a lista das obras e a obra atual não muda." }
@@ -258,6 +258,8 @@
     "sobrado": "construir",
     "galpao": "construir",
     "curral": "construir",
+    "predio": "construir",
+    "chale": "construir",
     "area-gourmet": "uma-area",
     "piscina": "uma-area",
     "garagem": "uma-area",
@@ -270,9 +272,24 @@
     "deck": "uma-area",
     "reforma-banheiro": "reforma",
     "reforma-cozinha": "reforma",
+    "apartamento-reforma": "reforma",
+    "apartamento-acabamento": "reforma",
     "ampliacao": "reforma",
     "cobertura": "reforma",
-    "laje": "reforma"
+    "laje": "reforma",
+    "serralheria-portao": "uma-area",
+    "serralheria-grade": "uma-area",
+    "serralheria-guarda-corpo": "uma-area",
+    "serralheria-cobertura": "uma-area",
+    "serralheria-mezanino": "uma-area",
+    "serralheria-escada": "uma-area",
+    "serralheria-alambrado": "uma-area",
+    "esquadria-janela": "reforma",
+    "esquadria-porta": "reforma",
+    "vidro-box": "reforma",
+    "vidro-espelho": "reforma",
+    "vidro-sacada": "reforma",
+    "vidro-sob-medida": "uma-area"
   },
   "quemValeMais": {
     "observacao": "Informado (a pessoa disse) vale mais do que deduzido (o app viu); deduzido nunca troca informado. Detalhes em docs/inicio-do-app.md, seção 7.4.",

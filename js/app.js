@@ -487,7 +487,7 @@ async function navegar(opcoes = {}) {
   }
   // Achado do dono (12/12/2026): o modo painel não prende quem abre o link normal. Na primeira tela desta abertura do
   // app, um endereço fora das telas do painel (o link sem "#", o início, qualquer outra rota) apaga a marca: o painel
-  // só abre pelo "#painel-loja" ou pela entrada "Sou lojista" da Loja. Recarregar uma tela do painel continua nele.
+  // só abre pelo "#painel-loja" ou pela entrada "Sou loja" da Loja. Recarregar uma tela do painel continua nele.
   if (primeiraTelaDaAbertura) {
     primeiraTelaDaAbertura = false;
     if (painelDaLojaLigado() && !ROTAS_DO_PAINEL.test(rota)) dados.local.apagar(CHAVE_DO_PAINEL_DA_LOJA);
@@ -1421,6 +1421,7 @@ export async function iniciar() {
       location.reload();
       return;
     }
+    ui.limparAvisosDaTelaAnterior();
     navegar();
   });
   dados.aoMudar(aoMudarDados);

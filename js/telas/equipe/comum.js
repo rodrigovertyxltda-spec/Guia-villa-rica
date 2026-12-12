@@ -46,15 +46,18 @@ export function rotaDaEquipe(obraId) {
  */
 export async function lerEquipe(obraId) {
   const opcoes = { obra: obraId };
-  const [equipe, combinados, presencas, vales, medicoes, pagamentos, membros, etapas, locais] = await Promise.all(
-    COLECOES.map((c) => dados.listar(c, c === 'equipe' ? { ...opcoes, removidos: true } : opcoes)),
-  );
+  const [[equipe, combinados, presencas, vales, medicoes, pagamentos, membros, etapas, locais], todasAsPresencas] = await Promise.all([
+    Promise.all(COLECOES.map((c) => dados.listar(c, c === 'equipe' ? { ...opcoes, removidos: true } : opcoes))),
+    dados.listar('presencas', { ...opcoes, removidos: true }),
+  ]);
   const ordenados = [...equipe].sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR') || a.id.localeCompare(b.id));
   return {
     equipe: ordenados,
     ativos: ordenados.filter((p) => !pessoaRemovida(p)),
     combinados,
     presencas,
+    // "Não veio" marcado de propósito (a presença tirada): a tela mostra o botão aceso; nada marcado fica apagado.
+    naoVieram: todasAsPresencas.filter((p) => p && p.removido === true),
     vales,
     medicoes,
     pagamentos,

@@ -4,7 +4,7 @@
 
 import * as dados from '../../dados.js';
 import * as tempo from '../../tempo.js';
-import { html, botao, campo, lista, nota, secao, aviso, etiqueta, dataHora, vazio } from '../../ui.js';
+import { html, botao, campo, lista, nota, secao, aviso, etiqueta, dataHora, vazio, icone } from '../../ui.js';
 import { vale } from '../../nucleo/modelo.js';
 import { marcarPresenca, idDaPresenca } from '../../nucleo/folha.js';
 import { ehDia, formatarDiaCurto, diaDaSemana } from '../../nucleo/datas.js';
@@ -27,6 +27,11 @@ export function textoDoDia(dia) {
 /** Presença válida de uma pessoa em um dia, ou null. */
 export function presencaDoDia(presencas, pessoaId, dia) {
   return (presencas || []).find((p) => vale(p) && p.pessoa === pessoaId && p.dia === dia) || null;
+}
+
+/** Alguém marcou "Não veio" para a pessoa neste dia (a presença tirada de propósito)? */
+export function naoVeioNoDia(naoVieram, pessoaId, dia) {
+  return (naoVieram || []).some((p) => p.pessoa === pessoaId && p.dia === dia);
 }
 
 /** Correções de presença de uma pessoa, do histórico (alvo 'presencas/<pessoa><dia>'). */
@@ -65,19 +70,25 @@ export async function gravarPresenca(ctx, { pessoaId, dia, fracao }) {
   const existente = presencaDoDia(base.presencas, pessoaId, dia);
   const nova = Number(fracao) === 0.5 ? 0.5 : (Number(fracao) === 1 ? 1 : 0);
   const antes = existente ? Number(existente.fracao) === 0.5 ? 0.5 : 1 : 0;
-  if (antes === nova) return true;
+  const jaNaoVeio = !existente && naoVeioNoDia(base.naoVieram, pessoaId, dia);
+  if (antes === nova && (nova !== 0 || existente || jaNaoVeio)) return true;
   const quem = quemAge(ctx);
   const id = idDaPresenca(pessoaId, dia);
   const pares = [];
-  if (nova === 0) {
+  if (nova === 0 && existente) {
     pares.push({ colecao: 'presencas', doc: { id }, mudar: (atual) => ({ ...atual, removido: true, removidoEm: tempo.agora(), marcadoPor: quem.id }) });
+  } else if (nova === 0) {
+    // "Não veio" sem presença antes: fica guardado como presença tirada (não conta na folha), para a tela mostrar
+    // que alguém marcou (revisão de uso, rodada 2, item 4: nada aceso até a pessoa marcar).
+    pares.push({ colecao: 'presencas', doc: { id, obra: ctx.obraId, pessoa: pessoaId, dia, fracao: 0, marcadoPor: quem.id, removido: true, removidoEm: tempo.agora() } });
   } else {
     const doc = marcarPresenca(base.presencas, { obra: ctx.obraId, pessoa: pessoaId, dia, fracao: nova, marcadoPor: quem.id, agora: tempo.agora() });
     pares.push({ colecao: 'presencas', doc: { ...doc, id, removido: false } });
   }
   const nome = pessoa.nome || 'pessoa da equipe';
   let texto;
-  if (minha && dia === hoje && !existente) texto = `marcou "cheguei" (${NOME_DA_FRACAO[nova]})`;
+  if (nova === 0 && !existente) texto = `marcou que ${nome} não veio em ${formatarDiaCurto(dia)}`;
+  else if (minha && dia === hoje && !existente) texto = `marcou "cheguei" (${NOME_DA_FRACAO[nova]})`;
   else if (!existente) texto = `marcou ${NOME_DA_FRACAO[nova]} para ${nome} em ${formatarDiaCurto(dia)}`;
   else if (nova === 0) texto = `tirou a presença de ${nome} em ${formatarDiaCurto(dia)} (era ${NOME_DA_FRACAO[antes]})`;
   else texto = `corrigiu a presença de ${nome} em ${formatarDiaCurto(dia)}: de ${NOME_DA_FRACAO[antes]} para ${NOME_DA_FRACAO[nova]}`;
@@ -90,16 +101,17 @@ export async function gravarPresenca(ctx, { pessoaId, dia, fracao }) {
  * Três botões de presença de uma pessoa em um dia: "Não veio", "Meio dia", "Dia inteiro".
  * O que está marcado fica com aria-pressed="true". Dia já pago: só a situação, sem botões.
  */
-export function controleDePresenca({ pessoa, dia, presenca, pago, pode }) {
-  const atual = presenca ? (Number(presenca.fracao) === 0.5 ? '0.5' : '1') : '0';
+export function controleDePresenca({ pessoa, dia, presenca, pago, pode, naoVeio = false }) {
+  // Nada aceso até alguém marcar: sem presença e sem "Não veio" marcado, os três botões ficam apagados.
+  const atual = presenca ? (Number(presenca.fracao) === 0.5 ? '0.5' : '1') : (naoVeio ? '0' : '');
   if (pago) {
     return html`<p class="equipe-presenca-fixa">${etiqueta('dia já pago', 'neutro')} <span>${presenca ? NOME_DA_FRACAO[Number(atual)] : 'não veio'}</span></p>`;
   }
   if (!pode) {
-    return html`<p class="equipe-presenca-fixa mudo">${presenca ? NOME_DA_FRACAO[Number(atual)] : 'sem presença'}</p>`;
+    return html`<p class="equipe-presenca-fixa mudo">${presenca ? NOME_DA_FRACAO[Number(atual)] : (naoVeio ? 'não veio' : 'sem presença')}</p>`;
   }
   return html`<div class="equipe-presenca" role="group" aria-label="Presença de ${pessoa.nome || 'pessoa'} em ${formatarDiaCurto(dia)}">
-    ${FRACOES.map((f) => html`<button type="button" class="equipe-opcao" data-acao="presenca" data-pessoa="${pessoa.id}" data-dia="${dia}" data-fracao="${f.valor}" aria-pressed="${f.valor === atual ? 'true' : 'false'}">${f.rotulo}</button>`)}
+    ${FRACOES.map((f) => html`<button type="button" class="equipe-opcao" data-acao="presenca" data-pessoa="${pessoa.id}" data-dia="${dia}" data-fracao="${f.valor}" aria-pressed="${f.valor === atual ? 'true' : 'false'}">${f.valor === atual ? icone('certo') : ''}<span>${f.rotulo}</span></button>`)}
   </div>`;
 }
 
@@ -108,14 +120,53 @@ export function linhaDePresenca(ctx, base, pessoa, dia) {
   const presenca = presencaDoDia(base.presencas, pessoa.id, dia);
   const pago = diaJaPago(pessoa.id, dia, base.pagamentos);
   const pode = ctx.pode('marcarPresencaOutros');
-  return html`<li class="equipe-linha-presenca" data-presenca-de="${pessoa.id}">
+  const naoVeio = !presenca && naoVeioNoDia(base.naoVieram, pessoa.id, dia);
+  const marcada = Boolean(presenca) || naoVeio;
+  return html`<li class="equipe-linha-presenca${marcada ? ' equipe-linha-marcada' : ''}" data-presenca-de="${pessoa.id}">
     <div class="equipe-linha-topo">
       <span class="equipe-nome">${pessoa.nome || 'Sem nome'}</span>
       <span class="mudo pequeno">${pessoa.funcao || ''}</span>
       ${presenca ? seloSimulado(presenca) : ''}
     </div>
-    ${controleDePresenca({ pessoa, dia, presenca, pago, pode })}
+    ${controleDePresenca({ pessoa, dia, presenca, pago, pode, naoVeio })}
   </li>`;
+}
+
+/** Quem ainda não tem nada marcado no dia (nem presença, nem "Não veio") e pode ser marcado (dia não pago). */
+export function semMarcacaoNoDia(base, pessoas, dia) {
+  return pessoas.filter((p) => !presencaDoDia(base.presencas, p.id, dia) && !naoVeioNoDia(base.naoVieram, p.id, dia) && !diaJaPago(p.id, dia, base.pagamentos));
+}
+
+/** O botão "Todos vieram (dia inteiro)": marca dia inteiro em quem ainda não tem nada marcado no dia. */
+export function botaoTodosVieram(base, pessoas, dia) {
+  const faltam = semMarcacaoNoDia(base, pessoas, dia);
+  if (faltam.length < 1) return '';
+  return html`<div data-todos-vieram="${faltam.length}">${botao({ rotulo: faltam.length === pessoas.length ? 'Todos vieram (dia inteiro)' : `Os outros ${faltam.length} vieram (dia inteiro)`, acao: 'todos-vieram', icone: 'certo', largo: true, dados: { dia } })}</div>`;
+}
+
+/** As ações de presença de uma tela: tocar num botão (com o aviso curto) e "Todos vieram". */
+export function acoesDePresenca(ctx, pessoasDaTela) {
+  return {
+    presenca: async (el) => {
+      const ok = await gravarPresenca(ctx, { pessoaId: el.dataset.pessoa, dia: el.dataset.dia, fracao: el.dataset.fracao });
+      if (!ok) return;
+      const linha = el.closest('[data-presenca-de]');
+      const nome = linha ? (linha.querySelector('.equipe-nome') || {}).textContent || '' : '';
+      const rotulo = (FRACOES.find((f) => f.valor === el.dataset.fracao) || {}).rotulo || '';
+      aviso(`${nome ? `${nome.trim()}: ` : ''}${rotulo.toLocaleLowerCase('pt-BR')}`, { tipo: 'ok' });
+    },
+    'todos-vieram': async (el) => {
+      const dia = el.dataset.dia;
+      const base = await lerEquipe(ctx.obraId);
+      const faltam = semMarcacaoNoDia(base, await pessoasDaTela(base), dia);
+      let feitas = 0;
+      for (const p of faltam) {
+        if (await gravarPresenca(ctx, { pessoaId: p.id, dia, fracao: 1 })) feitas += 1;
+        else break;
+      }
+      if (feitas) aviso(`${feitas} ${feitas === 1 ? 'pessoa marcada' : 'pessoas marcadas'}: dia inteiro.`, { tipo: 'ok' });
+    },
+  };
 }
 
 // ───────────────────────── tela: presença de um dia ─────────────────────────
@@ -137,13 +188,14 @@ async function renderPresencas(ctx, obraId) {
     onde: (h) => /^presencas\//.test(String(h.alvo || '')) && String(h.alvo).endsWith(dia.replace(/-/g, '')),
     ordem: '-quando',
   });
-  const marcados = base.ativos.filter((p) => presencaDoDia(base.presencas, p.id, dia)).length;
+  const marcados = base.ativos.filter((p) => presencaDoDia(base.presencas, p.id, dia) || naoVeioNoDia(base.naoVieram, p.id, dia)).length;
 
   ctx.mostrar(html`
     <div class="pilha-p" data-mudou="trocar-dia">
       ${campo({ tipo: 'date', nome: 'dia', rotulo: 'Dia', valor: dia, dica: 'Dá para marcar e corrigir qualquer dia até hoje que ainda não foi pago.' })}
     </div>
     <p class="mudo" data-dia-da-presenca="${dia}">${dia === hoje ? 'Hoje' : 'Dia'}: ${textoDoDia(dia)} · ${marcados} ${marcados === 1 ? 'pessoa marcada' : 'pessoas marcadas'}</p>
+    ${base.ativos.length ? botaoTodosVieram(base, base.ativos, dia) : ''}
     ${base.ativos.length
     ? html`<ul class="equipe-presencas" data-lista-de-presenca>${base.ativos.map((p) => linhaDePresenca(ctx, base, p, dia))}</ul>`
     : vazio({ icone: 'cracha', titulo: 'Ninguém na equipe ainda', texto: 'Cadastre quem trabalha na obra para marcar quem veio.', pequeno: true, acoes: ctx.pode('cadastrarEquipe') ? botao({ rotulo: 'Cadastrar pessoa', href: `#obra-${ctx.obraId}-equipe-cadastrar`, icone: 'mais' }) : botao({ rotulo: 'Voltar para a equipe', href: `#obra-${ctx.obraId}-equipe`, tipo: 'secundario', icone: 'turma' }) })}
@@ -167,9 +219,7 @@ async function renderPresencas(ctx, obraId) {
       diaEscolhido.set(obraId, valor);
       ctx.atualizar();
     },
-    presenca: async (el) => {
-      await gravarPresenca(ctx, { pessoaId: el.dataset.pessoa, dia: el.dataset.dia, fracao: el.dataset.fracao });
-    },
+    ...acoesDePresenca(ctx, (b) => b.ativos),
   });
   return undefined;
 }

@@ -1,0 +1,20 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "eletricista-entrada",
+  "nome": "Padrão de entrada de energia",
+  "palavras": ["padrao de entrada", "padrao de energia", "entrada de energia", "poste padrao", "padrao de luz", "relogio de luz"],
+  "vocabulario": ["instalar", "instalacao", "trocar", "troca", "colocar", "ligar", "consertar", "conserto", "arrumar", "refazer", "servico", "eletricista", "encanador", "ajudante", "banheiro", "cozinha", "sala", "quarto", "casa", "apartamento", "lavanderia", "varanda", "garagem", "quintal", "parede", "teto"],
+  "campos": [
+    { "campo": "quantidade", "rotulo": "Padrões de entrada", "tipo": "inteiro", "obrigatorio": true, "padrao": 1, "minimo": 1, "maximo": 6 }
+  ],
+  "perguntas": [
+    { "campo": "quantidade", "texto": "Quantos padrões de entrada?" }
+  ],
+  "locais": [
+    { "chave": "servico", "nome": "Padrão de entrada", "tipo": "parte" }
+  ],
+  "etapas": [
+    { "servico": "padrao-entrada", "ordem": 1, "onde": ["servico"], "medida": "quantidade" }
+  ]
+}

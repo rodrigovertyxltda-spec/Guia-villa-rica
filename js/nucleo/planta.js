@@ -34,7 +34,7 @@ import { areasDosComodos } from './estimador.js';
 export const AVISO_DA_PLANTA = 'Estudo feito pelo app a partir das medidas. Não é projeto: para construir, contrate arquiteto ou engenheiro.';
 
 /** Tipos de obra que têm planta de cômodos. */
-export const TIPOS_DE_OBRA_COM_PLANTA = Object.freeze(['casa-terrea', 'sobrado', 'ampliacao', 'garagem', 'area-gourmet', 'galpao']);
+export const TIPOS_DE_OBRA_COM_PLANTA = Object.freeze(['casa-terrea', 'sobrado', 'ampliacao', 'garagem', 'area-gourmet', 'galpao', 'chale']);
 
 const MOTIVOS_SEM_PLANTA = Object.freeze({
   muro: 'Muro não tem cômodos para desenhar.',
@@ -47,6 +47,22 @@ const MOTIVOS_SEM_PLANTA = Object.freeze({
   curral: 'Curral não tem cômodos para desenhar.',
   'reforma-banheiro': 'A reforma mexe num cômodo que já existe: não tem planta nova.',
   'reforma-cozinha': 'A reforma mexe num cômodo que já existe: não tem planta nova.',
+  predio: 'O app não gera planta de prédio: os andares pedem projeto de arquiteto ou engenheiro.',
+  'apartamento-reforma': 'A reforma mexe num apartamento que já existe: não tem planta nova.',
+  'apartamento-acabamento': 'O acabamento vai num apartamento que já tem planta: o app não desenha outra.',
+  'serralheria-portao': 'Portão não tem cômodos para desenhar.',
+  'serralheria-grade': 'Grade não tem cômodos para desenhar.',
+  'serralheria-guarda-corpo': 'Guarda-corpo e corrimão não têm cômodos para desenhar.',
+  'serralheria-cobertura': 'Cobertura metálica não tem cômodos para desenhar.',
+  'serralheria-mezanino': 'Mezanino metálico pede projeto de profissional: o app não desenha.',
+  'serralheria-escada': 'Escada metálica não tem cômodos para desenhar.',
+  'serralheria-alambrado': 'Alambrado não tem cômodos para desenhar.',
+  'esquadria-janela': 'Janela não tem cômodos para desenhar.',
+  'esquadria-porta': 'Porta não tem cômodos para desenhar.',
+  'vidro-box': 'Box de banheiro não tem cômodos para desenhar.',
+  'vidro-espelho': 'Espelho não tem cômodos para desenhar.',
+  'vidro-sacada': 'Envidraçamento de sacada não tem cômodos para desenhar.',
+  'vidro-sob-medida': 'Peça de vidro não tem cômodos para desenhar.',
   livre: 'Obra montada à mão: o app não sabe os cômodos para desenhar.',
 });
 
@@ -221,14 +237,16 @@ function maiuscula(texto) {
 // ───────────────────────── tipo de obra e entrada ─────────────────────────
 
 /**
- * A obra tem planta? Casa térrea, sobrado, ampliação, edícula/garagem, área gourmet e galpão sim; muro, cerca,
- * calçada, piscina, fossa, laje, cobertura, curral e reformas não.
+ * A obra tem planta? Casa térrea, sobrado, chalé, ampliação, edícula/garagem, área gourmet e galpão sim; muro, cerca,
+ * calçada, piscina, fossa, laje, cobertura, curral, prédio, apartamento e reformas não.
  * @param {string} tipoDeObra
  * @returns {{aplica: true} | {aplica: false, motivo: string}}
  */
 export function plantaSeAplica(tipoDeObra) {
   const tipo = String(tipoDeObra ?? '');
   if (TIPOS_DE_OBRA_COM_PLANTA.includes(tipo)) return { aplica: true };
+  // Serviço avulso de eletricista ou de encanador (12/12/2026): mexe no que já existe.
+  if (/^(eletricista|encanador)-/.test(tipo)) return { aplica: false, motivo: 'O serviço do eletricista ou do encanador mexe no que já existe: não tem planta nova.' };
   return { aplica: false, motivo: Object.hasOwn(MOTIVOS_SEM_PLANTA, tipo) ? MOTIVOS_SEM_PLANTA[tipo] : 'Este tipo de obra não tem planta de cômodos.' };
 }
 

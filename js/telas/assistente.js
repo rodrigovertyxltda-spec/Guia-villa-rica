@@ -355,6 +355,9 @@ function focarCalculadoraQuandoAbrir(sobre = '') {
     if (!tipos || !tipos.length) return;
     feito = true;
     observador.disconnect();
+    // Com obra aberta, a calculadora fica recolhida em "Quanto custa outra obra?": abre antes.
+    const recolhida = tela.querySelector('[data-calc-outra]:not([data-aberta]) [data-acao=calc-abrir]');
+    if (recolhida) recolhida.click();
     calc.scrollIntoView({ block: 'start' });
     const doAssunto = !foco ? null : foco.acao ? calc.querySelector(`[data-acao="${foco.acao}"]`) : calc.querySelector(`[data-acao="calc-tipo"][data-chave="${foco.tipo}"]`);
     const alvo = doAssunto || calc.querySelector('[data-acao="calc-tipo"][aria-pressed="true"]') || tipos[0];

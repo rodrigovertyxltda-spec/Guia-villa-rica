@@ -1,0 +1,27 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "encanador-pontos",
+  "nome": "Pontos de água e esgoto",
+  "palavras": ["encanador", "servico de encanador", "ponto de agua", "agua quente", "agua fria", "ponto hidraulico", "parte hidraulica", "instalacao hidraulica", "encanamento novo"],
+  "vocabulario": ["instalar", "instalacao", "trocar", "troca", "colocar", "ligar", "consertar", "conserto", "arrumar", "refazer", "servico", "eletricista", "encanador", "ajudante", "banheiro", "cozinha", "sala", "quarto", "casa", "apartamento", "lavanderia", "varanda", "garagem", "quintal", "parede", "teto"],
+  "contagens": [
+    { "campo": "quentes", "palavras": ["ponto de agua quente", "pontos de agua quente"] },
+    { "campo": "pontos", "palavras": ["ponto de agua", "pontos de agua", "ponto de agua fria", "pontos de agua fria", "ponto hidraulico", "pontos hidraulicos"] }
+  ],
+  "campos": [
+    { "campo": "pontos", "rotulo": "Pontos de água e esgoto", "tipo": "inteiro", "obrigatorio": true, "padrao": 1, "minimo": 0, "maximo": 100 },
+    { "campo": "quentes", "rotulo": "Pontos de água quente", "tipo": "inteiro", "obrigatorio": true, "padrao": 0, "minimo": 0, "maximo": 50 }
+  ],
+  "perguntas": [
+    { "campo": "pontos", "texto": "Quantos pontos de água e esgoto?" },
+    { "campo": "quentes", "texto": "Quantos pontos de água quente?" }
+  ],
+  "locais": [
+    { "chave": "servico", "nome": "Pontos de água e esgoto", "tipo": "parte" }
+  ],
+  "etapas": [
+    { "servico": "hidraulica-tubulacao", "ordem": 1, "onde": ["servico"], "medida": "pontos" },
+    { "servico": "ponto-agua-quente", "ordem": 1, "onde": ["servico"], "medida": "quentes" }
+  ]
+}

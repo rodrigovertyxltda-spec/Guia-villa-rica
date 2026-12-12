@@ -1,0 +1,33 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "vidro-espelho",
+  "nome": "Espelho",
+  "palavras": ["espelho", "espelhos", "espelho de banheiro", "espelho de parede", "espelho sob medida", "espelho bisote", "espelho bisotado", "espelho lapidado", "parede de espelho", "espelho de academia"],
+  "par": ["largura", "altura"],
+  "parNaOrdem": true,
+  "metrosSoltos": "largura",
+  "contavel": true,
+  "partes": ["bisote"],
+  "campos": [
+    { "campo": "largura", "rotulo": "Largura de cada espelho", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 0.2, "maximo": 10 },
+    { "campo": "altura", "rotulo": "Altura de cada espelho", "tipo": "numero", "unidade": "m", "padrao": 0.8, "minimo": 0.2, "maximo": 3, "naCalculadora": true },
+    { "campo": "quantidade", "rotulo": "Quantos espelhos", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 30, "naCalculadora": true },
+    { "campo": "bisote", "rotulo": "Borda com bisotê ou lapidada", "tipo": "sim-nao", "padrao": false }
+  ],
+  "perguntas": [
+    { "campo": "largura", "texto": "Qual é a largura de cada espelho, em metros?" }
+  ],
+  "derivados": {
+    "area": "largura * altura * quantidade",
+    "borda": "2 * (largura + altura) * quantidade",
+    "bordaTrabalhada": "se(bisote, borda, 0)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "vidro-espelho", "ordem": 1, "onde": ["geral"], "medida": "area" },
+    { "servico": "vidro-bisote", "ordem": 2, "onde": ["geral"], "medida": "bordaTrabalhada" }
+  ]
+}

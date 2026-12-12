@@ -34,9 +34,18 @@ import {
   OBRAS_PARA_TER_BUSCA, simples, linhaDaObra, emOrdem, obrasEmOrdem, escolherAtual, escolherObra,
 } from './inicio/obra-atual.js';
 import { desenharBarra } from './inicio/barra.js';
-import { htmlDaCalculadora, ligarCalculadora, entradaGuardada } from './inicio/calculadora.js';
+import { htmlDaCalculadora, ligarCalculadora, entradaGuardada, medidaChegando, EVENTO_DE_PREENCHER } from './inicio/calculadora.js';
 import { contextoDosGrupos, gruposVisiveis, gradeDosGrupos, destinoDaFuncao, rotas as rotasDosGrupos } from './grupo.js';
 import { parteLigada } from '../instalacao.js';
+import * as backup from '../backup.js';
+import { saldoSeparadoDe } from '../permissoes.js';
+import * as servicoDaLoja from '../servicos/loja.js';
+import { NOMES_DAS_SITUACOES } from '../nucleo/loja.js';
+import { estadoSemInternet } from '../app.js';
+import {
+  diasSemCopia, cartaoDaCopia, adiarCopia, pedidosQueMudaram, linhasDosPedidos, tijolosVencendo, linhaDosTijolosVencendo,
+  falaDoSemInternet, semInternetVisto, linhaSemInternet,
+} from './inicio/lembretes.js';
 
 export { OBRAS_PARA_TER_BUSCA };
 
@@ -58,6 +67,9 @@ const DESENHO_DO_CABECALHO = '<svg class="cab-desenho" viewBox="0 0 170 84" widt
   + '<path d="M124 83V52M136 83V52M124 60h12M124 72h12M124 60l12 12M124 72l12 11"/></g></svg>';
 // Quantas fotos mais novas a tela tenta, quando o arquivo da mais nova não está neste aparelho.
 const FOTOS_PARA_TENTAR = 3;
+
+// A pessoa abriu a calculadora recolhida ("Quanto custa outra obra?") nesta visita: ela fica aberta ao voltar.
+let calculadoraAbertaNaVisita = false;
 
 // Quantos "Para hoje" a tela inicial achou (o número no sino do cabeçalho).
 let quantosParaFazer = 0;
@@ -617,6 +629,41 @@ async function porOCartaoDaNuvem(ctx) {
   }
 }
 
+/**
+ * Os lembretes curtos da tela inicial (js/telas/inicio/lembretes.js): a cópia da obra, o pedido da Loja do app que
+ * mudou e os Tijolos do app do mês que acabam logo. Fora do "ver como" (são da pessoa, não da obra).
+ */
+async function lembretesDoInicio(ctx, c) {
+  if (!ctx.conta || ctx.verComo) return '';
+  try {
+    const hoje = tempo.diaLocal();
+    const copia = cartaoDaCopia(diasSemCopia(c, backup.ultimoBackup(), hoje));
+    const pedidos = parteLigada('loja') ? linhasDosPedidos(pedidosQueMudaram(servicoDaLoja.pedidosDoCliente(ctx.conta.id)), NOMES_DAS_SITUACOES) : '';
+    const pagaTijolos = Boolean(c.foraDaObra && c.foraDaObra.pagaTijolos);
+    const tijolos = pagaTijolos ? linhaDosTijolosVencendo(tijolosVencendo((await saldoSeparadoDe(ctx.conta.id)).lotes, hoje)) : '';
+    if (!copia && !pedidos && !tijolos) return '';
+    return html`<div class="pilha-p inicio-lembretes" data-lembretes>${copia}${pedidos}${tijolos}</div>`;
+  } catch (erro) {
+    console.warn('Os lembretes da tela inicial não vieram agora:', erro && erro.message ? erro.message : erro);
+    return '';
+  }
+}
+
+/** "Pronto para usar sem internet", uma vez: chega depois da tela (a conferência da cópia leva um instante). */
+async function porOProntoSemInternet(ctx) {
+  try {
+    if (!falaDoSemInternet()) return;
+    const e = await estadoSemInternet();
+    if (!e.pronto) return;
+    const lugar = ctx.raiz && ctx.raiz.isConnected ? ctx.raiz.querySelector('[data-sem-internet-no-inicio]') : null;
+    if (!lugar) return;
+    lugar.innerHTML = linhaSemInternet().toString();
+    lugar.hidden = false;
+  } catch {
+    /* sem a conferência agora: a linha fica para a próxima abertura */
+  }
+}
+
 async function render(ctx) {
   // "Para hoje" (seção 7.1): fechamento da semana, material do mês e lembretes de documentação, calculados ao abrir.
   ctx.observar(['obras', 'membros', 'controle', 'fechamentos', 'fiscal']);
@@ -637,6 +684,7 @@ async function render(ctx) {
     atual ? ultimaFoto(c) : null,
   ]);
   const { carregando, carregandoConteudo, conteudoNovo } = avisosDoConteudo();
+  const lembretes = await lembretesDoInicio(ctx, c);
   const semObras = !todas.length;
   // A carga do pacote passou do tempo de espera da entrada e ainda corre por trás: a lista vazia não quer dizer
   // que o app não tem obras. A tela diz que o conteúdo está chegando e não destaca "Vamos começar".
@@ -658,18 +706,37 @@ async function render(ctx) {
   const rodapeDeTeste = ondeFicam ? html`<p class="inicio-teste" data-linha-de-teste>${ondeFicam}</p>` : '';
   const grade = gradeDosGrupos(grupos);
 
-  ctx.mostrar(html`<div class="pilha inicio-banco" data-inicio${comCalculadora ? cru(' data-com-calculadora') : ''}>
-    ${comCalculadora ? htmlDaCalculadora(entrada, modelos, lazer) : painel}
+  // Revisão de uso (rodada 2, item 1): com uma obra aberta, quem volta todo dia vê a obra primeiro ("Sua obra agora" e
+  // "Para hoje"); a calculadora desce, recolhida em "Quanto custa outra obra?", e abre com um toque. Sem obra, a
+  // calculadora continua no alto.
+  const obraPrimeiro = Boolean(comCalculadora && painel);
+  const calcAberta = !obraPrimeiro || calculadoraAbertaNaVisita || medidaChegando();
+  const calculadora = comCalculadora ? htmlDaCalculadora(entrada, modelos, lazer) : '';
+  const calcRecolhida = obraPrimeiro ? html`<section class="calc-outra" data-calc-outra${calcAberta ? cru(' data-aberta') : ''}>
+    <button class="calc-outra-abrir" type="button" data-acao="calc-abrir" aria-expanded="${calcAberta ? 'true' : 'false'}"${calcAberta ? cru(' hidden') : ''}>
+      <span class="azulejo g-obras calc-outra-icone">${icone('calculadora')}</span>
+      <span class="calc-outra-texto"><strong>Quanto custa outra obra?</strong><span>Ponha as medidas e veja na hora.</span></span>
+      ${icone('avancar')}
+    </button>
+    <div data-calc-outra-corpo${calcAberta ? '' : cru(' hidden')}>${calculadora}</div>
+  </section>` : '';
+  ctx.mostrar(html`<div class="pilha inicio-banco" data-inicio${comCalculadora ? cru(' data-com-calculadora') : ''}${obraPrimeiro ? cru(' data-obra-primeiro') : ''}>
+    ${obraPrimeiro ? painel : (comCalculadora ? calculadora : painel)}
+    ${obraPrimeiro ? blocoParaHoje(cartoes, linhas) : ''}
+    ${obraPrimeiro ? lembretes : ''}
     ${carregandoConteudo}
     ${grade}
-    ${comCalculadora ? painel : ''}
     ${comeco}
     ${cartaoDoPlano}
-    ${blocoParaHoje(cartoes, linhas)}
+    ${obraPrimeiro ? '' : blocoParaHoje(cartoes, linhas)}
+    ${obraPrimeiro ? '' : lembretes}
+    ${calcRecolhida}
     ${conteudoNovo}
     <div data-nuvem-no-inicio hidden></div>
+    <div data-sem-internet-no-inicio hidden></div>
     ${rodapeDeTeste}
   </div>`);
+  porOProntoSemInternet(ctx);
   // Modo servidor: o selo do Prumo e o cartão "Guardar na nuvem" chegam depois, sem segurar a tela.
   if (auth.modoServidor()) {
     porOSeloDoPrumo();
@@ -682,6 +749,23 @@ async function render(ctx) {
   olhoNaTela = Boolean(ctx.raiz.querySelector('[data-acao=olho]'));
   if (tinhaOlho !== olhoNaTela && numerosEscondidos()) aplicarOlho(olhoNaTela);
   if (comCalculadora) ligarCalculadora(ctx, { modelos, entrada, lazer });
+  const abrirCalculadora = () => {
+    const caixa = ctx.raiz.querySelector('[data-calc-outra]');
+    if (!caixa || caixa.hasAttribute('data-aberta')) return false;
+    calculadoraAbertaNaVisita = true;
+    caixa.setAttribute('data-aberta', '');
+    const corpo = caixa.querySelector('[data-calc-outra-corpo]');
+    if (corpo) corpo.hidden = false;
+    const botaoAbrir = caixa.querySelector('[data-acao=calc-abrir]');
+    if (botaoAbrir) {
+      botaoAbrir.setAttribute('aria-expanded', 'true');
+      botaoAbrir.hidden = true;
+    }
+    return true;
+  };
+  // A frase da barra ("casa de 8 por 10") preenche a calculadora: recolhida, ela abre antes.
+  const secaoDaCalc = ctx.raiz.querySelector('[data-calc-outra] [data-calculadora]');
+  if (secaoDaCalc) secaoDaCalc.addEventListener(EVENTO_DE_PREENCHER, () => abrirCalculadora());
   vigiarOEspaco(ctx);
 
   // O aviso de conteúdo novo pode chegar depois da tela (a conferência usa a rede), e a carga do pacote pode
@@ -710,6 +794,24 @@ async function render(ctx) {
         ctx.atualizar();
       }
     },
+    'lembrete-copia-guardar': async () => {
+      const { fluxoExportar } = await import('../config.js');
+      await fluxoExportar();
+      if (backup.ultimoBackup()) ctx.atualizar();
+    },
+    'lembrete-copia-depois': () => {
+      adiarCopia();
+      const cartaoDaCopia = ctx.raiz.querySelector('[data-lembrete-copia]');
+      if (cartaoDaCopia) cartaoDaCopia.remove();
+    },
+    'sem-internet-visto': () => {
+      semInternetVisto();
+      const lugar = ctx.raiz.querySelector('[data-sem-internet-no-inicio]');
+      if (lugar) {
+        lugar.hidden = true;
+        lugar.textContent = '';
+      }
+    },
     'nuvem-agora-nao': () => {
       auth.dispensarCartaoDaNuvem();
       cartaoDaNuvemNaVisita = false;
@@ -718,6 +820,13 @@ async function render(ctx) {
         lugar.hidden = true;
         lugar.textContent = '';
       }
+    },
+    'calc-abrir': () => {
+      if (!abrirCalculadora()) return;
+      const campo = ctx.raiz.querySelector('[data-calc-outra] [data-calculadora] input[data-calc-valor]');
+      const caixa = ctx.raiz.querySelector('[data-calc-outra]');
+      if (caixa) caixa.scrollIntoView({ block: 'start' });
+      if (campo) campo.focus({ preventScroll: true });
     },
     'comeco-criar': () => {
       const daConta = ctx.raiz.querySelector('[data-calculadora] [data-acao=calc-criar]');
@@ -831,7 +940,7 @@ export const rotas = [
   },
   // Os 8 grupos da tela inicial (js/telas/grupo.js).
   ...rotasDosGrupos,
-  { padrao: /^obras$/, titulo: 'Obras', simulado: false, exemplo: false, render: (ctx) => renderObras(ctx) },
+  { padrao: /^obras$/, titulo: 'Minhas obras', simulado: false, exemplo: false, render: (ctx) => renderObras(ctx) },
   // "Nova obra" da folha "Trocar": a mesma lista, já no campo da frase.
   { padrao: /^obras-nova$/, titulo: 'Obras', simulado: false, exemplo: false, render: (ctx) => renderObras(ctx, true) },
 ];

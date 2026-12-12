@@ -20,6 +20,13 @@ import { NOME_DO_ESPACO } from './nucleo/comunidade-nome.js';
 import * as sync from './servicos/sync.js';
 import * as precos from './servicos/precos.js';
 import { pedirParaEntrar } from './telas/entrar.js';
+import { linhaDoCaminho, caminhoDaVoz, TEXTOS as TEXTOS_DA_VOZ } from './telas/voz.js';
+
+// A linha da voz mora aqui (revisão de uso, rodada 2, item 6): nos campos ela aparece só no primeiro toque no microfone.
+function linhaDoMicrofone() {
+  const linha = linhaDoCaminho(caminhoDaVoz()) || TEXTOS_DA_VOZ.teclado;
+  return html`<p class="mudo" data-config-voz><strong>Microfone:</strong> ${linha} O app não grava som.</p>`;
+}
 
 const { html } = ui;
 const OPCOES_DE_TEMA = Object.freeze([
@@ -44,6 +51,18 @@ function escuroNoAparelho() {
 /** Tema em uso na tela: 'claro' ou 'escuro'. */
 export function temaAtual() {
   return document.documentElement.getAttribute('data-tema') === 'escuro' ? 'escuro' : 'claro';
+}
+
+/** "Letra maior" neste aparelho (rodada 2): true quando a pessoa ligou. lib/goi-tema.js aplica antes da pintura. */
+export function letraMaior() {
+  return document.documentElement.getAttribute('data-letra') === 'maior';
+}
+
+/** Liga ou desliga a "Letra maior" e guarda a escolha neste aparelho (chave local 'goi-letra'). */
+export function definirLetraMaior(ligar) {
+  if (ligar) document.documentElement.setAttribute('data-letra', 'maior');
+  else document.documentElement.removeAttribute('data-letra');
+  dados.local.gravar('letra', ligar ? 'maior' : 'normal');
 }
 
 /** A escolha guardada neste aparelho: 'claro', 'escuro' ou 'sistema' (igual ao celular; sem escolha, 'sistema'). */
@@ -743,6 +762,9 @@ async function render(ctx) {
 
     ${ui.secao('Aparência', html`<div class="opcoes" role="group" aria-label="Tema">
       ${OPCOES_DE_TEMA.map((o) => html`<button class="opcao" type="button" data-acao="tema" data-tema-opcao="${o.valor}" aria-pressed="${tema === o.valor ? 'true' : 'false'}">${ui.icone(o.icone)}<span class="opcao-texto"><span>${o.rotulo}</span>${o.sub ? html`<small>${o.sub}</small>` : ''}</span></button>`)}
+    </div>
+    <div class="opcoes" role="group" aria-label="Tamanho da letra">
+      <button class="opcao" type="button" data-acao="letra-maior" data-letra-maior aria-pressed="${letraMaior() ? 'true' : 'false'}">${ui.icone('lupa')}<span class="opcao-texto"><span>Letra maior</span><small>Para ler melhor no sol ou sem óculos</small></span></button>
     </div>`, undefined, 'sol')}
 
     ${ui.secao('IA', ui.cartao({ conteudo: daIA }), undefined, 'info')}
@@ -752,7 +774,7 @@ async function render(ctx) {
       rodape: html`${ui.botao({ rotulo: 'Exportar backup', acao: 'exportar', icone: 'baixar' })}${ui.botao({ rotulo: 'Importar backup', acao: 'importar', tipo: 'secundario' })}`,
     }), undefined, 'baixar')}
 
-    ${ui.secao('Neste aparelho', ui.cartao({ conteudo: html`<div class="pilha">${blocoDoAparelho()}${semInternet}${espaco}</div>` }), undefined, 'celular')}
+    ${ui.secao('Neste aparelho', ui.cartao({ conteudo: html`<div class="pilha">${blocoDoAparelho()}${semInternet}${espaco}${linhaDoMicrofone()}</div>` }), undefined, 'celular')}
 
     ${blocoDoTeste()}
 
@@ -783,6 +805,11 @@ async function render(ctx) {
   `);
 
   ctx.acoes({
+    'letra-maior': (el) => {
+      const ligar = el.getAttribute('aria-pressed') !== 'true';
+      definirLetraMaior(ligar);
+      el.setAttribute('aria-pressed', ligar ? 'true' : 'false');
+    },
     tema: (el) => {
       definirTema(el.dataset.temaOpcao);
       for (const b of ctx.raiz.querySelectorAll('[data-tema-opcao]')) b.setAttribute('aria-pressed', b === el ? 'true' : 'false');

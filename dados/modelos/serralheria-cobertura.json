@@ -1,0 +1,35 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "serralheria-cobertura",
+  "nome": "Cobertura metálica (policarbonato ou telha)",
+  "palavras": ["cobertura metalica", "cobertura de policarbonato", "cobertura em policarbonato", "policarbonato", "telhado de policarbonato", "cobertura de aco", "cobertura de ferro", "cobertura de telha metalica", "toldo metalico", "pergolado metalico", "pergolado de ferro", "cobertura de garagem metalica"],
+  "par": ["comprimento", "largura"],
+  "partes": ["telha", "calha"],
+  "campos": [
+    { "campo": "largura", "rotulo": "Largura da cobertura", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 1, "maximo": 30 },
+    { "campo": "comprimento", "rotulo": "Comprimento da cobertura", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 1, "maximo": 60 },
+    { "campo": "telha", "rotulo": "Telha (1 policarbonato, 2 telha metálica)", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 2 },
+    { "campo": "calha", "rotulo": "Com calha", "tipo": "sim-nao", "padrao": true }
+  ],
+  "perguntas": [
+    { "campo": "largura", "texto": "Qual é a largura da cobertura, em metros?" },
+    { "campo": "comprimento", "texto": "E o comprimento, em metros?" }
+  ],
+  "alertas": [
+    { "codigo": "cobertura-grande", "se": "largura > 8", "texto": "Cobertura com mais de 8 m de vão pede cálculo da estrutura por profissional." }
+  ],
+  "derivados": {
+    "area": "largura * comprimento",
+    "poli": "se(telha == 1, 1, 0)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "serralheria-estrutura-cobertura", "ordem": 1, "onde": ["geral"], "medida": "area" },
+    { "servico": "serralheria-policarbonato", "ordem": 2, "onde": ["geral"], "medida": "area * poli" },
+    { "servico": "telha-metalica", "ordem": 2, "onde": ["geral"], "medida": "area * (1 - poli)" },
+    { "servico": "calhas", "ordem": 3, "onde": ["geral"], "medida": "se(calha, comprimento, 0)" }
+  ]
+}

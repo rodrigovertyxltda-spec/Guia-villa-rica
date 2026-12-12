@@ -441,7 +441,10 @@ export async function entenderTexto(texto, o) {
   // crédito ligada, a função abre).
   // Com os vídeos ligados, "chamar um engenheiro por vídeo" é da parte dos vídeos: a barra segue (sem a resposta da rede).
   const daParteDosVideos = falaDeVideo(texto) && parteLigada('planta3d');
-  const pedeRede = Boolean(o.barra && !daParteDosVideos && !parteLigada('rede') && pedeProfissional(texto) && !pedido.linhas.some((l) => typeof l.item === 'string' && l.item));
+  // "preciso de um eletricista", "quero um encanador": com a rede desligada, a calculadora faz a conta do serviço avulso
+  // (o tipo da leitura começa com "eletricista-" ou "encanador-"; pedido do dono, 12/12/2026), em vez de "fora desta versão".
+  const servicoAvulso = /^(eletricista|encanador)-/.test(String(leituraDaObra.lido.tipo || ''));
+  const pedeRede = Boolean(o.barra && !daParteDosVideos && !parteLigada('rede') && !servicoAvulso && pedeProfissional(texto) && !pedido.linhas.some((l) => typeof l.item === 'string' && l.item));
   // O resto do terreno (área de lazer, decisão do dono, 06/12/2026): só a lista fechada de dados/lazer.json.
   const doLazer = lazer ? lerLazerDaFrase(texto, lazer) : { itens: [], negados: [], nada: false };
   // "quanto custa a área de lazer": a área de lazer sem os itens também conta (junção A1, 07/12/2026).
@@ -467,7 +470,7 @@ export async function entenderTexto(texto, o) {
   // mesma resposta de fora desta versão.
   const comProfissao = pedido.linhas.length;
   pedido.linhas = semLinhasDeProfissao(pedido.linhas);
-  if (o.barra && !daParteDosVideos && comProfissao && !pedido.linhas.length) {
+  if (o.barra && !daParteDosVideos && !servicoAvulso && comProfissao && !pedido.linhas.length) {
     mostrarBalao(o.barra, await respostaSemRede(c));
     return;
   }
@@ -1129,6 +1132,9 @@ function focarQuandoAparecer(tela, acao) {
 function focarCalculadora() {
   const calc = document.querySelector('#tela [data-calculadora]');
   if (!calc) return false;
+  // Com obra aberta, a calculadora fica recolhida em "Quanto custa outra obra?": abre antes de pôr o foco.
+  const recolhida = document.querySelector('#tela [data-calc-outra]:not([data-aberta]) [data-acao=calc-abrir]');
+  if (recolhida) recolhida.click();
   destacar(calc.querySelector('input:not([type=hidden]):not([disabled]), select, button'));
   return true;
 }

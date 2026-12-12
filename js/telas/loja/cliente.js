@@ -1,4 +1,4 @@
-// A Loja do app, o lado do cliente: "Comprar material", a loja e o estoque dela, "Comprar esta lista" (orçamento,
+// A Loja do app, o lado do cliente: a Loja do app, a loja e o estoque dela, "Comprar esta lista" (orçamento,
 // lista de material, material do mês, pedidos em aberto), o carrinho com "Fechar" (Pix e/ou saldo de Tijolos do app
 // comprados), "Meus pedidos na loja" e o pedido com a linha do tempo, o "Recebi" e o aviso de problema.
 // Tudo em DEMONSTRAÇÃO (js/servicos/loja.js). Ao receber, a compra entra na obra (coleção 'compras').
@@ -9,8 +9,10 @@ import * as permissoes from '../../permissoes.js';
 import * as servico from '../../servicos/loja.js';
 import * as regras from '../../nucleo/loja.js';
 import { mesDaTabelaDaObra } from '../../nucleo/orcamento.js';
-import { html, botao, vazio, nota, secao, lista, campo, aviso, perguntar, confirmar, numero, acaoPrincipal, cartao } from '../../ui.js';
+import { html, botao, vazio, nota, secao, lista, campo, aviso, perguntar, confirmar, numero, acaoPrincipal, cartao, icone, escolherArquivo, reduzirImagem } from '../../ui.js';
+import { somarDias, formatarDiaCurto, ehDia } from '../../nucleo/datas.js';
 import { obraAtual } from '../inicio/obra-atual.js';
+import { marcarPedidoVisto } from '../inicio/lembretes.js';
 import {
   ROTAS, FONTES, base, preco, tijolos, recadoDaDemonstracao, seloDeExemplo, seloDePiloto, etiquetaDaSituacao, linhaDoTempo, itensDoPedido,
   contasDoPedido, rotaDaLoja, rotaDoPedido, rotaDaLista, formularioDoAjuste, quantidadesDoAjuste, TEXTO_DO_MOTIVO,
@@ -32,6 +34,16 @@ export function buscarPelaBarra(frase) {
   buscaPendente = /\blista\b/.test(t) ? '' : t.slice(0, 60);
 }
 
+/**
+ * "Chega até 15/12" (rodada 2: a data de entrega que não bate): o dia de hoje (ou o do pedido) mais o prazo da loja.
+ * Só um dia do calendário, sem hora: a loja confirma no pedido.
+ */
+export function chegaAte(prazoDias, desde) {
+  const dia = ehDia(desde) ? desde : tempo.diaLocal(desde || undefined);
+  const prazo = Number.isFinite(Number(prazoDias)) ? Math.max(0, Math.round(Number(prazoDias))) : 1;
+  return formatarDiaCurto(somarDias(dia, prazo));
+}
+
 function conta(ctx) {
   return ctx.conta ? ctx.conta.id : null;
 }
@@ -41,13 +53,58 @@ function semConta() {
 }
 
 function linhaDoSaldo(s, valor) {
-  return html`<p class="mudo pequeno" data-saldo-da-loja="${s.pagaLoja}">Saldo que paga loja: <strong>${tijolos(s.pagaLoja, valor)}</strong>.${s.naoPaga ? ` Grátis do mês e brinde: ${regras.textoDeTijolos(s.naoPaga)}, para usar no app (não pagam loja).` : ''}</p>`;
+  // Revisão de uso (rodada 2, item 11): uma frase só; o porquê da diferença para o saldo do topo fica no "Por quê?".
+  return html`<div class="loja-saldo" data-saldo-da-loja="${s.pagaLoja}"><p>Você tem <strong>${tijolos(s.pagaLoja, valor)}</strong> para a loja.</p>${s.naoPaga ? html`<details class="loja-saldo-porque"><summary>Por que é diferente do saldo do topo?</summary><p class="mudo pequeno">Os ${regras.textoDeTijolos(s.naoPaga)} grátis do mês e de brinde são para usar no app. Só os comprados pagam a loja.</p></details>` : ''}</div>`;
+}
+
+// O carrinho de agora, para as linhas dos produtos mostrarem "– 1 +" no lugar de "Pôr no carrinho".
+let noCarrinho = new Map();
+
+function lembrarCarrinho(contaId) {
+  noCarrinho = new Map(contaId ? servico.carrinho(contaId).linhas.map((l) => [`${l.loja}|${l.item}`, l.quantidade]) : []);
 }
 
 function botaoPor(lojaId, item) {
   if (item.acabou || !(item.quantidade > 0)) return html`<span class="mudo pequeno" data-acabou>acabou</span>`;
   if (soVer) return '';
+  const q = noCarrinho.get(`${lojaId}|${item.id}`);
+  // Revisão de uso (rodada 2, item 5): depois do primeiro toque, o botão vira "– quantidade +".
+  if (q > 0) {
+    return html`<div class="loja-passo" role="group" aria-label="Quantidade de ${item.nome} no carrinho" data-passo-do-carrinho="${item.id}">
+      <button type="button" class="loja-passo-botao" data-acao="carrinho-menos" data-loja="${lojaId}" data-item="${item.id}" aria-label="Um a menos">${icone('menos')}</button>
+      <output class="loja-passo-valor" data-quantidade-no-carrinho>${numero(q)}</output>
+      <button type="button" class="loja-passo-botao" data-acao="carrinho-mais" data-loja="${lojaId}" data-item="${item.id}" aria-label="Um a mais">${icone('mais')}</button>
+    </div>`;
+  }
   return botao({ rotulo: 'Pôr no carrinho', acao: 'por', tipo: 'secundario', dados: { loja: lojaId, item: item.id } });
+}
+
+/**
+ * A barra do carrinho, grudada embaixo nas telas da Loja (revisão de uso, rodada 2, item 5): quantos itens, o total e
+ * "Ver carrinho". Só aparece com alguma coisa no carrinho.
+ */
+async function barraDoCarrinho(contaId, valor) {
+  if (!contaId || soVer) return '';
+  const linhas = servico.carrinho(contaId).linhas;
+  if (!linhas.length) return '';
+  const montado = await servico.carrinhoMontado(contaId, 'retirada');
+  const total = montado.partes.reduce((t, p) => t + p.contas.itens, 0);
+  const n = linhas.length;
+  return html`<a class="loja-barra-carrinho" href="#${ROTAS.carrinho}" data-barra-do-carrinho="${n}">
+    ${icone('sacolaDeCompras')}
+    <span class="loja-barra-texto"><strong>Carrinho · ${n} ${n === 1 ? 'item' : 'itens'}</strong><span>${regras.textoDeTijolos(Math.round(regras.precoEmTijolos(total, valor)))}</span></span>
+    <span class="loja-barra-ver">Ver carrinho</span>
+  </a>`;
+}
+
+/** As ações do "– 1 +" das linhas dos produtos. */
+function acoesDoPasso(ctx, contaId) {
+  const mudar = (el, delta) => {
+    const atual = noCarrinho.get(`${el.dataset.loja}|${el.dataset.item}`) || 0;
+    servico.quantidadeNoCarrinho(contaId, el.dataset.loja, el.dataset.item, Math.max(0, Math.round((atual + delta) * 100) / 100));
+    ctx.atualizar();
+  };
+  return { 'carrinho-menos': (el) => mudar(el, -1), 'carrinho-mais': (el) => mudar(el, 1) };
 }
 
 function linhaDoProduto(loja, item, valor) {
@@ -71,12 +128,12 @@ async function cidadeDaPessoa() {
 function acaoPor(ctx, contaId, extra = {}) {
   return async (el) => {
     servico.porNoCarrinho(contaId, [{ loja: el.dataset.loja, item: el.dataset.item, quantidade: 1 }], extra);
-    aviso('Foi para o carrinho.', { tipo: 'ok' });
+    aviso('Foi para o carrinho.', { tipo: 'ok', acao: { rotulo: 'Ver carrinho', fn: () => ctx.ir(ROTAS.carrinho) } });
     ctx.atualizar();
   };
 }
 
-/** 'loja': Comprar material. */
+/** 'loja': a Loja do app. O carrinho tem uma porta só: a barra grudada embaixo (rodada 2), com alguma coisa nele. */
 export async function renderLoja(ctx) {
   const contaId = conta(ctx);
   if (!contaId) return semConta();
@@ -92,7 +149,9 @@ export async function renderLoja(ctx) {
     return todas.flatMap((l) => (l.itens || []).filter((i) => palavras.every((p) => regras.normalizarTexto(i.nome).includes(p.length > 4 && p.endsWith('s') ? p.slice(0, -1) : p))).map((i) => ({ loja: l, item: i })))
       .sort((a, b) => a.item.preco - b.item.preco).slice(0, 30);
   };
-  const carrinho = servico.carrinho(contaId);
+  soVer = false;
+  lembrarCarrinho(contaId);
+  const barra = await barraDoCarrinho(contaId, valor);
   const resultadoHtml = (texto) => {
     if (!texto) return '';
     const achados = achar(texto);
@@ -123,10 +182,10 @@ export async function renderLoja(ctx) {
       dados: { loja: l.id },
     }))) : html`<p class="mudo">Nenhuma loja nesta cidade ainda.</p>`)}
     <div class="pilha-p">
-      ${botao({ rotulo: `Carrinho (${carrinho.linhas.length})`, href: `#${ROTAS.carrinho}`, tipo: 'secundario', icone: 'sacolaDeCompras', largo: true })}
       ${botao({ rotulo: 'Meus pedidos na loja', href: `#${ROTAS.pedidos}`, tipo: 'texto', icone: 'caixaComEtiqueta', largo: true })}
     </div>
     ${entradaDoLojista()}
+    ${barra}
   </div>`);
   ctx.acoes({
     buscar: (_form, _e, v) => {
@@ -134,6 +193,7 @@ export async function renderLoja(ctx) {
       if (alvo) alvo.innerHTML = resultadoHtml(String(v.busca || '').slice(0, 60)).toString();
     },
     por: acaoPor(ctx, contaId),
+    ...acoesDoPasso(ctx, contaId),
   });
   return undefined;
 }
@@ -147,6 +207,8 @@ export async function renderVerLoja(ctx, id) {
   const [{ config, valor }, loja] = await Promise.all([base(), servico.loja(id)]);
   if (!loja) return vazio({ icone: 'deposito', titulo: 'Loja não encontrada', acoes: botao({ rotulo: 'Ver as lojas', href: `#${ROTAS.loja}` }) });
   ctx.titulo(loja.nome);
+  lembrarCarrinho(contaId);
+  const barra = await barraDoCarrinho(contaId, valor);
   const porCategoria = Array.isArray(loja.secoes) && loja.secoes.length
     ? loja.secoes.map((c) => ({ c, itens: (loja.itens || []).filter((i) => i.secao === c.id) })).filter((g) => g.itens.length)
     : regras.CATEGORIAS.map((c) => ({ c, itens: (loja.itens || []).filter((i) => i.categoria === c.id) })).filter((g) => g.itens.length);
@@ -160,13 +222,14 @@ export async function renderVerLoja(ctx, id) {
       <p>${loja.entrega && loja.entrega.propria ? `Entrega própria${loja.entrega.raioKm ? ` até ${numero(loja.entrega.raioKm)} km` : ''}${loja.entrega.bairros && loja.entrega.bairros.length ? ` (${loja.entrega.bairros.join(', ')})` : ''}, em ${loja.prazoDias} dia(s).` : 'Não entrega.'} ${loja.retirada ? 'Dá para retirar na loja.' : ''}</p>
       <p>Frete: ${loja.frete ? regras.textoDoPreco(loja.frete, valor) : 'sem frete'}. ${loja.pedidoMinimo ? `Pedido mínimo: ${regras.textoDoPreco(loja.pedidoMinimo, valor)}.` : ''}</p>
     </div>
-    ${loja.fotos && loja.fotos.length ? secao('Conheça a loja', fotosDaLoja(loja)) : ''}
     ${comAbas ? html`<nav class="loja-abas" aria-label="Seções da loja" data-abas>${porCategoria.map((g) => html`<button type="button" class="loja-aba" data-acao="ir-secao" data-secao="${g.c.id}">${g.c.nome} <span class="mudo">${g.itens.length}</span></button>`)}</nav>` : ''}
     ${porCategoria.length ? porCategoria.map((g) => html`<div data-secao-da-loja="${g.c.id}">${secao(g.c.nome, html`${g.c.foto ? html`<figure class="loja-foto loja-foto-secao"><img src="${g.c.foto.src}" alt="${g.c.foto.texto || ''}" loading="lazy"><figcaption class="mudo pequeno">${g.c.foto.texto || ''}</figcaption></figure>` : ''}<ul class="loja-produtos">${g.itens.map((i) => linhaDoProduto(null, { ...i, loja: loja.id }, valor))}</ul>`)}</div>`) : html`<p class="mudo">Esta loja ainda não pôs o estoque.</p>`}
-    ${doPainel ? '' : botao({ rotulo: 'Ver o carrinho', href: `#${ROTAS.carrinho}`, tipo: 'secundario', icone: 'sacolaDeCompras', largo: true })}
+    ${loja.fotos && loja.fotos.length ? secao('Conheça a loja', fotosDaLoja(loja)) : ''}
+    ${barra}
   </div>`);
   ctx.acoes({
     por: acaoPor(ctx, contaId),
+    ...acoesDoPasso(ctx, contaId),
     'ir-secao': (el) => { const alvo = ctx.raiz.querySelector(`[data-secao-da-loja="${el.dataset.secao}"]`); if (alvo) alvo.scrollIntoView({ block: 'start' }); },
   });
   return undefined;
@@ -179,7 +242,7 @@ export async function renderProduto(ctx, lojaId, itemId) {
   if (!contaId && !doPainel) return semConta();
   const [{ config, valor }, loja] = await Promise.all([base(), servico.loja(lojaId)]);
   const item = loja && (loja.itens || []).find((i) => i.id === itemId);
-  if (!loja || !item) return vazio({ icone: 'deposito', titulo: 'Produto não encontrado', acoes: botao({ rotulo: 'Comprar material', href: `#${ROTAS.loja}` }) });
+  if (!loja || !item) return vazio({ icone: 'deposito', titulo: 'Produto não encontrado', acoes: botao({ rotulo: 'Ir para a Loja do app', href: `#${ROTAS.loja}` }) });
   ctx.titulo(item.nome);
   const temEstoque = !item.acabou && item.quantidade > 0;
   ctx.mostrar(html`<div class="pilha loja" data-produto-ver="${item.id}">
@@ -241,7 +304,7 @@ async function linhasDaFonte(obraId, fonte) {
 export async function renderLista(ctx, obraId, fonte) {
   const contaId = conta(ctx);
   if (!contaId) return semConta();
-  if (!Object.hasOwn(FONTES, fonte)) return vazio({ icone: 'caderneta', titulo: 'Lista não encontrada', acoes: botao({ rotulo: 'Comprar material', href: `#${ROTAS.loja}` }) });
+  if (!Object.hasOwn(FONTES, fonte)) return vazio({ icone: 'caderneta', titulo: 'Lista não encontrada', acoes: botao({ rotulo: 'Ir para a Loja do app', href: `#${ROTAS.loja}` }) });
   const perm = await permissoes.contexto(obraId).catch(() => null);
   if (!perm || !perm.obra || !perm.atuante) return vazio({ icone: 'caderneta', titulo: 'Obra não encontrada', texto: 'Abra a obra e tente de novo.' });
   const obra = perm.obra;
@@ -249,7 +312,7 @@ export async function renderLista(ctx, obraId, fonte) {
   const [linhas, lojas] = await Promise.all([linhasDaFonte(obraId, fonte), servico.lojas({ cidade: obra.cidade, uf: obra.uf })]);
   ctx.titulo(`Comprar: ${FONTES[fonte]}`);
   if (!linhas.length) {
-    return html`<div class="pilha loja">${recadoDaDemonstracao(config)}${vazio({ icone: 'caderneta', titulo: 'Nada para comprar nesta lista', texto: 'Quando a obra tiver material na lista, ele aparece aqui.', acoes: botao({ rotulo: 'Comprar material', href: `#${ROTAS.loja}`, tipo: 'secundario' }) })}</div>`;
+    return html`<div class="pilha loja">${recadoDaDemonstracao(config)}${vazio({ icone: 'caderneta', titulo: 'Nada para comprar nesta lista', texto: 'Quando a obra tiver material na lista, ele aparece aqui.', acoes: botao({ rotulo: 'Ir para a Loja do app', href: `#${ROTAS.loja}`, tipo: 'secundario' }) })}</div>`;
   }
   const casamento = regras.casarLista(linhas, lojas.map((l) => ({ loja: l, itens: l.itens })));
   const divisao = regras.dividirEntreLojas(casamento);
@@ -293,8 +356,12 @@ export async function renderCarrinho(ctx) {
   let tipo = 'entrega';
   let montado = await servico.carrinhoMontado(contaId, tipo);
   const s = await servico.saldo(contaId);
+  // O endereço da obra já vem no campo (revisão de uso, rodada 2, item 10); a pessoa muda se for outro lugar.
+  const { obra: daObra } = await cidadeDaPessoa();
+  const enderecoDaObra = daObra && daObra.endereco
+    ? [daObra.endereco, daObra.cidade ? `${daObra.cidade}${daObra.uf ? ` - ${daObra.uf}` : ''}` : ''].filter(Boolean).join(', ').slice(0, 300) : '';
   if (!montado.partes.length) {
-    return html`<div class="pilha loja">${recadoDaDemonstracao(config)}${vazio({ icone: 'sacolaDeCompras', titulo: 'O carrinho está vazio', texto: 'Procure o material ou compre a lista da obra.', acoes: botao({ rotulo: 'Comprar material', href: `#${ROTAS.loja}` }) })}</div>`;
+    return html`<div class="pilha loja">${recadoDaDemonstracao(config)}${vazio({ icone: 'sacolaDeCompras', titulo: 'O carrinho está vazio', texto: 'Procure o material ou compre a lista da obra.', acoes: botao({ rotulo: 'Ir para a Loja do app', href: `#${ROTAS.loja}` }) })}</div>`;
   }
   const chave = montado.chave;
   const todasEntregam = () => montado.partes.every((p) => p.loja.entrega && p.loja.entrega.propria);
@@ -323,7 +390,7 @@ export async function renderCarrinho(ctx) {
       <p class="lado entre"><span class="mudo">Frete</span><span>${p.contas.frete ? regras.textoDoPreco(p.contas.frete, valor) : 'sem frete'}</span></p>
       <p class="lado entre"><strong>Total</strong><strong data-total-da-loja="${p.loja.id}">${regras.textoDoPreco(p.contas.total, valor)}</strong></p>
       ${p.contas.abaixoDoMinimo ? html`<p class="campo-erro">Pedido mínimo desta loja: faltam ${regras.textoDoPreco(p.contas.falta, valor)}.</p>` : ''}
-      <p class="mudo pequeno">Prazo: ${p.loja.prazoDias} dia(s).</p>
+      <p class="mudo pequeno" data-chega-ate="${p.loja.id}">Chega até ${chegaAte(p.loja.prazoDias, tempo.diaLocal())} (prazo da loja: ${p.loja.prazoDias} dia(s)).</p>
     </div>`,
   });
   ctx.mostrar(html`<div class="pilha loja" data-carrinho="${chave}">
@@ -336,12 +403,12 @@ export async function renderCarrinho(ctx) {
         <label class="campo campo-marca"><input type="radio" name="tipo" value="retirada" data-mudou="tipo"${todasEntregam() ? '' : ' checked'}><span>Retirar na loja</span></label>
       </fieldset>
       <div data-parte="endereco"${todasEntregam() ? '' : ' hidden'}>
-        ${campo({ nome: 'endereco', rotulo: 'Endereço da entrega', completar: 'street-address', dica: 'Vai só para a loja deste pedido.' })}
+        ${campo({ nome: 'endereco', rotulo: 'Endereço da entrega', completar: 'street-address', valor: enderecoDaObra, dica: enderecoDaObra ? 'O da obra. Mude se for outro lugar.' : 'Vai só para a loja deste pedido.' })}
+        <p class="campo-erro" data-erro-do-endereco role="alert" hidden>Escreva o endereço da entrega.</p>
       </div>
       <fieldset class="pilha-p">
         <legend class="campo-rotulo">Como paga</legend>
         ${linhaDoSaldo(s, valor)}
-        <p class="mudo pequeno">${config.textos && config.textos.soComprados}</p>
         ${campo({ nome: 'tijolos', rotulo: `Tijolos do saldo para usar (até ${numero(maximo, 0)})`, tipo: 'number', modo: 'numeric', valor: String(maximo) })}
         <div class="lado">
           ${botao({ rotulo: 'Usar o saldo que dá', acao: 'saldo-tudo', tipo: 'texto' })}
@@ -386,6 +453,19 @@ export async function renderCarrinho(ctx) {
       const bruto = String(v.tijolos || '').trim();
       const quer = bruto === '' ? 'nada' : Number(bruto);
       const r = await servico.fechar(contaId, { chave, entrega: { tipo: v.tipo === 'retirada' ? 'retirada' : 'entrega', endereco: v.endereco }, tijolos: quer });
+      const campoEndereco = ctx.raiz.querySelector('input[name="endereco"]');
+      const erroDoEndereco = ctx.raiz.querySelector('[data-erro-do-endereco]');
+      if (campoEndereco) campoEndereco.removeAttribute('aria-invalid');
+      if (erroDoEndereco) erroDoEndereco.hidden = true;
+      if (!r.ok && r.motivo === 'endereco' && campoEndereco) {
+        // O erro fica junto do campo, que ganha a borda vermelha e o cursor (revisão de uso, rodada 2, item 10).
+        campoEndereco.setAttribute('aria-invalid', 'true');
+        if (erroDoEndereco) erroDoEndereco.hidden = false;
+        erro.hidden = true;
+        campoEndereco.scrollIntoView({ block: 'center' });
+        campoEndereco.focus({ preventScroll: true });
+        return;
+      }
       if (!r.ok) {
         erro.textContent = r.motivo === 'quantidade' ? TEXTO_DO_MOTIVO.quantidadeTijolos : (TEXTO_DO_MOTIVO[r.motivo] || 'Não deu para fechar. Tente de novo.');
         erro.hidden = false;
@@ -416,7 +496,7 @@ export async function renderPedidos(ctx) {
       icone: 'caixaComEtiqueta',
       href: `#${rotaDoPedido(p.id)}`,
       dados: { pedido: p.id },
-    }))) : vazio({ icone: 'caixaComEtiqueta', titulo: 'Nenhum pedido na loja ainda', acoes: botao({ rotulo: 'Comprar material', href: `#${ROTAS.loja}` }) })}
+    }))) : vazio({ icone: 'caixaComEtiqueta', titulo: 'Nenhum pedido na loja ainda', acoes: botao({ rotulo: 'Ir para a Loja do app', href: `#${ROTAS.loja}` }) })}
   </div>`;
 }
 
@@ -451,6 +531,8 @@ export async function renderPedido(ctx, id) {
   const pedido = servico.pedido(id);
   if (!pedido || pedido.conta !== contaId) return vazio({ icone: 'caixaComEtiqueta', titulo: 'Pedido não encontrado', acoes: botao({ rotulo: 'Meus pedidos na loja', href: `#${ROTAS.pedidos}` }) });
   ctx.titulo(pedido.lojaNome);
+  // Aberto, o pedido sai da linha "o pedido mudou" da tela inicial até mudar de novo (rodada 2).
+  marcarPedidoVisto(pedido);
   const acoes = regras.acoesPossiveis(pedido, 'cliente');
   const principal = acoes.includes('recebi') ? 'recebi' : (acoes.includes('aceitar') ? 'aceitar' : null);
   ctx.mostrar(html`<div class="pilha loja" data-pedido-cliente="${pedido.id}">
@@ -458,9 +540,12 @@ export async function renderPedido(ctx, id) {
     <p class="lado entre">${etiquetaDaSituacao(pedido)}${pedido.lojaExemplo ? seloDeExemplo() : ''}</p>
     ${pedido.situacao === 'ajustado' ? nota({ tipo: 'alerta', texto: 'A loja não tem tudo e mudou a quantidade. Aceite o total novo (a diferença volta) ou cancele (tudo volta).' }) : ''}
     ${pedido.problema && pedido.problema.situacao === 'aberto' ? nota({ tipo: 'alerta', titulo: 'Problema avisado.', texto: html`${pedido.problema.texto} A loja foi avisada; o repasse a ela fica parado até resolver.` }) : ''}
+    ${pedido.problema && Array.isArray(pedido.problema.fotos) && pedido.problema.fotos.length ? html`<div class="loja-fotos-do-problema" data-fotos-do-problema="${pedido.problema.fotos.length}">${pedido.problema.fotos.map((id) => html`<img alt="Foto do problema" data-foto-do-problema="${id}">`)}</div>` : ''}
     ${secao('Itens', itensDoPedido(pedido, valor))}
     ${contasDoPedido(pedido, valor)}
     <p class="mudo pequeno">${pedido.entrega.tipo === 'entrega' ? html`Entrega em: ${pedido.entrega.endereco}` : 'Retirar na loja.'}</p>
+    ${pedido.entrega.tipo === 'entrega' && ['novo', 'ajustado', 'confirmado', 'separando', 'saiu'].includes(pedido.situacao)
+    ? html`<p data-chega-ate-pedido><strong>Chega até ${chegaAte(pedido.prazoDias, pedido.criadoEm)}</strong> <span class="mudo pequeno">(prazo da loja: ${pedido.prazoDias ?? 1} dia(s))</span></p>` : ''}
     ${pedido.compraNaObra ? nota({ tipo: 'ok', texto: 'A compra entrou na obra, em Compras.' }) : ''}
     ${pedido.brinde ? html`<p class="mudo pequeno" data-brinde="${pedido.brinde}">Brinde: ${regras.textoDeTijolos(pedido.brinde)} para usar no app (não pagam loja).</p>` : ''}
     ${secao('Andamento', linhaDoTempo(pedido))}
@@ -470,6 +555,17 @@ export async function renderPedido(ctx, id) {
       ${acoes.filter((a) => a !== principal).map((a) => botao({ rotulo: regras.NOMES_DAS_ACOES[a], acao: 'cliente-faz', dados: { faz: a }, tipo: a === 'cancelar' ? 'perigo' : 'secundario', largo: true }))}
     </div>
   </div>`);
+  // As fotos do problema, lidas do aparelho depois de desenhar.
+  const enderecos = [];
+  ctx.aoSair(() => { for (const u of enderecos) URL.revokeObjectURL(u); });
+  for (const img of ctx.raiz.querySelectorAll('img[data-foto-do-problema]')) {
+    dados.lerArquivo(img.dataset.fotoDoProblema).then((blob) => {
+      if (!blob || !img.isConnected) return;
+      const u = URL.createObjectURL(blob);
+      enderecos.push(u);
+      img.src = u;
+    }).catch(() => {});
+  }
   const agir = async (acao, quem, extra = {}) => {
     const r = await servico.agir(pedido.id, acao, { quem, ...extra, quemId: contaId, quemNome: ctx.conta.nome || '', registrarNaObra });
     if (!r.ok) {
@@ -484,10 +580,25 @@ export async function renderPedido(ctx, id) {
     'cliente-faz': async (el) => {
       const acao = el.dataset.faz;
       if (acao === 'problema') {
-        const texto = await perguntar({ titulo: 'Avisar um problema', rotulo: 'O que aconteceu?', tipo: 'textarea', linhas: 3, sim: 'Avisar a loja' });
-        if (texto) await agir('problema', 'cliente', { texto });
+        const texto = await perguntar({ titulo: 'Avisar um problema', rotulo: 'O que aconteceu?', tipo: 'textarea', linhas: 3, sim: 'Continuar' });
+        if (!texto) return;
+        // Até 3 fotos (rodada 2): a foto é a prova do que chegou quebrado ou faltando. Ficam neste aparelho.
+        const fotos = [];
+        if (await confirmar({ titulo: 'Pôr fotos do problema?', texto: `Até ${regras.FOTOS_DO_PROBLEMA} fotos ajudam a loja a resolver.`, sim: 'Escolher fotos', nao: 'Avisar sem foto' })) {
+          const escolha = await escolherArquivo({ aceita: 'image/*', varios: true });
+          const arquivos = (Array.isArray(escolha) ? escolha : [escolha]).filter((a) => a && /^image\//.test(a.type || ''));
+          if (arquivos.length > regras.FOTOS_DO_PROBLEMA) aviso(`Vão só as ${regras.FOTOS_DO_PROBLEMA} primeiras fotos.`, { tipo: 'info' });
+          for (const arquivo of arquivos.slice(0, regras.FOTOS_DO_PROBLEMA)) fotos.push(await dados.gravarArquivo(await reduzirImagem(arquivo), { nome: 'problema-na-loja' }));
+        }
+        await agir('problema', 'cliente', { texto, fotos });
         return;
       }
+      if (acao === 'recebi' && !(await confirmar({
+        titulo: 'Conferiu a quantidade e se nada veio quebrado?',
+        texto: 'Depois do "Recebi", o pagamento vai para a loja. Se faltou ou quebrou, volte e use "Avisar um problema".',
+        sim: 'Conferi, recebi',
+        nao: 'Voltar',
+      }))) return;
       if (acao === 'cancelar' && !(await confirmar({ titulo: 'Cancelar o pedido?', texto: 'Tudo o que foi pago volta.', sim: 'Cancelar o pedido', nao: 'Voltar', perigo: true }))) return;
       await agir(acao, 'cliente');
     },

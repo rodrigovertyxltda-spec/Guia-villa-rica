@@ -30,6 +30,8 @@ export const LIMITE_DE_MESES = 60;
 export const FUNCOES = Object.freeze({
   pedreiro: Object.freeze({ nome: 'Pedreiro', plural: 'Pedreiros', profissao: 'pedreiro', busca: 'pedreiro' }),
   servente: Object.freeze({ nome: 'Servente', plural: 'Serventes', profissao: 'ajudante', busca: 'servente' }),
+  // O ajudante do eletricista e do encanador (serviços avulsos)
+  ajudante: Object.freeze({ nome: 'Ajudante', plural: 'Ajudantes', profissao: 'ajudante', busca: 'ajudante' }),
   carpinteiro: Object.freeze({ nome: 'Carpinteiro', plural: 'Carpinteiros', profissao: 'carpinteiro', busca: 'carpinteiro' }),
   armador: Object.freeze({ nome: 'Armador', plural: 'Armadores', profissao: 'armador', busca: 'armador' }),
   eletricista: Object.freeze({ nome: 'Eletricista', plural: 'Eletricistas', profissao: 'eletricista', busca: 'eletricista' }),
@@ -38,6 +40,7 @@ export const FUNCOES = Object.freeze({
   pintor: Object.freeze({ nome: 'Pintor', plural: 'Pintores', profissao: 'pintor', busca: 'pintor' }),
   instalador: Object.freeze({ nome: 'Instalador de forro, calha e esquadria', plural: 'Instaladores de forro, calha e esquadria', profissao: 'esquadrias', busca: 'esquadria' }),
   serralheiro: Object.freeze({ nome: 'Serralheiro', plural: 'Serralheiros', profissao: 'serralheiro', busca: 'serralheiro' }),
+  vidraceiro: Object.freeze({ nome: 'Vidraceiro', plural: 'Vidraceiros', profissao: 'vidraceiro', busca: 'vidraceiro' }),
   cerqueiro: Object.freeze({ nome: 'Cerqueiro', plural: 'Cerqueiros', profissao: 'cerqueiro', busca: 'cerqueiro' }),
   jardineiro: Object.freeze({ nome: 'Jardineiro', plural: 'Jardineiros', profissao: 'jardineiro', busca: 'jardineiro' }),
 });
@@ -421,8 +424,9 @@ const PALAVRAS_DA_FUNCAO = Object.freeze([
   [/\b(encanador(es|a)?|bombeir[oa]s?( hidraulicos?)?|hidraulic[oa]s?)\b/, 'encanador'],
   [/\b(azulejistas?|assentador(es|a)?|ladrilheir[oa]s?|porcelanateir[oa]s?)\b/, 'azulejista'],
   [/\b(pintor(es|a)?)\b/, 'pintor'],
-  [/\b(instalador(es|a)?|gesseir[oa]s?|forrador(es)?|calheir[oa]s?|vidraceir[oa]s?)\b/, 'instalador'],
+  [/\b(instalador(es|a)?|gesseir[oa]s?|forrador(es)?|calheir[oa]s?)\b/, 'instalador'],
   [/\b(serralheir[oa]s?|soldador(es)?|montador(es)?)\b/, 'serralheiro'],
+  [/\b(vidraceir[oa]s?)\b/, 'vidraceiro'],
   [/\b(cerqueir[oa]s?)\b/, 'cerqueiro'],
   [/\b(jardineir[oa]s?|paisagistas?)\b/, 'jardineiro'],
 ]);
@@ -496,7 +500,7 @@ const NUMEROS_ESCRITOS = Object.freeze({
   onze: 11, doze: 12, meio: 0.5,
 });
 const PALAVRA_DE_FUNCAO = '(pedreir[oa]s?|serventes?|ajudantes?|peoes|peao|carpinteir[oa]s?|armador(?:es)?|eletricistas?|encanador(?:es)?|'
-  + 'bombeir[oa]s?|azulejistas?|assentador(?:es)?|pintor(?:es)?|instalador(?:es)?|gesseir[oa]s?|serralheir[oa]s?|cerqueir[oa]s?|jardineir[oa]s?)';
+  + 'bombeir[oa]s?|azulejistas?|assentador(?:es)?|pintor(?:es)?|instalador(?:es)?|gesseir[oa]s?|serralheir[oa]s?|vidraceir[oa]s?|cerqueir[oa]s?|jardineir[oa]s?)';
 const NUMERO = '(\\d+(?:[.,]\\d+)?|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)';
 const lerNumero = (t) => (Object.hasOwn(NUMEROS_ESCRITOS, t) ? NUMEROS_ESCRITOS[t] : Number(String(t).replace(',', '.')));
 

@@ -137,6 +137,18 @@ import { lerQuantidade, formatarQuantidade } from './dinheiro.js';
 export const TIPOS_COM_MODELO = Object.freeze([
   'casa-terrea', 'sobrado', 'reforma-banheiro', 'muro', 'cobertura', 'galpao', 'cerca', 'curral',
   'reforma-cozinha', 'ampliacao', 'laje', 'calcada', 'piscina', 'fossa', 'area-gourmet', 'garagem',
+  'predio', 'apartamento-reforma', 'apartamento-acabamento', 'chale',
+  'serralheria-portao', 'serralheria-grade', 'serralheria-guarda-corpo', 'serralheria-cobertura',
+  'serralheria-mezanino', 'serralheria-escada', 'serralheria-alambrado', 'esquadria-janela',
+  'esquadria-porta',
+  'vidro-box', 'vidro-espelho', 'vidro-sacada', 'vidro-sob-medida',
+  // Serviços avulsos de eletricista e de encanador (só o serviço, sem a casa inteira; pedido do dono, 12/12/2026).
+  'eletricista-instalacao', 'eletricista-fiacao', 'eletricista-pontos', 'eletricista-quadro', 'eletricista-entrada',
+  'eletricista-chuveiro', 'eletricista-aterramento', 'eletricista-spots', 'eletricista-fita-led',
+  'eletricista-ventilador', 'eletricista-ar', 'eletricista-carro', 'eletricista-infra', 'encanador-pontos',
+  'encanador-esgoto', 'encanador-tubulacao', 'encanador-caixa-dagua', 'encanador-aquecedor', 'encanador-solar',
+  'encanador-vaso', 'encanador-pia', 'encanador-tanque', 'encanador-torneira', 'encanador-vazamento',
+  'encanador-caixa-gordura', 'encanador-bomba', 'encanador-gas',
 ]);
 
 /** Marca de todo índice e de todo modelo. */
@@ -402,7 +414,7 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
   {
     tipo: 'casa-terrea',
     nome: 'Casa térrea',
-    palavras: ['casa terrea', 'casa', 'residencia', 'moradia', 'chale', 'kitnet'],
+    palavras: ['casa terrea', 'casa', 'residencia', 'moradia', 'kitnet'],
     obrigatorios: ['area'],
     metrosSoltos: 'area',
     perguntas: [
@@ -601,6 +613,477 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
     },
     partes: ['vagas', 'comodo'],
   },
+  {
+    tipo: 'predio',
+    nome: 'Prédio de apartamentos',
+    palavras: [
+      'predio', 'edificio', 'predinho', 'predio residencial', 'edificio residencial', 'predio de apartamentos', 'edificio de apartamentos',
+    ],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [
+      { campo: 'area', texto: 'Qual é a área construída do prédio, somando todos os andares, em m²?' },
+      { campo: 'pavimentos', texto: 'Quantos andares, contando o térreo?' },
+    ],
+    medidas: {
+      terreno: { largura: 'terrenoLargura', comprimento: 'terrenoComprimento', area: 'terrenoArea' },
+      construcao: { largura: 'construcaoLargura', comprimento: 'construcaoComprimento', area: 'area', andares: 'pavimentos' },
+      parSozinho: 'construcao',
+    },
+    partes: ['garagemTerreo', 'elevador'],
+  },
+  {
+    tipo: 'apartamento-reforma',
+    nome: 'Reforma de apartamento',
+    palavras: [
+      'reforma de apartamento', 'reforma do apartamento', 'reforma no apartamento', 'reforma apartamento', 'reformar apartamento', 'reformar o apartamento', 'reformar meu apartamento', 'reformar um apartamento', 'reforma de apto', 'reformar apto', 'apartamento', 'apto',
+    ],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [
+      { campo: 'area', texto: 'Qual é a área do apartamento, em m²?' },
+      { campo: 'quartos', texto: 'Quantos quartos?' },
+    ],
+  },
+  {
+    tipo: 'apartamento-acabamento',
+    nome: 'Acabamento de apartamento novo',
+    palavras: [
+      'acabamento de apartamento', 'acabamento do apartamento', 'acabamento no apartamento', 'apartamento novo', 'apartamento na planta', 'apartamento no osso', 'apartamento no contrapiso', 'apartamento na entrega', 'acabamento de apto', 'apto novo', 'apto na planta',
+    ],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [
+      { campo: 'area', texto: 'Qual é a área do apartamento, em m²?' },
+      { campo: 'quartos', texto: 'Quantos quartos?' },
+    ],
+  },
+  {
+    tipo: 'chale',
+    nome: 'Chalé',
+    palavras: ['chale', 'cabana', 'casa a frame', 'a frame', 'chale alpino', 'chale de montanha'],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [
+      { campo: 'area', texto: 'Qual é a área do chão do chalé, em m²?' },
+      { campo: 'quartos', texto: 'Quantos quartos?' },
+    ],
+    medidas: {
+      terreno: { largura: 'terrenoLargura', comprimento: 'terrenoComprimento', area: 'terrenoArea' },
+      construcao: { largura: 'construcaoLargura', comprimento: 'construcaoComprimento', area: 'area' },
+      parSozinho: 'construcao',
+    },
+    partes: ['mezanino', 'madeira', 'metalico', 'vidro', 'varanda'],
+  },
+  // Serralheria e esquadrias (pedido do dono, 12/12/2026)
+  {
+    tipo: 'serralheria-portao',
+    nome: 'Portão',
+    palavras: [
+      'portao', 'portoes', 'portao de correr', 'portao de abrir', 'portao basculante', 'portao seccionado', 'portao de garagem', 'portao automatico', 'portao eletronico', 'portao social', 'portao de ferro', 'portao de aco', 'portao de aluminio', 'portao de grade', 'portao de chapa', 'portao deslizante', 'porta de enrolar', 'porta de aco de enrolar',
+    ],
+    obrigatorios: ['largura'],
+    metrosSoltos: 'largura',
+    par: ['largura', 'altura'],
+    parNaOrdem: true,
+    perguntas: [
+      { campo: 'largura', texto: 'Qual é a largura do portão, em metros?' },
+      { campo: 'altura', texto: 'E a altura, em metros?' },
+    ],
+    partes: ['modeloPortao', 'materialPortao', 'automatico'],
+    contavel: true,
+  },
+  {
+    tipo: 'serralheria-grade',
+    nome: 'Grade de janela e de proteção',
+    palavras: [
+      'grade', 'grade de janela', 'grade de protecao', 'grade de ferro', 'grade de porta', 'grade de seguranca', 'grade de aco', 'grade para janela',
+    ],
+    obrigatorios: ['largura'],
+    metrosSoltos: 'largura',
+    par: ['largura', 'altura'],
+    parNaOrdem: true,
+    perguntas: [
+      { campo: 'largura', texto: 'Qual é a largura de cada grade, em metros?' },
+      { campo: 'quantidade', texto: 'Quantas grades?' },
+    ],
+    partes: ['trabalhada'],
+    contavel: true,
+  },
+  {
+    tipo: 'serralheria-guarda-corpo',
+    nome: 'Guarda-corpo e corrimão',
+    palavras: [
+      'guarda-corpo', 'guarda corpo', 'guarda-corpos', 'corrimao', 'corrimoes', 'parapeito', 'grade de sacada', 'grade de varanda', 'guarda-corpo de escada', 'corrimao de escada', 'guarda corpo de sacada', 'guarda-corpo de sacada',
+    ],
+    obrigatorios: ['comprimento'],
+    metrosSoltos: 'comprimento',
+    perguntas: [
+      { campo: 'comprimento', texto: 'Quantos metros de guarda-corpo ou de corrimão?' },
+    ],
+    partes: ['soCorrimao', 'materialGc'],
+  },
+  {
+    tipo: 'serralheria-cobertura',
+    nome: 'Cobertura metálica (policarbonato ou telha)',
+    palavras: [
+      'cobertura metalica', 'cobertura de policarbonato', 'cobertura em policarbonato', 'policarbonato', 'telhado de policarbonato', 'cobertura de aco', 'cobertura de ferro', 'cobertura de telha metalica', 'toldo metalico', 'pergolado metalico', 'pergolado de ferro', 'cobertura de garagem metalica',
+    ],
+    obrigatorios: ['largura', 'comprimento'],
+    par: ['comprimento', 'largura'],
+    perguntas: [
+      { campo: 'largura', texto: 'Qual é a largura da cobertura, em metros?' },
+      { campo: 'comprimento', texto: 'E o comprimento, em metros?' },
+    ],
+    partes: ['telha', 'calha'],
+  },
+  {
+    tipo: 'serralheria-mezanino',
+    nome: 'Mezanino metálico',
+    palavras: [
+      'mezanino metalico', 'mezanino de ferro', 'mezanino de aco', 'estrutura de mezanino', 'mezanino em estrutura metalica', 'mezanino de loja',
+    ],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [
+      { campo: 'area', texto: 'Qual é a área do mezanino, em m²?' },
+    ],
+    partes: ['pisoMezanino', 'escada'],
+  },
+  {
+    tipo: 'serralheria-escada',
+    nome: 'Escada metálica',
+    palavras: [
+      'escada metalica', 'escada de ferro', 'escada de aco', 'escada caracol', 'escada helicoidal', 'escada marinheiro', 'escada de tubo',
+    ],
+    obrigatorios: ['altura'],
+    metrosSoltos: 'altura',
+    perguntas: [
+      { campo: 'altura', texto: 'Qual é a altura a vencer, do piso de baixo ao de cima, em metros?' },
+    ],
+    partes: ['caracol'],
+    contavel: true,
+  },
+  {
+    tipo: 'serralheria-alambrado',
+    nome: 'Alambrado (cerca de tela)',
+    palavras: [
+      'alambrado', 'cerca de tela', 'cerca de alambrado', 'tela de alambrado', 'tela galvanizada', 'alambrado de quadra',
+    ],
+    obrigatorios: ['comprimento'],
+    metrosSoltos: 'comprimento',
+    perguntas: [
+      { campo: 'comprimento', texto: 'Quantos metros de alambrado?' },
+      { campo: 'altura', texto: 'Qual é a altura da tela, em metros?' },
+    ],
+    partes: ['portao'],
+  },
+  {
+    tipo: 'esquadria-janela',
+    nome: 'Janelas',
+    palavras: [
+      'janela', 'janelas', 'esquadria', 'esquadrias', 'janela de aluminio', 'janela de correr', 'janela de abrir', 'janela basculante', 'vitro', 'vitro basculante', 'janela maxim-ar', 'janela maxim ar', 'maxim-ar', 'maxim ar', 'janela pivotante', 'janela camarao', 'janela veneziana', 'janela de madeira', 'janela de ferro', 'janela de pvc', 'janela de vidro temperado', 'janela de blindex', 'troca de janela', 'trocar janela', 'trocar a janela', 'trocar as janelas', 'colocar janela',
+    ],
+    obrigatorios: ['largura'],
+    metrosSoltos: 'largura',
+    par: ['largura', 'altura'],
+    parNaOrdem: true,
+    perguntas: [
+      { campo: 'largura', texto: 'Qual é a largura de cada janela, em metros?' },
+      { campo: 'quantidade', texto: 'Quantas janelas?' },
+    ],
+    partes: ['modeloJanela', 'materialEsq', 'troca'],
+    contavel: true,
+  },
+  {
+    tipo: 'esquadria-porta',
+    nome: 'Portas',
+    palavras: [
+      'porta', 'portas', 'porta de madeira', 'porta interna', 'porta externa', 'porta de entrada', 'porta de aluminio', 'porta de correr', 'porta camarao', 'porta sanfonada', 'porta pivotante', 'porta de vidro', 'porta de vidro temperado', 'porta de blindex', 'porta de ferro', 'porta de pvc', 'porta balcao', 'troca de porta', 'trocar porta', 'trocar a porta', 'trocar as portas', 'colocar porta',
+    ],
+    obrigatorios: ['quantidade'],
+    par: ['altura', 'largura'],
+    perguntas: [
+      { campo: 'quantidade', texto: 'Quantas portas?' },
+    ],
+    partes: ['modeloPorta', 'materialEsq', 'externa', 'troca'],
+    contavel: true,
+  },
+  // Vidraceiro (pedido do dono, 12/12/2026)
+  {
+    tipo: 'vidro-box',
+    nome: 'Box de banheiro',
+    palavras: [
+      'box', 'boxes', 'box de vidro', 'box de banheiro', 'box temperado', 'box de canto', 'box de correr', 'box de abrir', 'box blindex', 'box ate o teto', 'box de vidro temperado',
+    ],
+    obrigatorios: ['largura'],
+    metrosSoltos: 'largura',
+    perguntas: [
+      { campo: 'largura', texto: 'Qual é a largura do box, em metros?' },
+    ],
+    partes: ['modeloBox'],
+    contavel: true,
+  },
+  {
+    tipo: 'vidro-espelho',
+    nome: 'Espelho',
+    palavras: [
+      'espelho', 'espelhos', 'espelho de banheiro', 'espelho de parede', 'espelho sob medida', 'espelho bisote', 'espelho bisotado', 'espelho lapidado', 'parede de espelho', 'espelho de academia',
+    ],
+    obrigatorios: ['largura'],
+    metrosSoltos: 'largura',
+    par: ['largura', 'altura'],
+    parNaOrdem: true,
+    perguntas: [
+      { campo: 'largura', texto: 'Qual é a largura de cada espelho, em metros?' },
+    ],
+    partes: ['bisote'],
+    contavel: true,
+  },
+  {
+    tipo: 'vidro-sacada',
+    nome: 'Envidraçamento de sacada',
+    palavras: [
+      'envidracamento', 'envidracamento de sacada', 'envidracamento de varanda', 'sacada de vidro', 'fechamento de sacada', 'fechar a sacada', 'fechar sacada', 'fechamento de varanda', 'varanda de vidro', 'cortina de vidro', 'vidro retratil',
+    ],
+    obrigatorios: ['comprimento'],
+    metrosSoltos: 'comprimento',
+    perguntas: [
+      { campo: 'comprimento', texto: 'Quantos metros de sacada vão ser fechados?' },
+    ],
+    partes: ['vidroLaminado'],
+  },
+  {
+    tipo: 'vidro-sob-medida',
+    nome: 'Vidro sob medida',
+    palavras: [
+      'vidro', 'vidros', 'vidro sob medida', 'vidro temperado', 'vidro laminado', 'vidro comum', 'blindex', 'divisoria de vidro', 'parede de vidro', 'vitrine', 'vitrine de loja', 'tampo de vidro', 'prateleira de vidro', 'mesa de vidro', 'cobertura de vidro', 'telhado de vidro', 'pergolado de vidro', 'fachada de vidro', 'pele de vidro', 'vidracaria', 'servico de vidraceiro', 'vidraceiro',
+    ],
+    obrigatorios: ['largura', 'altura'],
+    metrosSoltos: 'largura',
+    par: ['largura', 'altura'],
+    parNaOrdem: true,
+    perguntas: [
+      { campo: 'largura', texto: 'Qual é a largura de cada peça de vidro, em metros?' },
+      { campo: 'altura', texto: 'E a altura (ou o fundo), em metros?' },
+    ],
+    partes: ['peca', 'tipoVidro'],
+    contavel: true,
+  },
+  // Serviços avulsos de eletricista e de encanador. `contagens`: palavras que a frase conta ("10 tomadas", "2 chuveiros")
+  // e o campo que recebe o número; a palavra contada também diz o tipo (ver acharTipo).
+  {
+    tipo: 'eletricista-instalacao',
+    nome: 'Instalação elétrica nova',
+    palavras: ['instalacao eletrica', 'eletricista', 'servico de eletricista', 'parte eletrica', 'eletrica nova', 'fazer a eletrica', 'instalacao eletrica nova'],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [{ campo: 'area', texto: 'Qual é a área a instalar, em m²?' }],
+  },
+  {
+    tipo: 'eletricista-fiacao',
+    nome: 'Troca de fiação',
+    palavras: ['troca de fiacao', 'trocar a fiacao', 'trocar fiacao', 'refazer a fiacao', 'fiacao velha', 'fiacao nova', 'trocar os fios', 'troca dos fios', 'troca da fiacao'],
+    obrigatorios: ['area'],
+    metrosSoltos: 'area',
+    perguntas: [{ campo: 'area', texto: 'Qual é a área onde a fiação vai ser trocada, em m²?' }],
+  },
+  {
+    tipo: 'eletricista-pontos',
+    nome: 'Pontos de tomada, interruptor e luz',
+    palavras: ['tomada', 'ponto de tomada', 'interruptor', 'ponto de luz', 'ponto eletrico', 'instalar tomada', 'trocar tomada'],
+    obrigatorios: ['pontos'],
+    perguntas: [{ campo: 'pontos', texto: 'Quantos pontos de tomada, interruptor ou luz?' }],
+    contagens: [{ campo: 'pontos', palavras: ['tomada', 'tomadas', 'interruptor', 'interruptores', 'ponto de luz', 'pontos de luz', 'ponto de tomada', 'pontos de tomada', 'ponto eletrico', 'pontos eletricos'] }],
+  },
+  {
+    tipo: 'eletricista-quadro',
+    nome: 'Quadro de distribuição e disjuntores',
+    palavras: ['quadro de luz', 'quadro de distribuicao', 'quadro eletrico', 'quadro de disjuntores', 'disjuntor', 'trocar o quadro'],
+    obrigatorios: ['circuitos'],
+    perguntas: [{ campo: 'circuitos', texto: 'Quantos circuitos (disjuntores) o quadro vai ter?' }],
+    contagens: [{ campo: 'circuitos', palavras: ['circuito', 'circuitos', 'disjuntor', 'disjuntores'] }],
+  },
+  {
+    tipo: 'eletricista-entrada',
+    nome: 'Padrão de entrada de energia',
+    palavras: ['padrao de entrada', 'padrao de energia', 'entrada de energia', 'poste padrao', 'padrao de luz', 'relogio de luz'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos padrões de entrada?' }],
+  },
+  {
+    tipo: 'eletricista-chuveiro',
+    nome: 'Chuveiro elétrico',
+    palavras: ['chuveiro', 'chuveiro eletrico', 'instalar chuveiro', 'trocar chuveiro', 'ligar chuveiro', 'trocar o chuveiro', 'instalar o chuveiro'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos chuveiros?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['chuveiro', 'chuveiros'] }],
+  },
+  {
+    tipo: 'eletricista-aterramento',
+    nome: 'Aterramento',
+    palavras: ['aterramento', 'fio terra', 'haste de aterramento', 'aterrar'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos aterramentos?' }],
+  },
+  {
+    tipo: 'eletricista-spots',
+    nome: 'Spots de LED',
+    palavras: ['spot', 'spots de led', 'spot de led', 'spot embutido', 'iluminacao com spots'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos spots?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['spot', 'spots', 'spots de led'] }],
+  },
+  {
+    tipo: 'eletricista-fita-led',
+    nome: 'Fita LED',
+    palavras: ['fita led', 'fita de led', 'sanca de led', 'iluminacao de led', 'perfil de led'],
+    obrigatorios: ['comprimento'],
+    perguntas: [{ campo: 'comprimento', texto: 'Quantos metros de fita LED?' }],
+    contagens: [{ campo: 'comprimento', palavras: ['m de fita led', 'm de fita de led', 'm de fita'] }],
+  },
+  {
+    tipo: 'eletricista-ventilador',
+    nome: 'Ventilador de teto',
+    palavras: ['ventilador de teto', 'ventilador', 'instalar ventilador'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos ventiladores de teto?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['ventilador', 'ventiladores', 'ventiladores de teto'] }],
+  },
+  {
+    tipo: 'eletricista-ar',
+    nome: 'Ponto de ar-condicionado',
+    palavras: ['ar condicionado', 'ar-condicionado', 'ponto de ar condicionado', 'ponto de ar', 'split', 'instalar ar condicionado'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos pontos de ar-condicionado?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['ar condicionado', 'ares condicionados', 'pontos de ar condicionado', 'pontos de ar', 'ponto de ar', 'split', 'splits', 'aparelhos de ar'] }],
+  },
+  {
+    tipo: 'eletricista-carro',
+    nome: 'Tomada de carro elétrico',
+    palavras: ['carro eletrico', 'tomada de carro eletrico', 'tomada para carro eletrico', 'carregador de carro', 'carregador veicular', 'wallbox'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantas tomadas de carro elétrico?' }],
+  },
+  {
+    tipo: 'eletricista-infra',
+    nome: 'Infra seca de interfone, câmera e rede',
+    palavras: ['infra seca', 'infraestrutura seca', 'interfone', 'camera de seguranca', 'cameras de seguranca', 'ponto de rede', 'cabo de rede', 'rede de internet', 'cftv', 'tubulacao seca'],
+    obrigatorios: ['pontos'],
+    perguntas: [{ campo: 'pontos', texto: 'Quantos pontos de interfone, câmera ou rede?' }],
+    contagens: [{ campo: 'pontos', palavras: ['interfone', 'interfones', 'camera', 'cameras', 'cameras de seguranca', 'ponto de rede', 'pontos de rede', 'ponto de camera', 'pontos de camera'] }],
+  },
+  {
+    tipo: 'encanador-pontos',
+    nome: 'Pontos de água e esgoto',
+    palavras: ['encanador', 'servico de encanador', 'ponto de agua', 'agua quente', 'agua fria', 'ponto hidraulico', 'parte hidraulica', 'instalacao hidraulica', 'encanamento novo'],
+    obrigatorios: ['pontos', 'quentes'],
+    perguntas: [{ campo: 'pontos', texto: 'Quantos pontos de água e esgoto?' }, { campo: 'quentes', texto: 'Quantos pontos de água quente?' }],
+    contagens: [{ campo: 'quentes', palavras: ['ponto de agua quente', 'pontos de agua quente'] }, { campo: 'pontos', palavras: ['ponto de agua', 'pontos de agua', 'ponto de agua fria', 'pontos de agua fria', 'ponto hidraulico', 'pontos hidraulicos'] }],
+  },
+  {
+    tipo: 'encanador-esgoto',
+    nome: 'Rede de esgoto',
+    palavras: ['esgoto', 'rede de esgoto', 'cano de esgoto', 'ponto de esgoto', 'tubulacao de esgoto', 'ligacao de esgoto'],
+    obrigatorios: ['comprimento'],
+    perguntas: [{ campo: 'comprimento', texto: 'Quantos metros de cano de esgoto?' }],
+    contagens: [{ campo: 'comprimento', palavras: ['m de cano de esgoto', 'm de esgoto', 'm de rede de esgoto', 'm de tubulacao de esgoto'] }],
+  },
+  {
+    tipo: 'encanador-tubulacao',
+    nome: 'Troca de tubulação',
+    palavras: ['troca de tubulacao', 'trocar a tubulacao', 'trocar tubulacao', 'troca de encanamento', 'trocar o encanamento', 'trocar encanamento', 'encanamento velho', 'trocar os canos', 'troca dos canos'],
+    obrigatorios: ['comprimento'],
+    perguntas: [{ campo: 'comprimento', texto: 'Quantos metros de cano vão ser trocados?' }],
+    contagens: [{ campo: 'comprimento', palavras: ['m de encanamento', 'm de cano', 'm de canos', 'm de tubulacao', 'm de tubo'] }],
+  },
+  {
+    tipo: 'encanador-caixa-dagua',
+    nome: "Instalação de caixa d'água",
+    palavras: ["caixa d'agua", 'caixa dagua', 'caixa de agua', 'reservatorio de agua', "instalar caixa d'agua"],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: "Quantas caixas d'água?" }],
+    contagens: [{ campo: 'quantidade', palavras: ["caixa d'agua", "caixas d'agua", 'caixa dagua', 'caixas dagua', 'caixa de agua', 'caixas de agua'] }],
+  },
+  {
+    tipo: 'encanador-aquecedor',
+    nome: 'Aquecedor a gás (de passagem)',
+    palavras: ['aquecedor', 'aquecedor a gas', 'aquecedor de passagem', 'aquecedor de agua', 'aquecedor a gas de passagem'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos aquecedores?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['aquecedor', 'aquecedores'] }],
+  },
+  {
+    tipo: 'encanador-solar',
+    nome: 'Aquecedor solar',
+    palavras: ['aquecedor solar', 'aquecimento solar', 'boiler', 'placa solar de agua'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos aquecedores solares?' }],
+  },
+  {
+    tipo: 'encanador-vaso',
+    nome: 'Vaso sanitário',
+    palavras: ['vaso sanitario', 'instalar vaso', 'trocar vaso', 'trocar o vaso', 'instalar o vaso', 'privada'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos vasos sanitários?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['vaso', 'vasos', 'vaso sanitario', 'vasos sanitarios', 'privada', 'privadas'] }],
+  },
+  {
+    tipo: 'encanador-pia',
+    nome: 'Pia de cozinha',
+    palavras: ['instalar pia', 'instalar a pia', 'trocar a pia', 'trocar pia', 'pia de cozinha', 'pia da cozinha'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantas pias?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['pia', 'pias'] }],
+  },
+  {
+    tipo: 'encanador-tanque',
+    nome: 'Tanque de lavar roupa',
+    palavras: ['instalar tanque', 'instalar o tanque', 'trocar o tanque', 'trocar tanque', 'tanque de lavar roupa', 'tanque de roupa'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos tanques?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['tanque', 'tanques'] }],
+  },
+  {
+    tipo: 'encanador-torneira',
+    nome: 'Torneira',
+    palavras: ['torneira', 'trocar torneira', 'instalar torneira', 'trocar a torneira', 'trocar as torneiras'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantas torneiras?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['torneira', 'torneiras'] }],
+  },
+  {
+    tipo: 'encanador-vazamento',
+    nome: 'Conserto de vazamento',
+    palavras: ['vazamento', 'vazando', 'conserto de vazamento', 'consertar vazamento', 'arrumar vazamento'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantos vazamentos?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['vazamento', 'vazamentos'] }],
+  },
+  {
+    tipo: 'encanador-caixa-gordura',
+    nome: 'Caixa de gordura ou de inspeção',
+    palavras: ['caixa de gordura', 'caixa de inspecao', 'caixa de passagem de esgoto'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantas caixas?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['caixa de gordura', 'caixas de gordura', 'caixa de inspecao', 'caixas de inspecao'] }],
+  },
+  {
+    tipo: 'encanador-bomba',
+    nome: 'Bomba ou pressurizador',
+    palavras: ['pressurizador', "bomba d'agua", 'bomba dagua', 'bomba de agua', 'bomba de recalque', 'bomba para caixa'],
+    obrigatorios: ['quantidade'],
+    perguntas: [{ campo: 'quantidade', texto: 'Quantas bombas ou pressurizadores?' }],
+    contagens: [{ campo: 'quantidade', palavras: ['pressurizador', 'pressurizadores', 'bomba', 'bombas'] }],
+  },
+  {
+    tipo: 'encanador-gas',
+    nome: 'Ponto de gás',
+    palavras: ['ponto de gas', 'instalacao de gas', 'gas encanado', 'tubulacao de gas', 'cano de gas', 'ligar o gas'],
+    obrigatorios: ['pontos'],
+    perguntas: [{ campo: 'pontos', texto: 'Quantos pontos de gás?' }],
+    contagens: [{ campo: 'pontos', palavras: ['ponto de gas', 'pontos de gas'] }],
+  },
 ]);
 
 /**
@@ -611,7 +1094,6 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
  */
 export const TIPOS_SEM_MODELO = Object.freeze([
   { nome: 'muro de arrimo', palavras: ['muro de arrimo', 'arrimo', 'muro de contencao', 'contencao'], servicos: ['arrimo'] },
-  { nome: 'prédio', palavras: ['predio', 'edificio'], servicos: [] },
   {
     nome: 'reforma',
     palavras: ['reforma', 'reformar'],
@@ -619,6 +1101,24 @@ export const TIPOS_SEM_MODELO = Object.freeze([
     comPalavra: [
       { tipo: 'reforma-banheiro', palavras: ['banheiro', 'lavabo', 'wc'] },
       { tipo: 'reforma-cozinha', palavras: ['cozinha'] },
+      { tipo: 'apartamento-reforma', palavras: ['apartamento', 'apto'] },
+    ],
+  },
+  // "serralheria" sozinha não diz a peça; com a peça na frase, é o modelo dela
+  {
+    nome: 'serralheria',
+    palavras: ['serralheria', 'servico de serralheria', 'obra de serralheria'],
+    servicos: ['serralheria-portao-grade', 'serralheria-grade', 'guarda-corpo', 'serralheria-corrimao'],
+    comPalavra: [
+      { tipo: 'serralheria-portao', palavras: ['portao', 'portoes', 'porta de enrolar'] },
+      { tipo: 'serralheria-grade', palavras: ['grade', 'grades'] },
+      { tipo: 'serralheria-guarda-corpo', palavras: ['guarda-corpo', 'guarda corpo', 'corrimao', 'parapeito'] },
+      { tipo: 'serralheria-cobertura', palavras: ['cobertura', 'policarbonato', 'toldo'] },
+      { tipo: 'serralheria-mezanino', palavras: ['mezanino'] },
+      { tipo: 'serralheria-escada', palavras: ['escada'] },
+      { tipo: 'serralheria-alambrado', palavras: ['alambrado', 'tela'] },
+      { tipo: 'esquadria-janela', palavras: ['janela', 'janelas'] },
+      { tipo: 'esquadria-porta', palavras: ['porta', 'portas'] },
     ],
   },
 ]);
@@ -644,9 +1144,12 @@ export function resumoDoModelo(modelo) {
     obrigatorios: (modelo.campos || []).filter((c) => c.obrigatorio).map((c) => c.campo),
     ...(modelo.metrosSoltos ? { metrosSoltos: modelo.metrosSoltos } : {}),
     ...(modelo.par ? { par: [...modelo.par] } : {}),
+    ...(modelo.parNaOrdem ? { parNaOrdem: true } : {}),
     perguntas: (modelo.perguntas || []).map((p) => ({ ...p })),
     ...(modelo.medidas ? { medidas: copiarMedidas(modelo.medidas) } : {}),
     ...(Array.isArray(modelo.partes) ? { partes: [...modelo.partes] } : {}),
+    ...(modelo.contavel ? { contavel: true } : {}),
+    ...(Array.isArray(modelo.contagens) ? { contagens: modelo.contagens.map((c) => ({ campo: c.campo, palavras: [...(c.palavras || [])] })) } : {}),
   };
 }
 
@@ -695,23 +1198,38 @@ function ehContada(texto, posicao) {
   return !/\d\s*(?:x|×|\*|por)\s*$/.test(antesDoNumero);
 }
 
+// O ofício dito sozinho (serviço avulso): perde para o serviço que a frase cita.
+const PALAVRAS_DO_OFICIO = new Set(['eletricista', 'servico de eletricista', 'encanador', 'servico de encanador']);
+
 function acharTipo(texto, modelos) {
   let melhor = null;
   const lista = resumos(modelos);
   const comModelo = new Set();
-  const tentar = (palavra, dono) => {
+  const tentar = (palavra, dono, contada = false) => {
     // A palavra passa pelo mesmo preparo da frase: "reforma de um banheiro" é lida como "reforma de 1 banheiro".
     const chave = prepararFrase(palavra);
     if (!chave) return;
     for (const posicao of posicoesDaPalavra(texto, chave)) {
-      if (ehContada(texto, posicao)) continue;
+      // "3 janelas", "2 portões": no tipo contável (a obra é a própria peça), o número conta as peças e o tipo vale
+      if (!contada && ehContada(texto, posicao) && !dono.resumo?.contavel) continue;
       if (dono.resumo) comModelo.add(dono.resumo.tipo);
-      if (!melhor || posicao < melhor.posicao || (posicao === melhor.posicao && chave.length > melhor.tamanho)) {
-        melhor = { posicao, tamanho: chave.length, ...dono };
+      // "eletricista" e "encanador" só dizem o ofício: o serviço citado na frase ganha ("eletricista para trocar o
+      // chuveiro" é o chuveiro); sem outro serviço, vale o do ofício.
+      const lugar = PALAVRAS_DO_OFICIO.has(chave) ? texto.length + posicao : posicao;
+      if (!melhor || lugar < melhor.posicao || (lugar === melhor.posicao && chave.length > melhor.tamanho)) {
+        melhor = { posicao: lugar, tamanho: chave.length, ...dono };
       }
     }
   };
   for (const resumo of lista) for (const palavra of resumo.palavras || []) tentar(palavra, { resumo, semModelo: null });
+  // Serviço avulso: a palavra contada é o próprio serviço ("instalar 10 tomadas", "trocar 2 chuveiros").
+  for (const resumo of lista) {
+    for (const contagem of resumo.contagens || []) {
+      for (const palavra of contagem.palavras || []) {
+        if (posicoesDaPalavra(texto, prepararFrase(palavra)).some((posicao) => ehContada(texto, posicao))) tentar(palavra, { resumo, semModelo: null }, true);
+      }
+    }
+  }
   for (const outro of TIPOS_SEM_MODELO) for (const palavra of outro.palavras) tentar(palavra, { resumo: null, semModelo: outro });
 
   // "reforma de 2 banheiros", "quero reformar o lavabo": a palavra que veio primeiro não tem modelo, mas a frase
@@ -795,6 +1313,8 @@ function vocabularioDoTipo(resumo, modelo, composicoes, parametros) {
   const conhecidas = new Set();
   const juntar = (texto) => palavrasDoTexto(texto).forEach((palavra) => conhecidas.add(palavra));
   for (const palavra of resumo?.palavras || []) juntar(palavra);
+  // palavras que o tipo entende sem mudar a conta ("instalar", "no banheiro", "1000 litros" no serviço avulso)
+  for (const palavra of modelo?.vocabulario || []) juntar(palavra);
   for (const campo of modelo?.campos || []) juntar(campo.rotulo);
   const ativos = locaisAtivos(modelo, parametros);
   for (const local of modelo?.locais || []) if (ativos.has(local.chave)) juntar(local.nome);
@@ -888,7 +1408,7 @@ function valorPorExtenso(trecho) {
   }
   return total + atual + (meio ? 0.5 : 0);
 }
-const CONTAVEIS = 'quartos?|dormitorios?|suites?|banheiros?|lavabos?|pavimentos?|andar(?:es)?|reguas?|tabuas?|fios?|arames?|porteiras?|aguas?|cochos?|bretes?|vagas?|carros?|pessoas?|moradores?';
+const CONTAVEIS = 'quartos?|dormitorios?|suites?|banheiros?|lavabos?|pavimentos?|andar(?:es)?|reguas?|tabuas?|fios?|arames?|porteiras?|aguas?|cochos?|bretes?|vagas?|carros?|pessoas?|moradores?|janelas?|portas?|portao|portoes|grades?|escadas?|box|boxes|espelhos?';
 const N = '(\\d+(?:\\.\\d+)?)';
 
 /**
@@ -1067,6 +1587,79 @@ const PARTES_DA_FRASE = Object.freeze([
   { campo: 'intertravado', padrao: /\b(?:de\s+concreto|cimentad[oa])\b/, valor: false },
   { campo: 'terraco', padrao: /\b(?:terracos?|transitave(?:l|is))\b/, valor: true },
   { campo: 'comodo', padrao: /\bediculas?\b|\bcom\s+(?:quarto|comodo|deposito)\b/, valor: true },
+  // prédio: o térreo de garagem (pilotis) e o elevador
+  { campo: 'garagemTerreo', padrao: /\b(?:com\s+)?(?:garagem|garagens|pilotis|estacionamento)(?:\s+(?:no|em)\s+(?:baixo|terreo))?\b/, valor: true },
+  { campo: 'elevador', padrao: /\bsem\s+elevador(?:es)?\b/, valor: false },
+  { campo: 'elevador', padrao: /\b(?:com\s+)?elevador(?:es)?\b/, valor: true },
+  // chalé: o mezanino, o jeito das paredes (alvenaria, madeira ou metálica), o vidro da fachada e a varanda
+  { campo: 'mezanino', padrao: /\bsem\s+mezaninos?\b/, valor: false },
+  { campo: 'mezanino', padrao: /\b(?:com\s+)?mezaninos?\b/, valor: true },
+  { campo: 'metalico', padrao: /\b(?:metalic[oa]s?|(?:de|em)\s+(?:aco|ferro|metal|metalon)|metalon)\b/, valor: true },
+  { campo: 'madeira', padrao: /\b(?:de|em)\s+alvenaria\b|\balvenaria\b/, valor: false },
+  { campo: 'madeira', padrao: /\b(?:de|em|com\s+paredes?\s+de)\s+madeira\b|\bmadeira\b/, valor: true },
+  { campo: 'vidro', padrao: /\b(?:(?:fachadas?|paredes?)\s+)?(?:de|em|com)\s+vidros?\b|\bvidros?\b/, valor: 50 },
+  // serralheria: como o portão abre, de que é feito e o motor (o primeiro que casa vale)
+  { campo: 'modeloPortao', padrao: /\b(?:porta\s+de\s+(?:aco\s+de\s+)?enrolar|de\s+enrolar)\b/, valor: 5 },
+  { campo: 'modeloPortao', padrao: /\bseccion(?:ad[oa]s?|al)\b/, valor: 4 },
+  { campo: 'modeloPortao', padrao: /\bbasculantes?\b/, valor: 3 },
+  { campo: 'modeloPortao', padrao: /\bde\s+abrir\b|\bsocial\b|\bde\s+(?:duas|2)\s+folhas\b/, valor: 2 },
+  { campo: 'modeloPortao', padrao: /\bde\s+correr\b|\bdeslizantes?\b/, valor: 1 },
+  { campo: 'materialPortao', padrao: /\b(?:de|em)\s+aluminio\b/, valor: 3 },
+  { campo: 'materialPortao', padrao: /\b(?:de\s+)?chapas?\b|\bfechad[oa]s?\b|\blambril\b/, valor: 2 },
+  { campo: 'materialPortao', padrao: /\b(?:de\s+)?grades?\b|\bvazad[oa]s?\b/, valor: 1 },
+  { campo: 'automatico', padrao: /\bsem\s+motor\b|\bmanual\b/, valor: false },
+  { campo: 'automatico', padrao: /\bautomatic[oa]s?\b|\beletronic[oa]s?\b|\bautomatizad[oa]s?\b|\bcom\s+motor\b|\bmotorizad[oa]s?\b/, valor: true },
+  { campo: 'trabalhada', padrao: /\btrabalhad[ao]s?\b|\bcom\s+desenhos?\b/, valor: true },
+  { campo: 'soCorrimao', padrao: /\b(?:so\s+(?:o\s+)?)?corrima(?:o|os|oes)\b(?!.*\bguarda[\s-]corpo)/, valor: true },
+  { campo: 'materialGc', padrao: /\b(?:de\s+|em\s+)?inox\b/, valor: 2 },
+  { campo: 'materialGc', padrao: /\b(?:de|em)\s+aluminio\b/, valor: 3 },
+  { campo: 'materialGc', padrao: /\b(?:de|em)\s+vidro\b|\bvidros?\b|\bblindex\b/, valor: 4 },
+  { campo: 'materialGc', padrao: /\b(?:de|em)\s+(?:ferro|aco)\b/, valor: 1 },
+  { campo: 'telha', padrao: /\btelhas?\s+(?:metalicas?|termicas?|sanduiches?|de\s+zinco|de\s+aco)\b|\bzinco\b/, valor: 2 },
+  { campo: 'telha', padrao: /\bpolicarbonatos?\b/, valor: 1 },
+  { campo: 'calha', padrao: /\bsem\s+calhas?\b/, valor: false },
+  { campo: 'calha', padrao: /\bcom\s+calhas?\b/, valor: true },
+  { campo: 'pisoMezanino', padrao: /\bchapa\s+xadrez\b|\bpiso\s+de\s+chapa\b/, valor: 2 },
+  { campo: 'pisoMezanino', padrao: /\b(?:piso\s+de\s+)?madeira\b/, valor: 3 },
+  { campo: 'pisoMezanino', padrao: /\bplacas?\s+cimenticias?\b|\blaje\s+seca\b/, valor: 1 },
+  { campo: 'escada', padrao: /\bsem\s+escadas?\b/, valor: false },
+  { campo: 'escada', padrao: /\bcom\s+escadas?\b/, valor: true },
+  { campo: 'caracol', padrao: /\bcaracol\b|\bhelicoidal\b/, valor: true },
+  { campo: 'portao', padrao: /\bcom\s+port(?:ao|aozinho|ao\s+de\s+tela)\b/, valor: true },
+  // esquadrias: como abre e de que é feita
+  { campo: 'modeloJanela', padrao: /\bvenezianas?\b/, valor: 7 },
+  { campo: 'modeloJanela', padrao: /\bcamarao\b|\bsanfonad[ao]s?\b/, valor: 6 },
+  { campo: 'modeloJanela', padrao: /\bpivotantes?\b/, valor: 5 },
+  { campo: 'modeloJanela', padrao: /\bmaxim[\s-]?ar\b/, valor: 4 },
+  { campo: 'modeloJanela', padrao: /\bbasculantes?\b|\bvitros?\b/, valor: 3 },
+  { campo: 'modeloJanela', padrao: /\bde\s+abrir\b/, valor: 2 },
+  { campo: 'modeloJanela', padrao: /\bde\s+correr\b/, valor: 1 },
+  { campo: 'modeloPorta', padrao: /\bcamarao\b|\bsanfonad[ao]s?\b/, valor: 3 },
+  { campo: 'modeloPorta', padrao: /\bpivotantes?\b/, valor: 4 },
+  { campo: 'modeloPorta', padrao: /\bde\s+correr\b/, valor: 2 },
+  { campo: 'modeloPorta', padrao: /\bde\s+abrir\b/, valor: 1 },
+  { campo: 'materialEsq', padrao: /\b(?:de\s+)?vidro\s+temperado\b|\btemperad[oa]s?\b|\bblindex\b|\bde\s+vidro\b/, valor: 5 },
+  { campo: 'materialEsq', padrao: /\b(?:de\s+|em\s+)?pvc\b/, valor: 4 },
+  { campo: 'materialEsq', padrao: /\b(?:de\s+|em\s+)?madeira\b/, valor: 3 },
+  { campo: 'materialEsq', padrao: /\b(?:de|em)\s+(?:ferro|aco)\b/, valor: 2 },
+  { campo: 'materialEsq', padrao: /\b(?:de\s+|em\s+)?aluminio\b/, valor: 1 },
+  { campo: 'externa', padrao: /\bintern[ao]s?\b/, valor: false },
+  { campo: 'externa', padrao: /\b(?:de\s+)?entrada\b|\bextern[ao]s?\b|\bde\s+fora\b|\b(?:dos|de)\s+fundos\b|\bda\s+frente\b/, valor: true },
+  { campo: 'troca', padrao: /\btroca(?:r)?\b|\bsubstituir\b|\bsubstituicao\b/, valor: true },
+  // vidraceiro: box, espelho, sacada e a peça sob medida
+  { campo: 'modeloBox', padrao: /\bde\s+canto\b|\bem\s+l\b/, valor: 3 },
+  { campo: 'modeloBox', padrao: /\bde\s+abrir\b|\bpivotantes?\b/, valor: 2 },
+  { campo: 'modeloBox', padrao: /\bde\s+correr\b/, valor: 1 },
+  { campo: 'bisote', padrao: /\bbisot(?:e|ad[oa])s?\b|\blapidad[oa]s?\b/, valor: true },
+  { campo: 'vidroLaminado', padrao: /\blaminad[oa]s?\b|\bde\s+seguranca\b/, valor: true },
+  { campo: 'peca', padrao: /\bfachadas?\b|\bpele\s+de\s+vidro\b/, valor: 5 },
+  { campo: 'peca', padrao: /\bcobertura\b|\btelhado\b|\bpergolado\b/, valor: 4 },
+  { campo: 'peca', padrao: /\btampos?\b|\bprateleiras?\b|\bmesa\b/, valor: 3 },
+  { campo: 'peca', padrao: /\bvitrines?\b/, valor: 2 },
+  { campo: 'peca', padrao: /\bdivisorias?\b|\bparede\s+de\s+vidro\b/, valor: 1 },
+  { campo: 'tipoVidro', padrao: /\blaminad[oa]s?\b/, valor: 3 },
+  { campo: 'tipoVidro', padrao: /\btemperad[oa]s?\b|\bblindex\b/, valor: 2 },
+  { campo: 'tipoVidro', padrao: /\bvidros?\s+comu(?:m|ns)\b/, valor: 1 },
 ]);
 
 /**
@@ -1325,7 +1918,29 @@ export function interpretar(frase, modelos, composicoes, opcoes = {}) {
       entendido.banheiros = 1;
     });
   }
+  // Serviço avulso: as contagens do tipo ("10 tomadas e 4 interruptores" são 14 pontos; "12 m de fita led"), na ordem
+  // do modelo, antes das contagens gerais e dos metros soltos.
+  for (const contagem of resumo?.contagens || []) {
+    const nomes = [...new Set((contagem.palavras || []).map((p) => paraExpressao(prepararFrase(p))).filter(Boolean))]
+      .sort((a, b) => b.length - a.length).join('|');
+    if (!nomes) continue;
+    const padrao = new RegExp(`(?<![\\d.])${N}\\s*(?:${nomes})(?![a-z0-9])`);
+    let lidas = 0;
+    while (lidas < 10 && tirar(padrao, (m) => {
+      entendido[contagem.campo] = (Number(entendido[contagem.campo]) || 0) + Number(m[1]);
+      contados.push({ campo: contagem.campo, texto: m[0] });
+    })) lidas += 1;
+  }
   contar('pessoas?|moradores?', 'pessoas');
+  // prédio: "2 apartamentos por andar" e "8 apartamentos" (ao todo)
+  if ((resumo?.palavras || []).includes('predio')) {
+    tirar(/(\d+)\s*(?:apartamentos?|aptos?|unidades)\s+(?:por|em\s+cada|cada)\s+(?:andar|pavimento)\b/, (m) => {
+      entendido.aptosPorAndar = Number(m[1]);
+    });
+    contar('apartamentos?|aptos?|unidades', 'apartamentos');
+  }
+  // peças da serralheria, das esquadrias e do vidraceiro: "3 janelas", "2 portões", "4 grades"
+  if (resumo?.contavel) contar('janelas?|portas?|portao|portoes|grades?|escadas?|box|boxes|espelhos?|pecas?|unidades?', 'quantidade');
   contar('pavimentos?|andar(?:es)?', 'pavimentos');
   contar('reguas?|tabuas?', 'reguas');
   contar('fios?|arames?', 'fios');
@@ -1378,7 +1993,8 @@ export function interpretar(frase, modelos, composicoes, opcoes = {}) {
   if (/\bfarpad[oa]s?\b/.test(inteira)) entendido.farpado = true;
   if (/\beucaliptos?\b/.test(inteira)) entendido.material = 'eucalipto';
   if (/\b(?:troca|trocar|substituir|refazer|reforma|reformar)\b/.test(inteira) && resumo?.tipo === 'cobertura') entendido.troca = true;
-  if (entendido.pavimentos === undefined && /\bterre[ao]\b/.test(inteira)) entendido.pavimentos = 1;
+  // "térreo" diz casa de um andar; no prédio é o andar de baixo ("garagem no térreo")
+  if (entendido.pavimentos === undefined && /\bterre[ao]\b/.test(inteira) && resumo?.tipo !== 'predio') entendido.pavimentos = 1;
 
   // casa com mais de um andar é sobrado
   if (!forcado && resumo?.tipo === 'casa-terrea' && Number(entendido.pavimentos) >= 2) {
@@ -1417,7 +2033,11 @@ export function interpretar(frase, modelos, composicoes, opcoes = {}) {
 
   // encaixa o par de medidas e os metros soltos nos campos do tipo
   if (par) {
-    if (resumo?.par) {
+    if (resumo?.par && resumo.parNaOrdem) {
+      // portão, grade e janela: "largura x altura", na ordem dita (o portão social é mais alto que largo)
+      entendido[resumo.par[0]] = par[0];
+      if (entendido[resumo.par[1]] === undefined) entendido[resumo.par[1]] = par[1];
+    } else if (resumo?.par) {
       entendido[resumo.par[0]] = Math.max(par[0], par[1]);
       if (entendido[resumo.par[1]] === undefined) entendido[resumo.par[1]] = Math.min(par[0], par[1]);
     } else {
@@ -1427,7 +2047,11 @@ export function interpretar(frase, modelos, composicoes, opcoes = {}) {
   }
   if (soltos.length && !par && !parNaObra) {
     // "casa de 80 metros": em tipo medido por área, metro dito sozinho é a área
-    if (resumo?.metrosSoltos === 'area' && entendido.area === undefined && entendido.largura === undefined && entendido.comprimento === undefined) {
+    // "escada metálica de 3 m", "portão de 3 metros": no tipo medido por outro campo (a altura da escada, a largura do
+    // portão), o metro dito sozinho é esse campo
+    const campoDoSolto = ['altura', 'largura'].includes(resumo?.metrosSoltos) ? resumo.metrosSoltos : null;
+    if (campoDoSolto && entendido[campoDoSolto] === undefined) entendido[campoDoSolto] = soltos.shift();
+    else if (resumo?.metrosSoltos === 'area' && entendido.area === undefined && entendido.largura === undefined && entendido.comprimento === undefined) {
       entendido.area = soltos.shift();
     } else if (entendido.comprimento === undefined) entendido.comprimento = soltos.shift();
   }
@@ -1874,6 +2498,9 @@ export function avisosDasMedidas(parametros, modelo) {
       });
     }
   }
+  for (const alerta of alertasDoModelo(parametros, modelo)) {
+    avisos.push({ tipo: 'modelo', codigo: alerta.codigo, texto: alerta.texto, campo: campoDaArea, atalhos: [] });
+  }
   return avisos;
 }
 
@@ -2130,7 +2757,7 @@ export function estimar(parametros, bases) {
   const variaveis = variaveisDoModelo(completos, modelo);
   const locais = locaisDoModelo(modelo, variaveis);
   const linhas = linhasDoModelo(modelo, locais, variaveis);
-  return montar({
+  const estimativa = montar({
     tipo: modelo.tipo,
     nome: modelo.nome,
     parametros: completos,
@@ -2138,6 +2765,46 @@ export function estimar(parametros, bases) {
     locais,
     linhas,
   }, bases);
+  // Os alertas do modelo (prédio alto, elevador e vidro a cotar...) vão junto dos avisos da obra.
+  const doModelo = alertasDoModelo(completos, modelo).map((a) => a.texto).filter((t) => !estimativa.avisos.includes(t));
+  if (doModelo.length) estimativa.avisos.push(...doModelo);
+  return estimativa;
+}
+
+/**
+ * Os alertas que o próprio modelo traz (lista `alertas` de dados/modelos/<tipo>.json): cada um com a regra `se` (na
+ * linguagem das regras do modelo, com os derivados) e o texto. `{nome}` no texto vira o valor da medida, em número de
+ * conversa ("uns 24 m²"). `aCotar`: a peça fica fora do total (sem preço de referência no app; a pessoa pede o preço a
+ * quem fornece). `soFaixa`: a obra pede projeto e cálculo de profissional; a calculadora mostra só a faixa.
+ * Com as medidas exigidas faltando, devolve lista vazia.
+ * @param {Record<string, unknown>} parametros
+ * @param {Modelo} modelo
+ * @returns {Array<{codigo: string, texto: string, aCotar?: string, soFaixa?: true}>}
+ */
+export function alertasDoModelo(parametros, modelo) {
+  if (!modelo || !Array.isArray(modelo.alertas) || !modelo.alertas.length) return [];
+  const { parametros: completos, faltou } = completar(parametros || {}, modelo);
+  if (faltou.length) return [];
+  const variaveis = variaveisDoModelo(completos, modelo);
+  const saida = [];
+  for (const alerta of modelo.alertas) {
+    if (!alerta || typeof alerta.texto !== 'string') continue;
+    let vale = false;
+    try {
+      vale = Boolean(calcular(alerta.se ?? 1, variaveis));
+    } catch {
+      vale = false;
+    }
+    if (!vale) continue;
+    const texto = alerta.texto.replace(/\{(\w+)\}/g, (_, nome) => (Object.hasOwn(variaveis, nome) ? areaDeConversa(Math.max(0, variaveis[nome])) : ''));
+    saida.push({
+      codigo: String(alerta.codigo || ''),
+      texto,
+      ...(typeof alerta.aCotar === 'string' && alerta.aCotar ? { aCotar: alerta.aCotar } : {}),
+      ...(alerta.soFaixa === true ? { soFaixa: true } : {}),
+    });
+  }
+  return saida;
 }
 
 /**

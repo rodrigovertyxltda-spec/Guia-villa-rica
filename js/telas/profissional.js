@@ -36,8 +36,8 @@ export const rotas = [
     titulo: 'Sou profissional',
     simulado: true,
     exemplo: false,
-    // A entrada fica no grupo Equipe da primeira tela (js/grupos.js, 'sou-profissional'), na barra de baixo
-    // (js/comandos.js) e em "Do app" no Mais da obra (js/telas/mais.js): não é uma parte da obra.
+    // A entrada fica no grupo Equipe da primeira tela (js/grupos.js, 'sou-profissional') e na barra de baixo
+    // (js/comandos.js): não é uma parte da obra.
     render: renderInicio,
   },
   { padrao: /^profissional-cadastro$/, parte: 'rede', titulo: 'Cadastro de profissional', simulado: false, exemplo: false, render: renderCadastro },

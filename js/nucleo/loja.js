@@ -23,7 +23,7 @@
 //          preco, quantidade, quantidadePedida, garantia }], frete, entrega: { tipo: 'entrega'|'retirada', endereco },
 //          total, pagamento: { tijolos, valorTijolos, pix, valorDoTijolo, provedor }, estornos: [{ id, tijolos, pix,
 //          valor, motivo, em }], situacao, linha: [{ situacao, em, quem, texto }], comissao: { percentual },
-//          problema: { texto, em, situacao: 'aberto'|'resolvido' }|null, brinde, compraNaObra, demonstracao, criadoEm }
+//          problema: { texto, em, situacao: 'aberto'|'resolvido', fotos?: string[] (até 3 ids de arquivo) }|null, brinde, compraNaObra, demonstracao, criadoEm }
 
 import { arredondar, vezes, formatarReais, paraCentavos } from './dinheiro.js';
 import { separarSaldo, movimento } from './tijolos.js';
@@ -324,6 +324,9 @@ export const NOMES_DAS_SITUACOES = Object.freeze({
   cancelado: 'Cancelado',
 });
 
+/** Quantas fotos o "Avisar um problema" leva, no máximo. */
+export const FOTOS_DO_PROBLEMA = 3;
+
 /** Situações em que o pedido acabou (não muda mais, só o problema). */
 export const SITUACOES_FINAIS = Object.freeze(['recebido', 'recusado', 'cancelado']);
 
@@ -430,7 +433,9 @@ export function transicao(pedido, acao, o) {
   } else if (acao === 'problema') {
     const texto = String(o.texto || '').trim().slice(0, 500);
     if (!texto) return nega('texto');
-    novo.problema = { texto, em: o.agora, situacao: 'aberto' };
+    // Até 3 fotos do problema (rodada 2: "sem foto não há prova"): os ids dos arquivos guardados no aparelho.
+    const fotos = (Array.isArray(o.fotos) ? o.fotos : []).filter((f) => typeof f === 'string' && f).slice(0, FOTOS_DO_PROBLEMA);
+    novo.problema = { texto, em: o.agora, situacao: 'aberto', ...(fotos.length ? { fotos } : {}) };
     novo.linha.push({ situacao: novo.situacao, em: o.agora, quem: 'cliente', texto: `Problema avisado: ${texto}` });
   } else if (acao === 'resolver') {
     novo.problema = { ...novo.problema, situacao: 'resolvido', resolvidoEm: o.agora };

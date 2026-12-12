@@ -3,7 +3,7 @@
   "aviso": "exemplo, a revisar por engenheiro",
   "tipo": "casa-terrea",
   "nome": "Casa térrea",
-  "palavras": ["casa terrea", "casa", "residencia", "moradia", "chale", "kitnet"],
+  "palavras": ["casa terrea", "casa", "residencia", "moradia", "kitnet"],
   "metrosSoltos": "area",
   "partes": ["suites", "lavabos", "vagas", "varanda", "escritorio", "closet", "despensa", "gourmet", "circulacao"],
   "campos": [

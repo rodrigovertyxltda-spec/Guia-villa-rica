@@ -271,3 +271,9 @@
 /* Planilha: medidas no topo. */
 [data-medidas-da-obra] .cartao-corpo > p { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .medidas-comodos-titulo { margin-top: var(--e3); }
+
+/* Confirmação curta de obra nova (revisão de uso, rodada 2, item 8). */
+.obra-curta { border: 2px solid var(--sel-borda); }
+.obra-curta-tipo { margin: 0; font-family: var(--fonte-titulo); font-size: 1.25rem; font-weight: 800; }
+.obra-curta-linha { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.frase-lida-curta { padding-block: var(--e2); }

@@ -78,14 +78,14 @@
 .loja-vitrine-texto { min-width: 0; overflow-wrap: anywhere; }
 .loja-vitrine-texto h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; color: var(--marca-texto, var(--texto)); }
 .loja-vitrine-texto p { margin: 2px 0 0; font-size: var(--letra-p); opacity: .9; }
-.loja-vitrine-texto .loja-rede { color: var(--marca-destaque, var(--acao-texto)); font-weight: 700; opacity: 1; filter: brightness(1.25); }
+.loja-vitrine-texto .loja-rede { color: inherit; font-weight: 700; opacity: 1; }
 .loja-logo-mini { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: 0 0 44px; }
 .lista-imagem { border-radius: 50%; object-fit: cover; padding: 0; }
 .loja-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
 .loja-foto { margin: 0; }
 .loja-foto img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--raio-m); }
 .loja-foto figcaption { margin-top: var(--e1); }
-.loja-produto-texto a { color: inherit; }
+.loja-produto-texto a { color: inherit; display: block; padding: 12px 0; margin: -12px 0; }
 .loja-produto-ficha { display: flex; flex-direction: column; gap: var(--e2); }
 .loja-produto-ficha .loja-preco-grande { font-size: 1.5rem; font-weight: 800; }
 .loja-cabeca-mini { display: flex; align-items: center; gap: var(--e3); }
@@ -93,12 +93,12 @@
 a.loja-marca-tarja, a.loja-marca-tarja:visited { text-decoration: none; color: #f2f2f2; }
 .loja-marca-tarja .loja-logo-mini { width: 56px; height: 56px; flex-basis: 56px; border: 2px solid #f2f2f2; }
 .loja-abas { display: flex; flex-wrap: wrap; gap: var(--e2); }
-.loja-aba { min-height: 40px; padding: 0 var(--e3); border-radius: 999px; border: 1.5px solid #2f2f31; background: var(--painel); color: var(--texto); font: inherit; font-weight: 700; font-size: var(--letra-p); }
+.loja-aba { min-height: 48px; padding: 0 var(--e3); border-radius: 999px; border: 1.5px solid var(--borda); background: var(--painel); color: var(--texto); font: inherit; font-weight: 700; font-size: var(--letra-p); }
 .loja-aba .mudo { font-weight: 400; }
 .loja-foto-secao img { aspect-ratio: 16 / 9; }
 .loja-fotos:has(> .loja-foto:only-child) { grid-template-columns: 1fr; }
 .loja-fotos > .loja-foto:only-child img { aspect-ratio: 16 / 9; }
-.loja-preco-exemplo { align-self: flex-start; font-size: var(--letra-pp); font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--painel-2); color: var(--texto-2); border: 1px solid var(--linha); }
+.loja-preco-exemplo { align-self: flex-start; font-size: 0.85rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--painel-2); color: var(--texto-2); border: 1px solid var(--linha); }
 .cartao-destaque[data-loja-piloto] { border: 2px solid #e2231a; }
 
 /* O painel do lojista (#painel-loja): o alto com a marca da loja, a navegação, os cartões, o gráfico e as listas. */
@@ -110,6 +110,7 @@ a.loja-marca-tarja, a.loja-marca-tarja:visited { text-decoration: none; color: #
 }
 .painel-cabeca[data-marca="constrular"] { --marca-fundo: #2f2f31; --marca-destaque: #e2231a; --marca-texto: #f2f2f2; }
 .painel-marca { display: flex; align-items: center; gap: var(--e3); min-width: 0; }
+.painel-marca-texto { flex: 1 1 0; }
 .painel-logo { width: 56px; height: 56px; flex: 0 0 56px; border-radius: 50%; border: 2px solid var(--marca-texto, #fff); object-fit: cover; }
 .painel-marca-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .painel-marca-texto .painel-nome { margin: 0; font-size: 1.02rem; line-height: 1.2; font-weight: 700; color: inherit; }
@@ -117,11 +118,18 @@ a.loja-marca-tarja, a.loja-marca-tarja:visited { text-decoration: none; color: #
 .painel-selos { display: flex; flex-wrap: wrap; gap: var(--e1); margin-top: 2px; }
 .painel-nav { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .painel-aba {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--e3); border-radius: 999px;
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--e3); border-radius: 999px;
   border: 1.5px solid rgba(255, 255, 255, .35); color: inherit; text-decoration: none; font-weight: 700; font-size: var(--letra-p);
 }
 .painel-aba-ativa { background: var(--marca-destaque, var(--acao)); border-color: var(--marca-destaque, var(--acao)); color: #fff; }
-.painel-sair { align-self: flex-start; color: inherit; font-size: var(--letra-p); opacity: .9; min-height: 32px; display: inline-flex; align-items: center; }
+/* "Sair" (revisão de uso, rodada 2, item 2): botão de 48 px no alto à direita, com a porta, bem visível. */
+.painel-sair {
+  flex: none; align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; min-width: 48px; padding: 0 14px; border-radius: 999px;
+  background: #f2f2f2; color: #2f2f31; font-weight: 800; font-size: var(--letra); text-decoration: none;
+}
+.painel-sair .icone { width: 22px; height: 22px; }
+.painel-rodape { padding-top: var(--e3); }
 .painel-cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); }
 .painel-cartao {
   display: flex; flex-direction: column; gap: 2px; padding: var(--e3); min-width: 0;
@@ -142,7 +150,7 @@ a.loja-marca-tarja, a.loja-marca-tarja:visited { text-decoration: none; color: #
 .painel-barra-hoje { opacity: 1; }
 .painel-barra-zero { fill: var(--linha); }
 .painel-grafico-linha { stroke: var(--linha); stroke-width: 1; }
-.painel-grafico-valor { font-size: 10px; font-weight: 700; fill: var(--texto); }
+.painel-grafico-valor { font-size: 11px; font-weight: 700; fill: var(--texto); }
 .painel-grafico-dia { font-size: 11px; font-weight: 700; fill: var(--texto); }
 .painel-grafico-data { font-size: 9px; fill: var(--texto-2); }
 .painel-top { margin: 0; padding: 0; list-style: none; counter-reset: top; display: flex; flex-direction: column; gap: var(--e2); }
@@ -163,6 +171,52 @@ a.loja-marca-tarja, a.loja-marca-tarja:visited { text-decoration: none; color: #
 .painel-pedido-lado .botao { white-space: normal; text-align: center; }
 .loja-filtro-do-estoque { display: grid; grid-template-columns: 1fr; gap: var(--e2); padding: var(--e3); background: var(--painel); border-radius: var(--raio-m); border: 1px solid var(--linha); }
 .loja-item-desligado { opacity: .7; }
-.loja-fora, .loja-baixo { font-size: var(--letra-pp); font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.loja-fora, .loja-baixo { font-size: 0.85rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
 .loja-fora { background: var(--painel-2); color: var(--texto-2); border: 1px solid var(--linha); }
 .loja-baixo { background: #fde7e5; color: #9a1209; }
+
+/* Tema escuro: o vermelho da marca vira um vermelho claro onde é texto sobre fundo escuro (contraste 2,2 → acima de 4,5). */
+[data-tema='escuro'] .painel-cartao-alerta .painel-cartao-valor { color: #ff7a6e; }
+[data-tema='escuro'] .painel-cartao-alerta { border-color: #ff7a6e; }
+[data-tema='escuro'] .painel-barra { fill: #ff7a6e; opacity: .9; }
+[data-tema='escuro'] .loja-baixo { background: #4a1a16; color: #ffd2cd; }
+
+/* "– 1 +" do produto já no carrinho (revisão de uso, rodada 2, item 5). */
+.loja-passo { display: inline-flex; align-items: center; gap: var(--e1); flex: none; border: 1.5px solid var(--borda); border-radius: 999px; background: var(--painel); }
+.loja-passo-botao { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: none; color: var(--texto); }
+.loja-passo-botao .icone { width: 22px; height: 22px; }
+.loja-passo-valor { min-width: 2.2em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* A barra do carrinho, grudada embaixo nas telas da Loja (acima da barra do app). */
+.loja-barra-carrinho {
+  position: sticky;
+  bottom: calc(var(--e2) + var(--baixo-seguro));
+  z-index: 5;
+  margin-top: auto;
+  display: flex; align-items: center; gap: var(--e3);
+  min-height: 56px; padding: var(--e2) var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--acao); color: var(--sobre-acao);
+  box-shadow: var(--sombra);
+  text-decoration: none;
+}
+.app.com-barra .loja-barra-carrinho { bottom: calc(var(--barra-altura) + var(--e2) + var(--baixo-seguro)); }
+.loja-barra-carrinho > .icone { width: 26px; height: 26px; flex: none; }
+.loja-barra-texto { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; overflow-wrap: anywhere; }
+.loja-barra-texto > span { font-size: var(--letra-p); opacity: .95; }
+.loja-barra-ver { flex: none; font-weight: 800; padding: 10px 14px; border-radius: 999px; background: var(--sobre-acao); color: var(--acao); }
+.app.com-barra-zap .loja-barra-carrinho { bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + var(--e2)); }
+
+/* O saldo da loja numa frase só (revisão de uso, rodada 2, item 11). */
+.loja-saldo p { margin: 0; }
+.loja-saldo-porque > summary { min-height: 44px; display: flex; align-items: center; color: var(--acao-texto); font-weight: 700; cursor: pointer; }
+
+/* Estoque do lojista (revisão de uso, rodada 2, item 19): a linha curta; mudar preço e apagar ficam recolhidos. */
+.loja-estoque-tem { margin: 0; }
+.loja-estoque-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); width: 100%; }
+.loja-estoque-acoes > .botao { flex: 1 1 9rem; }
+.loja-estoque-mudar { width: 100%; }
+
+/* As fotos do "Avisar um problema" (até 3, rodada 2). */
+.loja-fotos-do-problema { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.loja-fotos-do-problema img { width: 88px; height: 88px; object-fit: cover; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--painel-2); }

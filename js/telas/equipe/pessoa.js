@@ -11,7 +11,7 @@ import {
 } from '../../ui.js';
 import { vale, rotulo } from '../../nucleo/modelo.js';
 import {
-  pessoaRemovida, saldoDoVale, diaJaPago, linhasDoCalculo as linhasDoNucleo, AVISO_REGISTRADO, AVISO_PESSOA_REMOVIDA,
+  pessoaRemovida, saldoDoVale, diaJaPago, linhasDoCalculo as linhasDoNucleo, AVISO_REGISTRADO, AVISO_PESSOA_REMOVIDA, pagoEMedido,
 } from '../../nucleo/folha.js';
 import { ehDia } from '../../nucleo/datas.js';
 import {
@@ -85,6 +85,18 @@ function abrirFolhaDoVale(ctx, pessoa) {
   return f;
 }
 
+/**
+ * "Pago: 42% do combinado · Medido: 30%" (rodada 2). Passou do medido: o alerta, sem travar nada.
+ * @param {ReturnType<typeof pagoEMedido>} pm
+ */
+function linhaPagoEMedido(pm) {
+  if (!pm) return '';
+  const linha = `Pago até agora: ${pm.percentualPago}% do combinado · Medido: ${pm.percentualMedido}%.`;
+  return html`<div data-pago-e-medido="${pm.passou ? 'passou' : 'ok'}">${pm.passou
+    ? nota({ tipo: 'alerta', titulo: linha, texto: 'Já foi pago mais do que a obra andou. Combine o próximo pagamento pela medição.' })
+    : html`<p class="mudo pequeno">${linha}</p>`}</div>`;
+}
+
 async function renderPessoa(ctx, obraId, pessoaId) {
   ctx.observar([...OBSERVADAS, 'historico']);
   const gere = ctx.pode('cadastrarEquipe') || ctx.pode('verFolha') || ctx.pode('marcarPresencaOutros');
@@ -109,6 +121,7 @@ async function renderPessoa(ctx, obraId, pessoaId) {
   const vales = veFolha ? base.vales.filter((v) => vale(v) && v.pessoa === pessoa.id).sort((a, b) => String(b.dia || '').localeCompare(String(a.dia || ''))) : [];
   const membro = base.membros.find((m) => m.equipe === pessoa.id) || null;
   const valesPorId = new Map(vales.map((v) => [v.id, v]));
+  const valesEmAberto = vales.reduce((t, v) => t + Math.max(0, saldoDoVale(v)), 0);
 
   ctx.mostrar(html`
     <section class="cartao" data-pessoa="${pessoa.id}">
@@ -137,6 +150,7 @@ async function renderPessoa(ctx, obraId, pessoaId) {
     selos: seloSimulado(c),
     href: veFolha ? `#${rota(ctx, 'equipe', 'combinado', c.id)}` : undefined,
   }))) : nota({ tipo: 'alerta', texto: 'Sem combinado: esta pessoa não entra na folha.' })}
+      ${veFolha ? ativos.map((c) => linhaPagoEMedido(pagoEMedido(c, base.medicoes, valesEmAberto))) : ''}
       ${podeCadastrar && !removida ? botao({ rotulo: 'Novo combinado', href: `#${rota(ctx, 'equipe', 'pessoa', pessoa.id, 'combinado')}`, tipo: 'secundario', icone: 'mais', largo: true }) : ''}
       ${veFolha && encerrados.length ? html`<details class="equipe-encerrados"><summary>Combinados encerrados (${encerrados.length})</summary>
         ${lista(encerrados.map((c) => ({ titulo: textoDoCombinado(c, { comValor: true }), href: `#${rota(ctx, 'equipe', 'combinado', c.id)}` })))}</details>` : ''}

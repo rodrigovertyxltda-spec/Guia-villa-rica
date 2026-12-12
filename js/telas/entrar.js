@@ -12,6 +12,9 @@ import { avisarEntrou } from '../perfil.js';
 import * as tempo from '../tempo.js';
 import { NOME, COMPLEMENTO } from '../marca.js';
 
+/** Quando o código não chega (pesquisa com usuários, rodada 2): o que fazer, sem perder nada. */
+export const TEXTO_CODIGO_NAO_CHEGOU = 'Não chegou? Confira o número com o DDD, espere um minuto e peça de novo. O que você fez no app continua aqui.';
+
 const PERFIS = [
   { id: 'construir', rotulo: 'Vou construir', sub: 'Tenho uma obra para tocar', perfis: ['construir'] },
   { id: 'profissional', rotulo: 'Sou profissional', sub: 'Trabalho em obras de outras pessoas', perfis: ['profissional'] },
@@ -412,6 +415,7 @@ function abrirFolhaDeEntrar(motivo, frase, o) {
             ${campo({ rotulo: 'Código', nome: 'codigo', tipo: 'text', modo: 'numeric', completar: 'one-time-code', maximo: 6, erro: estado.erro })}
             ${botao({ rotulo: 'Entrar', envia: true, largo: true })}
           </form>
+          <p class="mudo pequeno" data-codigo-nao-chegou>${TEXTO_CODIGO_NAO_CHEGOU}</p>
           <div class="acoes">
             ${botao({ rotulo: textoDoReenvio(), acao: 'reenviar', tipo: 'secundario', largo: true, desligado: estado.reenviarAte > tempo.milissegundos() })}
             ${botao({ rotulo: 'Trocar número', acao: 'trocar-numero', tipo: 'texto', largo: true })}

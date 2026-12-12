@@ -1,0 +1,34 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "serralheria-grade",
+  "nome": "Grade de janela e de proteção",
+  "palavras": ["grade", "grade de janela", "grade de protecao", "grade de ferro", "grade de porta", "grade de seguranca", "grade de aco", "grade para janela"],
+  "par": ["largura", "altura"],
+  "parNaOrdem": true,
+  "metrosSoltos": "largura",
+  "contavel": true,
+  "partes": ["trabalhada"],
+  "campos": [
+    { "campo": "largura", "rotulo": "Largura de cada grade", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 0.3, "maximo": 10 },
+    { "campo": "altura", "rotulo": "Altura de cada grade", "tipo": "numero", "unidade": "m", "padrao": 1.2, "minimo": 0.3, "maximo": 4, "naCalculadora": true },
+    { "campo": "quantidade", "rotulo": "Quantas grades", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 50, "naCalculadora": true },
+    { "campo": "trabalhada", "rotulo": "Grade com desenho (trabalhada)", "tipo": "sim-nao", "padrao": false }
+  ],
+  "perguntas": [
+    { "campo": "largura", "texto": "Qual é a largura de cada grade, em metros?" },
+    { "campo": "quantidade", "texto": "Quantas grades?" }
+  ],
+  "derivados": {
+    "areaDeUma": "largura * altura",
+    "area": "areaDeUma * quantidade",
+    "desenho": "se(trabalhada, 1.4, 1)",
+    "medidaGrade": "area * desenho"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "serralheria-grade", "ordem": 1, "onde": ["geral"], "medida": "medidaGrade" }
+  ]
+}

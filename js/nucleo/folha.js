@@ -245,6 +245,24 @@ export function valorJaPago(combinado, percentualAntes) {
   return porcento(valorCombinado(combinado), antes);
 }
 
+/**
+ * Pago × medido de um combinado por empreitada ou por m² (pesquisa com usuários, rodada 2: "adiantou e a obra parou").
+ * Só mostra: nada trava. O pago é o já pago no combinado mais os vales ainda não descontados da pessoa (adiantamento).
+ * @param {Combinado} combinado
+ * @param {Medicao[]} medicoes
+ * @param {number} [valesEmAberto] centavos de vale da pessoa ainda não descontados
+ * @returns {{pago: number, total: number, percentualPago: number, percentualMedido: number, passou: boolean}|null}
+ */
+export function pagoEMedido(combinado, medicoes, valesEmAberto = 0) {
+  if (!combinado || (combinado.forma !== 'empreitada' && combinado.forma !== 'm2')) return null;
+  const total = valorCombinado(combinado);
+  if (!(total > 0)) return null;
+  const pago = valorJaPago(combinado) + Math.max(0, Number(valesEmAberto) || 0);
+  const pagoEm = Math.round(limitarPercentual((pago / total) * 100));
+  const medidoEm = Math.round(percentualMedido(combinado, medicoes));
+  return { pago, total, percentualPago: pagoEm, percentualMedido: medidoEm, passou: pagoEm > medidoEm };
+}
+
 /** Uma quantidade com até duas casas, sem resto de conta de ponto flutuante (6,67 − 3,33 = 3,34). */
 function semResto(n) {
   return Math.round(n * 100) / 100;

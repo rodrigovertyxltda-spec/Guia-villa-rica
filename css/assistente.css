@@ -187,10 +187,10 @@
 .linha-com-duvida > h2,
 .linha-com-duvida > h3,
 .linha-com-duvida > p { margin: 0; }
-/* O botão de dúvida usa a mesma cor do "Tirar dúvida" do grupo Mais (o balão roxo): é o mesmo lugar, de qualquer tela.
-   O contorno e a interrogação vão na cor do texto, para a interrogação ler bem nos dois temas. */
-.botao-duvida { color: var(--texto); flex-shrink: 0; }
-.botao-icone.botao-duvida .ic { --ic-cheio: var(--cheio-mais); --ic-x: var(--x-mais); }
+/* O botão de dúvida (revisão de uso, rodada 2, item 22): discreto, na cor do texto secundário, sem o roxo que poluía a
+   tela (eram 4 "?" roxos só na calculadora). O contorno e a interrogação continuam lendo bem nos dois temas. */
+.botao-duvida { color: var(--texto-2); flex-shrink: 0; }
+.botao-icone.botao-duvida .ic { --ic-cheio: var(--painel-2); --ic-x: var(--texto-2); }
 .lado-com-duvida { display: inline-flex; align-items: center; gap: var(--e1); }
 .botao-duvida .icone { width: 24px; height: 24px; }
 /* Na legenda de um bloco (fieldset), o botão fica na mesma linha do nome do bloco. */

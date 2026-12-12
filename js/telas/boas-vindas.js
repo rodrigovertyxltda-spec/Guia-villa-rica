@@ -8,7 +8,7 @@
 //   js/app.js): a pessoa cai no lugar certo, mesmo que o app feche no meio e abra de novo. O nome é pedido depois,
 //   quando aparece para outra pessoa; a tela de entrar fica para quem saiu da conta e para o link de convite;
 // - com conta (a conta inicial, ou aberta de propósito por Meu perfil): a escolha vale na hora.
-// "Só conhecer o app" abre o Resumo da obra de exemplo. "Pular", no canto de cima, leva à tela inicial. Nada aqui é
+// "Ver uma obra de exemplo" abre o Resumo da obra de exemplo. "Pular", no canto de cima, leva à tela inicial. Nada aqui é
 // questionário: uma pergunta, um toque, e dá para pular.
 //
 // Quem decide SE as boas-vindas aparecem sozinhas é js/nucleo/perfil.js (precisaDasBoasVindas); js/app.js pergunta
@@ -38,6 +38,12 @@ import { carregarPerguntas, ligado, interruptor, avisar, garantirEstilo } from '
 export const CHAVE_DA_MARCA = N.CHAVE_DA_MARCA;
 export const CHAVE_DA_ESCOLHA = N.CHAVE_DA_ESCOLHA;
 // O rascunho que a calculadora da tela inicial já lê (js/telas/inicio/calculadora.js): { conta, entrada }.
+/**
+ * Plano de dados curto (pesquisa com usuários, rodada 2): na primeira abertura o app guarda uma cópia para funcionar sem
+ * internet (uns 10 MB, a soma do precache.json).
+ */
+export const TEXTO_DOS_DADOS = 'Na primeira vez, o app baixa uns 10 MB para funcionar sem internet. Se puder, use Wi-Fi.';
+
 const CHAVE_DA_CALCULADORA = 'calculadora';
 // A resposta "Só uma área" (dados/perguntas-iniciais.json): a calculadora abre no caminho dela.
 const ESCOLHA_SO_UMA_AREA = 'uma-area';
@@ -57,7 +63,7 @@ const TELAS_DE_SEMPRE = Object.freeze(['', 'inicio', 'entrar']);
  * aplicada, tentativas }), mais o que o toque guardou para depois de a conta nascer:
  * - `tipo`: o tipo da calculadora da escolha (a tela inicial já abre nele, sem esperar nada);
  * - `rota`: o destino que não é a tela inicial (a obra nova, em "Organizar uma obra que já começou"; o Resumo da obra
- *   de exemplo, em "Só conhecer o app", depois de ela carregar), até a pessoa chegar nele. Guardado no aparelho, e
+ *   de exemplo, em "Ver uma obra de exemplo", depois de ela carregar), até a pessoa chegar nele. Guardado no aparelho, e
  *   não só na memória da aba: fechar o app na tela de entrar não perde o destino.
  * A marca de antes (uma chave só, com a escolha dentro) passa para as duas chaves na primeira leitura.
  * Sem nenhuma das duas: null.
@@ -370,6 +376,7 @@ async function render(ctx) {
       <ul class="bv-opcoes">${itens}</ul>
     </section>`
     : html`<section class="bv-pergunta">${botao({ rotulo: 'Começar', acao: 'bv-pular', tipo: 'primario', largo: true })}</section>`}
+    <p class="mudo pequeno bv-dados" data-aviso-dos-dados>${TEXTO_DOS_DADOS}</p>
   </div>`);
 
   const escolher = async (escolha, detalhe) => {

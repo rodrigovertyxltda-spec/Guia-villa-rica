@@ -1,0 +1,52 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "vidro-sob-medida",
+  "nome": "Vidro sob medida",
+  "palavras": ["vidro", "vidros", "vidro sob medida", "vidro temperado", "vidro laminado", "vidro comum", "blindex", "divisoria de vidro", "parede de vidro", "vitrine", "vitrine de loja", "tampo de vidro", "prateleira de vidro", "mesa de vidro", "cobertura de vidro", "telhado de vidro", "pergolado de vidro", "fachada de vidro", "pele de vidro", "vidracaria", "servico de vidraceiro", "vidraceiro"],
+  "par": ["largura", "altura"],
+  "parNaOrdem": true,
+  "metrosSoltos": "largura",
+  "contavel": true,
+  "partes": ["peca", "tipoVidro"],
+  "campos": [
+    { "campo": "largura", "rotulo": "Largura de cada peça", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 0.2, "maximo": 30 },
+    { "campo": "altura", "rotulo": "Altura (ou fundo) de cada peça", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 0.2, "maximo": 20 },
+    { "campo": "quantidade", "rotulo": "Quantas peças", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 50, "naCalculadora": true },
+    { "campo": "peca", "rotulo": "Peça (1 divisória ou vidro fixo, 2 vitrine, 3 tampo ou prateleira, 4 cobertura, 5 fachada)", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 5 },
+    { "campo": "tipoVidro", "rotulo": "Vidro (1 comum, 2 temperado, 3 laminado)", "tipo": "inteiro", "padrao": 2, "minimo": 1, "maximo": 3 },
+    { "campo": "espessura", "rotulo": "Espessura do vidro", "tipo": "numero", "unidade": "mm", "padrao": 8, "minimo": 3, "maximo": 12 }
+  ],
+  "perguntas": [
+    { "campo": "largura", "texto": "Qual é a largura de cada peça de vidro, em metros?" },
+    { "campo": "altura", "texto": "E a altura (ou o fundo), em metros?" }
+  ],
+  "alertas": [
+    { "codigo": "fachada-projeto", "se": "fachada + cobre > 0", "texto": "Fachada e cobertura de vidro pedem projeto e cálculo de profissional: o vidro e a fixação dependem do vento e do vão." },
+    { "codigo": "vidro-comum-grande", "se": "comum * fixo * max(0, largura * altura - 1.5) > 0", "texto": "Vidro comum em peça grande quebra em cacos que cortam: em divisória e vitrine o comum é o temperado ou o laminado." }
+  ],
+  "derivados": {
+    "area": "largura * altura * quantidade",
+    "grossura": "max(0.5, espessura / 8)",
+    "fixo": "se(peca <= 2, 1, 0)",
+    "tampo": "se(peca == 3, 1, 0)",
+    "cobre": "se(peca == 4, 1, 0)",
+    "fachada": "se(peca == 5, 1, 0)",
+    "comum": "se(tipoVidro == 1, 1, 0)",
+    "temp": "se(tipoVidro == 2, 1, 0)",
+    "lam": "se(tipoVidro == 3, 1, 0)",
+    "vitrine": "se(peca == 2, 1, 0)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "serralheria-estrutura-cobertura", "ordem": 1, "onde": ["geral"], "medida": "area * cobre" },
+    { "servico": "vidro-comum-fixo", "ordem": 2, "onde": ["geral"], "medida": "area * fixo * comum * grossura" },
+    { "servico": "vidro-temperado-fixo", "ordem": 2, "onde": ["geral"], "medida": "area * fixo * temp * grossura" },
+    { "servico": "vidro-laminado-fixo", "ordem": 2, "onde": ["geral"], "medida": "area * (fixo * lam + cobre) * grossura" },
+    { "servico": "vidro-tampo", "ordem": 2, "onde": ["geral"], "medida": "area * tampo * grossura" },
+    { "servico": "vidro-fachada", "ordem": 2, "onde": ["geral"], "medida": "area * fachada" },
+    { "servico": "esquadria-temperado", "ordem": 3, "onde": ["geral"], "medida": "se(vitrine, quantidade * 1.9, 0)" }
+  ]
+}

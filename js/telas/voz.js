@@ -427,6 +427,7 @@ function aoTocar(evento) {
   }
   const campo = acharCampo(botao);
   if (!campo || campo.disabled || campo.readOnly) return;
+  mostrarLinhaNaPrimeiraVez(botao);
   const s = { botao, campo, grupo: grupoDo(botao), caminho: null, ouviu: false, erro: null, viuAtivo: false, parando: false };
   const caminho = caminhoDaVoz();
   if (caminho === 'teclado') {
@@ -441,13 +442,55 @@ function aoTocar(evento) {
   else comecarPeloNavegador(s, reconhecedor());
 }
 
-/** Atualiza a linha embaixo de todos os campos com microfone (quando o caminho muda). */
+// ───────────────────────── a linha "A voz é transcrita pelo…" só na primeira vez ─────────────────────────
+// Revisão de uso (rodada 2, item 6): a frase ocupava uma linha fixa no rodapé e embaixo de cada campo. Agora fica
+// escondida e aparece uma vez só, no primeiro toque no microfone; o aparelho guarda que a pessoa já viu (a frase
+// continua em Configurações).
+
+/** O nome da chave local (js/dados.js põe o prefixo goi-) que guarda que a pessoa já viu a linha. */
+export const CHAVE_DA_LINHA_VISTA = 'voz-linha-vista';
+
+/** A pessoa já viu a linha da voz neste aparelho? */
+export function linhaJaVista() {
+  // Sem a camada de dados ainda (ou fora da página): conta como já vista, para nunca mostrar a linha à toa.
+  return !dadosDaPagina || dadosDaPagina.local.ler(CHAVE_DA_LINHA_VISTA) === 'sim';
+}
+
+function marcarLinhaVista() {
+  if (dadosDaPagina) dadosDaPagina.local.gravar(CHAVE_DA_LINHA_VISTA, 'sim');
+}
+
+// A camada de dados (js/dados.js, a única que mexe no armazenamento do navegador), carregada só na página: no Node,
+// onde as regras deste arquivo são testadas, ela não entra.
+let dadosDaPagina = null;
+if (temPagina) {
+  import('../dados.js').then((m) => { dadosDaPagina = m; }).catch(() => { /* sem dados: a linha não aparece */ });
+}
+
+// A linha que está aberta agora (a do primeiro toque), até a tela trocar.
+let linhaAberta = null;
+
+/** No primeiro toque no microfone: mostra a linha do grupo do botão e guarda que a pessoa viu. */
+function mostrarLinhaNaPrimeiraVez(botao) {
+  if (linhaJaVista()) return;
+  const texto = linhaDoCaminho(caminhoDaVoz());
+  if (!texto) return;
+  const grupo = grupoDo(botao);
+  const el = (grupo && grupo.querySelector('[data-voz-linha]')) || null;
+  if (!el) return;
+  el.textContent = texto;
+  el.hidden = false;
+  linhaAberta = el;
+  marcarLinhaVista();
+}
+
+/** Atualiza a linha embaixo de todos os campos com microfone (quando o caminho muda). Ela continua escondida. */
 function atualizarLinhas() {
   if (!temPagina) return;
   const texto = linhaDoCaminho(caminhoDaVoz());
   for (const el of document.querySelectorAll('[data-voz-linha]')) {
     el.textContent = texto;
-    el.hidden = !texto;
+    el.hidden = !texto || el !== linhaAberta;
   }
 }
 
@@ -482,13 +525,14 @@ export function botaoDoMicrofone(alvo) {
 }
 
 /**
- * Só a linha fixa "A voz é transcrita pelo…" (atualizada quando o caminho muda). Usada pela barra de baixo, que já
- * tem a linha de estado dela.
+ * A linha "A voz é transcrita pelo…" (atualizada quando o caminho muda), escondida até o primeiro toque no microfone.
+ * Usada pela barra de baixo, que já tem a linha de estado dela.
  * @returns {import('../ui.js').Trecho}
  */
 export function linhaDaVoz() {
   const linha = linhaDoCaminho(caminhoDaVoz());
-  return html`<p class="voz-linha" data-voz-linha${linha ? '' : cru(' hidden')}>${linha}</p>`;
+  // Sempre escondida ao desenhar: só o primeiro toque no microfone abre (mostrarLinhaNaPrimeiraVez).
+  return html`<p class="voz-linha" data-voz-linha hidden>${linha}</p>`;
 }
 
 function linhasHtml() {

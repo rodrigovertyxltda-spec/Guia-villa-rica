@@ -78,6 +78,12 @@ export function comoFoiCalculado(ref, o = {}) {
 }
 
 /**
+ * A folga para imprevistos (pesquisa com usuários, rodada 2: "ninguém me avisou dos imprevistos"). Só texto: a conta do
+ * orçamento não muda.
+ */
+export const TEXTO_DA_FOLGA = 'Deixe uma folga para imprevistos e frete: muita gente separa uns 10% a mais.';
+
+/**
  * A linha única que compara o total (com a referência do estado) com o preço de loja da obra inteira, no Resumo e na
  * aba Orçamento: "Só pelo preço de loja de exemplo, a obra inteira daria R$ X, N% a menos." Sem a referência no total
  * (o total já é o preço de loja), ''. Só explica: não diz qual é melhor.
@@ -196,6 +202,7 @@ export async function renderOrcamento(ctx, obraId) {
         <p class="faixa-de-custo-valores">${semNenhumPreco ? html`<span class="mudo">sem preço de referência</span>` : html`<strong>${dinheiro(o.minimo)}</strong> <span class="mudo">a</span> <strong>${dinheiro(o.maximo)}</strong>`}</p>
       </div>
       ${linhaDaComparacaoDaLoja(ref, { exemplo: Boolean(seloExemplo) })}
+      ${semNenhumPreco ? '' : html`<p class="mudo pequeno" data-folga-do-orcamento>${TEXTO_DA_FOLGA}</p>`}
       ${progresso({ valor: o.percentualConfirmado, rotulo: 'Estimado × confirmado', detalhe: `${o.percentualConfirmado}% confirmado` })}
       <div class="par-de-valores" data-estimado-confirmado>
         <div data-parte-confirmada><p class="mudo">Confirmado</p><p class="forte dinheiro">${valor(o.confirmado)}</p>${selo('confirmado')}</div>

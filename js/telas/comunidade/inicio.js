@@ -47,8 +47,11 @@ function linhasDeRegiao(itens, minha) {
     const chave = `${c.nome}|${c.uf}`;
     if (!vistas.has(chave)) vistas.set(chave, c);
   }
-  return [...vistas.values()].slice(0, LINHAS_DE_REGIAO)
-    .map((c) => html`<p class="esp-regiao mudo pequeno" data-esp-regiao>${ui.icone('pino')}<span>${t('inicio.regiaoTambem', { cidade: c.nome, uf: c.uf })}</span></p>`);
+  // Uma linha só (revisão de uso, rodada 2, item 25): "Mostrando também Sorocaba/SP, Bauru/SP e Jundiaí/SP".
+  const cidades = [...vistas.values()].slice(0, LINHAS_DE_REGIAO);
+  if (!cidades.length) return [];
+  const partes = cidades.map((c, i) => html`${i === 0 ? '' : (i === cidades.length - 1 ? ' e ' : ', ')}<span data-esp-regiao>${`${c.nome}/${c.uf}`}</span>`);
+  return [html`<p class="esp-regiao mudo pequeno">${ui.icone('pino')}<span>${t('inicio.regiaoTambemVarias')} ${partes}</span></p>`];
 }
 
 function blocoComecando(quemJaEsta) {

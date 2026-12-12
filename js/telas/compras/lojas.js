@@ -312,7 +312,7 @@ async function renderBuscarLoja(ctx) {
 }
 
 export const rotas = [
-  { padrao: /^obra-([a-z0-9]+)-lojas$/, titulo: 'Lojas', simulado: false, exemplo: false, render: renderLojas },
+  { padrao: /^obra-([a-z0-9]+)-lojas$/, titulo: 'Lojas da obra', simulado: false, exemplo: false, render: renderLojas },
   { padrao: /^obra-([a-z0-9]+)-nova-loja$/, titulo: 'Indicar loja', simulado: false, exemplo: false, render: renderNovaLoja },
   { padrao: /^obra-([a-z0-9]+)-loja-([a-z0-9]+)$/, titulo: 'Loja', simulado: false, exemplo: false, render: renderLoja },
   { padrao: /^obra-([a-z0-9]+)-buscar-loja$/, titulo: 'Buscar fornecedor', simulado: true, exemplo: false, render: renderBuscarLoja },

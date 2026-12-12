@@ -27,8 +27,12 @@ import { obraAtual, escolherObra } from '../inicio/obra-atual.js';
 import { trabalhosDe } from './perfil.js';
 import {
   COLECOES, ROTA_DA_BUSCA, ROTA_DOS_PEDIDOS, garantirEstilo, lerBase, lerCadastro, publico, rotaDoPerfil, reaisCurtos,
-  linhaDeSimulacao,
+  linhaDeSimulacao, nomeDaProfissao,
 } from './comum.js';
+import { diasEntre, ehDia } from '../../nucleo/datas.js';
+
+/** Sem resposta há tantos dias, o pedido oferece pedir a outro profissional (pesquisa com usuários, rodada 2). */
+export const DIAS_SEM_RESPOSTA = 3;
 
 const MAXIMO_DO_TEXTO = 1000;
 const MAXIMO_DE_FOTOS = 5;
@@ -176,6 +180,8 @@ export async function renderPedirOrcamento(ctx, id, trabalhoId = null) {
         id: dados.novoId(),
         profissional: cadastro.id,
         profissionalNome: String(perfil.nome || ''),
+        // A profissão de quem recebeu: sem resposta em 3 dias, "Pedir a outro profissional" já busca por ela.
+        profissao: Array.isArray(perfil.profissoes) && perfil.profissoes[0] ? nomeDaProfissao(perfil.profissoes[0], base.profissoes) : '',
         cliente: conta.id,
         clienteNome: String(conta.nome || '').slice(0, 80),
         texto,
@@ -248,7 +254,14 @@ export function textoDoValor(r, config) {
   return reaisCurtos(r.valorMin);
 }
 
-function cartaoDoPedido(p, config) {
+/** Quantos dias o pedido espera resposta (null quando já respondeu ou sem a data). */
+export function diasEsperando(p, hoje) {
+  if (!p || p.resposta || !ehDia(p.recebidoEm) || !ehDia(hoje)) return null;
+  return diasEntre(p.recebidoEm, hoje);
+}
+
+function cartaoDoPedido(p, config, hoje) {
+  const esperando = diasEsperando(p, hoje);
   const junto = [p.medidas ? 'medidas' : '', p.tipo ? 'tipo da obra' : '', p.fotos && p.fotos.length ? (p.fotos.length === 1 ? '1 foto' : `${p.fotos.length} fotos`) : ''].filter(Boolean);
   const r = p.resposta;
   return html`<li class="cartao rede-pedido" data-pedido="${p.id}" data-situacao="${p.situacao}">
@@ -262,7 +275,11 @@ function cartaoDoPedido(p, config) {
           <p>Valor: <strong data-valor-da-resposta>${textoDoValor(r, config)}</strong> · Prazo: <strong data-prazo-da-resposta>${r.prazoDias === 1 ? '1 dia' : `${r.prazoDias} dias`}</strong></p>
           ${r.texto ? html`<p class="mudo pequeno">${r.texto}</p>` : ''}
         </div>`
-      : html`<div class="lado entre"><span class="mudo">Esperando a resposta.</span><span class="lado">${botao({ rotulo: 'Simular resposta', acao: 'simular-resposta', tipo: 'texto', dados: { pedido: p.id } })}${selo('simulacao')}</span></div>`}
+      : html`<div class="lado entre"><span class="mudo">Esperando a resposta.</span><span class="lado">${botao({ rotulo: 'Simular resposta', acao: 'simular-resposta', tipo: 'texto', dados: { pedido: p.id } })}${selo('simulacao')}</span></div>
+        ${esperando !== null && esperando >= DIAS_SEM_RESPOSTA ? html`<div class="pilha-p" data-sem-resposta="${esperando}">
+          ${nota({ tipo: 'info', texto: `Faz ${esperando} dias sem resposta. Quer pedir a outro profissional?` })}
+          ${botao({ rotulo: p.profissao ? `Procurar outro ${p.profissao.toLowerCase()}` : 'Procurar outro profissional', acao: 'pedir-a-outro', tipo: 'secundario', icone: 'lupaPessoa', largo: true, dados: { profissao: p.profissao || '' } })}
+        </div>` : ''}`}
   </li>`;
 }
 
@@ -277,7 +294,8 @@ export async function renderMeusPedidos(ctx) {
     lerBase(),
   ]);
   pedidos.sort((a, b) => String(b.enviadoEm).localeCompare(String(a.enviadoEm)));
-  const cartao = (p) => cartaoDoPedido(p, base.config);
+  const hoje = tempo.diaLocal();
+  const cartao = (p) => cartaoDoPedido(p, base.config, hoje);
   if (!pedidos.length) {
     ctx.mostrar(html`<div class="pilha rede">${vazio({
       icone: 'documento',
@@ -295,6 +313,11 @@ export async function renderMeusPedidos(ctx) {
     ${botao({ rotulo: 'Procurar profissionais', href: `#${ROTA_DA_BUSCA}`, icone: 'pessoa', tipo: 'secundario', largo: true })}
   </div>`);
   ctx.acoes({
+    'pedir-a-outro': async (el) => {
+      const busca = await import('./busca.js');
+      busca.buscarPor(el.dataset.profissao || '');
+      ctx.ir(ROTA_DA_BUSCA);
+    },
     'simular-resposta': async (el) => {
       const id = el.dataset.pedido;
       const pedido = pedidos.find((p) => p.id === id);

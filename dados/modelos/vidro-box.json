@@ -1,0 +1,32 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "vidro-box",
+  "nome": "Box de banheiro",
+  "palavras": ["box", "boxes", "box de vidro", "box de banheiro", "box temperado", "box de canto", "box de correr", "box de abrir", "box blindex", "box ate o teto", "box de vidro temperado"],
+  "metrosSoltos": "largura",
+  "contavel": true,
+  "partes": ["modeloBox"],
+  "campos": [
+    { "campo": "largura", "rotulo": "Largura do box", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 0.6, "maximo": 3 },
+    { "campo": "altura", "rotulo": "Altura do vidro", "tipo": "numero", "unidade": "m", "padrao": 1.9, "minimo": 1.6, "maximo": 2.8 },
+    { "campo": "quantidade", "rotulo": "Quantos boxes", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 10, "naCalculadora": true },
+    { "campo": "modeloBox", "rotulo": "Como abre (1 de correr, 2 de abrir, 3 de canto)", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 3 },
+    { "campo": "profundidade", "rotulo": "Lado do box de canto", "tipo": "numero", "unidade": "m", "padrao": 0.9, "minimo": 0.6, "maximo": 2, "opcional": true }
+  ],
+  "perguntas": [
+    { "campo": "largura", "texto": "Qual é a largura do box, em metros?" }
+  ],
+  "derivados": {
+    "canto": "se(modeloBox == 3, 1, 0)",
+    "frente": "largura + canto * profundidade",
+    "areaVidro": "frente * altura * quantidade",
+    "ferragem": "se(modeloBox == 2, 0.8, 1)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "vidro-box", "ordem": 1, "onde": ["geral"], "medida": "areaVidro * ferragem" }
+  ]
+}

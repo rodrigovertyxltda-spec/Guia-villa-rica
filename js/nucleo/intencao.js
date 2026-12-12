@@ -18,7 +18,8 @@ const COMECO_DE_PERGUNTA = /^(quanto|quantos|quantas|qual|quais|como|onde|quando
 // Verbos de pedido de material.
 const VERBO_DE_PEDIDO = /\b(preciso|precisa|precisamos|precisando|manda|mande|mandar|mandem|traz|traga|tragam|trazer|pede|pedir|peca|pedido|compra|comprar|compre|falta|faltando|faltou|acabou|acabando|entrega|entregar)\b/;
 // Palavras de obra nova ("quero construir", "vou fazer uma casa", "reforma da cozinha").
-const VERBO_DE_OBRA = /\b(construir|construcao|construindo|levantar|erguer|reformar|reforma|ampliar|ampliacao|obra nova|nova obra|quero fazer|vou fazer|fazer uma|fazer um)\b/;
+// "serralheria" é obra também (a peça vem depois: portão, grade, guarda-corpo...).
+const VERBO_DE_OBRA = /\b(construir|construcao|construindo|levantar|erguer|reformar|reforma|ampliar|ampliacao|obra nova|nova obra|quero fazer|vou fazer|fazer uma|fazer um|serralheria)\b/;
 
 // ── Pergunta de custo de uma obra (conferência do Painel da obra, I-4; a junção A1 de 07/12/2026 já usava) ──
 // A palavra de custo da pergunta ("custa", "fica", "valor"...; a primeira depois de "quanto", "qual"...).
@@ -48,6 +49,8 @@ const LIGACAO_ATE_O_TIPO = new Set([
   'economica', 'popular', 'alto', 'alta', 'luxo', 'baixo', 'normal', 'fino', 'acabamento', 'x', 'm', 'm2', 'm²', 'metros',
   'quadrados', 'custa', 'custaria', 'custo', 'fica', 'ficaria', 'sai', 'sairia', 'preco', 'valor', 'orcamento', 'gasto',
   'gastaria', 'gasta', 'so', 'somente', 'apenas', 'mesmo',
+  // serviço avulso de eletricista e de encanador (12/12/2026): "quanto custa trocar o chuveiro", "instalar 2 tomadas"
+  'instalar', 'instalacao', 'trocar', 'troca', 'consertar', 'conserto', 'arrumar', 'colocar', 'ligar', 'servico',
 ]);
 // Uma parte dita depois do tipo: "casa de 80 m² só a mão de obra", "muro de 30 metros só o reboco", "de mão de obra",
 // "sem o material".
@@ -61,6 +64,9 @@ function palavrasDoTipo(tipo) {
   for (const outro of TIPOS_SEM_MODELO) {
     for (const junto of outro.comPalavra || []) if (junto.tipo === tipo) palavras.push(...outro.palavras, ...junto.palavras);
   }
+  // Serviço avulso (12/12/2026): o nome do ofício também marca o tipo ("quanto custa um encanador para trocar a torneira").
+  const oficio = /^(eletricista|encanador)-/.exec(tipo);
+  if (oficio) palavras.push(oficio[1]);
   return palavras.map((p) => textoSimples(p)).filter(Boolean);
 }
 

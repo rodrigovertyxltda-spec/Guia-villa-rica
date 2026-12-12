@@ -8,7 +8,6 @@ import { rotas as todasAsRotas, rotaDoPapel } from '../app.js';
 import { html, lista, secao, cartao } from '../ui.js';
 import { fluxoExportar } from '../config.js';
 import { blocoDaIA, acoesDoOutroLink } from './link-ia.js';
-import { parteLigada } from '../instalacao.js';
 
 const OBRA_SIMPLES = /^\^obra-\(\[a-z0-9\]\+\)-([a-z0-9-]+)\$$/;
 
@@ -43,21 +42,11 @@ async function render(ctx) {
   }
   itens.sort((a, b) => a.ordem - b.ordem || a.titulo.localeCompare(b.titulo, 'pt-BR'));
 
-  // A loja de Tijolos do app só aparece para quem paga: o titular. O convidado (de verdade ou no "ver como") nunca paga.
-  const pagaTijolos = Boolean(ctx.atuante && ctx.atuante.titular === true);
-  // A rede de profissionais (Marco 6) é da pessoa, não da obra: com conta e fora do "ver como". Fora do MVP: só com a
-  // chave 'rede' da instalação ligada (js/instalacao.js).
-  const naRede = parteLigada('rede') && Boolean(ctx.conta) && !ctx.verComo;
+  // "Do app" (Minhas obras, Tijolos, profissionais, Configurações) saiu na rodada 2: cada um tem a porta dele na tela
+  // inicial (grupos e cabeçalho), um caminho só por função.
   const daIA = await blocoDaIA();
   ctx.mostrar(html`
     ${itens.length ? secao('Desta obra', lista(itens)) : ''}
-    ${secao('Do app', lista([
-      { titulo: 'Minhas obras', icone: 'predios', href: '#obras' },
-      pagaTijolos ? { titulo: 'Tijolos do app', sub: 'Créditos de uso do app', icone: 'tijolos', href: '#tijolos' } : null,
-      naRede ? { titulo: 'Achar profissional', sub: 'Pedreiro, eletricista, arquiteto e mais', icone: 'lupaPessoa', href: '#profissionais' } : null,
-      naRede ? { titulo: 'Sou profissional', sub: 'Cadastro, consultas, recebimentos e trabalhos', icone: 'cartaoDeVisita', href: '#profissional' } : null,
-      { titulo: 'Configurações', sub: 'Tema, backup e uso sem internet', icone: 'chaveDeBoca', href: '#config' },
-    ].filter(Boolean)))}
     ${secao('IA', cartao({ conteudo: daIA }))}`);
   ctx.acoes(acoesDoOutroLink({ exportar: fluxoExportar }));
 }

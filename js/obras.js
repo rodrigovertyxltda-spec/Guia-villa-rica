@@ -234,7 +234,7 @@ function numeroDoEntendido(bruto, unidade) {
  *
  * Formato do `entendido` (tudo opcional; o que não for reconhecido é descartado e volta em `descartados`):
  *   {
- *     tipo: 'casa-terrea' | 'sobrado' | 'galpao' | 'muro' | 'cerca' | 'curral' | 'cobertura' | 'reforma-banheiro',
+ *     tipo: um dos TIPOS_COM_MODELO do estimador ('casa-terrea', 'sobrado', 'predio', 'chale', 'galpao', ...),
  *     terreno:   { largura, comprimento, area },           // metros e m²; o terreno NUNCA vira área construída
  *     construcao: { largura, comprimento, area, andares }, // área = área construída (sobrado: somando os andares)
  *     semMarca:  { largura, comprimento },                 // "15 x 25" sem dizer de quem é: vira a pergunta

@@ -394,7 +394,7 @@ export async function agir(pedidoId, acao, o) {
   const atual = estado.pedidos.find((p) => p.id === pedidoId);
   if (!atual) return { ok: false, motivo: 'pedido', pedido: null, devolvido: null };
   const agora = tempo.agora();
-  const r = regras.transicao(atual, acao, { quem: o.quem, agora, quantidades: o.quantidades, texto: o.texto });
+  const r = regras.transicao(atual, acao, { quem: o.quem, agora, quantidades: o.quantidades, texto: o.texto, fotos: o.fotos });
   if (!r.ok) return { ok: false, motivo: r.motivo, pedido: atual, devolvido: null };
   const novo = r.pedido;
   const c = daConta(estado, novo.conta);

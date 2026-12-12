@@ -1,0 +1,53 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "serralheria-portao",
+  "nome": "Portão",
+  "palavras": ["portao", "portoes", "portao de correr", "portao de abrir", "portao basculante", "portao seccionado", "portao de garagem", "portao automatico", "portao eletronico", "portao social", "portao de ferro", "portao de aco", "portao de aluminio", "portao de grade", "portao de chapa", "portao deslizante", "porta de enrolar", "porta de aco de enrolar"],
+  "par": ["largura", "altura"],
+  "parNaOrdem": true,
+  "metrosSoltos": "largura",
+  "contavel": true,
+  "partes": ["modeloPortao", "materialPortao", "automatico"],
+  "campos": [
+    { "campo": "largura", "rotulo": "Largura do portão", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 0.8, "maximo": 12 },
+    { "campo": "altura", "rotulo": "Altura do portão", "tipo": "numero", "unidade": "m", "padrao": 2.2, "minimo": 1, "maximo": 5, "naCalculadora": true },
+    { "campo": "quantidade", "rotulo": "Quantos portões", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 10 },
+    { "campo": "modeloPortao", "rotulo": "Como abre (1 de correr, 2 de abrir, 3 basculante, 4 seccionado, 5 de enrolar)", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 5 },
+    { "campo": "materialPortao", "rotulo": "Material (1 grade de tubo, 2 chapa fechada, 3 alumínio)", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 3 },
+    { "campo": "automatico", "rotulo": "Com motor (automático)", "tipo": "sim-nao", "padrao": false }
+  ],
+  "perguntas": [
+    { "campo": "largura", "texto": "Qual é a largura do portão, em metros?" },
+    { "campo": "altura", "texto": "E a altura, em metros?" }
+  ],
+  "alertas": [
+    { "codigo": "portao-grande", "se": "largura > 6", "texto": "Portão com mais de 6 m de largura costuma ser feito em duas folhas ou com estrutura reforçada. Confirme com o serralheiro." }
+  ],
+  "derivados": {
+    "area": "largura * altura * quantidade",
+    "fab": "se(modeloPortao <= 3, 1, 0)",
+    "grade": "se(materialPortao == 1, 1, 0)",
+    "chapa": "se(materialPortao == 2, 1, 0)",
+    "alu": "se(materialPortao == 3, 1, 0)",
+    "correr": "se(modeloPortao == 1, 1, 0)",
+    "abrir": "se(modeloPortao == 2, 1, 0)",
+    "basc": "se(modeloPortao == 3, 1, 0)",
+    "secc": "se(modeloPortao == 4, 1, 0)",
+    "enrolar": "se(modeloPortao == 5, 1, 0)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "serralheria-portao-grade", "ordem": 1, "onde": ["geral"], "medida": "area * fab * grade * (1 - basc)" },
+    { "servico": "serralheria-portao-chapa", "ordem": 1, "onde": ["geral"], "medida": "area * fab * max(chapa, basc * grade)" },
+    { "servico": "serralheria-portao-aluminio", "ordem": 1, "onde": ["geral"], "medida": "area * fab * alu" },
+    { "servico": "serralheria-portao-seccionado", "ordem": 1, "onde": ["geral"], "medida": "area * secc" },
+    { "servico": "serralheria-porta-enrolar", "ordem": 1, "onde": ["geral"], "medida": "area * enrolar" },
+    { "servico": "serralheria-portao-correr", "ordem": 2, "onde": ["geral"], "medida": "largura * quantidade * correr" },
+    { "servico": "serralheria-portao-abrir", "ordem": 2, "onde": ["geral"], "medida": "quantidade * abrir" },
+    { "servico": "serralheria-portao-basculante", "ordem": 2, "onde": ["geral"], "medida": "quantidade * basc" },
+    { "servico": "serralheria-motor-portao", "ordem": 3, "onde": ["geral"], "medida": "se(automatico, quantidade, 0)" }
+  ]
+}

@@ -79,6 +79,9 @@ export function formularioDaFrase(valor = '', o = {}) {
   </form>`;
 }
 
+// "Mudar detalhes" tocado: a confirmação de obra nova mostra o formulário inteiro até a obra nascer ou a frase mudar.
+let detalhesAbertos = null; // a frase do rascunho com os detalhes abertos
+
 // A frase que a IA não conseguiu ler (falha ou recusa): a tela de conferência diz o motivo junto da linha das regras.
 let avisoDaFrase = null;
 
@@ -132,6 +135,7 @@ export function aoEnviarFrase(ctx) {
     }
     const entendido = await lerFrasePelaIA(form, frase);
     obras.guardarRascunho(entendido ? { frase, entendido } : { frase });
+    detalhesAbertos = null;
     if (ctx.rota === 'nova-obra') ctx.atualizar();
     else ctx.ir('nova-obra');
   };
@@ -157,6 +161,29 @@ async function obraJaComecada() {
 function origemDaFaixaDoLazer(lazer) {
   if (lazer && lazer.referencia && lazer.referencia.noTotal) return html`<span class="mudo pequeno" data-origem-da-faixa>${TEXTOS_DO_ORCAMENTO.origemDaFaixa}</span>`;
   return selo('exemplo', 'preço de exemplo');
+}
+
+/**
+ * A linha curta da obra para a confirmação ("Casa térrea · 80 m² · Quartos: 2 · Banheiros: 1"): os campos que o
+ * modelo sempre pede e os opcionais que vieram marcados.
+ */
+export function resumoCurtoDaObra(leitura) {
+  const partes = [];
+  const num = (v) => String(Number(Number(v).toFixed(2))).replace('.', ',');
+  for (const def of leitura.campos || []) {
+    const v = leitura.parametros ? leitura.parametros[def.campo] : undefined;
+    if (v === undefined || v === null || v === '' || v === false) continue;
+    if (def.opcional && def.tipo !== 'sim-nao' && !(Number(v) > 0)) continue;
+    if (/^(terreno|construcao)/.test(def.campo)) continue;
+    const curto = String(def.rotulo || def.campo).replace(/\s*[(,].*$/, '');
+    if (def.tipo === 'sim-nao') partes.push(curto);
+    else if (def.tipo === 'opcao') {
+      const rotulo = (ROTULOS[def.campo] && ROTULOS[def.campo][v]) || (ROTULOS.padrao && ROTULOS.padrao[v]) || v;
+      partes.push(def.campo === 'padrao' ? `Padrão ${String(rotulo).toLocaleLowerCase('pt-BR')}` : `${curto}: ${rotulo}`);
+    } else if (def.unidade === 'm²' && partes.length === 0) partes.push(`${num(v)} m²`);
+    else partes.push(`${curto}: ${typeof v === 'number' ? num(v) : v}${def.unidade ? ` ${def.unidade}` : ''}`);
+  }
+  return partes;
 }
 
 async function renderNovaObra(ctx) {
@@ -250,6 +277,21 @@ async function renderNovaObra(ctx) {
   const terrenoFora = semBlocoDoTerreno && doTerreno.length > 0
     ? html`<p class="mudo pequeno" data-terreno-fora>O terreno que a frase cita não entra na estimativa deste tipo de obra.</p>` : '';
 
+  // Revisão de uso (rodada 2, item 8): com tudo entendido (tipo, medidas, nada faltando e nenhuma pergunta), a tela é
+  // uma confirmação curta ("Casa térrea · 80 m² · Quartos: 2…", o custo e "Criar obra"); "Mudar detalhes" abre o
+  // formulário inteiro, que continua na página (é ele que vai no "Criar obra"). Número fora da faixa, medida presumida
+  // pergunta da leitura ou o limite do plano: o formulário inteiro, para a pessoa conferir.
+  const curta = Boolean(leitura.modelo && leitura.tipo) && !(leitura.faltou || []).length && !(leitura.duvidas || []).length
+    && !(leitura.ajustado || []).length && !Object.keys(leitura.medidasPresumidas || {}).length && !leitura.lido?.perguntas?.length && !Object.keys(leitura.doDetalhar || {}).length && leitura.lido?.origem !== 'ia'
+    && !sobrou.length && !lazer && !semConta && custo.ok && !custo.limite && !terrenoFora && detalhesAbertos !== rascunho.frase;
+  const resumoCurto = curta ? html`<section class="cartao pilha-p obra-curta" data-confirmacao-curta>
+      <p class="obra-curta-tipo">${leitura.modelo.nome}</p>
+      <p class="obra-curta-linha" data-resumo-curto>${resumoCurtoDaObra(leitura).join(' · ')}</p>
+      ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : (custo.usoDoPlano ? 'incluído no plano' : 'sem custo'))}
+      ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}
+      <p class="mudo pequeno">Estimativa, não projeto: vale como ${SELO_REFERENCIA}. Dá para mudar tudo depois.</p>
+    </section>` : '';
+
   const corpo = leitura.modelo ? html`
       ${daCalculadora ? html`<div data-da-calculadora>${nota({ tipo: 'info', texto: 'Veio da calculadora: confira cada campo antes de criar a obra.' })}</div>` : ''}
       ${rascunho.detalhes ? html`<p class="mudo pequeno" data-com-escolhas>Vai com as escolhas do "Detalhar a obra". Trocar o tipo de obra deixa as escolhas de fora.${Object.keys(doDetalhar).length ? ' Os campos que vieram das suas respostas estão marcados: se mudar um deles aqui, vale o número daqui e a resposta sai das escolhas.' : ''}</p>` : ''}
@@ -273,35 +315,72 @@ async function renderNovaObra(ctx) {
       ${custo.ok && custo.limite ? html`<div data-limite-do-plano>${nota({ tipo: 'alerta', titulo: 'Você chegou ao limite do plano.', texto: `Esta estimativa vai usar ${tijolosDoApp(custo.custo)}. O app pergunta antes de usar.` })}</div>` : ''}
       ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}`}
       ${blocoDoLazer}
-      ${linhaComDuvida(nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` }), 'orcamento-previo', { rotulo: 'o orçamento prévio' })}
-      ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true })}` : '';
+      ${linhaComDuvida(nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` }), 'orcamento-previo', { rotulo: 'o orçamento prévio' })}` : '';
+  const botoesDeCriar = leitura.modelo ? html`<div class="pilha-p" data-botoes-de-criar>
+      ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true, dados: { principal: '' } })}
+      ${curta ? botao({ rotulo: 'Mudar detalhes', acao: 'mudar-detalhes', tipo: 'secundario', icone: 'lapis', largo: true }) : ''}
+    </div>` : '';
 
   ctx.mostrar(html`
-    <section class="cartao frase-lida">
+    <section class="cartao frase-lida${curta ? ' frase-lida-curta' : ''}">
       <p class="rotulo">${daCalculadora ? 'Da calculadora' : 'Você escreveu'}</p>
       <p class="frase-texto" data-frase>${rascunho.frase}</p>
       ${botao({ rotulo: 'Trocar a frase', acao: 'trocar', tipo: 'texto' })}
     </section>
     ${recadoDoTipo}
-    <form class="pilha" data-acao="criar" data-confirmacao>
-      <h2>${leitura.tipo ? 'Confira o que o app entendeu' : 'Escolha o tipo de obra'}</h2>
-      ${recadoDaSobra}
-      <div class="campo">
-        ${linhaComDuvida(html`<label class="campo-rotulo" for="tipo-da-obra">Tipo de obra</label>`, 'frase-da-obra', { rotulo: 'o tipo de obra' })}
-        <select class="entrada" id="tipo-da-obra" name="tipo" data-mudou="tipo">
-          ${opcoesDeTipo.map((o) => html`<option value="${o.valor}"${o.valor === (leitura.tipo || '') ? html` selected` : ''}>${o.rotulo}</option>`)}
-        </select>
+    <form class="pilha" data-acao="criar" data-confirmacao${curta ? cru(' data-curta') : ''}>
+      <h2>${curta ? 'Pronto para criar a obra' : (leitura.tipo ? 'Confira o que o app entendeu' : 'Escolha o tipo de obra')}</h2>
+      ${resumoCurto}
+      <div class="pilha" data-detalhes-da-obra${curta ? cru(' hidden') : ''}>
+        ${recadoDaSobra}
+        <div class="campo">
+          ${linhaComDuvida(html`<label class="campo-rotulo" for="tipo-da-obra">Tipo de obra</label>`, 'frase-da-obra', { rotulo: 'o tipo de obra' })}
+          <select class="entrada" id="tipo-da-obra" name="tipo" data-mudou="tipo">
+            ${opcoesDeTipo.map((o) => html`<option value="${o.valor}"${o.valor === (leitura.tipo || '') ? html` selected` : ''}>${o.rotulo}</option>`)}
+          </select>
+        </div>
+        ${corpo}
       </div>
-      ${corpo}
+      ${botoesDeCriar}
     </form>`);
 
   const formulario = ctx.raiz.querySelector('form[data-confirmacao]');
+  // Abre o formulário inteiro no lugar da confirmação curta ("Mudar detalhes", ou um aviso das medidas ou do custo
+  // por m², que a pessoa precisa ver).
+  function abrirDetalhes(focar) {
+    if (!formulario.hasAttribute('data-curta')) return;
+    detalhesAbertos = rascunho.frase;
+    const detalhes = formulario.querySelector('[data-detalhes-da-obra]');
+    if (detalhes) detalhes.hidden = false;
+    const curto = formulario.querySelector('[data-confirmacao-curta]');
+    if (curto) curto.hidden = true;
+    formulario.removeAttribute('data-curta');
+    const titulo = formulario.querySelector('h2');
+    if (titulo) titulo.textContent = 'Confira o que o app entendeu';
+    const mudar = formulario.querySelector('[data-acao=mudar-detalhes]');
+    if (mudar) mudar.hidden = true;
+    const primeiro = focar && detalhes && detalhes.querySelector('select, input, textarea');
+    if (primeiro) primeiro.focus();
+  }
+  const comAviso = () => {
+    const custo = formulario.querySelector('[data-aviso-do-custo]');
+    const medidas = formulario.querySelector('[data-avisos-das-medidas]');
+    if ((custo && custo.dataset.direcao) || (medidas && medidas.textContent.trim())) abrirDetalhes(false);
+  };
+  if (formulario.hasAttribute('data-curta')) {
+    comAviso();
+    const vigia = new MutationObserver(comAviso);
+    vigia.observe(formulario, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-direcao'] });
+    ctx.aoSair(() => vigia.disconnect());
+  }
   ctx.acoes({
     ...ligarMedidas(ctx, formulario, leitura),
     trocar: () => {
       obras.esquecerRascunho();
+      detalhesAbertos = null;
       ctx.atualizar();
     },
+    'mudar-detalhes': () => abrirDetalhes(true),
     tipo: (el) => {
       if (el.value === 'livre') {
         ctx.ir('nova-obra-livre');
@@ -363,6 +442,7 @@ async function renderNovaObra(ctx) {
         return;
       }
       obras.esquecerRascunho();
+      detalhesAbertos = null;
       // O cadastro se completa com o uso (completarPeloUso): não espera.
       perfil.avisarObraCriada(feito.obra);
       // A resposta do "Detalhar a obra" que não batia com o número deixado na conferência saiu das escolhas.

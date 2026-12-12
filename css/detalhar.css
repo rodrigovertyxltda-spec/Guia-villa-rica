@@ -422,3 +422,11 @@
   overflow-wrap: anywhere;
 }
 .detalhar-antes-depois p { margin: 0; }
+
+/* Tela baixa (360 × 640): com o menor texto em 0,85 rem (rodada 2), os balões ficam um pouco mais justos para a
+   primeira opção continuar à vista acima dos botões de baixo. */
+@media (max-height: 700px) {
+  .detalhar-conversa,
+  .detalhar-vez { gap: var(--e2); }
+  .detalhar-bolha { padding: var(--e2) var(--e3); }
+}

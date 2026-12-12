@@ -32,7 +32,7 @@ export {
 
 // Fora do MVP: as rotas levam parte 'rede' e só abrem com a chave 'rede' da instalação ligada (js/instalacao.js).
 export const rotas = [
-  { padrao: /^profissionais$/, parte: 'rede', titulo: 'Profissionais', simulado: true, exemplo: false, render: (ctx) => renderBusca(ctx) },
+  { padrao: /^profissionais$/, parte: 'rede', titulo: 'Achar profissional', simulado: true, exemplo: false, render: (ctx) => renderBusca(ctx) },
   { padrao: /^profissional-([a-z0-9]+)-perfil$/, parte: 'rede', titulo: 'Profissional', simulado: true, exemplo: false, render: (ctx, id) => renderPerfil(ctx, id) },
   { padrao: /^profissional-([a-z0-9]+)-orcamento$/, parte: 'rede', titulo: 'Pedir orçamento', simulado: true, exemplo: false, render: (ctx, id) => renderPedirOrcamento(ctx, id) },
   { padrao: /^profissional-([a-z0-9]+)-orcamento-([a-z0-9]+)$/, parte: 'rede', titulo: 'Pedir orçamento', simulado: true, exemplo: false, render: (ctx, id, tid) => renderPedirOrcamento(ctx, id, tid) },

@@ -18,7 +18,7 @@
 // obra criada (js/nucleo/detalhes.js, com o banco dados/detalhes.json em bases.detalhes): mesma obra e mesmas
 // respostas dão o mesmo preço aqui e na obra.
 
-import { completar, avisosDasMedidas, estimar, montarLivre, detalhesGuardaveis } from './estimador.js';
+import { completar, avisosDasMedidas, alertasDoModelo, estimar, montarLivre, detalhesGuardaveis } from './estimador.js';
 import { orcamentoDaObra, FATOR_MINIMO, FATOR_MAXIMO } from './orcamento.js';
 import { estimarComEscolhas, orcamentoComEscolhas } from './detalhes.js';
 import { custo as custoEmTijolos, contaUsoNoPlano } from './tijolos.js';
@@ -29,15 +29,30 @@ import { lerQuantidade, formatarQuantidade, formatarReais } from './dinheiro.js'
 import { PADROES } from './modelo.js';
 
 /** Os atalhos de tipo, na ordem da tela. O tipo de cada um precisa existir nos modelos (senão o atalho some). */
-// Ordem pedida pelo dono (06/12/2026): Casa, Sobrado, Piscina, Área gourmet, Reforma, Muro, Outra.
+// Ordem pedida pelo dono (06/12/2026): Casa, Sobrado, Piscina, Área gourmet, Reforma, Muro, Outra. Prédio, Apartamento
+// e Chalé (pedido do dono, 12/12/2026: "adiciona prédios, apartamentos, edifícios, chalés") vêm logo depois do Sobrado.
 export const ATALHOS_DE_TIPO = Object.freeze([
   Object.freeze({ chave: 'casa', rotulo: 'Casa', tipo: 'casa-terrea' }),
   Object.freeze({ chave: 'sobrado', rotulo: 'Sobrado', tipo: 'sobrado' }),
+  Object.freeze({ chave: 'predio', rotulo: 'Prédio', tipo: 'predio' }),
+  // Apartamento: a reforma e o acabamento do apartamento novo (os modelos "apartamento-…"), escolhidos depois.
+  Object.freeze({ chave: 'apartamento', rotulo: 'Apartamento', prefixo: 'apartamento-' }),
+  Object.freeze({ chave: 'chale', rotulo: 'Chalé', tipo: 'chale' }),
   Object.freeze({ chave: 'piscina', rotulo: 'Piscina', tipo: 'piscina' }),
   Object.freeze({ chave: 'gourmet', rotulo: 'Área gourmet', tipo: 'area-gourmet' }),
   // Reforma: os modelos cujo tipo começa com "reforma-" (banheiro, cozinha…), escolhidos depois.
   Object.freeze({ chave: 'reforma', rotulo: 'Reforma', prefixo: 'reforma-' }),
   Object.freeze({ chave: 'muro', rotulo: 'Muro', tipo: 'muro' }),
+  // Serralheria (portão, grade, guarda-corpo, cobertura metálica, mezanino, escada, alambrado) e as esquadrias (janelas
+  // e portas): pedido do dono, 12/12/2026. Cada um escolhe a peça depois.
+  Object.freeze({ chave: 'serralheria', rotulo: 'Serralheria', prefixo: 'serralheria-' }),
+  Object.freeze({ chave: 'esquadria', rotulo: 'Janela e porta', prefixo: 'esquadria-' }),
+  // Vidraceiro (box, espelho, sacada, vidro sob medida): pedido do dono, 12/12/2026.
+  Object.freeze({ chave: 'vidro', rotulo: 'Vidro', prefixo: 'vidro-' }),
+  // Serviço avulso (pedido do dono, 12/12/2026): só o serviço do eletricista ou do encanador, sem a casa inteira. Os
+  // modelos cujo tipo começa com "eletricista-" ou "encanador-"; o encanador também abre a fossa (`tambem`).
+  Object.freeze({ chave: 'eletricista', rotulo: 'Eletricista', prefixo: 'eletricista-' }),
+  Object.freeze({ chave: 'encanador', rotulo: 'Encanador', prefixo: 'encanador-', tambem: Object.freeze(['fossa']) }),
   // Outra: os modelos de dados/modelos que nenhum outro atalho abre (galpão, garagem, cerca…), pelo nome. Tocar nela
   // troca o tipo (conferência do Painel da obra, 06/12/2026: com todos os modelos, o toque não mudava nada).
   Object.freeze({ chave: 'outra', rotulo: 'Outra' }),
@@ -71,7 +86,8 @@ function ehObjeto(v) {
 export function atalhosDeTipo(modelos) {
   const lista = (Array.isArray(modelos) ? modelos : []).filter((m) => ehObjeto(m) && typeof m.tipo === 'string' && m.tipo);
   const porNome = (a, b) => String(a.nome || a.tipo).localeCompare(String(b.nome || b.tipo), 'pt-BR');
-  const doAtalho = (a, m) => (a.tipo ? m.tipo === a.tipo : Boolean(a.prefixo) && m.tipo.startsWith(a.prefixo));
+  const doAtalho = (a, m) => (a.tipo ? m.tipo === a.tipo
+    : (Boolean(a.prefixo) && m.tipo.startsWith(a.prefixo)) || (Array.isArray(a.tambem) && a.tambem.includes(m.tipo)));
   const saida = [];
   for (const a of ATALHOS_DE_TIPO) {
     let tipos;
@@ -119,7 +135,7 @@ export function formaDoModelo(modelo) {
   ].filter(Boolean));
   const campos = modelo.campos.filter((def) => ehObjeto(def) && !usados.has(def.campo) && def.opcional !== true
     && (def.tipo === 'numero' || def.tipo === 'inteiro')
-    && (def.obrigatorio === true || (!lados && def.tipo === 'numero' && def.unidade === 'm' && def.campo !== 'peDireito')));
+    && (def.obrigatorio === true || def.naCalculadora === true || (!lados && def.tipo === 'numero' && def.unidade === 'm' && def.campo !== 'peDireito')));
   return {
     tipo: modelo.tipo, lados, campos, quartos, banheiros, andares, terreno,
     perimetro: typeof medidas.perimetro === 'string' && defs.has(medidas.perimetro) ? medidas.perimetro : null,
@@ -135,7 +151,9 @@ export function formaDoModelo(modelo) {
 
 // O artigo de cada tipo com a construção e o terreno, para "Criar a obra da área gourmet" e "Falta a medida do
 // galpão". Tipo novo sem artigo aqui: "Criar a obra e ver o orçamento" e "Falta a medida da obra".
-const ARTIGO_DO_TIPO = Object.freeze({ 'area-gourmet': 'a', garagem: 'a', galpao: 'o', ampliacao: 'a' });
+const ARTIGO_DO_TIPO = Object.freeze({ 'area-gourmet': 'a', garagem: 'a', galpao: 'o', ampliacao: 'a', predio: 'o', chale: 'o',
+  'serralheria-portao': 'o', 'serralheria-grade': 'a', 'serralheria-cobertura': 'a', 'serralheria-mezanino': 'o', 'serralheria-escada': 'a',
+  'serralheria-alambrado': 'o', 'vidro-box': 'o', 'vidro-espelho': 'o', 'vidro-sacada': 'o', 'vidro-sob-medida': 'o' });
 
 /**
  * O nome da construção na tela: "Casa" na casa e no sobrado; nos outros tipos com o bloco da construção, o nome do
@@ -557,6 +575,7 @@ export function calcularFaixa(entrada, bases) {
   const usados = ehObjeto(estimativa.parametros) ? estimativa.parametros : conferido.parametros;
   // As medidas que não são área (o comprimento e a altura do muro, as pessoas da fossa), para o resumo.
   const forma = formaDoModelo(modelo);
+  const alertas = alertasDoModelo(usados, modelo);
   const detalhes = (forma ? forma.campos : [])
     .filter((def) => typeof usados[def.campo] === 'number' && def.campo !== 'area' && def.campo !== (forma.lados && forma.lados.area))
     .map((def) => `${def.rotulo.toLocaleLowerCase('pt-BR')} ${formatarQuantidade(usados[def.campo])}${def.unidade ? ` ${def.unidade}` : ''}`);
@@ -575,6 +594,10 @@ export function calcularFaixa(entrada, bases) {
     maoDeObra: faixaDaParte(orcamento.maoDeObra),
     porM2,
     avisos: avisosDasMedidas(parametros, modelo),
+    // O que fica fora do total, a cotar (o elevador do prédio, o vidro da fachada...), e a obra que pede projeto e
+    // cálculo de profissional (o prédio alto): a tela mostra só a faixa.
+    aCotar: [...new Set(alertas.filter((a) => a.aCotar).map((a) => a.aCotar))],
+    soFaixa: alertas.some((a) => a.soFaixa === true),
     avisoDoCusto: referencias ? avisoDoCusto({ tipo: modelo.tipo, padrao: usados.padrao, total: orcamento.total, parametros: usados }, referencias) : null,
     detalhes,
     escolhas: estimativa.escolhas

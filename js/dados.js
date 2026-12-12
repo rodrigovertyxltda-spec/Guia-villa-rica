@@ -1364,13 +1364,13 @@ export function emOrdemNoAparelho(nome, fn) {
 
 /**
  * Chaves locais que "apagar os dados" e "importar backup" não tocam: o aparelho continua liberado, com o mesmo
- * tema, as contagens de senhas erradas (da liberação e do cofre) continuam (senão apagar ou importar zeraria a
+ * tema e a mesma letra, as contagens de senhas erradas (da liberação e do cofre) continuam (senão apagar ou importar zeraria a
  * espera) e a data do último backup feito neste aparelho também. A marca das boas-vindas ("goi-boas-vindas", só
  * { vista }: o aparelho já as viu; docs/inicio-do-app.md, seção 7.5) também fica: depois de apagar, o app abre na tela
  * de entrar, como antes. A escolha feita nelas ("goi-boas-vindas-escolha") é dado da pessoa e sai com o resto.
  */
 export const CHAVES_QUE_FICAM = Object.freeze([
-  `${PREFIXO}acesso`, `${PREFIXO}tema`, `${PREFIXO}liberacao-tentativas`, `${PREFIXO}cofre-tentativas`, `${PREFIXO}ultimo-backup`,
+  `${PREFIXO}acesso`, `${PREFIXO}tema`, `${PREFIXO}letra`, `${PREFIXO}liberacao-tentativas`, `${PREFIXO}cofre-tentativas`, `${PREFIXO}ultimo-backup`,
   `${PREFIXO}boas-vindas`,
 ]);
 

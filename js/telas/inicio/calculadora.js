@@ -45,7 +45,14 @@ const CHAVE = 'calculadora';
 const TIPO_INICIAL = 'casa-terrea';
 // O símbolo de cada atalho de tipo (js/ui.js, cara nova de 06/12/2026).
 const ICONE_DO_TIPO = Object.freeze({
-  casa: 'tipoCasa', sobrado: 'tipoSobrado', piscina: 'tipoPiscina', gourmet: 'tipoGourmet', reforma: 'tipoReforma', muro: 'tipoMuro', outra: 'tipoOutra',
+  casa: 'tipoCasa', sobrado: 'tipoSobrado', predio: 'tipoPredio', apartamento: 'tipoApartamento', chale: 'tipoChale',
+  piscina: 'tipoPiscina', gourmet: 'tipoGourmet', reforma: 'tipoReforma', muro: 'tipoMuro', serralheria: 'tipoSerralheria',
+  esquadria: 'tipoEsquadria', vidro: 'tipoVidro', eletricista: 'tipoEletricista', encanador: 'tipoEncanador', outra: 'tipoOutra',
+});
+// O rótulo da escolha do subtipo: a reforma, o serviço avulso (eletricista e encanador) e o resto.
+const ROTULO_DO_SUBTIPO = Object.freeze({
+  reforma: 'Reforma de quê?', apartamento: 'O que vai fazer no apartamento?', serralheria: 'Que peça de serralheria?',
+  vidro: 'Que serviço de vidro?', esquadria: 'Janela ou porta?', eletricista: 'Qual serviço?', encanador: 'Qual serviço?',
 });
 // "Só uma área" (junção do MVP, etapa B; docs/imovel-e-area.md): a casa que já existe fica fora da conta. O botão fica
 // na fila dos tipos, logo depois de Casa e Sobrado (a primeira pergunta: casa nova, só uma área, reforma).
@@ -53,6 +60,8 @@ const ROTULO_SO_UMA_AREA = 'Só uma área';
 // Logo depois de Casa (achado da conferência da etapa B: na terceira posição, a pílula ficava cortada em 390 px).
 const POSICAO_DO_SO_UMA_AREA = 1;
 const NOME_DA_AREA_DE_LAZER = 'Área de lazer';
+// Prédio acima dos andares que o app conta item por item (o alerta "soFaixa" do modelo): só a faixa.
+const TEXTO_SO_FAIXA = 'Esta obra pede projeto e cálculo de profissional: o app mostra só a faixa de custo, sem a lista de material.';
 
 /** O nome do evento que a barra de baixo manda para a calculadora. */
 export const EVENTO_DE_PREENCHER = 'goi-preencher-calculadora';
@@ -86,6 +95,11 @@ export function entradaGuardada(modelos) {
 
 // A medida da foto que acabou de entrar na conta guardada (entradaGuardada): a calculadora mostra uma vez.
 let medidaQueChegou = null;
+
+/** Uma medida da foto está chegando agora (a tela inicial abre a calculadora recolhida para ela). */
+export function medidaChegando() {
+  return Boolean(medidaQueChegou && medidaQueChegou.conta === sessao.contaAtivaId());
+}
 // A conta estava na tela quando a pessoa tocou num botão de dúvida da calculadora (a conta ativa): na volta, refaz.
 let contaNaDuvida = null;
 
@@ -370,7 +384,7 @@ function miolo(entrada, modelos, o = {}) {
       </select>
     </div>` : '';
   const escolhaDoTipo = soUmaArea ? escolhaDaArea : atalho && atalho.tipos.length > 1 ? html`<div class="calc-campo" data-calc-subtipo-caixa>
-      <label class="calc-rotulo" for="calc-subtipo">${atalho.chave === 'reforma' ? 'Reforma de quê?' : 'Qual obra?'}</label>
+      <label class="calc-rotulo" for="calc-subtipo">${ROTULO_DO_SUBTIPO[atalho.chave] || 'Qual obra?'}</label>
       <select class="entrada" id="calc-subtipo" name="calc-subtipo" data-calc-subtipo>
         ${atalho.tipos.map((t) => html`<option value="${t.tipo}"${t.tipo === entrada.tipo ? html` selected` : ''}>${t.nome}</option>`)}
       </select>
@@ -786,7 +800,7 @@ function htmlDoResultado(r, det, extra = {}) {
     ? html`${comDuvida(html`<p class="calc-faixa" data-calc-faixa data-calc-mao-de-obra><span class="calc-fica">Mão de obra: entre </span><strong class="v" data-calc-mao-minimo="${r.maoDeObra.minimo}">${dinheiro(r.maoDeObra.minimo)}</strong> e <strong class="v" data-calc-mao-maximo="${r.maoDeObra.maximo}">${dinheiro(r.maoDeObra.maximo)}</strong></p>`, 'resultado')}
       <p class="calc-parte" data-calc-com-material>Com o material: entre <strong data-calc-minimo="${r.faixa.minimo}">${dinheiro(r.faixa.minimo)}</strong> e <strong data-calc-maximo="${r.faixa.maximo}">${dinheiro(r.faixa.maximo)}</strong></p>`
     : html`${comDuvida(html`<p class="calc-faixa" data-calc-faixa><span class="calc-fica">${comTerreno ? 'Casa: entre ' : 'Fica entre '}</span><strong class="v" data-calc-minimo="${r.faixa.minimo}">${dinheiro(r.faixa.minimo)}</strong> e <strong class="v" data-calc-maximo="${r.faixa.maximo}">${dinheiro(r.faixa.maximo)}</strong></p>`, 'resultado')}
-      ${r.porM2 ? html`<p class="calc-por-m2" data-calc-por-m2>uns ${dinheiro(r.porM2)} por m²</p>` : ''}`;
+      ${r.porM2 && !r.soFaixa ? html`<p class="calc-por-m2" data-calc-por-m2>uns ${dinheiro(r.porM2)} por m²</p>` : ''}`;
   return html`<div class="calc-saida" data-calc-saida data-calc-conta-total="${r.total}"${r.soDaArea ? html` data-calc-so-da-area="${r.onde || ''}"` : ''}>
     ${faixaToda}
     <p class="calc-area-usada" data-calc-area-usada>${linhaDaArea(r)}</p>
@@ -798,14 +812,14 @@ function htmlDoResultado(r, det, extra = {}) {
     <p class="calc-linha" data-calc-linha>${r.linha}</p>
     ${htmlDaOrigem(r, extra.mesDaLoja)}
     ${respondidas ? html`<p class="calc-linha" data-calc-com-escolhas>Com as suas respostas do "Detalhar a obra".</p>` : ''}
-    ${extra.comPerguntas ? html`<div class="calc-detalhar" data-calc-detalhar>
+    ${extra.comPerguntas && !r.soFaixa ? html`<div class="calc-detalhar" data-calc-detalhar>
       <p class="calc-linha">Quer o preço mais certo? Responda umas perguntas sobre a sua obra.</p>
       ${botao({ rotulo: 'Detalhar minha obra', href: '#detalhar', icone: 'balaoPergunta', tipo: 'secundario', largo: true })}
     </div>` : ''}
-    ${linhaDoCusto}
-    ${semSaldo ? html`<p class="calc-custo-falta" data-calc-sem-saldo>${semSaldo}</p>` : ''}
-    ${comLazer ? html`<label class="campo campo-marca calc-criar-lazer"><input type="checkbox" data-calc-criar-lazer${criarLazer ? html` checked` : ''}><span>Criar também a área de lazer como outra obra na mesma casa</span></label>` : ''}
-    ${botoesDoResultado(rotuloDeCriar, extra.paraCliente === true)}
+    ${r.soFaixa ? html`<p class="calc-linha forte" data-calc-so-faixa>${TEXTO_SO_FAIXA}</p>` : linhaDoCusto}
+    ${semSaldo && !r.soFaixa ? html`<p class="calc-custo-falta" data-calc-sem-saldo>${semSaldo}</p>` : ''}
+    ${comLazer && !r.soFaixa ? html`<label class="campo campo-marca calc-criar-lazer"><input type="checkbox" data-calc-criar-lazer${criarLazer ? html` checked` : ''}><span>Criar também a área de lazer como outra obra na mesma casa</span></label>` : ''}
+    ${botoesDoResultado(rotuloDeCriar, extra.paraCliente === true, r.soFaixa === true)}
   </div>`;
 }
 
@@ -891,8 +905,15 @@ export async function contaParaCliente() {
 }
 
 /** Os botões do resultado: com a conta "Para um cliente", mandar vem primeiro e criar vira secundário. */
-function botoesDoResultado(rotuloDeCriar, paraCliente) {
-  const mandar = botao({ rotulo: paraCliente ? 'Mandar para o cliente' : 'Mandar no WhatsApp', acao: 'calc-whatsapp', icone: 'enviar', tipo: paraCliente ? 'primario' : 'secundario', largo: true });
+function botoesDoResultado(rotuloDeCriar, paraCliente, soFaixa = false) {
+  const mandar = botao({ rotulo: paraCliente ? 'Mandar para o cliente' : 'Mandar no WhatsApp', acao: 'calc-whatsapp', icone: 'enviar', tipo: paraCliente || soFaixa ? 'primario' : 'secundario', largo: true });
+  // Obra que pede projeto e cálculo de profissional (o prédio alto): só a faixa, sem criar a obra com a lista do app.
+  if (soFaixa) {
+    return html`<div class="calc-botoes" data-calc-so-faixa-botoes>
+      ${mandar}
+      ${botao({ rotulo: 'Limpar', acao: 'calc-limpar', icone: 'lixeira', tipo: 'texto', largo: true })}
+    </div>`;
+  }
   const criar = botao({ rotulo: rotuloDeCriar, acao: 'calc-criar', icone: 'pa', tipo: paraCliente ? 'secundario' : 'primario', largo: true });
   return html`<div class="calc-botoes"${paraCliente ? html` data-calc-para-cliente` : ''}>
       ${paraCliente ? mandar : criar}

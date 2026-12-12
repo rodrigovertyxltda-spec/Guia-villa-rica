@@ -157,16 +157,22 @@ export async function renderEstoque(ctx) {
     </details>
     ${itens.length ? html`<ul class="loja-estoque">${itens.map((i) => html`<li class="loja-item-do-estoque${i.desligado ? ' loja-item-desligado' : ''}" data-item-do-estoque="${i.id}" data-busca="${regras.normalizarTexto(i.nome)}" data-grupo="${grupoDe(i)}">
       <p><strong>${i.nome}</strong> <span class="mudo pequeno">${i.unidade} · ${nomeDoGrupo(i)} · ${preco(i.preco, valor)}</span>${i.acabou ? html` <span data-acabou>${' '}acabou</span>` : ''}${i.desligado ? html` <span class="loja-fora" data-fora-da-vitrine>fora da vitrine</span>` : ''}${!i.acabou && regras.estoqueBaixo(i) ? html` <span class="loja-baixo" data-estoque-baixo-item>estoque baixo</span>` : ''}</p>
-      <form class="lado loja-edicao-rapida" data-acao="mudar-item" data-item="${i.id}" novalidate>
-        ${campo({ nome: 'preco', rotulo: 'Preço (R$)', modo: 'decimal', valor: reais(i.preco) })}
-        ${campo({ nome: 'quantidade', rotulo: 'Estoque', tipo: 'number', modo: 'decimal', valor: String(i.quantidade) })}
-        ${botao({ rotulo: 'Salvar', envia: true, tipo: 'secundario' })}
-      </form>
-      <div class="lado">
-        ${botao({ rotulo: i.acabou ? 'Voltou ao estoque' : 'Acabou', acao: 'acabou', tipo: 'texto', dados: { item: i.id, acabou: i.acabou ? 'nao' : 'sim' } })}
-        ${botao({ rotulo: i.desligado ? 'Pôr na vitrine' : 'Tirar da vitrine', acao: 'vitrine', tipo: 'texto', dados: { item: i.id, ligar: i.desligado ? 'sim' : 'nao' } })}
-        ${botao({ rotulo: 'Tirar', acao: 'tirar', tipo: 'texto', icone: 'lixeira', dados: { item: i.id } })}
+      <p class="mudo pequeno loja-estoque-tem">Tem ${numero(i.quantidade || 0)} ${i.unidade}</p>
+      <div class="loja-estoque-acoes">
+        ${botao({ rotulo: i.acabou ? 'Voltou ao estoque' : 'Acabou', acao: 'acabou', tipo: 'secundario', dados: { item: i.id, acabou: i.acabou ? 'nao' : 'sim' } })}
+        ${botao({ rotulo: i.desligado ? 'Pôr na vitrine' : 'Tirar da vitrine', acao: 'vitrine', tipo: 'secundario', dados: { item: i.id, ligar: i.desligado ? 'sim' : 'nao' } })}
       </div>
+      <details class="recolhe loja-estoque-mudar">
+        <summary>Mudar preço e estoque</summary>
+        <div class="pilha-p recolhe-corpo">
+          <form class="lado loja-edicao-rapida" data-acao="mudar-item" data-item="${i.id}" novalidate>
+            ${campo({ nome: 'preco', rotulo: 'Preço (R$)', modo: 'decimal', valor: reais(i.preco) })}
+            ${campo({ nome: 'quantidade', rotulo: 'Estoque', tipo: 'number', modo: 'decimal', valor: String(i.quantidade) })}
+            ${botao({ rotulo: 'Salvar', envia: true, tipo: 'secundario' })}
+          </form>
+          ${botao({ rotulo: 'Apagar produto', acao: 'tirar', tipo: 'perigo', icone: 'lixeira', largo: true, dados: { item: i.id } })}
+        </div>
+      </details>
     </li>`)}</ul>` : nota({ tipo: 'info', texto: 'Nenhum produto ainda. Cole a lista ou ponha um por um.' })}
   </div>`);
   // Busca e categoria: escondem as linhas na hora, sem desenhar de novo (e ficam para o próximo desenho).
@@ -228,7 +234,7 @@ export async function renderEstoque(ctx) {
       ctx.atualizar();
     },
     tirar: async (el) => {
-      if (!(await confirmar({ titulo: 'Tirar do estoque?', sim: 'Tirar', nao: 'Voltar' }))) return;
+      if (!(await confirmar({ titulo: 'Apagar este produto?', texto: 'Ele sai do estoque e da vitrine. Para só esconder, use "Tirar da vitrine".', sim: 'Apagar', nao: 'Voltar', perigo: true }))) return;
       servico.tirarItem(conta, el.dataset.item);
       ctx.atualizar();
     },
@@ -319,7 +325,7 @@ export async function renderRecebido(ctx, id) {
     ${painel ? cabecaDoPainel(minha, 'pedidos') : ''}
     ${recadoDaDemonstracao(config)}
     <p>${etiquetaDaSituacao(pedido)}</p>
-    ${pedido.problema && pedido.problema.situacao === 'aberto' ? nota({ tipo: 'alerta', titulo: 'O cliente avisou um problema.', texto: pedido.problema.texto }) : ''}
+    ${pedido.problema && pedido.problema.situacao === 'aberto' ? nota({ tipo: 'alerta', titulo: 'O cliente avisou um problema.', texto: `${pedido.problema.texto}${pedido.problema.fotos && pedido.problema.fotos.length ? ` (com ${pedido.problema.fotos.length} foto${pedido.problema.fotos.length === 1 ? '' : 's'})` : ''}` }) : ''}
     ${secao('Itens', itensDoPedido(pedido, valor))}
     ${contasDoPedido(pedido, valor)}
     <p class="mudo pequeno" data-endereco-da-entrega>${pedido.entrega.tipo === 'entrega' ? html`Entregar em: ${pedido.entrega.endereco}` : 'O cliente retira na loja.'}</p>

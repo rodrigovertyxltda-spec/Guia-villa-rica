@@ -1,0 +1,59 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "apartamento-acabamento",
+  "nome": "Acabamento de apartamento novo",
+  "ondeFica": "dentro",
+  "palavras": ["acabamento de apartamento", "acabamento do apartamento", "acabamento no apartamento", "apartamento novo", "apartamento na planta", "apartamento no osso", "apartamento no contrapiso", "apartamento na entrega", "acabamento de apto", "apto novo", "apto na planta"],
+  "metrosSoltos": "area",
+  "campos": [
+    { "campo": "area", "rotulo": "Área do apartamento", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 18, "maximo": 400 },
+    { "campo": "quartos", "rotulo": "Quartos", "tipo": "inteiro", "padrao": 2, "minimo": 1, "maximo": 5 },
+    { "campo": "banheiros", "rotulo": "Banheiros", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 4 },
+    { "campo": "peDireito", "rotulo": "Altura das paredes", "tipo": "numero", "unidade": "m", "padrao": 2.6, "minimo": 2.3, "maximo": 3.5 },
+    { "campo": "semContrapiso", "rotulo": "Apartamento entregue sem contrapiso", "tipo": "sim-nao", "padrao": false },
+    { "campo": "forro", "rotulo": "Forro nos cômodos", "tipo": "sim-nao", "padrao": true },
+    { "campo": "pintar", "rotulo": "Pintura completa (massa e tinta)", "tipo": "sim-nao", "padrao": true },
+    { "campo": "bancadas", "rotulo": "Bancadas de granito nos banheiros", "tipo": "sim-nao", "padrao": true },
+    { "campo": "box", "rotulo": "Box de vidro nos banheiros", "tipo": "sim-nao", "padrao": true },
+    { "campo": "portas", "rotulo": "Portas de dentro (vêm sem porta)", "tipo": "sim-nao", "padrao": false }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área do apartamento, em m²?" },
+    { "campo": "quartos", "texto": "Quantos quartos?" }
+  ],
+  "areaPorQuarto": { "minimo": 12, "maximo": 120 },
+  "derivados": {
+    "pontosEletricos": "teto(area * 0.35)",
+    "portasN": "quartos + banheiros + 1"
+  },
+  "areaDosLocais": "area * 0.88",
+  "porLocal": {
+    "perimetroLocal": "4.3 * raiz(areaLocal)",
+    "paredeLocal": "perimetroLocal * peDireito * 0.9"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Todo o apartamento", "tipo": "geral" },
+    { "chave": "sala", "nome": "Sala", "tipo": "comodo", "peso": 1.6, "faixaDeReferencia": { "minimo": 8, "maximo": 45 }, "valores": { "azulejo": 0, "pintura": 1 } },
+    { "chave": "quarto", "nome": "Quarto", "tipo": "comodo", "quantos": "quartos", "peso": 1, "faixaDeReferencia": { "minimo": 6, "maximo": 25 }, "valores": { "azulejo": 0, "pintura": 1 } },
+    { "chave": "cozinha", "nome": "Cozinha", "tipo": "comodo", "peso": 0.8, "faixaDeReferencia": { "minimo": 4, "maximo": 25 }, "valores": { "azulejo": 0.5, "pintura": 0.5 } },
+    { "chave": "servico", "nome": "Área de serviço", "tipo": "comodo", "peso": 0.35, "faixaDeReferencia": { "minimo": 2, "maximo": 10 }, "valores": { "azulejo": 0.5, "pintura": 0.5 } },
+    { "chave": "banheiro", "nome": "Banheiro", "tipo": "comodo", "quantos": "banheiros", "area": "3.5", "faixaDeReferencia": { "minimo": 2, "maximo": 10 }, "valores": { "azulejo": 1, "pintura": 0 } }
+  ],
+  "etapas": [
+    { "servico": "contrapiso", "ordem": 1, "onde": ["sala", "quarto", "cozinha", "servico", "banheiro"], "medida": "areaLocal * semContrapiso" },
+    { "servico": "impermeabilizacao", "ordem": 2, "onde": ["banheiro"], "medida": "areaLocal * 1.6 * semContrapiso" },
+    { "servico": "revestimento-parede", "ordem": 3, "onde": ["cozinha", "servico", "banheiro"], "medida": "paredeLocal * azulejo" },
+    { "servico": "piso-ceramico", "ordem": 4, "onde": ["sala", "quarto", "cozinha", "servico", "banheiro"], "medida": "areaLocal" },
+    { "servico": "forro", "ordem": 5, "onde": ["sala", "quarto", "cozinha", "servico", "banheiro"], "medida": "areaLocal * forro" },
+    { "servico": "portas", "ordem": 6, "onde": ["geral"], "medida": "portasN * portas" },
+    { "servico": "pintura-interna", "ordem": 7, "onde": ["sala", "quarto", "cozinha", "servico", "banheiro"], "medida": "(paredeLocal * pintura + areaLocal) * pintar" },
+    { "servico": "eletrica-fiacao", "ordem": 8, "onde": ["geral"], "medida": "pontosEletricos" },
+    { "servico": "loucas-banheiro", "ordem": 9, "onde": ["banheiro"], "medida": "1" },
+    { "servico": "box-banheiro", "ordem": 9, "onde": ["banheiro"], "medida": "box" },
+    { "servico": "bancada-granito", "ordem": 9, "onde": ["banheiro"], "medida": "1 * bancadas" },
+    { "servico": "pia-cozinha", "ordem": 9, "onde": ["cozinha"], "medida": "1" },
+    { "servico": "tanque", "ordem": 9, "onde": ["servico"], "medida": "1" },
+    { "servico": "limpeza-final", "ordem": 10, "onde": ["geral"], "medida": "area" }
+  ]
+}

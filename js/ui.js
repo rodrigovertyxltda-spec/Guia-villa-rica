@@ -699,6 +699,38 @@ const DESENHOS = Object.freeze({
     si: '<path d="M5.4 15h13.2"/>',
     d: '<rect x="10.4" y="17" width="3.2" height="4"/>',
   }),
+  tipoPredio: s('tipo', 'tipo', { // prédio de vários andares, com as janelas e a porta de entrada
+    fs: '<rect x="5.6" y="2.6" width="12.8" height="18.6" rx=".6"/>',
+    d: '<rect x="7.8" y="5" width="2.6" height="2.2"/><rect x="13.6" y="5" width="2.6" height="2.2"/><rect x="7.8" y="9.2" width="2.6" height="2.2"/><rect x="13.6" y="9.2" width="2.6" height="2.2"/><rect x="7.8" y="13.4" width="2.6" height="2.2"/><rect x="13.6" y="13.4" width="2.6" height="2.2"/><rect x="10.6" y="17.4" width="2.8" height="3.8"/>',
+    s: '<path d="M2.4 21.2h19.2"/>',
+  }),
+  tipoApartamento: s('tipo', 'tipo', { // a fachada do prédio com um apartamento em destaque (a janela com a sacada)
+    fs: '<rect x="3.6" y="3.4" width="16.8" height="17.8" rx=".6"/>',
+    d: '<rect x="6.2" y="6" width="3.2" height="2.6"/><rect x="14.6" y="6" width="3.2" height="2.6"/><rect x="6.2" y="16" width="3.2" height="2.6"/><rect x="14.6" y="16" width="3.2" height="2.6"/>',
+    xs: '<rect x="9.2" y="10" width="5.6" height="4.2" rx=".4"/>',
+    si: '<path d="M8.4 14.2h7.2"/>',
+  }),
+  tipoChale: s('tipo', 'tipo', { // chalé em "A": o telhado inclinado até o chão, a porta e a janela redonda do mezanino
+    fs: '<path d="M12 2.4L21.6 21.2H2.4z"/>',
+    d: '<path d="M9.8 21.2v-4.6a2.2 2.2 0 0 1 4.4 0v4.6z"/>',
+    xs: '<circle cx="12" cy="9.6" r="1.7"/>',
+    si: '<path d="M7.6 13.4h8.8"/>',
+  }),
+  tipoSerralheria: s('tipo', 'tipo', { // portão de grade de duas folhas, com as barras e a fechadura
+    s: '<path d="M2.6 21.2V5.4h18.8v15.8M12 5.4v15.8"/>',
+    si: '<path d="M6.2 5.4v15.8M8.8 5.4v15.8M15.2 5.4v15.8M17.8 5.4v15.8M2.6 9.4h18.8"/>',
+    xs: '<rect x="10.6" y="12.6" width="2.8" height="3.2" rx=".4"/>',
+  }),
+  tipoEsquadria: s('tipo', 'tipo', { // janela de duas folhas com o vidro e o batente
+    fs: '<rect x="3.4" y="3.4" width="17.2" height="17.2" rx=".6"/>',
+    d: '<rect x="5.6" y="5.6" width="5.6" height="12.8"/><rect x="12.8" y="5.6" width="5.6" height="12.8"/>',
+    si: '<path d="M7 8.6l2.4-2M14.2 8.6l2.4-2"/>',
+  }),
+  tipoVidro: s('tipo', 'tipo', { // painel de vidro com o reflexo e o perfil embaixo
+    fs: '<rect x="4.4" y="2.8" width="15.2" height="16" rx=".6"/>',
+    d: '<path d="M2.6 21.2h18.8"/>',
+    si: '<path d="M8 9.4l3.4-3.4M8 13.6l6.8-6.8M12.6 15.2l3.4-3.4"/>',
+  }),
   tipoReforma: s('tipo', 'tipo', { // rolo de pintura
     xs: '<rect x="2.8" y="3.4" width="14.4" height="5.6" rx="1.6"/>',
     s: '<path d="M17.2 6.2h2.6v5.4H12v3.2"/>',
@@ -723,6 +755,17 @@ const DESENHOS = Object.freeze({
   tipoArea: s('tipo', 'tipo', { // só uma área: a casa que já existe (só o traço) e, ao lado, a área da obra cheia
     s: '<path d="M2.4 12.4L7.4 8.2l5 4.2M3.6 11.4v9h7.6v-9"/>',
     xs: '<rect x="13.8" y="12.8" width="7.8" height="7.6" rx=".6"/>',
+  }),
+  tipoEletricista: s('tipo', 'tipo', { // serviço de eletricista: a tomada com o raio em cima
+    fs: '<rect x="4.2" y="9.4" width="15.6" height="12" rx="2"/>',
+    d: '<circle cx="12" cy="15.4" r="3.2"/>',
+    si: '<path d="M10.8 14.6v1.6M13.2 14.6v1.6"/>',
+    xs: '<path d="M13.4 1.8L9.6 6.4h3l-1.6 3.4 4.4-5h-3z"/>',
+  }),
+  tipoEncanador: s('tipo', 'tipo', { // serviço de encanador: a torneira e a gota
+    fs: '<path d="M2.8 7.4h9.6a5.6 5.6 0 0 1 5.6 5.6v1.6h-4.4V13a1.2 1.2 0 0 0-1.2-1.2H2.8z"/>',
+    s: '<path d="M7.6 7.4V4.2M5 4.2h5.2"/>',
+    xs: '<path d="M15.8 16.8c-1 1.4-1.6 2.4-1.6 3.2a1.6 1.6 0 0 0 3.2 0c0-.8-.6-1.8-1.6-3.2z"/>',
   }),
   tipoOutra: s('tipo', 'tipo', { // galpão
     fs: '<path d="M2.8 21V11.4C2.8 6.8 7 3.6 12 3.6s9.2 3.2 9.2 7.8V21z"/>',
@@ -1605,6 +1648,25 @@ export function confirmarGasto(o) {
 
 let caixaDeAvisos = null;
 
+/** Quanto tempo o aviso simples fica na tela (ms). */
+export const DURACAO_DO_AVISO = 3000;
+/** Aviso de erro ou com botão: um pouco mais, para dar tempo de tocar. */
+export const DURACAO_COM_ACAO = 6000;
+/** Na troca de tela, ficam só os avisos que nasceram agora (a ação que levou à tela nova). */
+const AVISO_DA_TELA_NOVA_MS = 1200;
+
+/**
+ * Troca de tela: tira os avisos da tela anterior (o "Foi para o carrinho." não fica por cima do endereço da tela
+ * seguinte). O aviso que a própria ação mostrou logo antes de trocar ("Obra criada") continua.
+ */
+export function limparAvisosDaTelaAnterior(agora = performance.now()) {
+  if (!caixaDeAvisos) return;
+  for (const el of [...caixaDeAvisos.children]) {
+    const nasceu = Number(el.dataset.nasceuEm) || 0;
+    if (agora - nasceu > AVISO_DA_TELA_NOVA_MS) el.remove();
+  }
+}
+
 // A caixa de avisos mora na camada de cima: dentro da folha aberta (uma folha modal deixa o resto da página
 // sem toque) ou, sem folha, no corpo da página. Dentro de folha ela fica no alto da tela, para não cobrir
 // os campos e os botões da folha, que ficam embaixo.
@@ -1641,6 +1703,7 @@ export function aviso(texto, o = {}) {
     clearTimeout(relogio);
     el.remove();
   };
+  el.dataset.nasceuEm = String(performance.now());
   el.addEventListener('click', (evento) => {
     const alvo = evento.target instanceof Element ? evento.target.closest('[data-acao]') : null;
     if (!alvo) return;
@@ -1656,7 +1719,8 @@ export function aviso(texto, o = {}) {
   });
   caixaDeAvisos.append(el);
   while (caixaDeAvisos.children.length > 3) caixaDeAvisos.firstElementChild.remove();
-  const duracao = typeof o.duracao === 'number' ? o.duracao : (tipo === 'erro' || o.acao ? 8000 : 4000);
+  // Revisão de uso (rodada 2, item 7): o aviso some sozinho em 3 s; com erro ou com botão ("Ver carrinho"), em 6 s.
+  const duracao = typeof o.duracao === 'number' ? o.duracao : (tipo === 'erro' || o.acao ? DURACAO_COM_ACAO : DURACAO_DO_AVISO);
   if (duracao > 0) relogio = setTimeout(fechar, duracao);
   return { fechar };
 }

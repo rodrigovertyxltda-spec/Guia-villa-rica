@@ -1,0 +1,34 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "serralheria-escada",
+  "nome": "Escada metálica",
+  "palavras": ["escada metalica", "escada de ferro", "escada de aco", "escada caracol", "escada helicoidal", "escada marinheiro", "escada de tubo"],
+  "metrosSoltos": "altura",
+  "contavel": true,
+  "partes": ["caracol"],
+  "campos": [
+    { "campo": "altura", "rotulo": "Altura a vencer (do piso de baixo ao de cima)", "tipo": "numero", "unidade": "m", "obrigatorio": true, "minimo": 1, "maximo": 6 },
+    { "campo": "quantidade", "rotulo": "Quantas escadas", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 5, "naCalculadora": true },
+    { "campo": "caracol", "rotulo": "Escada caracol", "tipo": "sim-nao", "padrao": false },
+    { "campo": "corrimao", "rotulo": "Com corrimão", "tipo": "sim-nao", "padrao": true }
+  ],
+  "perguntas": [
+    { "campo": "altura", "texto": "Qual é a altura a vencer, do piso de baixo ao de cima, em metros?" }
+  ],
+  "alertas": [
+    { "codigo": "escada-projeto", "se": "altura > 0", "texto": "Escada metálica pede projeto e cálculo de profissional: a fixação depende da laje e da parede." }
+  ],
+  "derivados": {
+    "tamanho": "altura / 2.9",
+    "formato": "se(caracol, 1.3, 1)",
+    "metrosDeCorrimao": "se(corrimao, quantidade * altura * 1.6, 0)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "escada-metalica", "ordem": 1, "onde": ["geral"], "medida": "quantidade * tamanho * formato" },
+    { "servico": "serralheria-corrimao", "ordem": 2, "onde": ["geral"], "medida": "metrosDeCorrimao" }
+  ]
+}

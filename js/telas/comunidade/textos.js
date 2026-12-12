@@ -190,6 +190,7 @@ const DO_ARQUIVO_DE_TEXTOS = {
   'inicio.filtro.dia-a-dia': 'Dia a dia',
   'inicio.filtro.so-humor': 'Só humor',
   'inicio.regiaoTambem': 'Mostrando também {cidade}/{uf}',
+  'inicio.regiaoTambemVarias': 'Mostrando também',
   'inicio.fim': 'Você viu tudo de hoje por aqui.',
   'inicio.fimProcurar': 'Procurar',
   'inicio.fimDeNovo': 'Ver de novo do começo',

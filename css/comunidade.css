@@ -78,21 +78,21 @@
 /* O nome do espaço é uma palavra só: nunca quebra no meio ("Interag" / "e" com a letra grande a 360 px; rodada 1,
    achado 14). Se a linha aperta, a letra diminui (veja o @container abaixo). */
 .esp-cab .esp-cab-titulo.esp-cab-nome { overflow-wrap: normal; white-space: nowrap; }
-.esp-nome-curto { display: none; }
+/* Revisão de uso (rodada 2, item 3): em toda largura o título mostra só a palavra do espaço ("Interage"); o nome
+   inteiro passava por cima do sino a 390 px. O leitor de tela continua lendo o nome inteiro. */
+.esp-nome-longo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.esp-nome-curto { display: inline; overflow: hidden; text-overflow: ellipsis; }
+.esp-cab .esp-cab-titulo.esp-cab-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Cabeçalho estreito (360 px, ou 390 px com a letra grande): 24em é 384 px com a letra normal. */
 @container esp-cab (max-width: 24em) {
-  /* Nas telas principais o nome inteiro sai da vista (o leitor de tela continua lendo o nome inteiro) e fica a
-     palavra do espaço ao lado do símbolo. */
-  .esp-nome-longo {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .esp-nome-curto { display: inline; }
   .esp-cab .esp-cab-titulo { font-size: 1rem; }
   /* 5.6cqi é 20 px a 360 px: com a letra grande o nome cabe ao lado do sino e de "Voltar ao app"; com a letra normal
      fica 1.12rem, como antes. */

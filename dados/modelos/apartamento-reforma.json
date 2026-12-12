@@ -1,0 +1,64 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "apartamento-reforma",
+  "nome": "Reforma de apartamento",
+  "ondeFica": "dentro",
+  "palavras": ["reforma de apartamento", "reforma do apartamento", "reforma no apartamento", "reforma apartamento", "reformar apartamento", "reformar o apartamento", "reformar meu apartamento", "reformar um apartamento", "reforma de apto", "reformar apto", "apartamento", "apto"],
+  "metrosSoltos": "area",
+  "campos": [
+    { "campo": "area", "rotulo": "Área do apartamento", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 18, "maximo": 400 },
+    { "campo": "quartos", "rotulo": "Quartos", "tipo": "inteiro", "padrao": 2, "minimo": 1, "maximo": 5 },
+    { "campo": "banheiros", "rotulo": "Banheiros", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 4 },
+    { "campo": "peDireito", "rotulo": "Altura das paredes", "tipo": "numero", "unidade": "m", "padrao": 2.6, "minimo": 2.3, "maximo": 3.5 },
+    { "campo": "trocaPiso", "rotulo": "Trocar o piso dos cômodos", "tipo": "sim-nao", "padrao": true },
+    { "campo": "pintar", "rotulo": "Pintar paredes e teto", "tipo": "sim-nao", "padrao": true },
+    { "campo": "reformaBanheiro", "rotulo": "Reformar os banheiros (azulejo, louças e box)", "tipo": "sim-nao", "padrao": true },
+    { "campo": "reformaCozinha", "rotulo": "Reformar a cozinha e a área de serviço", "tipo": "sim-nao", "padrao": true },
+    { "campo": "refazEletrica", "rotulo": "Refazer a fiação e trocar tomadas", "tipo": "sim-nao", "padrao": true },
+    { "campo": "forro", "rotulo": "Forro novo nos cômodos", "tipo": "sim-nao", "padrao": false },
+    { "campo": "trocaPortas", "rotulo": "Trocar as portas", "tipo": "sim-nao", "padrao": false }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área do apartamento, em m²?" },
+    { "campo": "quartos", "texto": "Quantos quartos?" }
+  ],
+  "areaPorQuarto": { "minimo": 12, "maximo": 120 },
+  "derivados": {
+    "pontosEletricos": "teto(area * 0.6)",
+    "portas": "quartos + banheiros + 2"
+  },
+  "areaDosLocais": "area * 0.88",
+  "porLocal": {
+    "perimetroLocal": "4.3 * raiz(areaLocal)",
+    "paredeLocal": "perimetroLocal * peDireito * 0.9"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Todo o apartamento", "tipo": "geral" },
+    { "chave": "sala", "nome": "Sala", "tipo": "comodo", "peso": 1.6, "faixaDeReferencia": { "minimo": 8, "maximo": 45 }, "valores": { "azulejo": 0, "pintura": 1, "troca": "0" } },
+    { "chave": "quarto", "nome": "Quarto", "tipo": "comodo", "quantos": "quartos", "peso": 1, "faixaDeReferencia": { "minimo": 6, "maximo": 25 }, "valores": { "azulejo": 0, "pintura": 1, "troca": "0" } },
+    { "chave": "cozinha", "nome": "Cozinha", "tipo": "comodo", "peso": 0.8, "faixaDeReferencia": { "minimo": 4, "maximo": 25 }, "valores": { "azulejo": 0.5, "pintura": 0.5, "troca": "reformaCozinha" } },
+    { "chave": "servico", "nome": "Área de serviço", "tipo": "comodo", "peso": 0.35, "faixaDeReferencia": { "minimo": 2, "maximo": 10 }, "valores": { "azulejo": 0.5, "pintura": 0.5, "troca": "reformaCozinha" } },
+    { "chave": "banheiro", "nome": "Banheiro", "tipo": "comodo", "quantos": "banheiros", "area": "3.5", "faixaDeReferencia": { "minimo": 2, "maximo": 10 }, "valores": { "azulejo": 1, "pintura": 0, "troca": "reformaBanheiro" } }
+  ],
+  "etapas": [
+    { "servico": "demolicao", "ordem": 1, "onde": ["geral"], "medida": "area * 0.6 * trocaPiso + banheiros * 20 * reformaBanheiro + 14 * reformaCozinha" },
+    { "servico": "hidraulica-tubulacao", "ordem": 2, "onde": ["geral"], "medida": "banheiros * 5 * reformaBanheiro + 5 * reformaCozinha" },
+    { "servico": "eletrica-tubulacao", "ordem": 2, "onde": ["geral"], "medida": "teto(area * 0.25) * refazEletrica" },
+    { "servico": "reboco-interno", "ordem": 3, "onde": ["sala", "quarto", "cozinha", "servico", "banheiro"], "medida": "paredeLocal * (0.08 * pintar + 0.4 * azulejo * troca)" },
+    { "servico": "contrapiso", "ordem": 4, "onde": ["sala", "quarto", "cozinha", "servico", "banheiro"], "medida": "areaLocal * max(0.3 * trocaPiso, troca)" },
+    { "servico": "impermeabilizacao", "ordem": 5, "onde": ["banheiro"], "medida": "areaLocal * 1.6 * troca" },
+    { "servico": "revestimento-parede", "ordem": 6, "onde": ["cozinha", "servico", "banheiro"], "medida": "paredeLocal * azulejo * troca" },
+    { "servico": "piso-ceramico", "ordem": 7, "onde": ["sala", "quarto", "cozinha", "servico", "banheiro"], "medida": "areaLocal * max(trocaPiso, troca)" },
+    { "servico": "forro", "ordem": 8, "onde": ["sala", "quarto", "cozinha", "servico", "banheiro"], "medida": "areaLocal * forro" },
+    { "servico": "portas", "ordem": 9, "onde": ["geral"], "medida": "portas * trocaPortas" },
+    { "servico": "pintura-interna", "ordem": 10, "onde": ["sala", "quarto", "cozinha", "servico", "banheiro"], "medida": "(paredeLocal * pintura + areaLocal) * pintar" },
+    { "servico": "eletrica-fiacao", "ordem": 11, "onde": ["geral"], "medida": "pontosEletricos * refazEletrica" },
+    { "servico": "quadro-eletrico", "ordem": 11, "onde": ["geral"], "medida": "refazEletrica" },
+    { "servico": "loucas-banheiro", "ordem": 12, "onde": ["banheiro"], "medida": "troca" },
+    { "servico": "box-banheiro", "ordem": 12, "onde": ["banheiro"], "medida": "troca" },
+    { "servico": "pia-cozinha", "ordem": 12, "onde": ["cozinha"], "medida": "troca" },
+    { "servico": "tanque", "ordem": 12, "onde": ["servico"], "medida": "troca" },
+    { "servico": "limpeza-final", "ordem": 13, "onde": ["geral"], "medida": "area" }
+  ]
+}

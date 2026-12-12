@@ -15,7 +15,7 @@ import {
   rota, lerEquipe, folhaDaObra, euNaEquipe, OBSERVADAS, formasDe, textoDoPeriodo, etiquetaDoRecibo,
   seloSimulado, medicoesQueMexemNaFolha, combinadosSemValor, rotaDaRemessa, NOME_DA_FRACAO, diaJaPago,
 } from './comum.js';
-import { gravarPresenca, linhaDePresenca, presencaDoDia, textoDoDia } from './presencas.js';
+import { gravarPresenca, linhaDePresenca, presencaDoDia, textoDoDia, botaoTodosVieram, acoesDePresenca, naoVeioNoDia } from './presencas.js';
 import { diasEmAberto, linhasDoCalculo } from './pessoa.js';
 
 // ───────────────────────── executor: o próprio "cheguei" e o próprio pagamento ─────────────────────────
@@ -137,7 +137,7 @@ async function telaDeQuemGere(ctx, obraId, base) {
   const folha = folhaDaObra(base, ctx.obra, hoje);
   const calculos = new Map(folha.pessoas.map((p) => [p.pessoa, p]));
   const podePresenca = ctx.pode('marcarPresencaOutros');
-  const marcados = base.ativos.filter((p) => p.registrado !== true && presencaDoDia(base.presencas, p.id, hoje)).length;
+  const marcados = base.ativos.filter((p) => p.registrado !== true && (presencaDoDia(base.presencas, p.id, hoje) || naoVeioNoDia(base.naoVieram, p.id, hoje))).length;
   const calculaveis = base.ativos.filter((p) => p.registrado !== true);
   // Removida com valor em aberto: continua aparecendo (com o aviso) até ser paga.
   const removidasComValor = veFolha ? base.equipe.filter((p) => pessoaRemovida(p) && calculos.has(p.id)) : [];
@@ -161,6 +161,7 @@ async function telaDeQuemGere(ctx, obraId, base) {
     ${veFolha ? cartaoDaFolha(ctx, obraId, base, folha) : ''}
     ${secao('Presença de hoje', calculaveis.length
     ? html`<p class="mudo pequeno" data-marcados-hoje="${marcados}"><span data-dia-da-presenca>${textoDoDia(hoje)}</span> · ${marcados} de ${calculaveis.length} marcados</p>
+        ${podePresenca ? botaoTodosVieram(base, calculaveis, hoje) : ''}
         <ul class="equipe-presencas" data-lista-de-presenca>${calculaveis.map((p) => linhaDePresenca(ctx, base, p, hoje))}</ul>
         ${podePresenca ? botao({ rotulo: 'Outro dia ou correção', href: `#${rota(ctx, 'equipe', 'presencas')}`, tipo: 'secundario', icone: 'cracha', largo: true }) : ''}`
     : html`<p class="mudo">Ninguém na equipe para marcar presença.</p>`, undefined, 'cracha')}
@@ -174,9 +175,7 @@ async function telaDeQuemGere(ctx, obraId, base) {
     ${botao({ rotulo: 'Quanta gente a obra pede (equipe e prazo)', href: `#${rota(ctx, 'equipe', 'prazo')}`, tipo: 'texto', icone: 'ampulheta', largo: true, dados: { caminho: 'equipe-prazo' } })}`);
 
   ctx.acoes({
-    presenca: async (el) => {
-      await gravarPresenca(ctx, { pessoaId: el.dataset.pessoa, dia: el.dataset.dia, fracao: el.dataset.fracao });
-    },
+    ...acoesDePresenca(ctx, (b) => b.ativos.filter((p) => p.registrado !== true)),
   });
   return undefined;
 }

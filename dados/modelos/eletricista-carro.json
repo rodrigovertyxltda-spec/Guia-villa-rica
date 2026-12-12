@@ -1,0 +1,20 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "eletricista-carro",
+  "nome": "Tomada de carro elétrico",
+  "palavras": ["carro eletrico", "tomada de carro eletrico", "tomada para carro eletrico", "carregador de carro", "carregador veicular", "wallbox"],
+  "vocabulario": ["instalar", "instalacao", "trocar", "troca", "colocar", "ligar", "consertar", "conserto", "arrumar", "refazer", "servico", "eletricista", "encanador", "ajudante", "banheiro", "cozinha", "sala", "quarto", "casa", "apartamento", "lavanderia", "varanda", "garagem", "quintal", "parede", "teto"],
+  "campos": [
+    { "campo": "quantidade", "rotulo": "Tomadas de carro elétrico", "tipo": "inteiro", "obrigatorio": true, "padrao": 1, "minimo": 1, "maximo": 6 }
+  ],
+  "perguntas": [
+    { "campo": "quantidade", "texto": "Quantas tomadas de carro elétrico?" }
+  ],
+  "locais": [
+    { "chave": "servico", "nome": "Tomada de carro elétrico", "tipo": "parte" }
+  ],
+  "etapas": [
+    { "servico": "tomada-carro-eletrico", "ordem": 1, "onde": ["servico"], "medida": "quantidade" }
+  ]
+}

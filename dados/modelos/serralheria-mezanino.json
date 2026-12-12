@@ -1,0 +1,35 @@
+{
+  "exemplo": true,
+  "aviso": "exemplo, a revisar por engenheiro",
+  "tipo": "serralheria-mezanino",
+  "nome": "Mezanino metálico",
+  "palavras": ["mezanino metalico", "mezanino de ferro", "mezanino de aco", "estrutura de mezanino", "mezanino em estrutura metalica", "mezanino de loja"],
+  "metrosSoltos": "area",
+  "partes": ["pisoMezanino", "escada"],
+  "campos": [
+    { "campo": "area", "rotulo": "Área do mezanino", "tipo": "numero", "unidade": "m²", "obrigatorio": true, "minimo": 4, "maximo": 400 },
+    { "campo": "pisoMezanino", "rotulo": "Piso (1 placa cimentícia, 2 chapa xadrez, 3 madeira)", "tipo": "inteiro", "padrao": 1, "minimo": 1, "maximo": 3 },
+    { "campo": "escada", "rotulo": "Com escada metálica", "tipo": "sim-nao", "padrao": true },
+    { "campo": "guardaCorpo", "rotulo": "Guarda-corpo na borda", "tipo": "numero", "unidade": "m", "opcional": true, "minimo": 0, "maximo": 200 }
+  ],
+  "perguntas": [
+    { "campo": "area", "texto": "Qual é a área do mezanino, em m²?" }
+  ],
+  "alertas": [
+    { "codigo": "mezanino-carga", "se": "area > 0", "texto": "Mezanino pede projeto e cálculo de profissional: a estrutura depende do peso que vai em cima." }
+  ],
+  "derivados": {
+    "borda": "se(guardaCorpo, guardaCorpo, raiz(area) * 1.5)"
+  },
+  "locais": [
+    { "chave": "geral", "nome": "Toda a obra", "tipo": "geral" }
+  ],
+  "etapas": [
+    { "servico": "estrutura-metalica", "ordem": 1, "onde": ["geral"], "medida": "area" },
+    { "servico": "serralheria-piso-placa", "ordem": 2, "onde": ["geral"], "medida": "area * se(pisoMezanino == 1, 1, 0)" },
+    { "servico": "serralheria-piso-chapa", "ordem": 2, "onde": ["geral"], "medida": "area * se(pisoMezanino == 2, 1, 0)" },
+    { "servico": "piso-mezanino-madeira", "ordem": 2, "onde": ["geral"], "medida": "area * se(pisoMezanino == 3, 1, 0)" },
+    { "servico": "escada-metalica", "ordem": 3, "onde": ["geral"], "medida": "se(escada, 1, 0)" },
+    { "servico": "guarda-corpo", "ordem": 4, "onde": ["geral"], "medida": "borda" }
+  ]
+}

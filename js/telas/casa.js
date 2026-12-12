@@ -99,7 +99,7 @@ export const rotas = [
     titulo: 'Casa',
     simulado: false,
     exemplo: false,
-    menu: { rotulo: 'Casa', sub: 'Memória da casa: projetos, fotos, notas e garantias', icone: 'chaveDaCasa', ordem: 70, rota: (obra) => (obra.casa ? `casa-${obra.casa}` : null) },
+    menu: { rotulo: 'Memória da casa', sub: 'Projetos, fotos, notas e garantias', icone: 'chaveDaCasa', ordem: 70, rota: (obra) => (obra.casa ? `casa-${obra.casa}` : null) },
     render: renderCasa,
   },
   {

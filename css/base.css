@@ -34,7 +34,9 @@
      Títulos (h1, h2, h3) e números grandes ficam com os tamanhos deles. */
   --letra: 1rem;
   --letra-p: 0.88rem;
-  --letra-pp: 0.75rem;
+  /* O menor texto do app: 0,85 rem (pesquisa com usuários, rodada 2: letra pequena cansa no sol e em quem tem
+     mais idade). Antes, 0,75 rem. */
+  --letra-pp: 0.85rem;
 
   --alvo: 48px;
   --raio: 20px;
@@ -287,6 +289,8 @@ html {
   text-size-adjust: 100%;
   background: var(--fundo);
 }
+/* "Letra maior", nas Configurações (rodada 2): todo o texto cresce junto, porque o app mede em rem. */
+html[data-letra="maior"] { font-size: 118.75%; }
 
 body {
   margin: 0;
@@ -610,7 +614,8 @@ svg {
   padding: 6px 2px;
   color: var(--texto-2);
   text-decoration: none;
-  font-size: var(--letra-pp);
+  /* 14 px (revisão de uso, rodada 2, item 13): os nomes das abas de baixo eram de 12 px. */
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.1;
   position: relative;
@@ -667,11 +672,11 @@ svg {
   display: inline-flex;
   align-items: center;
   min-height: 22px;
-  padding: 1px 8px;
+  padding: 1px 6px;
   border: 0;
   border-radius: 999px;
   font-family: var(--fonte-rotulo);
-  font-size: var(--letra-pp);
+  font-size: 0.85rem; /* o menor texto do app (rodada 2) */
   font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
@@ -1305,13 +1310,18 @@ select.entrada {
   padding: 0 var(--e3);
   pointer-events: none;
 }
+/* Com o botão principal (ou a barra do carrinho) grudado embaixo, o aviso sobe e não cobre o botão. */
+body:has(#tela .acao-principal, #tela .loja-barra-carrinho) .avisos:not(.avisos-no-alto) {
+  bottom: calc(var(--barra-altura) + 52px + var(--e2) + var(--e3) + var(--e3) + var(--baixo-seguro));
+}
 /* Com uma folha aberta, os avisos ficam no alto: os campos e os botões da folha ficam embaixo. */
 .avisos.avisos-no-alto {
   top: calc(var(--e3) + env(safe-area-inset-top, 0px));
   bottom: auto;
 }
 .aviso {
-  pointer-events: auto;
+  /* O corpo do aviso deixa o toque passar (a foto do "Medir", a lista): só o botão dele pega o toque. */
+  pointer-events: none;
   display: flex;
   align-items: center;
   gap: var(--e2);
@@ -1333,6 +1343,7 @@ select.entrada {
 .aviso-ok > .icone { color: var(--ok); }
 .aviso-erro { border-color: var(--perigo); }
 .aviso-erro > .icone { color: var(--perigo); }
+.aviso button, .aviso a { pointer-events: auto; }
 .aviso-texto { flex: 1 1 0; min-width: 0; padding: 6px 0; }
 .aviso-acao {
   flex: none;
@@ -1598,3 +1609,7 @@ select.entrada {
 }
 .mais-opcoes-corpo > .botao { width: 100%; }
 .app.com-barra-zap .acao-principal { bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + var(--e2)); }
+/* Com a barra de baixo "igual à do WhatsApp" e um botão grudado embaixo: o aviso sobe acima dos dois. */
+body:has(.app.com-barra-zap):has(#tela .acao-principal, #tela .loja-barra-carrinho) .avisos:not(.avisos-no-alto) {
+  bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + 52px + var(--e2) + var(--e3) + var(--e3));
+}
