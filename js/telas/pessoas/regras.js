@@ -6,6 +6,7 @@ import {
   ACOES, LIMITES, MATRIZ, NOMES_ACOES, PAPEIS, liberaveis, limparPermissoes, nomeDoPapel, papeisQuePodeConvidar, pode,
 } from '../../nucleo/papeis.js';
 import { DISCIPLINAS, DISCIPLINA_SUGERIDA_DO_PAPEL, PAPEIS_DE_PROJETO, rotulo } from '../../nucleo/modelo.js';
+import { limparOutraProfissao, paraComparar } from '../../nucleo/profissoes.js';
 import { temJeitoDeCelular } from '../../whatsapp.js';
 
 /** Ordem da lista: o titular primeiro, depois os papéis na ordem da tabela da seção 4. */
@@ -60,11 +61,21 @@ export function textoDasDisciplinas(membro) {
   return lista.map((d) => rotulo('disciplina', d)).filter(Boolean).join(', ');
 }
 
-/** Linha de baixo do nome na lista: "engenheiro · estrutura, elétrica". */
+/** A profissão guardada na pessoa no convite ("Pedreiro"), limpa; vazio quando não tem. */
+export function funcaoDoMembro(membro) {
+  return limparOutraProfissao(membro && membro.funcao);
+}
+
+/**
+ * Linha de baixo do nome na lista: "engenheiro · estrutura, elétrica"; com a profissão escolhida no convite, ela vem
+ * antes do papel ("Pedreiro · executor"). A profissão com o mesmo nome do papel aparece uma vez só.
+ */
 export function papelEDisciplinas(membro) {
   const papel = nomeDoPapel(membro && membro.papel).toLowerCase();
+  const funcao = funcaoDoMembro(membro);
   const disciplinas = textoDasDisciplinas(membro);
-  return [papel, disciplinas].filter(Boolean).join(' · ');
+  const mesmo = funcao && paraComparar(funcao) === paraComparar(papel);
+  return [funcao, mesmo ? '' : papel, disciplinas].filter(Boolean).join(' · ');
 }
 
 /** Ações que o papel sempre pode (célula "sim" da tabela), com o limite em palavras quando a tabela traz um. */

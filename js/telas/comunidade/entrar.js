@@ -14,6 +14,7 @@ import { passoDaIdade, podeConfirmarIdade } from '../../nucleo/comunidade-entrad
 import { validarApelido, sugestaoDoCadastro, OFICIO_OUTRO } from '../../nucleo/comunidade-perfil.js';
 import { checarTexto } from '../../nucleo/comunidade-checagem.js';
 import { campoComVoz } from '../voz.js';
+import { buscarProfissoes, MINIMO_DA_BUSCA } from '../../nucleo/profissoes.js';
 import { aoMudar, contaAtivaId } from '../../sessao.js';
 import { t } from './textos.js';
 import { iconeDoEspaco } from './icones.js';
@@ -889,11 +890,14 @@ export async function telaMontar(ctx) {
     const semAcento = (s) => String(s || '').normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase().trim();
     const desenharLista = () => {
       if (!lista) return;
-      const termo = semAcento(busca ? busca.value : '');
+      // A busca da lista grande (js/nucleo/profissoes.js): 2 letras, pelo começo do nome e dos outros jeitos de dizer,
+      // sem acento. Com menos, abre com os mais comuns (e "Ver todos").
+      const escrito = busca ? busca.value : '';
+      const termo = semAcento(escrito).length >= MINIMO_DA_BUSCA ? semAcento(escrito) : '';
       const escolhidas = todas.filter((x) => r.oficios.includes(x.id));
-      const achadas = todas.filter((x) => !r.oficios.includes(x.id) && (!termo
-        || semAcento(x.nome).includes(termo)
-        || (Array.isArray(x.palavras) && x.palavras.some((pal) => semAcento(pal).includes(termo)))));
+      const achadas = termo
+        ? buscarProfissoes(escrito, todas, { maximo: 40 }).filter((x) => !r.oficios.includes(x.id))
+        : todas.filter((x) => !r.oficios.includes(x.id));
       let mostradas;
       if (termo) mostradas = achadas.slice(0, 30);
       else if (verTodos) mostradas = achadas;

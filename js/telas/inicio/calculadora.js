@@ -902,6 +902,40 @@ export async function referenciaDoPerfil() {
 }
 
 /**
+ * As bases da conta da calculadora (o que calcularFaixa recebe): o modelo, as composições, o contexto de preço do
+ * padrão (a tabela do mês), as referências de custo, o banco do "Detalhar a obra", o dia e, com o estado do perfil, o
+ * preço de referência do estado (a mesma conta do orçamento da obra criada). Um lugar só: a calculadora e o
+ * levantamento pela planta (js/telas/levantamento.js) fazem a mesma conta com as mesmas bases.
+ * @param {object} entrada limparEntrada (o padrão escolhe o contexto)
+ * @param {object|null} modelo
+ * @returns {Promise<{daConta: object, mesDaTabela: string}>}
+ */
+export async function basesDaCalculadora(entrada, modelo) {
+  const [composicoes, referencias, mesDaTabela, tabela, banco, refs] = await Promise.all([
+    bases.composicoes(), bases.referencias().catch(() => null), precos.mesAtual(), precos.tabelaInteira(),
+    bases.detalhesOuNada(), referenciaDoPerfil(),
+  ]);
+  const contexto = await bases.contextoDaObra({ padrao: limparEntrada(entrada).padrao, tabelaPrecos: { regiao: tabela.regiao, mes: mesDaTabela } });
+  // As respostas do "Detalhar a obra" (entrada.detalhes) entram na conta pelo banco de perguntas.
+  return {
+    daConta: { modelo, composicoes, contexto, referencias, detalhes: banco, hoje: tempo.diaLocal(), agora: tempo.agora(), referencia: refs },
+    mesDaTabela,
+  };
+}
+
+/**
+ * A conta da calculadora para uma entrada (limparEntrada), com o modelo do tipo: o mesmo calcularFaixa e as mesmas
+ * bases do botão "Calcular". O levantamento pela planta usa esta: com as mesmas medidas, o mesmo preço.
+ * @returns {Promise<object>} o resultado de calcularFaixa (com `modelo`)
+ */
+export async function precoDaCalculadora(entrada) {
+  const limpa = limparEntrada(entrada);
+  const modelo = await bases.modelo(limpa.tipo).catch(() => null);
+  const { daConta } = await basesDaCalculadora(limpa, modelo);
+  return { ...calcularFaixa(limpa, daConta), modelo };
+}
+
+/**
  * A pessoa disse que a conta é "Para um cliente" (pergunta 'para-quem' do perfil): "Mandar para o cliente" vira o
  * botão principal do resultado (seção 5.2 do desenho). Sem conta ou sem resposta: false.
  */
@@ -1145,28 +1179,21 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
     const vez = ++vezDaConta;
     if (botaoDeCalcular) botaoDeCalcular.disabled = true;
     try {
-      const [composicoes, referencias, mesDaTabela, tabela, foraDaObra, banco, refs] = await Promise.all([
-        bases.composicoes(), bases.referencias().catch(() => null), precos.mesAtual(), precos.tabelaInteira(), permissoes.contexto(null),
-        bases.detalhesOuNada(), referenciaDoPerfil(),
-      ]);
+      const [doPreco, foraDaObra] = await Promise.all([basesDaCalculadora(entrada, modelo), permissoes.contexto(null)]);
       paraCliente = await contaParaCliente();
-      const contexto = await bases.contextoDaObra({ padrao: entrada.padrao, tabelaPrecos: { regiao: tabela.regiao, mes: mesDaTabela } });
       if (vez !== vezDaConta) return;
-      const hoje = tempo.diaLocal();
-      const agora = tempo.agora();
+      const { daConta, mesDaTabela } = doPreco;
+      const { composicoes, contexto, hoje, agora, referencia: refs } = daConta;
       mesDaLoja = contexto && typeof contexto.mes === 'string' ? contexto.mes : mesDaTabela;
-      // As respostas do "Detalhar a obra" (entrada.detalhes) entram na conta pelo banco de perguntas. Com o estado do
-      // perfil, o preço de referência do estado (a mesma conta do orçamento da obra criada).
       // "Só uma área": o que já existe fica fora do orçamento; só a área da obra entra na conta (orcamentoDaArea, com
       // as mesmas bases e o mesmo preço do estado).
       separacao = separacaoDe(entrada, modelo, lazer);
-      const daConta = { modelo, composicoes, contexto, referencias, detalhes: banco, hoje, agora, referencia: refs };
       resultado = separacao ? orcamentoDaArea(entrada, { ...daConta, modelos, lazer }) : calcularFaixa(entrada, daConta);
       if (refs && refs.atualizando) {
         // O servidor mandou um mês novo: a conta se refaz com ele (a tela não espera o servidor).
         refs.atualizando.then((a) => { if (a && a.ok && secao.isConnected && vez === vezDaConta) calcular(null, { rolar: false }); }).catch(() => {});
       }
-      comPerguntas = Boolean(modelo && blocoDoTipo(banco, modelo.tipo));
+      comPerguntas = Boolean(modelo && blocoDoTipo(daConta.detalhes, modelo.tipo));
       doLazer = null;
       if (separacao && separacao.onde === 'lazer') {
         // A área de lazer da casa que já existe: o X de cada item tira da conta, como no resto do terreno.

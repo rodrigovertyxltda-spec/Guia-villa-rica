@@ -331,8 +331,9 @@ export function medidasDoLevantamento(q) {
     foraM2: q.foraM2,
     paredesExternasMetros: q.contornoMetros,
     paredesInternasMetros: r2(Math.max(0, q.paredesMetros - q.contornoMetros)),
-    portas: q.portas,
-    janelas: q.janelas,
+    // Sem porta ou sem janela na planta (o PDF sem os códigos): a planta não mediu; o item fica como está.
+    portas: q.portas > 0 ? q.portas : null,
+    janelas: q.janelas > 0 ? q.janelas : null,
     portasPorTamanho: porTamanho(q.portas, q.portaTamanho, 'porta'),
     janelasPorTamanho: porTamanho(q.janelas, q.janelaTamanho),
     retangulos: q.comodos.map((c, i) => ({
@@ -366,4 +367,210 @@ export function materiaisDosItens(itens) {
     mapa.set(chave, atual);
   }
   return [...mapa.values()];
+}
+
+// ───────────────────────── a casa inteira: a mesma conta da calculadora ─────────────────────────
+// Pedido do dono (12/12/2026): "com a planta, use só as medidas e faça o preço estimado; digitando na calculadora sai
+// certo, com a planta saiu errado". O preço da planta é o da calculadora (calcularFaixa, a casa inteira pelo modelo
+// casa-terrea ou sobrado): daqui sai só a entrada da calculadora. As medidas da planta (piso, parede, azulejo...)
+// refinam depois os itens da obra criada, item por item (planta-quantidades.js), nunca um segundo preço.
+
+/** Os campos da casa que a tela pede (o mesmo nome e a mesma faixa dos modelos casa-terrea e sobrado). */
+export const LIMITES_DA_CASA = Object.freeze({
+  area: { minimo: 15, maximo: 1500 },
+  andares: { minimo: 1, maximo: 3 },
+  quartos: { minimo: 1, maximo: 8 },
+  banheiros: { minimo: 1, maximo: 6 },
+});
+
+/** Os padrões da calculadora (js/nucleo/calculadora.js, PADROES_DA_CALCULADORA). */
+const PADROES = Object.freeze(['economico', 'medio', 'alto']);
+
+/** De onde veio a área construída (a linha curta embaixo do campo). */
+export const ORIGENS_DA_AREA = Object.freeze({
+  planta: 'Escrita na planta.',
+  desenho: 'Medida no desenho, pela face de fora das paredes.',
+  comodos: 'Soma dos cômodos mais as paredes (15 cm por fora, 10 cm por dentro).',
+  pessoa: 'Escrita por você.',
+});
+
+/**
+ * Quantos de cada coisa a planta tem, pelo tipo de cada cômodo (tipoPeloNome): quartos (suítes contam como
+ * quartos), banheiros (o da suíte também), suítes, lavabos e o que o modelo da casa tem como "sim/não" (varanda,
+ * área gourmet, escritório, closet, despensa, corredor) e as vagas de garagem (pela área: 2,70 × 5,00 m por vaga).
+ * @param {Array<{nome?: string, tipo?: string, largura?: number, comprimento?: number, area?: number}>} comodos
+ */
+export function contagemDosComodos(comodos) {
+  const c = { quartos: 0, banheiros: 0, suites: 0, lavabos: 0, vagas: 0, varanda: false, gourmet: false, escritorio: false, closet: false, despensa: false, circulacao: false };
+  const vaga = (REFERENCIAS.garagem.larguraPorVaga * REFERENCIAS.garagem.comprimento) / 10000;
+  for (const x of Array.isArray(comodos) ? comodos : []) {
+    if (!x) continue;
+    const tipo = x.tipo || tipoPeloNome(x.nome);
+    const area = Number(x.area) > 0 ? Number(x.area) : (Number(x.largura) || 0) * (Number(x.comprimento) || 0);
+    if (tipo === 'quarto') c.quartos += 1;
+    else if (tipo === 'suite') { c.quartos += 1; c.suites += 1; }
+    else if (tipo === 'banheiro' || tipo === 'banheiro-suite') c.banheiros += 1;
+    else if (tipo === 'lavabo') c.lavabos += 1;
+    else if (tipo === 'garagem') c.vagas += Math.max(1, Math.round(area / vaga));
+    else if (Object.hasOwn(c, tipo) && typeof c[tipo] === 'boolean') c[tipo] = true;
+  }
+  return c;
+}
+
+/**
+ * A área construída pelos cômodos: a soma dos pisos mais as paredes (o comprimento das paredes do levantamento vezes
+ * a espessura de referência da planta: 15 cm as de fora, pelo contorno, e 10 cm as de dentro). m², duas casas.
+ * @param {object} contas contasDoLevantamento
+ */
+export function areaPelosComodos(contas) {
+  if (!contas || !(contas.pisoM2 > 0)) return null;
+  const fora = Math.max(0, Number(contas.contornoMetros) || 0);
+  const dentro = Math.max(0, (Number(contas.paredesMetros) || 0) - fora);
+  return r2(contas.pisoM2 + fora * (REFERENCIAS.paredes.externa / 100) + dentro * (REFERENCIAS.paredes.interna / 100));
+}
+
+const inteiroNaFaixa = (v, f, padrao) => {
+  const n = lerNumero(v);
+  if (n === null || !Number.isFinite(n)) return padrao;
+  return Math.min(f.maximo, Math.max(f.minimo, Math.round(n)));
+};
+
+/**
+ * A casa que a tela mostra para conferir, pelo que foi lido: a área escrita na planta (DXF ou PDF) vence; sem ela, a
+ * soma dos cômodos e das paredes. Quartos e banheiros pelos cômodos (pelo menos 1 de cada, como os modelos).
+ * @param {{levantamento?: object|null, areaEscrita?: number|null, areaDoDesenho?: number|null, andares?: number|null, padrao?: string}} o
+ * @returns {{area: number|null, areaOrigem: string, andares: number, quartos: number, banheiros: number, padrao: string, contagem: object}}
+ */
+export function casaDoLevantamento(o = {}) {
+  const lev = o.levantamento && Array.isArray(o.levantamento.comodos) ? o.levantamento : null;
+  const contagem = contagemDosComodos(lev ? lev.comodos : []);
+  let area = null;
+  let areaOrigem = 'pessoa';
+  const naFaixa = (a) => typeof a === 'number' && a >= LIMITES_DA_CASA.area.minimo && a <= LIMITES_DA_CASA.area.maximo;
+  if (naFaixa(o.areaEscrita)) { area = r2(o.areaEscrita); areaOrigem = 'planta'; }
+  else if (naFaixa(o.areaDoDesenho)) { area = r2(o.areaDoDesenho); areaOrigem = 'desenho'; }
+  else if (lev && lev.comodos.length) {
+    const pelos = areaPelosComodos(contasDoLevantamento(lev));
+    if (pelos) { area = pelos; areaOrigem = 'comodos'; }
+  }
+  return {
+    area,
+    areaOrigem,
+    andares: inteiroNaFaixa(o.andares, LIMITES_DA_CASA.andares, 1),
+    // Sem cômodos lidos: 2 quartos e 1 banheiro (o começo da calculadora, o padrão do modelo da casa térrea).
+    quartos: inteiroNaFaixa(contagem.quartos || null, LIMITES_DA_CASA.quartos, lev && lev.comodos.length ? LIMITES_DA_CASA.quartos.minimo : 2),
+    banheiros: inteiroNaFaixa(contagem.banheiros || null, LIMITES_DA_CASA.banheiros, LIMITES_DA_CASA.banheiros.minimo),
+    padrao: PADROES.includes(o.padrao) ? o.padrao : 'medio',
+    contagem,
+  };
+}
+
+/**
+ * A entrada da calculadora (limparEntrada, js/nucleo/calculadora.js) para a casa da planta: casa térrea, ou sobrado
+ * com mais de um andar; "Só sei a área" (soArea) com a área construída; quartos, banheiros e andares nos campos da
+ * calculadora; o resto que a planta mostra (suítes, lavabos, vagas, varanda, área gourmet...) nos "extras" do modelo,
+ * o mesmo lugar onde a frase da barra põe o que o formulário não mostra. O pé-direito só vai quando não é o de
+ * referência (2,80 m). A conta é a da calculadora: calcularFaixa(entrada, as mesmas bases).
+ * @param {{area: number|string, andares?: number|string, quartos?: number|string, banheiros?: number|string, padrao?: string,
+ *   contagem?: object, peDireito?: number}} casa
+ */
+export function entradaDaCasa(casa) {
+  const c = casa && typeof casa === 'object' ? casa : {};
+  const andares = inteiroNaFaixa(c.andares, LIMITES_DA_CASA.andares, 1);
+  const valores = {
+    area: typeof c.area === 'number' ? c.area : String(c.area ?? ''),
+    quartos: inteiroNaFaixa(c.quartos, LIMITES_DA_CASA.quartos, LIMITES_DA_CASA.quartos.minimo),
+    banheiros: inteiroNaFaixa(c.banheiros, LIMITES_DA_CASA.banheiros, LIMITES_DA_CASA.banheiros.minimo),
+  };
+  if (andares > 1) valores.pavimentos = andares;
+  const extras = {};
+  const k = c.contagem && typeof c.contagem === 'object' ? c.contagem : {};
+  const suites = Math.min(Number(k.suites) || 0, valores.quartos);
+  if (suites > 0) extras.suites = suites;
+  if (Number(k.lavabos) > 0) extras.lavabos = Math.min(3, k.lavabos);
+  if (Number(k.vagas) > 0) extras.vagas = Math.min(4, k.vagas);
+  for (const campo of ['varanda', 'gourmet', 'escritorio', 'closet', 'despensa', 'circulacao']) if (k[campo] === true) extras[campo] = true;
+  const pe = lerNumero(c.peDireito);
+  if (pe !== null && Math.abs(pe - LIMITES.peDireito.padrao) > 1e-9 && pe >= 2.4 && pe <= 4) extras.peDireito = r2(pe);
+  return {
+    tipo: andares > 1 ? 'sobrado' : 'casa-terrea',
+    soArea: true,
+    comTerreno: false,
+    padrao: PADROES.includes(c.padrao) ? c.padrao : 'medio',
+    valores: Object.fromEntries(Object.entries(valores).map(([campo, v]) => [campo, typeof v === 'number' ? String(v).replace('.', ',') : v])),
+    ...(Object.keys(extras).length ? { extras } : {}),
+  };
+}
+
+// ───────────────────────── o tipo do arquivo pelo conteúdo ─────────────────────────
+
+/**
+ * O tipo da planta pelos primeiros bytes (o arquivo do WhatsApp chega com nome e tipo estranhos): PDF ("%PDF"), DWG
+ * ("AC10…"), PNG, JPEG, WebP, GIF, HEIC e DXF (texto com SECTION e ENTITIES ou HEADER). Sem resposta pelo conteúdo,
+ * vale o nome e o tipo (`peloNome`). null quando nada diz.
+ * @param {Uint8Array} cabeca os primeiros bytes (até 64 KB)
+ * @param {'dxf'|'dwg'|'pdf'|'imagem'|null} [peloNome]
+ * @returns {'dxf'|'dwg'|'pdf'|'imagem'|null}
+ */
+export function tipoPeloConteudo(cabeca, peloNome = null) {
+  const b = cabeca instanceof Uint8Array ? cabeca : new Uint8Array(0);
+  const asc = (ini, fim) => String.fromCharCode(...b.subarray(ini, Math.min(fim, b.length)));
+  const comeca = (...bytes) => bytes.every((x, i) => b[i] === x);
+  if (b.length >= 4) {
+    if (asc(0, 1024).includes('%PDF-')) return 'pdf';
+    if (/^AC10\d\d/.test(asc(0, 6))) return 'dwg';
+    if (comeca(0x89, 0x50, 0x4e, 0x47)) return 'imagem';
+    if (comeca(0xff, 0xd8, 0xff)) return 'imagem';
+    if (asc(0, 4) === 'RIFF' && asc(8, 12) === 'WEBP') return 'imagem';
+    if (asc(0, 4) === 'GIF8') return 'imagem';
+    if (asc(4, 8) === 'ftyp' && /^(heic|heix|hevc|heif|mif1|msf1|avif)$/.test(asc(8, 12))) return 'imagem';
+    // DXF é texto: as palavras das seções logo no começo (sem byte de controle, fora tab e quebra de linha).
+    const texto = asc(0, Math.min(b.length, 65536));
+    if (!/[\x00-\x08\x0e-\x1f]/.test(texto.slice(0, 4096)) && /\bSECTION\b/.test(texto) && /\b(ENTITIES|HEADER|TABLES|BLOCKS)\b/.test(texto)) return 'dxf';
+  }
+  return peloNome || null;
+}
+
+// ───────────────────────── vários anexos de uma vez ─────────────────────────
+// Pedido do dono (12/12/2026): "tudo no mesmo botão de anexar; o app guarda cada um separado; até 5 ou 6 anexos".
+
+/** Quantos arquivos o "Anexar planta" aceita de uma vez. */
+export const LIMITE_DE_ANEXOS = 6;
+
+/** Os tipos de projeto de cada anexo, com o nome curto da tela. Quem lê cada um: js/nucleo/leitura-de-anexos.js. */
+export const TIPOS_DE_PROJETO = Object.freeze({
+  arquitetonico: 'Arquitetônico',
+  estrutural: 'Estrutural',
+  eletrico: 'Elétrico',
+  hidraulico: 'Hidráulico',
+  memorial: 'Memorial',
+  outro: 'Outro',
+});
+
+const PALAVRAS_DO_TIPO = Object.freeze([
+  ['estrutural', /estrutur|\bformas?\b|armac|fundac|sapata|baldrame|\bpilar|\bvigas?\b|\bestr?\b|(^|[^a-z])est[-_ .]/],
+  ['eletrico', /eletric|quadro de (carga|distribuic)|tomadas?\b|iluminac|luminotec|\bspda\b|(^|[^a-z])ele?[-_ .]/],
+  ['hidraulico', /hidraul|hidross|sanitari|esgoto|agua (fria|quente)|pluvia|\bhid\b|(^|[^a-z])hid[-_ .]/],
+  ['memorial', /memorial|especificac|caderno de encargos|descritivo/],
+  ['arquitetonico', /arquitet|planta baixa|\blayout|leiaute|fachada|\barq\b|(^|[^a-z])arq[-_ .0-9]/],
+]);
+
+/**
+ * O tipo de projeto de um anexo pelo nome do arquivo e, quando há, pelo texto lido (PDF) e pelos cômodos achados:
+ * uma palavra de um tipo só → certo; nenhuma ou de mais de um tipo → a tela pergunta (o palpite vem marcado).
+ * Cômodos com área lidos contam como arquitetônico.
+ * @param {{nome?: string, texto?: string[]|string, comComodos?: boolean}} o
+ * @returns {{tipo: keyof TIPOS_DE_PROJETO, certo: boolean}}
+ */
+export function tipoDoProjeto(o = {}) {
+  const achar = (t) => PALAVRAS_DO_TIPO.filter(([, re]) => re.test(t)).map(([tipo]) => tipo);
+  const pelo = achar(sem(o.nome).replace(/\.[a-z0-9]{2,5}$/, ' '));
+  if (pelo.length === 1) return { tipo: pelo[0], certo: true };
+  const texto = sem(Array.isArray(o.texto) ? o.texto.slice(0, 4000).join('\n') : o.texto || '');
+  const peloTexto = texto ? achar(texto) : [];
+  // Cômodos com área lidos: é planta de arquitetura; com outra palavra no nome ou só outra no texto, a tela pergunta.
+  if (o.comComodos) return { tipo: 'arquitetonico', certo: !pelo.length && (!peloTexto.length || peloTexto.includes('arquitetonico')) };
+  if (peloTexto.length === 1 && !pelo.length) return { tipo: peloTexto[0], certo: true };
+  const palpite = pelo[0] || peloTexto[0] || 'arquitetonico';
+  return { tipo: palpite, certo: false };
 }

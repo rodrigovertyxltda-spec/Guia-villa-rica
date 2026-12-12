@@ -167,4 +167,20 @@
 .levantamento-linha > span:first-child { flex: 1 1 auto; min-width: 0; }
 .levantamento-linha .entrada { width: 64px; min-height: 48px; flex: none; padding-inline: 8px; }
 .levantamento-linha .levantamento-qtd { width: 52px; }
+.levantamento-linha .levantamento-area-casa { width: 84px; }
+.levantamento-linha .levantamento-padrao { width: 120px; padding-inline: 10px 28px; }
+.levantamento-faixa { margin: 4px 0; font-size: 22px; line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
+.levantamento-faixa strong { white-space: nowrap; }
+.levantamento-faixa span { font-weight: 400; color: var(--texto-2); }
 .levantamento-dica { margin: 0; }
+
+/* Levantamento: vários arquivos (o tipo de cada um) e os parâmetros da planta. */
+.levantamento-anexo { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--borda); }
+.levantamento-anexo .rotulo { overflow-wrap: anywhere; }
+.levantamento-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.levantamento-chips .chip[aria-pressed="true"] { border-color: var(--acento); background: var(--painel-2); color: var(--texto); }
+.levantamento-chips .chip:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.levantamento-excesso { font-weight: 700; }
+.levantamento-parametro { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 6px 0; }
+.levantamento-parametro input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+.levantamento-parametro span { overflow-wrap: anywhere; }

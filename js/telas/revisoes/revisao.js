@@ -169,7 +169,9 @@ async function telaDoAjuste(ctx, { obra, revisao, lido, vePrecos }) {
     return { ...l, href: destino && lido.mapaDeItens.has(m.item) ? `#${destino}` : undefined };
   });
   const pelaPlanta = revisao.origem === ORIGEM_DA_PLANTA || revisao.origem === 'levantamento';
-  const textoDaOrigem = revisao.origem === 'levantamento' ? 'pelo levantamento da planta anexada' : TEXTO_DA_ORIGEM;
+  const textoDaOrigem = revisao.origem === 'levantamento'
+    ? `pela planta ${revisao.planta && revisao.planta.nome ? revisao.planta.nome : 'anexada'}`
+    : TEXTO_DA_ORIGEM;
   const opcao = revisao.origem === ORIGEM_DA_PLANTA && revisao.planta && revisao.planta.opcao ? ` (opção ${revisao.planta.opcao})` : '';
   ctx.mostrar(html`<div class="pilha revisoes" data-tela-da-revisao="ajuste" data-origem-do-ajuste="${pelaPlanta ? 'planta' : 'mao'}">
     ${topo(revisao, `${pelaPlanta ? `Ajuste ${textoDaOrigem}` : 'Ajuste à mão'} · ${revisao.autorNome || 'Sem nome'} · ${data(revisao.decididaEm || revisao.criadoEm)}`)}

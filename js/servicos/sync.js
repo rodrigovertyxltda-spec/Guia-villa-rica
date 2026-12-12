@@ -1537,6 +1537,9 @@ async function espelharMembros(volta, obraId) {
     if (base && typeof base.convidadoPor === 'string' && base.convidadoPor) doc.convidadoPor = base.convidadoPor;
     if (base && typeof base.convidadoPorNome === 'string' && base.convidadoPorNome) doc.convidadoPorNome = texto(base.convidadoPorNome, 80);
     if (base && typeof base.convidadoEm === 'string' && base.convidadoEm) doc.convidadoEm = base.convidadoEm;
+    // A profissão escolhida no convite ("Pedreiro") só este aparelho sabe: vem do convite e fica no espelho.
+    if (base && typeof base.funcao === 'string' && base.funcao) doc.funcao = texto(base.funcao, 60);
+    if (base && typeof base.profissao === 'string' && dados.idValido(base.profissao)) doc.profissao = base.profissao;
     if (esperava) pares.push({ colecao: 'membros', doc: { ...semInternos(esperava), celular: '', removido: true } });
     if (antigo) {
       trocados.add(antigo.id);

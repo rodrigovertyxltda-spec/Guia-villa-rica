@@ -86,3 +86,26 @@
   flex-direction: column;
   gap: var(--e1);
 }
+
+/* Profissão no convite: as mais pedidas num toque (bolinha escondida dentro de um chip de 44 px ou mais). */
+.convite-profs { display: flex; flex-wrap: wrap; gap: var(--e2); min-width: 0; }
+.convite-prof {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--e3);
+  border: 2px solid var(--borda);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra-p);
+  font-weight: 700;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.convite-prof input { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); margin: 0; opacity: 0; cursor: pointer; }
+.convite-prof:has(input:checked) { border-color: var(--sel-borda); background: var(--sel-fundo); color: var(--sel-texto); }
+.convite-prof:has(input:focus-visible) { outline: 3px solid var(--sel-borda); outline-offset: 2px; }

@@ -205,7 +205,9 @@ export async function renderBusca(ctx) {
       await redesenhar();
     },
     'chip-profissao': async () => {
-      const opcoes = [...base.profissoes]
+      // A lista grande tem profissões de qualquer serviço: a escolha mostra as da obra e as que algum cadastro tem.
+      const comCadastro = new Set((await rede.cadastrosDaRede(proprios)).flatMap((c) => (Array.isArray(c.profissoes) ? c.profissoes : [])));
+      const opcoes = base.profissoes.filter((p) => p.obra !== false || comCadastro.has(p.id) || p.id === filtro.profissao)
         .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
         .map((p) => ({ valor: p.id, rotulo: p.nome, sub: p.grupo }));
       const v = await escolherDaLista('Profissão', opcoes);

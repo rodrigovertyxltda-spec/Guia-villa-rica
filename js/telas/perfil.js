@@ -117,6 +117,13 @@ async function render(ctx) {
   }
   const perfil = N.limparPerfil(conta.perfil, { perguntas });
   const sabe = linhasQueSabe(perfil, conta, perguntas, obras);
+  // O ofício da lista grande (dados/profissoes.json) aparece pelo nome; o escrito pela pessoa, como ela escreveu.
+  const doOficio = sabe.find((l) => l.campo === 'oficio' && typeof l.valor === 'string' && !perguntas.oficios.some((x) => x.id === l.valor));
+  if (doOficio) {
+    const lista = await import('../servicos/rede.js').then((rede) => rede.listaDeProfissoes()).catch(() => null);
+    const p = lista && Array.isArray(lista.profissoes) ? lista.profissoes.find((x) => x.id === doOficio.valor) : null;
+    if (p) doOficio.texto = p.nome;
+  }
   // O celular só falta para quem ainda não entrou com o número (modo servidor); quem já entrou não vê o pedido.
   const falta = N.oQueFalta(perfil, perguntas, { modoServidor: auth.modoServidor() && !naNuvem, obras, conta: contaParaAsRegras(conta) })
     .filter((item) => !sabe.some((l) => l.campo === item.campo));

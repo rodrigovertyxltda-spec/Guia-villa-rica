@@ -1,5 +1,5 @@
 {
-  "versao": "f8ecfee4ede5",
+  "versao": "8f13ce117181",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -99,6 +99,7 @@
     "js/nucleo/imagem-do-material.js",
     "js/nucleo/imovel-e-area.js",
     "js/nucleo/intencao.js",
+    "js/nucleo/leitura-de-anexos.js",
     "js/nucleo/levantamento.js",
     "js/nucleo/liberacao.js",
     "js/nucleo/loja.js",
@@ -121,6 +122,7 @@
     "js/nucleo/precos-oficiais.js",
     "js/nucleo/privacidade.js",
     "js/nucleo/profissionais.js",
+    "js/nucleo/profissoes.js",
     "js/nucleo/recebimentos.js",
     "js/nucleo/referencias.js",
     "js/nucleo/revisoes.js",
@@ -229,6 +231,7 @@
     "js/telas/equipe/presencas.js",
     "js/telas/equipe/remessa.js",
     "js/telas/equipe.js",
+    "js/telas/escolher-profissao.js",
     "js/telas/estilos.js",
     "js/telas/fechamento/aviso.js",
     "js/telas/fechamento/comum.js",

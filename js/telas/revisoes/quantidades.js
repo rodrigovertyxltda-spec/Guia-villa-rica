@@ -12,9 +12,10 @@ import * as permissoes from '../../permissoes.js';
 import * as tempo from '../../tempo.js';
 import { ajusteManualDeVarios } from '../../nucleo/revisoes.js';
 import {
-  quantidadesPelaPlanta, quantidadesPeloLevantamento, gruposDaProposta, mudancasDaProposta, ESCOLHA_PRIMEIRO, ORIGEM_DA_PLANTA, TEXTO_DA_ORIGEM, MOTIVOS,
+  quantidadesPelaPlanta, quantidadesPeloLevantamento, propostaDasMedicoes, gruposDaProposta, mudancasDaProposta, ESCOLHA_PRIMEIRO, ORIGEM_DA_PLANTA, TEXTO_DA_ORIGEM, MOTIVOS,
 } from '../../nucleo/planta-quantidades.js';
 import { textoDaArea, metros } from '../../nucleo/planta.js';
+import { leitorDoTipo } from '../../nucleo/leitura-de-anexos.js';
 import { orcamentoDaObra, valorDoItem } from '../../nucleo/orcamento.js';
 import { vale, itemAtivo } from '../../nucleo/modelo.js';
 import { html, botao, cartao, lista, secao, nota, linhaValor, aviso, confirmar, dinheiro, dataCurta, etiqueta } from '../../ui.js';
@@ -105,36 +106,188 @@ export async function propostaDoLevantamento(obra, medidas) {
 }
 
 /**
- * Aplica o levantamento na obra como UM ajuste (a mesma gravação do "Aplicar como ajuste" pela planta). A planta
- * anexada (Blob) fica guardada no arquivo da revisão do ajuste.
- * @param {{obra: object, medidas: object, arquivo?: Blob|null, conferir?: Array<{item: string, quantidade: number}>}} pedido
+ * A proposta das medições de um projeto de outro tipo (estrutural, elétrico, hidráulico…: a forma de
+ * js/nucleo/leitura-de-anexos.js) para uma obra, pelo leitor do tipo (itensDaMedicao). Nada é gravado.
+ * @param {object} obra
+ * @param {{tipo: string, medicoes: object[]}} leitura
+ * @returns {Promise<{proposta: object, itens: object[]}>}
  */
-export async function aplicarPeloLevantamento({ obra, medidas, arquivo = null, conferir = null }) {
+export async function propostaDasMedicoesNaObra(obra, leitura) {
+  const leitor = leitorDoTipo(leitura && leitura.tipo);
+  if (!leitor || typeof leitor.itensDaMedicao !== 'function') return { proposta: { ok: true, mudam: [], naoMudam: [] }, itens: [] };
+  const [itens, etapas, locais, composicoes] = await Promise.all([
+    dados.listar('itens', { obra: obra.id }), dados.listar('etapas', { obra: obra.id }), dados.listar('locais', { obra: obra.id }), bases.composicoes(),
+  ]);
+  const validos = itens.filter(vale);
+  const proposta = propostaDasMedicoes({ medicoes: leitura.medicoes || [], itensDaMedicao: leitor.itensDaMedicao, itens: validos, etapas: etapas.filter(vale), locais: locais.filter(vale), composicoes });
+  return { proposta, itens: validos };
+}
+
+/** O nome curto do arquivo da planta, para mostrar ("planta-casa.pdf"); sem nome, "planta anexada". */
+export function nomeCurtoDaPlanta(nome) {
+  const t = String(nome ?? '').replace(/[\u0000-\u001f<>]/g, '').trim();
+  if (!t) return 'planta anexada';
+  return t.length > 32 ? `${t.slice(0, 20)}…${t.slice(-10)}` : t;
+}
+
+/**
+ * De onde veio o número de agora de cada item (pedido do dono, 12/12/2026: "as plantas vão somando"): os ajustes
+ * aprovados da obra, do mais velho ao mais novo; o último que mexeu no item diz. Item que nenhum ajuste mexeu: a
+ * conta do app (a fórmula). As plantas se somam: cada ajuste muda só o que aquela planta mediu.
+ * @param {object[]} revisoes as revisões da obra
+ * @returns {Map<string, string>} item → "pela planta casa.pdf", "pela planta do app", "ajuste à mão", "pelo projeto"
+ */
+export function origensDasQuantidades(revisoes) {
+  // Cada item guarda a pilha das revisões que mexeram nele; o ajuste que desfaz um anexo tirado tira a revisão
+  // desfeita da pilha (o número volta a ter a origem de antes).
+  const pilhas = new Map();
+  const lista = (revisoes || []).filter((r) => vale(r) && r.situacao === 'aprovada' && r.tipo !== 'estimativa')
+    .sort((a, b) => String(a.decididaEm || a.criadoEm || '').localeCompare(String(b.decididaEm || b.criadoEm || '')));
+  for (const r of lista) {
+    if (r.desfaz) {
+      for (const m of r.mudancas || []) if (m && m.item && pilhas.has(m.item)) pilhas.set(m.item, pilhas.get(m.item).filter((x) => x.revisao !== r.desfaz));
+      continue;
+    }
+    let texto;
+    if (r.origem === ORIGEM_DO_LEVANTAMENTO) texto = `pela planta ${r.planta && r.planta.nome ? r.planta.nome : 'anexada'}`;
+    else if (r.origem === ORIGEM_DA_PLANTA) texto = 'pela planta do app';
+    else if (r.tipo === 'ajuste') texto = 'ajuste à mão';
+    else texto = 'pelo projeto';
+    for (const m of r.mudancas || []) {
+      if (!m || !m.item || (m.tipo !== 'altera' && m.tipo !== 'inclui')) continue;
+      pilhas.set(m.item, [...(pilhas.get(m.item) || []), { revisao: r.id, texto }]);
+    }
+  }
+  const mapa = new Map();
+  for (const [item, pilha] of pilhas) if (pilha.length) mapa.set(item, pilha[pilha.length - 1].texto);
+  return mapa;
+}
+
+// ───────────────────────── os anexos da planta na obra ─────────────────────────
+// Pedido do dono (12/12/2026): "tudo no mesmo botão de anexar; o app guarda cada um separado". Cada arquivo fica
+// guardado à parte (o arquivo no depósito de arquivos do app) e listado na obra, em obras.anexosDaPlanta:
+// { id, arquivo, nome, tipo: arquitetonico|estrutural|eletrico|hidraulico|memorial|outro, em, revisao }. revisao: o ajuste que
+// as medidas daquele arquivo fizeram (para desfazer só o dele quando o anexo sai).
+
+const MAXIMO_DE_ANEXOS_NA_OBRA = 60;
+const TIPOS_DE_ANEXO = Object.freeze(['arquitetonico', 'estrutural', 'eletrico', 'hidraulico', 'memorial', 'outro']);
+
+/** Os anexos da planta da obra, do mais novo ao mais velho. */
+export function anexosDaObra(obra) {
+  const lista = obra && Array.isArray(obra.anexosDaPlanta) ? obra.anexosDaPlanta : [];
+  return lista.filter((a) => a && dados.idValido(a.id) && TIPOS_DE_ANEXO.includes(a.tipo))
+    .sort((a, b) => String(b.em || '').localeCompare(String(a.em || '')));
+}
+
+/**
+ * Guarda cada arquivo à parte na obra, com o tipo de projeto de cada um.
+ * @param {{obra: object, arquivos: Array<{arquivo: Blob, tipo: string}>}} pedido
+ * @returns {Promise<{ok: true, anexos: object[]} | {ok: false, texto: string}>} anexos: os novos, na ordem pedida
+ */
+export async function guardarAnexos({ obra, arquivos }) {
+  const pode = await permissoes.podeFazer('ajustarQuantidade', { obra: obra.id });
+  if (!pode.ok) return { ok: false, texto: pode.texto || 'Você não pode anexar projetos nesta obra.' };
+  const novos = [];
+  for (const a of arquivos || []) {
+    if (!(a && a.arquivo instanceof Blob) || a.arquivo.size <= 0) continue;
+    const nome = String(a.arquivo.name || 'planta').slice(0, 120);
+    const id = await dados.gravarArquivo(a.arquivo, { nome });
+    novos.push({ id: dados.novoId(), arquivo: id, nome, tipo: TIPOS_DE_ANEXO.includes(a.tipo) ? a.tipo : 'outro', em: tempo.agora(), revisao: null });
+  }
+  if (!novos.length) return { ok: true, anexos: [] };
+  const feito = await dados.alterar('obras', obra.id, (atual) => (vale(atual)
+    ? { ...atual, anexosDaPlanta: [...(Array.isArray(atual.anexosDaPlanta) ? atual.anexosDaPlanta : []), ...novos].slice(-MAXIMO_DE_ANEXOS_NA_OBRA) }
+    : null));
+  if (!feito) {
+    for (const n of novos) await dados.apagarArquivo(n.arquivo);
+    return { ok: false, texto: 'A obra não existe mais.' };
+  }
+  return { ok: true, anexos: novos };
+}
+
+async function mudarAnexo(obraId, anexoId, mudar) {
+  return dados.alterar('obras', obraId, (atual) => {
+    if (!vale(atual) || !Array.isArray(atual.anexosDaPlanta)) return null;
+    return { ...atual, anexosDaPlanta: atual.anexosDaPlanta.map((a) => (a && a.id === anexoId ? mudar(a) : a)).filter(Boolean) };
+  });
+}
+
+/**
+ * Aplica as medidas de UM anexo (as mudanças que a tela mostrou, já escolhidas) como UM ajuste, ligado ao anexo:
+ * o arquivo do anexo fica na revisão. Confere que cada item ainda está com o número que a tela mostrou.
+ * @param {{obra: object, anexo: object, mudancas: Array<{item: string, de: number, quantidade: number}>}} pedido
+ */
+export async function aplicarDoAnexo({ obra, anexo, mudancas }) {
   const pode = await permissoes.podeFazer('ajustarQuantidade', { obra: obra.id });
   if (!pode.ok) return { ok: false, texto: pode.texto || 'Você não pode ajustar quantidades nesta obra.' };
-  const [lido, quem] = await Promise.all([propostaDoLevantamento(obra, medidas), sessao.atuante(obra)]);
-  if (!lido.proposta.ok) return { ok: false, texto: lido.proposta.texto };
-  const mudancas = mudancasDaProposta(lido.proposta);
-  if (!mudancas.length) return { ok: false, texto: 'O levantamento não muda nenhuma quantidade desta obra.' };
-  if (mudancas.some((m) => !(m.quantidade >= 0 && m.quantidade <= QUANTIDADE_MAXIMA))) return { ok: false, texto: 'Uma quantidade ficou fora do normal. Confira as medidas.' };
-  if (Array.isArray(conferir)) {
-    const igual = conferir.length === mudancas.length && conferir.every((c, i) => c.item === mudancas[i].item && Number(c.quantidade) === mudancas[i].quantidade);
-    if (!igual) return { ok: false, recalcular: true, texto: 'A lista mudou enquanto você olhava. A conta foi refeita: confira e toque de novo.' };
-  }
-  let arquivoId = null;
-  if (arquivo instanceof Blob && arquivo.size > 0) arquivoId = await dados.gravarArquivo(arquivo, { nome: String(arquivo.name || 'planta') });
+  const lista = (mudancas || []).filter((m) => m && m.item && m.quantidade >= 0 && m.quantidade <= QUANTIDADE_MAXIMA);
+  if (!lista.length) return { ok: false, texto: 'Nada para mudar por este arquivo.' };
+  const [itens, quem, contexto] = await Promise.all([dados.listar('itens', { obra: obra.id }), sessao.atuante(obra), bases.contextoDaObra(obra)]);
+  const validos = itens.filter(vale);
+  const conferirDe = new Map(lista.map((m) => [m.item, Number(m.de)]));
+  if (lista.some((m) => {
+    const i = validos.find((x) => x.id === m.item);
+    return !i || Number(i.quantidade) !== Number(m.de);
+  })) return { ok: false, recalcular: true, texto: 'A lista mudou enquanto você olhava. A conta foi refeita: confira e toque de novo.' };
   const r = await gravarAjuste({
-    obra, itens: lido.itens, mudancas, quem, contexto: lido.contexto, origem: ORIGEM_DO_LEVANTAMENTO, textoDaOrigem: TEXTO_DO_LEVANTAMENTO, arquivo: arquivoId,
+    obra, itens: validos, mudancas: lista.map((m) => ({ item: m.item, quantidade: m.quantidade })), quem, contexto,
+    origem: ORIGEM_DO_LEVANTAMENTO, textoDaOrigem: TEXTO_DO_LEVANTAMENTO, arquivo: anexo.arquivo || null,
+    planta: { opcao: '', assinatura: '', nome: nomeCurtoDaPlanta(anexo.nome) }, conferirDe,
   });
-  if (!r.ok && arquivoId) await dados.apagarArquivo(arquivoId);
+  if (r.ok && anexo.id) await mudarAnexo(obra.id, anexo.id, (a) => ({ ...a, revisao: r.revisao.id }));
   return r;
 }
+
+/**
+ * Tira um anexo da obra. As medidas que ele pôs voltam ao número de antes (um ajuste que desfaz o dele), só nos
+ * itens que ninguém mudou depois (outra planta, ajuste à mão, projeto): esses ficam como estão e a resposta diz
+ * quantos. O arquivo sai do aparelho; a revisão de antes fica no histórico, sem o arquivo.
+ * @returns {Promise<{ok: true, desfeitos: number, ficaram: number} | {ok: false, texto: string}>}
+ */
+export async function tirarAnexo({ obra, anexoId }) {
+  const pode = await permissoes.podeFazer('ajustarQuantidade', { obra: obra.id });
+  if (!pode.ok) return { ok: false, texto: pode.texto || 'Você não pode mexer nos anexos desta obra.' };
+  const atual = await dados.ler('obras', obra.id);
+  const anexo = anexosDaObra(atual).find((a) => a.id === anexoId);
+  if (!anexo) return { ok: false, texto: 'Este anexo não existe mais.' };
+  let desfeitos = 0;
+  let ficaram = 0;
+  if (anexo.revisao) {
+    const [revisao, itens, quem, contexto] = await Promise.all([
+      dados.ler('revisoes', anexo.revisao), dados.listar('itens', { obra: obra.id }), sessao.atuante(obra), bases.contextoDaObra(obra),
+    ]);
+    const validos = itens.filter(vale);
+    const voltar = [];
+    for (const m of (revisao && vale(revisao) ? revisao.mudancas : []) || []) {
+      if (!m || m.tipo !== 'altera' || !m.para || !m.de) continue;
+      const item = validos.find((i) => i.id === m.item);
+      if (item && itemAtivo(item) && item.origem === 'estimado' && Number(item.quantidade) === Number(m.para.quantidade)) {
+        voltar.push({ item: item.id, quantidade: Number(m.de.quantidade) || 0 });
+      } else ficaram += 1;
+    }
+    if (voltar.length) {
+      const r = await gravarAjuste({
+        obra, itens: validos, mudancas: voltar, quem, contexto, origem: ORIGEM_DO_LEVANTAMENTO, textoDaOrigem: 'ao tirar a planta anexada',
+        planta: { opcao: '', assinatura: '', nome: `${nomeCurtoDaPlanta(anexo.nome)} (tirada)` }, desfaz: anexo.revisao,
+      });
+      if (!r.ok) return r;
+      desfeitos = voltar.length;
+    }
+    await dados.alterar('revisoes', anexo.revisao, (rev) => (vale(rev) ? { ...rev, arquivo: null } : null));
+  }
+  await mudarAnexo(obra.id, anexo.id, () => null);
+  if (anexo.arquivo) await dados.apagarArquivo(anexo.arquivo);
+  return { ok: true, desfeitos, ficaram };
+}
+
+/** O texto da origem do número do item: "pela fórmula" quando nenhum ajuste mexeu nele. */
+export const PELA_FORMULA = 'pela fórmula';
 
 /**
  * Grava as mudanças como UM ajuste do autor (revisão sem número, valendo na hora), numa transação só, se nenhum item
  * mudou no meio. arquivo: o id do arquivo da planta anexada (levantamento), guardado na revisão do ajuste.
  */
-async function gravarAjuste({ obra, itens, mudancas, quem, contexto, origem, textoDaOrigem, planta = null, arquivo = null }) {
+async function gravarAjuste({ obra, itens, mudancas, quem, contexto, origem, textoDaOrigem, planta = null, arquivo = null, desfaz = null, conferirDe = null }) {
   let feito;
   try {
     feito = ajusteManualDeVarios({
@@ -151,6 +304,8 @@ async function gravarAjuste({ obra, itens, mudancas, quem, contexto, origem, tex
     return { ok: false, recalcular: true, texto: erro && /confirmado/.test(erro.message) ? 'Item confirmado só muda por nova revisão de profissional.' : 'A lista mudou. A conta foi refeita: confira e toque de novo.' };
   }
   if (arquivo) feito.revisao = { ...feito.revisao, arquivo };
+  // Desfazer um anexo tirado: a revisão diz qual ajuste ela desfaz (origensDasQuantidades volta a origem de antes).
+  if (desfaz) feito.revisao = { ...feito.revisao, desfaz };
   const antes = new Map(itens.map((i) => [i.id, Number(i.quantidade)]));
   const mudados = new Map(feito.itens.filter((i) => mudancas.some((m) => m.item === i.id)).map((i) => [i.id, i]));
   const pares = [{ colecao: 'revisoes', doc: feito.revisao }];
@@ -164,7 +319,8 @@ async function gravarAjuste({ obra, itens, mudancas, quem, contexto, origem, tex
     { colecao: 'itens', onde: { obra: obra.id } },
     (docs) => [...mudados.keys()].every((id) => {
       const atual = docs.find((d) => d.id === id);
-      return Boolean(atual) && itemAtivo(atual) && atual.origem === 'estimado' && Number(atual.quantidade) === antes.get(id);
+      const esperado = conferirDe && conferirDe.has(id) ? conferirDe.get(id) : antes.get(id);
+      return Boolean(atual) && itemAtivo(atual) && atual.origem === 'estimado' && Number(atual.quantidade) === esperado;
     }),
     pares,
   );
@@ -194,6 +350,8 @@ export function textoDaBase(base, medidas) {
   if (base.medida === 'piso') return `piso pela planta: ${area}`;
   if (base.medida === 'revestimento') return `azulejo pela planta: ${area}`;
   if (base.medida === 'pintura') return `pintura pela planta: ${area} (parede menos azulejo)`;
+  // Medição de outro projeto (leitura-de-anexos): o nome e o número, como o projeto dá.
+  if (base.nome) return `${String(base.nome).toLocaleLowerCase('pt-BR')} pelo projeto: ${base.unidade === 'm²' ? area : `${base.valor} ${base.unidade || ''}`.trim()}`;
   return '';
 }
 
@@ -234,7 +392,7 @@ export function blocoDoNaoMudou(naoMudam) {
     })))}${textoMudo(MOTIVOS.confirmado)}</div>`);
   }
   // O resto vai por etapa, com quantos itens.
-  for (const motivo of ['igual', 'fora-do-desenho', 'conta-diferente', 'sem-ligacao']) {
+  for (const motivo of ['igual', 'fora-do-desenho', 'conta-diferente', 'sem-medida', 'sem-ligacao']) {
     const linhas = porMotivo.get(motivo) || [];
     if (!linhas.length) continue;
     const porEtapa = new Map();

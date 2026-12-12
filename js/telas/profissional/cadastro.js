@@ -16,6 +16,7 @@ import {
   tijolosComIcone, dinheiro, secao, focar,
 } from '../../ui.js';
 import { campoComVoz, botaoDoMicrofone, linhaDaVoz } from '../voz.js';
+import { htmlDosGrupos, filtrarGrupos } from '../escolher-profissao.js';
 import { pensandoEm, linhaDePrivacidade, marcaLidoPelaIA } from '../ia-selo.js';
 import {
   cadastroVazio, NIVEIS_DE_FORMACAO, conselhosDasProfissoes, ESTADOS, LIMITES, lerCobrancaDoTexto, profissoesDoTexto,
@@ -60,11 +61,10 @@ function passoNome(c, erros) {
 }
 
 function passoProfissoes(c, erros, base) {
-  const grupos = Array.isArray(base.profissoes.grupos) ? base.profissoes.grupos : [];
-  const escolhidas = new Set(c.profissoes || []);
   const erroDaLista = erroDe(erros, 'profissoes');
-  // A busca aceita a fala ("pedreiro e azulejista"): o filtro lê as profissões do texto (profissoesDoTexto). Quem não
-  // acha a sua escreve em "Outra profissão" (logo abaixo da busca, à vista).
+  // A busca aceita a fala ("pedreiro e azulejista"): o filtro lê as profissões do texto (profissoesDoTexto) e, com 2
+  // letras, procura pelo começo do nome e dos outros jeitos de dizer (js/nucleo/profissoes.js). Campo vazio: os grupos
+  // fechados (os da obra primeiro). Quem não acha a sua escreve em "Outra profissão" (logo abaixo da busca, à vista).
   return html`<div class="campo voz-grupo" data-voz-grupo>
       <label class="campo-rotulo" for="busca-profissao">Procure a sua profissão (escreva ou fale)</label>
       <div class="voz-entrada"><input class="entrada" id="busca-profissao" type="search" data-busca-profissao autocomplete="off" enterkeyhint="search" maxlength="60" placeholder="Ex.: pedreiro, bombeiro, arquiteta">${botaoDoMicrofone('busca-profissao')}</div>
@@ -79,10 +79,7 @@ function passoProfissoes(c, erros, base) {
     <div class="prof-outra" data-outra-profissao>
       ${campoComVoz({ rotulo: 'Outra profissão (se não achar na lista)', nome: 'outraProfissao', valor: outraProfissaoDe(c), maximo: LIMITES.outraProfissao, exemplo: 'Ex.: restaurador de fachada', erro: erroDe(erros, 'outraProfissao') })}
     </div>
-    ${grupos.map((g) => html`<fieldset class="prof-grupo" data-grupo="${g}">
-      <legend>${g}</legend>
-      <div class="prof-opcoes">${base.lista.filter((p) => p.grupo === g).map((p) => html`<label class="campo campo-marca prof-opcao" data-profissao="${p.id}" data-busca="${normalizar([p.nome, ...(p.palavras || [])].join(' '))}"><input type="checkbox" name="prof-${p.id}"${escolhidas.has(p.id) ? html` checked` : ''}><span>${p.nome}</span></label>`)}</div>
-    </fieldset>`)}`;
+    ${htmlDosGrupos(base.profissoes, { tipo: 'checkbox', nome: (p) => `prof-${p.id}`, escolhidas: c.profissoes || [] })}`;
 }
 
 function passoFormacao(c, erros) {
@@ -384,18 +381,9 @@ export async function renderCadastro(ctx) {
       const busca = raiz.querySelector('[data-busca-profissao]');
       const filtrar = () => {
         const q = busca.value;
-        const t = normalizar(q).trim();
-        const achados = t ? new Set(profissoesDoTexto(q, base.lista).ids) : null;
-        let visiveis = 0;
-        for (const el of raiz.querySelectorAll('[data-profissao]')) {
-          const marcado = el.querySelector('input').checked;
-          const mostra = !t || marcado || achados.has(el.dataset.profissao) || el.dataset.busca.includes(t);
-          el.hidden = !mostra;
-          if (mostra) visiveis += 1;
-        }
-        for (const g of raiz.querySelectorAll('[data-grupo]')) g.hidden = ![...g.querySelectorAll('[data-profissao]')].some((x) => !x.hidden);
+        const r = filtrarGrupos(raiz, base.profissoes, q, { mais: normalizar(q).trim() ? profissoesDoTexto(q, base.lista).ids : [] });
         const nada = raiz.querySelector('[data-nada-achado]');
-        if (nada) nada.hidden = visiveis > 0;
+        if (nada) nada.hidden = !r.buscando || r.achadas > 0;
       };
       ouvir(busca, 'input', filtrar);
       const outra = raiz.querySelector('input[name="outraProfissao"]');

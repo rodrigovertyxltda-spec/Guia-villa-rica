@@ -456,7 +456,7 @@ export async function camposDasEscolhas(modelo, parametros, detalhes) {
  * Cria a obra pela estimativa: gasta os Tijolos da ação "estimativa" e grava, em uma transação só,
  * a casa, a obra, o titular, os locais, as etapas, os itens e a R00 de cada disciplina.
  * Se a gravação falhar, os Tijolos voltam para a conta.
- * @param {{conta: object, frase?: string, nome?: string, cidade?: string, uf?: string, parametros: object, detalhes?: object}} pedido
+ * @param {{conta: object, frase?: string, nome?: string, cidade?: string, uf?: string, parametros: object, detalhes?: object, arquivo?: string}} pedido arquivo: o id da planta anexada (fica na R00)
  *   parametros: { tipo, …medidas, padrao, detalhes? } como saíram da tela de confirmação. detalhes: as escolhas do
  *   "Detalhar a obra" ({ versao, respostas }), em parametros.detalhes ou à parte em pedido.detalhes; ficam guardadas na
  *   obra e entram no preço pela mesma conta da calculadora (js/nucleo/detalhes.js).
@@ -510,6 +510,11 @@ export async function criarObra(pedido) {
     contexto,
   });
   if (!estimativa) return { ok: false, motivo: 'sem-banco', texto: SEM_O_BANCO };
+  // A planta anexada no levantamento (js/telas/levantamento.js: a casa da planta pela conta da calculadora) fica
+  // guardada como o arquivo da R00, como em criarObraLivre.
+  if (pedido.arquivo && dados.idValido(pedido.arquivo) && estimativa.revisoes && estimativa.revisoes.length) {
+    estimativa.revisoes[0] = { ...estimativa.revisoes[0], arquivo: pedido.arquivo };
+  }
 
   const feito = await gravarObraNova({
     obraId,

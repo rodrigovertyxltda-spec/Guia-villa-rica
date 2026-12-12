@@ -413,3 +413,114 @@ export function levantamentoDoTextoDoPdf(linhas) {
   const ordem = (x, y) => y.quantidade - x.quantidade || y.largura - x.largura || y.altura - x.altura;
   return { comodos, portas: [...portas.values()].sort(ordem), janelas: [...janelas.values()].sort(ordem) };
 }
+
+// ───────────────────────── a área construída e os andares escritos ─────────────────────────
+
+const NUMERO_COM_M2 = /(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)\s*m\s*(?:²|2)/i;
+const DA_CONSTRUCAO = /(AREA|A\.)\s*(TOTAL\s*)?(DE\s*)?CONSTRU[IÍ]DA|AREA\s+CONSTRU[IÍ]DA\s+TOTAL|AREA\s+TOTAL\s+CONSTRU[IÍ]DA/;
+const TOTAL_SEM_TERRENO = /\bAREA\s+TOTAL\b/;
+const NAO_E_DA_CASA = /(TERRENO|LOTE|PERME|LIVRE|OCUPA|DESCOBERT|PISCINA|A\s+CONSTRUIR|A\s+DEMOLIR|EXISTENTE|PROJE[CÇ])/;
+
+function numeroDaArea(texto) {
+  const m = String(texto).match(NUMERO_COM_M2);
+  if (!m) return null;
+  const bruto = m[1];
+  // "1.234,56" (milhar com ponto) ou "123,45" / "123.45".
+  const n = /\.\d{3}(,|$)/.test(bruto) ? Number(bruto.replace(/\./g, '').replace(',', '.')) : Number(bruto.replace(',', '.'));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * A área construída escrita no quadro de áreas da planta: "ÁREA CONSTRUÍDA: 120,50 m²", "ÁREA TOTAL CONSTRUÍDA",
+ * "A. CONSTRUÍDA = 98,4m2" ou, sem ela, "ÁREA TOTAL: …m²" (sem terreno, lote, permeável). O número vem na mesma
+ * linha ou nas duas de baixo. Fica a maior das áreas construídas (o total, quando o quadro traz térreo e superior).
+ * @param {string[]} linhas o texto do PDF (textoDoPdf)
+ * @returns {{valor: number, texto: string}|null}
+ */
+export function areaConstruidaDoTexto(linhas) {
+  const lista = (Array.isArray(linhas) ? linhas : []).slice(0, LIMITE_DE_LINHAS).map((l) => String(l).slice(0, 300));
+  const achar = (padrao) => {
+    let melhor = null;
+    for (let i = 0; i < lista.length; i += 1) {
+      const t = semAcento(lista[i]).toUpperCase();
+      const m = t.match(padrao);
+      if (!m) continue;
+      if (NAO_E_DA_CASA.test(t)) continue;
+      const depois = [lista[i].slice(m.index + m[0].length), lista[i + 1] || '', lista[i + 2] || ''];
+      let valor = null;
+      for (const d of depois) {
+        // A linha de baixo que já é outro rótulo de área não serve.
+        if (d !== depois[0] && /AREA|\bA\s*=/.test(semAcento(d).toUpperCase())) break;
+        valor = numeroDaArea(d);
+        if (valor) break;
+      }
+      if (valor && valor >= 15 && valor <= 5000 && (!melhor || valor > melhor.valor)) melhor = { valor: Math.round(valor * 100) / 100, texto: lista[i].trim().slice(0, 80) };
+    }
+    return melhor;
+  };
+  const escrita = achar(DA_CONSTRUCAO) || achar(TOTAL_SEM_TERRENO);
+  if (escrita) return escrita;
+  // Sem o quadro: a área do título de cada planta baixa ("PLANTA BAIXA E LOCAÇÃO A=198,83m²", "PAVIMENTO SUPERIOR
+  // A=95,30m²"), somada (térreo + superior); por último, a área ocupada do térreo (a casa de um andar).
+  const titulos = new Map();
+  for (const l of lista) {
+    const t = semAcento(l).toUpperCase();
+    if (!/PLANTA\s+BAIXA|PAVIMENTO|TERREO|SUPERIOR/.test(t) || /COBERTURA|SITUA|FUNDA|FORRO|TELHADO/.test(t)) continue;
+    const a = l.match(AREA);
+    const valor = a ? Number(a[1].replace(',', '.')) : null;
+    if (valor && valor >= 15 && valor <= 3000) titulos.set(t.replace(/\s+/g, ' ').trim(), valor);
+  }
+  if (titulos.size) {
+    const soma = [...titulos.values()].reduce((x, y) => x + y, 0);
+    if (soma <= 5000) return { valor: Math.round(soma * 100) / 100, texto: [...titulos.keys()][0].slice(0, 80) };
+  }
+  const ocupada = /AREA\s+OCUPADA(?!.*TAXA)/;
+  let melhor = null;
+  for (let i = 0; i < lista.length; i += 1) {
+    const t = semAcento(lista[i]).toUpperCase();
+    if (!ocupada.test(t)) continue;
+    for (const d of [lista[i].slice(t.search(ocupada) + 12), lista[i + 1] || '', lista[i + 2] || '']) {
+      const valor = numeroDaArea(d);
+      if (valor) {
+        if (valor >= 15 && valor <= 5000) melhor = { valor: Math.round(valor * 100) / 100, texto: lista[i].trim().slice(0, 80) };
+        break;
+      }
+    }
+    if (melhor) break;
+  }
+  return melhor;
+}
+
+/**
+ * Quantos andares a planta mostra pelos títulos: "PAVIMENTO SUPERIOR", "2º PAVIMENTO", "PLANTA DO 1º ANDAR"… → 2;
+ * "3º PAVIMENTO", "TERCEIRO PAVIMENTO" → 3. null quando o texto não diz (a tela começa com 1).
+ * @param {string[]} linhas
+ * @returns {number|null}
+ */
+export function andaresDoTexto(linhas) {
+  const t = semAcento((Array.isArray(linhas) ? linhas : []).slice(0, LIMITE_DE_LINHAS).join('\n')).toUpperCase();
+  if (/\b(3[ºO°]?\s*(PAV|PAVIMENTO)|TERCEIRO\s+PAVIMENTO|2[ºO°]?\s*ANDAR|SEGUNDO\s+ANDAR)\b/.test(t)) return 3;
+  if (/\b(PAV(IMENTO|\.)?\s+SUPERIOR|PLANTA\s+(BAIXA\s+)?(DO\s+)?SUPERIOR|2[ºO°]?\s*(PAV|PAVIMENTO)|SEGUNDO\s+PAVIMENTO|1[ºO°]?\s*ANDAR|PRIMEIRO\s+ANDAR)\b/.test(t)) return 2;
+  return null;
+}
+
+/**
+ * A área do terreno (ou do lote) escrita no quadro de áreas: "ÁREA DO TERRENO: 360,00 m²", "ÁREA DO LOTE = 250m2".
+ * O número vem na mesma linha ou na de baixo. null quando não há.
+ * @param {string[]} linhas o texto do PDF (textoDoPdf)
+ * @returns {{valor: number, texto: string}|null}
+ */
+export function areaDoTerrenoDoTexto(linhas) {
+  const lista = (Array.isArray(linhas) ? linhas : []).slice(0, LIMITE_DE_LINHAS).map((l) => String(l).slice(0, 300));
+  const padrao = /AREA\s+(TOTAL\s+)?D[OA]\s+(TERRENO|LOTE)/;
+  for (let i = 0; i < lista.length; i += 1) {
+    const t = semAcento(lista[i]).toUpperCase();
+    const m = t.match(padrao);
+    if (!m) continue;
+    for (const d of [lista[i].slice(m.index + m[0].length), lista[i + 1] || '']) {
+      const valor = numeroDaArea(d);
+      if (valor) return valor >= 20 && valor <= 100000 ? { valor: Math.round(valor * 100) / 100, texto: lista[i].trim().slice(0, 80) } : null;
+    }
+  }
+  return null;
+}

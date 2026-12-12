@@ -44,6 +44,21 @@
 }
 .prof-opcao { min-width: 0; overflow-wrap: anywhere; }
 
+/* ───────── escolher a profissão na lista grande (js/telas/escolher-profissao.js) ─────────
+   Usado também fora da área do profissional (Meu perfil, convite da obra): este arquivo vem no index.html. */
+.escprof { min-width: 0; }
+.escprof-grupos { display: grid; gap: var(--e2); min-width: 0; }
+.escprof-grupo > summary { min-height: var(--alvo); padding: 0 var(--e3); font-size: var(--letra); overflow-wrap: anywhere; }
+.escprof-opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0 var(--e3);
+  padding: 0 var(--e3) var(--e2);
+  min-width: 0;
+}
+.escprof-opcao { min-width: 0; overflow-wrap: anywhere; }
+.escprof-outra { padding-top: var(--e1); border-top: 1px solid var(--linha); }
+
 .prof-cobranca-jeitos { display: grid; gap: var(--e4); min-width: 0; }
 .prof-jeito { min-width: 0; }
 .prof-jeito > h3 { margin: 0; font-size: var(--letra); }

@@ -16,6 +16,10 @@ import { nomeDoPapel } from '../../nucleo/papeis.js';
 import { rotulo, vale } from '../../nucleo/modelo.js';
 import { disciplinasDaObra } from '../../nucleo/revisoes.js';
 import { profissoesDoTexto } from '../../nucleo/profissionais.js';
+import {
+  ESSENCIAIS_DO_CONVITE, limparOutraProfissao, nomeCurto, papelDaProfissao, paraComparar, profissaoEscolhida,
+} from '../../nucleo/profissoes.js';
+import { VALOR_DA_OUTRA, ligarSeletor, seletorDeProfissao } from '../escolher-profissao.js';
 import { parteLigada } from '../../instalacao.js';
 import {
   DESCRICAO_DO_PAPEL, PAPEIS_COM_DISCIPLINA, PAPEIS_DA_EQUIPE, conferirConvite, disciplinaSugerida, papeisParaConvidar,
@@ -151,6 +155,69 @@ function ajustarAoPapel(form) {
   if (tela) mostrarDaRede(tela, papel);
 }
 
+/** O valor da escolha "Outra profissão" entre as profissões à vista no convite. */
+const OUTRA_NO_CONVITE = 'outra';
+
+/**
+ * As profissões à vista no convite: só as que caem num papel que quem convida pode dar (o construtor, que convida a
+ * própria equipe como executor, vê só as de executor).
+ * @param {string[]} papeis os papéis que quem convida pode dar
+ */
+export function profissoesDoConvite(papeis) {
+  return ESSENCIAIS_DO_CONVITE.filter((e) => papeis.includes(e.papel));
+}
+
+/** A profissão da pessoa da equipe ("pedreiro"), quando é uma das profissões à vista. */
+function profissaoDaEquipe(pessoa, essenciais) {
+  const funcao = paraComparar(pessoa && pessoa.funcao);
+  if (!funcao) return null;
+  return essenciais.find((e) => paraComparar(e.rotulo) === funcao || paraComparar(e.id.replace(/-/g, ' ')) === funcao) || null;
+}
+
+function htmlDasProfissoes(essenciais, marcada) {
+  const opcao = (valor, rotuloDaOpcao) => html`<label class="convite-prof" data-profissao-do-convite="${valor}"><input type="radio" name="profissaoRapida" value="${valor}"${marcada === valor ? html` checked` : ''}><span>${rotuloDaOpcao}</span></label>`;
+  return html`<fieldset class="pessoas-grupo" data-profissoes-do-convite>
+    <legend class="campo-rotulo">Profissão</legend>
+    <p class="campo-dica">Toque na profissão: o papel na obra já vem escolhido abaixo (dá para trocar).</p>
+    <div class="convite-profs">${essenciais.map((e) => opcao(e.id, e.rotulo))}${opcao(OUTRA_NO_CONVITE, 'Outra profissão')}</div>
+    <div class="pilha-p" data-outra-do-convite hidden></div>
+  </fieldset>`;
+}
+
+/**
+ * A profissão escolhida no formulário do convite: { profissao: id|null, funcao: o nome que fica na pessoa }.
+ * @param {HTMLFormElement} form
+ * @param {object|null} lista dados/profissoes.json, quando já lida
+ */
+function profissaoDoFormulario(form, lista) {
+  const rapida = form.querySelector('input[name="profissaoRapida"]:checked');
+  if (!rapida) return { profissao: null, funcao: '' };
+  if (rapida.value !== OUTRA_NO_CONVITE) return profissaoEscolhida({ profissao: rapida.value }, lista);
+  const daLista = form.querySelector('input[name="profissaoLista"]:checked');
+  if (!daLista) return { profissao: null, funcao: '' };
+  if (daLista.value === VALOR_DA_OUTRA) {
+    const escrita = form.querySelector('input[name="profissaoListaOutra"]');
+    return { profissao: null, funcao: limparOutraProfissao(escrita ? escrita.value : '') };
+  }
+  return profissaoEscolhida({ profissao: daLista.value }, lista);
+}
+
+/** Põe o papel da profissão no campo "Papel", quando quem convida pode dar esse papel. */
+function papelPelaProfissao(form, id, lista, papeis) {
+  const papel = papelDaProfissao(id, lista);
+  if (!papel || !papeis.includes(papel) || !form.elements.papel) return;
+  form.elements.papel.value = papel;
+  ajustarAoPapel(form);
+}
+
+/** A profissão do cadastro da rede (a primeira da lista, pelo nome curto) para a pessoa convidada da rede. */
+function funcaoDaRede(cadastro, lista) {
+  const id = cadastro && Array.isArray(cadastro.profissoes) ? cadastro.profissoes[0] : null;
+  const p = id && lista && Array.isArray(lista.profissoes) ? lista.profissoes.find((x) => x.id === id) : null;
+  const funcao = p ? limparOutraProfissao(nomeCurto(p)) : '';
+  return funcao ? { funcao, profissao: p.id } : {};
+}
+
 export async function renderConvidar(ctx, obraId, equipeId = null) {
   if (!ctx.pode('convidar')) {
     const p = ctx.permissao('convidar');
@@ -194,6 +261,14 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
     ...livres.map((p) => ({ valor: p.id, rotulo: [p.nome || 'Sem nome', p.funcao].filter(Boolean).join(' · ') })),
   ];
 
+  const essenciais = profissoesDoConvite(papeis);
+  const daEquipe = profissaoDaEquipe(pedida, essenciais);
+  let listaDeProfissoes = null;
+  const lerLista = async () => {
+    if (!listaDeProfissoes) listaDeProfissoes = await rede.listaDeProfissoes().catch(() => null);
+    return listaDeProfissoes;
+  };
+
   ctx.mostrar(html`<div class="pilha pessoas">
     ${equipeId && !pedida ? nota({ tipo: 'info', texto: 'A pessoa da equipe não foi encontrada. Preencha o convite abaixo.' }) : ''}
     ${soEquipe ? nota({ tipo: 'info', texto: 'Você convida só pessoas da sua equipe, como executor.' }) : ''}
@@ -201,6 +276,7 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
       ${erroDe('geral')}
       <div>${campo({ rotulo: 'Nome', nome: 'nome', valor: pedida ? pedida.nome : '', maximo: 80, completar: 'off' })}${erroDe('nome')}</div>
       <div>${campo({ rotulo: 'Celular (WhatsApp)', nome: 'celular', tipo: 'tel', modo: 'tel', exemplo: '(00) 00000-0000', dica: 'Com DDD. O convite sai pelo WhatsApp para este número.', completar: 'off' })}${erroDe('celular')}</div>
+      ${essenciais.length ? htmlDasProfissoes(essenciais, daEquipe ? daEquipe.id : '') : ''}
       <div data-mudou="papel">
         ${campo({ rotulo: 'Papel', nome: 'papel', tipo: 'select', valor: papelInicial, opcoes: [...(papeis.length > 1 ? [{ valor: '', rotulo: 'Escolha o papel' }] : []), ...papeis.map((p) => ({ valor: p, rotulo: rotuloDoPapelNoConvite(p) }))] })}
         <p class="campo-dica" data-descricao-papel>${DESCRICAO_DO_PAPEL[papelInicial] || 'O papel define o que a pessoa vê e faz na obra.'}</p>
@@ -227,6 +303,48 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
     </div>`)}</div>` : ''}
     ${botao({ rotulo: 'Voltar para as pessoas', href: `#${rotaDasPessoas(obraId)}`, tipo: 'secundario', largo: true })}
   </div>`);
+
+  // A profissão escolhida põe o papel dela no campo "Papel" (quem convida pode trocar). "Outra profissão" abre a lista
+  // grande, com busca e "Outra: escrever a minha".
+  const formDoConvite = ctx.raiz.querySelector('[data-form-convite]');
+  if (formDoConvite && essenciais.length) {
+    let soltarSeletor = null;
+    const aoMudar = async (e) => {
+      const el = e.target;
+      if (!(el instanceof HTMLInputElement)) return;
+      if (el.name === 'profissaoRapida') {
+        const caixa = formDoConvite.querySelector('[data-outra-do-convite]');
+        if (el.value !== OUTRA_NO_CONVITE) {
+          if (caixa) caixa.hidden = true;
+          papelPelaProfissao(formDoConvite, el.value, listaDeProfissoes, papeis);
+          return;
+        }
+        if (!caixa) return;
+        caixa.hidden = false;
+        if (!caixa.dataset.pronta) {
+          caixa.innerHTML = html`<p class="mudo pequeno">Abrindo a lista...</p>`.toString();
+          const lista = await lerLista();
+          if (!caixa.isConnected) return;
+          if (!lista) {
+            caixa.innerHTML = html`<p class="mudo pequeno">A lista não abriu agora. Escolha o papel abaixo.</p>`.toString();
+            return;
+          }
+          caixa.dataset.pronta = 'sim';
+          caixa.innerHTML = seletorDeProfissao(lista, { nome: 'profissaoLista', rotulo: 'Procure a profissão', exemplo: 'Escreva 2 letras. Ex.: vidraceiro, soldador' }).toString();
+          soltarSeletor = ligarSeletor(caixa, lista);
+        }
+        const busca = caixa.querySelector('[data-escprof-busca]');
+        if (busca) busca.focus();
+        return;
+      }
+      if (el.name === 'profissaoLista' && el.value !== VALOR_DA_OUTRA) papelPelaProfissao(formDoConvite, el.value, listaDeProfissoes, papeis);
+    };
+    formDoConvite.addEventListener('change', aoMudar);
+    ctx.aoSair(() => {
+      formDoConvite.removeEventListener('change', aoMudar);
+      if (soltarSeletor) soltarSeletor();
+    });
+  }
 
   ctx.acoes({
     // A busca da rede ('profissionais') com o papel escolhido no texto, quando a lista de profissões entende o nome do
@@ -272,6 +390,7 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
         convite: novoConvite(),
         equipe: null,
         rede: escolhido.id,
+        ...funcaoDaRede(escolhido, await lerLista()),
         convidadoPor: quem.id,
         convidadoPorNome: quem.nome,
         convidadoEm: tempo.agora(),
@@ -345,6 +464,12 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
         convidadoEm: tempo.agora(),
       };
       if (naNuvem) membro.conviteNaNuvem = true;
+      // A profissão fica na pessoa ("Pedreiro"); o papel continua o que diz o que ela vê e faz.
+      const escolha = profissaoDoFormulario(form, await lerLista());
+      const daPessoaDaEquipe = c.equipe ? atual.equipe.find((p) => p.id === c.equipe) : null;
+      const funcao = escolha.funcao || limparOutraProfissao(daPessoaDaEquipe && daPessoaDaEquipe.funcao);
+      if (funcao) membro.funcao = funcao;
+      if (escolha.profissao) membro.profissao = escolha.profissao;
       // A pessoa da equipe não pode ficar ligada a dois convites (duas abas, dois toques): confere na mesma transação.
       const gravado = await dados.gravarSeConferir(
         { colecao: 'membros', onde: (m) => m.obra === obraId },

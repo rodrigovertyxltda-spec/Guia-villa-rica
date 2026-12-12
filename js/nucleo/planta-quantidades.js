@@ -33,7 +33,22 @@ export const MOTIVOS = Object.freeze({
   'fora-do-desenho': 'Este lugar não está no desenho da planta.',
   'conta-diferente': 'A conta deste serviço usa mais do que a planta mostra.',
   'sem-ligacao': 'Sem ligação clara com a planta.',
+  'sem-medida': 'Esta planta não mediu isto: fica o que já estava.',
 });
+
+/**
+ * Diferença grande (pedido do dono, 12/12/2026): a medida da planta muda o item em mais de 30% (a planta pode estar
+ * incompleta ou mal lida). A tela destaca e pede para conferir antes de aplicar.
+ */
+export const DIFERENCA_GRANDE = 0.3;
+
+/** A mudança passa da diferença grande (de 0 para alguma coisa também). */
+export function diferencaGrande(de, para) {
+  const a = Number(de) || 0;
+  const b = Number(para) || 0;
+  if (a <= 0) return b > 0;
+  return Math.abs(b - a) / a > DIFERENCA_GRANDE;
+}
 
 // Serviço → { medidas que a fórmula do modelo pode usar, a que a planta dá }.
 const LIGACOES = Object.freeze({
@@ -309,6 +324,9 @@ function proporPelasMedidas(medidas, e, { livre }) {
       ? medidaDoTotal(ligacao, medidas)
       : medidaDaLigacao(ligacao, local, medidas, porLocal);
     if (!base) { naoMuda('fora-do-desenho'); continue; }
+    // A planta não mediu isto (o PDF sem os códigos das portas, por exemplo): fica o que já estava, inclusive o que
+    // outra planta já pôs (as plantas se somam: cada uma muda só o que mediu).
+    if (base.valor === null || base.valor === undefined || !Number.isFinite(Number(base.valor))) { naoMuda('sem-medida'); continue; }
     const insumo = (servicos[etapa.servico]?.insumos || []).find((i) => i.codigo === item.codigo && i.unidade === item.unidade);
     if (!insumo) { naoMuda('sem-ligacao'); continue; }
     const para = quantidadeDoInsumo(insumo, base.valor);
@@ -316,7 +334,7 @@ function proporPelasMedidas(medidas, e, { livre }) {
     if (item.origem === 'confirmado') { naoMuda('confirmado', { para, confirmadoPor: item.confirmadoPor || '' }); continue; }
     if (item.origem !== 'estimado') { naoMuda('sem-ligacao'); continue; }
     if (Math.abs(para - de) < 1e-9) { naoMuda('igual', { para }); continue; }
-    mudam.push({ ...comum, de, para, base: { medida: ligacao.medida, ...base } });
+    mudam.push({ ...comum, de, para, base: { medida: ligacao.medida, ...base }, ...(diferencaGrande(de, para) ? { grande: true } : {}) });
   }
 
   const emOrdem = (a, b) => a.ordem - b.ordem || a.etapaNome.localeCompare(b.etapaNome, 'pt-BR')
@@ -352,4 +370,97 @@ export function gruposDaProposta(linhas) {
     porChave.get(chave).linhas.push(l);
   }
   return grupos;
+}
+
+/**
+ * Várias plantas de uma vez (pedido do dono, 12/12/2026): cada planta tem a sua proposta. O item que só uma planta
+ * muda fica com ela; o item que duas ou mais mudam para o MESMO número fica com a primeira; o item que elas mudam para
+ * números diferentes vira um conflito, com os valores de cada planta, para a pessoa escolher (nunca a média).
+ * @param {Array<{chave: string, mudam: Array<{item: string, de: number, para: number}>}>} propostas na ordem dos anexos
+ * @returns {{porPlanta: Map<string, object[]>, conflitos: Array<{item: string, descricao: string, unidade: string,
+ *   de: number, opcoes: Array<{chave: string, para: number}>}>}}
+ */
+export function juntarPropostas(propostas) {
+  const porItem = new Map();
+  for (const p of propostas || []) {
+    for (const m of p.mudam || []) {
+      if (!porItem.has(m.item)) porItem.set(m.item, []);
+      porItem.get(m.item).push({ chave: p.chave, linha: m });
+    }
+  }
+  const porPlanta = new Map((propostas || []).map((p) => [p.chave, []]));
+  const conflitos = [];
+  for (const [item, lista] of porItem) {
+    const valores = new Set(lista.map((x) => Math.round(x.linha.para * 1e6)));
+    if (valores.size === 1) {
+      porPlanta.get(lista[0].chave).push(lista[0].linha);
+      continue;
+    }
+    const l = lista[0].linha;
+    conflitos.push({ item, descricao: l.descricao || '', unidade: l.unidade || '', de: l.de, opcoes: lista.map((x) => ({ chave: x.chave, para: x.linha.para })) });
+  }
+  return { porPlanta, conflitos };
+}
+
+/**
+ * A proposta de uma lista de medições de qualquer projeto (a forma de js/nucleo/leitura-de-anexos.js): cada medição
+ * entra no lugar da medida das etapas que o leitor do tipo diz que ela substitui (itensDaMedicao); com várias etapas
+ * (o piso de cada cômodo), a medição se divide na proporção das medidas de agora. Os itens de cada etapa seguem pela
+ * composição do serviço (quantidadeDoInsumo), como na estimativa. Item confirmado nunca muda; só item estimado muda.
+ * A mesma linha de proposta do levantamento (de, para, grande, base), para a mesma tela.
+ * @param {{medicoes: Array<{chave: string, nome?: string, quantidade: number, unidade?: string}>,
+ *   itensDaMedicao: (chave: string) => unknown, itens: object[], etapas: object[], locais?: object[], composicoes: object}} e
+ */
+export function propostaDasMedicoes(e) {
+  const etapas = (e.etapas || []).filter(vale);
+  const locais = new Map((e.locais || []).filter(vale).map((x) => [x.id, x]));
+  const servicos = e.composicoes?.servicos || {};
+  const itens = (e.itens || []).filter(itemAtivo);
+  const mudam = [];
+  const naoMudam = [];
+  const vistos = new Set();
+  const casa = (alvo) => {
+    if (typeof alvo === 'function') return alvo;
+    const lista = Array.isArray(alvo) ? alvo : alvo && Array.isArray(alvo.servicos) ? alvo.servicos : null;
+    return lista && lista.length ? (etapa) => lista.includes(etapa.servico) : null;
+  };
+  for (const m of e.medicoes || []) {
+    const quanto = Number(m && m.quantidade);
+    if (!m || !Number.isFinite(quanto) || quanto <= 0) continue;
+    let alvo = null;
+    try {
+      alvo = casa(typeof e.itensDaMedicao === 'function' ? e.itensDaMedicao(m.chave) : null);
+    } catch {
+      alvo = null;
+    }
+    if (!alvo) continue;
+    const ligadas = etapas.filter((x) => !vistos.has(x.id) && alvo(x));
+    if (!ligadas.length) continue;
+    const soma = ligadas.reduce((s, x) => s + (Number(x.medida) || 0), 0);
+    for (const etapa of ligadas) {
+      vistos.add(etapa.id);
+      const medida = soma > 0 ? quanto * (Number(etapa.medida) || 0) / soma : quanto / ligadas.length;
+      const local = locais.get(etapa.local) || null;
+      for (const item of itens.filter((i) => i.etapa === etapa.id)) {
+        const comum = {
+          item: item.id, descricao: item.descricao || '', unidade: item.unidade || '', servico: etapa.servico, etapa: etapa.id,
+          etapaNome: etapa.nome || etapa.servico, local: local ? local.id : null, localNome: local ? local.nome || '' : '', ordem: Number(etapa.ordem) || 0,
+        };
+        const naoMuda = (motivo, extra = {}) => naoMudam.push({ ...comum, quantidade: Number(item.quantidade) || 0, motivo, texto: MOTIVOS[motivo], ...extra });
+        const insumo = (servicos[etapa.servico]?.insumos || []).find((i) => i.codigo === item.codigo && i.unidade === item.unidade);
+        if (!insumo) { naoMuda('sem-ligacao'); continue; }
+        const para = quantidadeDoInsumo(insumo, medida);
+        const de = Number(item.quantidade) || 0;
+        if (item.origem === 'confirmado') { naoMuda('confirmado', { para, confirmadoPor: item.confirmadoPor || '' }); continue; }
+        if (item.origem !== 'estimado') { naoMuda('sem-ligacao'); continue; }
+        if (Math.abs(para - de) < 1e-9) { naoMuda('igual', { para }); continue; }
+        mudam.push({ ...comum, de, para, base: { medida: m.chave, nome: m.nome || m.chave, valor: Math.round(medida * 100) / 100, unidade: m.unidade || etapa.unidade || '' }, ...(diferencaGrande(de, para) ? { grande: true } : {}) });
+      }
+    }
+  }
+  const emOrdem = (a, b) => a.ordem - b.ordem || a.etapaNome.localeCompare(b.etapaNome, 'pt-BR') || a.localNome.localeCompare(b.localNome, 'pt-BR')
+    || a.descricao.localeCompare(b.descricao, 'pt-BR') || String(a.item).localeCompare(String(b.item));
+  mudam.sort(emOrdem);
+  naoMudam.sort(emOrdem);
+  return { ok: true, mudam, naoMudam };
 }

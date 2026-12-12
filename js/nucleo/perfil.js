@@ -69,7 +69,7 @@ export const ACONTECIMENTOS = Object.freeze(['boas-vindas', 'entrou', 'obra-cria
 export const CAMPOS_QUE_SE_TIRAM = Object.freeze(['objetivo', 'uf', 'cidade', 'atuacao', 'oficio']);
 
 /** Tamanho máximo dos campos de texto. */
-export const TAMANHO = Object.freeze({ nome: 80, cidade: 60 });
+export const TAMANHO = Object.freeze({ nome: 80, cidade: 60, oficio: 60 });
 
 /**
  * A chave local da marca das boas-vindas, sem o prefixo (dados.local grava 'goi-boas-vindas'): só { vista }, o
@@ -415,9 +415,14 @@ function valorDoCampo(campo, v, json) {
       const sigla = typeof v === 'string' ? v.trim().toUpperCase() : '';
       return UFS.includes(sigla) ? sigla : null;
     }
-    case 'oficio':
-      if (typeof v !== 'string' || !ID.test(v)) return null;
-      return !json || json.oficios.some((o) => o.id === v) ? v : null;
+    case 'oficio': {
+      // Um id (os ofícios da pergunta ou a lista grande de dados/profissoes.json) ou a profissão escrita pela pessoa
+      // ("Outra: escrever a minha"): texto limpo, sem sinal de código, até 60 letras. Sempre mostrado como texto.
+      if (typeof v !== 'string') return null;
+      if (ID.test(v) && v.length >= 2) return v;
+      const escrita = textoLimpo(v.replace(/[<>{}`\\]/g, ' '), TAMANHO.oficio);
+      return escrita.length >= 2 ? escrita : null;
+    }
     case 'celular': return limparCelular(v) || null;
     default: return null;
   }
@@ -801,6 +806,14 @@ export function responder(perfil, idDaPergunta, idDaOpcao, { agora, perguntas, e
     return { perfil: p, seguinte: null, leva: destinoDaEntrada(idDaOpcao, d, { modelos, temObras, perguntas: json }) };
   }
   const opcao = opcoesDaPergunta(q, json).find((o) => o.id === idDaOpcao);
+  if (!opcao && q.opcoes === 'oficios' && q.campo === 'oficio') {
+    // Fora dos ofícios da pergunta: uma profissão da lista grande ou a escrita pela pessoa.
+    const valor = valorDoCampo('oficio', idDaOpcao, json);
+    if (valor === null) return nada;
+    gravar(p, 'oficio', valor, 'resposta', null, quando);
+    p.perguntas[q.id] = { resposta: ID.test(valor) ? valor : 'outro', detalhe: null, quando };
+    return { perfil: p, seguinte: null, leva: copia(q.leva ?? null) };
+  }
   if (!opcao) return nada;
   const antes = q.campo && p.campos[q.campo] ? p.campos[q.campo].valor : null;
   const grava = ehObjeto(opcao.grava) ? opcao.grava : (ehObjeto(q.grava) ? q.grava : {});

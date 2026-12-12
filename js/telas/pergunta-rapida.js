@@ -582,6 +582,12 @@ function htmlDaPergunta(q, o) {
     ${q.porQue ? html`<p class="pr-porque">${q.porQue}</p>` : ''}
     ${extra}
     ${corpo}
+    ${q.campo === 'oficio' ? html`<div class="pr-oficio-lista pilha-p" data-pr-oficio-lista>
+      <button class="botao botao-secundario botao-largo" type="button" data-acao="pr-oficio-abrir"><span>Não está aqui? Procurar na lista toda</span></button>
+      <div data-pr-oficio-seletor hidden></div>
+      <p class="campo-erro" data-pr-oficio-erro role="alert" hidden></p>
+      <button class="botao botao-primario botao-largo" type="button" data-acao="pr-oficio-usar" hidden><span>Usar esta profissão</span></button>
+    </div>` : ''}
     ${agoraNao ? html`<button class="botao botao-texto pr-agora-nao" type="button" data-acao="pr-agora-nao"><span>${agoraNao}</span></button>` : ''}
     ${o.cancelar ? html`<button class="botao botao-texto pr-agora-nao" type="button" data-acao="pr-cancelar"><span>${o.cancelar}</span></button>` : ''}
   </section>`;
@@ -709,31 +715,97 @@ export async function mostrarPergunta(alvo, qual, o = {}) {
     devolverFoco(alvo, tinhaFoco, o.voltarFoco);
     if (typeof o.aoTerminar === 'function') o.aoTerminar();
   };
+  // O ofício: a lista grande (dados/profissoes.json, qualquer serviço) e "Outra: escrever a minha", lidas só quando a
+  // pessoa pede ("Não está aqui? Procurar na lista toda").
+  let lerOficio = () => '';
+  async function abrirListaDoOficio() {
+    const caixa = alvo.querySelector('[data-pr-oficio-seletor]');
+    const abrir = alvo.querySelector('[data-acao="pr-oficio-abrir"]');
+    if (!caixa || caixa.dataset.pronta) return;
+    caixa.hidden = false;
+    caixa.innerHTML = html`<p class="mudo pequeno">Abrindo a lista...</p>`.toString();
+    let lista = null;
+    let E = null;
+    let P = null;
+    try {
+      const [rede, e, p] = await Promise.all([import('../servicos/rede.js'), import('./escolher-profissao.js'), import('../nucleo/profissoes.js')]);
+      lista = await rede.listaDeProfissoes();
+      E = e;
+      P = p;
+    } catch {
+      if (caixa.isConnected) caixa.innerHTML = html`<p class="mudo pequeno">A lista toda não abriu agora. Escolha acima ou tente de novo.</p>`.toString();
+      return;
+    }
+    if (!caixa.isConnected) return;
+    caixa.dataset.pronta = 'sim';
+    if (abrir) abrir.hidden = true;
+    const atual = o.atual === undefined || o.atual === null ? '' : String(o.atual);
+    const rapidas = new Set(q.opcoes.map((op) => op.id));
+    const ehId = /^[a-z0-9-]{1,40}$/.test(atual);
+    caixa.innerHTML = E.seletorDeProfissao(lista, {
+      nome: 'oficio-lista',
+      rotulo: 'Procure a sua profissão',
+      escolhida: ehId && !rapidas.has(atual) ? atual : null,
+      outra: atual && !ehId ? atual : '',
+    }).toString();
+    const usar = alvo.querySelector('[data-acao="pr-oficio-usar"]');
+    let escolha = { profissao: null, outra: '' };
+    const marcada = caixa.querySelector('input[type="radio"]:checked');
+    if (marcada) escolha = marcada.value === E.VALOR_DA_OUTRA ? { profissao: null, outra: atual } : { profissao: marcada.value, outra: '' };
+    if (usar) usar.hidden = !marcada;
+    lerOficio = () => escolha.profissao || P.limparOutraProfissao(escolha.outra);
+    E.ligarSeletor(caixa, lista, {
+      aoMudar: (e) => {
+        escolha = e;
+        if (usar) usar.hidden = !(e.profissao || e.outra.trim());
+      },
+    });
+    const busca = caixa.querySelector('[data-escprof-busca]');
+    if (busca) focar(busca);
+  }
+
+  // O ofício guardado que não está entre os de um toque (da lista grande ou escrito): a lista já abre com ele.
+  if (q.campo === 'oficio' && o.atual && !q.opcoes.some((op) => op.id === String(o.atual))) abrirListaDoOficio();
+
+  async function responderCom(opcao) {
+    const entrada = alvo.querySelector('input[name=cidade]');
+    const extra = entrada ? { cidade: entrada.value } : undefined;
+    const agora = tempo.agora();
+    let r = null;
+    const perfil = await mudarPerfil((p) => {
+      r = N.responder(p, q.id, opcao, { agora, perguntas, extra, tem: o.tem || {} });
+      return r.perfil;
+    });
+    const leva = r && r.leva ? r.leva : null;
+    const seguinte = r && r.seguinte ? r.seguinte : null;
+    if (typeof o.aoResponder === 'function') o.aoResponder({ pergunta: q.id, opcao, pulou: false, leva, perfil, seguinte });
+    // A pergunta seguinte da mesma resposta (o ofício depois de "Profissional"; "Quem é você?" depois de "Para um
+    // cliente"), no mesmo lugar, se o perfil ainda não sabe (N.responder já conferiu).
+    if (r && r.seguinte) {
+      const mostrou = await mostrarPergunta(alvo, r.seguinte, { ...o, atual: null, semOpcoes: undefined, focar: true, contar: false });
+      if (mostrou) return;
+    }
+    terminar();
+    if (!daEntrada && leva && typeof leva.rota === 'string' && /^[a-z0-9-]+$/.test(leva.rota)) {
+      const ir = typeof o.ir === 'function' ? o.ir : (rota) => { location.hash = `#${rota}`; };
+      ir(leva.rota);
+    }
+  }
+
   ligarNoAlvo(alvo, {
-    'pr-responder': async (el) => {
-      const opcao = el.dataset.opcao;
-      const entrada = alvo.querySelector('input[name=cidade]');
-      const extra = entrada ? { cidade: entrada.value } : undefined;
-      const agora = tempo.agora();
-      let r = null;
-      const perfil = await mudarPerfil((p) => {
-        r = N.responder(p, q.id, opcao, { agora, perguntas, extra, tem: o.tem || {} });
-        return r.perfil;
-      });
-      const leva = r && r.leva ? r.leva : null;
-      const seguinte = r && r.seguinte ? r.seguinte : null;
-      if (typeof o.aoResponder === 'function') o.aoResponder({ pergunta: q.id, opcao, pulou: false, leva, perfil, seguinte });
-      // A pergunta seguinte da mesma resposta (o ofício depois de "Profissional"; "Quem é você?" depois de "Para um
-      // cliente"), no mesmo lugar, se o perfil ainda não sabe (N.responder já conferiu).
-      if (r && r.seguinte) {
-        const mostrou = await mostrarPergunta(alvo, r.seguinte, { ...o, atual: null, semOpcoes: undefined, focar: true, contar: false });
-        if (mostrou) return;
+    'pr-responder': (el) => responderCom(el.dataset.opcao),
+    'pr-oficio-abrir': () => abrirListaDoOficio(),
+    'pr-oficio-usar': async () => {
+      const valor = lerOficio();
+      const erro = alvo.querySelector('[data-pr-oficio-erro]');
+      if (!valor || valor.length < 2) {
+        if (erro) {
+          erro.textContent = 'Escolha uma profissão da lista ou escreva a sua (2 letras ou mais).';
+          erro.hidden = false;
+        }
+        return;
       }
-      terminar();
-      if (!daEntrada && leva && typeof leva.rota === 'string' && /^[a-z0-9-]+$/.test(leva.rota)) {
-        const ir = typeof o.ir === 'function' ? o.ir : (rota) => { location.hash = `#${rota}`; };
-        ir(leva.rota);
-      }
+      await responderCom(valor);
     },
     'pr-agora-nao': async () => {
       const agora = tempo.agora();
