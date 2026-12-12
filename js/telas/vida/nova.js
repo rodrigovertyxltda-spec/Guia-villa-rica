@@ -13,6 +13,7 @@ import {
   html, cru, botao, campo, cartao, nota, linhaValor, aviso, vazio, tijolosComIcone,
 } from '../../ui.js';
 import { formularioDaFrase } from '../obra.js';
+import { notaDosTijolosSemConta } from '../obra/livre.js';
 import {
   campoDoModelo, camposDosBlocos, duvidaDeMedida, blocosDeMedidas, caixaDeAvisos, caixaDoAvisoDoCusto, ligarMedidas,
   parametrosDoFormulario,
@@ -51,6 +52,11 @@ function cartaoDaCasa(alvo) {
 
 function cartaoDoCusto(ctx) {
   const custo = ctx.permissao('estimativa');
+  // Modo servidor sem a conta da nuvem: o custo e o saldo deste aparelho não valem lá (só a linha de entrar).
+  if (ctx.tijolosSemConta) {
+    return html`${notaDosTijolosSemConta(ctx.tijolosSemConta)}
+  ${nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` })}`;
+  }
   return html`${cartao({
     conteudo: html`${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
       ${custo.usoDoPlano ? linhaValor('No seu plano', custo.usoDoPlano.texto) : ''}

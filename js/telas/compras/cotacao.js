@@ -309,7 +309,10 @@ async function renderCotacao(ctx, _obra, cotacaoId) {
     </div>`)}</div>` : ''}
     ${esperando ? nota({ tipo: 'alerta', titulo: 'Aguardando o titular.', texto: 'Faltam Tijolos do app na conta do titular. A cotação fica pronta até ele comprar.' }) : ''}
     ${semResposta ? html`<div data-sem-resposta>${nota({ tipo: 'alerta', titulo: `Sem resposta há mais de ${HORAS_SEM_RESPOSTA} horas.`, texto: 'Mande para outra loja: ponha a loja abaixo e toque em "Abrir no WhatsApp" ou em "Simular resposta".' })}</div>` : ''}
-    ${cotacao.devolvidaEm ? html`<div data-devolvida>${nota({ tipo: 'ok', texto: `Sem resposta em ${HORAS_PARA_DEVOLVER} horas: ${cotacao.devolvidos === 1 ? '1 Tijolo do app voltou' : `${numero(Number(cotacao.devolvidos) || 0, 0)} Tijolos do app voltaram`} para o titular.` })}</div>` : ''}
+    ${cotacao.devolvidaEm ? html`<div data-devolvida>${nota({ tipo: 'ok', texto: Number(cotacao.devolvidos) > 0
+    ? `Sem resposta em ${HORAS_PARA_DEVOLVER} horas: ${cotacao.devolvidos === 1 ? '1 Tijolo do app voltou' : `${numero(Number(cotacao.devolvidos) || 0, 0)} Tijolos do app voltaram`} para o titular.`
+    // Modo servidor: o que seria devolvido já tinha vencido (a devolução é de zero; a cotação fica marcada).
+    : `Sem resposta em ${HORAS_PARA_DEVOLVER} horas. Os Tijolos do app desta cotação já tinham vencido.` })}</div>` : ''}
     ${envio}
     ${credenciadasPerto.length ? cartao({
     titulo: 'Incluir lojas credenciadas?',

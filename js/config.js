@@ -1,6 +1,8 @@
 // Tela de Configurações: conta, tema, backup, espaço usado, uso sem internet, tabela de preços (simulação),
 // bloco Avançado (sincronização) e "apagar os dados".
 // Faz parte da casca do app. O bloco Avançado (sincronização) só fala com js/servicos/sync.js.
+// MODO SERVIDOR (dados/instalacao.json com `servidor`): no lugar do Avançado › Sincronização entra o bloco "Nuvem"
+// (entrar com o número, a fila, sincronizar agora e sair da nuvem). Sem servidor, a tela fica como antes.
 
 import * as dados from './dados.js';
 import * as ui from './ui.js';
@@ -13,10 +15,11 @@ import { estadoSemInternet, ir, testeDaLojaLigado, marcarTesteDaLoja } from './a
 import { apagarDemonstracao } from './servicos/loja.js';
 import * as aparelho from './aparelho.js';
 import * as auth from './servicos/auth.js';
-import { parteLigada, testeDoEspacoLigado, ligarTesteDoEspaco, desligarTesteDoEspaco, lerInstalacao, CHAVE_DO_TESTE_DO_ESPACO } from './instalacao.js';
+import { parteLigada, testeDoEspacoLigado, ligarTesteDoEspaco, desligarTesteDoEspaco, lerInstalacao, ligadaNoArquivo, CHAVE_DO_TESTE_DO_ESPACO } from './instalacao.js';
 import { NOME_DO_ESPACO } from './nucleo/comunidade-nome.js';
 import * as sync from './servicos/sync.js';
 import * as precos from './servicos/precos.js';
+import { pedirParaEntrar } from './telas/entrar.js';
 
 const { html } = ui;
 const OPCOES_DE_TEMA = Object.freeze([
@@ -226,9 +229,12 @@ function manterOTeste(estavaLigado) {
   if (estavaLigado) ligarTesteDoEspaco();
 }
 
-/** O cartão do teste nas Configurações (só com o teste ligado neste aparelho). */
+/**
+ * O cartão do teste nas Configurações (só com o teste ligado neste aparelho). Com o espaço já ligado para todos no
+ * arquivo publicado, desligar o teste não tiraria nada: o cartão não aparece.
+ */
 function blocoDoTeste() {
-  if (!testeDoEspacoLigado()) return '';
+  if (!testeDoEspacoLigado() || ligadaNoArquivo('comunidade')) return '';
   return ui.secao('Teste', ui.cartao({
     selos: [ui.selo('exemplo', 'exemplo')],
     conteudo: html`<p class="mudo" data-teste-do-espaco>O ${NOME_DO_ESPACO} está ligado para teste só neste aparelho. Tudo lá é exemplo e nada sai do aparelho.</p>`,
@@ -439,23 +445,301 @@ function ligarAvancado(ctx) {
   };
 }
 
+// ───────────────────────── Nuvem (modo servidor; js/servicos/auth.js e sync.js) ─────────────────────────
+// Entrar com o número só quando a pessoa quer (guardar na nuvem, outro celular). Os tokens nunca aparecem na tela.
+
+function situacaoDaNuvem(estado, sessaoNaNuvem) {
+  // Sem conta: "Guardado só neste aparelho…"; conta apagada na nuvem: diz isso, sem chamar para entrar de novo.
+  if (!sessaoNaNuvem) {
+    const apagada = estado.contaApagada === true;
+    return html`<p data-nuvem-estado="${apagada ? 'conta-apagada' : 'fora'}">${apagada ? sync.TEXTOS_DA_NUVEM.contaApagada : sync.TEXTOS_DA_NUVEM.semConta}</p>`;
+  }
+  const aviso = estado.ultimo && typeof estado.ultimo.erro === 'string' && estado.ultimo.erro ? estado.ultimo.erro : '';
+  // A última tentativa falhou: nada de "Tudo guardado na nuvem." junto do aviso (conferência da etapa C).
+  const texto = aviso && estado.texto === sync.TEXTOS_DA_NUVEM.tudoNaNuvem ? '' : estado.texto;
+  return html`
+    ${texto ? html`<p data-nuvem-estado="dentro">${texto}</p>` : html`<p data-nuvem-estado="dentro" hidden></p>`}
+    <div>
+      ${ui.linhaValor('Conta na nuvem', sessaoNaNuvem.telefoneFinal ? `celular terminado em ${sessaoNaNuvem.telefoneFinal}` : 'entrou')}
+      ${ui.linhaValor('Na fila', estado.pendentes ? `${estado.pendentes} para guardar` : 'nada para guardar')}
+      ${estado.paraChegar ? html`<div data-nuvem-para-chegar>${ui.linhaValor('Para chegar', estado.paraChegar === 1 ? '1 arquivo da nuvem' : `${estado.paraChegar} arquivos da nuvem`)}</div>` : ''}
+      ${ui.linhaValor('Último envio', estado.ultimoEnvio ? ui.dataHora(estado.ultimoEnvio) : 'nenhum ainda')}
+    </div>
+    ${aviso ? html`<div data-nuvem-aviso>${ui.nota({ tipo: 'alerta', texto: aviso })}</div>` : ''}`;
+}
+
+function botoesDaNuvem(sessaoNaNuvem) {
+  if (!sessaoNaNuvem) {
+    return html`${ui.botao({ rotulo: 'Guardar na nuvem', acao: 'nuvem-guardar', icone: 'enviar', largo: true })}
+      ${ui.botao({ rotulo: 'Usar em outro celular', acao: 'nuvem-outro', tipo: 'secundario', largo: true })}`;
+  }
+  // Primeiro "Baixar meus dados"; "Apagar minha conta da nuvem" por último (a folha de apagar oferece baixar antes).
+  return html`${ui.botao({ rotulo: 'Sincronizar agora', acao: 'nuvem-sincronizar', icone: 'recarregar', largo: true })}
+    ${ui.botao({ rotulo: 'Baixar meus dados', acao: 'nuvem-meus-dados', tipo: 'secundario', icone: 'baixar', largo: true })}
+    ${ui.botao({ rotulo: 'Sair da nuvem', acao: 'nuvem-sair', tipo: 'secundario', largo: true })}
+    ${ui.botao({ rotulo: 'Apagar minha conta da nuvem', acao: 'nuvem-apagar-conta', tipo: 'texto', largo: true })}`;
+}
+
+/**
+ * Folha "Baixar meus dados": só os dados (uma vez por hora) ou os dados e os arquivos das obras (uma vez por dia).
+ * Dois toques, como no backup: o primeiro prepara o arquivo; o segundo entrega (compartilhar ou salvar), que o
+ * aparelho só deixa logo depois de um toque.
+ * @returns {Promise<boolean>} true quando o arquivo foi entregue
+ */
+async function fluxoMeusDados() {
+  let pronto = null;
+  const f = ui.folha({
+    titulo: 'Baixar meus dados',
+    conteudo: html`<div class="pilha" data-meus-dados>
+      <p>Um arquivo com o que a nuvem guarda da sua conta: o perfil, as obras, as participações e os convites.</p>
+      <div data-meus-dados-estado role="status"></div>
+      <div class="acoes" data-meus-dados-botoes>
+        ${ui.botao({ rotulo: 'Só os dados', acao: 'meus-dados-json', largo: true })}
+        ${ui.botao({ rotulo: 'Dados e arquivos das obras', acao: 'meus-dados-zip', tipo: 'secundario', largo: true })}
+      </div>
+    </div>`,
+    acoes: {
+      'meus-dados-json': (el) => preparar(el, false),
+      'meus-dados-zip': (el) => preparar(el, true),
+      'meus-dados-salvar': async () => {
+        if (!pronto) return;
+        const estado = f.raiz.querySelector('[data-meus-dados-estado]');
+        const r = await entregarArquivo({ blob: pronto.blob, nome: pronto.nome, titulo: 'Meus dados', avisar: false });
+        if (r.como === 'compartilhado' || r.como === 'baixado') {
+          f.fechar(true);
+          ui.aviso(r.como === 'baixado' ? 'Arquivo salvo.' : 'Arquivo enviado.', { tipo: 'ok' });
+        } else if (r.como === 'indisponivel' && estado) {
+          estado.innerHTML = ui.nota({ tipo: 'perigo', texto: r.texto || 'Este aparelho não deixou salvar o arquivo aqui. Abra o app direto no navegador e tente de novo.' }).toString();
+        }
+      },
+    },
+  });
+
+  async function preparar(el, zip) {
+    const estado = f.raiz.querySelector('[data-meus-dados-estado]');
+    const botoes = f.raiz.querySelector('[data-meus-dados-botoes]');
+    for (const b of botoes.querySelectorAll('button')) b.disabled = true;
+    estado.innerHTML = html`<p class="mudo">Preparando o arquivo…</p>`.toString();
+    const r = await auth.baixarMeusDados({ zip });
+    if (!r.ok) {
+      for (const b of botoes.querySelectorAll('button')) b.disabled = false;
+      estado.innerHTML = html`<div data-meus-dados-erro="${r.motivo}">${ui.nota({ tipo: 'alerta', texto: r.texto })}</div>`.toString();
+      return;
+    }
+    pronto = r;
+    estado.innerHTML = ui.nota({ tipo: 'ok', texto: 'Arquivo pronto.' }).toString();
+    botoes.innerHTML = ui.botao({ rotulo: 'Enviar ou salvar o arquivo', acao: 'meus-dados-salvar', icone: 'compartilhar', largo: true }).toString();
+    const salvar = botoes.querySelector('[data-acao=meus-dados-salvar]');
+    if (salvar) salvar.focus({ preventScroll: true });
+  }
+
+  return (await f.fechada) === true;
+}
+
+/**
+ * Folha "Apagar minha conta da nuvem": diz o que acontece, oferece "Baixar meus dados" antes, manda o código de
+ * apagar para o número da conta e, com o código, apaga de vez. O que está neste aparelho fica.
+ * @returns {Promise<boolean>} true quando a conta da nuvem foi apagada
+ */
+async function fluxoApagarContaDaNuvem() {
+  const estado = { passo: 'aviso', erro: '', codigoSimulado: null, apagando: false };
+  const f = ui.folha({
+    titulo: 'Apagar minha conta da nuvem',
+    conteudo: html`<div class="pilha" data-apagar-conta></div>`,
+    acoes: {
+      'apagar-baixar-antes': () => fluxoMeusDados(),
+      'apagar-pedir-codigo': () => pedirCodigo('whatsapp'),
+      'apagar-pedir-sms': () => pedirCodigo('sms'),
+      'apagar-agora-nao': () => f.fechar(false),
+      'apagar-confirmar': async (form, evento, valores) => {
+        if (estado.apagando) return;
+        estado.apagando = true;
+        const r = await auth.apagarContaDaNuvem(valores.codigo);
+        estado.apagando = false;
+        if (!r.ok) {
+          estado.erro = r.texto;
+          if (r.motivo === 'codigo-vencido' || r.motivo === 'tentativas') estado.passo = 'aviso';
+          desenhar();
+          return;
+        }
+        f.fechar(true);
+      },
+    },
+  });
+
+  async function pedirCodigo(canal) {
+    const r = await auth.pedirCodigoParaApagarConta(canal);
+    if (!r.ok) {
+      estado.erro = r.texto;
+      estado.passo = 'aviso';
+    } else {
+      estado.erro = '';
+      estado.codigoSimulado = r.codigoSimulado;
+      estado.passo = 'codigo';
+    }
+    desenhar();
+  }
+
+  function desenhar() {
+    const corpo = f.raiz.querySelector('[data-apagar-conta]');
+    if (!corpo) return;
+    let miolo;
+    if (estado.passo === 'aviso') {
+      miolo = html`<p>Apaga da nuvem a sua conta, o perfil, os seus Tijolos e as obras em que você é titular, também para quem participa delas. Nas obras de outras pessoas, o que você registrou fica, sem o seu nome.</p>
+        <p class="mudo">O que está neste aparelho continua aqui. Antes, se quiser, baixe os seus dados.</p>
+        ${estado.erro ? html`<div data-apagar-erro>${ui.nota({ tipo: 'alerta', texto: estado.erro })}</div>` : ''}
+        <div class="acoes">
+          ${ui.botao({ rotulo: 'Baixar meus dados', acao: 'apagar-baixar-antes', tipo: 'secundario', icone: 'baixar', largo: true })}
+          ${ui.botao({ rotulo: 'Mandar código pelo WhatsApp', acao: 'apagar-pedir-codigo', tipo: 'perigo', largo: true })}
+          ${ui.botao({ rotulo: 'Mandar por SMS', acao: 'apagar-pedir-sms', tipo: 'secundario', largo: true })}
+          ${ui.botao({ rotulo: 'Agora não', acao: 'apagar-agora-nao', tipo: 'texto', largo: true })}
+        </div>`;
+    } else {
+      miolo = html`<p class="mudo">Digite o código que chegou no número da sua conta. Este código só serve para apagar a conta.</p>
+        ${estado.codigoSimulado ? html`<div class="pilha-p">
+          <p class="rotulo centro">Seu código ${ui.selo('simulacao')}</p>
+          <p class="codigo-grande" data-codigo>${estado.codigoSimulado}</p>
+        </div>` : ''}
+        <form class="pilha" data-acao="apagar-confirmar" novalidate>
+          ${ui.campo({ rotulo: 'Código', nome: 'codigo', tipo: 'text', modo: 'numeric', completar: 'one-time-code', maximo: 6, erro: estado.erro })}
+          ${ui.botao({ rotulo: 'Apagar a conta da nuvem', envia: true, tipo: 'perigo', largo: true })}
+        </form>
+        ${ui.botao({ rotulo: 'Agora não', acao: 'apagar-agora-nao', tipo: 'texto', largo: true })}`;
+    }
+    corpo.innerHTML = html`${miolo}`.toString();
+    ui.focar(corpo.querySelector('input') || corpo.querySelector('button'));
+  }
+
+  desenhar();
+  return (await f.fechada) === true;
+}
+
+async function blocoDaNuvem() {
+  const sessaoNaNuvem = auth.sessaoDoServidor();
+  const estado = await sync.estado();
+  return html`<div class="pilha" data-nuvem>
+    <div class="pilha-p" data-nuvem-situacao role="status">${situacaoDaNuvem(estado, sessaoNaNuvem)}</div>
+    <div class="pilha-p" data-nuvem-botoes="${sessaoNaNuvem ? 'dentro' : 'fora'}">${botoesDaNuvem(sessaoNaNuvem)}</div>
+    <div data-nuvem-resposta></div>
+    <p class="mudo pequeno">Vão para a nuvem as obras em que você é titular e o que muda nelas. Senha nenhuma sai deste aparelho.</p>
+  </div>`;
+}
+
+function respostaDaNuvem(raiz, tipo, texto) {
+  const lugar = raiz.querySelector('[data-nuvem-resposta]');
+  if (lugar) lugar.innerHTML = html`<div data-nuvem-resposta-tipo="${tipo}">${ui.nota({ tipo, texto })}</div>`.toString();
+}
+
+// O bloco Conta da tela de agora (render), redesenhado junto com o da Nuvem.
+let desenharConta = null;
+
+async function redesenharNuvem(raiz) {
+  if (desenharConta) desenharConta(raiz);
+  const bloco = raiz.querySelector('[data-nuvem]');
+  if (!bloco) return;
+  const sessaoNaNuvem = auth.sessaoDoServidor();
+  const estado = await sync.estado();
+  const situacao = bloco.querySelector('[data-nuvem-situacao]');
+  if (situacao) situacao.innerHTML = situacaoDaNuvem(estado, sessaoNaNuvem).toString();
+  const botoes = bloco.querySelector('[data-nuvem-botoes]');
+  const marca = sessaoNaNuvem ? 'dentro' : 'fora';
+  if (botoes && botoes.dataset.nuvemBotoes !== marca) {
+    botoes.dataset.nuvemBotoes = marca;
+    botoes.innerHTML = botoesDaNuvem(sessaoNaNuvem).toString();
+  }
+}
+
+function ligarNuvem(ctx) {
+  const redesenhar = () => {
+    redesenharNuvem(ctx.raiz).catch((erro) => console.warn('Não deu para mostrar a situação da nuvem:', erro));
+  };
+  ctx.aoSair(sync.aoMudar(redesenhar));
+  ctx.aoSair(auth.aoMudarServidor(redesenhar));
+  const raiz = ctx.raiz;
+  return {
+    'nuvem-guardar': async () => {
+      await pedirParaEntrar('guardar');
+      redesenhar();
+    },
+    'nuvem-outro': async () => {
+      await pedirParaEntrar('outro-aparelho');
+      redesenhar();
+    },
+    'nuvem-sincronizar': async () => {
+      const r = await sync.sincronizar();
+      // Sem aviso novo, o texto vem da situação (conta as obras que ficaram só neste aparelho; nunca "Tudo guardado" com obra presa).
+      if (r.ok) respostaDaNuvem(raiz, 'ok', r.avisos && r.avisos.length ? r.avisos.join(' ') : (await sync.estado()).texto);
+      await redesenharNuvem(raiz);
+      if (!r.ok) {
+        // O aviso aparece uma vez só: a situação já mostra o erro da última tentativa (conferência da etapa C).
+        const texto = r.texto || sync.TEXTOS_DA_NUVEM.foraDoAr;
+        const naSituacao = raiz.querySelector('[data-nuvem-aviso]');
+        if (naSituacao && naSituacao.textContent.includes(texto)) {
+          const lugar = raiz.querySelector('[data-nuvem-resposta]');
+          if (lugar) lugar.replaceChildren();
+        } else {
+          respostaDaNuvem(raiz, 'alerta', texto);
+        }
+      }
+    },
+    'nuvem-sair': async () => {
+      const ok = await ui.confirmar({ titulo: 'Sair da nuvem?', texto: 'As obras continuam neste aparelho. O que mudar daqui em diante fica só aqui, até você entrar de novo com o seu número.', sim: 'Sair da nuvem', nao: 'Ficar' });
+      if (!ok) return;
+      await auth.sairDoServidor();
+      respostaDaNuvem(raiz, 'info', 'Você saiu da nuvem. As obras continuam neste aparelho.');
+      await redesenharNuvem(raiz);
+    },
+    'nuvem-meus-dados': async () => {
+      await fluxoMeusDados();
+    },
+    'nuvem-apagar-conta': async () => {
+      if (!(await fluxoApagarContaDaNuvem())) return;
+      respostaDaNuvem(raiz, 'ok', 'A sua conta da nuvem foi apagada. O que está neste aparelho continua aqui.');
+      await redesenharNuvem(raiz);
+    },
+  };
+}
+
 async function render(ctx) {
   const conta = ctx.conta;
   const tema = escolhaDoTema();
-  // O perfil só aparece quando a pessoa respondeu (a conta com celular escolhe na entrada). A conta só com o nome nasce
-  // com o padrão "vou construir" sem ter sido perguntada: não mostra (conferência da junção A1, 07/12/2026).
-  const perguntouPerfil = Boolean(conta && conta.celular);
+  await auth.prepararServidor();
+  const naNuvem = auth.modoServidor();
+  // O perfil só aparece quando a pessoa respondeu. Só a entrada pelo número sem servidor (auth.criarConta) pergunta; a
+  // conta só com o nome e a do modo servidor (número e código) nascem com o padrão "vou construir" sem pergunta: não
+  // mostra (a regra da conferência da junção A1, com o modo servidor: achado 8 da junção C0).
+  // Junção do MVP, etapa C (o resto do achado 8): no cadastro que se completa com o uso, quem respondeu "quem é você
+  // na obra" (nas boas-vindas, numa pergunta rápida ou no Meu perfil, neste aparelho ou em outro pela conta da nuvem)
+  // respondeu de verdade, com ou sem servidor: a linha aparece.
+  const atuacao = conta && conta.perfil && conta.perfil.campos ? conta.perfil.campos.atuacao : null;
+  const respondeuNoPerfil = Boolean(atuacao) && typeof atuacao === 'object' && (atuacao.origem === 'resposta' || atuacao.confirmado === true);
+  const perguntouPerfil = (Boolean(conta && conta.celular) && !naNuvem) || respondeuNoPerfil;
   const perfis = (perguntouPerfil && Array.isArray(conta.perfis) ? conta.perfis : []).map((p) => ({ construir: 'vou construir', profissional: 'sou profissional' }[p] || p)).join(' e ');
-  const [espaco, semInternet, tabela, avancado, daIA, doEspaco] = await Promise.all([blocoEspaco(), blocoSemInternet(), blocoPrecos(), blocoAvancado(), blocoDaIA(), opcoesDoEspaco()]);
+  const [espaco, semInternet, tabela, avancado, daIA, nuvem, doEspaco] = await Promise.all([blocoEspaco(), blocoSemInternet(), blocoPrecos(), naNuvem ? '' : blocoAvancado(), blocoDaIA(), naNuvem && conta ? blocoDaNuvem() : '', opcoesDoEspaco()]);
 
-  ctx.mostrar(html`
-    ${conta ? ui.secao('Conta', ui.cartao({
+  // Modo servidor com a conta da nuvem: um "Sair" só (o "Sair da nuvem", no bloco Nuvem) e o celular só enquanto a
+  // pessoa está na conta da nuvem (depois de sair ou de apagar a conta da nuvem, o bloco Conta não mostra mais o número:
+  // conferência da etapa C). O bloco se redesenha junto com o da Nuvem (desenharConta).
+  const cartaoDaConta = () => {
+    const naConta = naNuvem ? auth.sessaoDoServidor() : null;
+    const celular = naNuvem && !naConta ? '' : ui.celular(conta.celular);
+    return ui.cartao({
       conteudo: html`
         ${ui.linhaValor('Nome', conta.nome || 'Sem nome')}
-        ${ui.linhaValor('Celular', ui.celular(conta.celular) || 'não informado')}
+        ${ui.linhaValor('Celular', celular || 'não informado')}
         ${perfis ? ui.linhaValor('Perfil', perfis) : ''}`,
-      rodape: ui.botao({ rotulo: 'Sair da conta', acao: 'sair', tipo: 'secundario', icone: 'sair' }),
-    }), undefined, 'pessoa') : ui.nota({ tipo: 'info', texto: 'Você ainda não entrou. Daqui dá para importar um backup deste app e voltar de onde parou.' })}
+      rodape: naConta ? undefined : ui.botao({ rotulo: 'Sair da conta', acao: 'sair', tipo: 'secundario', icone: 'sair' }),
+    });
+  };
+  desenharConta = conta ? (raiz) => {
+    const lugar = raiz.querySelector('[data-config-conta]');
+    if (lugar) lugar.innerHTML = cartaoDaConta().toString();
+  } : null;
+
+  ctx.mostrar(html`
+    ${conta ? ui.secao('Conta', html`<div data-config-conta>${cartaoDaConta()}</div>`, undefined, 'pessoa') : ui.nota({ tipo: 'info', texto: 'Você ainda não entrou. Daqui dá para importar um backup deste app e voltar de onde parou.' })}
+
+    ${nuvem ? ui.secao('Nuvem', ui.cartao({ conteudo: nuvem })) : ''}
 
     ${ui.secao('Aparência', html`<div class="opcoes" role="group" aria-label="Tema">
       ${OPCOES_DE_TEMA.map((o) => html`<button class="opcao" type="button" data-acao="tema" data-tema-opcao="${o.valor}" aria-pressed="${tema === o.valor ? 'true' : 'false'}">${ui.icone(o.icone)}<span class="opcao-texto"><span>${o.rotulo}</span>${o.sub ? html`<small>${o.sub}</small>` : ''}</span></button>`)}
@@ -476,15 +760,15 @@ async function render(ctx) {
 
     ${ui.secao('Tabela de preços', ui.cartao({ selos: [ui.selo('simulacao'), ui.selo('exemplo')], conteudo: html`<div class="pilha">${tabela}</div>` }), undefined, 'tabela')}
 
-    <details class="recolhe" data-avancado>
+    ${naNuvem ? '' : html`<details class="recolhe" data-avancado>
       <summary>Avançado</summary>
       <div class="recolhe-corpo">
         <h3>Sincronização</h3>
         <div class="pilha" data-sync-bloco>${avancado}</div>
       </div>
-    </details>
+    </details>`}
 
-    ${testeDaLojaLigado() ? ui.secao('Teste da loja', ui.cartao({
+    ${testeDaLojaLigado() && !ligadaNoArquivo('loja') ? ui.secao('Teste da loja', ui.cartao({
       selos: ui.selo('exemplo', 'demonstração'),
       conteudo: html`<p class="mudo">A Loja do app está ligada só neste aparelho, em demonstração. Desligar apaga as lojas, o estoque, os pedidos e o saldo da demonstração.</p>`,
       rodape: ui.botao({ rotulo: 'Desligar o teste da loja', acao: 'desligar-teste-da-loja', tipo: 'secundario', icone: 'sacolaDeCompras' }),
@@ -530,7 +814,7 @@ async function render(ctx) {
         ui.aviso(r.motivo === 'ultimo-mes' ? 'A tabela de exemplo não tem um mês seguinte.' : 'A tabela de preços de exemplo ainda não foi carregada.', { tipo: 'info' });
       }
     },
-    ...ligarAvancado(ctx),
+    ...(naNuvem ? ligarNuvem(ctx) : ligarAvancado(ctx)),
     ...doEspaco.acoes,
     'desligar-teste': (el) => desligarOTeste(el),
   });

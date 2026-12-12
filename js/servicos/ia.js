@@ -4,6 +4,11 @@
 // DENTRO DO CLAUDE (o app publicado como artefato do claude.ai) a página pode perguntar ao Claude, na conta de quem
 // está vendo, pela capacidade "sample" (window.claude.use('sample')). FORA DO CLAUDE (o link do GitHub) não existe
 // window.claude: tudo funciona como antes, pelas regras do app, e as leituras por foto continuam "simulação".
+// MODO SERVIDOR (o endereço do servidor do app preenchido; vazio, nada muda): com a pessoa dentro da conta e a IA do
+// servidor ligada, as mesmas funções perguntam à IA do servidor (/v1/ia/frase, /v1/ia/foto, /v1/ia/explicar), com a
+// permissão pedida uma vez no aparelho e a resposta conferida de novo pelas mesmas regras do app (ia-validar.js e,
+// na explicação, ia-sem-preco.js: as mesmas funções que o servidor usa). O que o servidor diz que é simulação
+// (a IA de demonstração) volta com simulado: true. A chave da IA fica só no servidor. Veja a seção "servidor do app".
 //
 // Regras deste módulo (decisão do dono, 06/12/2026):
 // - Só este arquivo fala com o Claude. A IA só ENTENDE; as contas ficam nas regras do app.
@@ -22,14 +27,15 @@
 // "Parar", que chama parar()); aoTerminar, quando acaba (com resposta, recusa ou parada). sinal: AbortSignal da tela
 // (sair da tela também para a pergunta). js/telas/ia-selo.js tem pronto: pensandoEm(elemento).
 
-import { diaLocal } from '../tempo.js';
+import { diaLocal, milissegundos } from '../tempo.js';
 import { diaDaSemana, NOMES_DOS_DIAS } from '../nucleo/datas.js';
 import {
   TEXTOS_DA_IA, filtrarTexto, nomesParaIA, lerRecusa, validarFrase, validarPedido, validarNota, validarComando, camposDosBlocos,
   validarExplicacao, filtrarDuvida,
-  LINHAS_MAXIMAS, ACOES_DA_FUNCAO, FORMATOS_DA_FUNCAO,
+  LINHAS_MAXIMAS, ACOES_DA_FUNCAO, FORMATOS_DA_FUNCAO, TEXTO_MAXIMO,
 } from '../nucleo/ia-validar.js';
 import { UNIDADES_DA_TELA, unidadeConhecida } from '../telas/compras/texto.js';
+import { PARTES_QUE_LIGAM } from '../comandos.js';
 
 export { TEXTOS_DA_IA };
 
@@ -85,16 +91,37 @@ function montarEstado(base) {
   return { ...e };
 }
 
+function estadoComoHoje() {
+  if (!descoberta) descoberta = descobrir();
+  return descoberta.then(montarEstado, () => montarEstado({ ligada: false, imagens: false, motivo: TEXTOS_DA_IA.semCapacidade }));
+}
+
 /**
  * A IA está ligada? Na primeira vez da visita pergunta à página (window.claude.use('sample'), só se window.claude
  * existir; isso não pergunta nada à pessoa: a permissão é pedida pelo Claude na primeira pergunta de verdade).
  * Fora do Claude: ligada false, "Este link usa as regras do app.". Depois de uma recusa que desliga, fica desligada
  * até a página recarregar, com o motivo ("Você não deixou o app usar a IA.").
- * @returns {Promise<{ligada: boolean, imagens: boolean, motivo: string}>} imagens: a IA lê foto aqui
+ * MODO SERVIDOR (endereço do servidor preenchido): com a pessoa dentro da conta e a IA do servidor ligada
+ * (GET /v1/status, guardado na visita só quando respondeu; espera no máximo TEMPOS_DO_SERVIDOR.estadoMs), a IA é a do
+ * servidor (ligada, lê foto). Sem conta, sem internet, sem resposta ou com a IA do servidor desligada: como hoje
+ * (Claude ou regras do app), com o motivo do servidor quando a IA fica desligada.
+ * @returns {Promise<{ligada: boolean, imagens: boolean, motivo: string, servidor?: true, simulada?: boolean}>}
+ *   imagens: a IA lê foto aqui; servidor: a IA é a do servidor do app; simulada: a IA do servidor é de demonstração
  */
-export function estado() {
-  if (!descoberta) descoberta = descobrir();
-  return descoberta.then(montarEstado, () => montarEstado({ ligada: false, imagens: false, motivo: TEXTOS_DA_IA.semCapacidade }));
+export async function estado() {
+  const doServidor = await estadoDoServidor();
+  if (doServidor && doServidor.servidor) {
+    // A IA de demonstração do servidor responde, mas com dados de exemplo: as leituras continuam "simulação".
+    simulado = !doServidor.ligada || doServidor.simulada === true;
+    ultimo = { ...doServidor };
+    return { ...doServidor };
+  }
+  const hoje = await estadoComoHoje();
+  if (doServidor && !hoje.ligada && doServidor.motivo) {
+    ultimo = { ...hoje, motivo: doServidor.motivo };
+    return { ...ultimo };
+  }
+  return hoje;
 }
 
 /**
@@ -103,6 +130,610 @@ export function estado() {
  */
 export function estadoAgora() {
   return ultimo ? { ...ultimo } : null;
+}
+
+// ───────────────────────── servidor do app (modo servidor) ─────────────────────────
+// Endereço do servidor VAZIO: nada desta parte roda e o app segue exatamente como hoje (nenhum pedido a mais).
+// Endereço PREENCHIDO (dados/instalacao.json, campo `servidor`): modo servidor.
+// O cliente do servidor é UM SÓ: js/servicos/auth.js (o endereço, a sessão, a renovação do token na fila
+// goi-servidor-renovar, GET /v1/status e a chamada com o Authorization; toda gravação ou remoção da sessão passa por
+// lá e avisa quem ouve auth.aoMudarServidor). Esta parte só traduz o que ele devolve para a IA e para
+// js/servicos/pagamentos.js, com o prazo de cada chamada (TEMPOS_DO_SERVIDOR): nenhuma chamada fica esperando para
+// sempre. Regras do dono: o token vai só no cabeçalho Authorization, nunca no endereço nem no registro; nenhuma senha
+// vai para o servidor.
+// Tudo aqui é carregado sob demanda (import()): o servidor de referência importa este arquivo no Node só pelos
+// textoPara*, e nada daqui roda lá.
+
+/** Tempos do modo servidor (pagamentos.js e a tela de Tijolos não têm número: vêm daqui). */
+export const TEMPOS_DO_SERVIDOR = Object.freeze({
+  /** De quanto em quanto tempo a tela de pagamento pergunta a situação da cobrança. */
+  consultaMs: 5 * 1000,
+  /** O prazo mínimo de cada uma dessas consultas (o prazo é de dois intervalos, entre este e chamadaMs). */
+  consultaMinimaMs: 1000,
+  /** Por quanto tempo, no máximo, a tela pergunta sozinha (depois, "Já paguei" pergunta de novo). */
+  maximoMs: 15 * 60 * 1000,
+  /** Prazo de uma chamada comum ao servidor (o mesmo de js/servicos/auth.js). */
+  chamadaMs: 20 * 1000,
+  /** Prazo de uma pergunta de texto à IA do servidor (o servidor espera a IA por até 20 s). */
+  iaTextoMs: 30 * 1000,
+  /** Prazo de uma leitura por foto (o servidor espera a IA por até 30 s). */
+  iaFotoMs: 45 * 1000,
+  /** Quanto o estado da IA espera o GET /v1/status antes de seguir sem a IA do servidor (a tela não fica parada). */
+  estadoMs: 4 * 1000,
+  /** Quanto a tela de Tijolos espera o saldo da conta antes de mostrar o saldo guardado neste aparelho. */
+  telaMs: 3 * 1000,
+});
+
+/** Tamanho máximo da foto que vai para a IA do servidor (o servidor recusa acima disto). */
+const FOTO_MAXIMA_NO_SERVIDOR = 2 * 1024 * 1024;
+/** Tipos de foto que a IA do servidor lê. */
+const FOTOS_DO_SERVIDOR = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
+/** Tamanho máximo da dúvida escrita que vai junto da explicação. */
+const DUVIDA_MAXIMA = 300;
+
+/** Textos da IA no modo servidor (simples, sem marca). */
+export const TEXTOS_DO_SERVIDOR = Object.freeze({
+  ligada: 'O app pergunta à IA do app só quando você toca.',
+  ligadaDeDemonstracao: 'A IA do app está em demonstração: as leituras trazem dados de exemplo. Confira tudo.',
+  semConta: 'Entre com o seu número para usar a IA do app.',
+  desligada: 'A IA do app está desligada agora. O app usa as regras.',
+  semInternet: 'Sem internet agora. O app usa as regras.',
+  semResposta: 'O servidor do app não respondeu agora. O app usa as regras.',
+  limite: 'A IA do app está com muitos pedidos agora. Tente de novo daqui a pouco.',
+  limiteDoDia: 'Você chegou ao limite de uso da IA por hoje. Amanhã ela volta.',
+  recusada: 'A IA não conseguiu responder isso. O app usa as regras.',
+  semTijolos: 'Faltam Tijolos do app para esta leitura.',
+  foraDaObra: 'Você não pode usar a IA nesta obra.',
+  emAnalise: 'A sua conta está em análise. Fale com o suporte.',
+  fotoDeOutroTipo: 'A IA lê só foto (JPG, PNG ou WEBP).',
+  explicacaoPadrao: 'Não consegui explicar isso agora. As opções estão na tela.',
+  permissaoTitulo: 'Usar a IA do app?',
+  // A foto vai inteira (só sem a localização): uma nota pode mostrar CPF, nome e endereço. O texto diz isso.
+  permissaoTexto: 'A IA ajuda a entender o que você escreveu, falou ou fotografou. Os textos vão para o servidor do app sem CPF, telefone, e-mail e nomes. A foto vai como está (sem a localização), só para a leitura, e não fica guardada. A IA só explica: as contas e as escolhas ficam com você.',
+  permissaoSim: 'Usar a IA',
+  permissaoNao: 'Agora não',
+});
+
+const CHAVE_DA_PERMISSAO = 'ia-servidor-permissao'; // "goi-ia-servidor-permissao": 'sim' depois que a pessoa deixou
+// "goi-ia-servidor-recusa": { ate } (data e hora). "Agora não" vale neste aparelho por DIAS_DA_RECUSA_DA_IA dias: o uso
+// que vem sozinho (a frase da barra e da calculadora) não pergunta de novo depois de recarregar; o toque num botão que
+// só existe com a IA (ler a foto, explicar uma opção) pergunta.
+const CHAVE_DA_RECUSA = 'ia-servidor-recusa';
+export const DIAS_DA_RECUSA_DA_IA = 7;
+
+let cliente = null; // ganchos de tela injetados (testes): pedirParaEntrar, perguntarPermissao
+let tempos = TEMPOS_DO_SERVIDOR;
+let recusouNestaVisita = false; // "Agora não" na permissão da IA do servidor: desligada até recarregar
+let iaDesligadaNestaVisita = false; // o servidor respondeu 'ia-desligada' no meio da visita
+const chavesDaFoto = new WeakMap(); // a mesma foto lida de novo vai com a mesma chave (o servidor não cobra duas vezes)
+
+/**
+ * Ganchos do modo servidor para os testes e a integração. Sem argumento (ou null), volta ao normal. Tudo é opcional:
+ * - pedirParaEntrar(momento): abre a tela de entrar ('comprar', 'acao-paga');
+ * - perguntarPermissao(): a permissão da IA do servidor (Promise<boolean>);
+ * - tempos: troca algum prazo de TEMPOS_DO_SERVIDOR (só nos testes);
+ * - auth: o próprio módulo js/servicos/auth.js, para os testes no Node (na página, este arquivo o carrega sozinho).
+ * O endereço e a sessão NÃO entram aqui: são os de js/servicos/auth.js (definirEnderecoDoServidor nos testes).
+ * @param {{pedirParaEntrar?: Function, perguntarPermissao?: Function, tempos?: object, auth?: object}|null} [o]
+ */
+export function ligarServidor(o = null) {
+  cliente = o && typeof o === 'object' ? { ...o } : null;
+  tempos = cliente && cliente.tempos && typeof cliente.tempos === 'object' ? Object.freeze({ ...TEMPOS_DO_SERVIDOR, ...cliente.tempos }) : TEMPOS_DO_SERVIDOR;
+  recusouNestaVisita = false;
+  iaDesligadaNestaVisita = false;
+  statusAtrasado = null;
+}
+
+/** O armazenamento do app (a permissão da IA fica em dados.local), carregado só quando precisa. */
+function guarda() {
+  return import('../dados.js');
+}
+
+let carregandoAuth = null;
+/**
+ * O cliente único do servidor (js/servicos/auth.js), carregado só quando precisa. Fora da página (no Node: o servidor
+ * de referência e os testes), só o que o teste ligou em ligarServidor({ auth }): carregar auth.js ali carregaria o
+ * armazenamento do app, que segura o processo aberto, só para saber que não há servidor.
+ */
+function clienteDoServidor() {
+  if (cliente && cliente.auth && typeof cliente.auth === 'object') return Promise.resolve(cliente.auth);
+  if (typeof document === 'undefined') return Promise.resolve(null);
+  if (!carregandoAuth) {
+    carregandoAuth = import('./auth.js').catch(() => {
+      carregandoAuth = null;
+      return null;
+    });
+  }
+  return carregandoAuth;
+}
+
+/** O endereço do servidor ('' = sem servidor: o app segue como hoje). O mesmo da entrada pelo número. */
+async function enderecoDoServidor() {
+  const auth = await clienteDoServidor();
+  if (!auth) return '';
+  try {
+    return (await auth.prepararServidor()) || '';
+  } catch {
+    return '';
+  }
+}
+
+/** O id da conta do servidor neste aparelho (a sessão é a de js/servicos/auth.js), ou null. */
+async function contaDaSessao() {
+  if (!(await enderecoDoServidor())) return null;
+  const auth = await clienteDoServidor();
+  try {
+    const s = auth ? auth.sessaoDoServidor() : null;
+    return s && typeof s.conta === 'string' && s.conta ? s.conta : null;
+  } catch {
+    return null;
+  }
+}
+
+function semRede() {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
+/** O que comPrazo devolve quando o prazo acaba antes da promessa. */
+const PASSOU_DO_PRAZO = Symbol('passou do prazo');
+
+/** A promessa, ou PASSOU_DO_PRAZO se ela não terminar em `ms` (a promessa segue; quem chama não espera mais). */
+function comPrazo(promessa, ms) {
+  let relogio = null;
+  const prazo = new Promise((resolver) => {
+    relogio = setTimeout(() => resolver(PASSOU_DO_PRAZO), ms);
+  });
+  return Promise.race([promessa, prazo]).finally(() => clearTimeout(relogio));
+}
+
+/** A falha de uma chamada, pelo motivo de js/servicos/auth.js (ErroDoServidor). */
+function falhaDaChamada(motivo, sinal) {
+  const base = { ok: false, status: 0, corpo: null, semInternet: false, semResposta: false };
+  if (motivo === 'cortada' || (sinal && sinal.aborted)) return { ...base, erro: 'cancelado' };
+  if (motivo === 'sessao-vencida') return { ...base, status: 401, erro: 'sem-conta' };
+  if (motivo === 'sem-rede') return { ...base, erro: 'sem-internet', semInternet: true };
+  // Sem resposta no prazo (ou o servidor fora do ar): ninguém fica esperando; quem chama mostra o que tem guardado.
+  if (motivo === 'fora-do-ar') return { ...base, erro: 'sem-resposta', semResposta: true };
+  if (motivo === 'sem-servidor') return { ...base, erro: 'sem-servidor' };
+  return { ...base, erro: 'servidor' };
+}
+
+/**
+ * Um pedido ao servidor do app, pelo cliente único (auth.chamarServidor: token só no Authorization, renovação uma vez,
+ * sessão revogada esquecida com aviso). Nunca lança e nunca espera mais que o prazo.
+ * @param {'GET'|'POST'} metodo
+ * @param {string} caminho começa com /v1/
+ * @param {{corpo?: object, sinal?: AbortSignal, semConta?: boolean, tempoMaximo?: number}} [o] semConta: rota aberta
+ *   (sem Authorization); tempoMaximo: o prazo (padrão TEMPOS_DO_SERVIDOR.chamadaMs)
+ * @returns {Promise<{ok: boolean, status: number, corpo: any, erro: string|null, semInternet: boolean, semResposta: boolean}>}
+ *   erro: o código da API ('tijolos', 'limite'...), 'sem-servidor', 'sem-conta', 'sem-internet', 'sem-resposta'
+ *   (o prazo acabou ou o servidor não respondeu) ou 'cancelado'
+ */
+async function pedirAoServidor(metodo, caminho, o = {}) {
+  const base = { ok: false, status: 0, corpo: null, semInternet: false, semResposta: false };
+  if (!(await enderecoDoServidor())) return { ...base, erro: 'sem-servidor' };
+  if (typeof caminho !== 'string' || !caminho.startsWith('/v1/')) return { ...base, erro: 'caminho' };
+  const auth = await clienteDoServidor();
+  if (!auth) return { ...base, erro: 'servidor' };
+  if (!o.semConta && !(await contaDaSessao())) return { ...base, erro: 'sem-conta' };
+  try {
+    const r = await auth.chamarServidor(caminho, {
+      metodo,
+      corpo: o.corpo,
+      semToken: o.semConta === true,
+      tempoMaximo: Number.isFinite(o.tempoMaximo) && o.tempoMaximo > 0 ? o.tempoMaximo : tempos.chamadaMs,
+      sinal: o.sinal,
+    });
+    const corpo = r.json === undefined ? null : r.json;
+    const erro = r.ok ? null : (corpo && typeof corpo.erro === 'string' ? corpo.erro : `http-${r.status}`);
+    return { ok: r.ok === true, status: r.status, corpo, erro, semInternet: false, semResposta: false };
+  } catch (e) {
+    if (e instanceof TypeError) return { ...base, erro: 'caminho' };
+    return falhaDaChamada(e && e.motivo, o.sinal);
+  }
+}
+
+/**
+ * Pede para a pessoa entrar com o número (acesso fácil: só quando precisa, como comprar ou uma ação paga).
+ * Com pedirParaEntrar injetado, chama ele. Senão abre a folha de entrar pelo número (js/telas/entrar.js); sem ela,
+ * avisa a página com o evento "goi-entrar" (cancelável, detail: { momento, voltar }) e, se ninguém cuidar dele, abre a
+ * tela "entrar".
+ * @param {'comprar'|'acao-paga'|'guardar'|'outro-aparelho'|'convidar'} [momento]
+ * @param {{direto?: boolean}} [o] direto: a pessoa já tocou em "Entrar com o número" (a folha começa no número)
+ * @returns {Promise<boolean>} true quando a pessoa entrou (com a folha) ou a tela de entrar foi aberta
+ */
+async function pedirParaEntrar(momento = 'comprar', o = {}) {
+  if (cliente && typeof cliente.pedirParaEntrar === 'function') return Boolean(await cliente.pedirParaEntrar(momento, o));
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function' || typeof CustomEvent !== 'function') return false;
+  // A folha de entrar pelo número (js/telas/entrar.js), por cima da tela: devolve true quando a pessoa entrou.
+  try {
+    const entrar = await import('../telas/entrar.js');
+    if (typeof entrar.pedirParaEntrar === 'function') return Boolean(await entrar.pedirParaEntrar(momento, o));
+  } catch { /* sem a folha: avisa a página */ }
+  const voltar = typeof location !== 'undefined' ? String(location.hash || '').replace(/^#/, '') : '';
+  const ninguemCuidou = window.dispatchEvent(new CustomEvent('goi-entrar', { cancelable: true, detail: { momento, voltar } }));
+  if (ninguemCuidou && typeof location !== 'undefined') location.hash = '#entrar';
+  return true;
+}
+
+// O GET /v1/status que passou do prazo e ainda não voltou: enquanto ele não volta, ninguém espera por ele de novo (as
+// telas seguem na hora sem a IA do servidor). Quando ele volta (ou desiste, no prazo de auth.js), a próxima vez pergunta.
+let statusAtrasado = null;
+
+/**
+ * GET /v1/status pelo cliente único (auth.statusDoServidor: guardado só quando deu certo; sem resposta, pergunta de
+ * novo na próxima vez). Espera no máximo `ms`; null sem resposta.
+ */
+async function statusDoServidor(ms = tempos.chamadaMs) {
+  if (!(await enderecoDoServidor())) return null;
+  if (statusAtrasado) return null;
+  const auth = await clienteDoServidor();
+  if (!auth || typeof auth.statusDoServidor !== 'function') return null;
+  try {
+    const pedido = Promise.resolve(auth.statusDoServidor());
+    const s = await comPrazo(pedido, ms);
+    if (s === PASSOU_DO_PRAZO) {
+      const este = pedido.catch(() => null).finally(() => {
+        if (statusAtrasado === este) statusAtrasado = null;
+      });
+      statusAtrasado = este;
+      return null;
+    }
+    return s && typeof s === 'object' ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * O que o servidor diz que está em simulação (GET /v1/status, simulacao: { envioDeCodigo, pagamento, ia }).
+ * Sem servidor: null. Sem resposta no prazo: { semResposta: true } (quem chama decide; o selo fica como estava).
+ * @returns {Promise<{envioDeCodigo: boolean, pagamento: boolean, ia: boolean}|{semResposta: true}|null>}
+ */
+async function simulacaoDoServidor(ms = tempos.estadoMs) {
+  if (!(await enderecoDoServidor())) return null;
+  const s = await statusDoServidor(ms);
+  if (!s) return { semResposta: true };
+  const sim = s.simulacao && typeof s.simulacao === 'object' ? s.simulacao : {};
+  // O que o servidor não disse conta como simulação (o selo só sai quando ele diz que é de verdade).
+  return { envioDeCodigo: sim.envioDeCodigo !== false, pagamento: sim.pagamento !== false, ia: sim.ia !== false };
+}
+
+/**
+ * O cliente do servidor do app, para os outros serviços (js/servicos/pagamentos.js). Sem servidor, tudo responde
+ * "sem-servidor" sem fazer pedido nenhum. O token nunca sai de js/servicos/auth.js.
+ */
+export const servidor = Object.freeze({
+  /** @returns {Promise<string>} a origem do servidor, ou '' sem servidor */
+  endereco: enderecoDoServidor,
+  /** @returns {Promise<boolean>} o modo servidor está ligado */
+  ligado: async () => Boolean(await enderecoDoServidor()),
+  /**
+   * @returns {Promise<{conta: string, entrouEm: string|null}|null>} a sessão guardada: só o id da conta do servidor e
+   *   quando a pessoa entrou neste aparelho (nunca o token)
+   */
+  sessao: async () => {
+    const conta = await contaDaSessao();
+    if (!conta) return null;
+    const auth = await clienteDoServidor();
+    let entrouEm = null;
+    try {
+      const s = auth ? auth.sessaoDoServidor() : null;
+      entrouEm = s && typeof s.entrouEm === 'string' && s.entrouEm ? s.entrouEm : null;
+    } catch { /* sem a hora de entrada: a tela mostra todo o histórico do aparelho */ }
+    return { conta, entrouEm };
+  },
+  pedir: pedirAoServidor,
+  pedirParaEntrar,
+  simulacao: simulacaoDoServidor,
+  /** Os tempos de agora (TEMPOS_DO_SERVIDOR, ou os dos testes). */
+  get tempos() {
+    return tempos;
+  },
+});
+
+/**
+ * O estado da IA no modo servidor. null sem servidor (o app segue como hoje).
+ * { servidor: true, ligada, imagens, simulada, motivo }: a IA é a do servidor (simulada: o servidor disse que a IA
+ * dele é de demonstração). { motivo }: segue como hoje, com este motivo quando a IA fica desligada.
+ * Espera o GET /v1/status no máximo TEMPOS_DO_SERVIDOR.estadoMs: as telas que desenham com o estado não ficam paradas.
+ */
+async function estadoDoServidor() {
+  if (!(await enderecoDoServidor())) return null;
+  if (recusouNestaVisita) return { servidor: true, ligada: false, imagens: false, motivo: TEXTOS_DA_IA.naoDeixou };
+  if (!(await contaDaSessao())) return { motivo: TEXTOS_DO_SERVIDOR.semConta };
+  if (iaDesligadaNestaVisita) return { motivo: TEXTOS_DO_SERVIDOR.desligada };
+  const status = await statusDoServidor(tempos.estadoMs);
+  if (!status) return { motivo: semRede() ? TEXTOS_DO_SERVIDOR.semInternet : TEXTOS_DO_SERVIDOR.semResposta };
+  if (status.ia !== true) return { motivo: TEXTOS_DO_SERVIDOR.desligada };
+  const simulada = !(status.simulacao && status.simulacao.ia === false);
+  return {
+    servidor: true, ligada: true, imagens: true, simulada, motivo: simulada ? TEXTOS_DO_SERVIDOR.ligadaDeDemonstracao : TEXTOS_DO_SERVIDOR.ligada,
+  };
+}
+
+/** Esta pergunta vai para a IA do servidor? (modo servidor, com conta e com a IA do servidor ligada) */
+async function usarServidor() {
+  const e = await estadoDoServidor();
+  return Boolean(e && e.servidor && e.ligada);
+}
+
+/** O "Agora não" guardado ainda vale? ({ ate } no futuro, pelo relógio do app) */
+function recusaValendo(r) {
+  const ate = r && typeof r === 'object' && typeof r.ate === 'string' ? Date.parse(r.ate) : NaN;
+  return Number.isFinite(ate) && milissegundos() < ate;
+}
+
+/**
+ * A permissão da IA do servidor: perguntada uma vez por aparelho, no primeiro uso (nunca ao abrir a tela).
+ * "Agora não" desliga a IA do servidor até a página recarregar e fica guardado por DIAS_DA_RECUSA_DA_IA dias: nesse
+ * tempo, o uso que vem sozinho não pergunta de novo (o app segue com as regras); só o toque numa ação que só existe
+ * com a IA (soComIA: ler a foto, explicar) pergunta outra vez.
+ * @param {{soComIA?: boolean}} [o]
+ */
+async function permissaoDaIA(o = {}) {
+  if (recusouNestaVisita) return false;
+  let dados = null;
+  try {
+    dados = await guarda();
+    if (dados.local.ler(CHAVE_DA_PERMISSAO) === 'sim') return true;
+    if (o.soComIA !== true && recusaValendo(dados.local.ler(CHAVE_DA_RECUSA))) return false;
+  } catch {
+    dados = null;
+  }
+  let sim = false;
+  try {
+    if (cliente && typeof cliente.perguntarPermissao === 'function') sim = (await cliente.perguntarPermissao()) === true;
+    else if (typeof document !== 'undefined') {
+      const ui = await import('../ui.js');
+      sim = await ui.confirmar({
+        titulo: TEXTOS_DO_SERVIDOR.permissaoTitulo, texto: TEXTOS_DO_SERVIDOR.permissaoTexto, sim: TEXTOS_DO_SERVIDOR.permissaoSim, nao: TEXTOS_DO_SERVIDOR.permissaoNao,
+      });
+    }
+  } catch {
+    sim = false;
+  }
+  if (sim) {
+    if (dados) {
+      dados.local.gravar(CHAVE_DA_PERMISSAO, 'sim');
+      dados.local.apagar(CHAVE_DA_RECUSA);
+    }
+    return true;
+  }
+  recusouNestaVisita = true;
+  if (dados) dados.local.gravar(CHAVE_DA_RECUSA, { ate: new Date(milissegundos() + DIAS_DA_RECUSA_DA_IA * 24 * 60 * 60 * 1000).toISOString() });
+  simulado = true;
+  ultimo = { ligada: false, imagens: false, motivo: TEXTOS_DA_IA.naoDeixou };
+  return false;
+}
+
+const FORA_DA_OBRA = Object.freeze(['nao-encontrado', 'fora-da-obra', 'papel', 'obra-apagada', 'obra-fechada']);
+
+/** A falha que a tela recebe, pelo código da API. */
+function falhaDoServidor(r) {
+  const corpo = r.corpo && typeof r.corpo === 'object' ? r.corpo : {};
+  const devolvidos = corpo.tijolosDevolvidos === true ? { tijolosDevolvidos: true } : {};
+  if (r.erro === 'cancelado') return falha('', 'cancelled', { cancelado: true });
+  if (r.semInternet) return falha(TEXTOS_DO_SERVIDOR.semInternet, 'sem-internet', { tentarDepois: true });
+  if (r.semResposta) return falha(TEXTOS_DO_SERVIDOR.semResposta, 'sem-resposta', { tentarDepois: true });
+  if (r.erro === 'sem-conta') return falha(TEXTOS_DO_SERVIDOR.semConta, 'sem-conta');
+  if (r.erro === 'ia-desligada') {
+    iaDesligadaNestaVisita = true;
+    simulado = true;
+    return falha(TEXTOS_DO_SERVIDOR.desligada, 'ia-desligada', { desligada: true });
+  }
+  if (r.erro === 'limite') return falha(TEXTOS_DO_SERVIDOR.limite, 'limite', { tentarDepois: true });
+  if (r.erro === 'limite-da-ia') return falha(TEXTOS_DO_SERVIDOR.limiteDoDia, 'limite-da-ia', { tentarDepois: true });
+  if (r.erro === 'resposta-recusada') return falha(TEXTOS_DO_SERVIDOR.recusada, 'resposta-recusada', { tentarDepois: true, ...devolvidos });
+  if (r.erro === 'ia-falhou') return falha(TEXTOS_DA_IA.semResposta, 'ia-falhou', { tentarDepois: true, ...devolvidos });
+  if (r.erro === 'tijolos' || r.erro === 'primeira-compra') {
+    // O que o servidor mandou para a folha de trava (custo, falta, limite, título): só números e o título, como texto.
+    const trava = { motivo: r.erro };
+    for (const k of ['custo', 'falta']) if (Number.isInteger(corpo[k]) && corpo[k] >= 0) trava[k] = corpo[k];
+    if (corpo.limite === true) trava.limite = true;
+    if (typeof corpo.titulo === 'string') trava.titulo = corpo.titulo.slice(0, 120);
+    return falha(TEXTOS_DO_SERVIDOR.semTijolos, 'tijolos', { semTijolos: true, trava });
+  }
+  if (r.erro === 'imagem-invalida') return falha(TEXTOS_DO_SERVIDOR.fotoDeOutroTipo, 'foto');
+  if (r.erro === 'conta-em-analise') return falha(TEXTOS_DO_SERVIDOR.emAnalise, 'conta-em-analise');
+  if (FORA_DA_OBRA.includes(r.erro)) return falha(TEXTOS_DO_SERVIDOR.foraDaObra, r.erro);
+  return falha(TEXTOS_DA_IA.defeito, 'servidor', { tentarDepois: true });
+}
+
+/**
+ * UMA pergunta à IA do servidor, com o mesmo "Pensando..."/"Parar" e a mesma trava "uma por vez" da pergunta ao
+ * Claude. Antes da primeira pergunta do aparelho, pede a permissão. Devolve o JSON (ainda não conferido pelo app).
+ */
+async function perguntarAoServidor(caminho, corpo, opcoes = {}) {
+  if (ocupada) return falha(TEXTOS_DA_IA.ocupada, 'ocupada', { tentarDepois: true });
+  const externo = opcoes.sinal && typeof opcoes.sinal.addEventListener === 'function' ? opcoes.sinal : null;
+  if (externo && externo.aborted) return falha('', 'cancelled', { cancelado: true });
+  ocupada = true;
+  const controle = new AbortController();
+  const parar = () => controle.abort();
+  if (externo) externo.addEventListener('abort', parar, { once: true });
+  let comecou = false;
+  try {
+    if (!(await permissaoDaIA({ soComIA: opcoes.soComIA === true }))) return falha(TEXTOS_DA_IA.naoDeixou, 'not_granted', { desligada: true });
+    comecou = true;
+    try {
+      if (typeof opcoes.aoComecar === 'function') opcoes.aoComecar({ parar });
+    } catch { /* o "Pensando..." é da tela */ }
+    const prazo = Number.isFinite(opcoes.prazoMs) && opcoes.prazoMs > 0 ? opcoes.prazoMs : tempos.iaTextoMs;
+    const r = await pedirAoServidor('POST', caminho, { corpo, sinal: controle.signal, tempoMaximo: prazo });
+    if (controle.signal.aborted) return falha('', 'cancelled', { cancelado: true });
+    if (!r.ok) return falhaDoServidor(r);
+    if (!r.corpo || typeof r.corpo !== 'object' || Array.isArray(r.corpo)) return falha(TEXTOS_DA_IA.foraDoFormato, 'resposta-invalida', { tentarDepois: true });
+    return { ok: true, valor: r.corpo };
+  } finally {
+    ocupada = false;
+    if (externo) externo.removeEventListener('abort', parar);
+    if (comecou) {
+      try {
+        if (typeof opcoes.aoTerminar === 'function') opcoes.aoTerminar();
+      } catch { /* o "Pensando..." é da tela */ }
+    }
+  }
+}
+
+/** Id de obra que o servidor aceita, ou null. */
+function obraDoServidor(obra) {
+  return typeof obra === 'string' && /^[a-z0-9][a-z0-9-]{0,79}$/.test(obra) ? obra : null;
+}
+
+/**
+ * A obra da leitura: a que a tela mandou (opcoes.obra) ou, sem ela, a da tela aberta (#obra-<id>-...). As leituras
+ * por foto e o pedido de material só vão para o servidor com a obra (ele busca os nomes da lista dela).
+ */
+function obraDaLeitura(opcoes) {
+  const mandada = obraDoServidor(opcoes && opcoes.obra);
+  if (mandada) return mandada;
+  const rota = typeof location !== 'undefined' ? /^#obra-([a-z0-9]+)(?:-|$)/.exec(String(location.hash || '')) : null;
+  return rota ? obraDoServidor(rota[1]) : null;
+}
+
+/** Chave sorteada (o servidor aceita 8 a 64 letras, números, _ e -). */
+function chaveSorteada() {
+  const bytes = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** A chave da leitura desta foto: a mesma foto (o mesmo arquivo) vai sempre com a mesma chave. */
+function chaveDaFoto(arquivo) {
+  if (!chavesDaFoto.has(arquivo)) chavesDaFoto.set(arquivo, chaveSorteada());
+  return chavesDaFoto.get(arquivo);
+}
+
+async function paraBase64(arquivo) {
+  const bytes = new Uint8Array(await arquivo.arrayBuffer());
+  let texto = '';
+  const pedaco = 0x8000;
+  for (let i = 0; i < bytes.length; i += pedaco) texto += String.fromCharCode(...bytes.subarray(i, i + pedaco));
+  return btoa(texto);
+}
+
+/** A foto pode ir para a IA do servidor? '' quando pode. */
+function conferirFotoDoServidor(arquivo) {
+  if (typeof Blob === 'undefined' || !(arquivo instanceof Blob)) return TEXTOS_DA_IA.semFoto;
+  if (!FOTOS_DO_SERVIDOR.includes(String(arquivo.type).toLowerCase())) return TEXTOS_DO_SERVIDOR.fotoDeOutroTipo;
+  if (arquivo.size > FOTO_MAXIMA_NO_SERVIDOR) return TEXTOS_DA_IA.fotoGrande;
+  return '';
+}
+
+/** O que o servidor cobrou pela leitura ({ custo, saldo? }), só com números inteiros. */
+function tijolosDaLeitura(t) {
+  if (!t || typeof t !== 'object' || !Number.isInteger(t.custo) || t.custo < 0) return null;
+  return Number.isInteger(t.saldo) ? { custo: t.custo, saldo: t.saldo } : { custo: t.custo };
+}
+
+/** Lê a foto pela IA do servidor (POST /v1/ia/foto). O servidor cobra a leitura e devolve quando ela falha. */
+async function fotoNoServidor(tipo, arquivo, opcoes) {
+  const corpo = {
+    tipo,
+    imagem: await paraBase64(arquivo),
+    tipoDaImagem: String(arquivo.type).toLowerCase(),
+    obra: obraDoServidor(opcoes.obra),
+    chave: chaveDaFoto(arquivo),
+  };
+  if (Number.isInteger(opcoes.custoAceito) && opcoes.custoAceito >= 0) corpo.custoAceito = opcoes.custoAceito;
+  // Ler a foto só existe com a IA: com o "Agora não" guardado, o toque pergunta de novo.
+  return perguntarAoServidor('/v1/ia/foto', corpo, { ...opcoes, prazoMs: tempos.iaFotoMs, soComIA: true });
+}
+
+/**
+ * A frase da obra que voltou do servidor, conferida de novo pelo app (validarFrase), como se fosse a resposta da IA:
+ * o servidor já conferiu, mas o app confere de novo com as regras dele.
+ */
+function fraseDoServidor(resposta, lista, original, mandada, opcoes) {
+  const e = resposta && typeof resposta === 'object' ? resposta.entendido : null;
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return { ok: false, aviso: TEXTOS_DA_IA.foraDoFormato };
+  const fora = new Set(['tipo', 'terreno', 'construcao', 'semMarca', 'presumido', 'padrao', 'material', 'lazer']);
+  const campos = {};
+  for (const [k, v] of Object.entries(e)) if (!fora.has(k)) campos[k] = v;
+  const bruta = {
+    tipo: e.tipo ?? null,
+    terreno: e.terreno ?? null,
+    construcao: e.construcao ?? null,
+    semMarca: e.semMarca ?? null,
+    campos,
+    padrao: e.padrao ?? null,
+    ...(e.lazer ? { lazer: e.lazer } : {}),
+  };
+  return validarFrase(bruta, { frase: original, fraseMandada: mandada, modelos: lista, composicoes: opcoes.composicoes, lazer: opcoes.lazer || null });
+}
+
+/**
+ * O pedido de material (escrito, falado ou da foto) que voltou do servidor, conferido de novo pelo app, linha por linha
+ * (validarPedido). Quantidade que o servidor deixou vazia (não estava no texto) continua vazia.
+ */
+function pedidoDoServidor(resposta, texto) {
+  const r = resposta && typeof resposta === 'object' ? resposta : {};
+  const contexto = { hoje: diaLocal(), unidades: UNIDADES_DA_TELA, normalizarUnidade: unidadeConhecida };
+  const recebidas = Array.isArray(r.linhas) ? r.linhas : [];
+  const linhas = [];
+  for (const l of recebidas.slice(0, LINHAS_MAXIMAS)) {
+    const semQuantidade = Boolean(l && typeof l === 'object' && l.quantidade === null);
+    const v = validarPedido({ linhas: [semQuantidade ? { ...l, quantidade: 1 } : l] }, { ...contexto, ...(texto && !semQuantidade ? { texto } : {}) });
+    if (v.ok) linhas.push(semQuantidade ? { ...v.linhas[0], quantidade: null } : v.linhas[0]);
+  }
+  if (!linhas.length) return { ok: false, linhas: [], dia: null, urgente: false, aviso: TEXTOS_DA_IA.semMaterial };
+  const conferidas = linhas.map((l) => (l.quantidade === null ? { ...l, quantidade: 1 } : l));
+  const v = validarPedido({ linhas: conferidas, dia: r.dia, urgente: r.urgente }, contexto);
+  let aviso = '';
+  if (recebidas.length > linhas.length) aviso = TEXTOS_DA_IA.linhasDescartadas;
+  else if (r.aviso === TEXTOS_DA_IA.linhasCortadas) aviso = TEXTOS_DA_IA.linhasCortadas;
+  return { ok: true, linhas, dia: v.dia, urgente: v.urgente, aviso };
+}
+
+/**
+ * Explica um assunto do app pela IA do servidor (POST /v1/ia/explicar). A IA explica, não sugere, não dá preço. Vai só
+ * o id do assunto e os ids das opções (de dados/); o servidor monta o resto. Só no modo servidor, com conta: sem isso,
+ * devolve a IA desligada (como hoje: fora do assistente o app não tinha explicação pela IA).
+ * @param {string} assunto ex.: 'padrao', 'tipo/casa-terrea', 'campo/casa-terrea/quartos', 'detalhe/<tipo>/<pergunta>'
+ * @param {{opcoes?: string[], obra?: string, duvida?: string, padrao?: string, pessoas?: string[],
+ *   aoComecar?: Function, aoTerminar?: Function, sinal?: AbortSignal}} [opcoes]
+ * @returns {Promise<{ok: true, texto: string, padrao: boolean, simulado: boolean, opcao?: string|null, aviso: ''}
+ *   | {ok: false, texto: '', aviso: string, codigo: string, cancelado: boolean, desligada: boolean, tentarDepois: boolean}>}
+ *   texto: sempre texto (a tela mostra como texto, nunca como HTML); padrao: saiu o texto padrão (a explicação que veio
+ *   tinha preço, sugestão, norma, pessoa ou marcação: js/nucleo/ia-sem-preco.js, a mesma conferência do servidor);
+ *   simulado: o servidor disse que a IA dele é de demonstração
+ */
+export async function explicar(assunto, opcoes = {}) {
+  if (!(await usarServidor())) {
+    const e = await estado();
+    return { texto: '', ...falha(e.motivo, 'desligada', { desligada: true }) };
+  }
+  const corpo = { assunto: String(assunto ?? '') };
+  if (Array.isArray(opcoes.opcoes)) corpo.opcoes = opcoes.opcoes.map(String);
+  const obra = obraDoServidor(opcoes.obra);
+  if (obra) corpo.obra = obra;
+  if (typeof opcoes.duvida === 'string' && opcoes.duvida.trim()) corpo.duvida = filtrarTexto(opcoes.duvida.trim(), opcoes.pessoas).slice(0, DUVIDA_MAXIMA);
+  if (typeof opcoes.padrao === 'string') corpo.padrao = opcoes.padrao;
+  // Explicar só existe com a IA: com o "Agora não" guardado, o toque pergunta de novo.
+  const r = await perguntarAoServidor('/v1/ia/explicar', corpo, { ...opcoes, soComIA: true });
+  if (!r.ok) return { texto: '', ...r };
+  // A conferência do app é a MESMA do servidor (js/nucleo/ia-sem-preco.js, conferirExplicacao): sem marcação, sem
+  // preço (nem sem moeda: "sai a 90 o metro"), sem recomendação ("recomendo", "escolha o alto"), sem lei e sem dado de
+  // pessoa. Não passou: o texto padrão. Carregada só aqui (só no modo servidor, com internet).
+  let passou = false;
+  let bruto = '';
+  try {
+    const { conferirExplicacao } = await import('../nucleo/ia-sem-preco.js');
+    const v = conferirExplicacao(r.valor.texto);
+    passou = v.ok === true;
+    bruto = passou ? v.texto : '';
+  } catch {
+    passou = false;
+  }
+  const saida = {
+    ok: true, texto: passou ? bruto : TEXTOS_DO_SERVIDOR.explicacaoPadrao, padrao: !passou || r.valor.padrao === true, aviso: '', simulado: r.valor.simulado === true,
+  };
+  if (Object.hasOwn(r.valor, 'opcao')) {
+    const ids = Array.isArray(opcoes.opcoes) ? opcoes.opcoes.map(String) : [];
+    saida.opcao = passou && typeof r.valor.opcao === 'string' && ids.includes(r.valor.opcao) ? r.valor.opcao : null;
+  }
+  return saida;
 }
 
 // ───────────────────────── a pergunta ao Claude ─────────────────────────
@@ -117,7 +748,7 @@ function falha(aviso, codigo, extra = {}) {
  * @param {{modelTier: 'quick'|'default', imagens?: Blob[], nome: string, opcoes?: object}} o
  */
 async function perguntar(texto, { modelTier, imagens, nome, opcoes = {} }) {
-  const e = await estado();
+  const e = await estadoComoHoje();
   if (!e.ligada || !amostra) return falha(e.motivo, 'desligada', { desligada: true });
   if (imagens && !e.imagens) return falha(TEXTOS_DA_IA.semFotos, 'sem-fotos');
   if (ocupada) return falha(TEXTOS_DA_IA.ocupada, 'ocupada', { tentarDepois: true });
@@ -293,6 +924,18 @@ const FUNCOES_MAXIMAS = 120;
 const OBRAS_MAXIMAS = 50;
 
 /** As funções que vão para a IA: só chave, nome e ações conhecidas (a lista FECHADA do papel de quem pergunta). */
+/**
+ * As partes que só existem ligadas (o Prumo, o crédito e as autorizações: PARTES_QUE_LIGAM de js/comandos.js) que estão
+ * na lista desta pergunta. No modo servidor vão no corpo (`partes`): o servidor só põe no índice dele a parte que o app
+ * tem ligada E que vale para a conta. Só as ligadas vão (nenhuma: o campo nem vai).
+ * @returns {{prumo?: true, credito?: true, autorizacoes?: true}|null}
+ */
+export function partesDaLista(funcoes) {
+  const chaves = new Set((Array.isArray(funcoes) ? funcoes : []).map((f) => f && f.chave));
+  const ligadas = PARTES_QUE_LIGAM.filter((p) => chaves.has(p));
+  return ligadas.length ? Object.fromEntries(ligadas.map((p) => [p, true])) : null;
+}
+
 function funcoesParaIA(funcoes) {
   const vistas = new Set();
   const saida = [];
@@ -373,6 +1016,25 @@ export async function entenderComando(texto, opcoes = {}) {
     .slice(0, OBRAS_MAXIMAS)
     .map((o) => ({ id: o.id, nome: o.nome, mandado: emLinhaSo(filtrarTexto(o.nome.replace(/\s+/g, ' ').trim(), opcoes.pessoas)).slice(0, 80) || 'Obra' }));
   const nomes = obras.map((o) => o.mandado);
+  if (await usarServidor()) {
+    // Modo servidor: vai só o texto (a obra aberta e as partes ligadas na lista, se houver); o servidor monta a lista de
+    // funções e de obras da conta. A resposta passa de novo pela conferência do app, com a lista FECHADA do papel de
+    // quem pergunta.
+    const corpo = { tipo: 'comando', texto: mandado };
+    const aberta = obraDoServidor(opcoes.obra);
+    if (aberta) corpo.obra = aberta;
+    const partes = partesDaLista(funcoes);
+    if (partes) corpo.partes = partes;
+    const rs = await perguntarAoServidor('/v1/ia/frase', corpo, opcoes);
+    if (!rs.ok) return { ...nada, ...rs };
+    const lida = rs.valor.resposta && typeof rs.valor.resposta === 'object' ? rs.valor.resposta : {};
+    const posicao = lida.obra && typeof lida.obra.id === 'string' ? obras.findIndex((o) => o.id === lida.obra.id) : -1;
+    const bruta = { chave: lida.chave ?? null, obra: posicao >= 0 ? nomes[posicao] : null, acao: lida.acao ?? 'abrir', formato: lida.formato ?? null, numero: lida.numero ?? null };
+    const vs = validarComando(bruta, { funcoes, obras: nomes, numeros: numeros.map((n) => n.chave) });
+    if (!vs.ok) return { ...nada, ...falha(vs.aviso, 'resposta-invalida', { tentarDepois: true }) };
+    const obraLida = vs.obra === null ? null : { id: obras[vs.obra].id, nome: obras[vs.obra].nome };
+    return { ok: true, nenhum: vs.nenhum, chave: vs.chave, obra: obraLida, acao: vs.acao, formato: vs.formato, numero: vs.numero, aviso: '' };
+  }
   const r = await perguntar(textoParaComando(mandado, funcoes, nomes, numeros), { modelTier: 'quick', nome: 'comando', opcoes });
   if (!r.ok) return { ...nada, ...r };
   const v = validarComando(r.valor, { funcoes, obras: nomes, numeros: numeros.map((n) => n.chave) });
@@ -385,7 +1047,7 @@ export async function entenderComando(texto, opcoes = {}) {
 // ───────────────────────── "Tenho uma dúvida" no "Detalhar a obra" ─────────────────────────
 
 const OPCOES_MAXIMAS = 12;
-const DUVIDA_MAXIMA = 300;
+// DUVIDA_MAXIMA (300): a mesma constante de cima (a dúvida do "Explicar" pelo servidor).
 const NOMES_DOS_PADROES = Object.freeze({ economico: 'simples', medio: 'médio', alto: 'alto' });
 
 /** Texto do banco que vai para a IA: uma linha só, sem as marcas <dado>, cortado. */
@@ -533,6 +1195,15 @@ export async function entenderFrase(frase, modelos, opcoes = {}) {
   if (!original) return { entendido: null, ...falha(TEXTOS_DA_IA.semTexto, 'sem-texto') };
   if (!lista.length) return { entendido: null, ...falha(TEXTOS_DA_IA.semModelos, 'sem-modelos') };
   const mandada = filtrarTexto(original, opcoes.pessoas);
+  if (await usarServidor()) {
+    // Modo servidor: vai só a frase filtrada; o servidor monta o pedido com os modelos de dados/. O que volta passa de
+    // novo pela conferência do app (validarFrase), com a frase de quem escreveu.
+    const rs = await perguntarAoServidor('/v1/ia/frase', { tipo: 'obra', texto: mandada.slice(0, TEXTO_MAXIMO) }, opcoes);
+    if (!rs.ok) return { entendido: null, ...rs };
+    const vs = fraseDoServidor(rs.valor.resposta, lista, original, mandada, opcoes);
+    if (!vs.ok) return { entendido: null, ...falha(vs.aviso, 'resposta-invalida', { tentarDepois: true }) };
+    return { ok: true, entendido: vs.entendido, lido: vs.lido, descartados: vs.descartados, lidosPelaIA: vs.lidosPelaIA, aviso: vs.aviso };
+  }
   const r = await perguntar(textoParaFrase(mandada, lista, opcoes.lazer || null), { modelTier: 'quick', nome: 'frase', opcoes });
   if (!r.ok) return { entendido: null, ...r };
   const v = validarFrase(r.valor, { frase: original, fraseMandada: mandada, modelos: lista, composicoes: opcoes.composicoes, lazer: opcoes.lazer || null });
@@ -559,6 +1230,15 @@ function semPedido(r) {
 export async function entenderPedido(texto, nomesDaListaDaObra, opcoes = {}) {
   const mandado = filtrarTexto(String(texto ?? '').trim(), opcoes.pessoas);
   if (!mandado) return semPedido(falha(TEXTOS_DA_IA.semTexto, 'sem-texto'));
+  const obra = obraDaLeitura(opcoes);
+  if (obra && (await usarServidor())) {
+    // Modo servidor: vai o texto filtrado e a obra; o servidor busca os nomes da lista da obra.
+    const rs = await perguntarAoServidor('/v1/ia/frase', { tipo: 'pedido', texto: mandado.slice(0, TEXTO_MAXIMO), obra }, opcoes);
+    if (!rs.ok) return semPedido(rs);
+    const vs = pedidoDoServidor(rs.valor.resposta, mandado);
+    if (!vs.ok) return semPedido(falha(vs.aviso, 'resposta-invalida', { tentarDepois: true }));
+    return vs;
+  }
   const hoje = diaLocal();
   const nomes = nomesParaIA(nomesDaListaDaObra);
   const r = await perguntar(textoParaPedido(mandado, nomes, hoje), { modelTier: 'quick', nome: 'pedido', opcoes });
@@ -577,7 +1257,21 @@ export async function entenderPedido(texto, nomesDaListaDaObra, opcoes = {}) {
  * @param {{aoComecar?: Function, aoTerminar?: Function, sinal?: AbortSignal, deNovo?: boolean}} [opcoes]
  */
 export async function lerListaDaFoto(arquivo, nomesDaListaDaObra, opcoes = {}) {
-  const e = await estado();
+  const obra = obraDaLeitura(opcoes);
+  if (obra && (await usarServidor())) {
+    // Modo servidor: a foto vai para o servidor, que cobra a leitura (e devolve se ela falhar). O que volta passa de
+    // novo pela conferência do app, linha por linha.
+    const problema = conferirFotoDoServidor(arquivo);
+    if (problema) return semPedido(falha(problema, 'foto'));
+    const rs = await fotoNoServidor('lista', arquivo, { ...opcoes, obra });
+    if (!rs.ok) return semPedido(rs);
+    const tijolos = tijolosDaLeitura(rs.valor.tijolos);
+    const vs = pedidoDoServidor(rs.valor.resposta, null);
+    if (!vs.ok) return semPedido(falha(vs.aviso, 'resposta-invalida', { tentarDepois: true, cobradoNoServidor: true, tijolos }));
+    // simulado: o que o servidor disse (a IA de demonstração lê dados de exemplo: a tela marca "simulação").
+    return { ...vs, simulado: rs.valor.simulado === true, cobradoNoServidor: true, tijolos };
+  }
+  const e = (await usarServidor()) ? await estadoComoHoje() : await estado();
   if (!e.ligada) return semPedido(falha(e.motivo, 'desligada', { desligada: true }));
   if (!e.imagens) return semPedido(falha(TEXTOS_DA_IA.semFotos, 'sem-fotos'));
   const problema = conferirFoto(arquivo);
@@ -601,7 +1295,10 @@ function notaSemIA(aviso = TEXTOS_DA_IA.notaManual, extra = {}) {
  * SEM IA (fora do Claude, recusada ou sem arquivo): exatamente como antes, os campos vazios para a pessoa preencher
  * ({ok: false, simulado: true, campos, aviso: 'Preencha os dados da nota à mão.'}).
  * COM IA: número da nota (texto), CNPJ do emitente (14 algarismos), data 'AAAA-MM-DD' e valor total em centavos
- * inteiros, cada um conferido; o que não passa fica vazio. simulado false quando veio da IA. PDF não vai para a IA.
+ * inteiros, cada um conferido; o que não passa fica vazio. simulado false quando veio da IA de verdade; no modo
+ * servidor, simulado é o que o servidor disse (true com a IA de demonstração, que devolve uma nota de exemplo), e
+ * cobradoNoServidor: true diz que o servidor já cobrou (a porta das ações com custo não cobra de novo no aparelho).
+ * PDF não vai para a IA.
  * @param {Blob} [arquivo] a foto da nota
  * @param {{aoComecar?: Function, aoTerminar?: Function, sinal?: AbortSignal, deNovo?: boolean}} [opcoes]
  * @returns {Promise<{ok: boolean, simulado: boolean, campos: {numero: string, cnpj: string, data: string, valor: number|null},
@@ -609,7 +1306,25 @@ function notaSemIA(aviso = TEXTOS_DA_IA.notaManual, extra = {}) {
  */
 export async function lerNota(arquivo, opcoes = {}) {
   if (!arquivo) return notaSemIA();
-  const e = await estado();
+  const obra = obraDaLeitura(opcoes);
+  if (obra && (await usarServidor())) {
+    // Modo servidor: a foto vai para o servidor, que cobra a leitura (e devolve se ela falhar). O que volta passa de
+    // novo pela conferência do app (validarNota).
+    const problema = conferirFotoDoServidor(arquivo);
+    if (problema) return notaSemIA(`${problema} ${TEXTOS_DA_IA.notaManual}`);
+    const rs = await fotoNoServidor('nota', arquivo, { ...opcoes, obra });
+    if (!rs.ok) {
+      const aviso = rs.cancelado ? '' : `${rs.aviso} ${TEXTOS_DA_IA.notaManual}`.trim();
+      return notaSemIA(aviso, { codigo: rs.codigo, cancelado: rs.cancelado, desligada: rs.desligada, tentarDepois: rs.tentarDepois, ...(rs.semTijolos ? { semTijolos: true, trava: rs.trava } : {}) });
+    }
+    const tijolos = tijolosDaLeitura(rs.valor.tijolos);
+    const lida = rs.valor.resposta && typeof rs.valor.resposta === 'object' && rs.valor.resposta.campos && typeof rs.valor.resposta.campos === 'object' ? rs.valor.resposta.campos : {};
+    const vs = validarNota({ numero: lida.numero, cnpj: lida.cnpj, data: lida.data, valorCentavos: lida.valor }, { hoje: diaLocal() });
+    if (!vs.ok) return notaSemIA(`${vs.aviso} ${TEXTOS_DA_IA.notaManual}`, { codigo: 'resposta-invalida', tentarDepois: true, cobradoNoServidor: true, tijolos });
+    // simulado: o que o servidor disse (a IA de demonstração devolve uma nota de exemplo).
+    return { ok: true, simulado: rs.valor.simulado === true, campos: vs.campos, lidos: vs.lidos, aviso: vs.aviso, cobradoNoServidor: true, tijolos };
+  }
+  const e = (await usarServidor()) ? await estadoComoHoje() : await estado();
   if (!e.ligada) return notaSemIA();
   if (!e.imagens) return notaSemIA(`${TEXTOS_DA_IA.semFotos} ${TEXTOS_DA_IA.notaManual}`);
   const problema = conferirFoto(arquivo);

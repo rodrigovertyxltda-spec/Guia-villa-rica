@@ -1456,3 +1456,78 @@ export function juntarPerfis(a, b, { perguntas } = {}) {
   p.conferidoEm = conferidos[0] || null;
   return p;
 }
+
+// ───────────────────────── o perfil na nuvem (docs/servidor-api.md, seções 2.3 e 6.5) ─────────────────────────
+
+/**
+ * Os campos do perfil que vão para a nuvem e o nome de cada um lá: só estes 6. O celular é da conta e nunca vai por
+ * aqui; CPF, endereço, e-mail e data de nascimento nem existem no perfil.
+ */
+export const CAMPOS_NA_NUVEM = Object.freeze({ nome: 'nome', uf: 'estado', cidade: 'cidade', objetivo: 'objetivo', atuacao: 'papelNaObra', oficio: 'oficio' });
+
+/** A origem de um campo na nuvem: o que a pessoa disse (ou aceitou numa sugestão) é resposta; o resto, dedução. */
+const origemNaNuvem = (registro) => (informado(registro) ? 'resposta' : 'deducao');
+
+// Uma dedução que chega da nuvem não diz de onde veio: entra com o menor peso (não troca o que este aparelho viu numa
+// obra de verdade). Estado, cidade e papel deduzidos só valem depois de uma sugestão aceita, e aí já são resposta.
+const DEDUCAO_DA_NUVEM = Object.freeze({ nome: 'equipe', objetivo: 'calculadora' });
+
+/**
+ * O que o perfil deste aparelho manda para a nuvem (auth.enviarPerfil): `{ estado: { valor, origem, em }, … }`, com
+ * os nomes de lá. Com `antes`, só o que mudou desde ele; sem, tudo o que o perfil tem. O nome não vai por aqui: é o
+ * da conta (auth.mudarNomeDaConta e o envio da entrada mandam, com a data em que foi escrito).
+ * @param {object} perfil `contas.perfil`
+ * @param {{antes?: object|null, agora?: string, perguntas?: object}} [o] agora: a data de um campo que não tem a dele
+ * @returns {Record<string, {valor: string, origem: 'resposta'|'deducao', em: string}>}
+ */
+export function paraANuvem(perfil, { antes = null, agora = null, perguntas } = {}) {
+  const json = regras(perguntas);
+  const p = limparPerfil(perfil, { perguntas: json });
+  const a = antes ? limparPerfil(antes, { perguntas: json }) : null;
+  const saida = {};
+  for (const [campo, la] of Object.entries(CAMPOS_NA_NUVEM)) {
+    if (campo === 'nome') continue;
+    const r = p.campos[campo];
+    if (!r) continue;
+    const origem = origemNaNuvem(r);
+    const ra = a ? a.campos[campo] : null;
+    if (ra && ra.valor === r.valor && origemNaNuvem(ra) === origem && ra.quando === r.quando) continue;
+    const em = instante(r.quando) || instante(agora);
+    if (em) saida[la] = { valor: r.valor, origem, em };
+  }
+  return saida;
+}
+
+/**
+ * O perfil deste aparelho com o que veio da nuvem (o `perfil` de `POST /v1/perfil`), campo a campo pelas regras de
+ * juntarPerfis: o que a pessoa já respondeu em outro aparelho entra aqui, e o app não pergunta de novo. Valor que o
+ * app não entende fica de fora. "Tirar" e "Agora não" deste aparelho, feitos depois do valor da nuvem, continuam
+ * valendo (o campo não volta). O nome é o que a nuvem devolveu: ela já juntou pelo mais novo.
+ * @param {object} perfil `contas.perfil`
+ * @param {Record<string, {valor: unknown, origem: string, em: string}>} daNuvem
+ * @param {{perguntas?: object}} [o]
+ * @returns {object} o perfil junto (igual ao de antes quando nada mudou)
+ */
+export function receberDaNuvem(perfil, daNuvem, { perguntas } = {}) {
+  const json = regras(perguntas);
+  const p = limparPerfil(perfil, { perguntas: json });
+  if (!ehObjeto(daNuvem)) return p;
+  const chegou = perfilVazio();
+  for (const [campo, la] of Object.entries(CAMPOS_NA_NUVEM)) {
+    const c = proprio(daNuvem, la);
+    if (!ehObjeto(c)) continue;
+    const origem = c.origem === 'resposta' ? 'resposta' : (c.origem === 'deducao' && Object.hasOwn(DEDUCAO_DA_NUVEM, campo) ? DEDUCAO_DA_NUVEM[campo] : null);
+    if (!origem) continue;
+    const limpo = limparCampo(campo, { valor: c.valor, origem, quando: c.em }, json);
+    if (!limpo) continue;
+    if (campo !== 'nome' && json && perguntasDoCampo(json, campo).some((q) => {
+      const r = proprio(p.perguntas, q.id);
+      return Boolean(r) && recusa(r.resposta) && tempoDe(r) >= tempoDe(limpo);
+    })) continue;
+    chegou.campos[campo] = limpo;
+  }
+  const junto = juntarPerfis(p, chegou, { perguntas: json });
+  const nome = chegou.campos.nome;
+  if (nome && (!p.campos.nome || p.campos.nome.valor !== nome.valor)) junto.campos.nome = { ...nome };
+  return junto;
+}

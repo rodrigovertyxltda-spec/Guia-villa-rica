@@ -2,7 +2,8 @@
 // Usar primeiro, perguntar depois (decisão do dono, 06/12/2026): o cadastro se completa com o uso.
 //
 // O perfil fica no documento da conta (`contas.perfil`, como a configuração da conta): vai no backup com a conta e,
-// como a coleção `contas`, não sai pela sincronização de hoje. As regras são de js/nucleo/perfil.js (puro); o jeito
+// como a coleção `contas`, não sai pela sincronização de hoje. No modo servidor, com a conta da nuvem, os 6 campos do
+// perfil vão campo a campo por auth.enviarPerfil e voltam de lá (sincronizarComANuvem; docs/servidor-api.md, seção 10). As regras são de js/nucleo/perfil.js (puro); o jeito
 // de ler e gravar no aparelho e o componente da pergunta rápida são de js/telas/pergunta-rapida.js. Este arquivo só
 // reúne o que as telas de outras frentes chamam, para elas não dependerem de onde cada peça mora.
 //
@@ -15,7 +16,7 @@
 
 export {
   avisar, conferirUmaVez, ufDoPerfilAgora, qualPergunta, perguntarNaHora, mostrarPergunta, mostrarSugestao,
-  lerPerfil, mudarPerfil, carregarPerguntas, ligado, anunciar,
+  lerPerfil, mudarPerfil, carregarPerguntas, ligado, anunciar, sincronizarComANuvem, contaParaAsRegras,
 } from './telas/pergunta-rapida.js';
 export { ufDoPerfil, completarPeloUso, perguntaDaVez } from './nucleo/perfil.js';
 

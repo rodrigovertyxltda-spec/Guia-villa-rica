@@ -17,10 +17,18 @@
 //            como" (a rede de profissionais é da pessoa, não da obra: Marco 6)
 //   palavras: o que a pessoa escreve ou fala na barra para abrir a função (sem acento, minúsculas)
 //   gasto:   a barra mostra o gasto do mês junto (só para quem vê valores)
+//   prumo:   só no modo servidor (o Prumo não existe sem servidor); credito: só com a chave do crédito ligada
+//            (`credito: true` em dados/instalacao.json, desligada por padrão); autorizacoes: com o crédito ligado ou
+//            quando a conta já deu alguma autorização (retirar tem de ser sempre possível). Conferidos em
+//            js/telas/grupo.js (contextoDosGrupos).
+//   nuvem:   só no modo servidor e enquanto este aparelho não entrou na conta da nuvem (auth.mostrarGuardarNaNuvem);
+//            sem servidor a função não existe em lugar nenhum. Conferido em js/telas/grupo.js (contextoDosGrupos).
 
 /** @typedef {{id: string, nome: string, sub: string, icone: string, sufixo?: string, rota?: string, acao?: string,
  *   casa?: boolean, pode?: string[], titular?: boolean, aberta?: boolean, criaObra?: boolean, trabalha?: boolean,
- *   semExemplo?: boolean, pagaTijolos?: boolean, rede?: boolean, palavras: string[], gasto?: boolean}} Funcao */
+ *   semExemplo?: boolean, pagaTijolos?: boolean, rede?: boolean, prumo?: boolean, credito?: boolean, autorizacoes?: boolean,
+ *   nuvem?: boolean,
+ *   palavras: string[], gasto?: boolean}} Funcao */
 
 const f = (o) => Object.freeze({ ...o, palavras: Object.freeze([...(o.palavras || [])]), ...(o.pode ? { pode: Object.freeze([...o.pode]) } : {}) });
 
@@ -46,7 +54,8 @@ export const GRUPOS = Object.freeze([
       f({ id: 'lojas', nome: 'Lojas', sub: 'As lojas da obra e as indicadas', icone: 'deposito', sufixo: 'lojas', pode: ['verLoja', 'indicarLoja'], palavras: ['lojas', 'loja', 'fornecedor', 'fornecedores'] }),
       f({ id: 'quantitativos', nome: 'Quantitativos', sub: 'Quantidades do projeto', icone: 'trena', sufixo: 'quantitativos', palavras: ['quantitativos', 'quantitativo', 'quantidades do projeto'] }),
       // A Loja do app (decisão do dono, 11/12/2026): comprar com Tijolos do app ou Pix e o lado da loja. Da pessoa, com ou
-      // sem obra. Só com a chave 'loja' da instalação ligada (ou o link de teste "#teste-loja" neste aparelho).
+      // sem obra. Só com a chave 'loja' da instalação ligada (ligada no arquivo publicado desde 12/12/2026; o link de
+      // teste "#teste-loja" liga só num aparelho quando o arquivo vier desligado).
       f({ id: 'comprar-material', nome: 'Comprar material', sub: 'Lojas da cidade, com Tijolos ou Pix', icone: 'sacolaDeCompras', rota: 'loja', parte: 'loja', rede: true, palavras: ['comprar material', 'comprar na loja', 'loja do app', 'comprar eletrodomestico'] }),
       f({ id: 'pedidos-da-loja', nome: 'Meus pedidos na loja', sub: 'Acompanhar e dar o "Recebi"', icone: 'caixaComEtiqueta', rota: 'loja-pedidos', parte: 'loja', rede: true, palavras: ['meus pedidos na loja', 'pedidos na loja', 'acompanhar compra da loja'] }),
       f({ id: 'sou-loja', nome: 'Sou loja', sub: 'Cadastro, estoque, pedidos e repasses', icone: 'balcaoDaLoja', rota: 'sou-loja', parte: 'loja', rede: true, palavras: ['sou loja', 'cadastrar minha loja', 'minha loja', 'estoque da loja', 'pedidos recebidos', 'meus repasses'] }),
@@ -83,6 +92,8 @@ export const GRUPOS = Object.freeze([
       f({ id: 'estimativa-de-impostos', nome: 'Estimativa de impostos', sub: 'Uma ideia, para conferir com o contador', icone: 'porcento', sufixo: 'estimativa-de-impostos', pode: ['verFiscal'], palavras: ['impostos', 'imposto', 'inss', 'estimativa de impostos'] }),
       f({ id: 'contadores', nome: 'Falar com um contador', sub: 'Contadores para a obra', icone: 'contador', sufixo: 'contadores', pode: ['verFiscal'], palavras: ['contador', 'contadores', 'falar com contador'] }),
       f({ id: 'cofre', nome: 'Cofre', sub: 'A área trancada com senha', icone: 'cofreForte', sufixo: 'cofre', palavras: ['cofre'] }),
+      f({ id: 'credito', nome: 'Simular crédito para a obra', sub: 'Só com a sua autorização', icone: 'maoComMoeda', rota: 'credito', prumo: true, credito: true, palavras: ['simular credito', 'credito para a obra', 'emprestimo para a obra'] }),
+      f({ id: 'autorizacoes', nome: 'Autorizações', sub: 'O que você autorizou, para ver ou retirar', icone: 'termoAssinado', rota: 'autorizacoes', prumo: true, autorizacoes: true, palavras: ['autorizacoes', 'minhas autorizacoes', 'retirar autorizacao'] }),
     ]),
   }),
   Object.freeze({
@@ -137,6 +148,8 @@ export const GRUPOS = Object.freeze([
       f({ id: 'fontes', nome: 'De onde vêm os números', sub: 'As fontes dos preços, consumos e estilos', icone: 'estante', rota: 'fontes', palavras: ['de onde vem os numeros', 'de onde vem esse preco', 'fontes', 'fonte'] }),
       f({ id: 'tijolos', nome: 'Tijolos do app', sub: 'Saldo, planos e compra', icone: 'tijolos', rota: 'tijolos', pagaTijolos: true, palavras: ['tijolos', 'tijolos do app', 'saldo', 'creditos', 'plano', 'planos', 'assinatura'] }),
       f({ id: 'perfil', nome: 'Meu perfil', sub: 'O que o app sabe de você', icone: 'fichaDaPessoa', rota: 'perfil', palavras: ['meu perfil', 'perfil', 'meus dados', 'o que o app sabe de mim'] }),
+      f({ id: 'prumo', nome: 'Meu Prumo', sub: 'O seu número e o nível, toda semana', icone: 'fioDePrumo', rota: 'prumo', prumo: true, palavras: ['meu prumo', 'minha pontuacao', 'meu nivel'] }),
+      f({ id: 'guardar-na-nuvem', nome: 'Guardar na nuvem', sub: 'Entre com o seu número para não perder as obras', icone: 'nuvemComSeta', rota: 'entrar-na-nuvem', nuvem: true, palavras: ['guardar na nuvem', 'salvar na nuvem', 'entrar com o numero', 'usar em outro celular'] }),
       f({ id: 'config', nome: 'Configurações', sub: 'Tema, conta e dados do aparelho', icone: 'chaveDeBoca', rota: 'config', palavras: ['configuracoes', 'configuracao', 'ajustes', 'tema escuro', 'modo escuro'] }),
     ]),
   }),

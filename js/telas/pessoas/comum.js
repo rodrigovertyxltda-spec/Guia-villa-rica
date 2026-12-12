@@ -4,6 +4,7 @@ import * as dados from '../../dados.js';
 import * as permissoes from '../../permissoes.js';
 import * as sessao from '../../sessao.js';
 import * as tempo from '../../tempo.js';
+import * as auth from '../../servicos/auth.js';
 import { html, aviso, botao, etiqueta, selo, vazio } from '../../ui.js';
 import { papeisQuePodeConvidar } from '../../nucleo/papeis.js';
 import { participa, situacaoDe, soAPropriaEquipe } from './regras.js';
@@ -106,11 +107,21 @@ export async function exigirTitular(ctx) {
 }
 
 /**
+ * Quem age agora, lido de novo (depois de entrar com o número, a conta deste aparelho pode ter ganhado o id da conta
+ * da nuvem: o `ctx` da tela ainda tem o de antes).
+ */
+export async function quemAgeAgora(ctx) {
+  const a = await sessao.atuante(ctx.obraId);
+  if (!a) return quemAge(ctx);
+  return { id: (a.membro && a.membro.id) || sessao.contaAtivaId() || null, nome: a.nome || '' };
+}
+
+/**
  * Registro do histórico ("quem fez o quê e quando"), para gravar junto, na mesma transação.
  * Em "ver como", a camada de dados marca simulado: true sozinha.
+ * @param {object} [quem] quem age (padrão: quemAge(ctx); depois de entrar com o número, quemAgeAgora(ctx))
  */
-export function registroDoHistorico(ctx, acao, alvo = '') {
-  const quem = quemAge(ctx);
+export function registroDoHistorico(ctx, acao, alvo = '', quem = quemAge(ctx)) {
   return {
     colecao: 'historico',
     doc: {
@@ -183,4 +194,53 @@ export function nomeDe(membro) {
 /** Trecho pronto: "Nome" em destaque, sempre como texto. */
 export function nomeForte(membro) {
   return html`<strong>${nomeDe(membro)}</strong>`;
+}
+
+// ───────────────────────── modo servidor: convite e gente da obra pela nuvem ─────────────────────────
+
+/**
+ * MODO SERVIDOR: confere que a conta da nuvem está neste aparelho; sem ela, abre a folha de entrar com o motivo de
+ * convidar (js/telas/entrar.js). Fora do modo servidor, não faz nada.
+ * @returns {Promise<boolean>} true quando dá para falar com a nuvem
+ */
+export async function garantirContaDaNuvem() {
+  if (!auth.modoServidor()) return false;
+  if (auth.entrouNoServidor()) return true;
+  try {
+    const entrar = await import('../entrar.js');
+    await entrar.pedirParaEntrar('convidar');
+  } catch (erro) {
+    console.error('Não deu para abrir a folha de entrar:', erro);
+  }
+  return auth.entrouNoServidor();
+}
+
+/**
+ * MODO SERVIDOR: cria o convite na nuvem (o servidor confere o número: o link só abre a obra para quem entrar com ele).
+ * Sem a conta da nuvem, pede para entrar antes. A obra que ainda está na fila da nuvem (acabou de entrar) sobe antes.
+ * @param {string} obraId
+ * @param {{celular: string, papel: string, disciplinas?: string[]}} o
+ * @returns {Promise<{ok: true, convite: string, papel: string, link: string} | {ok: false, motivo: string, texto: string}>}
+ */
+export async function convidarPelaNuvem(obraId, o) {
+  if (!(await garantirContaDaNuvem())) return { ok: false, motivo: 'sem-conta', texto: auth.textoDoConviteNaNuvem('sem-conta') };
+  try {
+    const sync = await import('../../servicos/sync.js');
+    if (!sync.obraNaNuvem(obraId)) await sync.sincronizar();
+  } catch (erro) {
+    console.warn('A obra não subiu agora:', erro && erro.message ? erro.message : erro);
+  }
+  const r = await auth.criarConviteNoServidor(obraId, { telefone: o.celular, papel: o.papel, disciplinas: Array.isArray(o.disciplinas) ? o.disciplinas : [] });
+  return r.ok ? r : { ...r, texto: auth.textoDoConviteNaNuvem(r.motivo) };
+}
+
+/**
+ * Esta pessoa (ou o convite dela) está na nuvem? Então cortar o acesso, cancelar o convite e mudar o que ela pode
+ * passam primeiro pelo servidor. Convite da nuvem que ainda espera resposta: `conviteNaNuvem` sem conta.
+ * @param {object} membro
+ * @returns {boolean}
+ */
+export function pessoaDaNuvem(membro) {
+  if (!membro || !auth.modoServidor()) return false;
+  return membro.doServidor === true || membro.conviteNaNuvem === true || auth.membroPelaNuvem(membro);
 }

@@ -6,12 +6,12 @@
 import * as servico from '../../servicos/loja.js';
 import * as regras from '../../nucleo/loja.js';
 import { UFS } from '../../nucleo/modelo.js';
-import { html, botao, vazio, secao, lista, campo, aviso, confirmar, numero, cartao, nota, escolherArquivo, reduzirImagem } from '../../ui.js';
+import { html, botao, vazio, secao, lista, campo, aviso, confirmar, numero, cartao, nota, escolherArquivo, reduzirImagem, icone } from '../../ui.js';
 import {
   ROTAS, base, preco, recadoDaDemonstracao, etiquetaDaSituacao, linhaDoTempo, itensDoPedido, contasDoPedido, rotaDoRecebido,
-  formularioDoAjuste, quantidadesDoAjuste, TEXTO_DO_MOTIVO,
+  formularioDoAjuste, quantidadesDoAjuste, valorInteiro, TEXTO_DO_MOTIVO,
 } from './comum.js';
-import { cabecaDoPainel, lojaDoPainelSeLigado, linhaDoPedidoNoPainel, acaoDoPasso } from './painel.js';
+import { cabecaDoPainel, lojaDoPainelSeLigado, linhaDoPedidoNoPainel, acaoDoPasso, entradaDoLojista } from './painel.js';
 
 // O filtro do estoque (busca e categoria) fica entre um desenho e outro da tela.
 let filtroDoEstoque = { texto: '', grupo: '' };
@@ -47,6 +47,7 @@ export async function renderSouLoja(ctx) {
     return html`<div class="pilha loja" data-sou-loja="">
       ${recadoDaDemonstracao(config)}
       ${vazio({ icone: 'balcaoDaLoja', titulo: 'Venda material e eletrodoméstico pelo app', texto: 'Cadastre a loja, ponha o estoque e receba os pedidos da sua cidade. O cliente paga com Tijolos ou Pix e a loja recebe o repasse.', acoes: botao({ rotulo: 'Cadastrar minha loja', href: `#${ROTAS.cadastro}`, dados: { 'cadastrar-loja': '' } }) })}
+      ${entradaDoLojista()}
     </div>`;
   }
   const pedidos = servico.pedidosDaLoja(minha.id);
@@ -360,16 +361,16 @@ export async function renderRepasses(ctx) {
     ${recadoDaDemonstracao(config)}
     <p class="mudo pequeno">${config.textos && config.textos.dinheiro}</p>
     <div class="pilha-p loja-contas">
-      <p class="lado entre"><span class="mudo">Vendas</span><span data-vendas="${r.vendas}">${regras.textoDoPreco(r.vendas, valor)}</span></p>
-      <p class="lado entre"><span class="mudo">Comissão (${numero(config.comissaoPercentual)}%)</span><span data-comissao="${r.comissao}">${regras.textoDoPreco(r.comissao, valor)}</span></p>
-      <p class="lado entre"><strong>Liberado</strong><strong data-liberado="${r.liberado}">${regras.textoDoPreco(r.liberado, valor)}</strong></p>
-      <p class="lado entre"><span class="mudo">Esperando o "Recebi"</span><span data-aguardando="${r.aguardando}">${regras.textoDoPreco(r.aguardando, valor)}</span></p>
+      <p class="lado entre"><span class="mudo">Vendas</span><span data-vendas="${r.vendas}">${valorInteiro(r.vendas, valor)}</span></p>
+      <p class="lado entre"><span class="mudo">Comissão (${numero(config.comissaoPercentual)}%)</span><span data-comissao="${r.comissao}">${valorInteiro(r.comissao, valor)}</span></p>
+      <p class="lado entre"><strong>Liberado</strong><strong data-liberado="${r.liberado}">${valorInteiro(r.liberado, valor)}</strong></p>
+      <p class="lado entre"><span class="mudo">Esperando o "Recebi"</span><span data-aguardando="${r.aguardando}">${valorInteiro(r.aguardando, valor)}</span></p>
     </div>
-    ${r.linhas.length ? lista(r.linhas.map((l) => ({
-      titulo: regras.textoDoPreco(l.aReceber, valor),
-      sub: `Venda ${regras.textoDoPreco(l.venda, valor)} · comissão ${regras.textoDoPreco(l.comissao, valor)} · ${regras.NOMES_DO_REPASSE[l.situacao]}`,
-      href: `#${rotaDoRecebido(l.pedido.id)}`,
-      icone: 'cofrinho',
-    }))) : html`<p class="mudo">Nenhuma venda ainda.</p>`}
+    ${r.linhas.length ? html`<ul class="loja-extrato" data-extrato-da-loja>${r.linhas.map((l) => html`<li><a class="loja-extrato-linha" href="#${rotaDoRecebido(l.pedido.id)}" data-linha-do-extrato="${l.pedido.id}">
+      <span class="loja-extrato-conta loja-extrato-total"><strong>A receber</strong><strong data-a-receber="${l.aReceber}">${valorInteiro(l.aReceber, valor)}</strong></span>
+      <span class="loja-extrato-conta"><span class="mudo">Venda</span><span>${valorInteiro(l.venda, valor)}</span></span>
+      <span class="loja-extrato-conta"><span class="mudo">Comissão</span><span>${valorInteiro(l.comissao, valor)}</span></span>
+      <span class="loja-extrato-pe"><span class="mudo pequeno" data-repasse-situacao="${l.situacao}">${regras.NOMES_DO_REPASSE[l.situacao]}</span>${icone('avancar')}</span>
+    </a></li>`)}</ul>` : html`<p class="mudo">Nenhuma venda ainda.</p>`}
   </div>`;
 }

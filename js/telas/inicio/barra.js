@@ -32,7 +32,7 @@ import * as ia from '../../servicos/ia.js';
 import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
-import { entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra, pedeProfissional, pedeCredito, linhaQueEProfissao } from '../../nucleo/intencao.js';
+import { entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra, pedeProfissional, pedeOQueOAppNaoFaz, TEXTO_DO_QUE_O_APP_NAO_FAZ, linhaQueEProfissao } from '../../nucleo/intencao.js';
 import { lerLazerDaFrase, falaDaAreaDeLazer } from '../../nucleo/calculadora.js';
 import { lerServicoDaFrase, servicoDaPerguntaDeCusto } from '../../nucleo/servico-da-frase.js';
 import { estiloPelaPalavra, rotaDoEstilo } from '../../nucleo/estilos.js';
@@ -99,7 +99,7 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   // um empréstimo" não viram pedido de material (achado da conferência da junção do MVP, etapa B).
   semRede: 'Achar e contratar profissional pelo app não faz parte desta versão.',
   subSemRede: 'Quem já trabalha com você fica na equipe da obra.',
-  semCredito: 'Empréstimo, financiamento e crédito não fazem parte desta versão do app.',
+  semCredito: TEXTO_DO_QUE_O_APP_NAO_FAZ,
   soFoto: 'Com o seu papel, aqui vai foto (do material ou da obra). PDF de nota, de projeto e de documento fica com quem cuida disso.',
 });
 
@@ -418,14 +418,29 @@ export async function entenderTexto(texto, o) {
   const [leituraDaObra, pedido] = await Promise.all([obras.lerFrase(texto), Promise.resolve(lerPedidoEscrito(texto, itens, hoje, catalogo))]);
   // Crédito e rede de profissionais fora desta versão: a resposta curta no balão, sem pedido de material com
   // "Empréstimo", "Arquiteto" ou "Profissional". A mão de obra que já está na lista da obra ("preciso de um pedreiro",
-  // com "Pedreiro" na lista) continua pedido.
-  if (o.barra && pedeCredito(texto)) {
-    mostrarBalao(o.barra, { tipo: 'fora-desta-versao', texto: TEXTOS_DA_BARRA.semCredito, sub: '', selos: [], opcoes: [], chave: 'credito' });
-    return;
-  }
+  // com "Pedreiro" na lista) continua pedido. O crédito responde mais abaixo, depois de ler o índice (com a chave do
+  // crédito ligada, a função abre).
   // Com os vídeos ligados, "chamar um engenheiro por vídeo" é da parte dos vídeos: a barra segue (sem a resposta da rede).
   const daParteDosVideos = falaDeVideo(texto) && parteLigada('planta3d');
-  if (o.barra && !daParteDosVideos && !parteLigada('rede') && pedeProfissional(texto) && !pedido.linhas.some((l) => typeof l.item === 'string' && l.item)) {
+  const pedeRede = Boolean(o.barra && !daParteDosVideos && !parteLigada('rede') && pedeProfissional(texto) && !pedido.linhas.some((l) => typeof l.item === 'string' && l.item));
+  // O resto do terreno (área de lazer, decisão do dono, 06/12/2026): só a lista fechada de dados/lazer.json.
+  const doLazer = lazer ? lerLazerDaFrase(texto, lazer) : { itens: [], negados: [], nada: false };
+  // "quanto custa a área de lazer": a área de lazer sem os itens também conta (junção A1, 07/12/2026).
+  const falaDeLazer = doLazer.itens.length > 0 || doLazer.nada || Boolean(lazer && falaDaAreaDeLazer(texto));
+  // A função do app ou o número da obra que o texto pede (regras do app, js/nucleo/comandos.js).
+  const obrasDaPessoa = obrasParaComando(c);
+  const comando = lerComando(texto, comandosLigados(ligadaComOEspaco(parteLigada)), obrasDaPessoa);
+  const numero = perguntaDeNumero(texto);
+  const funcao = numero || comando.funcoes[0] || null;
+  // Empréstimo, financiamento, crédito para a obra: com a chave do crédito desligada, fora desta versão (etapa B, com
+  // a leitura da junção C0: compra ou pagamento já feito "no crédito" é gasto para anotar; "cartão de crédito" e os
+  // créditos do app não contam; com a chave ligada, a função do índice abre). A resposta vem antes do pedido e da IA:
+  // o texto não vira pedido de material nem vai para a IA. O balão não leva a chave da função (a função não abre).
+  if (pedeOQueOAppNaoFaz(texto, { funcao, linhas: pedido.linhas.length })) {
+    if (o.barra) mostrarBalao(o.barra, { tipo: 'fora-desta-versao', texto: TEXTOS_DA_BARRA.semCredito, sub: '', selos: [], opcoes: [], chave: '' });
+    return;
+  }
+  if (pedeRede) {
     mostrarBalao(o.barra, await respostaSemRede(c));
     return;
   }
@@ -437,15 +452,6 @@ export async function entenderTexto(texto, o) {
     mostrarBalao(o.barra, await respostaSemRede(c));
     return;
   }
-  // O resto do terreno (área de lazer, decisão do dono, 06/12/2026): só a lista fechada de dados/lazer.json.
-  const doLazer = lazer ? lerLazerDaFrase(texto, lazer) : { itens: [], negados: [], nada: false };
-  // "quanto custa a área de lazer": a área de lazer sem os itens também conta (junção A1, 07/12/2026).
-  const falaDeLazer = doLazer.itens.length > 0 || doLazer.nada || Boolean(lazer && falaDaAreaDeLazer(texto));
-  // A função do app ou o número da obra que o texto pede (regras do app, js/nucleo/comandos.js).
-  const obrasDaPessoa = obrasParaComando(c);
-  const comando = lerComando(texto, comandosLigados(ligadaComOEspaco(parteLigada)), obrasDaPessoa);
-  const numero = perguntaDeNumero(texto);
-  const funcao = numero || comando.funcoes[0] || null;
   // Sem obra (semObra), a pergunta de custo de uma obra vai para a calculadora mesmo sem a medida (junção A1).
   let tipo = entenderIntencao(texto, { linhasDoPedido: pedido.linhas, tipoDaObra: leituraDaObra.lido.tipo, citado: leituraDaObra.lido.citado, funcao, lazer: falaDeLazer, semObra: !atual });
   // O texto cita uma obra da pessoa pelo nome ("a planilha da Casa da Rua 3", "quanto gastei na Casa da Rua 3?") e

@@ -18,6 +18,8 @@ import * as dados from '../dados.js';
 import * as bases from '../bases.js';
 import * as tempo from '../tempo.js';
 import * as ia from '../servicos/ia.js';
+import * as auth from '../servicos/auth.js';
+import { linhaDosTijolosSemConta } from '../permissoes.js';
 import { NOME } from '../marca.js';
 import * as pagamentos from '../servicos/pagamentos.js';
 import { obraAtualGuardada } from '../app.js';
@@ -137,17 +139,28 @@ function vigiarOEspaco(ctx) {
 
 async function cabecalho({ perm }) {
   const conta = perm.conta;
+  // O selo do Prumo (modo servidor, com a conta da nuvem e o Prumo ligado lá): o último visto nesta visita, para o
+  // cabeçalho não piscar; porOSeloDoPrumo põe o de agora quando o servidor responder.
+  const seloGuardado = auth.modoServidor() && auth.entrouNoServidor() ? seloDoPrumoNaVisita : '';
   const espaco = await botaoDoEspacoOuNada();
   const escondido = numerosEscondidos() && olhoNaTela;
   const saldo = Math.max(0, Math.round(Number(perm.saldo) || 0));
   // O saldo pequeno (do mês + comprados): um toque abre Tijolos do app. Zerado, na cor de alerta.
-  const saldoPequeno = perm.pagaTijolos ? html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo, escondido)}" title="Tijolos do app">${icone('tijolos')}${escondivel(String(saldo), escondido, ' data-saldo')}${saldo === 0 ? html`<span class="saldo-alerta" data-saldo-zerado aria-hidden="true">!</span>` : ''}</a>` : '';
+  // Modo servidor sem a conta da nuvem: o saldo deste aparelho não vale lá; o botão leva a Tijolos do app sem número.
+  const semContaNoServidor = linhaDosTijolosSemConta(perm);
+  let saldoPequeno = '';
+  if (perm.pagaTijolos && semContaNoServidor) {
+    saldoPequeno = html`<a class="saldo-botao" href="#tijolos" data-saldo-sem-conta aria-label="Tijolos do app: entrar" title="${semContaNoServidor}">${icone('tijolos')}<span>Entrar</span></a>`;
+  } else if (perm.pagaTijolos) {
+    saldoPequeno = html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo, escondido)}" title="Tijolos do app">${icone('tijolos')}${escondivel(String(saldo), escondido, ' data-saldo')}${saldo === 0 ? html`<span class="saldo-alerta" data-saldo-zerado aria-hidden="true">!</span>` : ''}</a>`;
+  }
   return {
     html: html`<div class="banco cab" data-banco>
       ${cru(DESENHO_DO_CABECALHO)}
       <div class="banco-linha">
         <div class="topo-marca banco-marca">${logo()}<span class="cab-nome">${NOME}</span></div>
         <div class="topo-lado saldo-lado">
+          <span class="inicio-prumo" data-prumo-no-inicio${seloGuardado ? '' : cru(' hidden')}>${seloGuardado ? cru(seloGuardado) : ''}</span>
           ${espaco.html}
           ${saldoPequeno}
           <button class="botao-icone banco-icone" type="button" data-acao="ver-avisos" data-avisos="${quantosParaFazer}" aria-label="${textoDoSino(quantosParaFazer)}" title="Avisos">${icone('sino')}${quantosParaFazer ? html`<span class="banco-conta" data-avisos-quantos aria-hidden="true">${quantosParaFazer > 9 ? '9+' : String(quantosParaFazer)}</span>` : ''}</button>
@@ -545,12 +558,72 @@ function blocoParaHoje(cartoes, linhas) {
 
 // ───────────────────────── tela inicial ─────────────────────────
 
+// ── Modo servidor (junção do MVP, etapa C). Sem servidor nada disto aparece e nenhum pedido sai. ──
+
+// O último selo do Prumo desenhado nesta visita (HTML feito por js/telas/prumo.js, seloDoPrumo).
+let seloDoPrumoNaVisita = '';
+
+/**
+ * O selo do Prumo no cabeçalho, perto do saldo (pedidos do Prumo, seção 10): só no modo servidor, com a conta da
+ * nuvem e o Prumo ligado no servidor, e só com prumo calculado. Não segura a tela: chega quando meuPrumo() responder.
+ */
+async function porOSeloDoPrumo() {
+  try {
+    if (!auth.modoServidor() || !auth.entrouNoServidor()) {
+      seloDoPrumoNaVisita = '';
+      return;
+    }
+    const servico = await import('../servicos/prumo.js');
+    if (!(await servico.prumoNoApp())) {
+      seloDoPrumoNaVisita = '';
+    } else {
+      const [{ seloDoPrumo }, p] = await Promise.all([import('./prumo.js'), servico.meuPrumo()]);
+      const r = p && p.erro && p.ultimo ? p.ultimo : p;
+      seloDoPrumoNaVisita = seloDoPrumo(r).toString().trim();
+    }
+    const lugar = typeof document !== 'undefined' ? document.querySelector('#topo [data-prumo-no-inicio]') : null;
+    if (!lugar) return;
+    lugar.innerHTML = seloDoPrumoNaVisita;
+    lugar.hidden = !seloDoPrumoNaVisita;
+  } catch (erro) {
+    console.warn('O selo do Prumo não apareceu agora:', erro && erro.message ? erro.message : erro);
+  }
+}
+
+// O cartão "Guardar na nuvem" ficou na tela nesta visita (aparece uma vez a cada 7 dias e fica até "Agora não").
+let cartaoDaNuvemNaVisita = false;
+
+/**
+ * O cartão discreto "Guardar na nuvem" (seção 6.3 de docs/servidor-api.md): modo servidor, sem a conta da nuvem, com
+ * uma obra neste aparelho; "Guardar na nuvem" abre a folha do número (com "Agora não"), "Agora não" some na visita.
+ */
+async function porOCartaoDaNuvem(ctx) {
+  try {
+    if (!auth.mostrarGuardarNaNuvem()) {
+      cartaoDaNuvemNaVisita = false;
+      return;
+    }
+    if (!cartaoDaNuvemNaVisita) {
+      if (!(await auth.cartaoDaNuvemNoInicio())) return;
+      cartaoDaNuvemNaVisita = true;
+      auth.marcarCartaoDaNuvemVisto();
+    }
+    const lugar = ctx.raiz && ctx.raiz.isConnected ? ctx.raiz.querySelector('[data-nuvem-no-inicio]') : null;
+    if (!lugar) return;
+    lugar.innerHTML = html`<div class="pilha-p" data-cartao-da-nuvem>${nota({ tipo: 'info', texto: auth.CARTAO_DA_NUVEM.texto })}<div class="acoes">${botao({ rotulo: auth.CARTAO_DA_NUVEM.sim, acao: 'nuvem-guardar', tipo: 'secundario', icone: 'nuvemComSeta' })}${botao({ rotulo: auth.CARTAO_DA_NUVEM.nao, acao: 'nuvem-agora-nao', tipo: 'texto' })}</div></div>`.toString();
+    lugar.hidden = false;
+  } catch (erro) {
+    console.warn('O cartão da nuvem não apareceu agora:', erro && erro.message ? erro.message : erro);
+  }
+}
+
 async function render(ctx) {
   // "Para hoje" (seção 7.1): fechamento da semana, material do mês e lembretes de documentação, calculados ao abrir.
   ctx.observar(['obras', 'membros', 'controle', 'fechamentos', 'fiscal']);
   // Tudo lido em paralelo, antes de desenhar: a tela aparece de uma vez, sem pular.
   const [c, cartaoDoPlano, modelos, lazer] = await Promise.all([
     contextoDosGrupos(), avisoDoPlano(), bases.modelos().catch(() => []), bases.lazerOuNada(), Promise.resolve().then(() => ia.estado()).catch(() => null),
+    auth.prepararServidor().catch(() => ''),
   ]);
   const { todas, minhas, trabalho, atual } = c;
   const comCalculadora = c.criaObra && modelos.length > 0;
@@ -579,8 +652,10 @@ async function render(ctx) {
     // com resultado na tela, é o mesmo "Criar a obra" da calculadora (a confirmação já preenchida); sem, a frase.
     rodape: html`<div class="acoes">${botao({ rotulo: 'Criar obra', href: '#nova-obra', icone: 'pa', largo: true, ...(comCalculadora ? { tipo: 'secundario', acao: 'comeco-criar' } : { dados: { principal: '' } }) })}</div>${botaoDoExemplo(false)}`,
   })}</div>` : '';
-  // A frase da antiga faixa de versão de teste (a etiqueta fica no cabeçalho, ao lado da data).
-  const rodapeDeTeste = html`<p class="inicio-teste" data-linha-de-teste>Versão de teste: os dados ficam só neste aparelho.</p>`;
+  // A frase da antiga faixa de versão de teste (a etiqueta fica no cabeçalho, ao lado da data). Diz onde ficam as obras:
+  // sem servidor, só neste aparelho; no modo servidor sem a conta, as obras estão só aqui; com a conta, nenhuma linha.
+  const ondeFicam = auth.linhaDeOndeFicamAsObras();
+  const rodapeDeTeste = ondeFicam ? html`<p class="inicio-teste" data-linha-de-teste>${ondeFicam}</p>` : '';
   const grade = gradeDosGrupos(grupos);
 
   ctx.mostrar(html`<div class="pilha inicio-banco" data-inicio${comCalculadora ? cru(' data-com-calculadora') : ''}>
@@ -592,8 +667,14 @@ async function render(ctx) {
     ${cartaoDoPlano}
     ${blocoParaHoje(cartoes, linhas)}
     ${conteudoNovo}
+    <div data-nuvem-no-inicio hidden></div>
     ${rodapeDeTeste}
   </div>`);
+  // Modo servidor: o selo do Prumo e o cartão "Guardar na nuvem" chegam depois, sem segurar a tela.
+  if (auth.modoServidor()) {
+    porOSeloDoPrumo();
+    porOCartaoDaNuvem(ctx);
+  }
   const totalParaHoje = cartoes.length + linhas.length;
   marcarSino(totalParaHoje);
   // Sem o olho na tela (o cartão não mostra valor), os números do cabeçalho aparecem.
@@ -620,6 +701,23 @@ async function render(ctx) {
     'ver-tudo': (el) => {
       for (const item of ctx.raiz.querySelectorAll('[data-a-mais]')) item.hidden = false;
       el.hidden = true;
+    },
+    'nuvem-guardar': async () => {
+      const { pedirParaEntrar } = await import('./entrar.js');
+      const entrou = await pedirParaEntrar('guardar');
+      if (entrou) {
+        cartaoDaNuvemNaVisita = false;
+        ctx.atualizar();
+      }
+    },
+    'nuvem-agora-nao': () => {
+      auth.dispensarCartaoDaNuvem();
+      cartaoDaNuvemNaVisita = false;
+      const lugar = ctx.raiz.querySelector('[data-nuvem-no-inicio]');
+      if (lugar) {
+        lugar.hidden = true;
+        lugar.textContent = '';
+      }
     },
     'comeco-criar': () => {
       const daConta = ctx.raiz.querySelector('[data-calculadora] [data-acao=calc-criar]');

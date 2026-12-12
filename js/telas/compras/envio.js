@@ -339,6 +339,53 @@ export async function simularResposta(ctx, cotacaoId, lojaId) {
   return true;
 }
 
+// De quanto em quanto tempo este aparelho pede a devolução ao servidor por obra (a tarefa do servidor roda de hora em
+// hora mesmo sem ninguém abrir o app; aqui é só para a pessoa ver a devolução logo ao abrir as telas de compras).
+const ESPERA_DA_DEVOLUCAO_NA_NUVEM_MS = 10 * 60 * 1000;
+const pedidaNaNuvemEm = new Map();
+
+/**
+ * Modo servidor (junção do MVP, etapa C; docs/servidor-api.md, seção 10): a cotação pelo app sem resposta é devolvida
+ * por POST /v1/tijolos/devolver-cotacoes. O servidor confere tudo de novo (24 horas pelo relógio dele, sem proposta nos
+ * registros sincronizados, até 2 por ciclo do titular); o aparelho só pede, e só quando tem cotação nessa situação.
+ * Cada cotação devolvida fica marcada aqui (devolvidaEm), como na devolução do aparelho.
+ * @returns {Promise<string[]|null>} null fora do modo servidor (vale a devolução do aparelho); com servidor, os ids das
+ *   cotações devolvidas agora ([] sem a conta da nuvem, sem internet ou quando o servidor não devolveu nenhuma)
+ */
+async function devolverPelaNuvem(obraId, candidatas, instante) {
+  let pagamentos;
+  try {
+    pagamentos = await import('../../servicos/pagamentos.js');
+    if (!(await pagamentos.modoServidor())) return null;
+  } catch {
+    return null;
+  }
+  // Sem a conta da nuvem não houve gasto lá (cotação pelo app pede a conta): nada a devolver, aqui nem lá.
+  if (!(await pagamentos.contaDoServidor())) return [];
+  const agora = tempo.milissegundos();
+  const ultima = pedidaNaNuvemEm.get(obraId);
+  if (ultima !== undefined && agora - ultima >= 0 && agora - ultima < ESPERA_DA_DEVOLUCAO_NA_NUVEM_MS) return [];
+  pedidaNaNuvemEm.set(obraId, agora);
+  const r = await pagamentos.devolverCotacoesNoServidor(obraId).catch(() => ({ ok: false, motivo: 'servidor', devolvidas: [] }));
+  if (!r.ok) {
+    // Sem internet ou servidor fora do ar: tenta de novo na próxima vez que a tela abrir.
+    if (r.motivo === 'sem-internet' || r.motivo === 'servidor') pedidaNaNuvemEm.delete(obraId);
+    return [];
+  }
+  const daqui = new Map(candidatas.map((c) => [c.id, c]));
+  const feitas = [];
+  for (const d of r.devolvidas) {
+    if (!daqui.has(d.cotacao)) continue;
+    await dados.alterar('cotacoes', d.cotacao, { devolvidaEm: instante, devolvidos: d.quantidade });
+    feitas.push(d.cotacao);
+  }
+  // O saldo do cabeçalho é o da conta no servidor: pede a cópia de novo.
+  if (feitas.length && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('goi-tijolos-do-servidor'));
+  }
+  return feitas;
+}
+
 function janelaDoCiclo(ciclo, hoje) {
   if (ciclo && ehDia(ciclo.inicio) && ehDia(ciclo.fim)) return { inicio: ciclo.inicio, fim: ciclo.fim };
   // Sem plano não há ciclo de plano: vale a janela dos últimos 30 dias.
@@ -366,6 +413,9 @@ export function devolverCotacoesSemResposta(obraId) {
         && !respondidas.has(c.id) && horasEntre(c.enviadaEm, instante) >= HORAS_PARA_DEVOLVER)
       .sort((a, b) => String(a.enviadaEm).localeCompare(String(b.enviadaEm)));
     if (!candidatas.length) return [];
+    // Modo servidor: os Tijolos do app da cotação saíram da conta da nuvem, então quem devolve é o servidor.
+    const pelaNuvem = await devolverPelaNuvem(obraId, candidatas, instante);
+    if (pelaNuvem) return pelaNuvem;
     const perm = await permissoes.contexto(obraId);
     if (!perm.contaQuePaga) return [];
     const movimentos = await permissoes.extrato(perm.contaQuePaga);

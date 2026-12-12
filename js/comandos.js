@@ -124,7 +124,15 @@ const SINONIMOS = Object.freeze({
     'citacao', 'citacoes', 'esse preco e confiavel', 'preco de referencia', 'custo de referencia', 'custo por metro quadrado de referencia'],
   'mais-da-obra': ['mais da obra', 'mais desta obra', 'mais opcoes', 'outras opcoes', 'menu da obra', 'outro link', 'ia', 'inteligencia artificial', 'link da ia'],
   tijolos: ['tijolos', 'tijolos do app', 'meus tijolos', 'creditos', 'extrato', 'extrato de tijolos'],
-  config: ['configuracoes', 'configuracao', 'ajustes', 'ajuste', 'tema escuro', 'modo escuro', 'tema claro', 'modo claro', 'backup', 'fazer backup', 'copia de seguranca', 'apagar os dados', 'sair da conta', 'minha conta', 'letra grande', 'tamanho da letra'],
+  // Prumo (só no modo servidor) e crédito (só com a chave do crédito ligada): veja PARTES_QUE_LIGAM.
+  // Sem "prumo" sozinho: é também o prumo de pedreiro (dados/materiais.json).
+  prumo: ['meu prumo', 'ver meu prumo', 'meu prumo da semana', 'minha pontuacao', 'meu nivel', 'nivel do prumo', 'pontuacao do prumo'],
+  credito: ['simular credito', 'simular um credito', 'credito para a obra', 'credito para obra', 'emprestimo para a obra', 'emprestimo para obra', 'financiar a obra', 'financiamento da obra', 'pegar emprestimo', 'dinheiro emprestado'],
+  autorizacoes: ['autorizacoes', 'autorizacao', 'minhas autorizacoes', 'retirar autorizacao', 'cancelar autorizacao', 'tirar a autorizacao', 'quem recebe meus dados'],
+  config: ['configuracoes', 'configuracao', 'ajustes', 'ajuste', 'tema escuro', 'modo escuro', 'tema claro', 'modo claro', 'backup', 'fazer backup', 'copia de seguranca', 'apagar os dados', 'sair da conta', 'minha conta', 'letra grande', 'tamanho da letra', 'nuvem', 'guardar na nuvem', 'salvar na nuvem', 'entrar com o numero', 'usar em outro celular', 'outro celular', 'celular novo', 'baixar meus dados', 'apagar minha conta'],
+  // "Guardar na nuvem" (só no modo servidor e sem a conta da nuvem: veja PARTES_SO_DO_APP). Com a conta, ou sem
+  // servidor, a função não existe e estas frases que também estão em 'config' levam a Configurações, como antes.
+  'guardar-na-nuvem': ['guardar na nuvem', 'salvar na nuvem', 'guardar minhas obras na nuvem', 'guardar as obras', 'nao perder as obras', 'nao quero perder a obra', 'entrar com o numero', 'entrar com meu numero', 'entrar com o celular', 'entrar na conta', 'fazer login', 'usar em outro celular', 'usar em outro aparelho', 'ja uso em outro celular', 'troquei de celular', 'celular novo'],
   perfil: ['meu perfil', 'perfil', 'meus dados', 'o que o app sabe de mim', 'o que o app sabe', 'meu estado', 'mudar meu estado', 'trocar meu estado', 'minha cidade', 'mudar minha cidade', 'meu nome', 'mudar meu nome', 'trocar meu nome', 'meu oficio', 'mudar meu oficio', 'trocar meu oficio', 'minha profissao', 'mudar minha profissao', 'meu cadastro', 'completar cadastro', 'completar meu cadastro', 'editar cadastro', 'mudar cadastro', 'sou profissional', 'sou pedreiro'],
   // Rede de profissionais (Marco 6). "preciso de um eletricista", "quero falar com um arquiteto": a busca da rede, com o
   // texto (frasesDaRede, abaixo). "chamar o arquiteto" continua sendo convidar para a obra; "cadastrar pedreiro" e
@@ -221,7 +229,7 @@ const ALTERNATIVAS = Object.freeze({ cronograma: 'etapas', presencas: 'equipe', 
 // Campos da regra de quem abre (os de js/grupos.js), copiados como estão.
 // `parte`: a chave da instalação que liga a função (js/instalacao.js, parteLigada); desligada, a função sai do índice.
 // `foraDosGrupos`: a função não está em nenhum grupo (só a entrada do espaço da Comunidade).
-const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'aberta', 'criaObra', 'trabalha', 'semExemplo', 'pagaTijolos', 'parte', 'semObra', 'rede', 'foraDosGrupos'];
+const CAMPOS_DA_REGRA = ['sufixo', 'rota', 'acao', 'casa', 'pode', 'titular', 'aberta', 'criaObra', 'trabalha', 'semExemplo', 'pagaTijolos', 'parte', 'semObra', 'rede', 'prumo', 'credito', 'autorizacoes', 'nuvem', 'foraDosGrupos'];
 
 /**
  * As profissões que a barra reconhece para abrir a busca da rede (os nomes de dados/profissoes.json que mais se falam,
@@ -363,12 +371,60 @@ function entradaDoGrupo(g) {
   });
 }
 
-/** O índice: todas as funções dos grupos, as extras e as telas dos grupos. */
-export const COMANDOS = Object.freeze([
+/** O índice inteiro: todas as funções dos grupos, as extras e as telas dos grupos. */
+export const TODOS_OS_COMANDOS = Object.freeze([
   ...GRUPOS.flatMap((g) => g.funcoes.map((fn) => entrada(fn, g.chave))),
   ...EXTRAS.map(({ grupo, fn }) => entrada(fn, grupo, { especial: fn.especial })),
   ...GRUPOS.map(entradaDoGrupo),
 ]);
+
+/**
+ * As partes do app que só existem ligadas (campos da regra de js/grupos.js): o Prumo (modo servidor), o crédito (a
+ * chave `credito` de dados/instalacao.json) e as autorizações (a conta já deu alguma). Desligada, a entrada nem entra
+ * no índice: a barra não acha, não responde "não liberada" e a IA não recebe. Começam desligadas; js/telas/grupo.js
+ * (contextoDosGrupos, que a barra chama antes de ler o texto) liga o que vale agora.
+ */
+export const PARTES_QUE_LIGAM = Object.freeze(['prumo', 'credito', 'autorizacoes']);
+
+/**
+ * Partes que só o app liga e que nunca vão para o servidor (não entram em `partes` do pedido da IA): "Guardar na
+ * nuvem" só existe no modo servidor e enquanto este aparelho não entrou na conta da nuvem (auth.mostrarGuardarNaNuvem).
+ */
+export const PARTES_SO_DO_APP = Object.freeze(['nuvem']);
+
+const TODAS_AS_PARTES = Object.freeze([...PARTES_QUE_LIGAM, ...PARTES_SO_DO_APP]);
+
+let ligadas = '';
+
+/**
+ * O índice com só estas partes ligadas (função pura: não mexe em COMANDOS). É o que o servidor usa, pedido a pedido,
+ * com as partes que valem para a conta (servidor/ia.mjs, listaDoComando): ligarPartes muda o estado do app, não o dele.
+ * @param {{prumo?: boolean, credito?: boolean, autorizacoes?: boolean}} [partes]
+ * @returns {readonly object[]}
+ */
+export function comandosCom(partes = {}) {
+  const p = partes && typeof partes === 'object' ? partes : {};
+  return Object.freeze(TODOS_OS_COMANDOS.filter((c) => TODAS_AS_PARTES.every((x) => !c[x] || p[x] === true)));
+}
+
+/** O índice de agora (sem as partes desligadas). Muda com ligarPartes (só o app chama). */
+export let COMANDOS = comandosCom({});
+
+/**
+ * Liga ou desliga as partes do índice (as que não vierem ficam desligadas).
+ * @param {{prumo?: boolean, credito?: boolean, autorizacoes?: boolean, nuvem?: boolean}} [partes]
+ * @returns {readonly object[]} o índice de agora
+ */
+export function ligarPartes(partes = {}) {
+  const p = partes && typeof partes === 'object' ? partes : {};
+  const chave = TODAS_AS_PARTES.map((x) => (p[x] === true ? '1' : '0')).join('');
+  if (chave !== ligadas) {
+    ligadas = chave;
+    COMANDOS = comandosCom(p);
+  }
+  return COMANDOS;
+}
+ligarPartes({});
 
 // Frases que são de "Meu perfil" só enquanto a rede de profissionais está desligada (o MVP): com a chave 'rede' ligada,
 // "sou profissional" e "sou pedreiro" levam ao cadastro de profissional ('sou-profissional'), que tem as mesmas frases.
@@ -395,7 +451,7 @@ export function comandosLigados(ligada) {
   });
 }
 
-/** A entrada pela chave (ou null). */
+/** A entrada pela chave (ou null), no índice de agora. */
 export function comandoDaChave(chave) {
   return COMANDOS.find((c) => c.chave === chave) || null;
 }

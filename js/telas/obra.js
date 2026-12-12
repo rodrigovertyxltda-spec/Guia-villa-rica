@@ -26,7 +26,7 @@ import { renderLocais, renderEtapas } from './obra/locais.js';
 import { renderCronograma } from './obra/cronograma.js';
 import { renderOrcamento, blocoDaReferenciaNoResumo, origemDaFaixa, origemDoTotal } from './obra/orcamento.js';
 import { renderPlanilha, documentos as documentosDaPlanilha } from './obra/planilha.js';
-import { renderNovaObraLivre } from './obra/livre.js';
+import { renderNovaObraLivre, notaDosTijolosSemConta } from './obra/livre.js';
 import { renderPlanta3d, vePlanta3d } from './obra/planta3d.js';
 import { rotas as rotasDaPlanta, cartaoDaPlantaDoApp } from './obra/planta.js';
 import { cartaoDoProjetoDaObra } from './revisoes/projeto.js';
@@ -204,7 +204,10 @@ async function renderNovaObra(ctx) {
   // A área de lazer da calculadora (decisão do dono, 06/12/2026): outra obra na mesma casa, criada logo depois da
   // casa, com as linhas que a calculadora mostrou (a mesma conta). Nada nasce sem o toque em "Criar obra".
   const lazer = rascunho.lazer || null;
-  const duas = lazer ? tijolosDasDuasObras(await permissoes.contexto(null)) : null;
+  // Modo servidor sem a conta da nuvem: o custo e o saldo deste aparelho não valem lá (permissoes.linhaDosTijolosSemConta).
+  const semConta = ctx.tijolosSemConta || null;
+  const duas = lazer && !semConta ? tijolosDasDuasObras(await permissoes.contexto(null)) : null;
+  const lazerSemConta = semConta === permissoes.TEXTOS_SEM_CONTA_NO_SERVIDOR.primeira ? permissoes.TEXTOS_SEM_CONTA_NO_SERVIDOR.lazer : '';
   const blocoDoLazer = lazer && leitura.modelo ? html`<section class="cartao pilha-p" data-lazer-da-calculadora>
       ${linhaComDuvida(html`<h3>Área de lazer</h3>`, 'calc-lazer', { rotulo: 'a área de lazer' })}
       <p class="mudo">Outra obra na mesma casa, com os serviços de cada item.</p>
@@ -213,6 +216,7 @@ async function renderNovaObra(ctx) {
       <label class="campo campo-marca"><input type="checkbox" name="criarLazer" data-criar-lazer${lazer.criar ? html` checked` : ''}><span>Criar também a área de lazer como outra obra na mesma casa</span></label>
       ${duas ? linhaValor('Montar a estimativa da área de lazer', duas.lazer > 0 ? tijolosComIcone(duas.lazer) : (custo.usoDoPlano ? 'incluído no plano' : 'sem custo')) : ''}
       ${duas && !duas.cobre ? html`<div data-lazer-sem-saldo>${nota({ tipo: 'alerta', texto: 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.' })}</div>` : ''}
+      ${lazerSemConta ? html`<p class="mudo" data-lazer-sem-conta>${lazerSemConta}</p>` : ''}
     </section>` : '';
 
   const recadoDoTipo = leitura.tipo ? ''
@@ -259,14 +263,14 @@ async function renderNovaObra(ctx) {
       ${caixaDeAvisos(leitura)}
       ${caixaDoAvisoDoCusto()}
       ${campo({ rotulo: 'Nome da obra', nome: 'nome', valor: leitura.lido.tipo === leitura.tipo && leitura.lido.nomeSugerido ? leitura.lido.nomeSugerido : leitura.modelo.nome, obrigatorio: true, maximo: 80 })}
-      ${cartao({
+      ${semConta ? notaDosTijolosSemConta(semConta) : html`${cartao({
         conteudo: html`
           ${linhaComDuvida(linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo'), 'tijolos', { rotulo: 'os Tijolos do app' })}
           ${custo.usoDoPlano ? html`<div data-uso-do-plano-na-estimativa>${linhaValor('No seu plano', custo.usoDoPlano.texto)}</div>` : ''}
           ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}`,
       })}
       ${custo.ok && custo.limite ? html`<div data-limite-do-plano>${nota({ tipo: 'alerta', titulo: 'Você chegou ao limite do plano.', texto: `Esta estimativa vai usar ${tijolosDoApp(custo.custo)}. O app pergunta antes de usar.` })}</div>` : ''}
-      ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}
+      ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}`}
       ${blocoDoLazer}
       ${linhaComDuvida(nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` }), 'orcamento-previo', { rotulo: 'o orçamento prévio' })}
       ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true })}` : '';
@@ -316,8 +320,9 @@ async function renderNovaObra(ctx) {
       const enviar = form.querySelector('button[type=submit]');
       const marcaDoLazer = form.querySelector('[data-criar-lazer]');
       const criarLazer = Boolean(lazer && marcaDoLazer && marcaDoLazer.checked);
-      if (criarLazer) {
+      if (criarLazer && !semConta) {
         // As duas obras ou nenhuma: sem Tijolos do app para as duas, nada nasce (a pessoa desmarca e cria só a casa).
+        // No modo servidor sem a conta, o saldo deste aparelho não vale: a área de lazer pede para entrar ao ser criada.
         const agora = tijolosDasDuasObras(await permissoes.contexto(null));
         if (agora && !agora.cobre) {
           aviso('Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.', { tipo: 'erro' });

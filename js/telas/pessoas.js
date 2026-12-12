@@ -32,11 +32,13 @@ export const rotas = [
   { padrao: /^obra-([a-z0-9]+)-convidar-([a-z0-9]+)$/, titulo: 'Convidar pessoa', simulado: false, exemplo: false, render: renderConvidar },
   { padrao: /^obra-([a-z0-9]+)-convite-([a-z0-9]+)$/, titulo: 'Enviar convite', simulado: false, exemplo: false, render: renderEnviarConvite },
   { padrao: /^obra-([a-z0-9]+)-pessoa-([a-z0-9]+)$/, titulo: 'Pessoa da obra', simulado: false, exemplo: false, render: renderPessoa },
-  // Link de convite: só um identificador aleatório e o papel. Abre sem conta (publica: true). Simulação.
+  // Link de convite: só um identificador aleatório e o papel. Abre sem conta (publica: true). Simulação só sem
+  // servidor (simuladoSoSemServidor): no modo servidor o convite é de verdade e o cabeçalho fica sem o selo.
   {
     padrao: /^convite-([a-z0-9]+)-([a-z]+)$/,
     titulo: 'Convite',
     simulado: true,
+    simuladoSoSemServidor: true,
     exemplo: false,
     publica: true,
     render: renderConvite,

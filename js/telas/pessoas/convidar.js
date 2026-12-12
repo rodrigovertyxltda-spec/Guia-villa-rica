@@ -2,11 +2,14 @@
 // Titular e consultor convidam qualquer papel (menos titular). O construtor convida só com a permissão ligada pelo
 // titular, e só a própria equipe: papel executor, ligado a uma pessoa já cadastrada na equipe da obra.
 // Convite não gasta Tijolos do app.
+// MODO SERVIDOR (obra de verdade): o convite é criado na nuvem (auth.criarConviteNoServidor), preso ao número
+// digitado; sem a conta da nuvem, a folha de entrar abre antes (motivo "convidar"). O link leva o id que o servidor
+// sorteou; quando a pessoa aceita, o espelho dos membros troca o convite pela pessoa (js/servicos/sync.js).
 
 import * as dados from '../../dados.js';
 import * as permissoes from '../../permissoes.js';
 import * as tempo from '../../tempo.js';
-import { novoConvite } from '../../servicos/auth.js';
+import { cancelarConviteNoServidor, conviteVaiPelaNuvem, novoConvite } from '../../servicos/auth.js';
 import * as rede from '../../servicos/rede.js';
 import { html, botao, campo, lista, nota, secao, selo, vazio, aviso } from '../../ui.js';
 import { nomeDoPapel } from '../../nucleo/papeis.js';
@@ -19,7 +22,7 @@ import {
   participa, soAPropriaEquipe,
 } from './regras.js';
 import {
-  exigir, nomeDe, quemAge, registroDoHistorico, rotaDaPessoa, rotaDasPessoas, rotaDoConvite, semAcesso,
+  convidarPelaNuvem, exigir, nomeDe, quemAge, quemAgeAgora, registroDoHistorico, rotaDaPessoa, rotaDasPessoas, rotaDoConvite, semAcesso,
 } from './comum.js';
 
 /** Quantos cadastros da rede o convite mostra (os mais perto da obra); o resto fica em "Ver todos na rede". */
@@ -58,6 +61,22 @@ function blocoDaRede(b) {
 /** Mostra só o bloco da rede do papel escolhido. */
 function mostrarDaRede(raiz, papel) {
   for (const bloco of raiz.querySelectorAll('[data-rede-do-papel]')) bloco.hidden = bloco.dataset.redeDoPapel !== papel;
+}
+
+/**
+ * Quem a pessoa costuma ser na obra, ao lado do nome do papel na escolha ("Construtor (mestre de obras, empreiteiro)"),
+ * para quem vai convidar o mestre ou o pedreiro saber qual escolher. Os papéis não mudam.
+ */
+export const QUEM_E_NO_PAPEL = Object.freeze({
+  consultor: 'quem cuida da obra pelo dono',
+  construtor: 'mestre de obras, empreiteiro',
+  executor: 'pedreiro, ajudante',
+});
+
+/** O rótulo do papel na escolha do convite: o nome do papel e, quando ajuda, quem ele é na obra. */
+export function rotuloDoPapelNoConvite(papel) {
+  const quem = QUEM_E_NO_PAPEL[papel];
+  return quem ? `${nomeDoPapel(papel)} (${quem})` : nomeDoPapel(papel);
 }
 
 /** Pessoas da equipe da obra que ainda não estão ligadas a ninguém da obra no app. */
@@ -182,7 +201,7 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
       <div>${campo({ rotulo: 'Nome', nome: 'nome', valor: pedida ? pedida.nome : '', maximo: 80, completar: 'off' })}${erroDe('nome')}</div>
       <div>${campo({ rotulo: 'Celular (WhatsApp)', nome: 'celular', tipo: 'tel', modo: 'tel', exemplo: '(00) 00000-0000', dica: 'Com DDD. O convite sai pelo WhatsApp para este número.', completar: 'off' })}${erroDe('celular')}</div>
       <div data-mudou="papel">
-        ${campo({ rotulo: 'Papel', nome: 'papel', tipo: 'select', valor: papelInicial, opcoes: [...(papeis.length > 1 ? [{ valor: '', rotulo: 'Escolha o papel' }] : []), ...papeis.map((p) => ({ valor: p, rotulo: nomeDoPapel(p) }))] })}
+        ${campo({ rotulo: 'Papel', nome: 'papel', tipo: 'select', valor: papelInicial, opcoes: [...(papeis.length > 1 ? [{ valor: '', rotulo: 'Escolha o papel' }] : []), ...papeis.map((p) => ({ valor: p, rotulo: rotuloDoPapelNoConvite(p) }))] })}
         <p class="campo-dica" data-descricao-papel>${DESCRICAO_DO_PAPEL[papelInicial] || 'O papel define o que a pessoa vê e faz na obra.'}</p>
         ${erroDe('papel')}
       </div>
@@ -287,8 +306,27 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
         return;
       }
       if (!(await exigir(ctx, 'convidar'))) return;
-      const quem = quemAge(ctx);
       const c = r.convite;
+      // Modo servidor: o convite nasce na nuvem, preso ao número (sem a conta da nuvem, a folha de entrar abre antes).
+      let convite = novoConvite();
+      let naNuvem = false;
+      if (conviteVaiPelaNuvem(await dados.ler('obras', obraId))) {
+        const enviar = form.querySelector('button[type="submit"]');
+        if (enviar) enviar.disabled = true;
+        let nuvem;
+        try {
+          nuvem = await convidarPelaNuvem(obraId, { celular: c.celular, papel: c.papel, disciplinas: c.disciplinas });
+        } finally {
+          if (enviar) enviar.disabled = false;
+        }
+        if (!nuvem.ok) {
+          mostrarErros(form, { [nuvem.motivo === 'telefone-invalido' ? 'celular' : 'geral']: nuvem.texto });
+          return;
+        }
+        convite = nuvem.convite;
+        naNuvem = true;
+      }
+      const quem = naNuvem ? await quemAgeAgora(ctx) : quemAge(ctx);
       const membro = {
         id: dados.novoId(),
         obra: obraId,
@@ -299,19 +337,22 @@ export async function renderConvidar(ctx, obraId, equipeId = null) {
         disciplinas: c.disciplinas,
         permissoes: [],
         situacao: 'convidado',
-        convite: novoConvite(),
+        convite,
         equipe: c.equipe,
         convidadoPor: quem.id,
         convidadoPorNome: quem.nome,
         convidadoEm: tempo.agora(),
       };
+      if (naNuvem) membro.conviteNaNuvem = true;
       // A pessoa da equipe não pode ficar ligada a dois convites (duas abas, dois toques): confere na mesma transação.
       const gravado = await dados.gravarSeConferir(
         { colecao: 'membros', onde: (m) => m.obra === obraId },
         (docs) => !c.equipe || !docs.some((m) => participa(m) && m.equipe === c.equipe),
-        [{ colecao: 'membros', doc: membro }, registroDoHistorico(ctx, `convidou ${c.nome} como ${nomeDoPapel(c.papel).toLowerCase()}`, `membros/${membro.id}`)],
+        [{ colecao: 'membros', doc: membro }, registroDoHistorico(ctx, `convidou ${c.nome} como ${nomeDoPapel(c.papel).toLowerCase()}`, `membros/${membro.id}`, quem)],
       );
       if (!gravado.gravou) {
+        // O convite da nuvem que não ficou neste aparelho não vale: cancela lá também.
+        if (naNuvem) await cancelarConviteNoServidor(obraId, convite).catch(() => null);
         mostrarErros(form, { equipe: 'Esta pessoa da equipe acabou de receber outro convite.' });
         return;
       }

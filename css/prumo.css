@@ -1,0 +1,278 @@
+/* Estilos de "Meu Prumo" (js/telas/prumo.js) e do crédito para a obra (js/telas/credito.js). O kit comum fica em
+   base.css. Só variáveis de base.css: o contraste vale no claro e no escuro. Celular primeiro (360 e 390 px), sem
+   rolagem lateral, toque de 44 px ou mais. */
+
+/* ───────── desenho da fase (camadas dos ícones de js/ui.js, família "obras") ───────── */
+.prumo-fase {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--texto);
+}
+.prumo-fase-grande {
+  width: 96px;
+  height: 96px;
+  --ic-traco: 1.4;
+}
+.prumo-fase-apagada { opacity: 0.45; }
+
+/* ───────── topo: desenho, número e nível ───────── */
+.prumo-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e5) var(--e4);
+  background: var(--painel);
+  border: var(--borda-cartao);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-cartao);
+  text-align: center;
+}
+.prumo-numero {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+.prumo-escala {
+  margin: calc(-1 * var(--e1)) 0 0;
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+}
+.prumo-nivel {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--acao-texto);
+}
+.prumo-fase-texto {
+  margin: 0;
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+}
+.prumo-provisorio {
+  margin: 0;
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.prumo-topo > .prumo-frase { padding-top: var(--e2); }
+
+/* ───────── escada das seis fases ─────────
+   Não é botão: uma fila de desenhos sobre uma linha (sem caixa, sem fundo, sem sombra); a linha fica marcada até a
+   fase atual. */
+.prumo-escada {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--e1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prumo-degrau {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--e1) 0;
+  border-bottom: 3px solid var(--linha);
+  color: var(--texto-2);
+}
+.prumo-degrau .prumo-fase { opacity: 0.45; }
+.prumo-degrau-feito { border-bottom-color: var(--sel-borda); }
+.prumo-degrau-feito .prumo-fase { opacity: 0.75; }
+.prumo-degrau-atual {
+  border-bottom: 5px solid var(--sel-borda);
+  color: var(--texto);
+}
+.prumo-degrau-atual .prumo-fase { opacity: 1; }
+
+/* ───────── quando muda ───────── */
+.prumo-quando > p { margin: 0; overflow-wrap: anywhere; }
+.prumo-quando > p + p { margin-top: var(--e1); }
+
+/* ───────── evolução semana a semana ───────── */
+.prumo-evolucao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e4);
+  background: var(--painel);
+  border: var(--borda-cartao);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-cartao);
+}
+.prumo-evolucao > h2 { margin: 0; font-size: var(--letra); }
+.prumo-evolucao > p { margin: 0; overflow-wrap: anywhere; }
+.prumo-resumo { font-variant-numeric: tabular-nums; }
+.prumo-grafico-caixa { width: 100%; min-width: 0; }
+.prumo-grafico {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 160px;
+}
+.prumo-grafico-base {
+  fill: none;
+  stroke: var(--linha);
+  stroke-width: 2;
+}
+.prumo-grafico-linha {
+  fill: none;
+  stroke: var(--acao-texto);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.prumo-grafico-ponto {
+  fill: var(--acao-texto);
+  stroke: var(--painel);
+  stroke-width: 2;
+}
+.prumo-eixo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e2);
+  font-size: var(--letra-p);
+  color: var(--texto-2);
+}
+
+/* ───────── frase, estados e links ───────── */
+.prumo-frase {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.prumo-centro {
+  align-items: center;
+  text-align: center;
+  padding-top: var(--e5);
+}
+.prumo-centro > h2,
+.prumo-centro > p { margin: 0; }
+.prumo-centro > .botao { align-self: stretch; }
+
+.prumo-sem-conta > p { margin: 0; overflow-wrap: anywhere; }
+.prumo-dois-botoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--e3);
+}
+.prumo-dois-botoes > .botao { width: 100%; min-width: 0; }
+
+.prumo-duvida {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.prumo-duvida > h2 { margin: 0; font-size: var(--letra); }
+.prumo-duvida > p { margin: 0; overflow-wrap: anywhere; }
+.prumo-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding-top: var(--e3);
+  border-top: 1px solid var(--linha);
+}
+.prumo-links:empty { display: none; }
+.prumo-resposta,
+.prumo-texto-do-pedido {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.prumo-texto-do-pedido + .prumo-resposta { margin-top: var(--e2); }
+.prumo-pedido-aberto {
+  margin: 0;
+  padding: var(--e3);
+  border-left: 4px solid var(--sel-borda);
+  background: var(--painel-2);
+  border-radius: var(--raio-p);
+  overflow-wrap: anywhere;
+}
+.prumo-carregando,
+.credito-carregando {
+  margin: 0;
+  padding: var(--e5) 0;
+  text-align: center;
+  color: var(--texto-2);
+}
+
+/* ───────── selo (tela inicial) e cartão (perfil) ───────── */
+.prumo-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 44px;
+  padding: var(--e1) var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-botao);
+  background: var(--painel);
+  color: var(--texto);
+  font-weight: 700;
+  text-decoration: none;
+}
+.prumo-cartao {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 44px;
+  padding: var(--e3) var(--e4);
+  color: var(--texto);
+  text-decoration: none;
+}
+.prumo-cartao .prumo-fase { width: 36px; height: 36px; }
+.prumo-cartao-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ───────── crédito: simular e ofertas ───────── */
+.credito-valor { white-space: nowrap; }
+.credito-form .botao-texto { align-self: flex-start; }
+
+/* ───────── crédito: resumo do termo e escolha ───────── */
+.credito-termo > h2 { margin: 0; overflow-wrap: anywhere; }
+.credito-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.credito-bloco > h3,
+.credito-rotulo { margin: 0; font-size: var(--letra); }
+.credito-bloco > p { margin: 0; overflow-wrap: anywhere; }
+.credito-itens {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.credito-itens > li { overflow-wrap: anywhere; }
+.credito-itens > li + li { margin-top: var(--e1); }
+
+/* "Autorizo" e "Não, obrigado": mesmo tamanho e mesmo peso, lado a lado. */
+.credito-escolha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e3);
+  padding-top: var(--e2);
+}
+.credito-escolha > .botao {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+
+.credito-termo-texto > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.credito-termo-texto > p + p { margin-top: var(--e3); }
+
+/* ───────── autorizações ───────── */
+.credito-autorizacao > p { margin: 0; overflow-wrap: anywhere; }

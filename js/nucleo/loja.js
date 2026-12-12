@@ -310,12 +310,12 @@ export function brindeDaCompra(config) {
 
 export const SITUACOES = Object.freeze(['novo', 'ajustado', 'confirmado', 'separando', 'saiu', 'pronto', 'entregue', 'recebido', 'recusado', 'cancelado']);
 
-/** O nome de cada situação na tela. */
+/** O nome de cada situação na tela. A chave 'separando' fica (pedidos guardados); na tela é "Separado", como o botão. */
 export const NOMES_DAS_SITUACOES = Object.freeze({
   novo: 'Esperando a loja',
   ajustado: 'A loja mudou a quantidade',
   confirmado: 'Confirmado',
-  separando: 'Separando',
+  separando: 'Separado',
   saiu: 'Saiu para entrega',
   pronto: 'Pronto para retirar',
   entregue: 'Entregue',
@@ -348,7 +348,7 @@ export const NOMES_DAS_ACOES = Object.freeze({
   confirmar: 'Confirmar o pedido',
   ajustar: 'Faltou: mudar a quantidade',
   recusar: 'Recusar',
-  separar: 'Começar a separar',
+  separar: 'Marcar como separado',
   enviar: 'Saiu para entrega',
   'pronto-retirar': 'Pronto para retirar',
   entregar: 'Entregue',

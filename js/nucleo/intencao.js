@@ -320,6 +320,76 @@ export function perguntaDaMaoDeObra(texto, tipoDaObra) {
   return perguntaDaObraMesma(semAParte, tipoDaObra);
 }
 
+// Empréstimo, financiamento e crédito para a obra (achado 12 da junção C0): o app ainda não faz. A barra responde isso
+// antes do leitor de pedido ("preciso de um empréstimo de 10 mil" não vira pedido de material). "Cartão de crédito" é
+// forma de pagar ("paguei no cartão de crédito"), não pedido de dinheiro. Com a chave do crédito ligada, a função entra
+// no índice (js/comandos.js) e a barra abre a função.
+const PEDE_DINHEIRO = /\b(?:emprestimos?|financiamentos?|financiar|consorcios?)\b|\bdinheiro emprestado\b/;
+const FALA_DE_CREDITO = /\bcreditos?\b/;
+const CARTAO_DE_CREDITO = /\bcartao\s+(?:de\s+)?credito\b/g;
+// Outras formas de pagar com "crédito" (reconferência 2 do achado 12): "no crédito", "a crédito" ("à crédito" fica
+// "a credito" no texto simples), "no crediário", "crédito parcelado". "Quero 20 sacos de cimento no crédito" continua
+// pedido de material. "Acesso a crédito" é pedir dinheiro, não forma de pagar.
+const CREDITO_COMO_FORMA_DE_PAGAR = /\bno\s+credito\b|(?<!\bacesso\s)\ba\s+credito\b|\b(?:no\s+)?crediario\b|\bcredito\s+parcelado\b/g;
+// Formas que são sempre crédito de banco ("linha de crédito", "crédito imobiliário", "crédito habitacional").
+const CREDITO_DE_BANCO_SEMPRE = /\blinhas?\s+de\s+creditos?\b|\bcreditos?\s+(?:imobiliarios?|habitaciona(?:l|is))\b/;
+// Os créditos do app (Tijolos): "comprar créditos", "meus créditos", "créditos do app", "quanto tenho de crédito",
+// "quantos créditos gasta a planta da casa".
+const CREDITO_DO_APP = new RegExp([
+  '\\b(?:comprar|compro|compra|comprei|meus|minhas?|recarregar|recarga de|saldo de|pacote de|ganhar|ganhei|usar|uso|gastar|gasta|gastei|quantos)\\s+(?:os\\s+|uns\\s+|mais\\s+|\\d+\\s+)?creditos?\\b',
+  '\\bmais\\s+creditos\\b',
+  '\\bcreditos?\\s+(?:do|no|deste|desse)\\s+app\\b',
+  '\\bcreditos?\\s+(?:gasta|gastam|custa|custam|cobra|cobram|sai|saem)\\b',
+  '\\btenho\\s+(?:de\\s+)?creditos?\\b',
+].join('|'));
+// Palavra de obra junto de "crédito" ("crédito para construir", "quero crédito para a obra", "crédito para reformar").
+const PALAVRA_DE_OBRA = /\b(?:construir|construcao|construcoes|construindo|reformar|reformas?|reformando|obras?|casas?|ampliar|ampliacao|terreno|laje)\b/;
+
+/**
+ * O que a barra responde quando o texto pede empréstimo, financiamento ou crédito para a obra com a chave do crédito
+ * desligada. Uma frase só no app (junção do MVP, etapa C): a da etapa B ("não fazem parte desta versão"), com a
+ * leitura mais cuidadosa da junção C0 (pedeOQueOAppNaoFaz).
+ */
+export const TEXTO_DO_QUE_O_APP_NAO_FAZ = 'Empréstimo, financiamento e crédito não fazem parte desta versão do app.';
+
+/**
+ * O texto pede empréstimo, financiamento ou crédito para a obra (o app ainda não faz)?
+ * Compra ou pagamento já feito ("comprei 10 sacos de cimento no crédito", "paguei a parcela do financiamento") é
+ * gasto para anotar, nunca pedido de dinheiro: a barra segue como sempre (Comprei, "O que você quer fazer?").
+ * "Crédito" também quer dizer os Tijolos do app ("comprar créditos", "meus créditos", "créditos do app": o índice
+ * abre Tijolos), e "cartão de crédito", "no crédito", "a crédito", "no crediário" e "crédito parcelado" são forma de
+ * pagar ("quero 20 sacos de cimento no crédito" é pedido de material). Conta como crédito para a obra:
+ * - "linha de crédito", "crédito imobiliário", "crédito habitacional";
+ * - "crédito" com uma palavra de obra ("crédito para construir", "quero crédito para a obra", "crédito para
+ *   reformar"), fora das formas dos Tijolos;
+ * - "crédito" numa frase que viraria pedido de material ("preciso de crédito para comprar o cimento");
+ * - as formas de pedeCredito (etapa B): "quero um empréstimo", "preciso de crédito", "financiar a reforma".
+ * @param {string} texto
+ * @param {{funcao?: {chave?: string}|null, linhas?: number}} [leituras] funcao: a função que a barra achou no índice;
+ *   linhas: quantas linhas o leitor de pedido achou
+ * @returns {boolean}
+ */
+export function pedeOQueOAppNaoFaz(texto, leituras = {}) {
+  const l = leituras && typeof leituras === 'object' ? leituras : {};
+  // A chave do crédito ligada: a função está no índice e a barra abre ela.
+  if (l.funcao && typeof l.funcao === 'object' && l.funcao.chave === 'credito') return false;
+  const simples = textoSimples(texto);
+  // Compra ou pagamento já feito: é gasto para anotar (os mesmos testes de entenderIntencao).
+  if (COMPRA_FEITA.test(simples) || PAGOU.test(simples)) return false;
+  const t = simples.replace(CARTAO_DE_CREDITO, ' ');
+  if (PEDE_DINHEIRO.test(t)) return true;
+  if (CREDITO_DE_BANCO_SEMPRE.test(t)) return true;
+  // Sem as formas de pagar, a frase ainda fala de crédito?
+  const semFormaDePagar = t.replace(CREDITO_COMO_FORMA_DE_PAGAR, ' ');
+  // As formas da etapa B (pedeCredito): "preciso de crédito", "pegar crédito", "casa financiada"... Lidas sem a forma
+  // de pagar ("preciso de 10 sacos de cimento no crédito para a obra" continua pedido de material) e fora dos créditos
+  // do app ("quero crédito do app" abre os Tijolos do app).
+  if (!CREDITO_DO_APP.test(semFormaDePagar) && pedeCredito(semFormaDePagar)) return true;
+  if (!FALA_DE_CREDITO.test(semFormaDePagar)) return false;
+  if ((Number(l.linhas) || 0) > 0) return true;
+  return !CREDITO_DO_APP.test(semFormaDePagar) && PALAVRA_DE_OBRA.test(semFormaDePagar);
+}
+
 /** Tipos que a barra entende. null: não deu para saber (a tela pergunta "O que você quer fazer?"). */
 export const INTENCOES = Object.freeze(['obra', 'pedido', 'pergunta', 'compra', 'abrir']);
 

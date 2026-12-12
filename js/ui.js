@@ -495,6 +495,17 @@ const DESENHOS = Object.freeze({
     fs: '<path d="M4.2 3.4h15.6a1.8 1.8 0 0 1 1.8 1.8v10a1.8 1.8 0 0 1-1.8 1.8h-5.2L12 20.8 9.4 17H4.2a1.8 1.8 0 0 1-1.8-1.8v-10a1.8 1.8 0 0 1 1.8-1.8z"/>',
     si: '<path d="M9.7 8.6a2.3 2.3 0 1 1 3.5 2c-.8.5-1.2 1-1.2 1.8M12 14.6h.01"/>',
   }),
+  maoComMoeda: s('dinheiro', 'funcao', { // Simular crédito para a obra: mão aberta com a moeda em cima
+    fs: '<path d="M2.6 14.6h3.2l3-1.6h4.8a1.5 1.5 0 0 1 0 3h4.2l3.2-2.4a1.5 1.5 0 0 1 2 2.2l-4.6 4.6H2.6z"/>',
+    xs: '<circle cx="13.2" cy="6.6" r="4"/>',
+    si: '<path d="M13.2 4.8v3.6M10.4 16h3.4"/>',
+  }),
+  termoAssinado: s('dinheiro', 'funcao', { // Autorizações: folha com o visto num selo redondo
+    fs: '<path d="M5.4 2.6h8.8l4.2 4.2v5.4H11v9.2H5.4z"/>',
+    xs: '<circle cx="16.4" cy="17" r="4.4"/>',
+    si: '<path d="M14.4 17l1.4 1.5 2.7-2.9"/>',
+    sl: '<path d="M8 7.2h4.6M8 10.2h5.6"/>',
+  }),
 
   // Fotos.
   camera: s('fotos', 'funcao', { // Tirar foto: câmera
@@ -648,6 +659,15 @@ const DESENHOS = Object.freeze({
     si: '<circle cx="8.2" cy="10.6" r="1.7"/><path d="M5.8 16.2c.4-1.6 1.2-2.6 2.4-2.6s2 1 2.4 2.6"/>',
     xs: '<rect x="13.8" y="8.4" width="5.6" height="2.4" rx="1.2"/>',
     sl: '<path d="M13.8 13.4h5.6M13.8 16.2h3.4"/>',
+  }),
+  fioDePrumo: s('mais', 'funcao', { // Meu Prumo: o fio de prumo (a linha presa em cima e o peso em ponta)
+    s: '<path d="M7.4 2.8h9.2M12 2.8v6.4"/>',
+    fs: '<path d="M8.4 9.2h7.2l-.6 5.2L12 21.4l-3-7z"/>',
+    si: '<path d="M8.9 12.4h6.2"/>',
+  }),
+  nuvemComSeta: s('mais', 'funcao', { // Guardar na nuvem: a nuvem e a seta que sobe para ela
+    fs: '<path d="M6.9 16.4a4.3 4.3 0 0 1-.5-8.6 5.8 5.8 0 0 1 11.3 1.5 3.6 3.6 0 0 1-.5 7.1z"/>',
+    sl: '<path d="M12 21.6v-8.4M9.2 15.8l2.8-2.8 2.8 2.8"/>',
   }),
   sino: s('util', 'funcao', { // Avisos: sino (neutro, no cabeçalho)
     s: '<path d="M12 2.6v2"/>',
@@ -850,12 +870,15 @@ export function botaoIcone(o) {
 /**
  * Cartão.
  * icone: o símbolo da função do cartão, num azulejo de 38 px na cor do grupo, à esquerda do título (cara nova).
- * @param {{titulo?: string, sub?: string, selos?: Trecho|Trecho[], conteudo?: Trecho|string, rodape?: Trecho, destaque?: boolean, icone?: string}} o
+ * imagem: uma imagem (a logo de uma loja, por exemplo) no lugar do azulejo, do mesmo tamanho; o ícone fica de reserva.
+ * @param {{titulo?: string, sub?: string, selos?: Trecho|Trecho[], conteudo?: Trecho|string, rodape?: Trecho, destaque?: boolean, icone?: string, imagem?: string}} o
  */
 export function cartao(o) {
-  const azulejo = o.icone ? html`<span class="cartao-icone azulejo g-${familiaDoIcone(o.icone)}">${icone(o.icone)}</span>` : '';
+  let azulejo = '';
+  if (o.imagem) azulejo = html`<img class="cartao-icone cartao-imagem" src="${o.imagem}" alt="" width="38" height="38">`;
+  else if (o.icone) azulejo = html`<span class="cartao-icone azulejo g-${familiaDoIcone(o.icone)}">${icone(o.icone)}</span>`;
   return html`<section class="cartao${o.destaque ? ' cartao-destaque' : ''}">
-    ${o.titulo || o.selos ? html`<header class="cartao-topo${o.icone ? ' cartao-topo-icone' : ''}">${azulejo}<div class="cartao-titulos">${o.titulo ? html`<h3>${o.titulo}</h3>` : ''}${o.sub ? html`<p class="mudo">${o.sub}</p>` : ''}</div>${o.selos ? html`<div class="selos">${o.selos}</div>` : ''}</header>` : ''}
+    ${o.titulo || o.selos ? html`<header class="cartao-topo${azulejo ? ' cartao-topo-icone' : ''}">${azulejo}<div class="cartao-titulos">${o.titulo ? html`<h3>${o.titulo}</h3>` : ''}${o.sub ? html`<p class="mudo">${o.sub}</p>` : ''}</div>${o.selos ? html`<div class="selos">${o.selos}</div>` : ''}</header>` : ''}
     ${o.conteudo ? html`<div class="cartao-corpo">${o.conteudo}</div>` : ''}
     ${o.rodape ? html`<footer class="cartao-rodape">${o.rodape}</footer>` : ''}
   </section>`;

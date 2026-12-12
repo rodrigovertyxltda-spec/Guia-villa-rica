@@ -252,7 +252,12 @@ async function depoisDoResultado(caixa, tela, ainda, saida) {
   const origem = saida ? saida.querySelector('[data-calc-saida] [data-calc-origem]') : null;
   if (vez && vez.tipo === 'sugestao' && vez.id === SUGESTAO_DO_ESTADO && origem) origem.after(caixa);
   let r = await perguntarNaHora(caixa, 'primeiro-preco', doPreco);
-  if (!r && ainda()) r = await perguntarNaHora(caixa, 'depois-do-resultado', daVisita('resultado'));
+  // "Para um cliente" (ou "Para a minha obra"): o botão principal do resultado muda (calculadora.contaParaCliente), e
+  // a conta se redesenha no mesmo lugar.
+  const doResultado = daVisita('resultado', {
+    aoResponder: (resposta) => { if (resposta && resposta.pergunta === 'para-quem' && !resposta.pulou) refazerAConta(tela); },
+  });
+  if (!r && ainda()) r = await perguntarNaHora(caixa, 'depois-do-resultado', doResultado);
   lembrar(r);
 }
 

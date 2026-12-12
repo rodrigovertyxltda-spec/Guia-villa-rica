@@ -1,9 +1,13 @@
 // Link de convite aberto no app (#convite-<id>-<papel>). Abre sem conta (rota pública).
-// SIMULAÇÃO: sempre mostra "Convite de demonstração: a obra compartilhada chega com o login real.". O link não dá
-// acesso à obra nesta entrega: com o login real, a obra chega pelo Sync no aparelho de quem foi convidado.
+// SEM SERVIDOR (simulação): mostra "Convite de demonstração: a obra compartilhada chega com o login real.". O link não
+// dá acesso à obra.
+// MODO SERVIDOR: o convite é de verdade (auth.conviteDeDemonstracao() é false): sem o selo e sem o texto de
+// demonstração. Antes de entrar, o recado pede o número ("Entrar com o número", js/telas/entrar.js); entrando com o
+// número que recebeu o convite, o convite é aceito no servidor e a obra chega pela nuvem.
 // Quem não participa da obra não vê nenhum dado dela (nome, pessoas, cidade).
 
-import { TEXTO_DA_DEMONSTRACAO, situacaoDoConvite } from '../../servicos/auth.js';
+import { TEXTO_DA_DEMONSTRACAO, conviteDeDemonstracao, situacaoDoConvite } from '../../servicos/auth.js';
+import { entrarParaAbrirConvite, recadoDoConviteNaNuvem } from '../entrar.js';
 import { html, botao, cartao, nota, selo } from '../../ui.js';
 import { papelEDisciplinas } from './regras.js';
 
@@ -16,9 +20,16 @@ const RECADOS = Object.freeze({
   demonstracao: { tipo: 'info', texto: 'Nesta versão de teste o convite mostra como o app funciona. Com o login real, a obra compartilhada abre por este mesmo link, no aparelho de quem foi convidado.' },
 });
 
+/** Modo servidor: os recados que falavam do "login real" dizem o que acontece de verdade. */
+const RECADOS_NA_NUVEM = Object.freeze({
+  'obra-sua': { tipo: 'info', texto: 'Este convite é de uma obra sua. Mande o link para a pessoa convidada: ela entra no app com o número dela e a obra abre no aparelho dela.' },
+});
+
 export async function renderConvite(ctx, convite, papel) {
   const s = await situacaoDoConvite(convite, papel);
-  const recado = RECADOS[s.estado] || RECADOS.demonstracao;
+  const demonstracao = conviteDeDemonstracao();
+  const naNuvem = demonstracao ? '' : recadoDoConviteNaNuvem(s.estado);
+  const recado = (!demonstracao && RECADOS_NA_NUVEM[s.estado]) || RECADOS[s.estado] || RECADOS.demonstracao;
   const { membro, obra } = s;
   // Só quem já tem a obra (o titular, ou quem participa dela) vê de que obra e de quem é o convite.
   const resumo = membro && obra
@@ -35,11 +46,15 @@ export async function renderConvite(ctx, convite, papel) {
     ? botao({ rotulo: 'Ir para o início', href: '#inicio', tipo: 'secundario', largo: true })
     : botao({ rotulo: 'Conhecer o app', href: '#entrar', tipo: 'secundario', largo: true });
 
+  if (!demonstracao && typeof ctx.acoes === 'function') {
+    ctx.acoes({ 'entrar-no-convite': () => entrarParaAbrirConvite(ctx) });
+  }
+
   return html`<div class="pilha pessoas" data-convite-aberto data-estado="${s.estado}">
-    <div class="selos">${selo('simulacao')}</div>
-    <p class="pessoas-demonstracao" data-convite-demo>${TEXTO_DA_DEMONSTRACAO}</p>
+    ${demonstracao ? html`<div class="selos">${selo('simulacao')}</div>
+    <p class="pessoas-demonstracao" data-convite-demo>${TEXTO_DA_DEMONSTRACAO}</p>` : ''}
     ${resumo}
-    ${nota({ tipo: recado.tipo, texto: recado.texto })}
+    ${naNuvem || nota({ tipo: recado.tipo, texto: recado.texto })}
     <div class="acoes">${acao}${saida}</div>
   </div>`;
 }

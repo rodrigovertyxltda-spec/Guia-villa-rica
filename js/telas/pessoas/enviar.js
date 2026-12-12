@@ -1,19 +1,32 @@
 // Convite pronto: a mensagem, o link do convite e o botão que abre o WhatsApp para o número digitado.
 // O link wa.me leva o número e o texto. O texto nunca leva CPF, Pix, endereço nem código de acesso: o link só é
 // montado depois de conferir os dados sensíveis da obra (whatsapp.montarLink).
+// MODO SERVIDOR (obra de verdade): o link é o do convite da nuvem, preso ao número. Sem a nota de demonstração; criar
+// o link e trocar o número criam um convite novo na nuvem (o do número antigo é cancelado lá).
 
 import * as dados from '../../dados.js';
 import * as tempo from '../../tempo.js';
-import { conviteValido, linkDoConvite, novoConvite, textoDoConvite } from '../../servicos/auth.js';
+import {
+  cancelarConviteNoServidor, conviteValido, conviteVaiPelaNuvem, linkDoConvite, novoConvite, textoDoConvite,
+} from '../../servicos/auth.js';
 import { abrir as abrirWhatsApp, montarLink, TEXTO_DO_MOTIVO } from '../../whatsapp.js';
 import {
   html, aviso, botao, campo, cartao, celular, copiar, dataHora, nota, perguntar, secao, vazio,
 } from '../../ui.js';
 import { celularParaGuardar, papelEDisciplinas, participa, sensiveisDaObra, situacaoDe } from './regras.js';
 import {
-  etiquetaDaSituacao, exigir, lerMembro, naoAchado, nomeDe, podeConvidarEste, podeVerPessoa, quemAge, registroDoHistorico,
-  rotaDaPessoa, rotaDasPessoas, selosDeSimulacao, semAcesso,
+  convidarPelaNuvem, etiquetaDaSituacao, exigir, lerMembro, naoAchado, nomeDe, podeConvidarEste, podeVerPessoa, quemAge,
+  quemAgeAgora, registroDoHistorico, rotaDaPessoa, rotaDasPessoas, selosDeSimulacao, semAcesso,
 } from './comum.js';
+
+/**
+ * O convite desta pessoa vale como está? Na obra que convida pela nuvem, só o convite feito na nuvem (o link de um
+ * convite deste aparelho não abriria nada); fora dela, qualquer convite feito pelo app.
+ */
+function conviteQueVale(obra, membro) {
+  if (!conviteValido(membro.convite)) return false;
+  return !conviteVaiPelaNuvem(obra) || membro.conviteNaNuvem === true;
+}
 
 /** Monta a mensagem e o link do WhatsApp. Devolve o que a tela mostra. */
 async function montar(ctx, membro) {
@@ -22,7 +35,7 @@ async function montar(ctx, membro) {
     obra.casa && dados.idValido(obra.casa) ? dados.ler('casas', obra.casa) : null,
     dados.listar('equipe', { obra: obra.id, removidos: true }),
   ]);
-  if (!conviteValido(membro.convite)) return { link: null, texto: '', whatsapp: null };
+  if (!conviteQueVale(obra, membro)) return { link: null, texto: '', whatsapp: null };
   const link = linkDoConvite(membro.convite, membro.papel);
   const texto = textoDoConvite({
     nome: membro.nome,
@@ -40,6 +53,23 @@ async function montar(ctx, membro) {
   return { link, texto, whatsapp };
 }
 
+/**
+ * MODO SERVIDOR: convite novo na nuvem para o número (o convite da nuvem é preso ao número). O convite antigo da nuvem
+ * desta pessoa é cancelado lá. Devolve os campos a gravar no membro, ou null (o aviso já foi mostrado).
+ */
+async function conviteNovoNaNuvem(ctx, membro, numero) {
+  const r = await convidarPelaNuvem(ctx.obraId, { celular: numero, papel: membro.papel, disciplinas: membro.disciplinas });
+  if (!r.ok) {
+    aviso(r.texto, { tipo: 'erro' });
+    return null;
+  }
+  if (membro.conviteNaNuvem === true && conviteValido(membro.convite) && membro.convite !== r.convite) {
+    const cancelado = await cancelarConviteNoServidor(ctx.obraId, membro.convite).catch(() => null);
+    if (!cancelado || !cancelado.ok) console.warn('O convite antigo não foi cancelado na nuvem agora.');
+  }
+  return { convite: r.convite, conviteNaNuvem: true };
+}
+
 /** Guarda o número novo da pessoa (digitado por quem convida). */
 async function guardarNumero(ctx, membro, digitado) {
   const numero = celularParaGuardar(digitado);
@@ -48,11 +78,17 @@ async function guardarNumero(ctx, membro, digitado) {
     return false;
   }
   if (!(await exigir(ctx, 'convidar'))) return false;
+  let daNuvem = null;
+  if (conviteVaiPelaNuvem(ctx.obra)) {
+    daNuvem = await conviteNovoNaNuvem(ctx, membro, numero);
+    if (!daNuvem) return false;
+  }
+  const quem = daNuvem ? await quemAgeAgora(ctx) : quemAge(ctx);
   await dados.gravarVarios([
-    { colecao: 'membros', doc: { id: membro.id }, mudar: (atual) => (participa(atual) && !atual.conta ? { ...atual, celular: numero } : null) },
-    registroDoHistorico(ctx, `trocou o número do convite de ${nomeDe(membro)}`, `membros/${membro.id}`),
+    { colecao: 'membros', doc: { id: membro.id }, mudar: (atual) => (participa(atual) && !atual.conta ? { ...atual, celular: numero, ...(daNuvem || {}) } : null) },
+    registroDoHistorico(ctx, `trocou o número do convite de ${nomeDe(membro)}`, `membros/${membro.id}`, quem),
   ]);
-  aviso('Número guardado.', { tipo: 'ok' });
+  aviso(daNuvem ? 'Número guardado. O link novo abre a obra só para este número.' : 'Número guardado.', { tipo: 'ok' });
   return true;
 }
 
@@ -135,7 +171,9 @@ export async function renderEnviarConvite(ctx, obraId, membroId) {
     ${numero}
     ${envio}
     ${membro.enviadoEm ? html`<p class="mudo pequeno" data-enviado>Último envio pelo WhatsApp: ${dataHora(membro.enviadoEm)}</p>` : ''}
-    ${nota({ tipo: 'info', texto: 'Nesta versão de teste, quem abrir o link vê "convite de demonstração": a obra compartilhada chega com o login real.' })}
+    ${conviteVaiPelaNuvem(ctx.obra)
+    ? (link ? html`<div data-convite-na-nuvem>${nota({ tipo: 'info', texto: 'O link abre a obra só para quem entrar no app com este número.' })}</div>` : '')
+    : nota({ tipo: 'info', texto: 'Nesta versão de teste, quem abrir o link vê "convite de demonstração": a obra compartilhada chega com o login real.' })}
     ${botao({ rotulo: 'Ver as pessoas da obra', href: `#${rotaDasPessoas(obraId)}`, tipo: 'secundario', largo: true })}
   </div>`);
 
@@ -171,6 +209,19 @@ export async function renderEnviarConvite(ctx, obraId, membroId) {
     },
     'criar-link': async () => {
       if (!(await exigir(ctx, 'convidar'))) return;
+      if (conviteVaiPelaNuvem(ctx.obra)) {
+        // Na nuvem, o convite é preso ao número: sem número, não há convite.
+        if (!celularParaGuardar(membro.celular)) {
+          aviso('Guarde o número da pessoa para criar o link do convite.', { tipo: 'erro' });
+          return;
+        }
+        const daNuvem = await conviteNovoNaNuvem(ctx, membro, membro.celular);
+        if (!daNuvem) return;
+        await dados.gravarVarios([
+          { colecao: 'membros', doc: { id: membro.id }, mudar: (atual) => (participa(atual) && !atual.conta ? { ...atual, ...daNuvem } : null) },
+        ]);
+        return;
+      }
       const convite = novoConvite();
       await dados.gravarVarios([
         { colecao: 'membros', doc: { id: membro.id }, mudar: (atual) => (participa(atual) && !atual.conta && !conviteValido(atual.convite) ? { ...atual, convite } : null) },

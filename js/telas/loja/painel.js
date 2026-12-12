@@ -9,8 +9,8 @@
 import * as servico from '../../servicos/loja.js';
 import * as regras from '../../nucleo/loja.js';
 import { formatarReais } from '../../nucleo/dinheiro.js';
-import { html, botao, secao, aviso, numero, selo, vazio, campo } from '../../ui.js';
-import { ROTAS, base, recadoDaDemonstracao, etiquetaDaSituacao, rotaDaLoja, rotaDoRecebido, logoDaLoja, seloDePiloto, TEXTO_DO_MOTIVO } from './comum.js';
+import { html, botao, secao, aviso, numero, selo, vazio, campo, cartao } from '../../ui.js';
+import { ROTAS, base, recadoDaDemonstracao, etiquetaDaSituacao, rotaDaLoja, rotaDoRecebido, logoDaLoja, seloDePiloto, valorInteiro, TEXTO_DO_MOTIVO } from './comum.js';
 
 export const ROTA_DO_PAINEL = 'painel-loja';
 export const ROTA_PARA_SAIR = 'sair-do-painel';
@@ -22,6 +22,14 @@ const ABAS = Object.freeze([
   { id: 'repasses', rotulo: 'Extrato e repasses', rota: ROTAS.repasses },
   { id: 'vitrine', rotulo: 'Ver minha vitrine', rota: null },
 ]);
+
+/**
+ * "Sou lojista" (pedido do dono, 12/12/2026): a entrada visível do painel do lojista dentro da Loja. Leva ao mesmo
+ * "#painel-loja" do link do lojista: entra como a loja piloto, em demonstração, neste aparelho.
+ */
+export function entradaDoLojista() {
+  return html`<div data-entrada-do-lojista>${cartao({ icone: 'balcaoDaLoja', titulo: 'Sou lojista', sub: 'Abrir o painel da loja (demonstração)', rodape: botao({ rotulo: 'Abrir o painel da loja', href: `#${ROTA_DO_PAINEL}`, tipo: 'secundario', icone: 'balcaoDaLoja', largo: true, dados: { 'abrir-painel-da-loja': '' } }) })}</div>`;
+}
 
 /** O alto de toda tela do painel: a loja, as etiquetas, a navegação e "Sair do painel". */
 export function cabecaDoPainel(loja, ativa) {
@@ -95,7 +103,7 @@ function grafico(dias) {
 function proximoPasso(pedido) {
   const acoes = regras.acoesPossiveis(pedido, 'loja');
   if (acoes.includes('confirmar')) return { acao: 'confirmar', rotulo: 'Aceitar' };
-  if (acoes.includes('separar')) return { acao: 'separar', rotulo: 'Separado' };
+  if (acoes.includes('separar')) return { acao: 'separar', rotulo: 'Marcar como separado' };
   if (acoes.includes('enviar')) return { acao: 'enviar', rotulo: 'Saiu para entrega' };
   if (acoes.includes('pronto-retirar')) return { acao: 'pronto-retirar', rotulo: 'Pronto para retirar' };
   if (acoes.includes('entregar')) return { acao: 'entregar', rotulo: 'Entregue' };
@@ -109,7 +117,7 @@ export function linhaDoPedidoNoPainel(p, valor) {
     <a class="painel-pedido-texto" href="#${rotaDoRecebido(p.id)}">
       <strong>${p.itens.length} produto(s) · ${p.entrega.tipo === 'entrega' ? 'entrega' : 'retirada'}</strong>
       <span class="mudo pequeno">${p.itens.slice(0, 2).map((l) => l.nome).join(', ')}${p.itens.length > 2 ? '…' : ''}</span>
-      <span class="loja-preco">${regras.textoDoPreco(regras.totalDoPedido(p), valor)}</span>
+      <span class="loja-preco">${valorInteiro(regras.totalDoPedido(p), valor)}</span>
     </a>
     <div class="painel-pedido-lado">
       ${etiquetaDaSituacao(p)}

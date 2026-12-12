@@ -91,3 +91,55 @@
 }
 .tijolos-meio > .botao { flex: 1 1 auto; min-width: 0; }
 .tijolos-meio-aviso { flex: none; }
+
+/* ───── Modo servidor: pagamento por Pix ou cartão ───── */
+
+/* O código Pix copia e cola: letra de máquina, quebra em qualquer lugar, nunca empurra a tela para os lados. */
+.tijolos-pix-codigo {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--letra-p);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  resize: none;
+  min-height: 5.5em;
+}
+
+/* A imagem do Pix (quando o servidor manda): fundo claro nos dois temas, para a câmera do banco ler. */
+.tijolos-pix-qr {
+  display: block;
+  width: min(220px, 100%);
+  height: auto;
+  margin: 0 auto;
+  padding: var(--e2);
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-m);
+  image-rendering: pixelated;
+}
+
+/* "Vale até 14:32" com o relógio. */
+[data-vale-ate] {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+  margin: 0;
+}
+[data-vale-ate] > .icone { flex: none; width: 1.1em; height: 1.1em; color: var(--texto-2); }
+
+/* O link que abre a página do pagamento é um botão grande (alvo de toque inteiro). */
+[data-abrir-cartao] { min-height: var(--alvo); }
+
+/* A situação da cobrança no alto do cartão não quebra no meio ("aguardando pagamento"). */
+[data-situacao-da-cobranca] .etiqueta { white-space: nowrap; }
+
+/* Esperando o pagamento: o texto e os botões em pilha, com o erro logo abaixo. */
+[data-esperando-pagamento] > p { margin: 0; overflow-wrap: anywhere; }
+[data-tela-de-pagamento] { display: flex; flex-direction: column; gap: var(--e4); min-width: 0; }
+[data-tela-de-pagamento] .acoes > .botao,
+[data-tela-de-pagamento] .acoes > .campo-erro { flex: 1 1 100%; }
+
+/* Saldo guardado (sem internet) e o histórico de antes de entrar. */
+[data-saldo-guardado] { margin-top: var(--e3); }
+[data-extrato-de-antes] .lista-lado { white-space: nowrap; }
+[data-extrato-de-antes] .lista-texto { min-width: 0; }

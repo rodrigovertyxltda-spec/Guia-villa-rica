@@ -41,8 +41,10 @@
 //
 // Movimento do extrato (coleção "tijolos"):
 //   { id, conta, obra|null, tipo: 'boas-vindas'|'compra'|'plano'|'gasto'|'ajuste'|'gratis'|'vencimento', acao|null,
-//     quantidade (+/−), liberacao: 'senha'|null, pedido: { tipo: 'pacote'|'plano', item, preco, periodo?, inicio? }|null,
-//     criadoEm }
+//     quantidade (+/−), liberacao: 'senha'|'pagamento'|null, pedido: { tipo: 'pacote'|'plano', item, preco, periodo?,
+//     inicio?, meio?, cobranca? }|null, criadoEm }
+//   ('pagamento', meio e cobranca: crédito de pagamento confirmado pelo servidor; quem: a conta de quem fez; tiraDe:
+//   no acerto do estorno de uma compra, o crédito de onde os Tijolos do app saíram)
 //   e, quando houver: motivo (texto), quemNome (quem tocou), alvo (chave do que foi pago ou creditado), estornoDe (id do
 //   gasto devolvido), plano ('obra'|'inicial'|'maior': o gasto foi feito dentro desse plano; é o que o limite conta),
 //   ciclo (número do ciclo do plano: no gasto, o ciclo em que foi feito; no crédito do plano ou grátis, o ciclo dele),
@@ -746,6 +748,7 @@ function ordemDaDevolucaoDaReserva(partes) {
  * - cada gasto (e acerto para menos) usa primeiro os lotes do mês que ainda valiam no dia dele (o que vence antes
  *   primeiro) e depois os comprados;
  * - o vencimento ('vencimento', com `venceuDe`) zera o lote;
+ * - o acerto do estorno de uma compra (com `tiraDe`, veja tirarNaoUsados) sai só dos comprados;
  * - a devolução de um gasto (`estornoDe`) volta para os lotes de onde ele saiu, se eles ainda valem no dia da
  *   devolução; o resto fica com os comprados;
  * - todo o resto que entra (avulsos, boas-vindas de antes, planos antigos, acertos) é comprado: não vence;
@@ -831,6 +834,9 @@ export function lotesDoMes(movimentos, diaDe = null) {
       } else if (m.venceuDe) {
         vencidosAntes.add(m.venceuDe);
       }
+    } else if (q < 0 && m.tiraDe) {
+      // Estorno de uma compra (tirarNaoUsados): sai só dos comprados, nunca dos lotes do mês.
+      usoDoGasto.set(m.id, [{ lote: null, quantidade: -q }]);
     } else if (q < 0) {
       const dia = diaDoMovimento(m);
       // A reserva de consulta só com Tijolos do app pagos (soPagos): os grátis do mês ficam de fora.
@@ -1162,19 +1168,29 @@ export function gastoJaFeito(movimentos, acao, alvo) {
   return (movimentos || []).find((m) => m && !m.removido && m.tipo === 'gasto' && grupo.includes(m.acao) && m.alvo === alvo && !devolvidos.has(m.id)) || null;
 }
 
+/** De onde veio um crédito liberado: a senha de liberação (só no aparelho) ou o pagamento confirmado pelo servidor. */
+export const LIBERACOES = Object.freeze(['senha', 'pagamento']);
+
 function pedidoDoMovimento(p) {
   const pedido = { tipo: p.tipo, item: p.item, preco: p.preco ?? null };
   if (PERIODOS.includes(p.periodo)) pedido.periodo = p.periodo;
   if (ehDia(p.inicio)) pedido.inicio = p.inicio;
+  // Crédito pago pelo servidor: o meio e o id da cobrança (o comprovante).
+  if (MEIOS_DE_PAGAMENTO.includes(p.meio)) pedido.meio = p.meio;
+  if (typeof p.cobranca === 'string' && p.cobranca) pedido.cobranca = p.cobranca;
   return pedido;
 }
 
 /**
  * Monta um movimento do extrato. Não grava nada: devolve o documento da coleção "tijolos".
  * @param {{id: string, conta: string, tipo: string, quantidade: number, criadoEm: string, obra?: string|null, acao?: string|null,
- *   liberacao?: 'senha'|null, pedido?: {tipo: 'pacote'|'plano', item: string, preco: number|null, periodo?: string, inicio?: string}|null,
- *   motivo?: string, quemNome?: string, alvo?: string, estornoDe?: string, plano?: 'obra'|'inicial'|'maior', ciclo?: number,
- *   cicloInicio?: string, vence?: string, venceuDe?: string}} m
+ *   liberacao?: 'senha'|'pagamento'|null, pedido?: {tipo: 'pacote'|'plano', item: string, preco: number|null, periodo?: string,
+ *   inicio?: string, meio?: 'pix'|'cartao', cobranca?: string}|null,
+ *   motivo?: string, quemNome?: string, quem?: string, alvo?: string, estornoDe?: string, tiraDe?: string,
+ *   plano?: 'obra'|'inicial'|'maior', ciclo?: number, cicloInicio?: string, vence?: string, venceuDe?: string}} m
+ *   liberacao: 'senha' (liberado no aparelho) ou 'pagamento' (pagamento confirmado pelo servidor); outro valor vira null.
+ *   quem: a conta de quem fez (no servidor: o titular paga, mas o extrato diz quem tocou); tiraDe: no acerto do estorno
+ *   de uma compra, o id do crédito de onde os Tijolos do app saíram (tirarNaoUsados).
  */
 export function movimento(m) {
   if (!TIPOS_DE_MOVIMENTO.includes(m.tipo) && !TIPOS_DA_RESERVA.includes(m.tipo)) throw new Error(`tipo de movimento desconhecido: ${m.tipo}`);
@@ -1185,12 +1201,14 @@ export function movimento(m) {
     tipo: m.tipo,
     acao: m.acao || null,
     quantidade: Math.round(Number(m.quantidade) || 0),
-    liberacao: m.liberacao === 'senha' ? 'senha' : null,
+    liberacao: LIBERACOES.includes(m.liberacao) ? m.liberacao : null,
     pedido: m.pedido ? pedidoDoMovimento(m.pedido) : null,
     criadoEm: m.criadoEm,
   };
   if (m.motivo) pronto.motivo = String(m.motivo);
   if (m.quemNome) pronto.quemNome = String(m.quemNome);
+  if (typeof m.quem === 'string' && m.quem) pronto.quem = m.quem;
+  if (m.tiraDe) pronto.tiraDe = String(m.tiraDe);
   if (m.alvo) pronto.alvo = String(m.alvo);
   if (m.estornoDe) pronto.estornoDe = String(m.estornoDe);
   // Gasto feito dentro de um plano: o plano que valia (é por ele que o limite do ciclo conta só o que é do plano).
@@ -1674,6 +1692,125 @@ export function fimDoCicloDoPedido(inicio, ciclo, total, fimDoPedido = null) {
 export function motivoDoCreditoDoPlano(nome, ciclo, total) {
   const base = `${NOMES_DOS_TIPOS.plano}: ${nome}`;
   return total > 1 ? `${base} · ciclo ${ciclo} de ${total}` : base;
+}
+
+// ───────────────────────── Liberação de um pedido e estorno (o app e o servidor usam as mesmas) ─────────────────────────
+
+/**
+ * O crédito de um pedido liberado e, no plano, a assinatura que a conta passa a ter. É a mesma regra na liberação por
+ * senha (no aparelho) e no pagamento confirmado (no servidor). Não grava nada.
+ * - Tijolos do app avulsos: um crédito 'compra' com alvo 'pedido/<id>' (não vence).
+ * - Plano: o crédito do ciclo 1 ('plano', alvo 'plano/<id>/ciclo/1', ciclo 1, `pedido.inicio`), que vence no fim do
+ *   ciclo quando o plano não acumula, e a assinatura nova (assinaturaDoPedido: renovar o mesmo plano que ainda vale
+ *   soma o prazo ao fim do atual). Os ciclos 2 a 12 entram depois, pela renovação do mês (creditosPendentesDoPlano acha
+ *   o ciclo 1 pelo alvo e pelo `pedido.inicio`).
+ * O id do crédito sai do id do pedido (idDoCredito): liberar duas vezes o mesmo pedido dá o MESMO movimento, e quem
+ * grava só grava se ele ainda não existe.
+ * @param {{pedidoId: string, base: object, conta: {id: string, nome?: string}, assinaturaAtual?: object|null,
+ *   hoje: string, agora: string, tabela: object, liberacao?: 'senha'|'pagamento'|null, meio?: 'pix'|'cartao',
+ *   cobranca?: string, quem?: string}} o base: o que montarPedido devolveu (no servidor, com o `preco` que foi pago);
+ *   pedidoId: só letras minúsculas e números (no servidor, o id da cobrança)
+ * @returns {{movimento: object, assinatura: {plano: string, periodo: string, desde: string, ate: string}|null}|null}
+ *   null quando o pedido não vale (sem base, id fora do formato, plano sem assinatura possível)
+ */
+export function liberacaoDoPedido(o) {
+  const {
+    pedidoId, base, conta, assinaturaAtual = null, hoje, agora, tabela, liberacao = null, meio, cobranca, quem,
+  } = o || {};
+  if (!base || !TIPOS_DE_PEDIDO.includes(base.tipo) || typeof pedidoId !== 'string' || !lerAlvoDoCiclo(alvoDoCiclo(pedidoId, 1))) return null;
+  if (!conta || typeof conta.id !== 'string' || !conta.id || !ehDia(hoje) || !agora) return null;
+  const ehDoPlano = base.tipo === 'plano';
+  const quantidade = inteiro(base.tijolos);
+  if (!ehDoPlano && !quantidade) return null;
+  const assinatura = ehDoPlano ? assinaturaDoPedido(base, hoje, assinaturaAtual) : null;
+  if (ehDoPlano && !assinatura) return null;
+  const inicio = ehDoPlano ? inicioDoPedido(base, hoje, assinaturaAtual) : null;
+  const ciclos = ehDoPlano ? (inteiro(base.ciclos) || ciclosDoPeriodo(assinatura.periodo)) : null;
+  // Plano que não acumula: os Tijolos do app do ciclo 1 valem até o fim dele (o pedido novo é o último: vai até o fim
+  // do plano).
+  const vence = ehDoPlano && tijolosVencem(base.item, tabela) ? fimDoCicloDoPedido(inicio, 1, ciclos, assinatura.ate) : null;
+  const rotulo = String(base.rotulo || (ehDoPlano ? base.item : NOMES_DOS_TIPOS.compra));
+  const credito = movimento({
+    id: idDoCredito(pedidoId),
+    conta: conta.id,
+    obra: null,
+    tipo: ehDoPlano ? 'plano' : 'compra',
+    acao: null,
+    quantidade,
+    liberacao,
+    pedido: {
+      tipo: base.tipo, item: base.item, preco: base.preco ?? null, periodo: base.periodo, inicio, meio, cobranca,
+    },
+    motivo: ehDoPlano ? motivoDoCreditoDoPlano(rotulo, 1, ciclos) : rotulo,
+    alvo: ehDoPlano ? alvoDoCiclo(pedidoId, 1) : `pedido/${pedidoId}`,
+    ciclo: ehDoPlano ? 1 : null,
+    vence,
+    quemNome: conta.nome || '',
+    quem,
+    criadoEm: agora,
+  });
+  return { movimento: credito, assinatura };
+}
+
+/** O movimento põe Tijolos do app "comprados" (que não vencem): não é lote do mês, nem devolução, nem vencimento. */
+function entraComoComprado(m) {
+  return quantidadeDe(m) > 0 && !ehLoteDoMes(m) && !m.estornoDe && m.tipo !== 'vencimento';
+}
+
+/**
+ * Quanto sai da conta quando uma compra de Tijolos do app avulsos é estornada (o dinheiro voltou): só o que ainda não
+ * foi usado dela. Regras:
+ * - só crédito de pacote (`tipo: 'compra'`); crédito de plano não muda (os Tijolos do app do ciclo vencem sozinhos no
+ *   fim do ciclo; o estorno do plano encerra a assinatura e os ciclos seguintes não entram);
+ * - os comprados são gastos do mais velho para o mais novo, depois dos lotes do mês (como separarSaldo): o que não foi
+ *   usado deste crédito é o saldo comprado de hoje menos o que os créditos comprados mais novos que ele ainda têm (cada
+ *   um sem o que um estorno já tirou dele), entre zero e o que ainda resta do crédito;
+ * - o acerto que tira grava `tiraDe: <id do crédito>` e sai só dos comprados (lotesDoMes): estornar de novo tira zero.
+ * O saldo nunca fica negativo: nunca tira mais do que os comprados de hoje.
+ * @param {object[]} movimentos extrato da conta
+ * @param {string} creditoId id do crédito da compra
+ * @param {string} hoje dia local
+ * @param {(instante: string) => string} [diaDe] veja lotesDoMes
+ * @returns {{quantidade: number, tiraDe: string}} quantidade: quanto tirar (zero ou mais; o acerto leva o sinal de menos)
+ */
+export function tirarNaoUsados(movimentos, creditoId, hoje, diaDe = null) {
+  const vivos = (movimentos || []).filter((m) => m && !m.removido);
+  const nada = { quantidade: 0, tiraDe: creditoId };
+  const credito = vivos.find((m) => m.id === creditoId);
+  if (!credito || credito.tipo !== 'compra' || quantidadeDe(credito) <= 0) return nada;
+  const tirado = (id) => vivos.filter((m) => m.tiraDe === id && quantidadeDe(m) < 0).reduce((soma, m) => soma - quantidadeDe(m), 0);
+  const depois = (m) => String(m.criadoEm || '') > String(credito.criadoEm || '')
+    || (String(m.criadoEm || '') === String(credito.criadoEm || '') && String(m.id || '') > String(credito.id || ''));
+  const dosMaisNovos = vivos
+    .filter((m) => m.id !== credito.id && entraComoComprado(m) && depois(m))
+    .reduce((soma, m) => soma + Math.max(0, quantidadeDe(m) - tirado(m.id)), 0);
+  const comprados = separarSaldo(vivos, hoje, diaDe).comprados;
+  const resto = Math.max(0, quantidadeDe(credito) - tirado(credito.id));
+  return { quantidade: Math.max(0, Math.min(comprados - dosMaisNovos, resto)), tiraDe: creditoId };
+}
+
+/**
+ * O dia em que entram os próximos Tijolos do app do mês: no plano que não acumula, o começo do ciclo seguinte (no
+ * último ciclo, o dia depois do fim do plano, quando os grátis voltam); sem plano, o começo do ciclo grátis seguinte;
+ * no plano antigo (que acumula), o dia depois do fim do plano, quando os grátis do mês começam (null sem grátis).
+ * @param {{assinatura?: object|null, plano: string, ciclo?: object|null, hoje: string, tabela: object,
+ *   diaDaConta?: string|null}} o plano: planoVigente de hoje; ciclo: cicloDoPlano de hoje
+ * @returns {string|null}
+ */
+export function proximaRenovacao(o) {
+  if (o.plano !== 'nenhum') {
+    if (!tijolosVencem(o.plano, o.tabela)) {
+      if (!tijolosGratisPorMes(o.tabela)) return null;
+      const fim = [o.ciclo && o.ciclo.valeAte, o.assinatura && o.assinatura.ate].find((d) => ehDia(d));
+      return fim ? somarDias(fim, 1) : null;
+    }
+    if (!o.ciclo) return null;
+    if (o.ciclo.renovaEm) return o.ciclo.renovaEm;
+    return ehDia(o.ciclo.valeAte) ? somarDias(o.ciclo.valeAte, 1) : null;
+  }
+  if (!tijolosGratisPorMes(o.tabela)) return null;
+  const ciclo = cicloGratis(o.diaDaConta, o.hoje);
+  return ciclo ? ciclo.renovaEm : null;
 }
 
 /** O que a tela mostra no lugar do preço em reais quando a tabela não traz o valor (preço null). */

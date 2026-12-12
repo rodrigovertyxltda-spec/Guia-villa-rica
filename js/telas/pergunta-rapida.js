@@ -33,6 +33,7 @@ import * as dados from '../dados.js';
 import * as sessao from '../sessao.js';
 import * as tempo from '../tempo.js';
 import * as N from '../nucleo/perfil.js';
+import * as auth from '../servicos/auth.js';
 import { html, cru, botao, campo, focar, aviso } from '../ui.js';
 
 // ───────────────────────── estilo ─────────────────────────
@@ -109,6 +110,18 @@ export function carregarPerguntas() {
 const ehInformado = (registro) => Boolean(registro) && (N.ORIGENS_INFORMADAS.includes(registro.origem) || registro.confirmado === true);
 
 /**
+ * A conta como as regras do perfil a leem. Sem servidor, a conta com celular respondeu "O que você vai fazer no app?"
+ * na tela de entrar, e `contas.perfis` vale como resposta. No modo servidor o número entra só com o código, sem essa
+ * pergunta: a lista `perfis` é a que a conta ganhou sozinha, e as regras recebem a conta sem o celular (o app ainda
+ * pode perguntar quem é a pessoa, e Meu perfil não mostra uma escolha que ela não fez).
+ * @param {object|null} conta
+ */
+export function contaParaAsRegras(conta) {
+  if (!conta || typeof conta !== 'object' || !conta.celular || !auth.modoServidor()) return conta;
+  return { ...conta, celular: '' };
+}
+
+/**
  * O perfil da conta que entrou (ou o perfil vazio, sem conta). Conta sem o campo vale como perfil vazio.
  * @param {object} [conta] o documento da conta, se quem chama já leu
  */
@@ -123,14 +136,17 @@ export async function lerPerfil(conta) {
  * ou null para não gravar nada. Quando a atuação informada muda (por resposta, Meu perfil ou sugestão aceita, não
  * pela tela de entrar), acerta `contas.perfis` na mesma transação (seção 5.2, N.perfisDaConta). Em "ver como" e sem
  * conta, não grava. Devolve o perfil como ficou (ou null quando nada foi gravado).
+ * No modo servidor com a conta da nuvem, o que mudou nos campos do perfil vai também para a nuvem (mandarParaANuvem,
+ * sem esperar); `daNuvem: true` é o caminho de volta (o que a nuvem devolveu), que não manda de novo.
  * @param {(perfil: object, conta: object) => object|null} mudar
- * @param {{nome?: string}} [o] nome: troca também contas.nome (o nome que o resto do app usa)
+ * @param {{nome?: string, daNuvem?: boolean}} [o] nome: troca também contas.nome (o nome que o resto do app usa)
  */
 export async function mudarPerfil(mudar, o = {}) {
   const id = sessao.contaAtivaId();
   if (!id || sessao.emVerComo()) return null;
   const perguntas = await carregarPerguntas();
   let mudou = false;
+  let paraANuvem = null;
   const conta = await dados.alterar('contas', id, (doc) => {
     if (!doc || doc.removido) return null;
     const antes = N.limparPerfil(doc.perfil, { perguntas });
@@ -140,12 +156,17 @@ export async function mudarPerfil(mudar, o = {}) {
     const novo = { ...doc, perfil: limpo };
     if (typeof o.nome === 'string') {
       const nome = o.nome.replace(/\s+/g, ' ').trim().slice(0, N.TAMANHO.nome);
-      if (nome) novo.nome = nome;
+      if (nome && nome !== doc.nome) {
+        novo.nome = nome;
+        // A data em que o nome foi escrito (auth.momentoDoNome): na nuvem, entre dois aparelhos, vale o mais novo.
+        novo.nomeEm = tempo.agora();
+      }
     }
+    paraANuvem = o.daNuvem === true ? null : N.paraANuvem(limpo, { antes, agora: tempo.agora(), perguntas });
     const a0 = ehInformado(antes.campos.atuacao) ? antes.campos.atuacao : null;
     const a1 = ehInformado(limpo.campos.atuacao) ? limpo.campos.atuacao : null;
     if (perguntas && a1 && a1.origem !== 'entrar' && (!a0 || a0.valor !== a1.valor || a0.origem === 'entrar')) {
-      const padrao = N.listaDaContaEhPadrao(doc, antes, { perguntas });
+      const padrao = N.listaDaContaEhPadrao(contaParaAsRegras(doc), antes, { perguntas });
       const perfis = N.perfisDaConta(doc.perfis, a1.valor, { padrao, perguntas });
       if (Array.isArray(perfis) && perfis.length) novo.perfis = perfis;
     }
@@ -153,7 +174,67 @@ export async function mudarPerfil(mudar, o = {}) {
     mudou = true;
     return novo;
   });
+  if (mudou && conta && paraANuvem && Object.keys(paraANuvem).length) mandarParaANuvem(paraANuvem);
   return mudou && conta ? N.limparPerfil(conta.perfil, { perguntas }) : null;
+}
+
+// ───────────────────────── o perfil na nuvem (modo servidor; docs/servidor-api.md, seções 2.3, 6.5 e 10) ─────────────────────────
+// Sem servidor, ou sem a conta da nuvem, nada daqui faz pedido nenhum: o perfil fica só neste aparelho, como antes.
+// Com a conta da nuvem: o que Meu perfil, as boas-vindas, a pergunta rápida e o uso gravam no perfil vai campo a campo
+// por auth.enviarPerfil (só os 6 campos de N.CAMPOS_NA_NUVEM, com a origem e a data), e o que a nuvem devolve (o que a
+// pessoa respondeu em outro aparelho) entra aqui: o app não pergunta de novo o que já sabe.
+
+/** O nome da conta do aparelho no formato da nuvem (com a data em que foi escrito), ou {} sem nome. */
+function nomeParaANuvem(conta) {
+  const nome = conta && typeof conta.nome === 'string' ? conta.nome.replace(/\s+/g, ' ').trim().slice(0, N.TAMANHO.nome) : '';
+  return nome ? { nome: { valor: nome, origem: 'resposta', em: auth.momentoDoNome(conta) } } : {};
+}
+
+/** O que a nuvem devolveu entra no perfil deste aparelho (N.receberDaNuvem), sem mandar de novo. */
+async function receberDaNuvem(daNuvem) {
+  if (!daNuvem || typeof daNuvem !== 'object') return null;
+  const perguntas = await carregarPerguntas();
+  return mudarPerfil((perfil) => N.receberDaNuvem(perfil, daNuvem, { perguntas }), { daNuvem: true });
+}
+
+// Um envio por vez, na ordem em que as mudanças aconteceram.
+let filaDaNuvem = Promise.resolve();
+
+/**
+ * Manda campos do perfil para a nuvem, sem segurar a tela. O nome da conta vai junto (com a data dele), para a nuvem
+ * já ter o daqui antes de devolver o que vale. Sem internet, fica para a abertura seguinte (sincronizarComANuvem).
+ * @param {Record<string, {valor: string, origem: string, em: string}>} campos no formato da nuvem (N.paraANuvem)
+ */
+function mandarParaANuvem(campos) {
+  if (!auth.entrouNoServidor()) return;
+  filaDaNuvem = filaDaNuvem.then(async () => {
+    if (!auth.entrouNoServidor()) return;
+    const r = await auth.enviarPerfil({ ...nomeParaANuvem(await sessao.contaAtiva()), ...campos });
+    if (r && r.ok) await receberDaNuvem(r.perfil);
+  }).catch((erro) => console.warn('O perfil não foi para a nuvem agora:', erro && erro.message ? erro.message : erro));
+}
+
+/**
+ * O perfil deste aparelho e o da conta da nuvem, juntos (modo servidor, com a conta): manda tudo o que o aparelho sabe
+ * (os 6 campos, com a origem e a data) e recebe o que vale. Chamado ao entrar com o número (auth) e uma vez por
+ * abertura do app (js/app.js). Sem servidor ou sem a conta da nuvem: não faz pedido nenhum.
+ * @returns {Promise<{ok: boolean, perfil?: object}>}
+ */
+export function sincronizarComANuvem() {
+  if (!auth.entrouNoServidor() || sessao.emVerComo()) return Promise.resolve({ ok: false });
+  const vez = filaDaNuvem.then(async () => {
+    if (!auth.entrouNoServidor()) return { ok: false };
+    const conta = await sessao.contaAtiva();
+    if (!conta) return { ok: false };
+    const perguntas = await carregarPerguntas();
+    const campos = { ...nomeParaANuvem(conta), ...N.paraANuvem(conta.perfil, { agora: tempo.agora(), perguntas }) };
+    const r = await auth.enviarPerfil(Object.keys(campos).length ? campos : null);
+    if (!r || !r.ok) return { ok: false };
+    await receberDaNuvem(r.perfil);
+    return { ok: true, perfil: r.perfil };
+  });
+  filaDaNuvem = vez.catch(() => {});
+  return vez;
 }
 
 /**
@@ -215,7 +296,7 @@ async function conferirAgora() {
   return avisar({
     tipo: 'conferir',
     como: dados.local.ler('entrada-inicial') === 'feita' ? 'conta-inicial' : undefined,
-    conta: { id: conta.id, nome: conta.nome || '', celular: conta.celular || '', perfis: Array.isArray(conta.perfis) ? [...conta.perfis] : [] },
+    conta: { id: conta.id, nome: conta.nome || '', celular: contaParaAsRegras(conta).celular || '', perfis: Array.isArray(conta.perfis) ? [...conta.perfis] : [] },
     obras: obras.map((x) => ({
       id: x.id, nome: x.nome || '', tipo: x.tipo || null, uf: x.uf || null, cidade: x.cidade || null, titular: x.titular || null,
       exemplo: x.exemplo === true, pacote: x.pacote === true, removido: x.removido === true, criadoEm: x.criadoEm || null,
@@ -397,7 +478,7 @@ export async function qualPergunta(momento, o = {}) {
   const [perguntas, conta, obras] = await Promise.all([carregarPerguntas(), sessao.contaAtiva(), obrasParaOsNomes()]);
   if (!perguntas || !conta) return null;
   return N.perguntaDaVez(conta.perfil, momento, {
-    perguntas, tem: { ...(o.tem || {}) }, verComo: sessao.emVerComo(), apareceu: o.apareceu || [], obras, conta, interruptor: interruptor(),
+    perguntas, tem: { ...(o.tem || {}) }, verComo: sessao.emVerComo(), apareceu: o.apareceu || [], obras, conta: contaParaAsRegras(conta), interruptor: interruptor(),
   }) || null;
 }
 
@@ -406,7 +487,7 @@ async function seguinteAindaCabe(id) {
   if (!ligado('perfil') || sessao.emVerComo() || !sessao.contaAtivaId()) return false;
   try {
     const [perguntas, conta] = await Promise.all([carregarPerguntas(), sessao.contaAtiva()]);
-    return Boolean(perguntas && conta) && N.seguinteCabe(conta.perfil, id, { perguntas, conta });
+    return Boolean(perguntas && conta) && N.seguinteCabe(conta.perfil, id, { perguntas, conta: contaParaAsRegras(conta) });
   } catch {
     return false;
   }

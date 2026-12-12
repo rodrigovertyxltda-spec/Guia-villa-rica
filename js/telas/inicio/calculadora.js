@@ -207,7 +207,7 @@ function planoNaTela(entrada, modelo, lazer) {
  * terreno. Fica fora do orçamento. Tipos sem o bloco do terreno (piscina, calçada) ganham "Tenho a medida do terreno",
  * para o desenho e o espaço livre.
  */
-function htmlDoImovel(entrada, modelo, forma, sep) {
+function htmlDoImovel(entrada, modelo, forma, sep, aberta = false) {
   if (!sep || sep.onde === 'lazer') return '';
   const v = entrada.valores;
   const lado = (campo, dica) => entradaDeNumero(campo, `${DO_IMOVEL.get(campo).rotulo} (m)`, v[campo], { classe: 'calc-lado', soLeitor: true, dica });
@@ -237,9 +237,14 @@ function htmlDoImovel(entrada, modelo, forma, sep) {
         ${entradaDeNumero('terrenoComprimento', 'Terreno: comprimento (m)', v.terrenoComprimento, { classe: 'calc-lado' })}
       </div>` : ''}
     </div>` : '';
-  return html`<div class="calc-bloco calc-bloco-imovel" role="group" aria-labelledby="calc-bloco-imovel" data-calc-bloco="imovel">
+  // Fechado num link, como "A casa que já existe (opcional)" da área de lazer (conferência da etapa C: no muro, 3 campos
+  // a mais à vista e fácil de digitar ali por engano). Abre quando já tem medida ou quando estava aberto antes do
+  // redesenho (o.aberto).
+  const preenchido = ['imovelLargura', 'imovelComprimento', 'imovelArea', 'imovelDaFrente', 'imovelDoLado'].some((campo) => String(v[campo] ?? '').trim() !== '');
+  const aberto = aberta || preenchido || entrada.imovelSoArea === true;
+  return html`<details class="calc-onde calc-bloco-imovel" data-calc-bloco="imovel"${aberto ? html` open` : ''}>
+      <summary class="calc-link" id="calc-bloco-imovel">O que já existe (opcional)</summary>
       <div class="calc-bloco-topo">
-        <p class="calc-bloco-nome" id="calc-bloco-imovel">O que já existe (opcional)</p>
         <button class="calc-link" type="button" data-acao="calc-imovel-so-area" aria-pressed="${entrada.imovelSoArea ? 'true' : 'false'}">${entrada.imovelSoArea ? 'Tenho a largura e o comprimento' : 'Sei só a área'}</button>
         ${duvida('casaExistente')}
       </div>
@@ -247,7 +252,7 @@ function htmlDoImovel(entrada, modelo, forma, sep) {
       <div class="calc-contadores">${contador(DO_IMOVEL.get('imovelAndares'), 'Andares', v.imovelAndares)}</div>
       <p class="calc-linha" data-calc-fora-do-orcamento>${TEXTO_FORA_DO_ORCAMENTO}</p>
       ${distancias}
-    </div>
+    </details>
     ${terreno}`;
 }
 
@@ -343,8 +348,9 @@ function blocosDaCasa(entrada, modelo, forma, o = {}) {
 
 /**
  * O miolo da calculadora (tipo, medidas, quartos, padrão, terreno): redesenhado quando o tipo muda.
- * @param {{terrenoAberto?: boolean, lazer?: object|null}} [o] terrenoAberto: a pessoa tocou em "Tenho as medidas do
- *   terreno" (só na tela); lazer: dados/lazer.json (o caminho "Só uma área" precisa dele)
+ * @param {{terrenoAberto?: boolean, lazer?: object|null, imovelAberto?: boolean}} [o] terrenoAberto: a pessoa tocou em
+ *   "Tenho as medidas do terreno" (só na tela); lazer: dados/lazer.json (o caminho "Só uma área" precisa dele);
+ *   imovelAberto: "O que já existe (opcional)" estava aberto antes do redesenho
  */
 function miolo(entrada, modelos, o = {}) {
   const modelo = modelos.find((m) => m.tipo === entrada.tipo) || null;
@@ -415,7 +421,7 @@ function miolo(entrada, modelos, o = {}) {
     ${escolhaDoTipo}
     <div class="calc-medidas${forma && forma.casa ? ' calc-medidas-casa' : ''}" role="group" aria-label="Medidas"${soUmaArea ? html` data-calc-so-uma-area="${entrada.tipo}"` : ''}>${medidas}${campos}</div>
     ${contadores.length ? html`<div class="calc-contadores-linha"><div class="calc-contadores">${contadores}</div>${duvida('comodos')}</div>` : ''}
-    ${htmlDoImovel(entrada, modelo, forma, sep)}
+    ${htmlDoImovel(entrada, modelo, forma, sep, o.imovelAberto === true)}
     <div class="calc-padroes" role="group" aria-label="Padrão de acabamento">
       <span class="calc-rotulo calc-rotulo-duvida">Padrão${duvida('padrao')}</span>
       ${PADROES_DA_CALCULADORA.map((p) => html`<button class="calc-chip calc-padrao" type="button" data-acao="calc-padrao" data-valor="${p.valor}" aria-pressed="${entrada.padrao === p.valor ? 'true' : 'false'}">${p.rotulo}</button>`)}
@@ -431,10 +437,9 @@ const MODOS = Object.freeze([
 ]);
 
 /**
- * "Não coube no espaço livre: área de churrasqueira coberta (pede 4 × 4 m)." e o porquê de cada um (achado da
- * conferência da etapa B: ao lado de "Fica livre: 127 m²" a frase parecia contradição). "Não tem esse tamanho inteiro
- * num lugar só" só vale para o item que não cabe em nenhum retângulo livre (motivo 'formato'); o que falta espaço diz
- * "Não sobra espaço livre para isso.".
+ * "Piscina não coube: pede 3 × 5 m e o piso em volta." e o porquê de cada um (achado da conferência da etapa B: ao
+ * lado de "Fica livre: 127 m²" a frase parecia contradição). "Não tem esse tamanho inteiro num lugar só" só vale para o
+ * item que não cabe em nenhum retângulo livre (motivo 'formato').
  */
 function htmlDoQueNaoCoube(lista, folga = '') {
   if (!lista.length) return '';
@@ -442,7 +447,14 @@ function htmlDoQueNaoCoube(lista, folga = '') {
   const falta = lista.filter((x) => x.motivo !== 'formato');
   const formato = lista.filter((x) => x.motivo === 'formato');
   const partes = [];
-  if (falta.length) partes.push(`Não coube no espaço livre: ${nomes(falta)}. Não sobra espaço livre para isso.`);
+  // Uma frase só por item (conferência da etapa C: "Não coube… Não sobra espaço livre para isso." dizia duas vezes).
+  if (falta.length === 1) {
+    const x = falta[0];
+    const nome = x.nome.charAt(0).toLocaleUpperCase('pt-BR') + x.nome.slice(1);
+    partes.push(x.pede ? `${nome} não coube: pede ${x.pede}.` : `${nome} não coube no espaço livre.`);
+  } else if (falta.length) {
+    partes.push(`Não couberam no espaço livre: ${nomes(falta)}.`);
+  }
   if (formato.length) {
     const comeco = falta.length ? 'Também não coube' : 'Não coube no espaço livre';
     partes.push(`${comeco}: ${nomes(formato)}. O espaço livre que sobra não tem esse tamanho inteiro num lugar só.`);
@@ -643,6 +655,12 @@ function htmlDoResultadoSoDoLazer(custo, sep, det, extra = {}) {
   if (!custo.ok) return html`<div data-calc-erro="${custo.motivo}">${nota({ tipo: 'alerta', texto: custo.texto })}</div>`;
   const naoCouberam = sep.plano && sep.plano.ok ? sep.plano.naoCouberam.filter((x) => !sep.plano.tirados.includes(x.chave)) : [];
   const custoDeUma = det.usoDoPlano ? 0 : Math.max(0, Math.round(Number(det.custo) || 0));
+  // Modo servidor sem a conta da nuvem (extra.semConta: permissoes.linhaDosTijolosSemConta): a mesma linha do resultado
+  // da casa, sem custo nem saldo deste aparelho, e o botão sem número.
+  const semConta = typeof extra.semConta === 'string' && extra.semConta ? extra.semConta : null;
+  const linhaDoCusto = semConta
+    ? html`<p class="calc-custo" data-calc-custo data-calc-sem-conta>${semConta}</p>`
+    : comDuvida(html`<p class="calc-custo" data-calc-custo>Criar a obra da área de lazer: ${textoDoCusto(det)}</p>`, 'tijolos');
   return html`<div class="calc-saida" data-calc-saida data-calc-so-da-area="lazer" data-calc-conta-total="${custo.total}">
     ${comDuvida(html`<p class="calc-faixa" data-calc-faixa><span class="calc-fica">Área de lazer: entre </span><strong class="v" data-calc-minimo="${custo.faixa.minimo}">${dinheiro(custo.faixa.minimo)}</strong> e <strong class="v" data-calc-maximo="${custo.faixa.maximo}">${dinheiro(custo.faixa.maximo)}</strong></p>`, 'resultado')}
     <p class="calc-linha forte" data-calc-texto-da-separacao>${TEXTO_FORA_DO_ORCAMENTO}</p>
@@ -656,13 +674,9 @@ function htmlDoResultadoSoDoLazer(custo, sep, det, extra = {}) {
     ${htmlDoQueFicouForaDaSugestao(sep.plano && sep.plano.ok ? sep.plano.foraDaSugestao : [])}
     ${htmlDaSeparacaoNoResultado(sep)}
     ${htmlDaOrigem(custo, extra.mesDaLoja)}
-    ${comDuvida(html`<p class="calc-custo" data-calc-custo>Criar a obra da área de lazer: ${textoDoCusto(det)}</p>`, 'tijolos')}
-    ${!det.ok ? html`<p class="calc-custo-falta" data-calc-sem-saldo>${det.texto}</p>` : ''}
-    <div class="calc-botoes">
-      ${botao({ rotulo: `Criar a obra da área de lazer${tijolosDoBotao(custoDeUma)}`, acao: 'calc-criar', icone: 'pa', largo: true })}
-      ${botao({ rotulo: 'Mandar no WhatsApp', acao: 'calc-whatsapp', icone: 'enviar', tipo: 'secundario', largo: true })}
-      ${botao({ rotulo: 'Limpar', acao: 'calc-limpar', icone: 'lixeira', tipo: 'texto', largo: true })}
-    </div>
+    ${linhaDoCusto}
+    ${!det.ok && !semConta ? html`<p class="calc-custo-falta" data-calc-sem-saldo>${det.texto}</p>` : ''}
+    ${botoesDoResultado(`Criar a obra da área de lazer${semConta ? '' : tijolosDoBotao(custoDeUma)}`, extra.paraCliente === true)}
   </div>`;
 }
 
@@ -741,16 +755,29 @@ function htmlDoResultado(r, det, extra = {}) {
   const respondidas = r.escolhas ? Object.keys(r.escolhas.respostas || {}).length : 0;
   const avisos = [...(r.avisos || []).map((a) => a.texto), ...(r.avisoDoCusto ? [r.avisoDoCusto.texto] : [])];
   const criarLazer = comLazer && plano.criar === true;
-  const linhaDoCusto = comLazer && duas
-    ? comDuvida(html`<p class="calc-custo" data-calc-custo>Criar a obra da casa: ${textoDeTijolos(duas.casa, det)}${criarLazer ? html`. A área de lazer, outra obra na mesma casa: ${duas.lazer > 0 ? html`mais ${tijolosComIcone(duas.lazer)}` : textoDeTijolos(0, det)}` : ''}</p>`, 'tijolos')
-    : comDuvida(html`<p class="calc-custo" data-calc-custo>${extra.criar}: ${textoDoCusto(det)}</p>`, 'tijolos');
-  const semSaldo = !det.ok ? det.texto : (criarLazer && duas && !duas.cobre ? 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.' : '');
+  // Modo servidor sem a conta da nuvem (extra.semConta: permissoes.linhaDosTijolosSemConta): o custo e o saldo deste
+  // aparelho não valem lá. Uma linha só, sem número; a área de lazer é outra obra (a segunda pede para entrar).
+  const semConta = typeof extra.semConta === 'string' && extra.semConta ? extra.semConta : null;
+  let linhaDoCusto;
+  if (semConta) {
+    const textos = permissoes.TEXTOS_SEM_CONTA_NO_SERVIDOR;
+    const doLazer = criarLazer && semConta === textos.primeira ? ` ${textos.lazer}` : '';
+    linhaDoCusto = html`<p class="calc-custo" data-calc-custo data-calc-sem-conta>${semConta}${doLazer}</p>`;
+  } else if (comLazer && duas) {
+    linhaDoCusto = comDuvida(html`<p class="calc-custo" data-calc-custo>Criar a obra da casa: ${textoDeTijolos(duas.casa, det)}${criarLazer ? html`. A área de lazer, outra obra na mesma casa: ${duas.lazer > 0 ? html`mais ${tijolosComIcone(duas.lazer)}` : textoDeTijolos(0, det)}` : ''}</p>`, 'tijolos');
+  } else {
+    linhaDoCusto = comDuvida(html`<p class="calc-custo" data-calc-custo>${extra.criar}: ${textoDoCusto(det)}</p>`, 'tijolos');
+  }
+  let semSaldo = !det.ok ? det.texto : (criarLazer && duas && !duas.cobre ? 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.' : '');
+  if (semConta) semSaldo = '';
   // O botão diz o que cria e quanto custa (conferência do Painel da obra): "Criar a obra da casa (20 Tijolos)" ou
   // "Criar casa e lazer (40 Tijolos)".
   const custoDeUma = det.usoDoPlano ? 0 : Math.max(0, Math.round(Number(det.custo) || 0));
-  const rotuloDeCriar = criarLazer && duas
+  // Modo servidor sem a conta da nuvem: o botão também vai sem número (o custo deste aparelho não vale lá).
+  let rotuloDeCriar = criarLazer && duas
     ? `Criar casa e lazer${tijolosDoBotao(duas.total)}`
     : `${extra.criar}${tijolosDoBotao(custoDeUma)}`;
+  if (semConta) rotuloDeCriar = criarLazer && duas ? 'Criar casa e lazer' : extra.criar;
   // A pergunta foi da mão de obra ("quanto cobrar de mão de obra num banheiro de 4 m²"): a resposta em destaque é a
   // faixa da mão de obra; a obra toda, com o material, fica embaixo (reconferência do I-4: a faixa da obra inteira não
   // responde a pergunta de uma parte; achado da conferência da junção A2, 07/12/2026: nada de beco sem saída).
@@ -778,11 +805,7 @@ function htmlDoResultado(r, det, extra = {}) {
     ${linhaDoCusto}
     ${semSaldo ? html`<p class="calc-custo-falta" data-calc-sem-saldo>${semSaldo}</p>` : ''}
     ${comLazer ? html`<label class="campo campo-marca calc-criar-lazer"><input type="checkbox" data-calc-criar-lazer${criarLazer ? html` checked` : ''}><span>Criar também a área de lazer como outra obra na mesma casa</span></label>` : ''}
-    <div class="calc-botoes">
-      ${botao({ rotulo: rotuloDeCriar, acao: 'calc-criar', icone: 'pa', largo: true })}
-      ${botao({ rotulo: 'Mandar no WhatsApp', acao: 'calc-whatsapp', icone: 'enviar', tipo: 'secundario', largo: true })}
-      ${botao({ rotulo: 'Limpar', acao: 'calc-limpar', icone: 'lixeira', tipo: 'texto', largo: true })}
-    </div>
+    ${botoesDoResultado(rotuloDeCriar, extra.paraCliente === true)}
   </div>`;
 }
 
@@ -851,6 +874,31 @@ export async function referenciaDoPerfil() {
   } catch {
     return null;
   }
+}
+
+/**
+ * A pessoa disse que a conta é "Para um cliente" (pergunta 'para-quem' do perfil): "Mandar para o cliente" vira o
+ * botão principal do resultado (seção 5.2 do desenho). Sem conta ou sem resposta: false.
+ */
+export async function contaParaCliente() {
+  try {
+    const p = await perfil.lerPerfil();
+    const r = p && p.perguntas ? p.perguntas['para-quem'] : null;
+    return Boolean(r && r.resposta === 'cliente');
+  } catch {
+    return false;
+  }
+}
+
+/** Os botões do resultado: com a conta "Para um cliente", mandar vem primeiro e criar vira secundário. */
+function botoesDoResultado(rotuloDeCriar, paraCliente) {
+  const mandar = botao({ rotulo: paraCliente ? 'Mandar para o cliente' : 'Mandar no WhatsApp', acao: 'calc-whatsapp', icone: 'enviar', tipo: paraCliente ? 'primario' : 'secundario', largo: true });
+  const criar = botao({ rotulo: rotuloDeCriar, acao: 'calc-criar', icone: 'pa', tipo: paraCliente ? 'secundario' : 'primario', largo: true });
+  return html`<div class="calc-botoes"${paraCliente ? html` data-calc-para-cliente` : ''}>
+      ${paraCliente ? mandar : criar}
+      ${paraCliente ? criar : mandar}
+      ${botao({ rotulo: 'Limpar', acao: 'calc-limpar', icone: 'lixeira', tipo: 'texto', largo: true })}
+    </div>`;
 }
 
 /** Lê o formulário para a entrada (o que a pessoa digitou fica como texto; a conta lê depois). */
@@ -947,7 +995,9 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
   // A letra chega depois da tela: as pílulas mudam de largura.
   if (globalThis.document && document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (secao.isConnected) marcarBordas(); }).catch(() => {});
   const desenharMiolo = () => {
-    secao.querySelector('[data-calc-miolo]').innerHTML = miolo(entrada, modelos, { terrenoAberto, lazer }).toString();
+    const imovel = secao.querySelector('details[data-calc-bloco=imovel]');
+    const imovelAberto = Boolean(imovel && imovel.open);
+    secao.querySelector('[data-calc-miolo]').innerHTML = miolo(entrada, modelos, { terrenoAberto, lazer, imovelAberto }).toString();
     mostrarOTipo();
   };
   // O resto do terreno: aparece quando o terreno e a casa estão preenchidos (o cartão cresce aos poucos).
@@ -1028,6 +1078,7 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
   let ultimaPermissao = null; // permissoes.contexto(null) da última conta
   let mesDaLoja = null; // o mês da tabela de preço de loja da última conta
   let comPerguntas = false; // o tipo da última conta tem perguntas no banco do "Detalhar a obra"
+  let paraCliente = false; // a pessoa disse que a conta é "Para um cliente" (contaParaCliente)
   // A conta se refaz sozinha a cada toque no lazer: dois toques seguidos fazem duas contas, e só a última aparece.
   let vezDaConta = 0;
   function mostrarResultado(foraDaObra, manterFoco = false) {
@@ -1037,9 +1088,10 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
     const lido = daFrase && daFrase.lazerLido;
     const falouDeLazer = Boolean(lido && ((Array.isArray(lido.itens) && lido.itens.length) || lido.geral === true));
     const det = foraDaObra.detalhe('estimativa');
+    const semConta = permissoes.linhaDosTijolosSemConta(foraDaObra);
     saida().innerHTML = (separacao && separacao.onde === 'lazer'
-      ? htmlDoResultadoSoDoLazer(resultado, separacao, det, { mesDaLoja })
-      : htmlDoResultado(resultado, det, { plano, custo: doLazer && doLazer.custo, duas, criar, de, comPerguntas, maoDeObra: entrada.maoDeObra === true, falouDeLazer, mesDaLoja, separacao })).toString();
+      ? htmlDoResultadoSoDoLazer(resultado, separacao, det, { mesDaLoja, semConta, paraCliente })
+      : htmlDoResultado(resultado, det, { plano, custo: doLazer && doLazer.custo, duas, criar, de, comPerguntas, maoDeObra: entrada.maoDeObra === true, falouDeLazer, mesDaLoja, separacao, semConta, paraCliente })).toString();
     if (manterFoco) {
       const marca = secao.querySelector('[data-calc-criar-lazer]');
       if (marca) marca.focus();
@@ -1065,6 +1117,7 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
         bases.composicoes(), bases.referencias().catch(() => null), precos.mesAtual(), precos.tabelaInteira(), permissoes.contexto(null),
         bases.detalhesOuNada(), referenciaDoPerfil(),
       ]);
+      paraCliente = await contaParaCliente();
       const contexto = await bases.contextoDaObra({ padrao: entrada.padrao, tabelaPrecos: { regiao: tabela.regiao, mes: mesDaTabela } });
       if (vez !== vezDaConta) return;
       const hoje = tempo.diaLocal();

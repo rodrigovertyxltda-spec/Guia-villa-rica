@@ -2,10 +2,15 @@
 // titular), o convite, o "ver como", o corte do acesso e o que ela fez na obra.
 // Cortar o acesso não apaga ninguém: a situação vira "removido", a pessoa sai das ações e do "ver como", e o que
 // ela fez continua no histórico, com o nome dela.
+// MODO SERVIDOR: com a pessoa na nuvem, cortar o acesso, cancelar o convite e ligar/desligar o que ela pode (ou as
+// disciplinas) passam PRIMEIRO pelo servidor (auth.tirarDaObraNoServidor, cancelarConviteNoServidor,
+// mudarPapelNoServidor); só com a resposta certa a tela grava no aparelho. Convite da nuvem esperando resposta: o que
+// a pessoa pode fica para depois que ela aceitar (o servidor guarda o que valia no convite).
 
 import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import * as tempo from '../../tempo.js';
+import { cancelarConviteNoServidor, mudarPapelNoServidor, tirarDaObraNoServidor } from '../../servicos/auth.js';
 import {
   html, aviso, botao, cartao, celular, confirmar, dataCurta, dataHora, etiqueta, linhaValor, lista, nota, secao,
 } from '../../ui.js';
@@ -18,10 +23,41 @@ import {
   PAPEIS_COM_DISCIPLINA, acoesDoPapel, chavesDePermissao, oQuePode, papelEDisciplinas, participa, situacaoDe, trocarPermissao,
 } from './regras.js';
 import {
-  OBSERVADAS, ehTitular, etiquetaDaSituacao, exigirTitular, gereAsPessoas, lerMembro, meuMembroId, naoAchado, nomeDe,
-  podeConvidarEste, podeVerCelular, podeVerPessoa, registroDoHistorico, rotaDasPessoas, rotaDoConvite, selosDeSimulacao,
-  semAcesso, titularDeVerdade,
+  OBSERVADAS, ehTitular, etiquetaDaSituacao, exigirTitular, garantirContaDaNuvem, gereAsPessoas, lerMembro, meuMembroId,
+  naoAchado, nomeDe, pessoaDaNuvem, podeConvidarEste, podeVerCelular, podeVerPessoa, registroDoHistorico, rotaDasPessoas,
+  rotaDoConvite, selosDeSimulacao, semAcesso, titularDeVerdade,
 } from './comum.js';
+
+/**
+ * MODO SERVIDOR: muda o que a pessoa da nuvem pode (ou as disciplinas) no servidor antes de gravar aqui.
+ * @returns {Promise<{ok: true, membro: object|null} | {ok: false, texto: string}>} membro: o que ficou valendo na nuvem
+ *   (null quando a pessoa não é da nuvem: grava só aqui)
+ */
+async function mudarNaNuvem(obraId, membro, mudar) {
+  if (!pessoaDaNuvem(membro) || !dados.idValido(membro.conta)) return { ok: true, membro: null };
+  if (!(await garantirContaDaNuvem())) return { ok: false, texto: 'Entre com o seu número para mudar o acesso de quem está na nuvem.' };
+  const r = await mudarPapelNoServidor(obraId, membro.conta, mudar);
+  return r.ok ? { ok: true, membro: r.membro } : { ok: false, texto: r.texto };
+}
+
+/**
+ * MODO SERVIDOR: corta o acesso (ou cancela o convite que espera resposta) no servidor antes de gravar aqui. A pessoa
+ * que o servidor já não tem na obra conta como cortada.
+ * @returns {Promise<{ok: boolean, texto?: string}>}
+ */
+async function cortarNaNuvem(obraId, membro) {
+  if (!pessoaDaNuvem(membro)) return { ok: true };
+  if (!(await garantirContaDaNuvem())) return { ok: false, texto: 'Entre com o seu número para mudar o acesso de quem está na nuvem.' };
+  if (dados.idValido(membro.conta)) {
+    const r = await tirarDaObraNoServidor(obraId, membro.conta);
+    return r.ok || r.motivo === 'nao-encontrado' ? { ok: true } : { ok: false, texto: r.texto };
+  }
+  if (membro.conviteNaNuvem === true && membro.convite) {
+    const r = await cancelarConviteNoServidor(obraId, membro.convite);
+    return r.ok ? { ok: true } : { ok: false, texto: r.texto };
+  }
+  return { ok: true };
+}
 
 const TEXTO_DO_LIMITE = Object.freeze({
   'so-propria-equipe': 'só a própria equipe',
@@ -120,6 +156,9 @@ export async function renderPessoa(ctx, obraId, membroId) {
   // Obra fechada é arquivo (critério 13): o titular só vê o que a pessoa pode, sem chaves nem "Cortar o acesso".
   const fechada = ctx.permissao('convidar').motivo === 'obra-fechada';
   const podeAjustar = titular && ativo && !ehOTitular && !fechada;
+  // Convite da nuvem esperando resposta: o que a pessoa pode é o do convite (guardado no servidor) até ela aceitar.
+  const esperandoNaNuvem = situacao === 'convidado' && membro.conviteNaNuvem === true && !membro.conta;
+  const podeAjustarAgora = podeAjustar && !esperandoNaNuvem;
 
   const dadosDaPessoa = html`
     ${podeVerCelular(ctx, membro) ? linhaValor('Celular', membro.celular ? celular(membro.celular) : 'não informado') : ''}
@@ -128,7 +167,12 @@ export async function renderPessoa(ctx, obraId, membroId) {
     ${situacao === 'removido' ? nota({ tipo: 'alerta', texto: `Acesso cortado${membro.removidoEm ? ` em ${dataCurta(membro.removidoEm)}` : ''}. A pessoa não participa mais da obra; o que ela fez continua no histórico, com o nome.` }) : ''}`;
 
   let permissoes = '';
-  if (podeAjustar) {
+  if (podeAjustar && esperandoNaNuvem) {
+    permissoes = secao('O que esta pessoa pode', html`<div class="pilha-p" data-espera-aceitar>
+      ${nota({ tipo: 'info', texto: `Depois que ${nome} aceitar o convite, você liga aqui o que a pessoa pode.` })}
+      ${sempre(membro)}
+    </div>`);
+  } else if (podeAjustar) {
     permissoes = secao('O que esta pessoa pode', html`<div class="pilha-p">
       <p class="mudo">Ligue o que o titular libera para ${nome}. Vale na hora, neste aparelho e no "ver como".</p>
       ${chaves(membro)}
@@ -165,7 +209,7 @@ export async function renderPessoa(ctx, obraId, membroId) {
 
   ctx.mostrar(html`<div class="pilha pessoas" data-pessoa="${membro.id}" data-situacao="${situacao}">
     ${cartao({ titulo: nome, sub: papelEDisciplinas(membro), selos: [etiquetaDaSituacao(membro), souEu ? etiqueta('você') : '', ...selosDeSimulacao(membro)].filter(Boolean), conteudo: dadosDaPessoa })}
-    ${await disciplinas(ctx, membro, podeAjustar)}
+    ${await disciplinas(ctx, membro, podeAjustarAgora)}
     ${permissoes}
     ${acoes.length ? html`<div class="acoes" data-acoes-da-pessoa>${acoes}</div>` : ''}
     ${estudo ? cartaoDoEstudo({ obra: obraDoEstudo, estado: estudo }) : ''}
@@ -183,12 +227,18 @@ export async function renderPessoa(ctx, obraId, membroId) {
         caixa.checked = !ligar;
         return;
       }
+      const nuvem = await mudarNaNuvem(obraId, membro, { permissoes: trocarPermissao(membro.papel, membro.permissoes, acao, ligar) });
+      if (!nuvem.ok) {
+        caixa.checked = !ligar;
+        aviso(nuvem.texto, { tipo: 'erro' });
+        return;
+      }
       await dados.gravarVarios([
         {
           colecao: 'membros',
           doc: { id: membro.id },
           mudar: (atual) => (atual.obra === obraId && participa(atual) && atual.papel !== 'titular'
-            ? { ...atual, permissoes: trocarPermissao(atual.papel, atual.permissoes, acao, ligar) } : null),
+            ? { ...atual, permissoes: nuvem.membro ? nuvem.membro.permissoes : trocarPermissao(atual.papel, atual.permissoes, acao, ligar) } : null),
         },
         registroDoHistorico(ctx, `${ligar ? 'ligou' : 'desligou'} "${NOMES_ACOES[acao] || acao}" para ${nome}`, `membros/${membro.id}`),
       ]);
@@ -207,7 +257,13 @@ export async function renderPessoa(ctx, obraId, membroId) {
       erro.hidden = true;
       if (!(await exigirTitular(ctx))) return;
       const validas = new Set([...form.querySelectorAll('input[name="disciplina"]')].map((c) => c.value));
-      const novas = [...new Set(escolhidas.filter((d) => validas.has(d)))];
+      let novas = [...new Set(escolhidas.filter((d) => validas.has(d)))];
+      const nuvem = await mudarNaNuvem(obraId, membro, { disciplinas: novas });
+      if (!nuvem.ok) {
+        aviso(nuvem.texto, { tipo: 'erro' });
+        return;
+      }
+      if (nuvem.membro) novas = nuvem.membro.disciplinas;
       await dados.gravarVarios([
         { colecao: 'membros', doc: { id: membro.id }, mudar: (atual) => (participa(atual) ? { ...atual, disciplinas: novas } : null) },
         registroDoHistorico(ctx, `mudou as disciplinas de ${nome} para ${novas.map((d) => rotulo('disciplina', d)).join(', ')}`, `membros/${membro.id}`),
@@ -234,6 +290,12 @@ export async function renderPessoa(ctx, obraId, membroId) {
       });
       if (!sim) return;
       if (!(await exigirTitular(ctx))) return;
+      // Na nuvem, quem decide é o servidor: corta lá primeiro; só com a resposta certa grava aqui.
+      const nuvem = await cortarNaNuvem(obraId, membro);
+      if (!nuvem.ok) {
+        aviso(nuvem.texto, { tipo: 'erro' });
+        return;
+      }
       const agora = tempo.agora();
       // O corte só grava se a pessoa ainda participa (outra aba pode ter cortado antes): conferência na mesma transação.
       const r = await dados.gravarSeConferir(

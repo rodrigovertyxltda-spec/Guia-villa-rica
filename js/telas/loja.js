@@ -1,6 +1,7 @@
 // Área 'loja': a Loja do app (material de obra e eletrodoméstico, pago com Tijolos comprados e/ou Pix).
 // Fora do MVP: todas as rotas levam parte 'loja' e só abrem com a chave 'loja' da instalação ligada, ou com o link
-// de teste (#teste-loja) neste aparelho. Sem servidor nesta versão: tudo é DEMONSTRAÇÃO (selo no topo), as lojas de
+// de teste (#teste-loja) neste aparelho; o arquivo publicado liga a chave para todos (pedido do dono, 12/12/2026), com
+// "Sou lojista" na Loja levando ao painel do lojista (#painel-loja). Sem servidor nesta versão: tudo é DEMONSTRAÇÃO (selo no topo), as lojas de
 // exemplo são marcadas e nenhum dinheiro de verdade passa por aqui. O contrato do servidor está em docs/loja-servidor.md.
 //
 // Rotas do cliente:

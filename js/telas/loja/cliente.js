@@ -16,7 +16,7 @@ import {
   contasDoPedido, rotaDaLoja, rotaDoPedido, rotaDaLista, formularioDoAjuste, quantidadesDoAjuste, TEXTO_DO_MOTIVO,
   rotaDoProduto, vitrineDaLoja, fotosDaLoja, logoDaLoja,
 } from './comum.js';
-import { cabecaDoPainel, lojaDoPainelSeLigado } from './painel.js';
+import { cabecaDoPainel, lojaDoPainelSeLigado, entradaDoLojista } from './painel.js';
 
 // "Ver minha vitrine" no painel do lojista: a página da loja como o cliente vê, sem "Pôr no carrinho".
 let soVer = false;
@@ -126,6 +126,7 @@ export async function renderLoja(ctx) {
       ${botao({ rotulo: `Carrinho (${carrinho.linhas.length})`, href: `#${ROTAS.carrinho}`, tipo: 'secundario', icone: 'sacolaDeCompras', largo: true })}
       ${botao({ rotulo: 'Meus pedidos na loja', href: `#${ROTAS.pedidos}`, tipo: 'texto', icone: 'caixaComEtiqueta', largo: true })}
     </div>
+    ${entradaDoLojista()}
   </div>`);
   ctx.acoes({
     buscar: (_form, _e, v) => {
@@ -309,6 +310,7 @@ export async function renderCarrinho(ctx) {
   };
   const maximo = regras.repartirPagamento(montado.partes.map((p) => p.contas.total), { saldo: s.pagaLoja, tijolos: 'tudo', valorDoTijolo: valor }).maximo;
   const parteHtml = (p) => cartao({
+    imagem: p.loja.logo || '',
     icone: 'deposito',
     titulo: p.loja.nome,
     selos: p.loja.exemplo ? seloDeExemplo() : '',

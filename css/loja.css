@@ -43,6 +43,24 @@
 
 .loja-contas .lado { flex-wrap: nowrap; }
 .loja-contas .lado > :last-child { text-align: right; }
+/* O valor em duas partes (valorInteiro): "17.320 Tijolos" e "(R$ 1.732,00)" nunca se partem por dentro; se não cabe,
+   o real desce inteiro, alinhado à direita. */
+.loja-valor > span { white-space: nowrap; }
+.loja-contas .lado { align-items: baseline; gap: var(--e3); }
+.loja-contas .lado > :first-child, .loja-extrato-conta > :first-child { flex: none; white-space: nowrap; }
+.loja-contas .lado > :last-child { flex: 1 1 0; min-width: 0; font-variant-numeric: tabular-nums; }
+
+/* Extrato de repasses: uma linha por pedido, rótulo à esquerda e valor à direita, sem estourar em 360 px. */
+.loja-extrato { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e2); }
+.loja-extrato-linha {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--e3); min-width: 0;
+  background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio-m); color: var(--texto); text-decoration: none;
+}
+.loja-extrato-conta { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e3); font-size: var(--letra-p); }
+.loja-extrato-conta > :last-child { flex: 1 1 0; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.loja-extrato-total { font-size: 1rem; }
+.loja-extrato-pe { display: flex; justify-content: space-between; align-items: center; gap: var(--e2); margin-top: 2px; }
+.loja-extrato-pe .icone { width: 18px; height: 18px; flex: none; color: var(--texto-2); }
 
 .loja [data-acabou] { color: var(--texto-2); font-weight: 700; }
 .loja .botao { min-height: var(--alvo); }

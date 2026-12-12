@@ -1262,3 +1262,16 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
 .calc-area-linha-duvida { justify-content: space-between; }
 .calc .linha-com-duvida > .calc-faixa,
 .calc .linha-com-duvida > .calc-custo { margin: 0; }
+
+/* Modo servidor (junção do MVP, etapa C): o selo do Prumo perto do saldo, do mesmo tamanho da pílula dos Tijolos. */
+.inicio-prumo { display: inline-flex; }
+.inicio-prumo[hidden] { display: none; }
+.inicio-prumo .prumo-selo {
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px 0 6px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+.inicio-prumo .prumo-fase { width: 22px; height: 22px; }

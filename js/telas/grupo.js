@@ -13,6 +13,10 @@ import * as sessao from '../sessao.js';
 import * as obras from '../obras.js';
 import { rotas as todasAsRotas, rotaDoPapel } from '../app.js';
 import { GRUPOS, grupoDaChave, acharFuncao, EXEMPLOS_DOS_GRUPOS } from '../grupos.js';
+import { ligarPartes } from '../comandos.js';
+import { lerInstalacao } from '../instalacao.js';
+import { prumoNoApp, autorizacoesNaConta } from '../servicos/prumo.js';
+import * as auth from '../servicos/auth.js';
 import { mostraCalculadora } from '../nucleo/painel.js';
 import { parteLigada } from '../instalacao.js';
 import { html, botao, icone, vazio, aviso, ICONES, familiaDoIcone } from '../ui.js';
@@ -43,14 +47,18 @@ function rodar(fn, ctx, nome) {
 /**
  * O que a grade, as telas dos grupos e a barra precisam saber de quem está usando o app: as obras, a obra atual com
  * as permissões de quem age nela, e as rotas registradas.
+ * Também liga no índice da barra (js/comandos.js, ligarPartes) só as partes que existem agora: o Prumo (modo servidor),
+ * o crédito (Prumo e `credito: true` em dados/instalacao.json), as autorizações (Prumo e a conta já deu alguma) e
+ * "Guardar na nuvem" (modo servidor, sem a conta da nuvem).
  * @returns {Promise<{atual: object|null, todas: object[], minhas: object[], trabalho: object[], daObra: object|null,
- *   foraDaObra: object, defs: object[], criaObra: boolean}>}
+ *   foraDaObra: object, defs: object[], criaObra: boolean, prumo: boolean, credito: boolean, autorizacoes: boolean}>}
  */
 export async function contextoDosGrupos() {
-  const [{ atual, todas, minhas, trabalho }, defs, foraDaObra] = await Promise.all([obraAtual(), todasAsRotas(), permissoes.contexto(null)]);
+  const [{ atual, todas, minhas, trabalho }, defs, foraDaObra, partes] = await Promise.all([obraAtual(), todasAsRotas(), permissoes.contexto(null), partesLigadas()]);
   const perm = atual ? await permissoes.contexto(atual.obra.id) : null;
   const daObra = perm && perm.obra && perm.atuante ? contextoDaObra(perm) : null;
   const emVerComo = sessao.emVerComo();
+  ligarPartes(partes);
   return {
     atual, todas, minhas, trabalho, daObra, defs,
     // Em "ver como" a pessoa daquele papel não vê saldo nem loja (o cabeçalho esconde o saldo, js/permissoes.js): a
@@ -58,7 +66,37 @@ export async function contextoDosGrupos() {
     foraDaObra: emVerComo ? { ...foraDaObra, pagaTijolos: false } : foraDaObra,
     // Em "ver como" a tela mostra o que a pessoa daquele papel vê: sem criar obra (nem calculadora).
     criaObra: !emVerComo && mostraCalculadora({ minhas: minhas.length, trabalho: trabalho.length }),
+    ...partes,
   };
+}
+
+async function sim(fn) {
+  try {
+    return (await fn()) === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * As partes que só existem ligadas. Sem servidor: nenhuma. O crédito só com a chave da instalação (padrão desligado).
+ * Em "ver como" nenhuma: são da conta de quem usa o app, não do papel.
+ */
+async function partesLigadas() {
+  if (sessao.emVerComo()) return { prumo: false, credito: false, autorizacoes: false, nuvem: false };
+  // "Guardar na nuvem": só no modo servidor e enquanto este aparelho não entrou na conta da nuvem. Sem servidor,
+  // prepararServidor não faz pedido nenhum e a função não existe (nem no grupo Mais, nem na barra).
+  const nuvem = await sim(async () => {
+    await auth.prepararServidor();
+    return auth.mostrarGuardarNaNuvem();
+  });
+  if (!(await sim(prumoNoApp))) return { prumo: false, credito: false, autorizacoes: false, nuvem };
+  const credito = await sim(async () => (await lerInstalacao()).credito);
+  // Autorizações: com o crédito ligado, ou desligado quando a conta já deu alguma (retirar fica sempre possível). O
+  // aparelho pode não saber (aparelho novo, depois de sair da conta ou de "Apagar os dados"): o cliente pergunta ao
+  // servidor uma vez por abertura (sem esperar), e a resposta vale para o grupo e a barra dali em diante.
+  const autorizacoes = credito || (await sim(autorizacoesNaConta));
+  return { prumo: true, credito, autorizacoes, nuvem };
 }
 
 /**
@@ -77,6 +115,10 @@ export function destinoDaFuncao(fn, c) {
     if (fn.semObra && c.daObra && c.daObra.obra) return null;
     if (fn.trabalha && !c.trabalho.length) return null;
     if (fn.pagaTijolos && !c.foraDaObra.pagaTijolos) return null;
+    if (fn.prumo && c.prumo !== true) return null;
+    if (fn.credito && c.credito !== true) return null;
+    if (fn.autorizacoes && c.autorizacoes !== true) return null;
+    if (fn.nuvem && c.nuvem !== true) return null;
     return c.defs.some((d) => d.padrao.test(fn.rota)) ? { href: `#${fn.rota}`, rota: fn.rota } : null;
   }
   if (fn.acao === 'exemplo') {
@@ -216,6 +258,15 @@ async function renderGrupo(ctx, chave) {
       }
     },
   });
+  // "Autorizações" aparece quando a conta tem alguma, mesmo com o crédito desligado. O aparelho pode ainda não saber (a
+  // pergunta ao servidor sai uma vez por abertura, sem esperar): quando o servidor responder que tem, a tela se
+  // redesenha, se a pessoa ainda estiver nela.
+  if (c.prumo && !c.autorizacoes && grupo.funcoes.some((fn) => fn.autorizacoes)) {
+    let saiu = false;
+    ctx.aoSair(() => { saiu = true; });
+    // Redesenha uma vez só: o desenho novo lê a mesma memória e já mostra "Autorizações".
+    autorizacoesNaConta({ esperar: 15000 }).then((tem) => { if (tem && !saiu) ctx.atualizar(); }, () => {});
+  }
 }
 
 export const rotas = [

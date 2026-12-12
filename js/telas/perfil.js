@@ -10,13 +10,20 @@
 // Texto de dado entra como texto, nunca como HTML. Em "ver como" (só existe dentro de uma obra) esta tela não muda nada.
 // Leitor de tela: "Mudar" e "Tirar" dizem de quê ("Mudar: Seu estado"); depois de mudar, tirar ou cancelar, a tela
 // redesenha e o foco volta para a linha do campo (não cai no fim da página).
+//
+// Modo servidor (junção do MVP, etapa C; sem servidor nada disto aparece e nenhum pedido sai):
+// - o que muda aqui vai também para a conta da nuvem (mudarPerfil manda os campos; o nome vai por
+//   auth.mudarNomeDaConta), e o que a pessoa respondeu em outro aparelho já chega preenchido;
+// - "Celular" em "O que falta" abre o pedido de entrar com o número (com "Agora não"), só enquanto a pessoa não entrou;
+// - o cartão "Meu Prumo" (js/telas/prumo.js), só com o Prumo ligado no servidor; chega depois da tela, sem segurá-la.
 
 import * as dados from '../dados.js';
 import * as tempo from '../tempo.js';
 import * as N from '../nucleo/perfil.js';
+import * as auth from '../servicos/auth.js';
 import { html, botao, campo, secao, focar, aviso } from '../ui.js';
 import {
-  garantirEstilo, carregarPerguntas, mudarPerfil, conferirUmaVez, mostrarPergunta, mostrarSugestao,
+  garantirEstilo, carregarPerguntas, mudarPerfil, conferirUmaVez, mostrarPergunta, mostrarSugestao, contaParaAsRegras,
 } from './pergunta-rapida.js';
 
 /** O campo do perfil → a pergunta que o muda (a cidade vem junto do estado). */
@@ -42,7 +49,7 @@ function linhasQueSabe(perfil, conta, perguntas, obras) {
   if (!tem.has('nome') && nome && doCampo('nome')) {
     extras.push({ campo: 'nome', rotulo: doCampo('nome').rotulo, valor: nome, texto: nome, origem: 'entrar', linha: daConta, podeMudar: true, podeTirar: false });
   }
-  const atuacao = N.atuacaoDaConta(conta, { perguntas });
+  const atuacao = N.atuacaoDaConta(contaParaAsRegras(conta), { perguntas });
   if (!tem.has('atuacao') && atuacao && doCampo('atuacao')) {
     extras.push({ campo: 'atuacao', rotulo: doCampo('atuacao').rotulo, valor: atuacao, texto: perguntas.valores.atuacao[atuacao] || atuacao, origem: 'entrar', linha: perguntas.origens.entrar, podeMudar: true, podeTirar: false });
   }
@@ -76,9 +83,11 @@ function htmlDaFalta(item) {
     </div>`;
   }
   const abre = item.campo === 'nome' || Boolean(PERGUNTA_DO_CAMPO[item.campo]);
+  // O celular é da conta: no modo servidor, a linha abre o pedido de entrar com o número (com "Agora não").
+  const entra = item.campo === 'celular';
   return html`<div class="mp-falta-linha" data-falta="${item.campo}">
-    ${abre
-    ? html`<button class="mp-falta-item" type="button" data-acao="mp-mudar" data-campo="${item.campo}"><span>${item.rotulo}</span><small>${item.porQue}</small></button>`
+    ${abre || entra
+    ? html`<button class="mp-falta-item" type="button" data-acao="${entra ? 'mp-entrar' : 'mp-mudar'}" data-campo="${item.campo}"><span>${item.rotulo}</span><small>${item.porQue}</small></button>`
     : html`<div class="mp-falta-item"><span>${item.rotulo}</span><small>${item.porQue}</small></div>`}
     <div class="mp-editor" data-editor="${item.campo}" hidden></div>
   </div>`;
@@ -91,13 +100,15 @@ async function render(ctx) {
     return;
   }
   await conferirUmaVez();
+  await auth.prepararServidor().catch(() => '');
+  const naNuvem = auth.modoServidor() && auth.entrouNoServidor();
   const [perguntas, conta, obras] = await Promise.all([
     carregarPerguntas(),
     ctx.conta ? dados.ler('contas', ctx.conta.id) : null,
     dados.listar('obras').then((l) => l.map((o) => ({ id: o.id, nome: o.nome || '' }))).catch(() => []),
   ]);
   const rodape = html`<footer class="mp-rodape">
-    <p class="mudo pequeno">Fica só neste aparelho e no backup.</p>
+    <p class="mudo pequeno" data-onde-fica>${naNuvem ? 'Fica neste aparelho e na sua conta da nuvem.' : 'Fica só neste aparelho e no backup.'}</p>
     ${botao({ rotulo: 'Ver as boas-vindas', href: '#boas-vindas', tipo: 'texto', dados: { 'ver-boas-vindas': 'sim' } })}
   </footer>`;
   if (!perguntas || !conta) {
@@ -106,10 +117,12 @@ async function render(ctx) {
   }
   const perfil = N.limparPerfil(conta.perfil, { perguntas });
   const sabe = linhasQueSabe(perfil, conta, perguntas, obras);
-  const falta = N.oQueFalta(perfil, perguntas, { modoServidor: false, obras, conta })
+  // O celular só falta para quem ainda não entrou com o número (modo servidor); quem já entrou não vê o pedido.
+  const falta = N.oQueFalta(perfil, perguntas, { modoServidor: auth.modoServidor() && !naNuvem, obras, conta: contaParaAsRegras(conta) })
     .filter((item) => !sabe.some((l) => l.campo === item.campo));
 
   ctx.mostrar(html`<div class="pilha" data-meu-perfil>
+    <div data-prumo-lugar hidden></div>
     ${secao('O que o app já sabe', sabe.length
     ? html`<ul class="mp-campos" data-sabe>${sabe.map(htmlDaLinha)}</ul>`
     : html`<p class="mudo" data-sabe-vazio>Ainda nada. O app aprende com o que você faz nele.</p>`)}
@@ -119,6 +132,9 @@ async function render(ctx) {
     </section>` : ''}
     ${rodape}
   </div>`);
+
+  // O cartão "Meu Prumo": só no modo servidor com o Prumo ligado lá (sem isso, nenhum pedido sai). Não segura a tela.
+  porOCartaoDoPrumo(ctx.raiz);
 
   // As sugestões esperando, na linha do campo, também as que a pessoa já viu e deixou de lado em outra tela: aqui é o
   // lugar delas, para quando a pessoa quiser. Mostrar aqui não conta como vez (contar: false).
@@ -230,11 +246,41 @@ async function render(ctx) {
       }
       const agora = tempo.agora();
       await mudarPerfil((p) => N.completarPeloUso(p, { tipo: 'nome-mudou', nome }, { agora, perguntas }).perfil, { nome });
+      // O nome da conta, com a data (e, com a conta da nuvem, o nome novo vai para o perfil de lá).
+      await auth.mudarNomeDaConta(nome);
       aviso('Nome guardado.', { tipo: 'ok' });
       focoDepois = 'nome';
       ctx.atualizar();
     },
+    'mp-entrar': async () => {
+      const { pedirParaEntrar } = await import('./entrar.js');
+      const entrou = await pedirParaEntrar('guardar');
+      if (entrou) {
+        focoDepois = 'celular';
+        ctx.atualizar();
+      }
+    },
   });
+}
+
+/**
+ * Põe o cartão "Meu Prumo" no alto da tela quando o servidor responder (o último visto, sem internet). Sem servidor,
+ * sem a política publicada, com o Prumo desligado no servidor ou sem a conta da nuvem: nada aparece e nada é pedido.
+ */
+async function porOCartaoDoPrumo(raiz) {
+  try {
+    if (!auth.modoServidor() || !auth.entrouNoServidor()) return;
+    const servico = await import('../servicos/prumo.js');
+    if (!(await servico.prumoNoApp())) return;
+    const [{ cartaoDoPrumo }, prumo] = await Promise.all([import('./prumo.js'), servico.meuPrumo()]);
+    const lugar = raiz && raiz.isConnected ? raiz.querySelector('[data-prumo-lugar]') : null;
+    const cartao = cartaoDoPrumo(prumo).toString().trim();
+    if (!lugar || !cartao) return;
+    lugar.innerHTML = cartao;
+    lugar.hidden = false;
+  } catch (erro) {
+    console.warn('O cartão do Prumo não apareceu agora:', erro && erro.message ? erro.message : erro);
+  }
 }
 
 export const rotas = [

@@ -19,6 +19,16 @@ import { html, cru, botao, campo, cartao, nota, linhaValor, etiqueta, aviso, tij
 // (conferência da junção A1, 07/12/2026).
 const { MAXIMO_DE_SERVICOS } = obras;
 
+/**
+ * Modo servidor sem a conta da nuvem (ctx.tijolosSemConta, de permissoes.linhaDosTijolosSemConta): no lugar do custo e
+ * do saldo deste aparelho, que não valem lá, uma linha só ("A primeira obra não gasta Tijolos do app." ou "Entre para
+ * usar os Tijolos do app."). A folha de entrar abre sozinha ao criar, quando precisa.
+ * @param {string} texto
+ */
+export function notaDosTijolosSemConta(texto) {
+  return html`<div data-tijolos-sem-conta>${nota({ tipo: 'info', texto })}</div>`;
+}
+
 // ───────────────────────── tela ─────────────────────────
 
 // Ver quanto fica é de graça, como na calculadora (achado da conferência da junção A2, 07/12/2026): a faixa dos
@@ -128,13 +138,13 @@ export async function renderNovaObraLivre(ctx) {
       ${temEstrutural ? nota({ tipo: 'alerta', titulo: 'Estrutura:', texto: `${AVISO_ESTRUTURAL}. O app dá só quantidade global.` }) : ''}
       ${campo({ rotulo: 'Nome da obra', nome: 'nome', valor: r.nome, exemplo: 'Obra montada por serviços', maximo: 80 })}
       ${campo({ rotulo: 'Padrão de acabamento', nome: 'padrao', tipo: 'select', valor: r.padrao, opcoes: PADROES.map((p) => ({ valor: p, rotulo: ROTULOS.padrao?.[p] || p })) })}
-      ${cartao({
+      ${ctx.tijolosSemConta ? notaDosTijolosSemConta(ctx.tijolosSemConta) : html`${cartao({
         conteudo: html`
           ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
           ${custo.usoDoPlano ? linhaValor('No seu plano', custo.usoDoPlano.texto) : ''}
           ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}`,
       })}
-      ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}
+      ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}`}
       ${nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` })}
       ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true })}
     </form>

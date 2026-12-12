@@ -10,7 +10,7 @@ import * as acesso from './acesso.js';
 import { lerInstalacao, parteLigada, conferirLinkDeTeste, usarGuardaDoTeste, ligarPorTeste } from './instalacao.js';
 import * as conteudo from './conteudo.js';
 import * as aparelho from './aparelho.js';
-import { entrarSoComNome } from './servicos/auth.js';
+import { entrarSoComNome, modoServidor, entrouNoServidor, aoMudarServidor } from './servicos/auth.js';
 import { nomeDoPapel } from './nucleo/papeis.js';
 import { obraUsaExemplo } from './nucleo/orcamento.js';
 import * as tempo from './tempo.js';
@@ -18,6 +18,8 @@ import './compartilhar.js'; // o texto para copiar quando o WhatsApp não abre d
 import * as marca from './marca.js';
 import * as sync from './servicos/sync.js';
 import { simboloDaRota } from './grupos.js';
+import { ligarPrumoNaNuvem } from './servicos/prumo-na-nuvem.js';
+import { ligarPrecosNaNuvem } from './servicos/precos-na-nuvem.js';
 
 const { html } = ui;
 
@@ -34,6 +36,8 @@ export const AREAS = Object.freeze([
   'fechamento', 'fiscal', 'documentos', 'vida', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
   'fontes', 'estilos', 'detalhar', 'assistente', 'boas-vindas', 'perfil',
   'rede', 'consulta-online', 'profissional', 'loja',
+  // Prumo e crédito: as rotas existem sempre; as entradas (grupos e barra) só aparecem ligadas (js/telas/grupo.js).
+  'prumo', 'credito',
   // O espaço da Comunidade: todas as rotas com parte 'comunidade'. Com a chave da instalação desligada o arquivo nem é
   // carregado (AREAS_COM_CHAVE): nenhuma rota é registrada e o endereço dá a tela "não encontrada" do app.
   'comunidade',
@@ -155,6 +159,9 @@ export const ROTA_DO_PAINEL_DA_LOJA = 'painel-loja';
 const ROTA_PARA_SAIR_DO_PAINEL = 'sair-do-painel';
 const CHAVE_DO_PAINEL_DA_LOJA = 'loja-painel';
 const ROTAS_DO_PAINEL = /^(painel-loja|sou-loja-(pedidos|pedido-[a-z0-9]+|estoque|importar|repasses)|loja-ver-[a-z0-9]+|loja-produto-[a-z0-9]+-[a-z0-9]+)$/;
+
+// A primeira tela desta abertura do app ainda não passou pela conferência do modo painel (navegar).
+let primeiraTelaDaAbertura = true;
 
 /** O modo "painel do lojista" está ligado neste aparelho? */
 export function painelDaLojaLigado() {
@@ -478,6 +485,13 @@ async function navegar(opcoes = {}) {
     substituir('inicio');
     return;
   }
+  // Achado do dono (12/12/2026): o modo painel não prende quem abre o link normal. Na primeira tela desta abertura do
+  // app, um endereço fora das telas do painel (o link sem "#", o início, qualquer outra rota) apaga a marca: o painel
+  // só abre pelo "#painel-loja" ou pela entrada "Sou lojista" da Loja. Recarregar uma tela do painel continua nele.
+  if (primeiraTelaDaAbertura) {
+    primeiraTelaDaAbertura = false;
+    if (painelDaLojaLigado() && !ROTAS_DO_PAINEL.test(rota)) dados.local.apagar(CHAVE_DO_PAINEL_DA_LOJA);
+  }
   // O link do painel do lojista: liga o teste da loja e o modo painel; com o modo ligado, só as telas da loja abrem.
   if (rota === ROTA_DO_PAINEL_DA_LOJA && !painelDaLojaLigado()) {
     marcarTesteDaLoja(true);
@@ -595,6 +609,8 @@ async function navegar(opcoes = {}) {
     perm = null;
   }
   if (minhaVez !== vez) return;
+  // Modo servidor: o saldo do cabeçalho é o do servidor (o contexto usa a cópia guardada; aqui ela é pedida de novo).
+  atualizarSaldoDoServidor();
 
   // Conta apagada (dados apagados em outra aba, por exemplo): volta para a entrada.
   if (perm && !perm.conta && sessao.contaAtivaId()) {
@@ -754,13 +770,24 @@ function perguntasNaTela(rota, minhaVez, redesenho) {
     .catch((erro) => console.warn('Perguntas da hora certa:', erro));
 }
 
+// Modo servidor com a conta da nuvem: o perfil deste aparelho e o da conta se juntam uma vez por abertura do app (o
+// que a pessoa respondeu em outro aparelho chega aqui, e o app não pergunta de novo). Sem servidor ou sem a conta da
+// nuvem, nenhum pedido sai. Ao entrar com o número, quem junta é auth.confirmarCodigoDoServidor.
+let perfilDaNuvemConferidoPara = null;
+
 /** A conferência do perfil de quem já usa o app (seção 3.4), uma vez por conta. Não espera. */
 function conferirPerfil() {
   moduloDoInicio('./perfil.js')
-    .then((m) => {
+    .then(async (m) => {
       // A equipe também ensina o perfil (o convite aceito que chega com o app aberto): uma vigia só, ligada aqui.
       if (m && typeof m.vigiarEquipe === 'function') m.vigiarEquipe();
-      return m && typeof m.conferirUmaVez === 'function' ? m.conferirUmaVez() : null;
+      const sugestao = m && typeof m.conferirUmaVez === 'function' ? await m.conferirUmaVez() : null;
+      const conta = sessao.contaAtivaId();
+      if (m && typeof m.sincronizarComANuvem === 'function' && conta && perfilDaNuvemConferidoPara !== conta && modoServidor() && entrouNoServidor()) {
+        perfilDaNuvemConferidoPara = conta;
+        m.sincronizarComANuvem().catch((erro) => console.warn('O perfil não veio da nuvem agora:', erro && erro.message ? erro.message : erro));
+      }
+      return sugestao;
     })
     .catch((erro) => console.warn('Conferência do perfil:', erro));
 }
@@ -899,6 +926,11 @@ function montarContexto({ rota, def, grupos, raiz, perm, obraId, minhaVez, rolag
     verComo: sessao.emVerComo(),
     /** saldo de Tijolos da conta que paga (o titular da obra) */
     saldo: perm ? perm.saldo : 0,
+    /**
+     * modo servidor sem a conta da nuvem: o texto que vai no lugar do custo e do saldo deste aparelho ("A primeira
+     * obra não gasta Tijolos do app." ou "Entre para usar os Tijolos do app."); null fora disso
+     */
+    tijolosSemConta: perm ? permissoes.linhaDosTijolosSemConta(perm) : null,
     /** pode(acao) → true ou false; permissao(acao) → { ok, motivo, texto, custo, falta, saldo } */
     pode: (acao) => (perm ? perm.pode(acao) : false),
     permissao: (acao) => (perm ? perm.detalhe(acao) : { ok: false, motivo: 'sem-conta', texto: '', custo: 0, falta: 0, saldo: 0 }),
@@ -998,8 +1030,10 @@ async function desenharCasca() {
   const titulo = atual.tituloProprio || (def ? def.titulo : marca.NOME);
   // exemplo: 'obra' → a marca depende da obra (obra do pacote sem tabela de preços não tem número de exemplo).
   const marcaDeExemplo = def && def.exemplo === EXEMPLO_PELA_OBRA ? obraUsaExemplo(perm.obra) : (def ? def.exemplo : false);
+  // simuladoSoSemServidor: a rota é simulação só sem servidor (o convite, no modo servidor, é de verdade).
+  const simuladoAgora = Boolean(def && def.simulado && !(def.simuladoSoSemServidor === true && modoServidor()));
   const textoDoExemplo = atual.seloDeExemplo || (typeof marcaDeExemplo === 'string' ? marcaDeExemplo : undefined);
-  const selos = def ? [def.simulado ? ui.selo('simulacao') : '', marcaDeExemplo ? ui.selo('exemplo', textoDoExemplo) : ''].filter(Boolean) : [];
+  const selos = def ? [simuladoAgora ? ui.selo('simulacao') : '', marcaDeExemplo ? ui.selo('exemplo', textoDoExemplo) : ''].filter(Boolean) : [];
 
   let persona = '';
   const v = sessao.verComo();
@@ -1040,9 +1074,14 @@ async function desenharCasca() {
     // a segunda, a "linha de situação", tem os selos da tela à esquerda e o saldo e o "ver como" à direita, sempre no
     // mesmo lugar. Tela sem selo e fora da obra (Configurações, por exemplo) não ganha a segunda linha: o saldo fica no
     // canto da primeira.
-    const chipDoSaldo = perm.conta && perm.pagaTijolos
-      ? html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: ${perm.saldo}" title="Tijolos do app: créditos de uso do app">${ui.icone('tijolos')}<span data-saldo>${perm.saldo}</span></a>`
-      : '';
+    // Modo servidor sem a conta da nuvem: o saldo deste aparelho não vale lá; o chip leva a Tijolos do app sem número.
+    const semContaNoServidor = permissoes.linhaDosTijolosSemConta(perm);
+    let chipDoSaldo = '';
+    if (perm.conta && perm.pagaTijolos && semContaNoServidor) {
+      chipDoSaldo = html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: entrar" title="${semContaNoServidor}" data-saldo-sem-conta>${ui.icone('tijolos')}<span>Entrar</span></a>`;
+    } else if (perm.conta && perm.pagaTijolos) {
+      chipDoSaldo = html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: ${perm.saldo}" title="Tijolos do app: créditos de uso do app">${ui.icone('tijolos')}<span data-saldo>${perm.saldo}</span></a>`;
+    }
     const comFaixa = Boolean(selos.length || naObra);
     // Cara nova (06/12/2026): o símbolo da função da tela, na cor do grupo, ao lado do título (o mesmo da grade, da tela
     // de grupo e do menu "Mais"). A primeira tela tem o cabeçalho dela; a de entrar e as sem função não têm símbolo.
@@ -1211,6 +1250,41 @@ function marcarCasca() {
   }, 80);
 }
 
+// Modo servidor com a conta do servidor: o saldo do cabeçalho (e o de "pode?") é o da conta no servidor. O contexto
+// (js/permissoes.js) lê a cópia que pagamentos.tijolosDoServidor guarda; ela é pedida de novo ao abrir uma tela (no
+// máximo uma vez a cada 30 segundos), depois de cada gasto ou devolução no servidor e ao entrar com o número. Quando
+// o número muda, o cabeçalho é desenhado de novo. Sem servidor, nada disso acontece.
+const INTERVALO_DO_SALDO_DO_SERVIDOR_MS = 30 * 1000;
+let saldoDoServidorPedidoEm = null;
+let pedindoSaldoDoServidor = null;
+let deNovoSaldoDoServidor = false;
+
+function atualizarSaldoDoServidor(forcar = false) {
+  if (!modoServidor() || !entrouNoServidor()) return;
+  if (pedindoSaldoDoServidor) {
+    if (forcar) deNovoSaldoDoServidor = true;
+    return;
+  }
+  const agora = tempo.milissegundos();
+  if (!forcar && saldoDoServidorPedidoEm !== null && agora - saldoDoServidorPedidoEm < INTERVALO_DO_SALDO_DO_SERVIDOR_MS) return;
+  saldoDoServidorPedidoEm = agora;
+  pedindoSaldoDoServidor = (async () => {
+    const pagamentos = await import('./servicos/pagamentos.js');
+    const numero = (t) => (t && t.ok ? t.resumo.saldo.usavel : null);
+    const antes = numero(await pagamentos.tijolosGuardados());
+    const depois = await pagamentos.tijolosDoServidor();
+    if (depois.ok && numero(depois) !== antes) marcarCasca();
+  })().catch((erro) => {
+    console.error('Não deu para atualizar o saldo do servidor:', erro);
+  }).finally(() => {
+    pedindoSaldoDoServidor = null;
+    if (deNovoSaldoDoServidor) {
+      deNovoSaldoDoServidor = false;
+      atualizarSaldoDoServidor(true);
+    }
+  });
+}
+
 function aoMudarDados(aviso) {
   if (aviso.colecoes.has('tudo')) {
     pilha.length = 0;
@@ -1351,6 +1425,16 @@ export async function iniciar() {
   });
   dados.aoMudar(aoMudarDados);
   sessao.aoMudar(() => navegar({ manterRolagem: true }));
+  // Modo servidor: gasto ou devolução no servidor (js/permissoes.js) e entrar ou sair da conta mudam o saldo do cabeçalho.
+  window.addEventListener('goi-tijolos-do-servidor', () => atualizarSaldoDoServidor(true));
+  aoMudarServidor(() => {
+    atualizarSaldoDoServidor(true);
+    marcarCasca();
+  });
+  // Prumo: ligado ao cliente do servidor; só aparece no modo servidor e com a política em dados/instalacao.json.
+  await ligarPrumoNaNuvem();
+  // Preços de referência: no modo servidor vêm de lá (GET /v1/precos/<UF>/ultimo), com a cópia de dados/ como reserva.
+  await ligarPrecosNaNuvem();
   const primeiraTela = navegar();
   // O service worker não fica esperando a carga do pacote de conteúdo: é registrado quando a primeira tela
   // sai ou depois de 2 segundos, o que vier primeiro.
@@ -1358,9 +1442,36 @@ export async function iniciar() {
   ligarServiceWorker();
   // Sincronização: só faz alguma coisa com o servidor ligado em Configurações › Avançado (desligada por padrão).
   sync.iniciar();
+  ligarAvisosDaNuvem();
   dados.pedirPersistencia();
   await primeiraTela;
   rodarAoAbrir();
+}
+
+// Modo servidor (endereço preenchido em dados/instalacao.json): o que a sincronização tem a dizer à pessoa (conflito,
+// obra de que ela saiu ou que o titular apagou, parte recusada) vira um aviso na tela, uma vez por sincronização.
+// Sem servidor, nada muda aqui (a sincronização antiga mostra a situação em Configurações).
+const CHAVE_DO_ULTIMO_AVISO_DA_NUVEM = 'servidor-ultimo-aviso';
+const ESPERA_DO_AVISO_DA_NUVEM = 1500;
+let conferenciaDaNuvem = null;
+
+function ligarAvisosDaNuvem() {
+  sync.aoMudar(() => {
+    if (conferenciaDaNuvem || !modoServidor() || !entrouNoServidor()) return;
+    conferenciaDaNuvem = setTimeout(async () => {
+      conferenciaDaNuvem = null;
+      try {
+        const e = await sync.estado();
+        const u = e && e.nuvem && !e.enviando ? e.ultimo : null;
+        if (!u || u.motivo !== 'aviso' || typeof u.erro !== 'string' || !u.erro || typeof u.quando !== 'string') return;
+        if (dados.local.ler(CHAVE_DO_ULTIMO_AVISO_DA_NUVEM) === u.quando) return;
+        dados.local.gravar(CHAVE_DO_ULTIMO_AVISO_DA_NUVEM, u.quando);
+        ui.aviso(u.erro, { tipo: 'info' });
+      } catch (erro) {
+        console.warn('Não deu para ler a situação da nuvem:', erro && erro.message ? erro.message : erro);
+      }
+    }, ESPERA_DO_AVISO_DA_NUVEM);
+  });
 }
 
 /** Roda, uma de cada vez e sem segurar a tela, o que as áreas pediram para fazer quando o app abre. */

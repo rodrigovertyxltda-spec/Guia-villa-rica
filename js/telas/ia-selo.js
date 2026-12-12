@@ -14,6 +14,8 @@ import * as ia from '../servicos/ia.js';
 import { html, etiqueta, nota, botao } from '../ui.js';
 
 export const TEXTO_PRIVACIDADE = 'O que você manda (a frase, a fala ou a foto) vai para o Claude, na sua conta.';
+/** No modo servidor (a IA é a do servidor do app): sem marca e sem "na sua conta" de outro serviço. */
+export const TEXTO_PRIVACIDADE_NO_SERVIDOR = 'O que você manda (a frase, a fala ou a foto) vai para o servidor do app para a IA ler.';
 export const TEXTO_LIDO = 'lido pela IA, confira';
 export const TEXTO_PENSANDO = 'Pensando...';
 export const TEXTO_PARAR = 'Parar';
@@ -73,7 +75,10 @@ export async function seloDaIAAgora() {
  */
 export function linhaDePrivacidade() {
   garantirEstilo();
-  return html`<p class="mudo pequeno ia-privacidade" data-ia-privacidade>${TEXTO_PRIVACIDADE}</p>`;
+  // Com a IA do servidor (ia.estado() já consultado pela tela), a frase do servidor (conferência da etapa C).
+  const agora = ia.estadoAgora();
+  const texto = agora && agora.servidor ? TEXTO_PRIVACIDADE_NO_SERVIDOR : TEXTO_PRIVACIDADE;
+  return html`<p class="mudo pequeno ia-privacidade" data-ia-privacidade>${texto}</p>`;
 }
 
 /** A marca "lido pela IA, confira", ao lado de cada campo ou linha que a IA leu, até a pessoa confirmar. */

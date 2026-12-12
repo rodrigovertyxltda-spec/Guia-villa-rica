@@ -8,30 +8,15 @@
 
 import * as dados from './dados.js';
 import * as sessao from './sessao.js';
-import { ACOES, pode as podeNoPapel, valeNoArquivo } from './nucleo/papeis.js';
+import { ACOES } from './nucleo/papeis.js';
 import * as regras from './nucleo/tijolos.js';
+// A decisão do gasto (papel, permissões, obra fechada, primeira compra, saldo e limite do plano) é a MESMA do servidor
+// de referência (servidor/modulos/tijolos.mjs): as listas e decidirGasto vêm de js/nucleo/gasto.js, nunca copiadas.
+import { GASTA, decidirGasto, FORMATO_DO_ALVO } from './nucleo/gasto.js';
 import { semanaJaFechada, diaMarcadoMaisRecente, agoraDoFechamento } from './nucleo/fechamento.js';
 import { ehDia, somarDias } from './nucleo/datas.js';
 import * as tempo from './tempo.js';
 import { abrirFolhaDeTrava, aviso, confirmarGasto } from './ui.js';
-
-// Ação de papel que gasta Tijolos do app → qual linha da tabela ela usa. "enviarCotacao" é a cotação enviada pelo
-// app; a cotação pelo WhatsApp de quem toca é a ação 'cotacaoWhatsApp' da tabela (veja regras.ACAO_DO_BOTAO_DA_COTACAO).
-const GASTA = Object.freeze({ enviarCotacao: 'cotacao', fecharSemana: 'fecharSemana', gerarMaterialMes: 'materialMes' });
-
-// Ação da tabela de Tijolos do app → o que a pessoa precisa poder na obra para fazer.
-const EXIGE = Object.freeze({
-  cotacao: 'enviarCotacao', cotacaoWhatsApp: 'enviarCotacao', fecharSemana: 'fecharSemana', materialMes: 'gerarMaterialMes',
-  // Marco 5: a planta completa ('projeto') e a planta 3D são de quem cuida da planta (titular e consultor).
-  projeto: 'cuidarPlanta', planta3d: 'cuidarPlanta',
-});
-
-// Ações da tabela que só titular e consultor disparam (gastam bastante e não estão na matriz de papéis).
-const SO_QUEM_GERE = Object.freeze(['planta3d', 'video', 'videoFotos', 'projeto']);
-
-// Ações da tabela que valem também na obra fechada (arquivo): a leitura por IA da foto da nota (anexar nota vale no
-// arquivo). A tela que lê confere o resto (quem pode gravar o que foi lido).
-const VALEM_NO_ARQUIVO = Object.freeze(['leituraIA']);
 
 // Ações da tabela que não ficam "aguardando o titular" quando o convidado esbarra na falta de Tijolos do app: a
 // leitura por IA é na hora; sem ela, a pessoa preenche à mão.
@@ -50,6 +35,86 @@ const TEXTOS = Object.freeze({
 });
 
 let tabelaPronta = null;
+
+// ───────────────────────── modo servidor ─────────────────────────
+// Com o endereço do servidor do app preenchido (modo servidor), o saldo que vale é o da conta no servidor: a porta
+// continua a mesma para as telas, mas fazerComCusto e lerComIA pedem a conta (ação paga pede conta), gastam no servidor
+// (pagamentos.gastarNoServidor) e devolvem lá (estornarNoServidor) quando o que a ação grava não deu certo. O saldo e o
+// extrato deste aparelho não mudam. Sem o endereço, tudo segue como antes. js/servicos/pagamentos.js importa esta
+// porta: ele vem aqui só na hora (import dinâmico).
+
+/** js/servicos/pagamentos.js no modo servidor, ou null (sem servidor: a porta segue como antes). */
+async function pagamentosDoServidor() {
+  const pagamentos = await import('./servicos/pagamentos.js');
+  return (await pagamentos.modoServidor()) ? pagamentos : null;
+}
+
+/** true no modo servidor antes de entrar com o número (os Tijolos do app são da conta da nuvem: aqui não há nenhum). */
+async function semContaNoServidor() {
+  try {
+    const pagamentos = await pagamentosDoServidor();
+    return Boolean(pagamentos) && !(await pagamentos.contaDoServidor());
+  } catch {
+    return false;
+  }
+}
+
+/** O que as telas dizem dos Tijolos do app no modo servidor sem a conta da nuvem (achado 5 da junção C0). */
+export const TEXTOS_SEM_CONTA_NO_SERVIDOR = Object.freeze({
+  primeira: 'A primeira obra não gasta Tijolos do app.',
+  entrar: 'Entre para usar os Tijolos do app.',
+  // A área de lazer da calculadora é outra obra na mesma casa: com a primeira de graça, ela já pede para entrar.
+  lazer: 'Para a área de lazer, entre para usar os Tijolos do app.',
+});
+
+/**
+ * A linha dos Tijolos do app no modo servidor sem a conta da nuvem, no lugar do custo e do saldo deste aparelho (que
+ * não valem lá): a primeira obra não gasta; da segunda em diante, é preciso entrar. Fora disso (sem servidor, ou
+ * com a conta): null, e a tela mostra o custo e o saldo como sempre.
+ * @param {{semContaNoServidor?: boolean, primeiraObraSemConta?: boolean}|null} perm o contexto()
+ * @returns {string|null}
+ */
+export function linhaDosTijolosSemConta(perm) {
+  if (!perm || perm.semContaNoServidor !== true) return null;
+  return perm.primeiraObraSemConta ? TEXTOS_SEM_CONTA_NO_SERVIDOR.primeira : TEXTOS_SEM_CONTA_NO_SERVIDOR.entrar;
+}
+
+/**
+ * A conta do servidor neste aparelho, para o contexto: null fora do modo servidor ou antes de entrar com o número;
+ * { resumo } com a cópia da última resposta do servidor (pagamentos.tijolosGuardados); { resumo: null } enquanto a
+ * cópia não chegou. Nunca falha (sem a cópia, valem os números do aparelho).
+ */
+async function contaNoServidor() {
+  try {
+    const pagamentos = await pagamentosDoServidor();
+    if (!pagamentos) return null;
+    const t = await pagamentos.tijolosGuardados();
+    if (t.ok) return { resumo: t.resumo };
+    return t.motivo === 'atualizando' ? { resumo: null } : null;
+  } catch (erro) {
+    console.error('Não deu para ler o saldo guardado do servidor:', erro);
+    return null;
+  }
+}
+
+/** Os números do resumo do servidor (GET /v1/tijolos) no formato do contexto. Puro. */
+function numerosDoServidor(resumo) {
+  const s = resumo.saldo;
+  const plano = resumo.plano && resumo.plano.plano ? resumo.plano.plano : 'nenhum';
+  const c = resumo.ciclo;
+  const ciclo = c && plano !== 'nenhum' ? {
+    numero: c.numero, total: c.total, inicio: c.inicio, fim: c.fim, valeAte: resumo.plano.ate || c.fim, renovaEm: resumo.renovaEm || null,
+    ultimo: Boolean(c.total && c.numero && c.numero >= c.total),
+  } : null;
+  return {
+    separado: { total: s.total, usavel: s.usavel, doMes: s.doMes, comprados: s.comprados, aVencer: s.aVencer, lotes: s.lotes },
+    plano,
+    assinante: plano !== 'nenhum',
+    ciclo,
+    usoNoCiclo: { ...resumo.usoNoCiclo },
+    renovaEm: resumo.renovaEm || null,
+  };
+}
 
 /** Tabela sugerida dos Tijolos do app (dados/tijolos.json). Lida uma vez. */
 export function tabelaDeTijolos() {
@@ -133,43 +198,60 @@ function proximaRenovacao(o) {
  *   dia em que entram os próximos Tijolos do app do mês (null quando nada entra sozinho: plano antigo).
  *   pendentes: o que a renovação do mês ainda tem de gravar (vencimentos, ciclos do plano, grátis do ciclo;
  *   creditarCiclosPendentes grava).
+ *   semContaNoServidor: modo servidor e ninguém entrou neste aparelho (os Tijolos do app ficam na conta: sem conta,
+ *   a tela não mostra saldo nem custo; linhaDosTijolosSemConta diz o texto). primeiraObraSemConta: além disso, a
+ *   obra nova seria a primeira do aparelho (não gasta Tijolos do app).
  */
 export async function contexto(obraId = null) {
-  const [tabela, conta] = await Promise.all([tabelaDeTijolos(), sessao.contaAtiva()]);
+  const [tabela, conta, naNuvem, semConta] = await Promise.all([tabelaDeTijolos(), sessao.contaAtiva(), contaNoServidor(), semContaNoServidor()]);
   const obra = obraId ? await dados.ler('obras', obraId) : null;
   const obraOk = obra && !obra.removido ? obra : null;
+  // Modo servidor sem a conta da nuvem: fora de obra, a próxima obra é a primeira deste aparelho (não gasta)?
+  const primeiraObraSemConta = Boolean(semConta && PRIMEIRA_OBRA_SEM_CONTA && !obraOk && (await primeiraObraDoAparelho()));
   const atuante = obraOk ? await sessao.atuante(obraOk) : null;
   const contaQuePaga = obraOk ? (obraOk.titular || null) : (conta ? conta.id : null);
   let contaDoTitular = null;
   if (contaQuePaga) contaDoTitular = conta && conta.id === contaQuePaga ? conta : await dados.ler('contas', contaQuePaga);
   const movimentos = await extrato(contaQuePaga);
   const hoje = tempo.diaLocal();
+  // Quem está na tela é quem paga? Fora de obra, a conta paga por ela mesma; na obra, só o titular paga.
+  // O convidado (de verdade ou no "ver como") não vê saldo nem loja: os Tijolos não são dele.
+  const pagaTijolos = Boolean(conta) && (!obraOk || Boolean(atuante && atuante.titular === true));
   // O saldo que vale é o que dá para usar hoje; o total do extrato só muda dele enquanto um vencimento não foi gravado.
-  const separado = regras.separarSaldo(movimentos, hoje, diaDe);
-  const saldo = separado.usavel;
+  let separado = regras.separarSaldo(movimentos, hoje, diaDe);
   const saldoDe = (lista) => regras.separarSaldo(lista, hoje, diaDe).usavel;
   const contaViva = contaDoTitular && !contaDoTitular.removido ? contaDoTitular : null;
   const assinatura = (contaDoTitular && contaDoTitular.assinatura) || null;
-  const plano = regras.planoVigente(assinatura, hoje);
-  const assinante = plano !== 'nenhum';
+  let plano = regras.planoVigente(assinatura, hoje);
+  let assinante = plano !== 'nenhum';
   // O limite do plano conta por ciclo (30 dias desde o início do plano), e só o que foi feito dentro do plano que vale
   // hoje: o que a pessoa pagou antes de assinar não come o limite.
   // O ciclo vem do pedido que vale hoje (o mesmo passo dos Tijolos do app do plano) e do ciclo gravado nos gastos.
-  const ciclo = regras.cicloDoPlano(assinatura, hoje, movimentos);
+  let ciclo = regras.cicloDoPlano(assinatura, hoje, movimentos);
   const contarUso = (lista) => regras.usoNoCiclo(lista, ciclo, (instante) => tempo.diaLocal(instante));
-  const usoNoCiclo = contarUso(movimentos);
-  const comprou = regras.jaComprou(movimentos) || assinante;
+  let usoNoCiclo = contarUso(movimentos);
+  let comprou = regras.jaComprou(movimentos) || assinante;
   // A renovação do mês que falta gravar: a mesma conta que renovarAgora faz (e refaz dentro da transação).
   const renovacaoDe = (lista) => (contaQuePaga ? regras.renovacaoDoMes({
     assinatura, movimentos: lista, hoje, tabela, diaDaConta: regras.diaDaContaDe(contaViva, lista, diaDe), diaDe, comConta: Boolean(contaViva),
   }) : []);
   const pendentes = renovacaoDe(movimentos);
-  const renovaEm = proximaRenovacao({
+  let renovaEm = proximaRenovacao({
     assinatura, plano, ciclo, hoje, tabela, diaDaConta: regras.diaDaContaDe(contaViva, movimentos, diaDe),
   });
-  // Quem está na tela é quem paga? Fora de obra, a conta paga por ela mesma; na obra, só o titular paga.
-  // O convidado (de verdade ou no "ver como") não vê saldo nem loja: os Tijolos não são dele.
-  const pagaTijolos = Boolean(conta) && (!obraOk || Boolean(atuante && atuante.titular === true));
+  // Modo servidor com a conta do servidor: o saldo que vale é o da conta no servidor (regra do dono). Quem paga vê e
+  // decide com os números do servidor (a cópia da última resposta; até ela chegar, os do aparelho). O convidado não
+  // sabe do saldo do titular: o aparelho não trava por saldo e quem decide é o servidor, na hora de gastar.
+  let saldoParaDecidir = null;
+  if (naNuvem && pagaTijolos && naNuvem.resumo) {
+    const n = numerosDoServidor(naNuvem.resumo);
+    ({ separado, plano, assinante, ciclo, usoNoCiclo, renovaEm } = n);
+    comprou = true; // a primeira compra é conferida pelo servidor, na hora de gastar
+  } else if (naNuvem && obraOk && !pagaTijolos) {
+    saldoParaDecidir = Number.MAX_SAFE_INTEGER;
+    comprou = true;
+  }
+  const saldo = separado.usavel;
   const papel = atuante ? atuante.papel : null;
   const permissoes = atuante ? atuante.permissoes : [];
 
@@ -180,65 +262,52 @@ export async function contexto(obraId = null) {
   }
 
   function detalhe(acao) {
-    const ehDePapel = ACOES.includes(acao);
-    const ehDeTijolos = regras.ACOES_QUE_CUSTAM.includes(acao);
-    if (!ehDePapel && !ehDeTijolos) return negar('acao-desconhecida');
+    if (!ACOES.includes(acao) && !regras.ACOES_QUE_CUSTAM.includes(acao)) return negar('acao-desconhecida');
     if (!conta) return negar('sem-conta');
+    // A obra pedida que não existe (ou foi excluída) neste aparelho: nem a estimativa passa.
+    if (obraId && !obraOk) return negar('sem-obra');
 
-    const acaoPapel = ehDePapel ? acao : (EXIGE[acao] || null);
-    const acaoTijolos = ehDeTijolos ? acao : (GASTA[acao] || null);
-
-    if (obraId) {
-      if (!obraOk) return negar('sem-obra');
-      if (!atuante) return negar('sem-acesso');
-      if (acaoPapel && !podeNoPapel(papel, permissoes, acaoPapel)) return negar('papel');
-      if (SO_QUEM_GERE.includes(acao) && papel !== 'titular' && papel !== 'consultor') return negar('papel');
-      // Obra fechada é arquivo, só para leitura. Continua valendo o que está na lista ACOES_NO_ARQUIVO de
-      // js/nucleo/papeis.js: ver, reabrir, anexar nota e garantia, confirmar recebimento e gerar o material do mês.
-      if (obraOk.situacao === 'fechada' && !VALEM_NO_ARQUIVO.includes(acao) && !valeNoArquivo(acaoPapel || acao)) return negar('obra-fechada');
-    } else if (acao !== 'estimativa') {
-      // Fora de uma obra, só existe uma ação: gerar a estimativa de uma obra nova.
-      return negar('sem-obra');
+    // A decisão é a de js/nucleo/gasto.js, a mesma que o servidor usa (regra única, nos dois lados): papel e permissões,
+    // ação só de quem gere, obra fechada (vale só o que está em ACOES_NO_ARQUIVO de js/nucleo/papeis.js e em
+    // VALEM_NO_ARQUIVO), fora de obra só a estimativa, primeira compra, saldo e limite do plano no ciclo. Daqui saem só
+    // os textos da tela (folhas de trava).
+    const d = decidirGasto({ acao, obra: obraOk, atuante, saldo: saldoParaDecidir === null ? saldo : saldoParaDecidir, plano, usoNoCiclo, comprou, tabela });
+    if (!d.ok && d.motivo !== 'tijolos' && d.motivo !== 'primeira-compra') return negar(d.motivo);
+    const { acaoTijolos, convidado } = d;
+    if (!acaoTijolos) {
+      return { ok: true, motivo: null, texto: '', custo: 0, falta: 0, saldo, acaoTijolos: null, limite: false, contaUso: false, confirmar: false };
     }
-
-    if (acaoTijolos) {
-      const convidado = !!(atuante && !atuante.titular);
-      // Cotação pelo app, vídeo por IA e leitura de projeto: só depois da primeira compra (de Tijolos do app ou de plano).
-      if (regras.soDepoisDaPrimeiraCompra(acaoTijolos, tabela) && !comprou) {
-        const folha = regras.folhaDaPrimeiraCompra({ convidado });
-        return negar('primeira-compra', { texto: folha.texto, acaoTijolos, folha });
-      }
-      const gasto = regras.podeGastar(saldo, acaoTijolos, { plano, usoNoCiclo }, tabela);
-      // Com limite no plano (ou com plantas 3D incluídas), até o uso sem custo fica no extrato: é por ele que o app conta o ciclo.
-      const contaUso = regras.contaUsoNoPlano(acaoTijolos, plano, tabela);
-      // O uso desta ação no ciclo, quando o plano tem limite para ela ("3 de 3 usadas · renova em 24/01"): a tela da
-      // ação mostra junto do custo (o cartão da estimativa, por exemplo).
-      const usoDoPlano = ciclo ? (regras.usoDoPlanoNaTela(plano, tabela, usoNoCiclo, ciclo).find((l) => l.acao === acaoTijolos) || null) : null;
-      if (!gasto.ok) {
-        // folha: o que a folha de trava mostra (título, texto e botões); é a mesma para todas as ações com custo.
-        // O convidado não vê nada do saldo do titular ("Aguardando o titular", sem "Faltam N" nem "acabaram").
-        const folha = regras.folhaDeTrava({ falta: gasto.falta, limite: gasto.limite, convidado, saldo, ciclo, renovaDoMes: renovaEm });
-        // Saldo zero: "acabaram". Saldo que não cobre: "não bastam". No limite: "Renova em DD/MM." (no último ciclo do
-        // plano, "O plano vale até DD/MM e não renova sozinho.").
-        const quantos = gasto.falta === 1 ? 'Falta 1 Tijolo do app.' : `Faltam ${gasto.falta} Tijolos do app.`;
-        let texto = folha.texto;
-        if (!convidado) {
-          texto = gasto.limite
-            ? ['Você chegou ao limite do plano.', regras.textoDoFimDoCiclo(ciclo), quantos].filter(Boolean).join(' ')
-            : [regras.textoDeFalta({ saldo }), quantos, regras.textoDaRenovacaoDoMes(renovaEm)].filter(Boolean).join(' ');
-        }
-        return negar('tijolos', { texto, custo: gasto.custo, falta: gasto.falta, acaoTijolos, limite: gasto.limite, contaUso, usoDoPlano, folha });
-      }
-      // confirmar: a porta pergunta antes de gastar quando a ação gasta metade do saldo ou mais ("Vai usar N dos seus
-      // S Tijolos do app"), quando o assinante passou do limite do plano no ciclo e a ação passa a custar ("Você chegou
-      // ao limite do plano. Renova em DD/MM."), e sempre que quem toca é convidado (os Tijolos do app são do titular;
-      // perguntar sempre faz a pergunta não contar nada do saldo dele).
-      const confirmar = gasto.custo > 0 && (gasto.limite || convidado || regras.pedeConfirmacao(gasto.custo, saldo));
-      return {
-        ok: true, motivo: null, texto: '', custo: gasto.custo, falta: 0, saldo, acaoTijolos, limite: gasto.limite, contaUso, usoDoPlano, confirmar,
-      };
+    // Cotação pelo app, vídeo por IA e leitura de projeto: só depois da primeira compra (de Tijolos do app ou de plano).
+    if (d.motivo === 'primeira-compra') {
+      const folha = regras.folhaDaPrimeiraCompra({ convidado });
+      return negar('primeira-compra', { texto: folha.texto, acaoTijolos, folha });
     }
-    return { ok: true, motivo: null, texto: '', custo: 0, falta: 0, saldo, acaoTijolos: null, limite: false, contaUso: false, confirmar: false };
+    // O uso desta ação no ciclo, quando o plano tem limite para ela ("3 de 3 usadas · renova em 24/01"): a tela da
+    // ação mostra junto do custo (o cartão da estimativa, por exemplo). contaUso: com limite no plano (ou com plantas
+    // 3D incluídas), até o uso sem custo fica no extrato: é por ele que o app conta o ciclo.
+    const usoDoPlano = ciclo ? (regras.usoDoPlanoNaTela(plano, tabela, usoNoCiclo, ciclo).find((l) => l.acao === acaoTijolos) || null) : null;
+    if (d.motivo === 'tijolos') {
+      // folha: o que a folha de trava mostra (título, texto e botões); é a mesma para todas as ações com custo.
+      // O convidado não vê nada do saldo do titular ("Aguardando o titular", sem "Faltam N" nem "acabaram").
+      const folha = regras.folhaDeTrava({ falta: d.falta, limite: d.limite, convidado, saldo, ciclo, renovaDoMes: renovaEm });
+      // Saldo zero: "acabaram". Saldo que não cobre: "não bastam". No limite: "Renova em DD/MM." (no último ciclo do
+      // plano, "O plano vale até DD/MM e não renova sozinho.").
+      const quantos = d.falta === 1 ? 'Falta 1 Tijolo do app.' : `Faltam ${d.falta} Tijolos do app.`;
+      let texto = folha.texto;
+      if (!convidado) {
+        texto = d.limite
+          ? ['Você chegou ao limite do plano.', regras.textoDoFimDoCiclo(ciclo), quantos].filter(Boolean).join(' ')
+          : [regras.textoDeFalta({ saldo }), quantos, regras.textoDaRenovacaoDoMes(renovaEm)].filter(Boolean).join(' ');
+      }
+      return negar('tijolos', { texto, custo: d.custo, falta: d.falta, acaoTijolos, limite: d.limite, contaUso: d.contaUso, usoDoPlano, folha });
+    }
+    // confirmar (decidirGasto): a porta pergunta antes de gastar quando a ação gasta metade do saldo ou mais ("Vai usar
+    // N dos seus S Tijolos do app"), quando o assinante passou do limite do plano no ciclo e a ação passa a custar
+    // ("Você chegou ao limite do plano. Renova em DD/MM."), e sempre que quem toca é convidado (os Tijolos do app são
+    // do titular; perguntar sempre faz a pergunta não contar nada do saldo dele).
+    return {
+      ok: true, motivo: null, texto: '', custo: d.custo, falta: 0, saldo, acaoTijolos, limite: d.limite, contaUso: d.contaUso, usoDoPlano, confirmar: d.confirmar,
+    };
   }
 
   return {
@@ -262,6 +331,9 @@ export async function contexto(obraId = null) {
     jaComprou: comprou,
     pendentes,
     pagaTijolos,
+    // Modo servidor sem a conta da nuvem: o saldo e o custo deste aparelho não valem (linhaDosTijolosSemConta).
+    semContaNoServidor: semConta,
+    primeiraObraSemConta,
     // Para gastar(): a mesma conta do limite e do saldo, para refazer dentro da transação.
     contarUso,
     saldoDe,
@@ -528,6 +600,9 @@ export async function fazerComCusto(acao, onde = {}, fazer = null, opcoes = {}) 
   const naTela = typeof document !== 'undefined';
   const mostrar = opcoes.mostrar !== false && naTela;
   const perguntar = typeof opcoes.confirmar === 'function' ? opcoes.confirmar : (mostrar ? confirmarGasto : null);
+  // Modo servidor: o saldo que vale é o da conta no servidor (veja fazerComCustoNoServidor).
+  const pagamentos = await pagamentosDoServidor();
+  if (pagamentos) return fazerComCustoNoServidor(pagamentos, acao, onde, fazer, opcoes, { mostrar, perguntar });
   let custoAceito;
   let confirmou = false;
   if (typeof opcoes.custoAceito === 'number') {
@@ -582,6 +657,16 @@ export async function fazerComCusto(acao, onde = {}, fazer = null, opcoes = {}) 
  *   IA devolveu; gasto: o resultado da cobrança (null quando nada foi cobrado)
  */
 export async function lerComIA(onde = {}, ler, opcoes = {}) {
+  // Modo servidor: começa pela porta da leitura do servidor (pagamentos.lerComIANoServidor), que pede a conta quando a
+  // leitura vai para uma IA, cobra só no servidor e nunca toca no saldo nem no extrato deste aparelho.
+  const pagamentos = await pagamentosDoServidor();
+  if (pagamentos) {
+    const r = await pagamentos.lerComIANoServidor(onde, ler, opcoes);
+    if (r) {
+      if (r.gasto) avisarSaldoDoServidor();
+      return r;
+    }
+  }
   const naTela = typeof document !== 'undefined';
   const mostrar = opcoes.mostrar !== false && naTela;
   const antes = await perguntarAntesDeGastar('leituraIA', onde, { confirmar: opcoes.confirmar || (mostrar ? confirmarGasto : null) });
@@ -607,6 +692,194 @@ export async function lerComIA(onde = {}, ler, opcoes = {}) {
     console.error('Não deu para gravar o uso da leitura por IA:', erro);
   }
   return { ok: true, motivo: null, texto: '', resposta, gasto, avisado: false };
+}
+
+// ───────────────────────── a porta no modo servidor ─────────────────────────
+
+/**
+ * Decisão do dono (docs/servidor-api.md, seção 8, decisão 1): com o servidor ligado, a PRIMEIRA obra deste aparelho
+ * nasce sem conta e sem gastar (usa primeiro, cadastra depois); o número só é pedido a partir da segunda obra, para
+ * guardar na nuvem, usar em outro aparelho, convidar e comprar. Quando a pessoa entra, essa obra sobe como as outras.
+ * Para pedir o número já na primeira obra, troque para false.
+ */
+export const PRIMEIRA_OBRA_SEM_CONTA = true;
+
+/**
+ * Esta seria a primeira obra da conta deste aparelho? Conta as obras em que ela é titular, até as removidas (criar e
+ * apagar não abre outra vez de graça); a obra de exemplo e as de simulação não contam.
+ */
+async function primeiraObraDoAparelho() {
+  const conta = sessao.contaAtivaId();
+  const obras = await dados.listar('obras', { removidos: true });
+  return !obras.some((o) => o && o.exemplo !== true && o.simulado !== true && (!conta || o.titular === conta));
+}
+
+export const TEXTOS_DO_SERVIDOR = Object.freeze({
+  'sem-conta': 'Esta ação usa Tijolos do app. Para usar, entre com o seu número.',
+  'sem-internet': 'Sem internet agora. Nada foi usado. Tente de novo quando a internet voltar.',
+  // Sem resposta não quer dizer que nada foi usado (o pedido pode ter chegado): o mesmo alvo nunca é cobrado duas vezes.
+  'sem-resposta': 'A sua conta não respondeu agora. Tente de novo daqui a pouco: a mesma ação não é cobrada duas vezes.',
+  'nao-encontrado': 'Esta obra ainda não está na nuvem com a sua conta. Guarde na nuvem em Configurações e tente de novo.',
+  'conta-em-analise': 'A sua conta está em análise. Nada foi usado.',
+  // Convidado que chegou ao teto do dia dos Tijolos do app do titular (js/nucleo/gasto.js, TETO_DO_CONVIDADO_POR_DIA).
+  'teto-do-convidado': 'Hoje você já usou o que dava dos Tijolos do app desta obra. Nada foi usado. O titular pode fazer esta ação.',
+  servidor: 'Não deu para usar os Tijolos do app agora. Nada foi usado. Tente de novo.',
+});
+// Recusas do servidor que querem dizer "esta obra não está lá com esta conta".
+const OBRA_FORA_DO_SERVIDOR = Object.freeze(['nao-encontrado', 'fora-da-obra', 'obra-apagada', 'sem-obra']);
+
+/**
+ * O alvo do gasto no formato que o servidor aceita (FORMATO_DO_ALVO de js/nucleo/gasto.js; o mesmo alvo não gasta duas
+ * vezes). Letra fora do formato vira "-"; alvo que mesmo assim não serve (ou sem alvo): um novo.
+ */
+function alvoParaOServidor(acao, alvo) {
+  const limpo = typeof alvo === 'string' ? alvo.replace(/[^A-Za-z0-9/_:.-]/g, '-').replace(/\.\.+/g, '-') : '';
+  return FORMATO_DO_ALVO.test(limpo) ? limpo : `${acao}/${dados.novoId()}`;
+}
+
+/** Avisa a página que o saldo do servidor mudou (o cabeçalho pede a cópia de novo: js/app.js). */
+function avisarSaldoDoServidor() {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function' || typeof CustomEvent !== 'function') return;
+  window.dispatchEvent(new CustomEvent('goi-tijolos-do-servidor'));
+}
+
+/** Grava os documentos de `junto` que ainda não estão neste aparelho (o gasto já tinha sido feito no servidor). */
+async function gravarOQueFalta(junto) {
+  const faltam = [];
+  for (const par of junto) {
+    if (!par || !par.doc || !par.doc.id || !(await dados.ler(par.colecao, par.doc.id))) faltam.push(par);
+  }
+  if (faltam.length) await dados.gravarVarios(faltam);
+}
+
+/**
+ * fazerComCusto no modo servidor. A mesma porta para as telas, com o saldo da conta no servidor:
+ * 1. as regras do aparelho que não são de saldo (papel, permissões, obra fechada) param aqui, como antes; ação que
+ *    não custa segue sem o servidor;
+ * 2. ação paga pede conta: sem ela, a folha de entrar ("Esta ação usa Tijolos do app. Para usar, entre com o seu
+ *    número.") e, se a pessoa não entrar, nada acontece (motivo 'sem-conta'). Exceção: a primeira obra do aparelho
+ *    (PRIMEIRA_OBRA_SEM_CONTA) nasce sem conta e sem gastar (semConta: true);
+ * 3. a pergunta de antes ("Usar" / "Agora não") com os números do servidor (a cópia é pedida de novo antes);
+ * 4. gasta no servidor (POST /v1/tijolos/gastar, o mesmo `alvo` não gasta duas vezes). Sem saldo lá: a folha de trava
+ *    (o convidado fica "aguardando o titular", como antes). Outra recusa: o aviso;
+ * 5. grava o que vai junto e roda `fazer`. Se der erro, os Tijolos do app voltam no servidor (estornarNoServidor,
+ *    razão 'nao-gravou') e o erro sobe. O saldo e o extrato deste aparelho nunca mudam.
+ * Devolve o mesmo formato de fazerComCusto, com noServidor: true.
+ */
+async function fazerComCustoNoServidor(pagamentos, acao, onde, fazer, opcoes, { mostrar, perguntar }) {
+  let junto = Array.isArray(opcoes.junto) ? opcoes.junto : [];
+  const vazio = {
+    ok: false, custo: 0, falta: 0, saldo: null, limite: false, movimento: null, repetido: false, feito: false, resultado: undefined, avisado: false, confirmou: false, noServidor: true,
+  };
+  const recusar = (motivo, texto, extra = {}) => {
+    if (mostrar) {
+      if (extra.folha) abrirFolhaDeTrava(extra.folha);
+      else aviso(texto || 'Não é possível agora.', { tipo: 'erro' });
+    }
+    return { ...vazio, motivo, texto, ...extra, avisado: mostrar };
+  };
+
+  // 1. Papel, permissões, obra fechada: as regras do aparelho (as mesmas do servidor, js/nucleo/gasto.js).
+  const previa = await contexto(onde.obra || null);
+  const d = previa.detalhe(acao);
+  if (!d.ok && d.motivo !== 'tijolos' && d.motivo !== 'primeira-compra') return recusar(d.motivo, d.texto);
+  if (!d.acaoTijolos) {
+    // Não custa: nada vai para o servidor.
+    if (junto.length) await dados.gravarVarios(junto);
+    const gasto = { ...d, movimento: null, repetido: false, noServidor: true };
+    const resultado = typeof fazer === 'function' ? await fazer(gasto) : undefined;
+    return { ...gasto, feito: true, resultado, avisado: false, confirmou: false };
+  }
+
+  // 2. Ação paga pede conta. A exceção é a primeira obra do aparelho (PRIMEIRA_OBRA_SEM_CONTA): nasce aqui, sem
+  //    gastar em lugar nenhum; quando a pessoa entrar, ela sobe para a nuvem como as outras.
+  if (!(await pagamentos.contaDoServidor())) {
+    if (PRIMEIRA_OBRA_SEM_CONTA && d.acaoTijolos === 'estimativa' && !onde.obra && (await primeiraObraDoAparelho())) {
+      if (junto.length) await dados.gravarVarios(junto);
+      const gasto = {
+        ...d, ok: true, motivo: null, texto: '', custo: 0, falta: 0, movimento: null, repetido: false, noServidor: true, semConta: true,
+      };
+      const resultado = typeof fazer === 'function' ? await fazer(gasto) : undefined;
+      return { ...gasto, feito: true, resultado, avisado: false, confirmou: false };
+    }
+    const contaAntes = sessao.contaAtivaId();
+    try {
+      await pagamentos.pedirParaEntrar('acao-paga');
+    } catch (erro) {
+      console.error('Não deu para abrir a folha de entrar:', erro);
+    }
+    if (!(await pagamentos.contaDoServidor())) {
+      // A folha de entrar já disse o porquê: sem aviso a mais.
+      return { ...vazio, motivo: 'sem-conta', texto: TEXTOS_DO_SERVIDOR['sem-conta'], custo: d.custo, acaoTijolos: d.acaoTijolos, avisado: mostrar };
+    }
+    // Ao entrar, a conta do aparelho pode ganhar o id da conta da nuvem (auth.trocarContaLocal): o que vai junto
+    // foi montado antes (a obra nova com o titular de antes) e passa a apontar para a conta de agora.
+    const contaAgora = sessao.contaAtivaId();
+    if (junto.length && contaAntes && contaAgora && contaAntes !== contaAgora) {
+      const { trocarIdNoValor } = await import('./servicos/auth.js');
+      junto = junto.map((par) => ({ ...par, doc: trocarIdNoValor(par.doc, contaAntes, contaAgora) }));
+    }
+  }
+
+  // 3. A pergunta de antes, com os números do servidor de agora.
+  let custoAceito = typeof opcoes.custoAceito === 'number' ? opcoes.custoAceito : undefined;
+  let confirmou = false;
+  if (custoAceito === undefined && perguntar) {
+    await pagamentos.tijolosDoServidor();
+    const antes = await perguntarAntesDeGastar(acao, onde, { confirmar: perguntar });
+    if (antes.cancelado) return { ...vazio, motivo: 'cancelado', texto: TEXTOS.cancelado, custo: antes.detalhe.custo, acaoTijolos: d.acaoTijolos };
+    confirmou = antes.confirmou;
+    custoAceito = antes.custoAceito;
+  }
+
+  // 4. Gasta no servidor.
+  const g = await pagamentos.gastarNoServidor({
+    acao, obra: onde.obra || null, alvo: alvoParaOServidor(d.acaoTijolos, onde.alvo), motivo: onde.motivo, custoAceito,
+  });
+  if (!g.ok) {
+    const det = g.detalhe && typeof g.detalhe === 'object' ? g.detalhe : {};
+    const custo = Number.isInteger(g.custo) ? g.custo : d.custo;
+    if (g.motivo === 'tijolos' || g.motivo === 'primeira-compra') {
+      const convidado = det.titulo === regras.TITULO_DO_CONVIDADO || Boolean(previa.atuante && !previa.atuante.titular);
+      const falta = Number.isInteger(det.falta) ? det.falta : 0;
+      const folha = g.motivo === 'primeira-compra'
+        ? regras.folhaDaPrimeiraCompra({ convidado })
+        : regras.folhaDeTrava({ falta, limite: det.limite === true, convidado });
+      const recusa = { motivo: g.motivo, acaoTijolos: d.acaoTijolos, custo, falta, folha };
+      if (folha.aguardando && onde.obra && !NAO_AGUARDAM.includes(d.acaoTijolos)) await guardarAguardando(acao, onde, recusa);
+      return recusar(g.motivo, folha.texto, { custo, falta, limite: det.limite === true, folha, acaoTijolos: d.acaoTijolos, confirmou });
+    }
+    const chave = OBRA_FORA_DO_SERVIDOR.includes(g.motivo) ? 'nao-encontrado' : g.motivo;
+    return recusar(g.motivo, TEXTOS_DO_SERVIDOR[chave] || TEXTOS[chave] || TEXTOS_DO_SERVIDOR.servidor, { custo, acaoTijolos: d.acaoTijolos, confirmou });
+  }
+  avisarSaldoDoServidor();
+  const gasto = {
+    ...d, ok: true, motivo: null, texto: '', custo: g.custo, falta: 0, saldo: Number.isInteger(g.saldo) ? g.saldo : null, movimento: g.movimento, repetido: g.repetido, noServidor: true,
+  };
+  if (g.repetido) {
+    // Já pago (toque duplo, outra aba, outro aparelho): não faz de novo. O que ia junto e não chegou a ser gravado
+    // neste aparelho entra agora (a página pode ter fechado entre o gasto e a gravação).
+    if (junto.length) await gravarOQueFalta(junto);
+    return { ...gasto, feito: false, resultado: undefined, avisado: false, confirmou };
+  }
+
+  // 5. Grava o que vai junto e faz. Deu erro: os Tijolos do app voltam no servidor.
+  let resultado;
+  try {
+    if (junto.length) await dados.gravarVarios(junto);
+    resultado = typeof fazer === 'function' ? await fazer(gasto) : undefined;
+  } catch (erro) {
+    if (g.movimento && typeof g.movimento.id === 'string') {
+      try {
+        await pagamentos.estornarNoServidor(g.movimento.id, opcoes.motivoDoEstorno || 'Ação que não foi gravada: Tijolos do app devolvidos');
+        avisarSaldoDoServidor();
+      } catch (erroDoEstorno) {
+        console.error('Não deu para devolver os Tijolos do app no servidor:', erroDoEstorno);
+      }
+    }
+    throw erro;
+  }
+  return { ...gasto, feito: true, resultado, avisado: false, confirmou };
 }
 
 function montarCredito(contaId, quantos, porque) {

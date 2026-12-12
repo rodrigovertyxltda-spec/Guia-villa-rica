@@ -13,6 +13,10 @@
 // - rede: true → a rede de profissionais (Marco 6) aparece: achar profissional, consultas online, pedidos de orçamento e
 //   "Sou profissional" (grupo Equipe, Mais, barra, rotas, "Para hoje", convite, Tijolos); ausente ou false → somem do
 //   app (fora do MVP: decisão do dono; junção do MVP, etapa B, 07/12/2026).
+// - credito: true → a chave do crédito (Prumo, só no modo servidor): "Simular crédito para a obra" pode aparecer.
+//   Ausente ou qualquer outro valor = desligada: nada de crédito aparece no app (nem no grupo, nem na barra).
+// - politica: "rota-da-politica" → a rota da tela da política de privacidade com o trecho do Prumo (só letras
+//   minúsculas, números e hífen). Sem ela, o Prumo não aparece no app, nem no modo servidor (docs/prumo-servidor.md).
 // - comunidade: true → o espaço da Comunidade existe nesta instalação (o botão, a barra e as rotas comunidade-*, que
 //   ainda dependem do servidor e da chave da pessoa: js/servicos/comunidade.js, visivel); ausente ou false → nada dele
 //   aparece e nenhuma rota comunidade-* existe (decisão do dono, 07/12/2026: entra desligado).
@@ -22,6 +26,10 @@
 //   nada sai do aparelho. A marca fica na chave local CHAVE_DO_TESTE_DO_ESPACO (fora do banco do app) e vale até
 //   "Desligar o teste" nas Configurações. O arquivo publicado continua com as duas chaves em false, e o link de teste
 //   não é rota nem aparece em tela nenhuma.
+// - O arquivo publicado (pedido do dono, 12/12/2026: "a app completa, tudo junto, num link só"): planta3d, rede,
+//   comunidade, mostrarExemplos e loja em true. Sem servidor, a Comunidade e a Loja abrem na DEMONSTRAÇÃO (selo, nada
+//   sai do aparelho); a rede usa os cadastros de exemplo; a Planta 3D roda no aparelho. O crédito continua sem chave
+//   (precisa do servidor). Os links de teste continuam valendo, sem efeito quando a parte já está ligada no arquivo.
 // - loja: true → a Loja do app aparece (comprar material com Tijolos do app ou Pix, "Sou loja"), em DEMONSTRAÇÃO nesta
 //   versão sem servidor; ausente ou false → some do app (decisão do dono, 11/12/2026). O link de teste "#teste-loja" liga
 //   a loja só no aparelho que abrir (js/app.js grava a marca local e chama ligarPorTeste; este arquivo não lê o
@@ -35,7 +43,7 @@ export const MINIMO_DE_ITERACOES_DA_LIBERACAO = 600000;
 const HEX = /^(?:[0-9a-f]{2})+$/;
 
 /** O padrão do repositório: abre sem código, pede só o nome e não libera pagamento. */
-export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false, rede: false, comunidade: false, mostrarExemplos: false, loja: false });
+export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false, rede: false, credito: false, politica: null, comunidade: false, mostrarExemplos: false, loja: false });
 
 /** As partes do app com chave na instalação (fora do MVP: desligadas no padrão). */
 export const PARTES_COM_CHAVE = Object.freeze(['planta3d', 'rede', 'comunidade', 'loja']);
@@ -63,6 +71,13 @@ export function linkSeguro(bruto, servidor) {
   return t;
 }
 
+/** Nome de rota do app (sem o "#"), até 60 letras; o resto vale como ausente. */
+const ROTA = /^[a-z0-9](?:[a-z0-9-]{0,58}[a-z0-9])?$/;
+
+function lerRota(bruto) {
+  return typeof bruto === 'string' && ROTA.test(bruto) ? bruto : null;
+}
+
 function lerContaInicial(bruto) {
   const nome = typeof bruto === 'string' ? bruto : (bruto && typeof bruto === 'object' && typeof bruto.nome === 'string' ? bruto.nome : '');
   const limpo = nome.trim().slice(0, 80);
@@ -82,7 +97,8 @@ function lerLiberacao(bruto) {
  * Confere o que veio do arquivo e devolve só o que o app entende. Nunca falha.
  * @param {any} bruto conteúdo de dados/instalacao.json (ou qualquer outra coisa)
  * @returns {{acessoPorCodigo: boolean, contaInicial: {nome: string}|null, liberacao: {sal: string, iteracoes: number, resultado: string}|null,
- *   linkComIA: string|null, linkDoApp: string|null, planta3d: boolean, rede: boolean, loja: boolean}}
+ *   linkComIA: string|null, linkDoApp: string|null, planta3d: boolean, rede: boolean, credito: boolean,
+ *   politica: string|null, comunidade: boolean, mostrarExemplos: boolean, loja: boolean}}
  */
 export function normalizarInstalacao(bruto) {
   if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return INSTALACAO_PADRAO;
@@ -94,6 +110,8 @@ export function normalizarInstalacao(bruto) {
     linkDoApp: linkSeguro(bruto.linkDoApp),
     planta3d: bruto.planta3d === true,
     rede: bruto.rede === true,
+    credito: bruto.credito === true,
+    politica: lerRota(bruto.politica),
     comunidade: bruto.comunidade === true,
     mostrarExemplos: bruto.mostrarExemplos === true,
     loja: bruto.loja === true,
@@ -170,6 +188,18 @@ export function comOTesteDoEspaco(instalacao, ligado = testeDoEspacoLigado()) {
 
 let pronta = null;
 let lida = null;
+let doArquivoLido = null;
+
+/**
+ * A parte está ligada no próprio arquivo publicado (sem os links de teste deste aparelho)? Antes da leitura: false.
+ * As Configurações usam para não mostrar "Desligar o teste" de uma parte que o arquivo já liga para todos.
+ * @param {string} parte 'comunidade' (com mostrarExemplos) ou 'loja'
+ */
+export function ligadaNoArquivo(parte) {
+  if (!doArquivoLido) return false;
+  if (parte === 'comunidade') return doArquivoLido.comunidade === true && doArquivoLido.mostrarExemplos === true;
+  return doArquivoLido[parte] === true;
+}
 
 // Partes ligadas só neste aparelho pelo link de teste (a loja: "#teste-loja"). Quem liga é js/app.js, pela marca local.
 const ligadasPorTeste = new Set();
@@ -204,7 +234,8 @@ export function parteLigada(parte, instalacao = lida || INSTALACAO_PADRAO) {
 
 /**
  * Lê dados/instalacao.json. Uma leitura por partida: as chamadas seguintes recebem o mesmo resultado.
- * @returns {Promise<{acessoPorCodigo: boolean, contaInicial: {nome: string}|null, liberacao: object|null}>}
+ * @returns {Promise<{acessoPorCodigo: boolean, contaInicial: {nome: string}|null, liberacao: object|null, credito: boolean,
+ *   politica: string|null}>}
  */
 export function lerInstalacao() {
   if (!pronta) {
@@ -218,6 +249,7 @@ export function lerInstalacao() {
       } catch {
         doArquivo = INSTALACAO_PADRAO;
       }
+      doArquivoLido = doArquivo;
       lida = comOTesteDoEspaco(doArquivo);
       return lida;
     })();

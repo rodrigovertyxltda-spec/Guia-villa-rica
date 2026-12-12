@@ -38,6 +38,17 @@ export function preco(centavos, valor) {
   return html`<span class="loja-preco" data-preco="${Math.round(centavos)}">${regras.textoDoPreco(centavos, valor)}</span>`;
 }
 
+/**
+ * O valor em duas partes que não se partem por dentro: "17.320 Tijolos" e "(R$ 1.732,00)". Na tela estreita o real
+ * desce inteiro para a linha de baixo, em vez de quebrar no meio ("(R$" numa linha e "1.732,00)" na outra).
+ */
+export function valorInteiro(centavos, valor) {
+  const texto = regras.textoDoPreco(centavos, valor);
+  const i = texto.indexOf(' (');
+  if (i < 0) return html`<span class="loja-valor"><span>${texto}</span></span>`;
+  return html`<span class="loja-valor"><span>${texto.slice(0, i)}</span> <span>${texto.slice(i + 1)}</span></span>`;
+}
+
 /** Tijolos do app inteiros com o real ao lado: "300 Tijolos (R$ 30,00)". */
 export function tijolos(n, valor) {
   return regras.textoDoPreco(n * valor, valor);
@@ -89,9 +100,9 @@ export function contasDoPedido(pedido, valor) {
   const p = pedido.pagamento || { tijolos: 0, pix: 0 };
   const voltou = (pedido.estornos || []).reduce((t, e) => ({ tijolos: t.tijolos + (e.tijolos || 0), pix: t.pix + (e.pix || 0) }), { tijolos: 0, pix: 0 });
   return html`<div class="pilha-p loja-contas" data-contas-do-pedido>
-    <p class="lado entre"><span class="mudo">Itens</span><span>${regras.textoDoPreco(c.itens, valor)}</span></p>
-    <p class="lado entre"><span class="mudo">Frete</span><span>${c.frete ? regras.textoDoPreco(c.frete, valor) : 'sem frete'}</span></p>
-    <p class="lado entre"><strong>Total</strong><strong data-total-do-pedido="${c.total}">${regras.textoDoPreco(c.total, valor)}</strong></p>
+    <p class="lado entre"><span class="mudo">Itens</span><span>${valorInteiro(c.itens, valor)}</span></p>
+    <p class="lado entre"><span class="mudo">Frete</span><span>${c.frete ? valorInteiro(c.frete, valor) : 'sem frete'}</span></p>
+    <p class="lado entre"><strong>Total</strong><strong data-total-do-pedido="${c.total}">${valorInteiro(c.total, valor)}</strong></p>
     <p class="mudo pequeno" data-pagamento="${p.tijolos}-${p.pix}">Pago com ${p.tijolos ? `${tijolos(p.tijolos, valor)} do saldo` : 'nada do saldo'}${p.pix ? ` e ${regras.textoDoPreco(p.pix, valor).replace(/^.*\((.*)\)$/, '$1')} no Pix` : ''}.</p>
     ${voltou.tijolos || voltou.pix ? html`<p class="mudo pequeno" data-devolvido="${voltou.tijolos}-${voltou.pix}">Voltou: ${voltou.tijolos ? `${regras.textoDeTijolos(voltou.tijolos)} para o saldo` : ''}${voltou.tijolos && voltou.pix ? ' e ' : ''}${voltou.pix ? `${regras.textoDoPreco(voltou.pix, valor).replace(/^.*\((.*)\)$/, '$1')} no Pix` : ''}.</p>` : ''}
   </div>`;

@@ -815,6 +815,7 @@ svg {
 .cartao-topo-icone .selos { flex: 0 1 auto; min-width: 0; max-width: 50%; justify-content: flex-end; }
 .cartao-icone { width: 38px; height: 38px; border-radius: 11px; }
 .cartao-icone .icone { width: 22px; height: 22px; }
+.cartao-imagem { flex: none; border-radius: 50%; object-fit: cover; }
 .cartao-titulos p { margin-top: 2px; font-size: var(--letra-p); }
 .cartao-corpo { min-width: 0; }
 .cartao-rodape {
