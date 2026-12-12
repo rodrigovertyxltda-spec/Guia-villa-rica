@@ -1,11 +1,13 @@
 // Comunidade: publicar (desenho, seção 3.4). Três telas:
 // - `comunidade-publicar`: "O que você quer publicar?", os 8 cartões (Meu serviço só para quem marcou "Ofereço
-//   serviço"), os rascunhos deste aparelho ("Continuar de onde parei", com apagar) e o teto de itens em análise;
+//   serviço") e os rascunhos deste aparelho ("Continuar de onde parei", com apagar). Não há teto de "em análise":
+//   a publicação passa pela conferência automática e vai ao ar na hora (revisar.js);
 // - `comunidade-publicar-<tipo>`: montar a publicação. Tudo nasce do celular: câmera, galeria, texto ou voz. Nada vem
 //   da obra (não há "pegar da obra", nem lista de fotos do app). Cada foto entra redesenhada no canvas (sem os dados
 //   escondidos, como local e modelo do celular). O rascunho se grava sozinho no aparelho a cada mudança e o id dele
 //   fica na entrada do histórico (recarregar a página volta ao mesmo rascunho). "Revisar" só acende com o mínimo do tipo;
-// - `comunidade-editar-<id>`: mudar uma publicação minha (texto, cidade e quem vê; a mudança volta à análise).
+// - `comunidade-editar-<id>`: mudar uma publicação minha (texto, cidade e quem vê; a mudança passa pela mesma
+//   conferência automática e vale na hora).
 //
 // Texto de dado entra sempre como texto. Nenhuma cor aqui: css/comunidade-publicar.css, pelas variáveis.
 
@@ -13,12 +15,12 @@ import * as ui from '../../ui.js';
 import * as tempo from '../../tempo.js';
 import * as porta from '../../servicos/comunidade.js';
 import { TIPOS, IDS_DOS_TIPOS, TAMANHOS, MOMENTOS, papeisPadrao, validarPublicacao, ehCidade, temAntesEDepois } from '../../nucleo/comunidade-tipos.js';
-import { avisos as avisosDoFiltro } from '../../nucleo/comunidade-filtro.js';
+import { checarPublicacao, tipoDoContato, MOTIVOS_DA_CHECAGEM } from '../../nucleo/comunidade-checagem.js';
 import { campoComVoz } from '../voz.js';
 import { t } from './textos.js';
 import { iconeDoEspaco } from './icones.js';
 import {
-  abrirComGuarda, podeAgir, fraseDoErro, mostrarErro, irMontarOPerfil, pedirAbaDoEu, tirarAbaDoEuPedida, PRINCIPAL,
+  abrirComGuarda, podeAgir, fraseDoErro, mostrarErro, irMontarOPerfil, PRINCIPAL,
 } from './casca.js';
 import { escolhaDeCidade, ligarEscolhaDeCidade } from './cidades.js';
 import { redesenhar } from './editor-foto.js';
@@ -38,12 +40,6 @@ export const ICONE_DO_TIPO = Object.freeze({
   causo: 'radinhoDeObra',
   meme: 'betoneiraRindo',
 });
-
-/**
- * Quantas publicações em análise de uma vez, pelo desenho (seções 5.5 e 7.6): 1 antes de o perfil ser aprovado e 3
- * depois. Só para avisar antes; quem decide é o servidor (`409 muitas-em-analise`).
- */
-const EM_ANALISE_DE_UMA_VEZ = Object.freeze({ perfilEmAnalise: 1, aprovado: 3 });
 
 /** Rascunho guardado há mais que isto ganha a linha "Rascunho de mais de 30 dias". */
 const RASCUNHO_VELHO_MS = 30 * 24 * 60 * 60 * 1000;
@@ -201,15 +197,42 @@ export function frasesDasFaltas(erros) {
 let rascunhoParaAbrir = null;
 let avisoNaEscolha = null;
 
-/** O perfil deve abrir na aba "Em análise"? (e esquece o pedido). O recado mora na casca (perfil.js o lê de lá). */
-export function pedidoDaAbaEmAnalise() {
-  return tirarAbaDoEuPedida() === 'em-analise';
+// ───────────────────────── a conferência automática: a frase da recusa ─────────────────────────
+
+/** A frase curta e amiga do que mudar (uma só), pelo motivo da conferência automática. */
+export function fraseDaRecusa(motivo) {
+  return MOTIVOS_DA_CHECAGEM.includes(motivo) ? t(`checagem.${motivo}`) : t('checagem.geral');
 }
 
-/** Leva ao meu perfil, na aba "Em análise" (desenho 3.5, item 4). */
-export function irParaEmAnalise() {
-  pedirAbaDoEu('em-analise');
-  location.hash = '#comunidade-eu';
+/**
+ * O motivo de uma recusa que veio do servidor (ou da demonstração), no vocabulário da conferência automática:
+ * 422 `texto-com-contato`, `texto-com-valor`, `texto-ofensivo`, `texto-recusado`, `imagem-invalida`,
+ * `publicacao-recusada` (com `motivo`) e `campo-invalido` com `longo`. Outro erro: null.
+ */
+export function motivoDaRecusa(erro) {
+  const c = erro && erro.codigo;
+  const dados = (erro && erro.dados) || {};
+  const campos = Array.isArray(dados.campos) ? dados.campos.filter((m) => m && typeof m === 'object') : [];
+  const primeiro = campos[0] || {};
+  if (c === 'texto-com-contato') {
+    const m = campos.find((x) => x.motivo && x.motivo !== 'valor') || primeiro;
+    if (m.motivo === 'contato' || !m.motivo) return tipoDoContato(m.trecho);
+    return MOTIVOS_DA_CHECAGEM.includes(m.motivo) ? m.motivo : 'telefone';
+  }
+  if (c === 'texto-com-valor') return 'valor';
+  if (c === 'texto-ofensivo') return 'ofensa';
+  if (c === 'imagem-invalida') return 'foto';
+  if (c === 'texto-recusado' || c === 'publicacao-recusada') {
+    const m = dados.motivo || primeiro.motivo;
+    return MOTIVOS_DA_CHECAGEM.includes(m) ? m : 'geral';
+  }
+  if (c === 'campo-invalido' && campos.some((x) => x.motivo === 'longo')) return 'longo';
+  return null;
+}
+
+/** A caixa amarela com a frase da recusa (uma só) e o ícone de alerta. O texto entra como texto. */
+export function blocoDaRecusa(frase) {
+  return html`<div class="esp-motivos-bloco" data-esp-recusa><p class="esp-trocar">${ui.icone('alerta')}<span data-esp-recusa-frase>${frase}</span></p></div>`;
 }
 
 /** Abre um rascunho guardado na tela de montar. */
@@ -273,24 +296,7 @@ function resumoDoTexto(texto) {
   return s.length > 60 ? `${s.slice(0, 60)}…` : s;
 }
 
-/**
- * O teto de itens em análise, com a lista do que já foi mandado: o tipo e o começo do texto. A `Publicacao` não traz a
- * data de envio (contrato 5.4: `publicadaEm` só existe depois de aprovada), então a linha não diz "há quanto tempo".
- */
-function blocoDoTeto(emAnalise) {
-  return html`<section class="esp-teto" data-esp-teto aria-labelledby="esp-teto-titulo">
-    <p class="esp-teto-titulo" id="esp-teto-titulo">${ui.icone('alerta')}<span>${t('publicar.muitasEmAnalise')}</span></p>
-    <ul class="esp-teto-lista" role="list">
-      ${emAnalise.map((p) => {
-        const resumo = resumoDoTexto(p.tipo === 'meme' && p.extra ? p.extra.textoDeCima || p.extra.textoDeBaixo : p.texto);
-        return html`<li data-esp-teto-item><span class="esp-teto-tipo">${IDS_DOS_TIPOS.includes(p.tipo) ? t(`tipo.${p.tipo}`) : ''}</span>${resumo ? html` <span class="mudo" data-esp-teto-resumo>${resumo}</span>` : ''}</li>`;
-      })}
-    </ul>
-    ${ui.botao({ rotulo: t('eu.abaEmAnalise'), acao: 'ver-em-analise', tipo: 'secundario', largo: true })}
-  </section>`;
-}
-
-/** `comunidade-publicar`: o que publicar, os rascunhos e o teto de itens em análise. */
+/** `comunidade-publicar`: o que publicar e os rascunhos. */
 export async function telaPublicar(ctx) {
   const g = await abrirComGuarda(ctx);
   if (!g) return;
@@ -303,20 +309,8 @@ export async function telaPublicar(ctx) {
   } catch {
     guardados = [];
   }
-  let emAnalise = [];
-  if (!soOlhar) {
-    try {
-      const r = await porta.minhasPublicacoes('em-analise');
-      emAnalise = r && Array.isArray(r.itens) ? r.itens : [];
-    } catch {
-      emAnalise = [];
-    }
-  }
   const recado = avisoNaEscolha;
   avisoNaEscolha = null;
-  const aprovado = perfil && perfil.situacao === 'aprovado';
-  const teto = aprovado ? EM_ANALISE_DE_UMA_VEZ.aprovado : EM_ANALISE_DE_UMA_VEZ.perfilEmAnalise;
-  const noTeto = !soOlhar && emAnalise.length >= teto;
   const tipos = IDS_DOS_TIPOS.filter((id) => id !== 'servico' || (perfil && perfil.ofereceServico === true));
   const rascunhos = guardados.filter((r) => IDS_DOS_TIPOS.includes(r.tipo));
 
@@ -326,8 +320,6 @@ export async function telaPublicar(ctx) {
       <p>${t('estado.precisaPerfil', { isso: t('estado.isso.publicar') })}</p>
       ${ui.botao({ rotulo: t('estado.criarApelido'), acao: 'criar-apelido', largo: true, dados: PRINCIPAL })}
     </div>` : ''}
-    ${noTeto ? blocoDoTeto(emAnalise) : ''}
-    ${!noTeto && !soOlhar && perfil && perfil.situacao === 'em-analise' ? html`<p class="esp-linha-nota" data-esp-uma-em-analise>${ui.icone('info')}<span>${t('publicar.umaEmAnalise')}</span></p>` : ''}
     ${rascunhos.length ? html`<section class="esp-rascunhos" aria-labelledby="esp-rascunhos-titulo">
       <h2 class="esp-subtitulo" id="esp-rascunhos-titulo">${t('publicar.continuar')}</h2>
       <ul class="esp-rascunhos-lista" role="list">${rascunhos.map(linhaDoRascunho)}</ul>
@@ -340,7 +332,6 @@ export async function telaPublicar(ctx) {
   ctx.acoes({
     // A frase já está na tela: o botão vai direto montar o perfil (sem a folha que repete a mesma pergunta).
     'criar-apelido': () => irMontarOPerfil(),
-    'ver-em-analise': () => irParaEmAnalise(),
     'escolher-tipo': (el) => {
       if (!podeAgir({ perfil: { ...(e.perfil || {}), ...(perfil || {}) } }, 'publicar')) return;
       location.hash = `#comunidade-publicar-${el.dataset.tipo}`;
@@ -811,7 +802,6 @@ export async function telaMontar(ctx, tipoDaRota) {
       <span class="esp-tipo-icone azulejo g-comunidade" aria-hidden="true">${iconeDoEspaco(ICONE_DO_TIPO[tipo])}</span>
       <div><h2 class="esp-passo-titulo">${t(`tipo.${tipo}`)}</h2><p class="mudo">${t(`tipo.${tipo}.linha`)}</p></div>
     </header>
-    ${perfil.situacao === 'em-analise' ? html`<p class="esp-linha-nota">${ui.icone('info')}<span>${t('publicar.umaEmAnalise')}</span></p>` : ''}
     ${tipo === 'meme' ? html`<section class="esp-montar-parte" data-esp-parte="meme">${blocoDoMeme()}</section>` : ''}
     <section class="esp-montar-parte" data-esp-parte="fotos">${blocoDasFotos()}</section>
     <section class="esp-montar-parte" data-esp-parte="perguntas">${blocoDasPerguntas()}</section>
@@ -1084,7 +1074,10 @@ export async function telaMontar(ctx, tipoDaRota) {
 
 // ───────────────────────── `comunidade-editar-<id>` ─────────────────────────
 
-/** `comunidade-editar-<id>`: mudar uma publicação minha (o texto, a cidade e quem vê). A mudança volta à análise. */
+/**
+ * `comunidade-editar-<id>`: mudar uma publicação minha (o texto, a cidade e quem vê). A mudança passa pela mesma
+ * conferência automática de publicar e vale na hora; não passou, a frase do que mudar aparece e nada sai.
+ */
 export async function telaEditarPublicacao(ctx, idDaRota) {
   const id = idDaRota || (ctx.grupos && ctx.grupos[0]);
   const g = await abrirComGuarda(ctx);
@@ -1113,7 +1106,7 @@ export async function telaEditarPublicacao(ctx, idDaRota) {
   const extra = { ...(p.extra && typeof p.extra === 'object' ? p.extra : {}) };
   let cidade = p.cidade && ehCidade(p.cidade) ? { nome: p.cidade.nome, uf: p.cidade.uf, ...(p.cidade.codigo ? { codigo: p.cidade.codigo } : {}) } : null;
   let visibilidade = p.visibilidade === 'amigos' ? 'amigos' : 'todos';
-  let marcas = [];
+  let recusa = null;
 
   const textoAtual = () => {
     const el = ctx.raiz.querySelector('[name="texto"]');
@@ -1128,12 +1121,12 @@ export async function telaEditarPublicacao(ctx, idDaRota) {
     g.mostrar(html`<form class="esp-tela esp-editar" data-acao="salvar-publicacao" data-esp-editar="${p.id}" novalidate>
       <header class="esp-montar-topo">
         <span class="esp-tipo-icone azulejo g-comunidade" aria-hidden="true">${iconeDoEspaco(ICONE_DO_TIPO[p.tipo])}</span>
-        <div><h2 class="esp-passo-titulo">${t(`tipo.${p.tipo}`)}</h2><p class="mudo">${t('editar.analise')}</p></div>
+        <div><h2 class="esp-passo-titulo">${t(`tipo.${p.tipo}`)}</h2><p class="mudo">${t('editar.naHora')}</p></div>
       </header>
       ${p.tipo === 'meme' ? html`${ui.campo({ rotulo: t('meme.cima'), nome: 'textoDeCima', valor: extra.textoDeCima || '', maximo: TAMANHOS.meme })}
         ${ui.campo({ rotulo: t('meme.baixo'), nome: 'textoDeBaixo', valor: extra.textoDeBaixo || '', maximo: TAMANHOS.meme })}`
         : campoComVoz({ tipo: 'textarea', nome: 'texto', rotulo: t(ROTULO_DO_TEXTO[p.tipo]), valor: textoAtual(), maximo: def.texto.maximo, linhas: 6, dica: DICA_DO_TEXTO[p.tipo] ? t(DICA_DO_TEXTO[p.tipo]) : '' })}
-      <div data-esp-marcas aria-live="polite">${marcas.length ? html`<ul class="esp-motivos" role="list">${[...new Set(marcas.map((m) => m.motivo))].map((m) => html`<li>${t(`texto.motivo.${m === 'palavra' ? 'ofensa' : m}`)}</li>`)}</ul>` : ''}</div>
+      <div data-esp-marcas role="status" aria-live="polite">${recusa ? blocoDaRecusa(recusa) : ''}</div>
       <div class="esp-montar-cidade">
         <p class="esp-montar-cidade-nome"><span class="mudo">${t('publicar.cidade')}</span> <strong data-esp-cidade-publicacao>${cidade ? nomeDaCidade(cidade) : t('comum.semCidade')}</strong></p>
         ${ui.botao({ rotulo: t('comum.mudar'), acao: 'editar-cidade', tipo: 'texto' })}
@@ -1181,18 +1174,18 @@ export async function telaEditarPublicacao(ctx, idDaRota) {
     'salvar-publicacao': async () => {
       const novo = p.tipo === 'meme' ? '' : textoAtual();
       const novoExtra = p.tipo === 'meme' ? { ...extraDoTipo(p.tipo, extra), ...meme() } : extraDoTipo(p.tipo, extra);
-      // O filtro de forma do aparelho, antes de mandar (o servidor confere de novo).
-      marcas = p.tipo === 'meme'
-        ? [...avisosDoFiltro(novoExtra.textoDeCima, { onde: 'meme' }), ...avisosDoFiltro(novoExtra.textoDeBaixo, { onde: 'meme' })]
-        : avisosDoFiltro(novo, { onde: 'publicacao' });
+      // A conferência automática do aparelho, antes de mandar (o servidor confere de novo). Só os textos: as fotos não
+      // mudam aqui.
+      const checagem = checarPublicacao({ tipo: p.tipo, texto: novo, extra: novoExtra, fotos: [] });
+      recusa = checagem.ok ? null : fraseDaRecusa(checagem.motivo);
       const forma = validarPublicacao({
         tipo: p.tipo, texto: novo, extra: novoExtra, fotos: (p.fotos || []).map((f) => ({ papel: f.papel ?? null })), cidade, marcados: [], visibilidade,
       }, perfil);
       // Fotos, marcados e quem publica não mudam aqui: só o que esta tela muda conta.
       const faltas = forma.ok ? [] : frasesDasFaltas(forma.erros.filter((x) => !['marcados', 'perfil'].includes(x.campo) && !x.campo.startsWith('fotos') && x.campo !== 'extra.lugar' && x.campo !== 'extra.pessoasNaFoto'));
       const caixa = ctx.raiz.querySelector('[data-esp-marcas]');
-      if (marcas.length || faltas.length) {
-        if (caixa) caixa.innerHTML = html`<ul class="esp-motivos" role="list">${[...new Set(marcas.map((m) => t(`texto.motivo.${m.motivo}`))), ...faltas].map((m) => html`<li>${m}</li>`)}</ul>`.toString();
+      if (recusa || faltas.length) {
+        if (caixa) caixa.innerHTML = blocoDaRecusa(recusa || faltas[0]).toString();
         return;
       }
       try {
@@ -1200,9 +1193,10 @@ export async function telaEditarPublicacao(ctx, idDaRota) {
         ui.aviso(t('config.mudou'), { tipo: 'ok' });
         location.hash = `#comunidade-publicacao-${id}`;
       } catch (erro) {
-        const campos = erro && erro.dados && Array.isArray(erro.dados.campos) ? erro.dados.campos : [];
-        if (campos.length && caixa) {
-          caixa.innerHTML = html`<ul class="esp-motivos" role="list">${[...new Set(campos.map((c) => t(`texto.motivo.${c.motivo === 'palavra' ? 'ofensa' : c.motivo}`) || fraseDoErro(erro)))].map((m) => html`<li>${m}</li>`)}</ul>`.toString();
+        const motivo = motivoDaRecusa(erro);
+        if (motivo && caixa) {
+          recusa = fraseDaRecusa(motivo);
+          caixa.innerHTML = blocoDaRecusa(recusa).toString();
           return;
         }
         ui.aviso(fraseDoErro(erro), { tipo: 'erro' });

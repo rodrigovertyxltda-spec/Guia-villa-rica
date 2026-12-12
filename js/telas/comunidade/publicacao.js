@@ -2,9 +2,8 @@
 // as fotos, que abrem inteiras com "Aproximar", e os marcados aceitos) e, embaixo, os comentários: mais antigos
 // primeiro, 20 por vez, com "Responder" (uma camada só) e o menu (denunciar; apagar o meu; esconder, se a publicação é
 // minha). O campo de comentar fica fixo embaixo, com microfone e o mesmo filtro de contato e ofensa; o comentário novo
-// aparece na hora para quem escreveu, com "Em análise". O autor vê só "1 comentário esperando a equipe" dos que ainda
-// não pode ler (quem não é amigo dele), sem texto e sem apelido. Quem não é o autor tem "Conversar com {apelido}",
-// "Ver perfil" e "Denunciar"; o autor tem "Quem mandou bem" (com o número, só ele vê), "Mudar", "Fechar comentários" e
+// passa pela conferência automática e vai ao ar na hora ("Comentário publicado."). Quem não é o autor tem "Conversar
+// com {apelido}", "Ver perfil" e "Denunciar"; o autor tem "Quem mandou bem" (com o número, só ele vê), "Mudar", "Fechar comentários" e
 // "Apagar". Publicação que saiu do ar (ou de quem bloqueou): "Esta publicação saiu do ar.", sem dizer por quê.
 
 import * as ui from '../../ui.js';
@@ -76,11 +75,6 @@ function arvoreDeComentarios(itens, o) {
   return topo.map((c) => comentarioHtml(c, { ...o, respostas: (c.id && filhos.get(c.id)) || [] }));
 }
 
-function linhaDoEsperando(n) {
-  if (!Number.isInteger(n) || n <= 0) return '';
-  return html`<p class="esp-esperando mudo" data-esp-esperando="${n}">${ui.icone('info')}<span>${n === 1 ? t('pub.comentarioEsperando') : t('pub.comentariosEsperando', { n })}</span></p>`;
-}
-
 /** `comunidade-publicacao-<id>` */
 export async function telaPublicacao(ctx, id) {
   const g = await abrirComGuarda(ctx);
@@ -121,14 +115,10 @@ export async function telaPublicacao(ctx, id) {
   const comentarios = (Array.isArray(respostaDosComentarios && respostaDosComentarios.itens) ? respostaDosComentarios.itens : []).filter(comentarioValido);
   let cursor = respostaDosComentarios && typeof respostaDosComentarios.cursor === 'string' && respostaDosComentarios.cursor ? respostaDosComentarios.cursor : null;
   let fechados = respostaDosComentarios ? respostaDosComentarios.fechados === true : p.comentariosFechados === true;
-  const esperando = minha
-    ? (Number.isInteger(respostaDosComentarios && respostaDosComentarios.esperando) ? respostaDosComentarios.esperando : p.comentariosEsperando)
-    : 0;
   let respostaA = null;
 
   const ferramentasDoAutor = () => {
     if (!minha) return '';
-    const demo = porta.emDemonstracao() && (situacao === 'em-analise' || Boolean(p.versaoNova));
     return html`<section class="esp-pub-ferramentas pilha" data-esp-ferramentas aria-label="${t('pub.mais')}">
       ${situacao === 'recusada' ? html`
         ${ui.botao({ rotulo: t('eu.mudarEMandar'), href: `#comunidade-editar-${p.id}`, icone: 'lapis', largo: true, dados: PRINCIPAL })}
@@ -137,7 +127,6 @@ export async function telaPublicacao(ctx, id) {
         <p class="mudo pequeno">${t('pub.mudarLinha')}</p>`}
       ${publicada ? ui.botao({ rotulo: fechados ? t('pub.abrirComentarios') : t('pub.fecharComentarios'), acao: 'pub-fechar-comentarios', icone: 'cadeado', tipo: 'secundario', largo: true }) : ''}
       ${ui.botao({ rotulo: t('pub.apagar'), acao: 'pub-apagar', icone: 'lixeira', tipo: 'perigo', largo: true })}
-      ${demo ? ui.botao({ rotulo: t('demo.simularAprovacao'), acao: 'pub-simular', icone: 'certo', tipo: 'texto', largo: true }) : ''}
     </section>`;
   };
 
@@ -150,8 +139,7 @@ export async function telaPublicacao(ctx, id) {
     </div>`;
   };
 
-  const listaDeComentarios = () => html`${linhaDoEsperando(esperando)}
-    ${comentarios.length
+  const listaDeComentarios = () => html`${comentarios.length
       ? html`<ul class="esp-comentarios" role="list" data-esp-comentarios>${arvoreDeComentarios(comentarios, { eu, fechados })}</ul>`
       : html`<p class="mudo" data-esp-sem-comentarios>${t('pub.semComentarios')}</p>`}
     ${cursor ? ui.botao({ rotulo: t('comum.carregarMais'), acao: 'coment-mais', tipo: 'secundario', largo: true }) : ''}`;
@@ -248,14 +236,6 @@ export async function telaPublicacao(ctx, id) {
         ui.aviso(fraseDoErro(erro), { tipo: 'erro' });
       }
     },
-    'pub-simular': async () => {
-      try {
-        await porta.simularAprovacao(p.id);
-        ctx.atualizar();
-      } catch (erro) {
-        ui.aviso(fraseDoErro(erro), { tipo: 'erro' });
-      }
-    },
     'coment-mais': async () => {
       if (!cursor) return;
       try {
@@ -338,7 +318,7 @@ export async function telaPublicacao(ctx, id) {
           texto: typeof veio.texto === 'string' ? veio.texto : texto,
           respostaA: veio.respostaA !== undefined ? veio.respostaA : (respostaA ? respostaA.id : null),
           criadoEm: typeof veio.criadoEm === 'string' ? veio.criadoEm : tempo.agora(),
-          emAnalise: veio.emAnalise !== false,
+          emAnalise: veio.emAnalise === true,
           meu: true,
         });
         const campo = textarea();
@@ -346,7 +326,7 @@ export async function telaPublicacao(ctx, id) {
         respostaA = null;
         mostrarResposta();
         redesenharComentarios();
-        ui.aviso(r && r.naFila ? t('estado.vaiQuandoVoltar') : t('pub.comentarioEmAnalise'), { tipo: r && r.naFila ? 'info' : 'ok' });
+        ui.aviso(r && r.naFila ? t('estado.vaiQuandoVoltar') : t('pub.comentarioPublicado'), { tipo: r && r.naFila ? 'info' : 'ok' });
       } catch (erro) {
         if (erro && erro.codigo === 'comentarios-fechados') {
           fechados = true;

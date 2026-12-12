@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "observacao": "Listas do espaço (desenho da Comunidade, 4.7). Os ofícios são os de dados/profissoes.json; aqui ficam os serviços de cada ofício (chips), os assuntos, os momentos da obra, os motivos de denúncia, as recusas, os moldes do meme, as palavras reservadas do apelido e os ofícios mais comuns da obra (os primeiros da lista do passo \"Seu ofício\"; o resto fica em \"Ver todos\"). Os textos com {espaco} trocam pelo nome do espaço na tela. Palavras barradas e de golpe não ficam no app.",
+  "observacao": "Listas do espaço (desenho da Comunidade, 4.7). Os ofícios são os de dados/profissoes.json; aqui ficam os serviços de cada ofício (chips), os assuntos, os momentos da obra, os motivos de denúncia, as recusas, os moldes do meme, as palavras reservadas do apelido e os ofícios mais comuns da obra (os primeiros da lista do passo \"Seu ofício\"; o resto fica em \"Ver todos\"). Os textos com {espaco} trocam pelo nome do espaço na tela. As palavras barradas e as de golpe não ficam aqui: o app tem só uma lista curta, para a conferência automática antes de publicar (js/nucleo/comunidade-checagem.js), e a completa fica no servidor.",
   "oficiosComuns": ["pedreiro", "ajudante", "mestre-de-obras", "eletricista", "encanador", "pintor", "carpinteiro", "azulejista"],
   "servicosPorOficio": {
     "pedreiro": [

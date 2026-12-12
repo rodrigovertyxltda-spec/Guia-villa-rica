@@ -4,7 +4,8 @@
 //   bloquear), "Meu serviço" no topo e as abas "Serviços feitos" · "Tudo". Nunca telefone, e-mail, número de amigos nem
 //   soma de "Mandou bem".
 // - `comunidade-eu`: o meu perfil no espaço. "Só olhar" vê só a frase e "Montar meu perfil"; com perfil, o mesmo
-//   cartão, o caminho para tudo que é meu e as abas "Publicadas" · "Em análise" · "Recusadas".
+//   cartão, o caminho para tudo que é meu e "Publicadas" (a lista das minhas). Não há "Em análise" nem "Recusadas":
+//   a publicação passa pela conferência automática e vai ao ar na hora, ou nem sai do rascunho.
 // - `comunidade-eu-editar`: mudar o perfil (os campos da montagem; apelido, foto e "o que faz" voltam à análise).
 // O perfil do espaço é separado do "Meu perfil" do app e do cadastro de profissional: nada daqui lê ou grava neles.
 
@@ -17,13 +18,15 @@ import { t, temTexto } from './textos.js';
 import { iconeDoEspaco } from './icones.js';
 import { escolhaDeCidade, ligarEscolhaDeCidade } from './cidades.js';
 import { abrirEditor } from './editor-foto.js';
-import { abrirComGuarda, mostrarErro, fraseDoErro, podeAgir, tirarAbaDoEuPedida, PRINCIPAL } from './casca.js';
+import { abrirComGuarda, mostrarErro, fraseDoErro, podeAgir, PRINCIPAL } from './casca.js';
 import {
   cartaoDePublicacao, ligarCartoes, cartoesNovos, carregarOficios, carregarListas, listaDeOficios, palavrasReservadas,
   oficiosDe, cidadeDe, textoDoSelo, avatarDe, seloDeExemplo, conversarCom, carregarFotos,
-  filtroDoTexto, marcasDoServidor, mostrarTrechos, fotoDoServidor,
+  marcasDoServidor, mostrarTrechos, fotoDoServidor,
 } from './cartao.js';
 import { perguntarBloqueio } from './denunciar.js';
+import { checarTexto } from '../../nucleo/comunidade-checagem.js';
+import { fraseDaRecusa, motivoDaRecusa } from './publicar.js';
 
 const { html } = ui;
 
@@ -40,7 +43,6 @@ const MOTIVOS_DO_APELIDO = Object.freeze({
 
 // A aba escolhida fica enquanto o app está aberto.
 let abaDoPerfil = { id: null, aba: 'trabalhos' };
-let abaDoEu = 'publicada';
 
 const publicacaoValida = (p) => p && typeof p === 'object' && typeof p.id === 'string' && p.id;
 
@@ -337,9 +339,6 @@ function menuDoEu(meu, { temPedido }) {
 
 /** `comunidade-eu` */
 export async function telaEu(ctx) {
-  // Depois de publicar, "Meu perfil" abre na aba "Em análise" (desenho 3.5, item 4), com as abas à vista.
-  const abaPedida = tirarAbaDoEuPedida();
-  if (['publicada', 'em-analise', 'recusada'].includes(abaPedida)) abaDoEu = abaPedida;
   const g = await abrirComGuarda(ctx);
   if (!g) return;
   const { estado } = g;
@@ -383,7 +382,7 @@ export async function telaEu(ctx) {
   let cursor = null;
   let erroDaLista = null;
   const lerPublicacoes = async (mais = false) => {
-    const r = await porta.minhasPublicacoes(abaDoEu, mais ? cursor : undefined);
+    const r = await porta.minhasPublicacoes('publicada', mais ? cursor : undefined);
     const novas = (Array.isArray(r && r.itens) ? r.itens : []).filter(publicacaoValida).filter((x) => !porId.has(x.id));
     for (const x of novas) porId.set(x.id, x);
     pubs = mais ? pubs.concat(novas) : novas;
@@ -396,22 +395,12 @@ export async function telaEu(ctx) {
   }
 
   const motivo = meu.situacao === 'recusado' && typeof meu.motivo === 'string' && temTexto(`recusa.${meu.motivo}`) ? t(`recusa.${meu.motivo}`) : '';
-  const demo = porta.emDemonstracao() && (meu.situacao === 'em-analise' || Boolean(meu.versaoNova));
 
-  const itemDaMinha = (x) => html`<li class="esp-item">
-    ${cartaoDePublicacao(x, { eu, quemMandouBem: abaDoEu === 'publicada' })}
-    ${abaDoEu === 'recusada' ? html`<div class="esp-recusada-acoes pilha" data-esp-recusada-acoes>
-      ${ui.botao({ rotulo: t('eu.mudarEMandar'), href: `#comunidade-editar-${x.id}`, icone: 'lapis', tipo: 'secundario', largo: true })}
-      ${ui.botao({ rotulo: t('eu.pedirRevisao'), href: '#comunidade-denuncias', tipo: 'texto', largo: true })}
-    </div>` : ''}
-  </li>`;
+  const itemDaMinha = (x) => html`<li class="esp-item">${cartaoDePublicacao(x, { eu, quemMandouBem: true })}</li>`;
 
   const listaDasMinhas = () => {
     if (erroDaLista) return html`<p class="mudo" data-esp-lista-erro>${fraseDoErro(erroDaLista)}</p>`;
     if (!pubs.length) {
-      if (abaDoEu !== 'publicada') {
-        return html`<p class="mudo" data-esp-sem-publicar="${abaDoEu}">${abaDoEu === 'em-analise' ? t('eu.nadaEmAnalise') : t('eu.nadaRecusado')}</p>`;
-      }
       return html`<div data-esp-sem-publicar="publicada">${ui.vazio({
         icone: 'camera',
         titulo: t('eu.semPublicar'),
@@ -424,35 +413,18 @@ export async function telaEu(ctx) {
   };
 
   g.mostrar(html`<section class="esp-tela esp-eu esp-perfil pilha" data-esp-tela="eu" data-esp-eu="${meu.situacao || 'aprovado'}">
-    ${meu.situacao === 'em-analise' ? ui.nota({ tipo: 'info', texto: t('eu.perfilEmAnalise') }) : ''}
-    ${meu.versaoNova ? html`<div data-esp-mudanca-em-analise>${ui.nota({ tipo: 'info', texto: t('eu.mudancaEmAnalise') })}</div>` : ''}
     ${meu.situacao === 'recusado' ? html`<div class="pilha" data-esp-perfil-recusado>
       ${ui.nota({ tipo: 'alerta', texto: motivo ? t('aviso.perfil.recusado', { motivo }) : t('eu.mudarEMandar') })}
       ${ui.botao({ rotulo: t('eu.mudarEMandar'), href: '#comunidade-eu-montar', icone: 'lapis', largo: true, dados: PRINCIPAL })}
     </div>` : ''}
-    ${demo ? ui.botao({ rotulo: t('demo.simularAprovacao'), acao: 'eu-simular', icone: 'certo', tipo: 'texto', largo: true }) : ''}
     <div class="esp-perfil-topo">${cabecaDoPerfil(meu)}</div>
     <nav class="esp-eu-menu" aria-label="${t('barra.perfil')}" data-esp-eu-menu>${menuDoEu(meu, { temPedido })}</nav>
-    <section class="esp-perfil-publicacoes pilha" aria-label="${t('leitor.lista')}" data-esp-eu-abas>
-      ${ui.abas({
-        itens: [
-          { id: 'publicada', rotulo: t('eu.abaPublicadas') },
-          { id: 'em-analise', rotulo: t('eu.abaEmAnalise') },
-          { id: 'recusada', rotulo: t('eu.abaRecusadas') },
-        ],
-        ativa: abaDoEu,
-        acao: 'eu-aba',
-      })}
+    <section class="esp-perfil-publicacoes pilha" aria-labelledby="esp-eu-publicadas" data-esp-eu-publicadas>
+      <h2 class="esp-sub" id="esp-eu-publicadas">${t('eu.abaPublicadas')}</h2>
       <div class="pilha" data-esp-eu-lista>${listaDasMinhas()}</div>
     </section>
   </section>`);
   cartoesNovos(ctx.raiz);
-  if (abaPedida) {
-    const ativa = ctx.raiz.querySelector('[data-esp-eu-abas] [data-acao="eu-aba"][aria-selected="true"]');
-    const abas = ctx.raiz.querySelector('[data-esp-eu-abas]');
-    if (abas && typeof abas.scrollIntoView === 'function') abas.scrollIntoView({ block: 'start' });
-    if (ativa) ativa.focus({ preventScroll: true });
-  }
 
   const redesenharLista = () => {
     const lugar = ctx.raiz.querySelector('[data-esp-eu-lista]');
@@ -469,20 +441,6 @@ export async function telaEu(ctx) {
   ligarCartoes(ctx, { estado, achar: (pid) => porId.get(pid) || null, aoSumir: tirar });
   ctx.acoes({
     'perfil-selo': (el) => abrirLinhaDoSelo(el),
-    'eu-aba': async (el) => {
-      const aba = ['publicada', 'em-analise', 'recusada'].includes(el.dataset.id) ? el.dataset.id : 'publicada';
-      if (aba === abaDoEu) return;
-      abaDoEu = aba;
-      for (const b of ctx.raiz.querySelectorAll('[data-acao="eu-aba"]')) b.setAttribute('aria-selected', b.dataset.id === aba ? 'true' : 'false');
-      porId.clear();
-      erroDaLista = null;
-      try {
-        await lerPublicacoes();
-      } catch (erro) {
-        erroDaLista = erro;
-      }
-      redesenharLista();
-    },
     'eu-mais': async () => {
       try {
         await lerPublicacoes(true);
@@ -494,14 +452,6 @@ export async function telaEu(ctx) {
     },
     'eu-publicar': () => {
       if (podeAgir(estado, 'publicar')) ctx.ir('comunidade-publicar');
-    },
-    'eu-simular': async () => {
-      try {
-        await porta.simularAprovacao(meu.id);
-        ctx.atualizar();
-      } catch (erro) {
-        ui.aviso(fraseDoErro(erro), { tipo: 'erro' });
-      }
     },
   });
 }
@@ -534,7 +484,7 @@ export async function telaEditarPerfil(ctx) {
     location.replace('#comunidade-eu-montar');
     return;
   }
-  // O que a pessoa vê no formulário: a mudança que já mandou (em análise) por cima do perfil no ar.
+  // O que a pessoa vê no formulário: o perfil no ar (uma `versaoNova` só vem de estado antigo; se vier, fica por cima).
   const nova = meu.versaoNova && typeof meu.versaoNova === 'object' ? meu.versaoNova : {};
   const antes = {
     apelido: typeof nova.apelido === 'string' ? nova.apelido : (meu.apelido || ''),
@@ -735,13 +685,21 @@ export async function telaEditarPerfil(ctx) {
         ui.focar(form.elements.apelido);
         return;
       }
+      // A conferência automática (a mesma da publicação): passou, a mudança vale na hora; não passou, uma frase só,
+      // o trecho marcado e o que a pessoa escreveu fica no campo.
+      const noApelido = checarTexto(apelido, { onde: 'apelido' });
+      if (noApelido.length) {
+        dizerEm('[data-esp-apelido-erro]', fraseDaRecusa(noApelido[0].motivo));
+        ui.focar(form.elements.apelido);
+        return;
+      }
       if (!r.oficios.length) {
         dizerEm('[data-esp-oficio-erro]', t('entrar.oficioFalta'));
         return;
       }
-      const filtro = oQueFaz ? filtroDoTexto(oQueFaz, 'perfil') : null;
-      if (filtro) {
-        dizerNoQueFaz(t(`erro.${filtro.codigo}`), filtro.marcas);
+      const noQueFaz = checarTexto(oQueFaz, { onde: 'perfil' });
+      if (noQueFaz.length) {
+        dizerNoQueFaz(fraseDaRecusa(noQueFaz[0].motivo), noQueFaz.filter((m) => m.trecho));
         ui.focar(form.elements.oQueFaz);
         return;
       }
@@ -774,12 +732,14 @@ export async function telaEditarPerfil(ctx) {
           ui.focar(form.elements.apelido);
           return;
         }
-        if (cod === 'texto-com-contato' || cod === 'texto-com-valor' || cod === 'texto-ofensivo') {
-          // O servidor confere de novo: o trecho que ele barrou volta marcado embaixo do campo dele.
+        const motivo = cod === 'imagem-invalida' ? null : motivoDaRecusa(erro);
+        if (motivo && motivo !== 'longo') {
+          // O servidor confere de novo, na hora: o trecho que ele barrou volta marcado embaixo do campo dele.
+          const frase = motivo === 'geral' ? t('checagem.perfil') : fraseDaRecusa(motivo);
           const doServidor = Array.isArray(dados.campos) ? dados.campos.filter((x) => x && typeof x.campo === 'string') : [];
           const noApelido = doServidor.some((x) => x.campo === 'apelido');
-          if (noApelido) dizerEm('[data-esp-apelido-erro]', fraseDoErro(erro));
-          if (!noApelido || doServidor.some((x) => x.campo === 'oQueFaz')) dizerNoQueFaz(fraseDoErro(erro), marcasDoServidor(erro, oQueFaz, 'oQueFaz'));
+          if (noApelido) dizerEm('[data-esp-apelido-erro]', frase);
+          if (!noApelido || doServidor.some((x) => x.campo === 'oQueFaz')) dizerNoQueFaz(frase, marcasDoServidor(erro, oQueFaz, 'oQueFaz'));
           ui.focar(noApelido ? form.elements.apelido : form.elements.oQueFaz);
           return;
         }
@@ -793,8 +753,7 @@ export async function telaEditarPerfil(ctx) {
         dizerEm('[data-esp-editar-erro]', fraseDoErro(erro));
         return;
       }
-      const vaiParaAnalise = 'apelido' in d || 'foto' in d || 'oQueFaz' in d;
-      ui.aviso(vaiParaAnalise ? t('eu.mudancaEmAnalise') : t('eu.salvo'), { tipo: 'ok' });
+      ui.aviso(t('eu.salvo'), { tipo: 'ok' });
       ctx.ir('comunidade-eu');
     },
   });

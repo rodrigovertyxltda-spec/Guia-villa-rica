@@ -123,29 +123,15 @@
 }
 .esp-rascunho > .botao-icone { margin-right: var(--e1); }
 
-.esp-teto,
 .esp-precisa {
   display: flex;
   flex-direction: column;
   gap: var(--e2);
   padding: var(--e3) var(--e4);
   border-radius: var(--raio-m);
-  background: var(--nota-alerta-fundo);
+  background: var(--nota-info-fundo);
   color: var(--texto);
 }
-.esp-precisa { background: var(--nota-info-fundo); }
-.esp-teto-titulo {
-  margin: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--e2);
-  font-weight: 700;
-}
-.esp-teto-titulo .icone { width: 22px; height: 22px; flex: none; color: var(--alerta); }
-.esp-teto-lista { margin: 0; padding-left: var(--e5); }
-.esp-teto-lista li { overflow-wrap: break-word; }
-.esp-teto-lista li + li { margin-top: var(--e1); }
-.esp-teto-tipo { font-weight: 600; }
 .esp-precisa > p { margin: 0; }
 .esp-linha-nota {
   margin: 0;

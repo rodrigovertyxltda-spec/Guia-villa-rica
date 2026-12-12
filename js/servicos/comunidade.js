@@ -836,6 +836,9 @@ function ehObjeto(v) {
  * Publica um rascunho (o id, ou o próprio rascunho com `id`): manda as fotos que faltam, cria a publicação com a
  * `chave` do rascunho e só então apaga o rascunho. Sem internet ou sem resposta, o rascunho fica (com as fotos já
  * mandadas anotadas, para não mandar de novo).
+ * O servidor confere na hora (a conferência automática) e responde `publicada`, ou recusa com o motivo (422, ou
+ * `situacao: 'recusada'` com `motivo`): recusada, o rascunho fica para a pessoa mudar, e a porta falha com
+ * `publicacao-recusada`.
  */
 export function publicar(rascunhoOuId) {
   const id = typeof rascunhoOuId === 'string' ? rascunhoOuId : (rascunhoOuId && rascunhoOuId.id);
@@ -872,6 +875,11 @@ export function publicar(rascunhoOuId) {
       chave,
     };
     const json = await m.criarPublicacao(corpo);
+    const criada = json && json.publicacao;
+    if (criada && criada.situacao === 'recusada') {
+      const motivo = typeof criada.motivo === 'string' ? criada.motivo : null;
+      throw new ErroDaComunidade('publicacao-recusada', 422, { erro: 'publicacao-recusada', motivo, campos: [] });
+    }
     await rascunhosDoAparelho.apagar(id, conta);
     return json;
   });

@@ -213,7 +213,7 @@ export function criarMioloDoServidor(ctx) {
     comentarios: (id, cursor) => pedir(`${P}/publicacoes/${id}/comentarios${consulta({ cursor })}`),
     comentar: (id, texto, respostaA, chave) => ouFila('comentar', `${P}/publicacoes/${id}/comentarios`, 'POST',
       { texto, ...(respostaA ? { respostaA } : {}), chave },
-      { comentario: { id: null, autor: null, texto, respostaA: respostaA || null, criadoEm: new Date(agora()).toISOString(), emAnalise: true } }),
+      { comentario: { id: null, autor: null, texto, respostaA: respostaA || null, criadoEm: new Date(agora()).toISOString() } }),
     apagarComentario: (id) => pedir(`${P}/comentarios/${id}`, { metodo: 'DELETE' }),
 
     // ───────── início e Procurar ─────────

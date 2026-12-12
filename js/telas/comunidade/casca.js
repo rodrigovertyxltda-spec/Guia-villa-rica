@@ -465,7 +465,8 @@ export function destinoDepoisDeMontar() {
 
 /**
  * Antes de publicar, comentar, dar "Mandou bem", pedir amizade, conversar ou convidar (3.1): perfil "Só olhar" vê
- * "Para {isso}, crie seu apelido."; perfil em análise vê "Seu perfil ainda está em análise." (publicar passa: uma só).
+ * "Para {isso}, crie seu apelido.". O perfil montado já vale na hora (conferência automática); o caso "em análise" fica
+ * só para um servidor antigo: vê "Seu perfil ainda está em análise." (publicar passa: a conferência decide na hora).
  * @param {object} estado o estado da guarda (`perfil`)
  * @param {'publicar'|'comentar'|'mandouBem'|'amizade'|'conversar'|'convidar'} isso
  * @returns {boolean} true quando pode seguir
@@ -488,21 +489,6 @@ export function podeAgir(estado, isso) {
 export function irMontarOPerfil() {
   voltarDepoisDeMontar = location.hash.replace(/^#/, '') || 'comunidade';
   location.hash = '#comunidade-eu-montar';
-}
-
-// A aba com que "Meu perfil" abre da próxima vez (depois de publicar: "Em análise", desenho 3.5 item 4).
-let abaDoEuPedida = null;
-
-/** Pede a aba de "Meu perfil" para a próxima vez que ele abrir. */
-export function pedirAbaDoEu(aba) {
-  abaDoEuPedida = typeof aba === 'string' ? aba : null;
-}
-
-/** A aba pedida para "Meu perfil" (e esquece), ou null. */
-export function tirarAbaDoEuPedida() {
-  const a = abaDoEuPedida;
-  abaDoEuPedida = null;
-  return a;
 }
 
 /** A folha "Para {isso}, crie seu apelido." com "Criar meu apelido" e "Agora não" (ações soltas: Mandou bem, comentar...). */

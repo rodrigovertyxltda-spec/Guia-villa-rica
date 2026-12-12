@@ -12,10 +12,10 @@ import * as ui from '../../ui.js';
 import * as porta from '../../servicos/comunidade.js';
 import { passoDaIdade, podeConfirmarIdade } from '../../nucleo/comunidade-entrada.js';
 import { validarApelido, sugestaoDoCadastro, OFICIO_OUTRO } from '../../nucleo/comunidade-perfil.js';
-import { avisos as avisosDoTexto } from '../../nucleo/comunidade-filtro.js';
+import { checarTexto } from '../../nucleo/comunidade-checagem.js';
 import { campoComVoz } from '../voz.js';
 import { aoMudar, contaAtivaId } from '../../sessao.js';
-import { t, temTexto } from './textos.js';
+import { t } from './textos.js';
 import { iconeDoEspaco } from './icones.js';
 import { escolhaDeCidade, ligarEscolhaDeCidade } from './cidades.js';
 import { diretrizesCurtas, acoesDasDiretrizes, abrirTermos } from './diretrizes.js';
@@ -25,6 +25,8 @@ import {
   pedidoDeConfirmarIdade,
 } from './casca.js';
 import { baixarMeusDados, apagarMeuPerfil } from './config.js';
+import { fraseDaRecusa, motivoDaRecusa } from './publicar.js';
+import { mostrarTrechos } from './cartao.js';
 import { carregarListas, carregarOficios, oficiosComunsPrimeiro } from './listas.js';
 
 const { html, cru } = ui;
@@ -769,8 +771,18 @@ export async function telaMontar(ctx) {
       const valor = campo ? campo.value : '';
       const v = validarApelido(valor, { reservadas });
       let motivo = v.ok ? null : v.motivo;
-      if (!motivo && r.motivoDoApelido && r.apelido === valor) motivo = r.motivoDoApelido;
-      const texto = motivo && valor.trim() && mostrarMotivo ? t(MOTIVOS_DO_APELIDO[motivo] || 'entrar.apelidoCaracteres') : '';
+      let frase = motivo ? t(MOTIVOS_DO_APELIDO[motivo] || 'entrar.apelidoCaracteres') : '';
+      // A conferência automática (a mesma da publicação): passou aqui, o perfil vale na hora.
+      const achado = motivo ? null : checarTexto(valor, { onde: 'apelido' })[0];
+      if (achado) {
+        motivo = achado.motivo;
+        frase = fraseDaRecusa(motivo);
+      }
+      if (!motivo && r.motivoDoApelido && r.apelido === valor) {
+        motivo = r.motivoDoApelido;
+        frase = r.fraseDoApelido || t(MOTIVOS_DO_APELIDO[motivo] || 'entrar.apelidoCaracteres');
+      }
+      const texto = motivo && valor.trim() && mostrarMotivo ? frase : '';
       if (erro) {
         erro.textContent = texto;
         erro.hidden = !texto;
@@ -782,6 +794,7 @@ export async function telaMontar(ctx) {
     if (campo) {
       campo.addEventListener('input', () => {
         r.motivoDoApelido = null;
+        r.fraseDoApelido = null;
         conferir(campo.value.trim().length >= 3);
       });
       campo.addEventListener('blur', () => conferir(true));
@@ -966,25 +979,39 @@ export async function telaMontar(ctx) {
     mostrar('oQueFaz', html`${tituloDoPasso(t('entrar.oQueFaz'))}
       <p class="mudo">${t('entrar.oQueFazAjuda')}</p>
       ${campoComVoz({ rotulo: t('entrar.oQueFaz'), nome: 'oQueFaz', tipo: 'textarea', linhas: 4, maximo: MAXIMO_DO_QUE_FAZ, valor: r.oQueFaz })}
-      <p class="campo-erro" data-esp-oquefaz-erro role="status" aria-live="polite" hidden></p>`,
+      <p class="campo-erro" data-esp-oquefaz-erro role="status" aria-live="polite" hidden></p>
+      <ul class="esp-trechos" role="list" data-esp-trechos="oquefaz" hidden></ul>`,
     botoesDoPasso({ voltar: 'montar-voltar', seguir: 'oquefaz-seguir' }));
     const campo = ctx.raiz.querySelector('textarea[name="oQueFaz"]');
     const erro = ctx.raiz.querySelector('[data-esp-oquefaz-erro]');
+    const trechos = ctx.raiz.querySelector('[data-esp-trechos="oquefaz"]');
+    // A conferência automática (a mesma da publicação), enquanto escreve: uma frase do que tirar e o trecho marcado.
+    // O que o servidor recusou volta para cá com a frase dele, até a pessoa mexer no texto.
     const conferir = () => {
       const valor = campo ? campo.value : '';
-      const achados = avisosDoTexto(valor, { onde: 'perfil' });
-      const motivo = achados.length ? achados[0].motivo : null;
-      const chave = motivo && temTexto(`texto.motivo.${motivo}`) ? `texto.motivo.${motivo}` : 'texto.trocar';
-      const texto = motivo ? t(chave) : '';
+      let marcas = checarTexto(valor, { onde: 'perfil' });
+      let texto = marcas.length ? fraseDaRecusa(marcas[0].motivo) : '';
+      const recusa = r.recusaDoQueFaz;
+      if (!texto && recusa && recusa.valor === valor) {
+        texto = recusa.frase;
+        marcas = recusa.marcas;
+      }
+      const motivo = Boolean(texto);
       if (erro) {
         erro.textContent = texto;
         erro.hidden = !texto;
       }
+      mostrarTrechos(trechos, marcas.filter((m) => m && m.trecho));
       if (campo) campo.setAttribute('aria-invalid', motivo ? 'true' : 'false');
       ligarSeguir(ctx, !motivo);
       return !motivo;
     };
-    if (campo) campo.addEventListener('input', conferir);
+    if (campo) {
+      campo.addEventListener('input', () => {
+        if (r.recusaDoQueFaz && r.recusaDoQueFaz.valor !== campo.value) r.recusaDoQueFaz = null;
+        conferir();
+      });
+    }
     conferir();
     ctx.acoes({
       'oquefaz-seguir': () => {
@@ -1074,6 +1101,25 @@ export async function telaMontar(ctx) {
       ir('foto');
       return;
     }
+    const motivo = motivoDaRecusa(erro);
+    if (motivo && motivo !== 'foto' && motivo !== 'longo') {
+      // A conferência automática do servidor recusou: volta ao campo, com uma frase só e o trecho marcado; o que a
+      // pessoa escreveu fica.
+      const lista = Array.isArray(d.campos) ? d.campos.filter((x) => x && typeof x === 'object') : [];
+      const frase = motivo === 'geral' ? t('checagem.perfil') : fraseDaRecusa(motivo);
+      if (lista.some((x) => x.campo === 'apelido')) {
+        r.motivoDoApelido = motivo;
+        r.fraseDoApelido = frase;
+        ir('apelido');
+        return;
+      }
+      const valor = r.oQueFaz || '';
+      const marcas = lista.filter((x) => (!x.campo || x.campo === 'oQueFaz') && typeof x.trecho === 'string' && valor.includes(x.trecho))
+        .map((x) => ({ trecho: x.trecho, motivo: x.motivo === 'contato' ? 'contato' : (x.motivo || motivo) }));
+      r.recusaDoQueFaz = { valor, frase, marcas };
+      ir('oQueFaz');
+      return;
+    }
     if (c === 'campo-invalido' || c === 'texto-recusado') {
       const campos = Array.isArray(d.campos) ? d.campos.map((x) => x && x.campo) : [];
       avisoDoErro(erro);
@@ -1086,8 +1132,8 @@ export async function telaMontar(ctx) {
   }
 
   function passoPronto() {
-    ctx.mostrar(html`${topo}<section class="esp-tela esp-passo pilha" data-esp-tela="montar" data-esp-passo="enviado">
-      <div class="esp-estado" data-esp-estado="perfil-em-analise">
+    ctx.mostrar(html`${topo}<section class="esp-tela esp-passo pilha" data-esp-tela="montar" data-esp-passo="pronto">
+      <div class="esp-estado" data-esp-estado="perfil-pronto">
         <span class="esp-estado-desenho azulejo g-comunidade" aria-hidden="true">${iconeDoEspaco('retratoDeCapacete')}</span>
         ${tituloDoPasso(t('entrar.prontoTitulo'))}
         <p>${t('entrar.prontoLinha')}</p>

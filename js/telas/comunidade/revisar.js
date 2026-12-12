@@ -4,14 +4,20 @@
 // 2. uma tela por foto, com a conferência e o borrar juntos (conferencia.js): "Nada disso aparece" (a única coisa que
 //    deixa a foto conferida) e "Aparece: borrar" (o editor; depois de "Usar esta foto", volta a esta mesma tela). A IA
 //    que só avisa aparece aqui, se a pessoa ligou e o dono também;
-// 3. "Como vai ficar" e "Publicar" juntos: o cartão como os outros vão ver, com o trecho marcado pelo filtro em amarelo
-//    e o motivo, para trocar ali mesmo. "Publicar" só acende sem marcas;
-// 4. publicar: manda as fotos e o texto, mostra "Enviado." e leva ao meu perfil, na aba "Em análise". O rascunho só é
-//    apagado do aparelho depois da resposta do servidor (a porta cuida disso).
+// 3. "Como vai ficar" e "Publicar" juntos: o cartão como os outros vão ver. "Publicar" só fica apagado quando falta
+//    algo do tipo (a linha de cima do botão diz o quê);
+// 4. publicar: o toque em "Publicar" roda a conferência automática no aparelho (js/nucleo/comunidade-checagem.js:
+//    telefone, e-mail, link, documento, endereço, placa, valor, golpe, chamar para fora, palavra ofensiva, tamanho e
+//    o básico das fotos). Não passou: nada sai, a caixa amarela diz numa frase só o que mudar, o trecho fica marcado
+//    e o campo abre para trocar ali mesmo; o rascunho fica. Passou: manda as fotos e o texto, o servidor (ou a
+//    demonstração) confere de novo e responde na hora; publicada, mostra "Publicado." e leva ao Mural, onde ela
+//    aparece no topo. Ninguém da equipe olha antes. O rascunho só é apagado do aparelho depois da resposta (a porta
+//    cuida disso).
 
 import * as ui from '../../ui.js';
 import * as porta from '../../servicos/comunidade.js';
-import { TIPOS, validarPublicacao, trechosMarcados, temAntesEDepois, TAMANHOS } from '../../nucleo/comunidade-tipos.js';
+import { TIPOS, validarPublicacao, temAntesEDepois, TAMANHOS } from '../../nucleo/comunidade-tipos.js';
+import { checarPublicacao } from '../../nucleo/comunidade-checagem.js';
 import { t, temTexto } from './textos.js';
 import { iconeDoEspaco } from './icones.js';
 import { abrirComGuarda, fraseDoErro, PRINCIPAL } from './casca.js';
@@ -21,16 +27,15 @@ import { iaPodeOlhar, avisosDaIA, blocoDaConferencia, blocoDaIA, pedeFachada } f
 import { memeEmHtml } from './moldes.js';
 import {
   ICONE_DO_TIPO, carregarListas, lerMeuPerfil, paraGuardar, paraConferir, frasesDasFaltas, nomeDaCidade, nomeDoServico,
-  nomeDoAssunto, irParaEmAnalise, abrirRascunho, rascunhoDoAparelho, pedidoDaAbaEmAnalise,
+  nomeDoAssunto, abrirRascunho, rascunhoDoAparelho, fraseDaRecusa, motivoDaRecusa, blocoDaRecusa,
 } from './publicar.js';
-
-export { pedidoDaAbaEmAnalise };
 
 const { html } = ui;
 
-/** A frase do motivo de um trecho marcado (do filtro do aparelho ou da resposta 422 do servidor). */
+/** A frase do motivo de um trecho marcado (da conferência automática ou da resposta 422 do servidor). */
 export function fraseDoMotivo(motivo) {
   const m = motivo === 'palavra' || motivo === 'ofensa' ? 'ofensa' : motivo;
+  if (temTexto(`checagem.${m}`)) return t(`checagem.${m}`);
   return temTexto(`texto.motivo.${m}`) ? t(`texto.motivo.${m}`) : t('texto.trocar');
 }
 
@@ -55,9 +60,6 @@ export function textoComMarcas(texto, marcas) {
   pedacos.push(s.slice(ate));
   return html`${pedacos}`;
 }
-
-/** Os motivos de trecho marcado (filtro de forma e palavra barrada do servidor). */
-const MOTIVOS_DE_TEXTO = Object.freeze(['contato', 'documento', 'endereco', 'placa', 'valor', 'palavra', 'ofensa']);
 
 /** Os campos de texto que dá para trocar na última tela. */
 const CAMPOS_DE_TEXTO = Object.freeze(['texto', 'extra.textoDeCima', 'extra.textoDeBaixo']);
@@ -141,10 +143,10 @@ export async function telaRevisar(ctx, idDaRota) {
   const daIA = new WeakMap(); // blob da foto → { situacao, avisos }
   const pedidosDaIA = new WeakMap();
 
-  // ── o que o servidor mandou de volta (palavra barrada, contato que só ele achou, teto) ──
+  // ── a conferência automática: a frase da recusa (uma só) e os trechos que o servidor mandou de volta ──
+  let checou = false;
+  let recusa = null;
   let marcasDoServidor = [];
-  let faltasDoServidor = [];
-  let noTeto = false;
 
   let passo = null;
   const proximoPasso = () => {
@@ -198,8 +200,11 @@ export async function telaRevisar(ctx, idDaRota) {
   }
 
   // ── "Como vai ficar" ──
+  const conferencia = () => checarPublicacao(paraGuardar(r));
+  // Os trechos marcados só aparecem depois de um "Publicar" que não passou (antes, a tela não acusa nada).
   const marcasDeAgora = () => {
-    const daForma = trechosMarcados(paraConferir(r)).filter((m) => CAMPOS_DE_TEXTO.includes(m.campo));
+    if (!checou) return [];
+    const daForma = conferencia().problemas.filter((m) => CAMPOS_DE_TEXTO.includes(m.campo) && Number.isInteger(m.inicio));
     const doServidor = [];
     for (const m of marcasDoServidor) {
       const texto = textoDoCampo(r, m.campo);
@@ -266,13 +271,7 @@ export async function telaRevisar(ctx, idDaRota) {
     </article>`;
   }
 
-  function blocoDosMotivos(marcas) {
-    if (!marcas.length) return '';
-    return html`<div class="esp-motivos-bloco" data-esp-motivos>
-      <p class="esp-trocar">${ui.icone('alerta')}<span>${t('texto.trocar')}</span></p>
-      <ul class="esp-motivos" role="list">${[...new Set(marcas.map((m) => fraseDoMotivo(m.motivo)))].map((frase) => html`<li>${frase}</li>`)}</ul>
-    </div>`;
-  }
+  const blocoDaFrase = () => (recusa ? blocoDaRecusa(recusa) : '');
 
   /** Os campos para trocar ali mesmo (só os que tiveram marca; ficam até a pessoa sair da tela). */
   const camposParaTrocar = new Set();
@@ -287,19 +286,28 @@ export async function telaRevisar(ctx, idDaRota) {
     return html`<div class="esp-trocar-campos" data-esp-trocar>${partes}</div>`;
   }
 
+  // O que falta do tipo apaga "Publicar"; o tamanho passado fica para a conferência automática (dá a frase dela).
   function estadoDoPublicar() {
     const marcas = marcasDeAgora();
     const f = forma();
-    const faltas = [...new Set([...(f.ok ? [] : frasesDasFaltas(f.erros)), ...faltasDoServidor])];
-    return { marcas, pode: f.ok && marcas.length === 0 && !faltasDoServidor.length, faltas };
+    const erros = f.ok ? [] : f.erros.filter((x) => x.motivo !== 'longo');
+    const faltas = frasesDasFaltas(erros);
+    return { marcas, pode: !faltas.length, faltas };
+  }
+
+  /** Depois de uma recusa, a frase acompanha o texto: trocou e passou, a caixa some. */
+  function reconferir() {
+    if (!checou) return;
+    const c = conferencia();
+    recusa = c.ok ? (marcasDoServidor.length ? recusa : null) : fraseDaRecusa(c.motivo);
   }
 
   function atualizarFinal() {
     const { marcas, pode, faltas } = estadoDoPublicar();
     const p = ctx.raiz.querySelector('[data-esp-parte="previa"]');
     if (p) p.innerHTML = previa(marcas).toString();
-    const m = ctx.raiz.querySelector('[data-esp-parte="motivos"]');
-    if (m) m.innerHTML = blocoDosMotivos(marcas).toString();
+    const m = ctx.raiz.querySelector('[data-esp-parte="recusa"]');
+    if (m) m.innerHTML = blocoDaFrase().toString();
     const falta = ctx.raiz.querySelector('[data-esp-falta]');
     if (falta) {
       falta.textContent = faltas.slice(0, 2).join(' ');
@@ -315,12 +323,8 @@ export async function telaRevisar(ctx, idDaRota) {
     g.mostrar(html`<div class="esp-tela esp-revisar" data-esp-revisar="final">
       <h2 class="esp-passo-titulo" tabindex="-1" data-esp-revisar-titulo>${t('revisar.comoVaiFicar')}</h2>
       <div data-esp-parte="previa">${previa(marcas)}</div>
-      <div data-esp-parte="motivos" aria-live="polite">${blocoDosMotivos(marcas)}</div>
+      <div data-esp-parte="recusa" role="status" aria-live="polite">${blocoDaFrase()}</div>
       ${blocoDeTrocar()}
-      ${noTeto ? html`<section class="esp-teto" data-esp-teto>
-        <p class="esp-teto-titulo">${ui.icone('alerta')}<span>${t('publicar.muitasEmAnalise')}</span></p>
-        ${ui.botao({ rotulo: t('eu.abaEmAnalise'), acao: 'ver-em-analise', tipo: 'secundario', largo: true })}
-      </section>` : ''}
       <div class="esp-passo-acoes esp-revisar-acoes">
         <p class="esp-falta" data-esp-falta role="status" aria-live="polite"${faltas.length ? '' : ui.cru(' hidden')}>${faltas.slice(0, 2).join(' ')}</p>
         ${ui.botao({ rotulo: t('revisar.publicar'), acao: 'publicar', largo: true, desligado: !pode, dados: PRINCIPAL })}
@@ -346,7 +350,8 @@ export async function telaRevisar(ctx, idDaRota) {
     else if (el.name === 'trocar-cima') r.campos.extra.textoDeCima = el.value;
     else if (el.name === 'trocar-baixo') r.campos.extra.textoDeBaixo = el.value;
     else return;
-    faltasDoServidor = [];
+    marcasDoServidor = [];
+    reconferir();
     atualizarFinal();
     clearTimeout(relogio);
     relogio = setTimeout(() => {
@@ -415,12 +420,17 @@ export async function telaRevisar(ctx, idDaRota) {
       await gravar();
       abrirRascunho(r.id, r.tipo);
     },
-    'ver-em-analise': () => irParaEmAnalise(),
     publicar: async (el) => {
-      if (!estadoDoPublicar().pode) return;
+      if (!estadoDoPublicar().pode || el.dataset.enviando) return;
       clearTimeout(relogio);
       relogio = null;
       await gravar();
+      // A conferência automática, aqui no aparelho: não passou, nada sai e a frase diz o que mudar.
+      const c = conferencia();
+      if (!c.ok) {
+        recusar(fraseDaRecusa(c.motivo), c.problemas);
+        return;
+      }
       const rotulo = el.querySelector('span');
       const antes = rotulo ? rotulo.textContent : '';
       el.dataset.enviando = 'sim';
@@ -428,34 +438,25 @@ export async function telaRevisar(ctx, idDaRota) {
       if (rotulo) rotulo.textContent = t('revisar.enviando');
       try {
         await porta.publicar(r.id);
-        // A frase segue o "Quem vê" escolhido: "para todos" ou "para seus amigos".
-        ui.aviso(t(r.campos.visibilidade === 'amigos' ? 'revisar.enviadoAmigos' : 'revisar.enviado'), { tipo: 'ok' });
-        irParaEmAnalise();
+        // Foi ao ar na hora. A frase segue o "Quem vê" escolhido ("Publicado." ou "Publicado para seus amigos.").
+        ui.aviso(t(r.campos.visibilidade === 'amigos' ? 'revisar.publicadoAmigos' : 'revisar.publicado'), { tipo: 'ok' });
+        location.hash = '#comunidade';
         return;
       } catch (erro) {
         delete el.dataset.enviando;
         if (rotulo) rotulo.textContent = antes;
         const c = erro && erro.codigo;
         const campos = erro && erro.dados && Array.isArray(erro.dados.campos) ? erro.dados.campos : [];
+        const motivo = motivoDaRecusa(erro);
         if (c === 'sem-rede' || c === 'fora-do-ar') {
           ui.aviso(t('revisar.semInternet'), { tipo: 'erro' });
         } else if (c === 'limite' || (erro && erro.status === 429)) {
           ui.aviso(t('revisar.limite'), { tipo: 'erro' });
-        } else if (c === 'muitas-em-analise') {
-          noTeto = true;
-          mostrarFinal();
-          ui.aviso(t('publicar.muitasEmAnalise'), { tipo: 'erro' });
-          return;
-        } else if (campos.length) {
-          // O servidor confere de novo (a lista de palavras é só dele): o trecho volta marcado nesta tela.
+        } else if (motivo) {
+          // O servidor confere de novo do jeito dele (a lista de palavras dele é maior) e recusa na hora, com o
+          // motivo; o trecho, quando vem, fica marcado nesta tela.
           marcasDoServidor = campos.filter((m) => m && typeof m.campo === 'string' && typeof m.trecho === 'string' && m.trecho);
-          const semTrecho = campos.filter((m) => m && typeof m.campo === 'string' && !m.trecho && m.motivo);
-          // Sem o trecho (palavra barrada, por exemplo): o motivo aparece e o campo abre para trocar.
-          faltasDoServidor = [...new Set(semTrecho.map((m) => (MOTIVOS_DE_TEXTO.includes(m.motivo) ? fraseDoMotivo(m.motivo) : frasesDasFaltas([m])[0])))];
-          for (const m of semTrecho) if (CAMPOS_DE_TEXTO.includes(m.campo)) camposParaTrocar.add(m.campo);
-          if (!marcasDoServidor.length && !faltasDoServidor.length) ui.aviso(fraseDoErro(erro), { tipo: 'erro' });
-          mostrarFinal();
-          focarTitulo();
+          recusar(fraseDaRecusa(motivo), campos);
           return;
         } else {
           ui.aviso(fraseDoErro(erro), { tipo: 'erro' });
@@ -464,6 +465,19 @@ export async function telaRevisar(ctx, idDaRota) {
       }
     },
   });
+
+  /** Mostra a recusa: a frase, os trechos marcados e o campo para trocar. O rascunho continua no aparelho. */
+  function recusar(frase, problemas) {
+    checou = true;
+    recusa = frase;
+    for (const m of Array.isArray(problemas) ? problemas : []) if (m && CAMPOS_DE_TEXTO.includes(m.campo)) camposParaTrocar.add(m.campo);
+    mostrarFinal();
+    const caixa = ctx.raiz.querySelector('[data-esp-recusa]');
+    if (caixa) {
+      caixa.setAttribute('tabindex', '-1');
+      ui.focar(caixa);
+    }
+  }
 
   mostrarPasso({ focar: false });
 }

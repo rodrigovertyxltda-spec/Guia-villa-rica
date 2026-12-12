@@ -1,5 +1,6 @@
 // Comunidade: o início do espaço (`comunidade`; desenho, seção 3.3). Filtros no alto (chips que rolam de lado), as
-// minhas publicações em análise no topo (só eu vejo), a lista na ordem do servidor, 10 por vez com "Carregar mais" e,
+// minhas publicações novas no topo (as do último dia, que o servidor manda em `minhasNovas`: quem acabou de publicar
+// vê a sua no Mural na hora; a ordem 4.6 não põe a minha no meu início), a lista na ordem do servidor, 10 por vez com "Carregar mais" e,
 // depois de 50, "Você viu tudo de hoje por aqui" com "Procurar" e "Ver de novo do começo". Cada cartão tem "De onde
 // veio isto" e o menu com "Ver menos disto". Começando (o servidor diz `comecando`): o bloco com "Quem já está aqui"
 // (perfis reais que a porta mandou), "Publicar um serviço feito", "Chamar alguém" e "Ver as diretrizes", nunca com
@@ -119,9 +120,9 @@ export async function telaInicio(ctx) {
     porId.set(p.id, p);
     return p;
   };
-  const emAnalise = (Array.isArray(r && r.minhasEmAnalise) ? r.minhasEmAnalise : []).filter(publicacaoValida).map(guardar);
-  const idsEmAnalise = new Set(emAnalise.map((p) => p.id));
-  let espera = (Array.isArray(r && r.itens) ? r.itens : []).filter(publicacaoValida).filter((p) => !idsEmAnalise.has(p.id)).map(guardar);
+  const minhasNovas = (Array.isArray(r && r.minhasNovas) ? r.minhasNovas : []).filter(publicacaoValida).map(guardar);
+  const idsDasMinhas = new Set(minhasNovas.map((p) => p.id));
+  let espera = (Array.isArray(r && r.itens) ? r.itens : []).filter(publicacaoValida).filter((p) => !idsDasMinhas.has(p.id)).map(guardar);
   let cursor = r && typeof r.cursor === 'string' && r.cursor ? r.cursor : null;
   const naTela = [];
   const comecando = Boolean(r && r.comecando === true);
@@ -139,9 +140,9 @@ export async function telaInicio(ctx) {
 
   g.mostrar(html`${faixaDaCopia}<section class="esp-tela esp-inicio pilha" data-esp-tela="inicio" data-esp-filtro="${filtroAtual}">
     ${chipsDosFiltros()}
-    ${emAnalise.length ? html`<section class="esp-minhas-em-analise pilha" data-esp-minhas-em-analise aria-labelledby="esp-minhas-titulo">
-      <h2 id="esp-minhas-titulo" class="esp-sub">${t('inicio.minhasEmAnalise')}</h2>
-      <ul class="esp-lista-pub" role="list">${emAnalise.map((p) => html`<li class="esp-item">${cartaoDePublicacao(p, { eu })}</li>`)}</ul>
+    ${minhasNovas.length ? html`<section class="esp-minhas-novas pilha" data-esp-minhas-novas aria-labelledby="esp-minhas-titulo">
+      <h2 id="esp-minhas-titulo" class="esp-sub">${t('inicio.minhasNovas')}</h2>
+      <ul class="esp-lista-pub" role="list">${minhasNovas.map((p) => html`<li class="esp-item">${cartaoDePublicacao(p, { eu })}</li>`)}</ul>
     </section>` : ''}
     <div class="esp-regioes" data-esp-regioes>${linhasDeRegiao(naTela, minhaCidade)}</div>
     ${naTela.length ? html`<ul class="esp-lista-pub" role="list" aria-label="${t('leitor.lista')}" data-esp-lista>${naTela.map(cartao)}</ul>` : ''}

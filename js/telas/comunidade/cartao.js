@@ -306,7 +306,7 @@ export function cartaoDePublicacao(p, o = {}) {
   return html`<article class="esp-pub${aberta ? ' esp-pub-aberta' : ''}" data-esp-cartao="publicacao" data-esp-pub="${p.id}" data-tipo="${p.tipo || ''}" data-situacao="${situacao}" aria-label="${rotuloDoCartao(p)}">
     <header class="esp-pub-topo">
       ${autor ? html`<a class="esp-pub-autor" href="#comunidade-perfil-${autor.id}">${avatarDe(autor)}<span class="esp-pub-quem">${titulo}<span class="esp-pub-linha">${linhaDoAutor}</span></span></a>` : ''}
-      <div class="esp-pub-selos">${seloDeExemplo(p)}${selo ? ui.selo('confirmado', selo) : ''}${situacao === 'em-analise' ? ui.etiqueta(t('comum.emAnalise'), 'alerta') : ''}${situacao === 'recusada' ? ui.etiqueta(t('eu.abaRecusadas'), 'perigo') : ''}</div>
+      <div class="esp-pub-selos">${seloDeExemplo(p)}${selo ? ui.selo('confirmado', selo) : ''}${situacao === 'em-analise' ? ui.etiqueta(t('comum.emAnalise'), 'alerta') : ''}${situacao === 'recusada' ? ui.etiqueta(t('comum.recusada'), 'perigo') : ''}</div>
     </header>
     <p class="esp-pub-tipo">${iconeDoEspaco(ICONE_DO_TIPO[p.tipo] || 'capacetesConversando')}<span>${nomeDoTipo(p.tipo)}</span></p>
     ${motivo ? html`<p class="esp-pub-motivo" data-esp-motivo>${t('eu.recusadaPor', { motivo })}</p>` : ''}
@@ -706,7 +706,7 @@ export function filtroDoTexto(texto, onde) {
 
 /** A frase do motivo de um trecho marcado (do filtro do aparelho ou da resposta 422 do servidor). */
 export function fraseDoMotivo(motivo) {
-  const m = motivo === 'palavra' || motivo === 'ofensa' ? 'ofensa' : motivo;
+  const m = motivo === 'palavra' || motivo === 'ofensa' ? 'ofensa' : (['telefone', 'email', 'link'].includes(motivo) ? 'contato' : motivo);
   return typeof m === 'string' && temTexto(`texto.motivo.${m}`) ? t(`texto.motivo.${m}`) : t('texto.trocar');
 }
 

@@ -1,6 +1,7 @@
 // Comunidade: o filtro de FORMA dos textos (desenho, seção 7.4). Público e igual no app e no servidor: o app marca o
 // trecho em amarelo antes de mandar e o servidor confere de novo com estas mesmas funções. A metade de PALAVRAS
-// (ofensa, golpe, chamar para fora) fica só no servidor e não mora aqui: quem quer burlar não lê a lista no site.
+// (ofensa, golpe, chamar para fora) não mora aqui: a conferência automática de publicar (comunidade-checagem.js) tem
+// uma versão curta, e a lista completa fica só no servidor (quem quer burlar não lê a lista no site).
 //
 // O contato em números (telefone, e-mail, CPF, CNPJ) é o da rede de profissionais (temContato de
 // js/nucleo/profissionais.js, uma regra só no app); aqui só entra o que ela não pega: telefone por extenso, misturado

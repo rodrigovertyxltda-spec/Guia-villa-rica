@@ -1,5 +1,5 @@
 {
-  "versao": "04ac2652d857",
+  "versao": "451f9debb7e7",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -62,6 +62,7 @@
     "js/nucleo/colecoes-da-nuvem.js",
     "js/nucleo/comandos.js",
     "js/nucleo/comunidade-abertura.js",
+    "js/nucleo/comunidade-checagem.js",
     "js/nucleo/comunidade-comum.js",
     "js/nucleo/comunidade-conversa.js",
     "js/nucleo/comunidade-entrada.js",

@@ -9,8 +9,11 @@
 // O que a demonstração mostra (seção 6):
 // - os perfis, publicações, comentários e a conversa de `dados/comunidade-exemplo.json`, todos com `exemplo: true`
 //   (a tela põe o selo "exemplo"); as fotos de exemplo são desenhos feitos aqui, com as cores do app;
-// - o que a pessoa cria fica "Em análise" até "Simular aprovação" (`simularAprovacao`); numa conversa com perfil de
-//   exemplo, "Simular resposta" (`simularResposta`) põe uma frase fixa;
+// - o perfil (montar e mudar), a publicação e o comentário passam pela conferência automática
+//   (js/nucleo/comunidade-checagem.js) e valem na hora, como no servidor (nada espera a equipe); um estado gravado
+//   antes disso, com coisa "em análise", passa a valer ao ser lido (`publicarOQueEsperava`); o pedido de amizade a um
+//   perfil de exemplo vira amizade com "Simular aceite" (`simularAprovacao`); numa conversa com perfil de exemplo,
+//   "Simular resposta" (`simularResposta`) põe uma frase fixa;
 // - denúncia e bloqueio funcionam (a tela diz o que aconteceria); a IA das fotos responde `{ avisos: [], demonstracao: true }`;
 // - a abertura vem de `dados/comunidade-abertura-demo.json` (idade por declaração, só aqui).
 //
@@ -27,6 +30,7 @@ import * as comum from '../../nucleo/comunidade-comum.js';
 import * as filtro from '../../nucleo/comunidade-filtro.js';
 import * as nucleoPerfil from '../../nucleo/comunidade-perfil.js';
 import * as tipos from '../../nucleo/comunidade-tipos.js';
+import * as checagem from '../../nucleo/comunidade-checagem.js';
 import * as nucleoOrdem from '../../nucleo/comunidade-ordem.js';
 import * as nucleoAbertura from '../../nucleo/comunidade-abertura.js';
 import * as nucleoConversa from '../../nucleo/comunidade-conversa.js';
@@ -39,11 +43,6 @@ export const RESPOSTA_DE_EXEMPLO = 'Esta é uma resposta de exemplo.';
 /** Versões das diretrizes e dos termos na demonstração. */
 export const VERSOES = Object.freeze({ diretrizes: 1, termos: 1 });
 
-/** Quantas publicações em análise ao mesmo tempo (5.4): perfil em análise, 1; aprovado, 3. */
-export const EM_ANALISE_AO_MESMO_TEMPO = Object.freeze({ perfilEmAnalise: 1, aprovado: 3 });
-
-/** Versão fixa e pequena das palavras barradas, só para a tela de "Tem uma palavra que não pode" aparecer. */
-const PALAVRAS_DA_DEMONSTRACAO = Object.freeze(['idiota', 'otario']);
 
 /**
  * Os avisos da conversa na versão fixa e pequena da demonstração (desenho 7.7: as regras que ficam só no servidor têm
@@ -76,6 +75,8 @@ const ID_DO_ESTADO = 'estado';
 const VERSAO_DO_ESTADO = 1;
 const DIA_MS = 86400000;
 const LIMITE = 20;
+/** Quantas publicações minhas do último dia vão no topo do Mural. */
+const MINHAS_NOVAS = 3;
 const MENSAGENS_POR_PAGINA = 30;
 const DIAS_DA_ESPERA_DEPOIS_DE_APAGAR = 30;
 const HORAS_DA_CHAVE = 24;
@@ -102,20 +103,32 @@ const lista = comum.lista;
 const ehId = (v) => typeof v === 'string' && FORMATO_DO_ID.test(v);
 const texto = (v) => (typeof v === 'string' ? v : '');
 
+/** A palavra ofensiva (a lista curta da conferência automática). Como no servidor, o trecho não volta. */
 function semPalavraBarrada(campo, valor) {
-  const t = comum.simples(texto(valor));
-  if (!t) return null;
-  const achou = PALAVRAS_DA_DEMONSTRACAO.some((p) => new RegExp(`(^|[^a-z0-9])${p}($|[^a-z0-9])`).test(t));
+  const achou = checagem.checarTexto(texto(valor), { golpe: false }).some((x) => x.motivo === 'ofensa');
   return achou ? { campo, motivo: 'palavra' } : null;
 }
 
-/** Os textos passam pelo filtro de forma do núcleo e pelas palavras fixas da demonstração (422 como o servidor). */
+/** Golpe (pix, depósito, dinheiro adiantado) e chamar para conversar fora: 422 `texto-recusado` com o trecho. */
+function semGolpe(pares) {
+  const achados = [];
+  for (const [campo, valor] of pares) {
+    for (const x of checagem.checarTexto(texto(valor))) if (x.motivo === 'golpe' || x.motivo === 'fora') achados.push({ campo, trecho: x.trecho, motivo: x.motivo });
+  }
+  if (achados.length) throw falha(422, 'texto-recusado', { motivo: achados[0].motivo, campos: achados });
+}
+
+/**
+ * Os textos passam pelo filtro de forma do núcleo e pela conferência automática (422 como o servidor). O comentário
+ * e o perfil também passam pela de golpe; a conversa, não (ela tem os avisos próprios).
+ */
 function conferirTextos(pares, onde) {
   const marcados = [];
   for (const [campo, valor, ondeDoCampo] of pares) {
     for (const a of filtro.avisos(texto(valor), { onde: ondeDoCampo || onde })) marcados.push({ campo, trecho: a.trecho, motivo: a.motivo });
   }
   if (marcados.length) throw falha(422, filtro.codigoDoErro(marcados), { campos: marcados });
+  if (onde === 'comentario' || onde === 'perfil') semGolpe(pares);
   const palavras = pares.map(([campo, valor]) => semPalavraBarrada(campo, valor)).filter(Boolean);
   if (palavras.length) throw falha(422, 'texto-ofensivo', { campos: palavras });
 }
@@ -281,9 +294,37 @@ export async function criarMioloDaDemonstracao(ctx) {
     const conta = ctx.contaDeAgora();
     if (!conta) throw falha(401, 'sem-conta');
     const doc = await guarda.ler(PARTE, ID_DO_ESTADO);
-    if (doc && doc.contaId === conta && doc.versao === VERSAO_DO_ESTADO) return doc;
+    if (doc && doc.contaId === conta && doc.versao === VERSAO_DO_ESTADO) return publicarOQueEsperava(doc);
     if (doc) await guarda.limpar(PARTE);
     return estadoNovo(conta);
+  }
+
+  /**
+   * Estado gravado antes da conferência na hora: o perfil, as publicações e os comentários que ficaram "em análise"
+   * passam a valer (com a versão nova, se havia), como se tivessem passado pela conferência agora.
+   */
+  function publicarOQueEsperava(st) {
+    const p = st.perfil;
+    if (p && !p.soOlhar) {
+      if (p.versaoNova) Object.assign(p, p.versaoNova);
+      p.versaoNova = null;
+      if (p.situacao === 'em-analise') {
+        p.situacao = 'aprovado';
+        p.aprovadoEm = p.aprovadoEm || iso();
+      }
+      if (p.situacaoAntes === 'em-analise') p.situacaoAntes = 'aprovado';
+    }
+    for (const pub of Object.values(st.publicacoes || {})) {
+      if (pub.autor !== (p && p.id)) continue;
+      if (pub.versaoNova) Object.assign(pub, pub.versaoNova);
+      pub.versaoNova = null;
+      if (pub.situacao === 'em-analise') {
+        pub.situacao = 'publicada';
+        pub.publicadaEm = pub.publicadaEm || iso();
+      }
+    }
+    for (const c of Object.values(st.comentarios || {})) if (c.situacao === 'em-analise') c.situacao = 'publicado';
+    return st;
   }
 
   let vez = Promise.resolve();
@@ -831,7 +872,8 @@ export async function criarMioloDaDemonstracao(ctx) {
           conferirPerfilMontado(st, d);
           Object.assign(st.perfil, {
             apelido: comum.aparar(d.apelido), oficios: [...d.oficios], oQueFaz: d.oQueFaz ? comum.aparar(d.oQueFaz) : '', foto: d.foto,
-            ofereceServico: d.ofereceServico === true, soOlhar: false, situacao: 'em-analise', motivo: null,
+            ofereceServico: d.ofereceServico === true, soOlhar: false, situacao: 'aprovado', motivo: null,
+            aprovadoEm: st.perfil.aprovadoEm || iso(), versaoNova: null,
             privacidade: nucleoPerfil.privacidadePadrao(d.ofereceServico === true),
           });
           if (d.foto) st.midias[d.foto].emUso = true;
@@ -846,7 +888,7 @@ export async function criarMioloDaDemonstracao(ctx) {
         if (r1 === 'eu' && r2 === 'voltar') {
           travas(st, { nivel: '18+' });
           if (!st.perfil || st.perfil.situacao !== 'saiu') throw falha(409, 'campo-invalido');
-          st.perfil.situacao = st.perfil.situacaoAntes || 'em-analise';
+          st.perfil.situacao = st.perfil.situacaoAntes || 'aprovado';
           delete st.perfil.situacaoAntes;
           return ok({ situacao: st.perfil.situacao });
         }
@@ -871,8 +913,8 @@ export async function criarMioloDaDemonstracao(ctx) {
           const perfil = soOlhar
             ? { id: novoId(), soOlhar: true, situacao: 'aprovado', apelido: null, foto: null, oficios: [], oQueFaz: '', ofereceServico: false, cidade, criadoEm: iso(), aprovadoEm: iso(), motivo: null, privacidade: nucleoPerfil.privacidadePadrao(false), avisos: { pontinho: true, porTipo: {} } }
             : {
-              id: novoId(), soOlhar: false, situacao: 'em-analise', apelido: comum.aparar(c.apelido), foto: c.foto ?? null, oficios: [...c.oficios],
-              oQueFaz: c.oQueFaz ? comum.aparar(c.oQueFaz) : '', ofereceServico: c.ofereceServico === true, cidade, criadoEm: iso(), aprovadoEm: null, motivo: null,
+              id: novoId(), soOlhar: false, situacao: 'aprovado', apelido: comum.aparar(c.apelido), foto: c.foto ?? null, oficios: [...c.oficios],
+              oQueFaz: c.oQueFaz ? comum.aparar(c.oQueFaz) : '', ofereceServico: c.ofereceServico === true, cidade, criadoEm: iso(), aprovadoEm: iso(), motivo: null,
               privacidade: nucleoPerfil.privacidadePadrao(c.ofereceServico === true), avisos: { pontinho: true, porTipo: {} },
             };
           if (perfil.foto) st.midias[perfil.foto].emUso = true;
@@ -890,10 +932,10 @@ export async function criarMioloDaDemonstracao(ctx) {
         const d = {};
         for (const k of ['apelido', 'foto', 'oficios', 'cidade', 'oQueFaz', 'ofereceServico']) if (c[k] !== undefined) d[k] = c[k];
         conferirPerfilMontado(st, d, { parcial: true, apelidoAtual: st.perfil.apelido });
-        // Apelido, foto e "O que faço" passam pela equipe (versão nova); o resto muda na hora.
-        const nova = {};
-        for (const k of ['apelido', 'foto', 'oQueFaz']) if (k in d) nova[k] = typeof d[k] === 'string' ? comum.aparar(d[k]) : d[k];
-        if (Object.keys(nova).length) st.perfil.versaoNova = { ...(st.perfil.versaoNova || {}), ...nova };
+        // Passou pela conferência automática: tudo muda na hora (a equipe só olha o que for denunciado).
+        for (const k of ['apelido', 'foto', 'oQueFaz']) if (k in d) st.perfil[k] = typeof d[k] === 'string' ? comum.aparar(d[k]) : d[k];
+        st.perfil.versaoNova = null;
+        if ('foto' in d && d.foto && st.midias[d.foto]) st.midias[d.foto].emUso = true;
         if ('oficios' in d) st.perfil.oficios = [...d.oficios];
         if ('cidade' in d) st.perfil.cidade = { ...(d.cidade.codigo ? { codigo: d.cidade.codigo } : {}), nome: comum.aparar(d.cidade.nome), uf: d.cidade.uf };
         if ('ofereceServico' in d) st.perfil.ofereceServico = d.ofereceServico;
@@ -1221,8 +1263,9 @@ export async function criarMioloDaDemonstracao(ctx) {
           const fotos = conferirPublicacao(st, corpoNovo);
           const novos = { ...mudou };
           if (mudou.fotos) novos.fotos = fotos;
-          if (p.situacao === 'em-analise') Object.assign(p, novos);
-          else p.versaoNova = { ...(p.versaoNova || {}), ...novos };
+          // Passou pela conferência automática: a mudança vale na hora (nada espera a equipe).
+          Object.assign(p, p.versaoNova || {}, novos);
+          p.versaoNova = null;
         }
         return ok({ publicacao: publicacaoPara(st, p) });
       }
@@ -1304,7 +1347,10 @@ export async function criarMioloDaDemonstracao(ctx) {
           comecando,
           quemJaEsta: comecando ? nucleoOrdem.ordenarQuemJaEsta(perfisParaListas(st), quem, ORDEM.quemJaEsta, hoje()).map(curto) : [],
           regiaoMostrada: { cidade: cidade ? cidade.nome : null, uf: cidade ? cidade.uf : null, outras: AB.vizinhanca.mostrarOutrasRegioesAbertas === true },
-          minhasEmAnalise: Object.values(st.publicacoes).filter((p) => p.situacao === 'em-analise').sort((a, b) => b.seq - a.seq).map((p) => publicacaoPara(st, p)),
+          // As minhas do último dia, no topo do Mural em "Tudo" (só eu vejo ali): publicou, já aparece.
+          minhasNovas: filtroDoInicio !== 'tudo' || q.cursor ? [] : Object.values(st.publicacoes)
+            .filter((p) => p.situacao === 'publicada' && agoraMs() - Date.parse(p.publicadaEm) < DIA_MS)
+            .sort((a, b) => b.seq - a.seq).slice(0, MINHAS_NOVAS).map((p) => publicacaoPara(st, p)),
         });
       }
       case 'GET procurar': {
@@ -1569,6 +1615,7 @@ export async function criarMioloDaDemonstracao(ctx) {
     const marcados = tipos.trechosMarcados(c);
     if (marcados.length) throw falha(422, filtro.codigoDoErro(marcados), { campos: marcados.map(({ campo, trecho, motivo }) => ({ campo, trecho, motivo })) });
     const forma = tipos.formaDaPublicacao(c);
+    semGolpe([['texto', forma.texto], ['extra.textoDeCima', forma.extra.textoDeCima], ['extra.textoDeBaixo', forma.extra.textoDeBaixo], ...forma.fotos.map((f, i) => [`fotos.${i}.alt`, f.alt])]);
     const palavras = [
       semPalavraBarrada('texto', forma.texto),
       semPalavraBarrada('extra.textoDeCima', forma.extra.textoDeCima),
@@ -1584,10 +1631,11 @@ export async function criarMioloDaDemonstracao(ctx) {
     });
   }
 
+  /**
+   * Cria a publicação. A conferência automática (conferirPublicacao) roda antes: passou, vai ao ar na hora
+   * (`publicada`); não passou, 422 com o motivo e nada fica guardado. Não há teto de "em análise": nada espera.
+   */
   function criarPublicacao(st, c) {
-    const emAnalise = Object.values(st.publicacoes).filter((p) => p.situacao === 'em-analise').length;
-    const teto = st.perfil.situacao === 'aprovado' ? EM_ANALISE_AO_MESMO_TEMPO.aprovado : EM_ANALISE_AO_MESMO_TEMPO.perfilEmAnalise;
-    if (emAnalise >= teto) throw falha(409, 'muitas-em-analise');
     const fotos = conferirPublicacao(st, c);
     const marcados = lista(c.marcados).map((m) => (ehObjeto(m) ? m.perfil ?? m.id : m));
     if (!marcados.every((id) => ehAmigo(st, id))) throw invalido('marcados', 'so-amigos');
@@ -1596,7 +1644,7 @@ export async function criarMioloDaDemonstracao(ctx) {
       id: novoId(), seq: proximo(st), autor: eu(st), tipo: forma.tipo, texto: comum.aparar(forma.texto), extra: forma.extra, fotos,
       cidade: forma.cidade ? { ...(forma.cidade.codigo ? { codigo: forma.cidade.codigo } : {}), nome: forma.cidade.nome, uf: forma.cidade.uf } : null,
       marcados: marcados.map((id) => ({ perfil: id, situacao: 'pendente' })), visibilidade: forma.visibilidade,
-      situacao: 'em-analise', motivo: null, publicadaEm: null, criadoEm: iso(), etiqueta: null, comentariosFechados: false, versaoNova: null,
+      situacao: 'publicada', motivo: null, publicadaEm: iso(), criadoEm: iso(), etiqueta: null, comentariosFechados: false, versaoNova: null,
     };
     for (const f of fotos) st.midias[f.id].emUso = true;
     st.publicacoes[p.id] = p;
@@ -1614,7 +1662,8 @@ export async function criarMioloDaDemonstracao(ctx) {
     if (comum.tamanho(t) > tipos.TAMANHOS.comentario) throw invalido('texto', 'longo');
     conferirTextos([['texto', t, 'comentario']], 'comentario');
     if (c.respostaA != null && !comentariosDe(st, p).some((x) => x.id === c.respostaA)) throw invalido('respostaA');
-    const x = { id: novoId(), seq: proximo(st), publicacao: pubId, autor: eu(st), texto: t, respostaA: c.respostaA ?? null, criadoEm: iso(), situacao: 'em-analise' };
+    // Passou pela conferência automática: vai ao ar na hora.
+    const x = { id: novoId(), seq: proximo(st), publicacao: pubId, autor: eu(st), texto: t, respostaA: c.respostaA ?? null, criadoEm: iso(), situacao: 'publicado' };
     st.comentarios[x.id] = x;
     return ok({ comentario: comentarioPara(st, x) }, 201);
   }
@@ -1673,8 +1722,9 @@ export async function criarMioloDaDemonstracao(ctx) {
     },
 
     /**
-     * "Simular aprovação": o meu perfil, uma publicação minha ou um comentário meu em análise ficam valendo (com a
-     * versão nova, se havia); um pedido de amizade meu a um perfil de exemplo vira amizade.
+     * "Simular aceite": um pedido de amizade meu a um perfil de exemplo vira amizade. Também deixa valendo o meu perfil,
+     * uma publicação minha ou um comentário meu que ainda estivessem em análise (só de estado antigo: hoje tudo vale
+     * na hora).
      */
     simularAprovacao(id) {
       return soDaDemonstracao((st) => {
