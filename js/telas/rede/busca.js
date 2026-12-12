@@ -1,23 +1,27 @@
 // 'profissionais': a busca da rede pelo lado do cliente (Marco 6). Texto com microfone ("pedreiro", "bombeiro",
-// "arquiteto em Goiás"; sem acento e com sinônimo, pela regra buscarProfissionais), filtros em chips (profissão,
-// estado e cidade, "online agora", forma de cobrar) e a lista de cartões (nome, profissões, cidade, nota, "online
-// agora", "consulta: R$ X · N Tijolos"), com o selo nos cadastros de exemplo. Busca não gasta Tijolos do app.
+// "arquiteto em Goiás"; sem acento e com sinônimo, pela regra buscarProfissionais; a profissão escrita pela pessoa no
+// cadastro também é achada), filtros em chips (profissão, estado e cidade, "online agora", forma de cobrar, jeito de
+// trabalhar) e a lista de cartões (nome, profissões, selos do jeito de trabalhar, cidade, nota, "online agora",
+// "consulta: R$ X · N Tijolos"), com o selo nos cadastros de exemplo. Busca não gasta Tijolos do app.
 
 import * as rede from '../../servicos/rede.js';
 import * as ia from '../../servicos/ia.js';
-import { ESTADOS, nomeDoEstado, profissoesDoTexto, textoDaBuscaPelaBarra, LINHA_DAS_REGRAS, LINHA_DA_IA } from '../../nucleo/profissionais.js';
+import {
+  ESTADOS, nomeDoEstado, profissoesDoTexto, lidoDaFrase, textoDaBuscaPelaBarra, LINHA_DAS_REGRAS, LINHA_DA_IA, jeitosDaRede,
+} from '../../nucleo/profissionais.js';
 import { html, botao, vazio, escolher, secao } from '../../ui.js';
 import { campoComVoz } from '../voz.js';
 import {
   ROTA_DOS_PEDIDOS, ROTA_DAS_CONSULTAS, garantirEstilo, lerBase, cadastrosDoAparelho, rotaDoPerfil, nomesDasProfissoes,
   nomeDaProfissao, lugarDe, textoCurtoDaConsulta, textoDaNota, seloDoCadastro, etiquetaOnline, linhaDeSimulacao,
+  selosDoJeito,
 } from './comum.js';
 
 const ESPERA_AO_DIGITAR_MS = 250;
 const QUALQUER = '__qualquer';
 
 // O filtro fica enquanto o app está aberto (abrir um perfil e voltar mantém a busca).
-const filtro = { texto: '', profissao: '', uf: '', cidade: '', online: false, forma: '' };
+const filtro = { texto: '', profissao: '', uf: '', cidade: '', online: false, forma: '', jeito: '' };
 
 // A frase que veio da barra de baixo da primeira tela ("preciso de um eletricista"), lida ao abrir a busca; e a linha
 // que diz quem leu ("Usei as regras do app." ou "lido pela IA, confira").
@@ -26,7 +30,7 @@ let linhaDaLeitura = '';
 
 /** Limpa a busca (texto e chips). */
 export function limparBusca() {
-  Object.assign(filtro, { texto: '', profissao: '', uf: '', cidade: '', online: false, forma: '' });
+  Object.assign(filtro, { texto: '', profissao: '', uf: '', cidade: '', online: false, forma: '', jeito: '' });
   daBarra = '';
   linhaDaLeitura = '';
 }
@@ -56,6 +60,7 @@ function filtroParaBuscar() {
   if (filtro.cidade) f.cidade = filtro.cidade;
   if (filtro.online) f.online = true;
   if (filtro.forma) f.forma = filtro.forma;
+  if (filtro.jeito) f.jeito = filtro.jeito;
   return f;
 }
 
@@ -66,6 +71,7 @@ function chip(o) {
 
 function chipsHtml(base, ufsDoTexto) {
   const forma = (base.config.formasDeCobrar || []).find((x) => x.id === filtro.forma);
+  const jeito = jeitosDaRede(base.config).find((x) => x.id === filtro.jeito);
   let lugar = 'Estado e cidade';
   if (filtro.uf) lugar = filtro.cidade ? `${filtro.cidade} · ${filtro.uf}` : nomeDoEstado(filtro.uf);
   else if (ufsDoTexto.length) lugar = `${ufsDoTexto.map(nomeDoEstado).join(', ')} (da busca)`;
@@ -74,6 +80,7 @@ function chipsHtml(base, ufsDoTexto) {
     ${chip({ acao: 'chip-lugar', rotulo: lugar, ligado: filtro.uf || ufsDoTexto.length })}
     ${chip({ acao: 'chip-online', rotulo: 'Online agora', ligado: filtro.online })}
     ${chip({ acao: 'chip-forma', rotulo: forma ? `Cobra ${forma.nome}` : 'Forma de cobrar', ligado: forma })}
+    ${chip({ acao: 'chip-jeito', rotulo: jeito ? jeito.nome : 'Jeito de trabalhar', ligado: jeito })}
   </div>`;
 }
 
@@ -83,6 +90,7 @@ function cartaoHtml(p, base) {
   return html`<li><a class="rede-cartao" href="#${rotaDoPerfil(p.id)}" data-profissional="${p.id}">
     <span class="rede-cartao-topo"><span class="rede-cartao-nome">${p.nome || 'Profissional'}</span><span class="selos">${etiquetaOnline(p)}${seloDoCadastro(p)}</span></span>
     <span class="rede-cartao-linha">${nomesDasProfissoes(p, base.profissoes)}</span>
+    ${selosDoJeito(p, base.config) ? html`<span class="selos rede-jeitos" data-jeitos>${selosDoJeito(p, base.config)}</span>` : ''}
     ${lugarDe(p) ? html`<span class="rede-cartao-linha mudo">${lugarDe(p)}</span>` : ''}
     <span class="rede-cartao-pe">
       ${nota ? html`<span class="rede-nota"><span aria-hidden="true">★</span> ${nota}${Number.isInteger(p.avaliacoes) ? html` <span class="mudo">(${p.avaliacoes})</span>` : ''}</span>` : html`<span class="mudo">sem avaliação</span>`}
@@ -115,7 +123,7 @@ export async function renderBusca(ctx) {
   const frase = daBarra;
   daBarra = '';
   if (frase) {
-    filtro.texto = textoDaBuscaPelaBarra(profissoesDoTexto(frase, base.profissoes), base.profissoes);
+    filtro.texto = textoDaBuscaPelaBarra(lidoDaFrase(frase, base.profissoes), base.profissoes);
     linhaDaLeitura = LINHA_DAS_REGRAS;
   }
   const achados = await buscar();
@@ -164,11 +172,13 @@ export async function renderBusca(ctx) {
       // O nome da pessoa sai do texto também em minúscula (o da conta e os dos cadastros do aparelho).
       const nomes = [ctx.conta && ctx.conta.nome, ...proprios.map((p) => p && p.nome)].filter((n) => typeof n === 'string' && n.trim());
       const r = await ia.entenderBuscaDaRede(frase, { profissoes: base.profissoes, nomes, sinal: sinal.signal });
-      const lido = profissoesDoTexto(frase, base.profissoes);
+      const lido = lidoDaFrase(frase, base.profissoes);
       const lidoAntes = textoDaBuscaPelaBarra(lido, base.profissoes);
       if (!r.ok || sinal.signal.aborted || !entrada || entrada.value !== lidoAntes) return;
       // O estado escrito por extenso que as regras leram fica quando a IA não devolve nenhum.
-      filtro.texto = textoDaBuscaPelaBarra({ ids: r.ids, ufs: r.ufs.length ? r.ufs : lido.ufs }, base.profissoes);
+      // Sem profissão da lista na resposta (uma profissão escrita, como "restaurador de vitrais"), ficam as palavras que
+      // as regras leram.
+      filtro.texto = textoDaBuscaPelaBarra({ ids: r.ids, ufs: r.ufs.length ? r.ufs : lido.ufs, restoEscrito: lido.restoEscrito }, base.profissoes);
       entrada.value = filtro.texto;
       mostrarLeitura(LINHA_DA_IA);
       await redesenhar();
@@ -234,6 +244,12 @@ export async function renderBusca(ctx) {
       const v = await escolherDaLista('Forma de cobrar', (base.config.formasDeCobrar || []).map((x) => ({ valor: x.id, rotulo: x.nome, sub: x.unidade })));
       if (v === null) return;
       filtro.forma = v === QUALQUER ? '' : v;
+      await redesenhar();
+    },
+    'chip-jeito': async () => {
+      const v = await escolherDaLista('Jeito de trabalhar', jeitosDaRede(base.config).map((x) => ({ valor: x.id, rotulo: x.nome })));
+      if (v === null) return;
+      filtro.jeito = v === QUALQUER ? '' : v;
       await redesenhar();
     },
     'limpar-busca': async () => {

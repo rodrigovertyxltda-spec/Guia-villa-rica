@@ -7,7 +7,7 @@
 // A API está descrita no README, em "Dados".
 
 import * as tempo from './tempo.js';
-import { COLECOES_DO_COFRE, COLECOES_DA_REDE as DA_REDE } from './nucleo/modelo.js';
+import { COLECOES_DO_COFRE, COLECOES_DA_REDE as DA_REDE, COLECOES_DO_ENXOVAL } from './nucleo/modelo.js';
 
 const PREFIXO = 'goi-';
 // Nome de coleção: começa com minúscula; aceita maiúscula no meio porque o contrato tem nomes como "orcamentoLinhas".
@@ -61,8 +61,11 @@ export const COLECOES_DE_PESSOAS = Object.freeze(['contas', 'membros', 'equipe',
  */
 export const COLECOES_DA_REDE = DA_REDE;
 
-/** Todas as coleções que a sincronização não envia nem recebe por serem de pessoas: as de pessoas e as da rede. */
-export const COLECOES_QUE_NAO_SINCRONIZAM = Object.freeze([...COLECOES_DE_PESSOAS, ...COLECOES_DA_REDE]);
+/**
+ * Todas as coleções que a sincronização não envia nem recebe por serem de pessoas: as de pessoas, as da rede e o
+ * enxoval da casa nova (quantas pessoas moram na casa e o que já compraram: fica só no aparelho e no backup).
+ */
+export const COLECOES_QUE_NAO_SINCRONIZAM = Object.freeze([...COLECOES_DE_PESSOAS, ...COLECOES_DA_REDE, ...COLECOES_DO_ENXOVAL]);
 
 /** Campos que saem vazios na cópia enviada: em nome de quem saem as notas (nome e CPF ou CNPJ). */
 export const CAMPOS_QUE_SAEM_VAZIOS = Object.freeze({

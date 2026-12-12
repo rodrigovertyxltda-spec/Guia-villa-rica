@@ -426,6 +426,12 @@ const DESENHOS = Object.freeze({
     s: '<path d="M7 19.4l-1.8 2.2M17 19.4l1.8 2.2"/>',
     sl: '<path d="M12 10v3.4l2.4 1.4"/>',
   }),
+  ampulheta: s('equipe', 'funcao', { // Equipe e prazo: ampulheta com a areia descendo
+    s: '<path d="M5 2.8h14M5 21.2h14"/>',
+    fs: '<path d="M6.6 2.8h10.8c0 4.4-3 6.4-4.2 9.2 1.2 2.8 4.2 4.8 4.2 9.2H6.6c0-4.4 3-6.4 4.2-9.2-1.2-2.8-4.2-4.8-4.2-9.2z"/>',
+    xs: '<path d="M8.6 5.6h6.8c-.6 1.8-2 2.8-3.4 4.4-1.4-1.6-2.8-2.6-3.4-4.4zM8.4 19.6c.4-2 1.8-3 3.6-3.6 1.8.6 3.2 1.6 3.6 3.6z"/>',
+    sl: '<path d="M12 12v3.2"/>',
+  }),
   // Rede de profissionais (Marco 6, fora do MVP: só com a chave 'rede' da instalação ligada).
   lupaPessoa: s('equipe', 'funcao', { // Achar profissional: lupa com a pessoa dentro
     d: '<circle cx="10.2" cy="10.2" r="5.8"/>',
@@ -608,6 +614,12 @@ const DESENHOS = Object.freeze({
     fs: '<path d="M2.6 11.2L7.4 7l4.8 4.2v6.6H2.6z"/>',
     s: '<path d="M12.2 13.6h9.2M18.6 13.6v3.4M15.8 13.6v2.4"/>',
     d: '<rect x="6.2" y="13.4" width="2.4" height="4.4" rx=".4"/>',
+  }),
+  camaArrumada: s('papeis', 'funcao', { // Enxoval da casa: cama arrumada com o travesseiro
+    fs: '<rect x="2.8" y="12.2" width="18.4" height="5.2" rx="1"/>',
+    s: '<path d="M2.8 5.4v15.4M21.2 17.4v3.4"/>',
+    xs: '<rect x="5" y="8.6" width="5.6" height="3.6" rx="1.2"/>',
+    si: '<path d="M12.6 12.2v5.2"/>',
   }),
 
   // Mais.

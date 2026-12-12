@@ -104,8 +104,9 @@ export const TIPOS_DE_NUMERO = Object.freeze([
     id: 'consumo',
     titulo: 'Quanto de material vai em cada serviço',
     exemplo: true,
-    texto: 'Quanto de cimento, areia, bloco ou tinta vai em cada m² vem das composições do app, que hoje também são de '
-      + 'exemplo. Para conferir, o banco usa cadernos de encargos de obras públicas e catálogos técnicos de fabricante. '
+    texto: 'Quanto de cimento, areia, bloco ou tinta vai em cada m², e quantos dias cada profissional leva, vem das '
+      + 'composições do app: valores de referência de mercado, revisados. A obra real pede conferência de profissional. '
+      + 'Para conferir de novo, o banco usa cadernos de encargos de obras públicas e catálogos técnicos de fabricante. '
       + 'Do catálogo entra só o dado técnico (peso, medida, rendimento), com uma descrição da fonte; o nome do fabricante '
       + 'não aparece no app.',
     filtro: Object.freeze({ assunto: 'materiais' }),

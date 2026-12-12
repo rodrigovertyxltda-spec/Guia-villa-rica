@@ -1,9 +1,9 @@
 // Estimador por regras: lê a frase da pessoa, entende o tipo de obra e as medidas e monta
 // locais, etapas, itens (material e mão de obra) e a revisão R00 de cada disciplina.
 //
-// De onde vêm os números: dados/composicoes.json (consumo por unidade de cada serviço) e
-// dados/modelos/<tipo>.json (como as medidas viram locais, etapas e quantidades). Os dois são
-// EXEMPLO, a revisar por engenheiro. Estimativa não é projeto: tudo nasce "estimado" e, nas
+// De onde vêm os números: dados/composicoes.json (consumo por unidade de cada serviço, equipe típica e rendimento por
+// dia: valores de referência de mercado, revisados) e dados/modelos/<tipo>.json (como as medidas viram locais, etapas e
+// quantidades: exemplo, a revisar por engenheiro). A obra real pede conferência de profissional. Estimativa não é projeto: tudo nasce "estimado" e, nas
 // etapas estruturais, sai só quantidade global para orçamento.
 //
 // Uso típico (a tela carrega os JSON e passa por parâmetro):
@@ -48,7 +48,9 @@ import { lerQuantidade, formatarQuantidade } from './dinheiro.js';
  * @property {boolean} cobreInstalacoes
  * @property {boolean} estrutural
  * @property {number} [fase] ordem típica de execução
- * @property {number} diasPorUnidade
+ * @property {number} diasPorUnidade dias corridos por unidade, com uma equipe típica (1 ÷ produtividadeDia × 30 ÷ 22)
+ * @property {Array<{funcao: string, qtd: number}>} [equipe] a equipe típica (as funções são as dos insumos mo-<função>)
+ * @property {number} [produtividadeDia] quanto a equipe típica faz num dia de trabalho, na unidade do serviço
  * @property {Insumo[]} insumos
  */
 
@@ -139,6 +141,11 @@ export const TIPOS_COM_MODELO = Object.freeze([
 
 /** Marca de todo índice e de todo modelo. */
 export const AVISO_EXEMPLO = 'exemplo, a revisar por engenheiro';
+/**
+ * Marca de dados/composicoes.json desde a revisão dos índices (12/12/2026): consumo e rendimento da mão de obra são
+ * valores de referência de mercado, revisados; a obra real pede conferência de profissional.
+ */
+export const AVISO_DAS_COMPOSICOES = 'valores de referência de mercado, revisados; a obra real pede conferência de profissional';
 /** Aviso fixo das etapas estruturais. */
 export const AVISO_ESTRUTURAL = 'precisa de projeto e de responsável técnico';
 /** Local que recebe o que vale para a obra inteira. */

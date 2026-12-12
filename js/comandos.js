@@ -49,6 +49,10 @@ const SINONIMOS = Object.freeze({
   equipe: ['ver a equipe', 'minha equipe', 'equipe da obra', 'pedreiro', 'pedreiros', 'servente', 'serventes', 'funcionarios', 'funcionario', 'trabalhadores', 'mao de obra', 'quem trabalha', 'turma da obra', 'pessoal da obra', 'empreiteiro', 'diarista', 'diaristas', 'ajudante', 'ajudantes', 'mestre de obras', 'meu pagamento', 'quanto vou receber', 'quanto tenho para receber', 'minha diaria', 'cheguei', 'marcar meu dia'],
   presencas: ['presenca', 'presencas', 'marcar presenca', 'quem veio', 'quem veio hoje', 'chamada', 'ponto', 'bater ponto', 'bater o ponto', 'folha de ponto', 'cartao de ponto', 'quem faltou', 'dias trabalhados', 'dia trabalhado', 'frequencia', 'marcar o dia do pessoal'],
   pagamentos: ['pagar o pessoal', 'pagar a peaozada', 'pagar os peoes', 'pagar peao', 'pagar o servente', 'pagar o empreiteiro', 'pagar a semana', 'acerto', 'acerto da semana', 'acertar com o pessoal', 'acertar o pessoal', 'diaria', 'diarias', 'pagar diaria', 'vale', 'vales', 'adiantamento', 'quanto pagar', 'salario', 'quinzena', 'pix do pessoal', 'pagamento do pessoal', 'folha de pagamento', 'quanto devo', 'quanto eu devo', 'pagar o pedreiro', 'pix do pedreiro', 'pix do servente', 'vale do pedreiro', 'vale do servente', 'diaria do pedreiro', 'diaria do servente', 'folha do pessoal', 'folha da equipe', 'folha da semana', 'folha da quinzena', 'folha do mes', 'fechar a folha', 'pagar a folha', 'ver a folha', 'abrir a folha'],
+  'equipe-prazo': ['equipe e prazo', 'quantos pedreiros preciso', 'quantos pedreiros', 'quantos serventes preciso', 'quanta gente preciso',
+    'quanta gente a obra precisa', 'quantas pessoas preciso', 'quantos funcionarios preciso', 'tamanho da equipe', 'equipe necessaria',
+    'em quanto tempo termino', 'em quanto tempo termina', 'quanto tempo leva a obra', 'quanto tempo demora a obra', 'quanto tempo vai levar',
+    'terminar em quantos meses', 'prazo com a equipe', 'calcular a equipe', 'calcular o prazo', 'dimensionar a equipe', 'homem dia', 'homens dia'],
   fechamento: ['fechar a semana', 'fechar semana', 'fechamento', 'fechamento da semana', 'fechamento de sexta', 'fechar sexta', 'relatorio da semana', 'resumo da semana', 'balanco da semana', 'semana fechada', 'semanas fechadas'],
   'fechamento-dia': ['dia do fechamento', 'hora do fechamento', 'mudar o dia do fechamento', 'trocar o dia do fechamento', 'dia de fechar'],
   // Dinheiro
@@ -240,7 +244,8 @@ export const PROFISSOES_DA_BARRA = Object.freeze([
   'decorador', 'paisagista', 'desenhista', 'orcamentista', 'construtor', 'empreiteiro', 'mestre de obras', 'pedreiro',
   'servente', 'carpinteiro', 'armador', 'telhadista', 'calheiro', 'impermeabilizador', 'cerqueiro', 'eletricista',
   'encanador', 'bombeiro hidraulico', 'pintor', 'gesseiro', 'azulejista', 'marmorista', 'serralheiro', 'vidraceiro',
-  'marceneiro', 'montador de moveis', 'jardineiro', 'piscineiro', 'poceiro', 'desentupidor',
+  'marceneiro', 'montador de moveis', 'jardineiro', 'piscineiro', 'poceiro', 'desentupidor', 'soldador', 'chaveiro',
+  'dedetizador', 'calceteiro', 'rebocador', 'ladrilheiro',
 ]);
 
 // O jeito de pedir um profissional ("preciso de um", "quero falar com um"); o artigo sai sozinho na leitura.

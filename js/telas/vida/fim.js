@@ -13,6 +13,7 @@ import { cartaoDaPlanilhaFinal } from './planilha.js';
 import { abrirFolhaDeGarantia, garantiasDaObra, listaDeGarantias } from './garantias.js';
 import { gerarDossieDaObra, blocoDeArquivos, enviarArquivo } from '../fiscal/material.js';
 import { modoDoCpf } from '../fiscal/comum.js';
+import { rotaDoEnxoval } from './enxoval.js';
 
 const MOSTRAR_POR_GRUPO = 5;
 
@@ -146,6 +147,16 @@ function acoesDoContador(ctx) {
 
 // ───────────────────────── fechar e excluir ─────────────────────────
 
+/** Para o titular, perto da mudança: o enxoval sugerido da casa nova (js/telas/vida/enxoval.js). */
+function cartaoDoEnxoval(obra) {
+  return cartao({
+    titulo: 'Enxoval da casa',
+    sub: 'O que comprar para a casa nova, pelas pessoas e pelos cômodos, com preço de exemplo.',
+    icone: 'camaArrumada',
+    rodape: botao({ rotulo: 'Ver o enxoval sugerido', href: `#${rotaDoEnxoval(obra.id)}`, tipo: 'secundario', icone: 'camaArrumada', dados: { 'enxoval-da-casa': obra.id } }),
+  });
+}
+
 export async function renderFim(ctx) {
   ctx.observar(['obras', 'compras', 'pagamentos', 'pedidos', 'revisoes', 'historico', 'vales']);
   const obra = ctx.obra;
@@ -213,6 +224,7 @@ export async function renderFim(ctx) {
     <p class="explica">Quando a obra terminar, feche: ela vai para o arquivo, só para leitura, com a memória da casa.</p>
     ${planilha}
     ${secao('O que está pendente', listaDasPendencias(obra.id, pendencias, ctx))}
+    ${cartaoDoEnxoval(obra)}
     ${secaoDoContador(ctx, obra)}
     ${historico}
     ${maisOpcoes(html`<div class="pilha-p" data-excluir="${exclusao.ok ? 'pode' : 'nao-pode'}">
@@ -292,6 +304,7 @@ export async function renderArquivo(ctx) {
     rodape: html`<div class="vida-botoes">
         ${botao({ rotulo: 'Abrir a memória da casa', href: `#casa-${obra.casa}`, tipo: 'secundario', icone: 'chaveDaCasa' })}
         ${titular ? botao({ rotulo: 'Nova obra nesta casa', href: `#${rotaDaNovaObraNaCasa(obra.casa, obra.id)}`, tipo: 'texto', icone: 'mais' }) : ''}
+        ${titular ? botao({ rotulo: 'Enxoval da casa', href: `#${rotaDoEnxoval(obra.id)}`, tipo: 'texto', icone: 'camaArrumada', dados: { 'enxoval-da-casa': obra.id } }) : ''}
       </div>`,
   }) : ''}
     ${titular ? html`<div data-reabrir>${botao({ rotulo: 'Reabrir a obra', acao: 'reabrir-obra', tipo: 'secundario', icone: 'recarregar', largo: true })}</div>` : ''}

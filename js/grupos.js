@@ -70,6 +70,8 @@ export const GRUPOS = Object.freeze([
       f({ id: 'presencas', nome: 'Presenças', sub: 'Quem veio hoje', icone: 'cracha', sufixo: 'equipe-presencas', pode: ['marcarPresencaOutros'], palavras: ['presenca', 'presencas', 'marcar presenca', 'quem veio', 'chamada'] }),
       f({ id: 'pagamentos', nome: 'Pagamentos e folha', sub: 'Quanto pagar a cada pessoa', icone: 'envelope', sufixo: 'remessa', pode: ['verFolha'], palavras: ['pagar o pessoal', 'pagar a equipe', 'pagar pessoal', 'pagar equipe', 'pagar o pedreiro', 'pagamento', 'pagamentos', 'folha', 'folha de pagamento', 'remessa', 'acerto da semana'] }),
       f({ id: 'fechamento', nome: 'Fechar a semana', sub: 'O que falta e a planilha da semana', icone: 'folhinha', sufixo: 'fechamento', palavras: ['fechar a semana', 'fechamento', 'fechamento da semana', 'semana fechada', 'semanas fechadas'] }),
+      // Equipe e prazo (pedido do dono, 12/12/2026): quanta gente a obra pede e em quanto tempo termina.
+      f({ id: 'equipe-prazo', nome: 'Equipe e prazo', sub: 'Quanta gente e em quanto tempo', icone: 'ampulheta', sufixo: 'equipe-prazo', palavras: ['equipe e prazo', 'quantos pedreiros preciso', 'quanta gente preciso', 'em quanto tempo termino'] }),
       f({ id: 'fechamento-dia', nome: 'Dia do fechamento', sub: 'O dia e a hora de fechar a semana', icone: 'despertador', sufixo: 'fechamento-dia', titular: true, aberta: true, palavras: ['dia do fechamento', 'hora do fechamento'] }),
       // A rede de profissionais (Marco 6): da pessoa, com ou sem obra. Fora do MVP: só com a chave 'rede' da instalação
       // ligada (js/instalacao.js); desligada, as quatro somem do grupo, da barra e das rotas.
@@ -134,6 +136,8 @@ export const GRUPOS = Object.freeze([
       f({ id: 'arquivo', nome: 'Arquivo da obra', sub: 'A obra fechada, para consulta', icone: 'gaveteiro', sufixo: 'arquivo', palavras: ['arquivo da obra', 'obra arquivada'] }),
       f({ id: 'fim', nome: 'Fim da obra', sub: 'Fechar a obra e guardar tudo', icone: 'bandeira', sufixo: 'fim', palavras: ['fim da obra', 'terminar a obra', 'fechar a obra', 'encerrar a obra'] }),
       f({ id: 'casa', nome: 'Memória da casa', sub: 'Garantias e obras da mesma casa', icone: 'chaveDaCasa', casa: true, palavras: ['memoria da casa', 'garantia', 'garantias'] }),
+      // Enxoval da casa nova (pedido do dono, 12/12/2026): só o titular; abre com a obra aberta ou no arquivo.
+      f({ id: 'enxoval', nome: 'Enxoval da casa', sub: 'O que comprar para a casa nova', icone: 'camaArrumada', sufixo: 'enxoval', titular: true, palavras: ['enxoval', 'enxoval da casa', 'enxoval da casa nova', 'enxoval sugerido', 'o que comprar para a casa nova', 'comprar para a casa nova', 'lista da casa nova', 'coisas para a casa nova'] }),
     ]),
   }),
   Object.freeze({

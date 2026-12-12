@@ -90,3 +90,102 @@
 .vida-memoria .fotos-grade {
   margin: 0;
 }
+
+/* Enxoval da casa (js/telas/vida/enxoval.js): cada item com a quantidade, o nome, o valor e os toques embaixo. */
+.enx-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.enx-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.enx-item {
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.enx-item[data-situacao="tenho"],
+.enx-item[data-situacao="comprei"] {
+  opacity: .78;
+}
+
+.enx-item-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.enx-qtd {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 36px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.enx-nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.enx-preco {
+  flex: 0 0 auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.enx-regra {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.enx-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.enx-marca {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .9em;
+}
+
+.enx-marca[aria-pressed="true"] {
+  border-color: currentColor;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.enx-tirado .enx-item-topo {
+  justify-content: space-between;
+}
+
+.enx-junto {
+  white-space: nowrap;
+}

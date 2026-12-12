@@ -4,9 +4,12 @@
 // parâmetro. Nada aqui usa tela, banco, relógio nem rede, e nenhum número de faixa, preço ou mínimo mora aqui.
 //
 // Cadastro do profissional (coleção 'profissionais', fica no aparelho e no backup; não vai na sincronização):
-//   { id, conta, nome, profissoes: [id de dados/profissoes.json], especialidade, formacao: { nivel, curso },
+//   { id, conta, nome, profissoes: [id de dados/profissoes.json], outraProfissao (o ofício escrito pela pessoa, quando
+//     não está na lista; pode faltar), especialidade, formacao: { nivel, curso },
 //     registro: { conselho, numero, uf } | null (informado, não conferido), uf, cidades: [texto],
-//     pessoa: 'fisica'|'juridica', temEmpresa, nomeDaEmpresa,
+//     jeitos: [id de comoTrabalha.jeitos de dados/rede.json] (como trabalha; um ou mais), equipe: id de
+//     comoTrabalha.equipe ou '' (só com o jeito que tem empresa), pessoa: 'fisica'|'juridica', temEmpresa, nomeDaEmpresa (cadastro gravado antes de
+//     `jeitos` existir continua valendo: os jeitos saem de pessoa e temEmpresa, veja jeitosDoCadastro),
 //     cobrancas: [{ forma, valorMin, valorMax (centavos; um dos dois pode faltar: "a partir de", "até") |
 //                   percentual, percentualMax (pontos inteiros, forma 'percentual') | aCombinar: true, observacao }],
 //     precoDaConsulta (centavos, em reais, por consulta; null: não dá consulta), aceiteReferencia (desmarcado por
@@ -26,7 +29,7 @@ export const PESSOAS = Object.freeze(['fisica', 'juridica']);
 
 /** Tamanhos máximos dos textos e das listas do cadastro. */
 export const LIMITES = Object.freeze({
-  nome: 80, especialidade: 80, curso: 80, empresa: 80, cidade: 60, cidades: 20, observacao: 200, profissoes: 8, cobrancas: 12, agenda: 28, registro: 20, texto: 1000,
+  nome: 80, outraProfissao: 60, especialidade: 80, curso: 80, empresa: 80, cidade: 60, cidades: 20, observacao: 200, profissoes: 8, cobrancas: 12, agenda: 28, registro: 20, texto: 1000,
 });
 
 /** Ao lado do registro, sempre: o app não confere registro de conselho. */
@@ -193,6 +196,124 @@ export function conselhosDasProfissoes(ids, profissoes) {
   return [...new Set(conselhos)];
 }
 
+// ───────────────────────── outra profissão e jeitos de trabalhar ─────────────────────────
+
+/** O ofício escrito pela pessoa ("Outra profissão"), sem espaço sobrando; vazio quando não tem. */
+export function outraProfissaoDe(cadastro) {
+  return cadastro && typeof cadastro.outraProfissao === 'string' ? cadastro.outraProfissao.replace(/\s+/g, ' ').trim() : '';
+}
+
+/**
+ * Os nomes das profissões do cadastro, para mostrar: as da lista (pelo nome) e, no fim, a escrita pela pessoa (com a
+ * primeira letra maiúscula). Id que não está na lista fica de fora.
+ * @param {object} cadastro
+ * @param {object|object[]} profissoes
+ * @returns {string[]}
+ */
+export function nomesDasProfissoesDoCadastro(cadastro, profissoes) {
+  const lista = listaDeProfissoes(profissoes);
+  const nomes = (cadastro && Array.isArray(cadastro.profissoes) ? cadastro.profissoes : [])
+    .map((id) => (lista.find((p) => p.id === id) || {}).nome).filter(Boolean);
+  const outra = outraProfissaoDe(cadastro);
+  if (outra) nomes.push(outra.charAt(0).toLocaleUpperCase('pt-BR') + outra.slice(1));
+  return nomes;
+}
+
+/**
+ * Os ids das profissões do cadastro para a busca: os escolhidos na lista e os que a profissão escrita cita ("Soldador
+ * naval" acha o soldador da lista).
+ */
+function idsParaBusca(cadastro, lista) {
+  const ids = Array.isArray(cadastro.profissoes) ? cadastro.profissoes : [];
+  const outra = outraProfissaoDe(cadastro);
+  return outra ? [...new Set([...ids, ...profissoesDoTexto(outra, lista).ids])] : ids;
+}
+
+/** Os jeitos de trabalhar de dados/rede.json (comoTrabalha.jeitos: id, nome, pessoa, empresa). */
+export function jeitosDaRede(rede) {
+  const lista = rede && rede.comoTrabalha && Array.isArray(rede.comoTrabalha.jeitos) ? rede.comoTrabalha.jeitos : [];
+  return lista.filter((j) => j && typeof j.id === 'string' && typeof j.nome === 'string');
+}
+
+/** Os tamanhos de equipe de dados/rede.json (comoTrabalha.equipe: id, nome). */
+export function tamanhosDeEquipeDaRede(rede) {
+  const lista = rede && rede.comoTrabalha && Array.isArray(rede.comoTrabalha.equipe) ? rede.comoTrabalha.equipe : [];
+  return lista.filter((t) => t && typeof t.id === 'string' && typeof t.nome === 'string');
+}
+
+/** Os ids dos jeitos que têm empresa (pedem o nome da empresa). Sem a configuração, 'empresa'. */
+function jeitosComEmpresa(rede) {
+  const daRede = jeitosDaRede(rede);
+  return daRede.length ? daRede.filter((j) => j.empresa === true).map((j) => j.id) : ['empresa'];
+}
+
+/**
+ * Os jeitos de trabalhar do cadastro (ids), na ordem de dados/rede.json quando ela vem. Cadastro gravado antes de
+ * existir `jeitos` é lido pelo que já tinha: com empresa (ou pessoa jurídica), 'empresa'; pessoa física sem empresa,
+ * 'autonomo'.
+ * @param {object} cadastro
+ * @param {object} [rede] dados/rede.json
+ * @returns {string[]}
+ */
+export function jeitosDoCadastro(cadastro, rede) {
+  const c = cadastro && typeof cadastro === 'object' ? cadastro : {};
+  if (Array.isArray(c.jeitos)) {
+    const daRede = jeitosDaRede(rede);
+    if (daRede.length) return daRede.map((j) => j.id).filter((id) => c.jeitos.includes(id));
+    return [...new Set(c.jeitos.filter((id) => typeof id === 'string' && id))];
+  }
+  if (c.temEmpresa === true || c.pessoa === 'juridica') return ['empresa'];
+  if (c.pessoa === 'fisica') return ['autonomo'];
+  return [];
+}
+
+/** Os selos dos jeitos de trabalhar, pelos nomes de dados/rede.json ("Autônomo", "Empresa"...). */
+export function selosDosJeitos(cadastro, rede) {
+  const daRede = jeitosDaRede(rede);
+  return jeitosDoCadastro(cadastro, rede).map((id) => (daRede.find((j) => j.id === id) || {}).nome).filter(Boolean);
+}
+
+/** O cadastro trabalha como empresa? (jeito com empresa marcado; no cadastro de antes, temEmpresa) */
+function temEmpresaNoCadastro(c, rede) {
+  if (Array.isArray(c.jeitos)) return jeitosDoCadastro(c, rede).some((id) => jeitosComEmpresa(rede).includes(id));
+  return c.temEmpresa === true;
+}
+
+/** O tamanho da equipe ("2 a 5 pessoas"); vazio sem equipe ou sem empresa. */
+export function textoDaEquipe(cadastro, rede) {
+  const c = cadastro && typeof cadastro === 'object' ? cadastro : {};
+  if (!temEmpresaNoCadastro(c, rede)) return '';
+  const t = tamanhosDeEquipeDaRede(rede).find((x) => x.id === c.equipe);
+  return t ? t.nome : '';
+}
+
+/** O nome da empresa, quando trabalha como empresa (vazio no resto). */
+export function nomeDaEmpresaDe(cadastro, rede) {
+  const c = cadastro && typeof cadastro === 'object' ? cadastro : {};
+  return temEmpresaNoCadastro(c, rede) ? texto(c.nomeDaEmpresa) : '';
+}
+
+/**
+ * Grava os jeitos no cadastro e deixa os campos de antes (pessoa, temEmpresa) de acordo com eles, para quem ainda lê
+ * só esses: pessoa vem de dados/rede.json (jurídica ganha de física); temEmpresa, do jeito com empresa. Sem empresa,
+ * o nome da empresa e a equipe saem. Muda e devolve o mesmo objeto.
+ * @param {object} cadastro
+ * @param {string[]} jeitos ids marcados
+ * @param {object} rede dados/rede.json
+ * @param {{nomeDaEmpresa?: string, equipe?: string}} [empresa]
+ */
+export function aplicarJeitos(cadastro, jeitos, rede, empresa = {}) {
+  const daRede = jeitosDaRede(rede);
+  const marcados = daRede.filter((j) => Array.isArray(jeitos) && jeitos.includes(j.id));
+  cadastro.jeitos = marcados.map((j) => j.id);
+  const comEmpresa = marcados.some((j) => j.empresa === true);
+  cadastro.temEmpresa = comEmpresa;
+  cadastro.pessoa = marcados.some((j) => j.pessoa === 'juridica') ? 'juridica' : 'fisica';
+  cadastro.nomeDaEmpresa = comEmpresa ? String(empresa.nomeDaEmpresa ?? cadastro.nomeDaEmpresa ?? '') : '';
+  cadastro.equipe = comEmpresa ? String(empresa.equipe ?? cadastro.equipe ?? '') : '';
+  return cadastro;
+}
+
 function validarCobranca(c, i, rede, erros) {
   const campo = `cobrancas.${i}`;
   if (!c || typeof c !== 'object') {
@@ -299,8 +420,18 @@ export function validarCadastro(cadastro, contexto = {}) {
   else if (temContato(nome)) erros.push({ campo: 'nome', texto: 'O perfil não mostra contato: tire telefone, e-mail e documento do nome.' });
 
   const ids = Array.isArray(c.profissoes) ? c.profissoes : [];
-  if (!ids.length) erros.push({ campo: 'profissoes', texto: 'Escolha pelo menos uma profissão.' });
-  else if (ids.length > LIMITES.profissoes) erros.push({ campo: 'profissoes', texto: `Escolha até ${LIMITES.profissoes} profissões.` });
+  const outra = outraProfissaoDe(c);
+  if (c.outraProfissao !== undefined && c.outraProfissao !== null && typeof c.outraProfissao !== 'string') {
+    erros.push({ campo: 'outraProfissao', texto: 'Escreva o nome da sua profissão.' });
+  } else if (outra) {
+    if (outra.length < 3) erros.push({ campo: 'outraProfissao', texto: 'Escreva o nome da sua profissão (3 letras ou mais).' });
+    else if (outra.length > LIMITES.outraProfissao) erros.push({ campo: 'outraProfissao', texto: `O nome da profissão pode ter até ${LIMITES.outraProfissao} letras.` });
+    else if (temContato(outra) || /\d{4}/.test(outra)) erros.push({ campo: 'outraProfissao', texto: 'O perfil não mostra contato: tire telefone, e-mail e documento daqui.' });
+    else if (!/\p{L}{2}/u.test(outra)) erros.push({ campo: 'outraProfissao', texto: 'Escreva o nome da sua profissão com letras.' });
+  }
+  const quantas = ids.length + (outra ? 1 : 0);
+  if (!quantas) erros.push({ campo: 'profissoes', texto: 'Escolha pelo menos uma profissão ou escreva a sua.' });
+  else if (quantas > LIMITES.profissoes) erros.push({ campo: 'profissoes', texto: `Escolha até ${LIMITES.profissoes} profissões.` });
   else if (ids.some((id) => !lista.some((p) => p.id === id))) erros.push({ campo: 'profissoes', texto: 'Escolha a profissão na lista.' });
   else if (new Set(ids).size !== ids.length) erros.push({ campo: 'profissoes', texto: 'A mesma profissão foi escolhida duas vezes.' });
 
@@ -339,15 +470,32 @@ export function validarCadastro(cadastro, contexto = {}) {
   else if (new Set(cidades.map(normalizar)).size !== cidades.length) erros.push({ campo: 'cidades', texto: 'A mesma cidade foi escrita duas vezes.' });
   else if (cidades.some((x) => temContato(x) || /\d{4}/.test(x))) erros.push({ campo: 'cidades', texto: 'O perfil não mostra contato: tire telefone, e-mail e documento das cidades.' });
 
-  if (!PESSOAS.includes(c.pessoa)) erros.push({ campo: 'pessoa', texto: 'Escolha se trabalha como pessoa física ou jurídica.' });
-  if (typeof c.temEmpresa !== 'boolean') erros.push({ campo: 'temEmpresa', texto: 'Diga se tem empresa.' });
-  else if (c.temEmpresa) {
+  const conferirEmpresa = () => {
     const empresa = texto(c.nomeDaEmpresa);
     if (!empresa) erros.push({ campo: 'nomeDaEmpresa', texto: 'Escreva o nome da empresa.' });
     else if (empresa.length > LIMITES.empresa) erros.push({ campo: 'nomeDaEmpresa', texto: `O nome da empresa pode ter até ${LIMITES.empresa} letras.` });
     else if (temContato(empresa)) erros.push({ campo: 'nomeDaEmpresa', texto: 'O perfil não mostra contato: tire telefone, e-mail e documento daqui.' });
-  } else if (c.pessoa === 'juridica') {
-    erros.push({ campo: 'temEmpresa', texto: 'Pessoa jurídica tem empresa: marque "tenho empresa" e escreva o nome.' });
+  };
+  if (c.jeitos !== undefined && c.jeitos !== null) {
+    // O jeito de agora: "Como você trabalha?" (um ou mais). pessoa e temEmpresa saem dos jeitos (aplicarJeitos).
+    const jeitos = Array.isArray(c.jeitos) ? c.jeitos : null;
+    const conhecidos = jeitosDaRede(rede).map((j) => j.id);
+    if (!jeitos || !jeitos.length) erros.push({ campo: 'jeitos', texto: 'Marque como você trabalha.' });
+    else if (jeitos.some((j) => !conhecidos.includes(j))) erros.push({ campo: 'jeitos', texto: 'Marque como você trabalha na lista.' });
+    else if (new Set(jeitos).size !== jeitos.length) erros.push({ campo: 'jeitos', texto: 'O mesmo jeito foi marcado duas vezes.' });
+    if (jeitos && jeitos.some((j) => jeitosComEmpresa(rede).includes(j))) {
+      conferirEmpresa();
+      const equipe = c.equipe ?? '';
+      if (equipe !== '' && !tamanhosDeEquipeDaRede(rede).some((t) => t.id === equipe)) erros.push({ campo: 'equipe', texto: 'Escolha o tamanho da equipe na lista.' });
+    }
+  } else {
+    // Cadastro gravado antes dos jeitos: conferido como antes.
+    if (!PESSOAS.includes(c.pessoa)) erros.push({ campo: 'pessoa', texto: 'Escolha se trabalha como pessoa física ou jurídica.' });
+    if (typeof c.temEmpresa !== 'boolean') erros.push({ campo: 'temEmpresa', texto: 'Diga se tem empresa.' });
+    else if (c.temEmpresa) conferirEmpresa();
+    else if (c.pessoa === 'juridica') {
+      erros.push({ campo: 'temEmpresa', texto: 'Pessoa jurídica tem empresa: marque "tenho empresa" e escreva o nome.' });
+    }
   }
 
   const cobrancas = Array.isArray(c.cobrancas) ? c.cobrancas : [];
@@ -938,6 +1086,9 @@ export function referenciaDePrecos(cadastros, filtro = {}, contexto = {}) {
 // Palavras que não ajudam a achar ninguém ("tô", "tá" e "se" escritos sem acento e em minúsculas também).
 const VAZIAS = new Set(['de', 'da', 'do', 'das', 'dos', 'a', 'o', 'as', 'os', 'e', 'em', 'no', 'na', 'nos', 'nas', 'para', 'pra', 'pro', 'com', 'um', 'uma', 'que', 'quero', 'preciso', 'procuro', 'precisando', 'bom', 'boa', 'barato', 'barata', 'perto', 'aqui', 'meu', 'minha', 'servico', 'obra', 'casa', 'por', 'favor', 'tem', 'algum', 'alguem', 'profissional', 'ou', 'to', 'ta', 'se']);
 
+// O jeito de pedir na barra ("quero falar com", "preciso contratar"), já sem acento e no singular: não é profissão.
+const DO_PEDIDO = new Set(['falar', 'contratar', 'chamar', 'achar', 'encontrar', 'buscar', 'procurar', 'indicacao', 'indica', 'conhece', 'conhecer', 'alguem', 'gente', 'pessoa', 'ajuda', 'ajudar', 'orcamento', 'pedir', 'fazer', 'servico', 'trabalho', 'urgente', 'hoje', 'amanha', 'agora', 'onde', 'como', 'qual', 'quem', 'voce', 'voces', 'tambem', 'muito', 'mais', 'esta', 'estou', 'sabe', 'precisa', 'precisava', 'queria', 'gostaria', 'consegue', 'arrumar', 'consertar', 'trocar', 'instalar', 'colocar', 'botar', 'chamo', 'nome', 'mim', 'nossa', 'nosso', 'minha', 'meu', 'sua', 'seu', 'isso', 'esse', 'essa', 'aqui', 'ali', 'la']);
+
 /**
  * Os estados pelo nome, para a busca entender "pedreiro em Goiás" e "arquiteto em Minas" (a sigla vem de UFS, em
  * js/nucleo/modelo.js). apelidos: outros jeitos comuns de falar o estado.
@@ -1011,6 +1162,17 @@ function estadosDosTokens(tokens, usada, textoTodo) {
  *   profissão nem de estado; ufs: as siglas dos estados achados (a tela mostra o chip do estado)
  */
 export function profissoesDoTexto(texto, profissoes) {
+  const { ids, resto, ufs } = lidoDaFrase(texto, profissoes);
+  return { ids, resto, ufs };
+}
+
+/**
+ * O mesmo que profissoesDoTexto e, junto, as palavras que sobraram como escritas (sem acento, minúsculas, sem o
+ * singular simples): é o que a busca pela barra usa quando a frase não cita profissão da lista ("restaurador de
+ * vitrais"; veja textoDaBuscaPelaBarra).
+ * @returns {{ids: string[], resto: string[], ufs: string[], restoEscrito: string[]}}
+ */
+export function lidoDaFrase(texto, profissoes) {
   const tokens = tokensDe(texto);
   const usada = new Array(tokens.length).fill(false);
   const ufs = estadosDosTokens(tokens, usada, String(texto ?? ''));
@@ -1032,7 +1194,8 @@ export function profissoesDoTexto(texto, profissoes) {
       }
     }
   }
-  return { ids, resto: palavras.filter((p, i) => !usada[i] && !VAZIAS.has(p) && p.length > 1), ufs };
+  const sobra = (p, i) => !usada[i] && !VAZIAS.has(p) && p.length > 1;
+  return { ids, resto: palavras.filter(sobra), ufs, restoEscrito: tokens.map((t) => t.n).filter((_, i) => sobra(palavras[i], i)) };
 }
 
 /**
@@ -1059,14 +1222,19 @@ export function nomeCurtoDaProfissao(id, profissoes) {
  * falar com um arquiteto"): só as profissões e os estados que a frase cita, sem o resto ("preciso", "falar com"), que
  * a busca exigiria no cadastro. Sem IA, as profissões vêm das palavras da lista (profissoesDoTexto); com a IA, das
  * chaves que ela escolheu da lista fechada (já conferidas).
- * @param {{ids: string[], ufs: string[]}} lido
+ * @param {{ids: string[], ufs: string[], resto?: string[], restoEscrito?: string[]}} lido sem profissão da lista, as
+ *   palavras que sobraram (restoEscrito ou resto) entram no lugar dela, sem o jeito de pedir
  * @param {object|object[]} profissoes
  * @returns {string} por exemplo "Eletricista em Goiás"; vazio quando a frase não cita profissão nem estado
  */
 export function textoDaBuscaPelaBarra(lido, profissoes) {
   const ids = Array.isArray(lido && lido.ids) ? lido.ids : [];
   const ufs = Array.isArray(lido && lido.ufs) ? lido.ufs : [];
-  const nomes = [...new Set(ids.map((id) => nomeCurtoDaProfissao(id, profissoes)).filter(Boolean))].slice(0, 3);
+  let nomes = [...new Set(ids.map((id) => nomeCurtoDaProfissao(id, profissoes)).filter(Boolean))].slice(0, 3);
+  // Sem profissão da lista, ficam as palavras que sobraram (uma profissão escrita no cadastro, como "restaurador de
+  // vitrais"), sem o jeito de pedir ("falar com", "contratar").
+  const resto = Array.isArray(lido && lido.restoEscrito) ? lido.restoEscrito : (Array.isArray(lido && lido.resto) ? lido.resto : []);
+  if (!nomes.length) nomes = [...new Set(resto.filter((p) => typeof p === 'string' && p.length > 2 && !DO_PEDIDO.has(p) && !DO_PEDIDO.has(raiz(p))))].slice(0, 3);
   const estados = [...new Set(ufs.map(nomeDoEstado).filter(Boolean))].slice(0, 2);
   const lugar = estados.length ? `em ${estados.join(' ou ')}` : '';
   return [nomes.join(' '), lugar].filter(Boolean).join(' ').slice(0, 120);
@@ -1078,7 +1246,8 @@ function textoDoCadastro(c, lista) {
     return p ? [p.nome, ...(p.palavras || [])] : [];
   });
   const cobrancas = (Array.isArray(c.cobrancas) ? c.cobrancas : []).map((x) => (x && x.observacao) || '');
-  return new Set(palavrasDe([c.nome, c.especialidade, ...(c.cidades || []), c.uf, c.nomeDaEmpresa, ...daProfissao, ...cobrancas].filter(Boolean).join(' ')));
+  const partes = [c.nome, c.especialidade, outraProfissaoDe(c), ...(c.cidades || []), c.uf, c.nomeDaEmpresa, ...daProfissao, ...cobrancas];
+  return new Set(palavrasDe(partes.filter((x) => typeof x === 'string' && x).join(' ')));
 }
 
 /**
@@ -1087,9 +1256,12 @@ function textoDoCadastro(c, lista) {
  * que devolve as siglas achadas para a tela mostrar o chip); junto com `filtro.uf`, valem os dois.
  * Ordem estável: online primeiro, depois a avaliação (maior primeiro; sem avaliação no fim), depois o nome.
  * @param {object[]} cadastros
+ * A profissão escrita pela pessoa ("Outra profissão") entra na busca como as palavras do cadastro (sem acento, tanto
+ * faz maiúscula); se ela cita uma profissão da lista ("Soldador naval"), conta também como essa profissão.
  * @param {{texto?: string, profissao?: string, uf?: string, cidade?: string, online?: boolean, forma?: string,
- *   precoMax?: number}} filtro precoMax (centavos): com `forma`, o menor valor dessa forma de cobrar (na forma
- *   'percentual', em pontos); sem `forma`, o preço da consulta
+ *   precoMax?: number, jeito?: string}} filtro precoMax (centavos): com `forma`, o menor valor dessa forma de cobrar
+ *   (na forma 'percentual', em pontos); sem `forma`, o preço da consulta; jeito: id de comoTrabalha.jeitos
+ *   (dados/rede.json; o cadastro de antes conta pelo que tinha, veja jeitosDoCadastro)
  * @param {{profissoes: object|object[]}} contexto
  * @returns {object[]} os cadastros que passam, na ordem (os mesmos objetos)
  */
@@ -1099,8 +1271,9 @@ export function buscarProfissionais(cadastros, filtro = {}, contexto = {}) {
   const cidade = texto(filtro.cidade) ? normalizar(filtro.cidade) : '';
   const achados = (Array.isArray(cadastros) ? cadastros : []).filter((c) => {
     if (!c || c.removido) return false;
-    const profs = Array.isArray(c.profissoes) ? c.profissoes : [];
+    const profs = idsParaBusca(c, lista);
     if (filtro.profissao && !profs.includes(filtro.profissao)) return false;
+    if (filtro.jeito && !jeitosDoCadastro(c).includes(filtro.jeito)) return false;
     if (filtro.uf && c.uf !== filtro.uf) return false;
     if (cidade && !(Array.isArray(c.cidades) && c.cidades.some((x) => normalizar(x) === cidade))) return false;
     if (filtro.online === true && !(c.online === true && Number.isSafeInteger(c.precoDaConsulta))) return false;

@@ -208,3 +208,19 @@
 .prof-previa-feed { aspect-ratio: 1; }
 
 .prof-contador { margin: 0; }
+
+/* ───────── "Outra profissão" e "Como você trabalha?" ───────── */
+.prof-outra,
+.prof-empresa {
+  padding: var(--e3);
+  min-width: 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.prof-nada-achado { min-width: 0; }
+.prof-jeitos-trabalho { margin: 0; padding: 0; border: 0; min-width: 0; }
+.prof-jeitos-trabalho > legend { padding: 0; margin-bottom: var(--e1); }
+/* Nome da empresa e equipe: só com "Empresa" marcado (logo abaixo, sem outro toque). */
+.prof-cadastro:not(:has(input[data-com-empresa]:checked)) .prof-empresa { display: none; }
+.prof-perfil-jeitos { margin: 0; }

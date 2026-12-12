@@ -339,3 +339,7 @@
   object-fit: contain;
 }
 .sala-avaliar textarea { min-height: 4.5em; }
+
+/* Selos do jeito de trabalhar ("Autônomo", "MEI", "Empresa", "Consultor") no cartão da busca e no perfil. */
+.rede-jeitos { display: flex; flex-wrap: wrap; gap: var(--e1); margin: 0; }
+.rede-jeito { white-space: normal; overflow-wrap: anywhere; }

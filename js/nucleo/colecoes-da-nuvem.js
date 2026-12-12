@@ -7,7 +7,7 @@
 // leitura e de gravação por papel em servidor/sync.mjs (o teste testes/servidor/sync.test.mjs, "toda coleção aceita
 // tem regra de papel", falha sem ela). Regra pura: sem tela, sem banco, sem rede.
 
-import { COLECOES, COLECOES_DE_PESSOAS, COLECOES_DO_COFRE, COLECOES_NOVAS, COLECOES_DA_REDE } from './modelo.js';
+import { COLECOES, COLECOES_DE_PESSOAS, COLECOES_DO_COFRE, COLECOES_NOVAS, COLECOES_DA_REDE, COLECOES_DO_ENXOVAL } from './modelo.js';
 
 /** Coleções que sobem para o servidor e descem para os outros aparelhos da obra. */
 export const COLECOES_DA_NUVEM = Object.freeze([
@@ -25,6 +25,7 @@ export const FICAM_NO_APARELHO = Object.freeze({
   // papel de cada uma (servidor/sync.mjs). Estão em "O que fica para o desenvolvedor" (docs/PROGRESSO.md).
   ...Object.fromEntries(COLECOES_NOVAS.map((c) => [c, 'medida tirada da foto: fica no aparelho até o servidor ter a regra de papel dela'])),
   ...Object.fromEntries(COLECOES_DA_REDE.map((c) => [c, 'rede de profissionais (desligada por chave): cadastro, conversa e recebimentos não saem do aparelho'])),
+  ...Object.fromEntries(COLECOES_DO_ENXOVAL.map((c) => [c, 'enxoval da casa nova: quantas pessoas moram e o que compraram ficam só no aparelho e no backup'])),
 });
 
 /**

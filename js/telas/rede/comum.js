@@ -10,7 +10,10 @@ import * as permissoes from '../../permissoes.js';
 import * as rede from '../../servicos/rede.js';
 import * as tempo from '../../tempo.js';
 import { formatarReais } from '../../nucleo/dinheiro.js';
-import { perfilPublico, tijolosDaConsulta } from '../../nucleo/profissionais.js';
+import {
+  perfilPublico, tijolosDaConsulta, nomesDasProfissoesDoCadastro, outraProfissaoDe, jeitosDaRede, jeitosDoCadastro,
+  tirarContatoDoTexto, LIMITES,
+} from '../../nucleo/profissionais.js';
 import { agoraDe, ehMomento, horaDoMomento, diaDoMomento, textoDoHorario } from '../../nucleo/consultas.js';
 import { html, selo, etiqueta } from '../../ui.js';
 
@@ -141,9 +144,13 @@ export function nomeDaProfissao(id, profissoes) {
   return p ? p.nome : String(id || '');
 }
 
-/** "Pedreiro, Azulejista" a partir dos ids. */
+/** "Pedreiro, Azulejista" a partir dos ids, e no fim a profissão escrita pela pessoa ("Outra profissão"). */
 export function nomesDasProfissoes(perfil, profissoes) {
-  return (Array.isArray(perfil.profissoes) ? perfil.profissoes : []).map((id) => nomeDaProfissao(id, profissoes)).filter(Boolean).join(', ');
+  const daLista = (Array.isArray(perfil.profissoes) ? perfil.profissoes : []).map((id) => nomeDaProfissao(id, profissoes)).filter(Boolean);
+  // A profissão escrita vem da pessoa: curta e sem contato também na vitrine (a regra do cadastro já não deixa gravar).
+  const escrita = tirarContatoDoTexto(outraProfissaoDe(perfil).slice(0, LIMITES.outraProfissao));
+  const outra = escrita ? nomesDasProfissoesDoCadastro({ outraProfissao: escrita }, []) : [];
+  return [...daLista, ...outra].join(', ');
 }
 
 /** O papel na obra para o convite: o do cadastro, ou o da primeira profissão que tiver papel. */
@@ -207,6 +214,18 @@ export function textoDaNota(nota) {
 /** O selo do cadastro de exemplo (vazio no cadastro de verdade). */
 export function seloDoCadastro(perfil) {
   return perfil && perfil.exemplo ? selo('exemplo', 'cadastro de exemplo') : '';
+}
+
+/**
+ * Os selos de como ele trabalha ("Autônomo", "Empresa"...; os nomes vêm de dados/rede.json, comoTrabalha); vazio sem
+ * nenhum.
+ * @param {object} perfil
+ * @param {object} config dados/rede.json
+ */
+export function selosDoJeito(perfil, config) {
+  const daRede = jeitosDaRede(config);
+  const jeitos = jeitosDoCadastro(perfil, config).map((id) => daRede.find((j) => j.id === id)).filter(Boolean);
+  return jeitos.length ? html`${jeitos.map((j) => html`<span class="selo etiqueta etiqueta-neutro rede-jeito" data-jeito="${j.id}">${j.nome}</span>`)}` : '';
 }
 
 /** A etiqueta "online agora" (vazia quando ele não está online). */

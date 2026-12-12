@@ -438,7 +438,14 @@ export const COLECOES_DA_REDE = Object.freeze([
   'trabalhos', 'avaliacoes',
 ]);
 
-/** Todas as coleções do app: as 26 da base, as do pacote, as do cofre, as novas e as da rede. */
+/**
+ * O enxoval da casa nova (js/nucleo/enxoval.js, js/telas/vida/enxoval.js): um documento por casa (id = a casa), com as
+ * pessoas, o padrão e o que a pessoa marcou. É da pessoa, não da obra: fica no aparelho e no backup e NÃO vai na
+ * sincronização (dados.naoSincroniza), como as da rede.
+ */
+export const COLECOES_DO_ENXOVAL = Object.freeze(['enxovais']);
+
+/** Todas as coleções do app: as 26 da base, as do pacote, as do cofre, as novas, as da rede e a do enxoval. */
 export const COLECOES = Object.freeze([
   'contas', 'casas', 'obras', 'membros', 'locais', 'etapas', 'itens', 'revisoes', 'pedidos',
   'cotacoes', 'propostas', 'compras', 'fornecedores', 'fotos', 'equipe', 'combinados', 'presencas',
@@ -448,6 +455,7 @@ export const COLECOES = Object.freeze([
   ...COLECOES_DO_COFRE,
   ...COLECOES_NOVAS,
   ...COLECOES_DA_REDE,
+  ...COLECOES_DO_ENXOVAL,
 ]);
 
 /** Coleções com dados de pessoas: nesta entrega não saem do aparelho pela sincronização. */
@@ -459,7 +467,7 @@ export const COLECOES_DE_PESSOAS = Object.freeze([
  * Coleções que não pertencem a uma obra só (as do cofre são da casa; um fato pode valer para várias obras; as da rede
  * são da pessoa: um pedido de orçamento pode citar uma obra, mas não é dela).
  */
-export const COLECOES_SEM_OBRA = Object.freeze(['contas', 'casas', 'obras', 'tijolos', 'fatos', ...COLECOES_DO_COFRE, ...COLECOES_DA_REDE]);
+export const COLECOES_SEM_OBRA = Object.freeze(['contas', 'casas', 'obras', 'tijolos', 'fatos', ...COLECOES_DO_COFRE, ...COLECOES_DA_REDE, ...COLECOES_DO_ENXOVAL]);
 
 export const PERFIS = Object.freeze(['construir', 'profissional']);
 export const PLANOS = Object.freeze(['nenhum', 'inicial', 'maior']);

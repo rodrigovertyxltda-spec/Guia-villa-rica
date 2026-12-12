@@ -38,6 +38,8 @@ import { lerServicoDaFrase, servicoDaPerguntaDeCusto } from '../../nucleo/servic
 import { estiloPelaPalavra, rotaDoEstilo } from '../../nucleo/estilos.js';
 import { servicosDoModoLivre } from '../../nucleo/estimador.js';
 import { painelDaObra } from '../../nucleo/painel.js';
+import { perguntaDeEquipe, nomeDaFuncao } from '../../nucleo/equipe-prazo.js';
+import { pedirPelaBarra as pedirEquipeEPrazo } from '../equipe/prazo.js';
 import { previstoDaObra } from '../../nucleo/conteudo.js';
 import { obraUsaExemplo } from '../../nucleo/orcamento.js';
 import {
@@ -412,6 +414,23 @@ export async function entenderTexto(texto, o) {
   const c = await contextoDosGrupos();
   const { atual, todas } = c;
   const ctx = c.daObra;
+  // "quantos pedreiros preciso", "em quanto tempo termino com 2 pedreiros" (pedido do dono, 12/12/2026): a tela
+  // "Equipe e prazo" da obra, já com a pergunta (a equipe dita ou o prazo). Vem antes do pedido de profissional da rede.
+  const deEquipe = o.barra ? perguntaDeEquipe(texto) : null;
+  if (deEquipe) {
+    const resposta = await respostaDeFuncoes([{ chave: 'equipe-prazo', acao: 'abrir' }], c);
+    if (resposta) {
+      if (resposta.tipo === 'funcao') {
+        pedirEquipeEPrazo(deEquipe);
+        const equipe = Object.entries(deEquipe.equipe || {}).map(([f, n]) => nomeDaFuncao(f, n)).join(', ');
+        resposta.sub = deEquipe.modo === 'prazo'
+          ? `Em quanto tempo a obra termina${equipe ? ` com ${equipe}` : ''}.`
+          : `Quanta gente a obra pede${deEquipe.meses ? ` para terminar em ${deEquipe.meses} ${deEquipe.meses === 1 ? 'mês' : 'meses'}` : ''}.`;
+      }
+      mostrarBalao(o.barra, resposta);
+      return;
+    }
+  }
   const itens = ctx ? (await lerDaObra(ctx.obraId, ['itens'])).itens : [];
   const hoje = tempo.diaLocal();
   const [catalogo, lazer] = await Promise.all([bases.materiaisOuNada(), bases.lazerOuNada()]);

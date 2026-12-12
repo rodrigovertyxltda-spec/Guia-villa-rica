@@ -1,7 +1,9 @@
 // Cadastro de profissional, em passos curtos: um assunto por tela, "Continuar" sempre no mesmo lugar (embaixo), "Voltar"
 // sem perder o que foi digitado e rascunho guardado neste aparelho a cada passo.
-// Passos: nome · profissões (busca com sinônimo, lista por grupo, várias) · formação · registro (só quando alguma
-// profissão escolhida tem conselho; "registro informado, não conferido") · onde atende · como trabalha · como cobra
+// Passos: nome · profissões (busca com sinônimo, lista por grupo, várias, e "Outra profissão" para quem não acha a sua)
+// · como trabalha (Autônomo, MEI, Empresa, Consultor; Empresa pede o nome e, se quiser, o tamanho da equipe) · onde
+// atende · formação · registro (só quando alguma profissão escolhida tem conselho; "registro informado, não
+// conferido") · como cobra
 // (campos e a caixa "Escreva ou fale como você cobra", lida pela IA quando ligada ou pelas regras do app) · consulta
 // online (preço em reais por consulta, com a duração de dados/rede.json, Tijolos do app e a parte do profissional, agenda da semana, online agora) ·
 // fotos do trabalho (até 12, reduzidas) · aceite da referência de preços e a prévia do perfil.
@@ -17,7 +19,8 @@ import { campoComVoz, botaoDoMicrofone, linhaDaVoz } from '../voz.js';
 import { pensandoEm, linhaDePrivacidade, marcaLidoPelaIA } from '../ia-selo.js';
 import {
   cadastroVazio, NIVEIS_DE_FORMACAO, conselhosDasProfissoes, ESTADOS, LIMITES, lerCobrancaDoTexto, profissoesDoTexto,
-  TEXTO_DO_REGISTRO, LINHA_DAS_REGRAS,
+  TEXTO_DO_REGISTRO, LINHA_DAS_REGRAS, jeitosDaRede, tamanhosDeEquipeDaRede, jeitosDoCadastro, aplicarJeitos,
+  outraProfissaoDe,
 } from '../../nucleo/profissionais.js';
 import { normalizar, UFS } from '../../nucleo/modelo.js';
 import {
@@ -52,22 +55,30 @@ function rascunhoNovo(conta, existente) {
 
 function passoNome(c, erros) {
   return html`${campoComVoz({ rotulo: 'Nome com que você trabalha', nome: 'nome', valor: c.nome, maximo: LIMITES.nome, erro: erroDe(erros, 'nome') })}
-    ${campoComVoz({ rotulo: 'O que você faz, em poucas palavras (se quiser)', nome: 'especialidade', valor: c.especialidade, maximo: LIMITES.especialidade, exemplo: 'Ex.: reboco e acabamento', erro: erroDe(erros, 'especialidade') })}
+    ${campoComVoz({ rotulo: 'O que você faz, em poucas palavras (opcional)', nome: 'especialidade', valor: c.especialidade, maximo: LIMITES.especialidade, exemplo: 'Ex.: reboco e acabamento', erro: erroDe(erros, 'especialidade') })}
     <p class="mudo pequeno">O perfil não mostra telefone, e-mail nem documento.</p>`;
 }
 
 function passoProfissoes(c, erros, base) {
   const grupos = Array.isArray(base.profissoes.grupos) ? base.profissoes.grupos : [];
   const escolhidas = new Set(c.profissoes || []);
-  // A busca aceita a fala ("pedreiro e azulejista"): o filtro lê as profissões do texto (profissoesDoTexto).
+  const erroDaLista = erroDe(erros, 'profissoes');
+  // A busca aceita a fala ("pedreiro e azulejista"): o filtro lê as profissões do texto (profissoesDoTexto). Quem não
+  // acha a sua escreve em "Outra profissão" (logo abaixo da busca, à vista).
   return html`<div class="campo voz-grupo" data-voz-grupo>
       <label class="campo-rotulo" for="busca-profissao">Procure a sua profissão (escreva ou fale)</label>
       <div class="voz-entrada"><input class="entrada" id="busca-profissao" type="search" data-busca-profissao autocomplete="off" enterkeyhint="search" maxlength="60" placeholder="Ex.: pedreiro, bombeiro, arquiteta">${botaoDoMicrofone('busca-profissao')}</div>
       ${linhaDaVoz()}<p class="voz-estado" data-voz-estado role="status" aria-live="polite" hidden></p>
     </div>
     <p class="mudo pequeno" data-escolhidas>Escolha uma ou mais, até ${LIMITES.profissoes}.</p>
-    ${erroDe(erros, 'profissoes') ? html`<p class="campo-erro" data-erro-profissoes>${erroDe(erros, 'profissoes')}</p>` : ''}
-    <p class="mudo" data-nada-achado hidden>Nada com esse nome. Tente outra palavra.</p>
+    ${erroDaLista ? html`<p class="campo-erro" data-erro-profissoes>${erroDaLista}</p>` : ''}
+    <div class="pilha-p prof-nada-achado" data-nada-achado hidden>
+      <p class="mudo">Não está na lista. Escreva a sua profissão em "Outra profissão".</p>
+      ${botao({ rotulo: 'Usar o que escrevi', acao: 'usar-busca', tipo: 'secundario', icone: 'lapis' })}
+    </div>
+    <div class="prof-outra" data-outra-profissao>
+      ${campoComVoz({ rotulo: 'Outra profissão (se não achar na lista)', nome: 'outraProfissao', valor: outraProfissaoDe(c), maximo: LIMITES.outraProfissao, exemplo: 'Ex.: restaurador de fachada', erro: erroDe(erros, 'outraProfissao') })}
+    </div>
     ${grupos.map((g) => html`<fieldset class="prof-grupo" data-grupo="${g}">
       <legend>${g}</legend>
       <div class="prof-opcoes">${base.lista.filter((p) => p.grupo === g).map((p) => html`<label class="campo campo-marca prof-opcao" data-profissao="${p.id}" data-busca="${normalizar([p.nome, ...(p.palavras || [])].join(' '))}"><input type="checkbox" name="prof-${p.id}"${escolhidas.has(p.id) ? html` checked` : ''}><span>${p.nome}</span></label>`)}</div>
@@ -77,7 +88,7 @@ function passoProfissoes(c, erros, base) {
 function passoFormacao(c, erros) {
   const formacao = c.formacao || {};
   return html`${campo({ tipo: 'select', rotulo: 'Nível de formação', nome: 'nivel', valor: formacao.nivel || '', opcoes: [{ valor: '', rotulo: 'Escolha' }, ...NIVEIS_DE_FORMACAO.map((n) => ({ valor: n, rotulo: primeiraMaiuscula(n) }))], erro: erroDe(erros, 'formacao.nivel') })}
-    ${campoComVoz({ rotulo: 'Curso (se tiver)', nome: 'curso', valor: formacao.curso, maximo: LIMITES.curso, exemplo: 'Ex.: técnico em edificações', erro: erroDe(erros, 'formacao.curso') })}`;
+    ${campoComVoz({ rotulo: 'Curso (opcional)', nome: 'curso', valor: formacao.curso, maximo: LIMITES.curso, exemplo: 'Ex.: técnico em edificações', erro: erroDe(erros, 'formacao.curso') })}`;
 }
 
 function passoRegistro(c, erros, base) {
@@ -85,7 +96,7 @@ function passoRegistro(c, erros, base) {
   const r = c.registro || {};
   return html`${nota({ tipo: 'info', texto: `O app não confere registro. No perfil, ele aparece como "${TEXTO_DO_REGISTRO}".` })}
     ${campo({ tipo: 'select', rotulo: 'Conselho', nome: 'conselho', valor: r.conselho || permitidos[0] || '', opcoes: permitidos.map((x) => ({ valor: x, rotulo: x })), erro: erroDe(erros, 'registro.conselho') })}
-    ${campo({ rotulo: 'Número do registro', nome: 'numero', valor: r.numero, maximo: LIMITES.registro, dica: 'Se não quiser informar agora, deixe em branco.', erro: erroDe(erros, 'registro.numero') || erroDe(erros, 'registro') })}
+    ${campo({ rotulo: 'Número do registro (opcional)', nome: 'numero', valor: r.numero, maximo: LIMITES.registro, dica: 'Se não quiser informar agora, deixe em branco.', erro: erroDe(erros, 'registro.numero') || erroDe(erros, 'registro') })}
     ${campo({ tipo: 'select', rotulo: 'Estado do registro', nome: 'ufDoRegistro', valor: r.uf || c.uf || '', opcoes: [{ valor: '', rotulo: 'Escolha' }, ...UFS.map((uf) => ({ valor: uf, rotulo: uf }))], erro: erroDe(erros, 'registro.uf') })}`;
 }
 
@@ -94,11 +105,21 @@ function passoOnde(c, erros) {
     ${campoComVoz({ tipo: 'textarea', rotulo: 'Cidades que você atende', nome: 'cidades', valor: (c.cidades || []).join(', '), linhas: 2, maximo: LIMITES.cidades * (LIMITES.cidade + 2), dica: `Separe por vírgula. Até ${LIMITES.cidades} cidades.`, erro: erroDe(erros, 'cidades') })}`;
 }
 
-function passoComo(c, erros) {
-  return html`${campo({ tipo: 'select', rotulo: 'Você trabalha como', nome: 'pessoa', valor: c.pessoa || 'fisica', opcoes: [{ valor: 'fisica', rotulo: 'Pessoa física (por conta própria)' }, { valor: 'juridica', rotulo: 'Pessoa jurídica (empresa)' }], erro: erroDe(erros, 'pessoa') })}
-    ${campo({ tipo: 'checkbox', rotulo: 'Tenho empresa', nome: 'temEmpresa', marcado: c.temEmpresa === true })}
-    ${erroDe(erros, 'temEmpresa') ? html`<p class="campo-erro">${erroDe(erros, 'temEmpresa')}</p>` : ''}
-    ${campo({ rotulo: 'Nome da empresa (se tiver)', nome: 'nomeDaEmpresa', valor: c.nomeDaEmpresa, maximo: LIMITES.empresa, erro: erroDe(erros, 'nomeDaEmpresa') })}`;
+function passoComo(c, erros, base) {
+  const jeitos = new Set(jeitosDoCadastro(c, base.rede));
+  const daRede = jeitosDaRede(base.rede);
+  const comEmpresa = daRede.filter((j) => j.empresa === true).map((j) => j.id);
+  // Com "Empresa" marcado, aparecem logo abaixo o nome da empresa e o tamanho da equipe (css/profissional.css, pelo
+  // :has do "Empresa" marcado; nada fica atrás de outro toque).
+  return html`<fieldset class="prof-jeitos-trabalho pilha-p" data-jeitos>
+      <legend class="campo-rotulo">Marque um ou mais</legend>
+      ${erroDe(erros, 'jeitos') ? html`<p class="campo-erro" data-erro-jeitos>${erroDe(erros, 'jeitos')}</p>` : ''}
+      <div class="prof-opcoes">${daRede.map((j) => html`<label class="campo campo-marca prof-opcao" data-jeito="${j.id}"><input type="checkbox" name="jeito-${j.id}"${j.empresa === true ? html` data-com-empresa` : ''}${jeitos.has(j.id) ? html` checked` : ''}><span>${j.nome}</span></label>`)}</div>
+    </fieldset>
+    ${comEmpresa.length ? html`<div class="prof-empresa pilha-p" data-empresa>
+      ${campo({ rotulo: 'Nome da empresa', nome: 'nomeDaEmpresa', valor: c.nomeDaEmpresa, maximo: LIMITES.empresa, erro: erroDe(erros, 'nomeDaEmpresa') || erroDe(erros, 'temEmpresa') })}
+      ${campo({ tipo: 'select', rotulo: 'Tamanho da equipe (opcional)', nome: 'equipe', valor: c.equipe || '', opcoes: [{ valor: '', rotulo: 'Não dizer' }, ...tamanhosDeEquipeDaRede(base.rede).map((t) => ({ valor: t.id, rotulo: t.nome }))], erro: erroDe(erros, 'equipe') })}
+    </div>` : ''}`;
 }
 
 function linhaDeCobranca(i, cob, rede, erros, total) {
@@ -116,7 +137,7 @@ function linhaDeCobranca(i, cob, rede, erros, total) {
     </div>
     ${pct ? '' : campo({ tipo: 'checkbox', rotulo: 'É a partir deste valor (pode ser mais)', nome: `apartir-${i}`, marcado: Boolean(cob && cob.aCombinar !== true && cob.valorMin != null && cob.valorMax == null) })}
     ${campo({ tipo: 'checkbox', rotulo: 'A combinar (depende do serviço)', nome: `combinar-${i}`, marcado: Boolean(cob && cob.aCombinar === true) })}
-    ${campo({ rotulo: 'Observação (se quiser)', nome: `obs-${i}`, valor: cob && cob.observacao, maximo: LIMITES.observacao, exemplo: 'Ex.: reboco, só mão de obra', erro: erroDe(erros, `${pre}.observacao`) })}
+    ${campo({ rotulo: 'Observação (opcional)', nome: `obs-${i}`, valor: cob && cob.observacao, maximo: LIMITES.observacao, exemplo: 'Ex.: reboco, só mão de obra', erro: erroDe(erros, `${pre}.observacao`) })}
     ${total > 1 ? botao({ rotulo: 'Tirar este jeito', acao: 'tirar-linha', tipo: 'texto', icone: 'lixeira', dados: { i } }) : ''}
   </fieldset>`;
 }
@@ -230,6 +251,7 @@ function lerPasso(r, valores, base) {
       return [];
     case 'profissoes': {
       c.profissoes = base.lista.filter((p) => valores[`prof-${p.id}`] === true).map((p) => p.id);
+      c.outraProfissao = typeof valores.outraProfissao === 'string' ? valores.outraProfissao.replace(/\s+/g, ' ').trim() : outraProfissaoDe(c);
       const permitidos = conselhosDasProfissoes(c.profissoes, base.lista);
       if (!permitidos.length) c.registro = null;
       else if (c.registro && !permitidos.includes(c.registro.conselho)) c.registro = { ...c.registro, conselho: permitidos[0] };
@@ -246,9 +268,10 @@ function lerPasso(r, valores, base) {
       c.cidades = lerCidades(valores.cidades);
       return [];
     case 'como':
-      c.pessoa = valores.pessoa || 'fisica';
-      c.temEmpresa = valores.temEmpresa === true;
-      c.nomeDaEmpresa = valores.nomeDaEmpresa || '';
+      aplicarJeitos(c, jeitosDaRede(base.rede).map((j) => j.id).filter((id) => valores[`jeito-${id}`] === true), base.rede, {
+        nomeDaEmpresa: valores.nomeDaEmpresa || '',
+        equipe: valores.equipe || '',
+      });
       return [];
     case 'cobranca': {
       r.textoDaCobranca = typeof valores.textoDaCobranca === 'string' ? valores.textoDaCobranca : r.textoDaCobranca;
@@ -317,7 +340,7 @@ export async function renderCadastro(ctx) {
     else if (r.passo === 'formacao') corpo = passoFormacao(c, erros);
     else if (r.passo === 'registro') corpo = passoRegistro(c, erros, base);
     else if (r.passo === 'onde') corpo = passoOnde(c, erros);
-    else if (r.passo === 'como') corpo = passoComo(c, erros);
+    else if (r.passo === 'como') corpo = passoComo(c, erros, base);
     else if (r.passo === 'cobranca') corpo = passoCobranca(c, erros, base, r, estadoDaIA.ligada === true);
     else if (r.passo === 'consulta') corpo = passoConsulta(c, erros, base);
     else if (r.passo === 'portfolio') corpo = passoPortfolio(c, erros, urls);
@@ -375,12 +398,14 @@ export async function renderCadastro(ctx) {
         if (nada) nada.hidden = visiveis > 0;
       };
       ouvir(busca, 'input', filtrar);
+      const outra = raiz.querySelector('input[name="outraProfissao"]');
       const contar = () => {
-        const n = raiz.querySelectorAll('[data-profissao] input:checked').length;
+        const n = raiz.querySelectorAll('[data-profissao] input:checked').length + (outra && outra.value.trim() ? 1 : 0);
         const el = raiz.querySelector('[data-escolhidas]');
         if (el) el.textContent = n ? `${n} escolhida${n > 1 ? 's' : ''} (até ${LIMITES.profissoes}).` : `Escolha uma ou mais, até ${LIMITES.profissoes}.`;
       };
       ouvir(raiz.querySelector('[data-form-passo]'), 'change', contar);
+      ouvir(outra, 'input', contar);
       contar();
     }
     if (r.passo === 'consulta') {
@@ -466,6 +491,15 @@ export async function renderCadastro(ctx) {
       erros = [];
       apagarRascunho(conta.id);
       await desenhar({ rolar: true });
+    },
+    // "Não está na lista": o que a pessoa procurou vira a "Outra profissão" (ela confere antes de continuar).
+    'usar-busca': () => {
+      const busca = ctx.raiz.querySelector('[data-busca-profissao]');
+      const outra = ctx.raiz.querySelector('input[name="outraProfissao"]');
+      if (!busca || !outra) return;
+      outra.value = busca.value.replace(/\s+/g, ' ').trim().slice(0, LIMITES.outraProfissao);
+      outra.dispatchEvent(new Event('input', { bubbles: true }));
+      focar(outra);
     },
     'mais-linha': async (el) => {
       guardarTela(el);

@@ -14,7 +14,9 @@ import * as rede from '../../servicos/rede.js';
 import * as tempo from '../../tempo.js';
 import { NOME } from '../../marca.js';
 import { novoConvite } from '../../servicos/auth.js';
-import { textoDaCobranca, textoDoRegistro, nomeDoEstado, NIVEIS_DE_FORMACAO, tirarContatoDoTexto } from '../../nucleo/profissionais.js';
+import {
+  textoDaCobranca, textoDoRegistro, nomeDoEstado, NIVEIS_DE_FORMACAO, tirarContatoDoTexto, nomeDaEmpresaDe, textoDaEquipe,
+} from '../../nucleo/profissionais.js';
 import { nomeDoPadrao, PADROES_DA_CALCULADORA } from '../../nucleo/calculadora.js';
 import { nomeDoPapel } from '../../nucleo/papeis.js';
 import { html, botao, nota, selo, vazio, aviso, folha, secao, confirmar, acaoPrincipal, dataCurta } from '../../ui.js';
@@ -25,7 +27,7 @@ import { registroDoHistorico, rotaDaPessoa, rotaDoConvite } from '../pessoas/com
 import { pedirConsulta, pedidoDepoisDaCompra } from './consultas.js';
 import {
   COLECOES, ROTA_DA_BUSCA, garantirEstilo, lerBase, lerCadastro, cadastrosDoAparelho, publico, nomesDasProfissoes,
-  papelDoCadastro, textoDaConsulta, tijolosDoPerfil, textoDaNota, seloDoCadastro, etiquetaOnline,
+  papelDoCadastro, textoDaConsulta, tijolosDoPerfil, textoDaNota, seloDoCadastro, etiquetaOnline, selosDoJeito,
   rotaDoPerfil, rotaDoOrcamento, rotaDoMarcar, rotaDoTrabalho, reaisCurtos, linhaDeSimulacao,
 } from './comum.js';
 
@@ -353,6 +355,9 @@ export async function renderPerfil(ctx, id) {
     trabalhosDe(cadastro), avaliacoesDe(cadastro.id), referencias(perfil, base.config, proprios), nomesDosTipos(),
   ]);
   const formacao = formacaoDe(perfil);
+  const equipe = textoDaEquipe(perfil, base.config);
+  const nomeDaEmpresa = tirarContatoDoTexto(texto(nomeDaEmpresaDe(perfil, base.config), 80));
+  const empresa = [nomeDaEmpresa, equipe ? `equipe: ${equipe.toLocaleLowerCase('pt-BR')}` : ''].filter(Boolean).join(' · ');
   const registro = textoDoRegistro(perfil.registro);
   const lugar = textoDoLugar(perfil);
   const cobrancas = (Array.isArray(perfil.cobrancas) ? perfil.cobrancas : []).filter(Boolean);
@@ -367,7 +372,9 @@ export async function renderPerfil(ctx, id) {
   ctx.mostrar(html`<div class="pilha rede" data-perfil="${perfil.id}">
     <section class="cartao rede-perfil-topo">
       <div class="rede-cartao-topo"><h2 class="rede-cartao-nome">${perfil.nome || 'Profissional'}</h2><span class="selos">${etiquetaOnline(perfil)}${seloDoCadastro(perfil)}</span></div>
-      <p>${nomesDasProfissoes(perfil, base.profissoes)}</p>
+      <p data-profissoes-do-perfil>${nomesDasProfissoes(perfil, base.profissoes)}</p>
+      ${selosDoJeito(perfil, base.config) ? html`<p class="selos rede-jeitos" data-jeitos-do-perfil>${selosDoJeito(perfil, base.config)}</p>` : ''}
+      ${empresa ? html`<p class="mudo" data-empresa-do-perfil>${empresa}</p>` : ''}
       ${perfil.especialidade ? html`<p class="mudo">${perfil.especialidade}</p>` : ''}
       ${textoDaNota(notaMedia) ? html`<p class="rede-nota"><span aria-hidden="true">★</span> ${textoDaNota(notaMedia)} <span class="mudo">· ${quantas === 1 ? '1 avaliação' : `${quantas} avaliações`}</span></p>` : html`<p class="mudo">Sem avaliação ainda.</p>`}
       ${perfil.exemplo ? linhaDeSimulacao('Cadastro de exemplo, sem telefone: as respostas dele são simuladas.') : ''}

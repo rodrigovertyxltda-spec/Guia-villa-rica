@@ -2,6 +2,7 @@
 
 import { renderFim, renderArquivo } from './fim.js';
 import { renderNovaObraNaCasa } from './nova.js';
+import { renderEnxoval } from './enxoval.js';
 
 const ativa = (ctx) => Boolean(ctx && ctx.obra && ctx.obra.situacao !== 'fechada');
 const fechada = (ctx) => Boolean(ctx && ctx.obra && ctx.obra.situacao === 'fechada');
@@ -22,6 +23,14 @@ export const rotas = [
     exemplo: 'obra',
     menu: { rotulo: 'Arquivo da obra', sub: 'Planilha final, garantias e o que ainda vale no arquivo', icone: 'gaveteiro', ordem: 5, se: (ctx) => fechada(ctx) },
     render: (ctx) => renderArquivo(ctx),
+  },
+  {
+    // O enxoval da casa nova (js/telas/vida/enxoval.js): só o titular, com a obra aberta ou no arquivo. Preço de exemplo.
+    padrao: /^obra-([a-z0-9]+)-enxoval$/,
+    titulo: 'Enxoval da casa',
+    simulado: false,
+    exemplo: true,
+    render: (ctx) => renderEnxoval(ctx),
   },
   {
     padrao: /^casa-([a-z0-9]+)-nova-obra$/,

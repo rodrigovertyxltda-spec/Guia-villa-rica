@@ -47,6 +47,21 @@
     "soTijolosPagos": true,
     "diasParaMarcar": 30
   },
+  "comoTrabalha": {
+    "observacao": "\"Como você trabalha?\" no cadastro do profissional: pode marcar mais de um; cada um vira um selo no perfil e no cartão da busca, e a busca filtra por ele. pessoa: o que o cadastro grava em pessoa (física ou jurídica) para quem ainda lê só esse campo; o de jurídica ganha de física. empresa: pede o nome da empresa e, se a pessoa quiser, o tamanho da equipe. Decisão tomada na construção, em 12/12/2026; o dono pode mudar.",
+    "jeitos": [
+      { "id": "autonomo", "nome": "Autônomo", "pessoa": "fisica" },
+      { "id": "mei", "nome": "MEI", "pessoa": "juridica" },
+      { "id": "empresa", "nome": "Empresa", "pessoa": "juridica", "empresa": true },
+      { "id": "consultor", "nome": "Consultor", "pessoa": "fisica" }
+    ],
+    "equipe": [
+      { "id": "so-eu", "nome": "Só eu" },
+      { "id": "2-5", "nome": "2 a 5 pessoas" },
+      { "id": "6-20", "nome": "6 a 20 pessoas" },
+      { "id": "mais-20", "nome": "Mais de 20 pessoas" }
+    ]
+  },
   "pedidoDeOrcamento": {
     "custo": 0,
     "observacao": "decisão tomada na construção; o dono pode mudar. Responder pedido de orçamento é grátis por enquanto, para encher a rede. Custo em Tijolos do app."

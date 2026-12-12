@@ -36,6 +36,7 @@ import {
 } from './obra/medidas.js';
 import { cartaoEstimadoConfirmado, rotaDaRevisao, tituloDaRevisao } from './revisoes/comum.js';
 import { lerEquipe, folhaDaObra, fimDoPeriodo, rotaDaRemessa } from './equipe/comum.js';
+import { resumoDaEquipeEPrazo, cartaoDaEquipeEPrazo } from './equipe/prazo.js';
 import { cartaoDoFechamento } from './fechamento/aviso.js';
 import { cartaoDoMaterialDoMes } from './fiscal/material.js';
 import { cartoesDeLembrete } from './documentos/lembretes.js';
@@ -659,6 +660,8 @@ async function renderResumo(ctx) {
   const { obra } = ctx;
   const [r, aguardando, icones] = await Promise.all([obras.resumoDaObra(obra), blocoAguardando(ctx), iconesDaObra(ctx)]);
   const avisos = await avisosDoResumo(ctx, r);
+  // Equipe e prazo (pedido do dono, 12/12/2026): com a equipe típica, em quanto tempo a obra termina. Só quantidades.
+  const equipeEPrazo = obra.pacote === true ? null : await resumoDaEquipeEPrazo(obra, r.etapas).catch(() => null);
   // O mesmo orçamento da aba Orçamento, com os dois preços (docs/precos-oficiais.md, "Como ligar no orçamento").
   const o = r.orcamento;
   if (r.atualizandoReferencia) {
@@ -802,6 +805,7 @@ async function renderResumo(ctx) {
       ${plantasDaObra}
       ${r.temEstrutural && !doPacote ? nota({ tipo: 'alerta', titulo: 'Fundação e estrutura:', texto: `${AVISO_ESTRUTURAL}. Aqui o app dá só quantidade global para orçamento.` }) : ''}
       ${daObra}
+      ${cartaoDaEquipeEPrazo(obra.id, equipeEPrazo)}
       ${doPacote ? cartaoSobreAObra(obra) : ''}
       ${numeros}`}`);
   // Imagem da obra que não veio (sem internet e nunca vista): fica o quadro vazio, sem pedido e sem erro no console.

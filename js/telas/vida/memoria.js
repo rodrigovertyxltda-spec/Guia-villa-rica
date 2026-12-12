@@ -14,6 +14,7 @@ import { garantiasDaCasa, listaDeGarantias, abrirFolhaDeGarantia } from './garan
 import { tipoDoArquivo } from '../revisoes/acoes.js';
 import { rotaDaRevisao, nomeDaDisciplina } from '../revisoes/comum.js';
 import { nomeDaRevisao } from '../../nucleo/revisoes.js';
+import { rotaDoEnxoval } from './enxoval.js';
 
 const COMPRA_SEM_NOTA = ['sem-nota', 'nota-outro-nome'];
 const PROJETOS_ABERTOS = 12;
@@ -120,6 +121,8 @@ export async function memoriaDaCasa(ctx, casa, obrasVistas) {
   // Obra nova na mesma casa: só para o titular (de verdade, fora do "ver como")
   const contaId = ctx.conta ? ctx.conta.id : null;
   const podeNova = !sessao.emVerComo() && obrasVistas.some((o) => o.titular === contaId);
+  // O enxoval da casa nova: só para o titular (fora do "ver como"), pela obra dele mais nova nesta casa.
+  const obraDoEnxoval = sessao.emVerComo() ? null : [...obrasVistas].reverse().find((o) => o.titular === contaId) || null;
 
   ctx.acoes({
     'anexar-garantia-casa': () => abrirFolhaDeGarantia({ obras: paraGarantia, casaId: casa.id, aoGuardar: () => ctx.atualizar() }),
@@ -166,6 +169,8 @@ export async function memoriaDaCasa(ctx, casa, obrasVistas) {
     <p class="mudo">O que fica da casa depois das obras: projetos finais, fotos de canos e fios, notas e garantias.</p>
     ${podeNova ? html`<div data-nova-obra-na-casa-botao>${botao({ rotulo: 'Nova obra nesta casa', href: `#casa-${casa.id}-nova-obra`, tipo: 'secundario', icone: 'mais', largo: true })}
       <p class="mudo pequeno">Reforma, ampliação ou adaptação: nasce com o endereço, os locais e os dados de nota da casa.</p></div>` : ''}
+    ${obraDoEnxoval ? html`<div data-enxoval-da-casa-botao>${botao({ rotulo: 'Enxoval da casa', href: `#${rotaDoEnxoval(obraDoEnxoval.id)}`, tipo: 'secundario', icone: 'camaArrumada', largo: true })}
+      <p class="mudo pequeno">O que comprar para a casa nova, pelas pessoas que vão morar nela.</p></div>` : ''}
     <div data-memoria="projetos">${secao('Projetos finais', projetos.length ? blocoDeProjetos : html`<p class="mudo">Nenhum projeto guardado.</p>`)}</div>
     <div data-memoria="embutidos">${secao('Fotos de canos e fios', blocoDeFotos)}</div>
     ${comNotas.length ? html`<div data-memoria="notas">${secao('Notas', html`${notas.length ? lista(linhasDeNota) : html`<p class="mudo">Nenhuma nota anexada.</p>`}${semNota ? html`<p class="mudo pequeno" data-compras-sem-nota>${semNota === 1 ? '1 compra ainda sem nota.' : `${semNota} compras ainda sem nota.`}</p>` : ''}`)}</div>` : ''}

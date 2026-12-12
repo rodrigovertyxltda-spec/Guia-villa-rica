@@ -170,7 +170,8 @@ async function telaDeQuemGere(ctx, obraId, base) {
     : vazio({ icone: 'turma', titulo: 'Ninguém na equipe ainda', texto: ctx.pode('cadastrarEquipe') ? 'Cadastre o primeiro: leva um minuto. Depois é só marcar quem veio, e o app faz a conta do pagamento.' : 'Quem toca a obra cadastra as pessoas da equipe.', pequeno: true, acoes: ctx.pode('cadastrarEquipe') ? botao({ rotulo: 'Cadastrar pessoa', href: `#${rota(ctx, 'equipe', 'cadastrar')}`, icone: 'mais' }) : botao({ rotulo: 'Voltar para a obra', href: `#obra-${ctx.obraId}`, tipo: 'secundario' }) })}
       ${ctx.pode('cadastrarEquipe') && (base.ativos.length || removidasComValor.length) ? botao({ rotulo: 'Cadastrar pessoa', href: `#${rota(ctx, 'equipe', 'cadastrar')}`, icone: 'mais', largo: true, tipo: veFolha ? 'secundario' : 'primario' }) : ''}
     </div>`, undefined, 'turma')}
-    ${veFolha ? botao({ rotulo: 'Pagamentos feitos', href: `#${rota(ctx, 'equipe', 'pagamentos')}`, tipo: 'texto', icone: 'envelope', largo: true }) : ''}`);
+    ${veFolha ? botao({ rotulo: 'Pagamentos feitos', href: `#${rota(ctx, 'equipe', 'pagamentos')}`, tipo: 'texto', icone: 'envelope', largo: true }) : ''}
+    ${botao({ rotulo: 'Quanta gente a obra pede (equipe e prazo)', href: `#${rota(ctx, 'equipe', 'prazo')}`, tipo: 'texto', icone: 'ampulheta', largo: true, dados: { caminho: 'equipe-prazo' } })}`);
 
   ctx.acoes({
     presenca: async (el) => {

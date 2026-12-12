@@ -215,3 +215,43 @@
   border-radius: var(--raio-m);
   border: 1px solid var(--linha);
 }
+
+/* Equipe e prazo: os campos de cada função em duas colunas, quem entra e sai, e o pico da equipe. */
+.equipe-prazo-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem .75rem;
+}
+.equipe-prazo-campos .campo { min-width: 0; }
+.equipe-prazo-campos .campo-rotulo { overflow-wrap: anywhere; }
+.equipe-prazo-pico,
+.equipe-prazo-funcoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .5rem;
+}
+.equipe-prazo-pico {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+.equipe-prazo-pico li { overflow-wrap: anywhere; }
+.equipe-prazo-pico strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.equipe-prazo-funcao {
+  padding: .65rem .8rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+}
+.equipe-prazo-funcao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+}
+.equipe-prazo-funcao-topo strong { overflow-wrap: anywhere; }
+.equipe-prazo-funcao p { margin: .2rem 0 0; }
+.equipe-prazo-funcao .botao { margin-top: .25rem; }

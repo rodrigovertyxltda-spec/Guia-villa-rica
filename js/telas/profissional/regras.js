@@ -10,7 +10,7 @@ import { normalizar, PADROES, UFS } from '../../nucleo/modelo.js';
 import { paraCentavos, formatarValor } from '../../nucleo/dinheiro.js';
 import {
   validarCadastro, conselhosDasProfissoes, temContato, perfilPublico, textoDaCobranca, textoDoRegistro, nomeDoEstado,
-  LIMITES, tijolosDaConsulta,
+  LIMITES, tijolosDaConsulta, nomesDasProfissoesDoCadastro, nomeDaEmpresaDe, selosDosJeitos, textoDaEquipe,
 } from '../../nucleo/profissionais.js';
 import { SITUACOES_FINAIS, ehMomento, minutosEntre, podeEntrar, somarMinutos } from '../../nucleo/consultas.js';
 import { dividir, divisaoValida } from '../../nucleo/recebimentos.js';
@@ -43,31 +43,35 @@ export const TEXTOS = Object.freeze({
 
 // ───────────────────────── passos do cadastro ─────────────────────────
 
-/** Todos os passos, na ordem. O de registro só aparece quando alguma profissão escolhida tem conselho. */
-export const PASSOS = Object.freeze(['nome', 'profissoes', 'formacao', 'registro', 'onde', 'como', 'cobranca', 'consulta', 'portfolio', 'aceite']);
+/**
+ * Todos os passos, na ordem natural da conversa: quem é, o que faz, como trabalha, onde atende, a formação (e o
+ * registro, só quando alguma profissão escolhida tem conselho), como cobra, e o que é opcional no fim (consulta online
+ * e fotos) antes de conferir e gravar.
+ */
+export const PASSOS = Object.freeze(['nome', 'profissoes', 'como', 'onde', 'formacao', 'registro', 'cobranca', 'consulta', 'portfolio', 'aceite']);
 
 /** Título de cada passo (uma pergunta por tela). */
 export const TITULOS_DOS_PASSOS = Object.freeze({
   nome: 'Seu nome no perfil',
-  profissoes: 'O que você faz',
+  profissoes: 'O que você faz?',
   formacao: 'Sua formação',
   registro: 'Registro no conselho',
-  onde: 'Onde você atende',
-  como: 'Como você trabalha',
-  cobranca: 'Como você cobra',
-  consulta: 'Consulta online',
-  portfolio: 'Fotos do seu trabalho',
+  onde: 'Onde você atende?',
+  como: 'Como você trabalha?',
+  cobranca: 'Como você cobra?',
+  consulta: 'Consulta online (opcional)',
+  portfolio: 'Fotos do seu trabalho (opcional)',
   aceite: 'Confira e grave',
 });
 
 /** Campos de validarCadastro que cada passo mostra (prefixo: 'cobrancas' pega 'cobrancas.0.valorMin'). */
 const CAMPOS_DO_PASSO = Object.freeze({
   nome: ['nome', 'especialidade'],
-  profissoes: ['profissoes'],
+  profissoes: ['profissoes', 'outraProfissao'],
   formacao: ['formacao'],
   registro: ['registro'],
   onde: ['uf', 'cidades'],
-  como: ['pessoa', 'temEmpresa', 'nomeDaEmpresa'],
+  como: ['jeitos', 'equipe', 'pessoa', 'temEmpresa', 'nomeDaEmpresa'],
   cobranca: ['cobrancas'],
   consulta: ['precoDaConsulta', 'online', 'agenda'],
   portfolio: ['portfolio'],
@@ -255,13 +259,13 @@ export function lerCobrancas(valores, linhas, rede) {
  * @param {object} cadastro
  * @param {{profissoes: object, rede: object, valorDoTijolo?: number}} contexto
  * @returns {{nome: string, profissoes: string[], especialidade: string, registro: string, lugar: string,
- *   empresa: string, cobrancas: string[], consulta: {preco: number, tijolos: number|null}|null, online: boolean,
- *   fotos: number}}
+ *   empresa: string, equipe: string, jeitos: string[], cobrancas: string[], consulta: {preco: number, tijolos:
+ *   number|null}|null, online: boolean, fotos: number}} profissoes: as da lista e a escrita pela pessoa; jeitos: os
+ *   selos ("Autônomo", "MEI", "Empresa", "Consultor")
  */
 export function perfilParaMostrar(cadastro, contexto) {
   const p = perfilPublico(cadastro || {});
-  const lista = Array.isArray(contexto.profissoes) ? contexto.profissoes : ((contexto.profissoes && contexto.profissoes.profissoes) || []);
-  const nomes = (Array.isArray(p.profissoes) ? p.profissoes : []).map((id) => (lista.find((x) => x.id === id) || {}).nome).filter(Boolean);
+  const nomes = nomesDasProfissoesDoCadastro(p, contexto.profissoes);
   const cidades = Array.isArray(p.cidades) ? p.cidades.filter(Boolean) : [];
   const estado = UFS.includes(p.uf) ? nomeDoEstado(p.uf) : '';
   const preco = Number.isSafeInteger(p.precoDaConsulta) ? p.precoDaConsulta : null;
@@ -271,7 +275,9 @@ export function perfilParaMostrar(cadastro, contexto) {
     especialidade: texto(p.especialidade),
     registro: textoDoRegistro(p.registro),
     lugar: [cidades.join(', '), estado].filter(Boolean).join(' · '),
-    empresa: p.temEmpresa ? texto(p.nomeDaEmpresa) : '',
+    empresa: texto(nomeDaEmpresaDe(p, contexto.rede)),
+    equipe: textoDaEquipe(p, contexto.rede),
+    jeitos: selosDosJeitos(p, contexto.rede),
     cobrancas: (Array.isArray(p.cobrancas) ? p.cobrancas : []).map((c) => [textoDaCobranca(c, contexto.rede), texto(c && c.observacao)].filter(Boolean).join(' · ')).filter(Boolean),
     consulta: preco === null ? null : {
       preco,
