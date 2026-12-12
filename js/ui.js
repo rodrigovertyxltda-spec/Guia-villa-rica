@@ -885,6 +885,7 @@ export function lista(itens) {
       : '';
     let comeco = '';
     if (typeof i.avatar === 'string') comeco = avatar(i.avatar, i.avatarGrupo);
+    else if (i.imagem) comeco = html`<img class="lista-icone lista-imagem" src="${i.imagem}" alt="" width="44" height="44">`;
     else if (i.icone) comeco = html`<span class="lista-icone azulejo g-${familiaDoIcone(i.icone)}">${icone(i.icone)}</span>`;
     const dentro = html`${comeco}
       <span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">${i.titulo}</span>${i.sub ? html`<span class="lista-sub">${i.sub}</span>` : ''}</span>

@@ -11,9 +11,22 @@ import {
   ROTAS, base, preco, recadoDaDemonstracao, etiquetaDaSituacao, linhaDoTempo, itensDoPedido, contasDoPedido, rotaDoRecebido,
   formularioDoAjuste, quantidadesDoAjuste, TEXTO_DO_MOTIVO,
 } from './comum.js';
+import { cabecaDoPainel, lojaDoPainelSeLigado, linhaDoPedidoNoPainel, acaoDoPasso } from './painel.js';
+
+// O filtro do estoque (busca e categoria) fica entre um desenho e outro da tela.
+let filtroDoEstoque = { texto: '', grupo: '' };
 
 function contaDe(ctx) {
   return ctx.conta ? ctx.conta.id : null;
+}
+
+// Quem está na tela: no modo painel do lojista (#painel-loja), a loja piloto (dona de mentira, só neste aparelho);
+// fora dele, a conta e a loja que ela cadastrou.
+async function quem(ctx) {
+  const doPainel = await lojaDoPainelSeLigado();
+  if (doPainel) return { conta: servico.DONO_DO_PAINEL, minha: doPainel, painel: true };
+  const conta = contaDe(ctx);
+  return { conta, minha: conta ? servico.minhaLoja(conta) : null, painel: false };
 }
 
 function semConta() {
@@ -104,16 +117,26 @@ export async function renderCadastro(ctx) {
 
 /** 'sou-loja-estoque' */
 export async function renderEstoque(ctx) {
-  const conta = contaDe(ctx);
+  const { conta, minha, painel } = await quem(ctx);
   if (!conta) return semConta();
   const { config, valor } = await base();
-  const minha = servico.minhaLoja(conta);
   if (!minha) return semLoja();
   let foto = null;
   const itens = minha.itens || [];
   const reais = (c) => (c / 100).toFixed(2).replace('.', ',');
+  // Os grupos do filtro: as seções da loja (loja piloto) ou as categorias do app.
+  const secoes = Array.isArray(minha.secoes) && minha.secoes.length ? minha.secoes : null;
+  const grupoDe = (i) => (secoes ? i.secao : i.categoria) || '';
+  const grupos = (secoes || regras.CATEGORIAS).filter((g) => itens.some((i) => grupoDe(i) === g.id));
+  const nomeDoGrupo = (i) => ((secoes || []).find((g) => g.id === i.secao) || {}).nome || regras.nomeDaCategoria(i.categoria);
   ctx.mostrar(html`<div class="pilha loja" data-estoque="${itens.length}">
+    ${painel ? cabecaDoPainel(minha, 'estoque') : ''}
     ${recadoDaDemonstracao(config)}
+    ${itens.length > 1 ? html`<div class="loja-filtro-do-estoque" data-filtro-do-estoque>
+      ${campo({ nome: 'busca-estoque', rotulo: 'Procurar no estoque', valor: filtroDoEstoque.texto, exemplo: 'cimento, tinta, fio…' })}
+      ${campo({ nome: 'grupo-estoque', rotulo: 'Categoria', tipo: 'select', valor: filtroDoEstoque.grupo, opcoes: [{ valor: '', rotulo: 'Todas' }, ...grupos.map((g) => ({ valor: g.id, rotulo: g.nome }))] })}
+      <p class="mudo pequeno" data-contagem-do-estoque aria-live="polite"></p>
+    </div>` : ''}
     ${botao({ rotulo: 'Colar uma lista de produtos', href: `#${ROTAS.importar}`, tipo: 'secundario', icone: 'copiar', largo: true, dados: { 'colar-lista': '' } })}
     <details class="recolhe">
       <summary>Pôr um produto</summary>
@@ -131,8 +154,8 @@ export async function renderEstoque(ctx) {
         ${botao({ rotulo: 'Pôr no estoque', envia: true, tipo: 'secundario', largo: true })}
       </form>
     </details>
-    ${itens.length ? html`<ul class="loja-estoque">${itens.map((i) => html`<li class="loja-item-do-estoque" data-item-do-estoque="${i.id}">
-      <p><strong>${i.nome}</strong> <span class="mudo pequeno">${i.unidade} · ${regras.nomeDaCategoria(i.categoria)} · ${preco(i.preco, valor)}</span>${i.acabou ? html` <span data-acabou>${' '}acabou</span>` : ''}</p>
+    ${itens.length ? html`<ul class="loja-estoque">${itens.map((i) => html`<li class="loja-item-do-estoque${i.desligado ? ' loja-item-desligado' : ''}" data-item-do-estoque="${i.id}" data-busca="${regras.normalizarTexto(i.nome)}" data-grupo="${grupoDe(i)}">
+      <p><strong>${i.nome}</strong> <span class="mudo pequeno">${i.unidade} · ${nomeDoGrupo(i)} · ${preco(i.preco, valor)}</span>${i.acabou ? html` <span data-acabou>${' '}acabou</span>` : ''}${i.desligado ? html` <span class="loja-fora" data-fora-da-vitrine>fora da vitrine</span>` : ''}${!i.acabou && regras.estoqueBaixo(i) ? html` <span class="loja-baixo" data-estoque-baixo-item>estoque baixo</span>` : ''}</p>
       <form class="lado loja-edicao-rapida" data-acao="mudar-item" data-item="${i.id}" novalidate>
         ${campo({ nome: 'preco', rotulo: 'Preço (R$)', modo: 'decimal', valor: reais(i.preco) })}
         ${campo({ nome: 'quantidade', rotulo: 'Estoque', tipo: 'number', modo: 'decimal', valor: String(i.quantidade) })}
@@ -140,11 +163,39 @@ export async function renderEstoque(ctx) {
       </form>
       <div class="lado">
         ${botao({ rotulo: i.acabou ? 'Voltou ao estoque' : 'Acabou', acao: 'acabou', tipo: 'texto', dados: { item: i.id, acabou: i.acabou ? 'nao' : 'sim' } })}
+        ${botao({ rotulo: i.desligado ? 'Pôr na vitrine' : 'Tirar da vitrine', acao: 'vitrine', tipo: 'texto', dados: { item: i.id, ligar: i.desligado ? 'sim' : 'nao' } })}
         ${botao({ rotulo: 'Tirar', acao: 'tirar', tipo: 'texto', icone: 'lixeira', dados: { item: i.id } })}
       </div>
     </li>`)}</ul>` : nota({ tipo: 'info', texto: 'Nenhum produto ainda. Cole a lista ou ponha um por um.' })}
   </div>`);
+  // Busca e categoria: escondem as linhas na hora, sem desenhar de novo (e ficam para o próximo desenho).
+  const filtrar = () => {
+    const busca = ctx.raiz.querySelector('input[name="busca-estoque"]');
+    const grupo = ctx.raiz.querySelector('select[name="grupo-estoque"]');
+    if (!busca || !grupo) return;
+    filtroDoEstoque = { texto: busca.value, grupo: grupo.value };
+    const palavras = regras.normalizarTexto(busca.value).split(' ').filter(Boolean);
+    let vistos = 0;
+    for (const li of ctx.raiz.querySelectorAll('[data-item-do-estoque]')) {
+      const mostra = (!grupo.value || li.dataset.grupo === grupo.value) && palavras.every((p) => li.dataset.busca.includes(p));
+      li.hidden = !mostra;
+      if (mostra) vistos += 1;
+    }
+    const contagem = ctx.raiz.querySelector('[data-contagem-do-estoque]');
+    if (contagem) contagem.textContent = vistos === itens.length ? `${itens.length} produto(s)` : `${vistos} de ${itens.length} produto(s)`;
+  };
+  const busca = ctx.raiz.querySelector('input[name="busca-estoque"]');
+  if (busca) {
+    busca.addEventListener('input', filtrar);
+    ctx.raiz.querySelector('select[name="grupo-estoque"]').addEventListener('change', filtrar);
+    filtrar();
+  }
   ctx.acoes({
+    vitrine: (el) => {
+      servico.ligarItem(conta, el.dataset.item, el.dataset.ligar === 'sim');
+      aviso(el.dataset.ligar === 'sim' ? 'O produto voltou para a vitrine.' : 'Tirado da vitrine: o cliente não vê, o estoque guarda.', { tipo: 'ok' });
+      ctx.atualizar();
+    },
     foto: async () => {
       const arquivo = await escolherArquivo({ aceita: 'image/*' });
       if (!arquivo) return;
@@ -186,12 +237,13 @@ export async function renderEstoque(ctx) {
 
 /** 'sou-loja-importar': colar a lista do estoque. */
 export async function renderImportar(ctx) {
-  const conta = contaDe(ctx);
+  const { conta, minha, painel } = await quem(ctx);
   if (!conta) return semConta();
   const { config, valor } = await base();
-  if (!servico.minhaLoja(conta)) return semLoja();
+  if (!minha) return semLoja();
   let lidos = null;
   ctx.mostrar(html`<div class="pilha loja" data-importar-estoque>
+    ${painel ? cabecaDoPainel(minha, 'estoque') : ''}
     ${recadoDaDemonstracao(config)}
     <p class="mudo">Uma linha por produto: <strong>nome; unidade; preço; quantidade</strong>. Dá para pôr a categoria no fim.</p>
     <p class="mudo pequeno">Ex.: cimento 50kg; saco; 38,90; 120</p>
@@ -223,12 +275,23 @@ export async function renderImportar(ctx) {
 
 /** 'sou-loja-pedidos': os pedidos recebidos. */
 export async function renderRecebidos(ctx) {
-  const conta = contaDe(ctx);
+  const { conta, minha, painel } = await quem(ctx);
   if (!conta) return semConta();
   const { config, valor } = await base();
-  const minha = servico.minhaLoja(conta);
   if (!minha) return semLoja();
   const pedidos = servico.pedidosDaLoja(minha.id);
+  if (painel) {
+    // No painel: os pedidos com a situação e o botão do próximo passo, os que esperam a loja primeiro.
+    const ordem = { novo: 0, ajustado: 0, confirmado: 1, separando: 2, saiu: 3, pronto: 3, entregue: 4 };
+    const emOrdem = [...pedidos].sort((a, b) => (ordem[a.situacao] ?? 9) - (ordem[b.situacao] ?? 9));
+    ctx.mostrar(html`<div class="pilha loja painel" data-pedidos-recebidos="${pedidos.length}">
+      ${cabecaDoPainel(minha, 'pedidos')}
+      ${recadoDaDemonstracao(config)}
+      ${pedidos.length ? html`<ul class="painel-pedidos">${emOrdem.map((p) => linhaDoPedidoNoPainel(p, valor))}</ul>` : html`<p class="mudo">Nenhum pedido ainda.</p>`}
+    </div>`);
+    ctx.acoes({ passo: acaoDoPasso(ctx) });
+    return undefined;
+  }
   return html`<div class="pilha loja" data-pedidos-recebidos="${pedidos.length}">
     ${recadoDaDemonstracao(config)}
     ${pedidos.length ? lista(pedidos.map((p) => ({
@@ -244,15 +307,15 @@ export async function renderRecebidos(ctx) {
 
 /** 'sou-loja-pedido-<id>': um pedido recebido, com as ações da loja. */
 export async function renderRecebido(ctx, id) {
-  const conta = contaDe(ctx);
+  const { conta, minha, painel } = await quem(ctx);
   if (!conta) return semConta();
   const { config, valor } = await base();
-  const minha = servico.minhaLoja(conta);
   const pedido = servico.pedido(id);
   if (!minha || !pedido || pedido.loja !== minha.id) return vazio({ icone: 'caixaComEtiqueta', titulo: 'Pedido não encontrado', acoes: botao({ rotulo: 'Pedidos recebidos', href: `#${ROTAS.recebidos}` }) });
   const acoes = regras.acoesPossiveis(pedido, 'loja');
   const repasse = regras.repasseDoPedido(pedido, config);
   ctx.mostrar(html`<div class="pilha loja" data-pedido-recebido="${pedido.id}">
+    ${painel ? cabecaDoPainel(minha, 'pedidos') : ''}
     ${recadoDaDemonstracao(config)}
     <p>${etiquetaDaSituacao(pedido)}</p>
     ${pedido.problema && pedido.problema.situacao === 'aberto' ? nota({ tipo: 'alerta', titulo: 'O cliente avisou um problema.', texto: pedido.problema.texto }) : ''}
@@ -287,13 +350,13 @@ export async function renderRecebido(ctx, id) {
 
 /** 'sou-loja-repasses' */
 export async function renderRepasses(ctx) {
-  const conta = contaDe(ctx);
+  const { conta, minha, painel } = await quem(ctx);
   if (!conta) return semConta();
   const { config, valor } = await base();
-  const minha = servico.minhaLoja(conta);
   if (!minha) return semLoja();
   const r = await servico.repasses(minha.id);
   return html`<div class="pilha loja" data-repasses>
+    ${painel ? cabecaDoPainel(minha, 'repasses') : ''}
     ${recadoDaDemonstracao(config)}
     <p class="mudo pequeno">${config.textos && config.textos.dinheiro}</p>
     <div class="pilha-p loja-contas">

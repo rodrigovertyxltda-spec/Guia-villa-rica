@@ -27,6 +27,7 @@
 
 import { arredondar, vezes, formatarReais, paraCentavos } from './dinheiro.js';
 import { separarSaldo, movimento } from './tijolos.js';
+import { somarDias } from './datas.js';
 
 /** O que a loja vende (o cadastro escolhe uma ou mais). Eletrodoméstico é só uma categoria a mais. */
 export const CATEGORIAS = Object.freeze([
@@ -488,6 +489,67 @@ export function extratoDeRepasses(pedidos, config) {
     comissao: soma(['aguardando', 'liberado', 'retido'], 'comissao'),
     liberado: soma(['liberado'], 'aReceber'),
     aguardando: soma(['aguardando', 'retido'], 'aReceber'),
+  };
+}
+
+// ───────────────────────── o painel do lojista ─────────────────────────
+
+/** Sem mínimo escolhido pela loja, o estoque fica baixo abaixo disto. */
+export const MINIMO_PADRAO = 5;
+
+/** O item está abaixo do mínimo? (Fora da vitrine não conta.) */
+export function estoqueBaixo(item) {
+  if (!item || item.desligado === true) return false;
+  const minimo = Number.isFinite(item.minimo) ? item.minimo : MINIMO_PADRAO;
+  return !(Number(item.quantidade) >= minimo);
+}
+
+/** O próximo dia útil depois de `dia` (sábado e domingo pulam): o dia do repasse na demonstração. */
+export function proximoDiaUtil(dia) {
+  let d = somarDias(dia, 1);
+  while ([0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay())) d = somarDias(d, 1);
+  return d;
+}
+
+const SEM_VENDA = Object.freeze(['recusado', 'cancelado']);
+
+/**
+ * Os números do painel do lojista, a partir dos pedidos da loja e do estoque.
+ * @param {object[]} pedidos os pedidos desta loja
+ * @param {object[]} itens o estoque
+ * @param {object} config dados/loja.json
+ * @param {{hoje: string, diaDe: (instante: string) => string}} o
+ */
+export function resumoDoPainel(pedidos, itens, config, { hoje, diaDe }) {
+  const conta = (sits) => pedidos.filter((p) => sits.includes(p.situacao)).length;
+  const vendidos = pedidos.filter((p) => !SEM_VENDA.includes(p.situacao));
+  const dias = [];
+  for (let k = 6; k >= 0; k -= 1) {
+    const dia = somarDias(hoje, -k);
+    const doDia = vendidos.filter((p) => diaDe(p.criadoEm) === dia);
+    dias.push({ dia, total: doDia.reduce((t, p) => t + totalDoPedido(p), 0), pedidos: doDia.length });
+  }
+  const porProduto = new Map();
+  for (const p of vendidos) {
+    for (const l of p.itens || []) {
+      const chave = l.item || `${normalizarTexto(l.nome)}|${l.unidade}`;
+      const atual = porProduto.get(chave) || { item: l.item || null, nome: l.nome, unidade: l.unidade, quantidade: 0, valor: 0 };
+      atual.quantidade = Math.round((atual.quantidade + Number(l.quantidade || 0)) * 100) / 100;
+      atual.valor += totalDaLinha(l.preco, l.quantidade);
+      porProduto.set(chave, atual);
+    }
+  }
+  const repasse = extratoDeRepasses(pedidos, config);
+  return {
+    novos: conta(['novo', 'ajustado']),
+    aSeparar: conta(['confirmado', 'separando']),
+    saindo: conta(['saiu', 'pronto']),
+    dias,
+    vendasDaSemana: dias.reduce((t, d) => t + d.total, 0),
+    pedidosDaSemana: dias.reduce((t, d) => t + d.pedidos, 0),
+    maisVendidos: [...porProduto.values()].sort((a, b) => b.valor - a.valor || b.quantidade - a.quantidade).slice(0, 5),
+    estoqueBaixo: (itens || []).filter(estoqueBaixo).sort((a, b) => (a.quantidade || 0) - (b.quantidade || 0)),
+    repasse: { liberado: repasse.liberado, aguardando: repasse.aguardando, dia: proximoDiaUtil(hoje) },
   };
 }
 

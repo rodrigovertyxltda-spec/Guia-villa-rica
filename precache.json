@@ -1,5 +1,5 @@
 {
-  "versao": "3e8770c45614",
+  "versao": "69fc1a2e7703",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -239,6 +239,7 @@
     "js/telas/loja/cliente.js",
     "js/telas/loja/comum.js",
     "js/telas/loja/lojista.js",
+    "js/telas/loja/painel.js",
     "js/telas/loja.js",
     "js/telas/mais.js",
     "js/telas/mensagens.js",
@@ -407,6 +408,11 @@
     "img/estilos/portugues.svg",
     "img/estilos/rustico-madeira.svg",
     "img/estilos/toscano.svg",
-    "img/estilos/tropical-moderno.svg"
+    "img/estilos/tropical-moderno.svg",
+    "img/loja/constrular-capa.jpg",
+    "img/loja/constrular-interior.jpg",
+    "img/loja/constrular-logo.png",
+    "img/loja/constrular-metais.jpg",
+    "img/loja/constrular-tintas.jpg"
   ]
 }

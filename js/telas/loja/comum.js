@@ -19,6 +19,7 @@ export const ROTAS = Object.freeze({
 });
 
 export const rotaDaLoja = (id) => `loja-ver-${id}`;
+export const rotaDoProduto = (loja, item) => `loja-produto-${loja}-${item}`;
 export const rotaDoPedido = (id) => `loja-pedido-${id}`;
 export const rotaDoRecebido = (id) => `sou-loja-pedido-${id}`;
 export const rotaDaLista = (obraId, fonte) => `loja-lista-${obraId}-${fonte}`;
@@ -53,6 +54,11 @@ export function seloDaDemonstracao() {
 
 export function seloDeExemplo() {
   return selo('exemplo', 'exemplo');
+}
+
+/** A etiqueta discreta da loja piloto (a primeira loja de verdade, em teste), ao lado do selo de exemplo. */
+export function seloDePiloto(loja) {
+  return loja && loja.piloto ? html`<span data-loja-piloto-selo>${etiqueta('Loja piloto')}</span>` : '';
 }
 
 const TONS = Object.freeze({ novo: 'alerta', ajustado: 'alerta', recebido: 'ok', entregue: 'ok', recusado: 'perigo', cancelado: 'perigo' });
@@ -125,3 +131,35 @@ export const TEXTO_DO_MOTIVO = Object.freeze({
   chave: 'Abra o carrinho de novo.',
   pedido: 'Pedido não encontrado.',
 });
+
+// ───────────────────────── a marca da loja (logo, capa, fotos) ─────────────────────────
+// A loja piloto (a Constrular, que autorizou a logo e as fotos): quando a loja tem logo e capa, a página dela abre com a fachada, a logo e as
+// cores da marca (css/loja.css, [data-marca]).
+
+/** A logo pequena da loja (ou nada). */
+export function logoDaLoja(loja, classe = 'loja-logo-mini') {
+  return loja && loja.logo ? html`<img class="${classe}" src="${loja.logo}" alt="Logo da ${loja.nome}">` : '';
+}
+
+/** O alto da página da loja: a capa (foto da fachada), a logo, o nome, a cidade e a rede social. */
+export function vitrineDaLoja(loja) {
+  if (!loja || !(loja.capa || loja.logo)) return '';
+  return html`<section class="loja-vitrine" data-marca="${loja.id}" data-vitrine>
+    ${loja.capa ? html`<img class="loja-capa" src="${loja.capa}" alt="A fachada da ${loja.nome}">` : ''}
+    <div class="loja-vitrine-faixa">
+      ${logoDaLoja(loja, 'loja-logo')}
+      <div class="loja-vitrine-texto">
+        <h2>${loja.nome}</h2>
+        <p>${loja.cidade}${loja.uf ? ` - ${loja.uf}` : ''}</p>
+        ${loja.instagram ? html`<p class="loja-rede">Instagram: ${loja.instagram}</p>` : ''}
+      </div>
+    </div>
+  </section>`;
+}
+
+/** As outras fotos da loja ("Conheça a loja"). */
+export function fotosDaLoja(loja) {
+  const fotos = (loja && loja.fotos) || [];
+  if (!fotos.length) return '';
+  return html`<div class="loja-fotos" data-fotos-da-loja>${fotos.map((f) => html`<figure class="loja-foto"><img src="${f.src}" alt="${f.texto || ''}" loading="lazy"><figcaption class="mudo pequeno">${f.texto || ''}</figcaption></figure>`)}</div>`;
+}

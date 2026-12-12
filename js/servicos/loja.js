@@ -1,5 +1,6 @@
 // Serviço Loja: o "provedor" da Loja do app NESTA VERSÃO, que é só DEMONSTRAÇÃO.
-// Nenhum dinheiro passa pelo app: o Pix é de mentira, o saldo é de demonstração e as lojas de exemplo são inventadas.
+// Nenhum dinheiro passa pelo app: o Pix é de mentira, o saldo é de demonstração e as lojas de exemplo são inventadas,
+// menos a loja piloto (a Constrular, de Luziânia - GO, que autorizou a logo e as fotos), com estoque e preços de exemplo.
 // Com dinheiro de verdade, o saldo que vira compra de terceiro, a divisão para a loja e a comissão ficam com um
 // PROVEDOR DE PAGAMENTO AUTORIZADO, no servidor (contrato em docs/loja-servidor.md). Esta casca tem as mesmas operações
 // do contrato (lojas, carrinho, fechar com chave de idempotência, agir no pedido, repasses), para a tela não mudar
@@ -64,7 +65,7 @@ function vazio() {
 function ler() {
   const e = dados.local.ler(CHAVE);
   if (!e || typeof e !== 'object' || e.versao !== VERSAO) return vazio();
-  return { lojas: Array.isArray(e.lojas) ? e.lojas : [], pedidos: Array.isArray(e.pedidos) ? e.pedidos : [], contas: e.contas && typeof e.contas === 'object' ? e.contas : {}, versao: VERSAO };
+  return { lojas: Array.isArray(e.lojas) ? e.lojas : [], pedidos: Array.isArray(e.pedidos) ? e.pedidos : [], contas: e.contas && typeof e.contas === 'object' ? e.contas : {}, painel: e.painel && typeof e.painel === 'object' ? e.painel : null, versao: VERSAO };
 }
 
 function gravar(estado) {
@@ -119,19 +120,33 @@ function anotarNoExtrato(c, linha) {
 
 // ───────────────────────── lojas e estoque ─────────────────────────
 
+// O que o cliente vê do estoque: sem os itens que a loja desligou ("fora da vitrine").
+function itensParaCliente(itens, lojaId) {
+  return (itens || []).filter((i) => i.desligado !== true).map((i) => ({ ...i, loja: lojaId, acabou: i.acabou === true || !(i.quantidade > 0) }));
+}
+
+// As lojas de exemplo como o cliente vê: a loja piloto, quando o painel do lojista (#painel-loja) já abriu neste
+// aparelho, mostra o estoque que o painel mexeu (a cópia guardada, com "origem" = id da loja de exemplo).
+async function exemplosParaCliente(estado) {
+  const exemplos = await lojasDeExemplo();
+  const copias = new Map(estado.lojas.filter((l) => l.origem).map((l) => [l.origem, l]));
+  return exemplos.map((l) => ({ ...l, itens: itensParaCliente(copias.has(l.id) ? copias.get(l.id).itens : l.itens, l.id) }));
+}
+
 /** Todas as lojas que atendem a cidade: as de exemplo e as cadastradas neste aparelho, com o estoque. */
 export async function lojas({ cidade, uf } = {}) {
-  const exemplos = await lojasDeExemplo();
-  const minhas = ler().lojas.map((l) => ({ ...l, exemplo: false, itens: (l.itens || []).map((i) => ({ ...i, loja: l.id })) }));
+  const estado = ler();
+  const exemplos = await exemplosParaCliente(estado);
+  const minhas = estado.lojas.filter((l) => !l.origem).map((l) => ({ ...l, exemplo: false, itens: itensParaCliente(l.itens, l.id) }));
   return regras.lojasDaCidade([...minhas, ...exemplos], { cidade, uf });
 }
 
 /** Uma loja (exemplo ou deste aparelho), com o estoque, ou null. */
 export async function loja(id) {
-  const exemplos = await lojasDeExemplo();
-  const minha = ler().lojas.find((l) => l.id === id);
-  if (minha) return { ...minha, exemplo: false, itens: (minha.itens || []).map((i) => ({ ...i, loja: minha.id })) };
-  return exemplos.find((l) => l.id === id) || null;
+  const estado = ler();
+  const minha = estado.lojas.find((l) => l.id === id && !l.origem);
+  if (minha) return { ...minha, exemplo: false, itens: itensParaCliente(minha.itens, minha.id) };
+  return (await exemplosParaCliente(estado)).find((l) => l.id === id) || null;
 }
 
 /** A loja cadastrada por esta conta neste aparelho (ou null). */
@@ -187,9 +202,15 @@ export function mudarItem(conta, itemId, mudancas) {
       erro = r.erros[0];
       return i;
     }
-    return { ...r.item, id: i.id, acabou: mudancas.acabou !== undefined ? mudancas.acabou === true : r.item.acabou };
+    // O que a validação não conhece (seção, mínimo, fora da vitrine, origem do preço) continua no item.
+    return { ...i, ...r.item, id: i.id, acabou: mudancas.acabou !== undefined ? mudancas.acabou === true : r.item.acabou };
   }));
   return erro ? { ok: false, erro } : { ok: true, erro: null };
+}
+
+/** Liga ou desliga o item na vitrine (desligado: a loja guarda o item, o cliente não vê). */
+export function ligarItem(conta, itemId, ligado) {
+  mudarEstoque(conta, (atuais) => atuais.map((i) => (i.id === itemId ? { ...i, desligado: !ligado } : i)));
 }
 
 /** Tira um item do estoque. */
@@ -410,4 +431,131 @@ export async function agir(pedidoId, acao, o) {
 /** O extrato de repasses da loja (demonstração). */
 export async function repasses(lojaId) {
   return regras.extratoDeRepasses(pedidosDaLoja(lojaId), await configuracao());
+}
+
+// ───────────────────────── o painel do lojista (link #painel-loja) ─────────────────────────
+// Pedido do dono (12/12/2026): um link só do lojista, para a loja piloto ver o lado dela. Quem abre o painel "é" a loja
+// piloto neste aparelho: na primeira vez, o estoque dela é copiado para cá (para mexer em preço, quantidade e vitrine)
+// e entram uns pedidos de exemplo, em situações variadas, espalhados pelos últimos 7 dias do relógio do app.
+
+/** A conta (de mentira) que é dona da loja piloto no painel, só neste aparelho. */
+export const DONO_DO_PAINEL = 'painelpiloto';
+
+const CLIENTE_DE_EXEMPLO = 'clientedeexemplo';
+
+// [dias atrás, horas atrás no dia, situação, entrega|retirada, [[item, quantidade], ...]]
+const PEDIDOS_DO_PAINEL = Object.freeze([
+  [0, 1, 'novo', 'entrega', [['c01', 20], ['c02', 2], ['c05', 500]]],
+  [0, 3, 'novo', 'retirada', [['c33', 1], ['c35', 1]]],
+  [1, 2, 'novo', 'entrega', [['c21', 2], ['c23', 6], ['c24', 12], ['c25', 8]]],
+  [1, 5, 'confirmado', 'entrega', [['c29', 2], ['c31', 3], ['c32', 1]]],
+  [2, 1, 'confirmado', 'retirada', [['c41', 2], ['c45', 2], ['c47', 4]]],
+  [2, 4, 'separando', 'entrega', [['c38', 30], ['c12', 12], ['c41', 6]]],
+  [3, 2, 'saiu', 'entrega', [['c01', 40], ['c03', 3], ['c08', 25]]],
+  [4, 3, 'recebido', 'entrega', [['c13', 10], ['c14', 4], ['c15', 15], ['c17', 1]]],
+  [5, 2, 'recebido', 'entrega', [['c01', 30], ['c02', 3], ['c06', 400]]],
+  [6, 4, 'recebido', 'retirada', [['c42', 300], ['c43', 20]]],
+  [6, 6, 'cancelado', 'entrega', [['c48', 1]]],
+]);
+
+const CAMINHO = Object.freeze({
+  novo: [],
+  confirmado: ['confirmado'],
+  separando: ['confirmado', 'separando'],
+  saiu: ['confirmado', 'separando', 'saiu'],
+  recebido: ['confirmado', 'separando', 'saiu', 'entregue', 'recebido'],
+  cancelado: ['cancelado'],
+});
+
+function pedidosDeExemploDoPainel(lojaPiloto, config, valor) {
+  const agoraMs = tempo.milissegundos();
+  const porId = new Map((lojaPiloto.itens || []).map((i) => [i.id, i]));
+  return PEDIDOS_DO_PAINEL.map(([dias, horas, situacao, tipo, linhas], n) => {
+    const quando = (k) => new Date(agoraMs - (dias * 24 + horas) * 3600000 + k * 40 * 60000).toISOString();
+    const chave = `painelexemplo${String(n + 1).padStart(2, '0')}`;
+    const itens = linhas.map(([id, q]) => porId.get(id)).filter(Boolean).map((i, k) => ({
+      item: i.id, nome: i.nome, unidade: i.unidade, categoria: i.categoria, preco: i.preco,
+      quantidade: linhas[k][1], quantidadePedida: linhas[k][1], garantia: '', itemDaObra: null,
+    }));
+    const contas = regras.contasDoPedido(itens, lojaPiloto, tipo);
+    const tijolos = Math.min(300, Math.floor(contas.total / valor));
+    const pedido = {
+      id: regras.idDoPedido(chave, lojaPiloto.id),
+      chave,
+      conta: CLIENTE_DE_EXEMPLO,
+      obra: null,
+      loja: lojaPiloto.id,
+      lojaNome: lojaPiloto.nome,
+      lojaExemplo: true,
+      itens,
+      frete: contas.frete,
+      prazoDias: lojaPiloto.prazoDias,
+      entrega: { tipo, endereco: tipo === 'entrega' ? 'Endereço de exemplo' : '' },
+      total: contas.total,
+      pagamento: { tijolos, valorTijolos: tijolos * valor, pix: contas.total - tijolos * valor, valorDoTijolo: valor, provedor: 'demonstracao' },
+      estornos: situacao === 'cancelado' ? [{ id: '1', tijolos, pix: contas.total - tijolos * valor, valor: contas.total, motivo: 'cancelar', em: quando(1) }] : [],
+      situacao,
+      linha: [
+        { situacao: 'novo', em: quando(0), quem: 'cliente', texto: 'Pedido feito e pago (demonstração)' },
+        ...CAMINHO[situacao].map((s, k) => ({ situacao: s, em: quando(k + 1), quem: ['recebido', 'cancelado'].includes(s) ? 'cliente' : 'loja', texto: regras.NOMES_DAS_SITUACOES[s] })),
+      ],
+      comissao: { percentual: config.comissaoPercentual },
+      problema: null,
+      demonstracao: true,
+      exemploDoPainel: true,
+      criadoEm: quando(0),
+    };
+    if (situacao === 'recebido') pedido.brinde = regras.brindeDaCompra(config);
+    return pedido;
+  });
+}
+
+/**
+ * A loja piloto como a loja do painel, neste aparelho: na primeira vez, copia o estoque e põe os pedidos de exemplo.
+ * @returns {Promise<object|null>}
+ */
+export async function lojaDoPainel() {
+  const [exemplos, config, valor] = await Promise.all([lojasDeExemplo(), configuracao(), valorDoTijolo()]);
+  const piloto = exemplos.find((l) => l.piloto === true);
+  if (!piloto) return null;
+  const estado = ler();
+  let copia = estado.lojas.find((l) => l.dono === DONO_DO_PAINEL);
+  let mudou = false;
+  if (!copia) {
+    copia = { ...piloto, dono: DONO_DO_PAINEL, origem: piloto.id, itens: (piloto.itens || []).map(({ loja: _loja, ...i }) => i) };
+    estado.lojas.push(copia);
+    mudou = true;
+  }
+  if (!estado.painel || !estado.painel.pedidosDeExemplo) {
+    estado.pedidos.push(...pedidosDeExemploDoPainel(copia, config, valor).filter((p) => !estado.pedidos.some((x) => x.id === p.id)));
+    estado.painel = { ...(estado.painel || {}), pedidosDeExemplo: tempo.agora() };
+    mudou = true;
+  }
+  if (mudou) gravar(estado);
+  return copia;
+}
+
+/**
+ * Os números do painel: pedidos por situação, vendas dos últimos 7 dias (por dia), mais vendidos, estoque baixo e o
+ * repasse a receber. Vendas = pedidos que não foram recusados nem cancelados, pelo dia em que o pedido foi feito.
+ */
+export async function resumoDoPainel(lojaId) {
+  const config = await configuracao();
+  const atual = ler();
+  const pedidos = atual.pedidos.filter((p) => p.loja === lojaId);
+  const minha = atual.lojas.find((l) => l.id === lojaId && l.dono === DONO_DO_PAINEL) || atual.lojas.find((l) => l.id === lojaId) || null;
+  return regras.resumoDoPainel(pedidos, minha ? minha.itens || [] : [], config, { hoje: tempo.diaLocal(), diaDe: (i) => tempo.diaLocal(i) });
+}
+
+// A marca do modo painel (a mesma chave local que js/app.js grava ao abrir "#painel-loja").
+const CHAVE_DO_PAINEL = 'loja-painel';
+
+/** O modo "painel do lojista" está ligado neste aparelho? */
+export function painelLigado() {
+  return dados.local.ler(CHAVE_DO_PAINEL) === 'sim';
+}
+
+/** "Sair do painel": desliga o modo (o teste da loja continua ligado; os dados da demonstração ficam). */
+export function sairDoPainel() {
+  dados.local.apagar(CHAVE_DO_PAINEL);
 }

@@ -139,8 +139,26 @@ export function testeDaLojaLigado() {
 /** Liga ou desliga o teste da loja neste aparelho (só a marca; os dados da demonstração saem por js/servicos/loja.js). */
 export function marcarTesteDaLoja(ligado) {
   if (ligado) dados.local.gravar(CHAVE_DO_TESTE_DA_LOJA, 'sim');
-  else dados.local.apagar(CHAVE_DO_TESTE_DA_LOJA);
+  else {
+    dados.local.apagar(CHAVE_DO_TESTE_DA_LOJA);
+    dados.local.apagar(CHAVE_DO_PAINEL_DA_LOJA);
+  }
   ligarPorTeste('loja', Boolean(ligado));
+}
+
+// ───────────────────────── link do painel do lojista ─────────────────────────
+// Pedido do dono (12/12/2026): "#painel-loja" é o link só do lojista. Liga o teste da loja (como o "#teste-loja"), entra
+// no lado da loja como a loja piloto e abre o painel. Enquanto o modo está ligado (marca local "goi-loja-painel", a mesma
+// que js/servicos/loja.js lê), o app mostra só as telas da loja, sem o cabeçalho e a barra do app de obra; qualquer
+// outro endereço volta para o painel. "Sair do painel" apaga a marca e volta ao app de sempre.
+export const ROTA_DO_PAINEL_DA_LOJA = 'painel-loja';
+const ROTA_PARA_SAIR_DO_PAINEL = 'sair-do-painel';
+const CHAVE_DO_PAINEL_DA_LOJA = 'loja-painel';
+const ROTAS_DO_PAINEL = /^(painel-loja|sou-loja-(pedidos|pedido-[a-z0-9]+|estoque|importar|repasses)|loja-ver-[a-z0-9]+|loja-produto-[a-z0-9]+-[a-z0-9]+)$/;
+
+/** O modo "painel do lojista" está ligado neste aparelho? */
+export function painelDaLojaLigado() {
+  return dados.local.ler(CHAVE_DO_PAINEL_DA_LOJA) === 'sim';
 }
 const VALIDADE_DA_FRASE_MS = 5 * 60 * 1000;
 let fraseDaBarra = null; // { texto, em }
@@ -454,6 +472,22 @@ async function navegar(opcoes = {}) {
     substituir('inicio');
     return;
   }
+  // "Sair do painel": apaga a marca do modo painel e volta ao app de sempre (o teste da loja continua ligado).
+  if (rota === ROTA_PARA_SAIR_DO_PAINEL) {
+    dados.local.apagar(CHAVE_DO_PAINEL_DA_LOJA);
+    substituir('inicio');
+    return;
+  }
+  // O link do painel do lojista: liga o teste da loja e o modo painel; com o modo ligado, só as telas da loja abrem.
+  if (rota === ROTA_DO_PAINEL_DA_LOJA && !painelDaLojaLigado()) {
+    marcarTesteDaLoja(true);
+    dados.local.gravar(CHAVE_DO_PAINEL_DA_LOJA, 'sim');
+  }
+  const noPainel = painelDaLojaLigado();
+  if (noPainel && !ROTAS_DO_PAINEL.test(rota)) {
+    substituir(ROTA_DO_PAINEL_DA_LOJA);
+    return;
+  }
   ligarPorTeste('loja', testeDaLojaLigado());
 
   encerrarTela();
@@ -536,7 +570,7 @@ async function navegar(opcoes = {}) {
   // 4b. Boas-vindas (docs/inicio-do-app.md, seção 2, passo 4): só no aparelho que nunca as viu, sem conta nem obra,
   //     aberto pela tela inicial, depois do código, do aviso do iPhone e da conta inicial (com ela, não há boas-vindas:
   //     critério 27). Quem decide é js/nucleo/perfil.js (precisaDasBoasVindas). A tela de entrar de hoje vem depois.
-  if (!sessao.contaAtivaId()) {
+  if (!sessao.contaAtivaId() && !noPainel) {
     const boasVindas = await rotaDasBoasVindas(instalacao, rota);
     if (minhaVez !== vez) return;
     if (boasVindas && rota !== boasVindas) {
@@ -546,7 +580,8 @@ async function navegar(opcoes = {}) {
   }
 
   // 5. Sem conta: só as rotas públicas abrem (entrar, convite, boas-vindas).
-  if ((!achada || !achada.def.publica) && !sessao.contaAtivaId()) {
+  // O painel do lojista abre sem conta: quem está nele é a loja piloto, neste aparelho.
+  if ((!achada || !(achada.def.publica || noPainel)) && !sessao.contaAtivaId()) {
     if (rota !== 'inicio' && rota !== 'entrar') destinoDepoisDeEntrar = rota;
     substituir('entrar');
     return;

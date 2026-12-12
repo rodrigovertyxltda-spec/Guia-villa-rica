@@ -12,9 +12,14 @@ import { mesDaTabelaDaObra } from '../../nucleo/orcamento.js';
 import { html, botao, vazio, nota, secao, lista, campo, aviso, perguntar, confirmar, numero, acaoPrincipal, cartao } from '../../ui.js';
 import { obraAtual } from '../inicio/obra-atual.js';
 import {
-  ROTAS, FONTES, base, preco, tijolos, recadoDaDemonstracao, seloDeExemplo, etiquetaDaSituacao, linhaDoTempo, itensDoPedido,
+  ROTAS, FONTES, base, preco, tijolos, recadoDaDemonstracao, seloDeExemplo, seloDePiloto, etiquetaDaSituacao, linhaDoTempo, itensDoPedido,
   contasDoPedido, rotaDaLoja, rotaDoPedido, rotaDaLista, formularioDoAjuste, quantidadesDoAjuste, TEXTO_DO_MOTIVO,
+  rotaDoProduto, vitrineDaLoja, fotosDaLoja, logoDaLoja,
 } from './comum.js';
+import { cabecaDoPainel, lojaDoPainelSeLigado } from './painel.js';
+
+// "Ver minha vitrine" no painel do lojista: a página da loja como o cliente vê, sem "Pôr no carrinho".
+let soVer = false;
 
 // A frase da barra ("comprar cimento") vira a busca da loja.
 let buscaPendente = '';
@@ -41,15 +46,17 @@ function linhaDoSaldo(s, valor) {
 
 function botaoPor(lojaId, item) {
   if (item.acabou || !(item.quantidade > 0)) return html`<span class="mudo pequeno" data-acabou>acabou</span>`;
+  if (soVer) return '';
   return botao({ rotulo: 'Pôr no carrinho', acao: 'por', tipo: 'secundario', dados: { loja: lojaId, item: item.id } });
 }
 
 function linhaDoProduto(loja, item, valor) {
   return html`<li class="loja-produto" data-produto="${item.id}">
     <div class="loja-produto-texto">
-      <strong>${item.nome}</strong>
+      <strong>${item.loja || loja ? html`<a href="#${rotaDoProduto(item.loja || loja.id, item.id)}" data-ver-produto="${item.id}">${item.nome}</a>` : item.nome}</strong>
       <span class="mudo pequeno">${item.unidade} · ${preco(item.preco, valor)}${loja ? html` · ${loja.nome}` : ''}</span>
       ${item.garantia ? html`<span class="mudo pequeno" data-garantia>${item.garantia}</span>` : ''}
+      ${item.precoDeExemplo ? html`<span class="loja-preco-exemplo" data-preco-de-exemplo>preço de exemplo</span>` : ''}
     </div>
     ${botaoPor(item.loja || (loja && loja.id), item)}
   </li>`;
@@ -107,11 +114,12 @@ export async function renderLoja(ctx) {
     </div>` }) : ''}
     ${secao(cidade ? `Lojas que atendem ${cidade}` : 'Lojas', todas.length ? lista(todas.map((l) => ({
       titulo: l.nome,
-      sub: `${l.categorias.map(regras.nomeDaCategoria).join(', ')} · ${l.entrega && l.entrega.propria ? `entrega em ${l.prazoDias} dia(s)` : 'só retirada'}`,
+      sub: `${l.cidade ? `${l.cidade} - ${l.uf} · ` : ''}${l.categorias.map(regras.nomeDaCategoria).join(', ')} · ${l.entrega && l.entrega.propria ? `entrega em ${l.prazoDias} dia(s)` : 'só retirada'}`,
       lado: l.frete ? `frete ${regras.textoDoPreco(l.frete, valor)}` : 'sem frete',
-      selos: l.exemplo ? seloDeExemplo() : '',
+      selos: [seloDePiloto(l), l.exemplo ? seloDeExemplo() : ''],
       href: `#${rotaDaLoja(l.id)}`,
       icone: 'deposito',
+      imagem: l.logo || undefined,
       dados: { loja: l.id },
     }))) : html`<p class="mudo">Nenhuma loja nesta cidade ainda.</p>`)}
     <div class="pilha-p">
@@ -132,22 +140,73 @@ export async function renderLoja(ctx) {
 /** 'loja-ver-<id>': a loja e o estoque dela. */
 export async function renderVerLoja(ctx, id) {
   const contaId = conta(ctx);
-  if (!contaId) return semConta();
+  const doPainel = await lojaDoPainelSeLigado();
+  soVer = Boolean(doPainel);
+  if (!contaId && !doPainel) return semConta();
   const [{ config, valor }, loja] = await Promise.all([base(), servico.loja(id)]);
   if (!loja) return vazio({ icone: 'deposito', titulo: 'Loja não encontrada', acoes: botao({ rotulo: 'Ver as lojas', href: `#${ROTAS.loja}` }) });
   ctx.titulo(loja.nome);
-  const porCategoria = regras.CATEGORIAS.map((c) => ({ c, itens: (loja.itens || []).filter((i) => i.categoria === c.id) })).filter((g) => g.itens.length);
+  const porCategoria = Array.isArray(loja.secoes) && loja.secoes.length
+    ? loja.secoes.map((c) => ({ c, itens: (loja.itens || []).filter((i) => i.secao === c.id) })).filter((g) => g.itens.length)
+    : regras.CATEGORIAS.map((c) => ({ c, itens: (loja.itens || []).filter((i) => i.categoria === c.id) })).filter((g) => g.itens.length);
+  const comAbas = Array.isArray(loja.secoes) && porCategoria.length > 1;
   ctx.mostrar(html`<div class="pilha loja" data-loja-ver="${loja.id}">
+    ${doPainel ? html`${cabecaDoPainel(doPainel, 'vitrine')}${nota({ tipo: 'info', texto: 'Assim o cliente vê a sua loja no app. O que você tirar da vitrine no Estoque some daqui.' })}` : ''}
     ${recadoDaDemonstracao(config)}
-    ${loja.exemplo ? html`<p>${seloDeExemplo()} <span class="mudo pequeno">Loja inventada para a demonstração.</span></p>` : ''}
+    ${vitrineDaLoja(loja)}
+    ${loja.exemplo ? html`<p>${seloDePiloto(loja)} ${seloDeExemplo()} <span class="mudo pequeno">${loja.textoDoExemplo || 'Loja inventada para a demonstração.'}</span></p>` : ''}
     <div class="pilha-p mudo pequeno">
       <p>${loja.entrega && loja.entrega.propria ? `Entrega própria${loja.entrega.raioKm ? ` até ${numero(loja.entrega.raioKm)} km` : ''}${loja.entrega.bairros && loja.entrega.bairros.length ? ` (${loja.entrega.bairros.join(', ')})` : ''}, em ${loja.prazoDias} dia(s).` : 'Não entrega.'} ${loja.retirada ? 'Dá para retirar na loja.' : ''}</p>
       <p>Frete: ${loja.frete ? regras.textoDoPreco(loja.frete, valor) : 'sem frete'}. ${loja.pedidoMinimo ? `Pedido mínimo: ${regras.textoDoPreco(loja.pedidoMinimo, valor)}.` : ''}</p>
     </div>
-    ${porCategoria.length ? porCategoria.map((g) => secao(g.c.nome, html`<ul class="loja-produtos">${g.itens.map((i) => linhaDoProduto(null, { ...i, loja: loja.id }, valor))}</ul>`)) : html`<p class="mudo">Esta loja ainda não pôs o estoque.</p>`}
-    ${botao({ rotulo: 'Ver o carrinho', href: `#${ROTAS.carrinho}`, tipo: 'secundario', icone: 'sacolaDeCompras', largo: true })}
+    ${loja.fotos && loja.fotos.length ? secao('Conheça a loja', fotosDaLoja(loja)) : ''}
+    ${comAbas ? html`<nav class="loja-abas" aria-label="Seções da loja" data-abas>${porCategoria.map((g) => html`<button type="button" class="loja-aba" data-acao="ir-secao" data-secao="${g.c.id}">${g.c.nome} <span class="mudo">${g.itens.length}</span></button>`)}</nav>` : ''}
+    ${porCategoria.length ? porCategoria.map((g) => html`<div data-secao-da-loja="${g.c.id}">${secao(g.c.nome, html`${g.c.foto ? html`<figure class="loja-foto loja-foto-secao"><img src="${g.c.foto.src}" alt="${g.c.foto.texto || ''}" loading="lazy"><figcaption class="mudo pequeno">${g.c.foto.texto || ''}</figcaption></figure>` : ''}<ul class="loja-produtos">${g.itens.map((i) => linhaDoProduto(null, { ...i, loja: loja.id }, valor))}</ul>`)}</div>`) : html`<p class="mudo">Esta loja ainda não pôs o estoque.</p>`}
+    ${doPainel ? '' : botao({ rotulo: 'Ver o carrinho', href: `#${ROTAS.carrinho}`, tipo: 'secundario', icone: 'sacolaDeCompras', largo: true })}
   </div>`);
-  ctx.acoes({ por: acaoPor(ctx, contaId) });
+  ctx.acoes({
+    por: acaoPor(ctx, contaId),
+    'ir-secao': (el) => { const alvo = ctx.raiz.querySelector(`[data-secao-da-loja="${el.dataset.secao}"]`); if (alvo) alvo.scrollIntoView({ block: 'start' }); },
+  });
+  return undefined;
+}
+
+/** 'loja-produto-<loja>-<item>': um produto da loja. */
+export async function renderProduto(ctx, lojaId, itemId) {
+  const contaId = conta(ctx);
+  const doPainel = await lojaDoPainelSeLigado();
+  if (!contaId && !doPainel) return semConta();
+  const [{ config, valor }, loja] = await Promise.all([base(), servico.loja(lojaId)]);
+  const item = loja && (loja.itens || []).find((i) => i.id === itemId);
+  if (!loja || !item) return vazio({ icone: 'deposito', titulo: 'Produto não encontrado', acoes: botao({ rotulo: 'Comprar material', href: `#${ROTAS.loja}` }) });
+  ctx.titulo(item.nome);
+  const temEstoque = !item.acabou && item.quantidade > 0;
+  ctx.mostrar(html`<div class="pilha loja" data-produto-ver="${item.id}">
+    ${doPainel ? cabecaDoPainel(doPainel, 'vitrine') : ''}
+    ${recadoDaDemonstracao(config)}
+    <a class="loja-cabeca-mini${loja.logo ? ' loja-marca-tarja' : ''}" href="#${rotaDaLoja(loja.id)}">${logoDaLoja(loja)}<span><strong>${loja.nome}</strong><br><span class="pequeno">${loja.cidade ? `${loja.cidade} - ${loja.uf}` : ''}</span></span></a>
+    <div class="loja-produto-ficha">
+      <h2>${item.nome}</h2>
+      <p class="loja-preco-grande">${preco(item.preco, valor)}</p>
+      <p class="mudo">Preço por ${item.unidade} · ${((loja.secoes || []).find((c) => c.id === item.secao) || {}).nome || regras.nomeDaCategoria(item.categoria)}</p>
+      <p class="mudo pequeno">${temEstoque ? `Tem na loja: ${numero(item.quantidade)} (${item.unidade}).` : 'Acabou no estoque.'} ${loja.entrega && loja.entrega.propria ? `Entrega em ${loja.prazoDias} dia(s).` : ''} ${loja.retirada ? 'Dá para retirar na loja.' : ''}</p>
+      <p class="mudo pequeno">${item.precoDeExemplo ? 'Preço de exemplo (estimativa de varejo). ' : 'Preço da tabela de referência do app. '}Demonstração: 1 Tijolo do app vale ${regras.textoDoPreco(valor, valor).replace(/^.*\((.*)\)$/, '$1')}.</p>
+    </div>
+    ${temEstoque && !doPainel ? html`<form class="pilha" data-acao="por-qtd" novalidate>
+      ${campo({ nome: 'quantidade', rotulo: `Quantidade (${item.unidade})`, tipo: 'number', modo: 'decimal', valor: '10' })}
+      ${botao({ rotulo: 'Pôr no carrinho', envia: true, icone: 'sacolaDeCompras', largo: true })}
+    </form>` : ''}
+    ${doPainel ? botao({ rotulo: 'Voltar para a vitrine', href: `#${rotaDaLoja(loja.id)}`, tipo: 'texto', largo: true }) : botao({ rotulo: 'Ver o carrinho', href: `#${ROTAS.carrinho}`, tipo: 'texto', largo: true })}
+  </div>`);
+  ctx.acoes({
+    'por-qtd': (_f, _e, v) => {
+      const q = Number(String(v.quantidade || '').replace(',', '.'));
+      if (!(q > 0)) { aviso('Escreva a quantidade.', { tipo: 'erro' }); return; }
+      servico.porNoCarrinho(contaId, [{ loja: loja.id, item: item.id, quantidade: q }]);
+      aviso('Foi para o carrinho.', { tipo: 'ok' });
+      ctx.ir(ROTAS.carrinho);
+    },
+  });
   return undefined;
 }
 
@@ -193,14 +252,16 @@ export async function renderLista(ctx, obraId, fonte) {
   }
   const casamento = regras.casarLista(linhas, lojas.map((l) => ({ loja: l, itens: l.itens })));
   const divisao = regras.dividirEntreLojas(casamento);
-  const parteHtml = (l, indice) => cartao({
+  const parteHtml = (l, indice) => html`<div class="loja-parte-da-lista"${l.loja.piloto ? ' data-loja-piloto' : ''}>${l.loja.logo ? html`<div class="loja-cabeca-mini loja-marca-tarja">${logoDaLoja(l.loja)}<span><strong>${l.loja.nome}</strong><br><span class="pequeno">${l.loja.cidade} - ${l.loja.uf}${l.loja.entrega && l.loja.entrega.raioKm ? ` · entrega até ${numero(l.loja.entrega.raioKm)} km` : ''}</span><br>${seloDePiloto(l.loja)} ${l.loja.exemplo ? seloDeExemplo() : ''}</span></div>` : ''}${cartao({
     icone: 'deposito',
-    titulo: l.loja.nome,
-    sub: `Tem ${l.achados.length} de ${linhas.length} · ${regras.textoDoPreco(l.total, valor)} · ${l.loja.frete ? `frete ${regras.textoDoPreco(l.loja.frete, valor)}` : 'sem frete'} · ${l.loja.prazoDias} dia(s)`,
-    selos: l.loja.exemplo ? seloDeExemplo() : '',
+    destaque: l.loja.piloto === true,
+    titulo: l.loja.logo ? `Tem ${l.achados.length} de ${linhas.length} da lista` : l.loja.nome,
+    sub: `${l.loja.logo ? '' : `Tem ${l.achados.length} de ${linhas.length} · `}${regras.textoDoPreco(l.total, valor)} · ${l.loja.frete ? `frete ${regras.textoDoPreco(l.loja.frete, valor)}` : 'sem frete'} · ${l.loja.prazoDias} dia(s)${!l.loja.logo && l.loja.entrega && l.loja.entrega.raioKm ? ` · até ${numero(l.loja.entrega.raioKm)} km` : ''}`,
+    selos: !l.loja.logo && l.loja.exemplo ? seloDeExemplo() : '',
     conteudo: html`<ul class="loja-produtos">${l.achados.map((a) => html`<li class="loja-produto"><div class="loja-produto-texto"><strong>${a.item.nome}</strong><span class="mudo pequeno">${numero(a.quantidade)} ${a.item.unidade} · ${preco(regras.totalDaLinha(a.item.preco, a.quantidade), valor)}${a.parcial ? ' · a loja não tem tudo' : ''}</span></div></li>`)}</ul>`,
     rodape: botao({ rotulo: 'Pôr no carrinho o que esta loja tem', acao: 'por-loja', dados: { indice: String(indice) }, tipo: indice === 0 ? 'primario' : 'secundario', largo: true }),
-  });
+ 
+  })}</div>`;
   ctx.mostrar(html`<div class="pilha loja" data-comprar-lista="${fonte}">
     ${recadoDaDemonstracao(config)}
     <p class="mudo">Da obra <strong>${obra.nome || 'sem nome'}</strong>: ${linhas.length} material(is). O app achou nas lojas de ${obra.cidade || 'perto'} o que casa pelo nome e pela unidade.</p>
