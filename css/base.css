@@ -37,12 +37,20 @@
   /* O menor texto do app: 0,85 rem (pesquisa com usuários, rodada 2: letra pequena cansa no sol e em quem tem
      mais idade). Antes, 0,75 rem. */
   --letra-pp: 0.85rem;
+  /* Escala curta dos títulos e dois pesos (12/12/2026): título da tela, título de seção/número grande; texto comum e
+     forte. Quem já usa estes tamanhos e pesos aponta para cá; os nomes de antes continuam. */
+  --letra-t1: 1.5rem;
+  --letra-t2: 1.2rem;
+  --peso: 400;
+  --peso-forte: 700;
 
   --alvo: 48px;
-  --raio: 20px;
-  --raio-m: 12px;
+  --raio: 22px;
+  --raio-m: 14px;
   --raio-p: 8px;
-  --raio-botao: 14px;
+  --raio-botao: 16px;
+  /* Bolha do ícone: redonda (tela mais viva, 12/12/2026). */
+  --raio-icone: 50%;
   --e1: 4px;
   --e2: 8px;
   --e3: 12px;
@@ -59,57 +67,61 @@
 :root,
 [data-tema='claro'] {
   color-scheme: light;
-  --fundo: #ECEAE6;
-  --painel: #FDFCFA;
-  --painel-2: #F2F0EC;
-  --painel-suave: #E9F2F4;
-  --linha: #DDD9D2;
-  --borda: #75726C;
-  --texto: #1F2328;
-  --texto-2: #585C62;
-  --acao: #0E5C78;
-  --acao-borda: #0E5C78;
+  --fundo: #F7F3EE;
+  --painel: #FFFCF8;
+  --painel-2: #F4EEE7;
+  --painel-suave: #E8F4FB;
+  --linha: #E6DDD2;
+  --borda: #776D64;
+  /* Borda mais leve (3:1 no fundo), para cartões-botão em lista (revisão 3, achado 14). */
+  --borda-leve: #958A80;
+  --texto: #1E2230;
+  --texto-2: #545A6A;
+  /* Texto de exemplo dentro do campo (placeholder): mais claro que o texto digitado, 3:1 ou mais sobre o campo. */
+  --texto-exemplo: #878C99;
+  --acao: #C2410C;
+  --acao-borda: #C2410C;
   --sobre-acao: #FFFFFF;
-  --acao-degrau: #073E52;
-  --acao-texto: #0D5872;
-  --sel-fundo: #DCEDF2;
-  --sel-borda: #0E5C78;
-  --sel-texto: #1F2328;
+  --acao-degrau: #8A2C06;
+  --acao-texto: #AE3A0A;
+  --sel-fundo: #FFEDE0;
+  --sel-borda: #C2410C;
+  --sel-texto: #1E2230;
   --campo-fundo: #FFFFFF;
-  --barra-fundo: #E1DDD6;
+  --barra-fundo: #E9E1D7;
   --barra-gasto: #2F7D4F;
-  --barra-andamento: #0E5C78;
+  --barra-andamento: #0A72BE;
   --trena: #F2B21B;
   --trena-marca: #1F2328;
   --fiada: #C4583A;
-  --fiada-junta: #FDFCFA;
-  --cab-fundo: #ECEAE6;
-  --cab-texto: #1F2328;
-  --cab-texto2: #585C62;
-  --cab-traco: #CBD9DD;
+  --fiada-junta: #FFFCF8;
+  --cab-fundo: #F7F3EE;
+  --cab-texto: #1E2230;
+  --cab-texto2: #545A6A;
+  --cab-traco: #D6E6F3;
   --cab-sol: #F6D47C;
   --cab-hover: rgba(31, 35, 40, 0.07);
-  --cab-recorte: #FFFDF8;
+  --cab-recorte: #FFFCF8;
   --tij-fundo: #FFF0C4;
   --tij-borda: #9A6A00;
   --tij-texto: #1F2328;
   --conta-fundo: #C9480F;
   --conta-texto: #FFFFFF;
-  --contagem-fundo: #DCEDF2;
-  --contagem-texto: #0A4659;
-  --pri-ic-cheio: #8CC7D8;
+  --contagem-fundo: #E3F1FC;
+  --contagem-texto: #0B4A7A;
+  --pri-ic-cheio: #FFD2B0;
   --marca-texto: rgba(242, 178, 27, 0.45);
   --gente: #EE8A2A;
   --gente-anel: #A3560C;
-  --azulejo-sombra: rgba(31, 35, 40, 0.08);
-  --ic-recorte: #FFFDF8;
-  --foco: #1F55D6;
+  --azulejo-sombra: rgba(30, 34, 48, 0.06);
+  --ic-recorte: #FFFCF8;
+  --foco: #4F46E5;
   --ok: #0B6B45;
   --alerta: #7A4E00;
   --perigo: #B3261E;
   --sobre-perigo: #FFFFFF; /* texto sobre --perigo (saldo de Tijolos do app zerado): 6,5:1 */
-  --sombra: 0 8px 24px rgba(40, 40, 45, 0.10);
-  --sombra-cartao: 0 1px 0 #DDD9D2;
+  --sombra: 0 10px 28px rgba(30, 34, 48, 0.10);
+  --sombra-cartao: 0 1px 2px rgba(30, 34, 48, 0.05), 0 6px 18px rgba(30, 34, 48, 0.06);
   --borda-cartao: 0 solid transparent;
   --veu: rgba(31, 35, 40, 0.5);
 
@@ -128,106 +140,116 @@
   --nota-ok-fundo: #DDF5EA;
 
   /* Cores dos grupos: azulejo, miolo chapado e detalhe dos símbolos. */
-  --az-obras: #FBE8BB; --cheio-obras: #F2B21B; --x-obras: #C9480F;
-  --az-material: #F4DBD4; --cheio-material: #CC5B3A; --x-material: #F2B21B;
-  --az-equipe: #FBE3CC; --cheio-equipe: #EE8A2A; --x-equipe: #F2B21B;
-  --az-dinheiro: #D5E9DE; --cheio-dinheiro: #3F9C68; --x-dinheiro: #F2B21B;
-  --az-fotos: #D5E9F4; --cheio-fotos: #3E9CCB; --x-fotos: #F2B21B;
-  --az-projetos: #DAE3F4; --cheio-projetos: #2F64C2; --x-projetos: #F2B21B;
-  --az-papeis: #DAD9D7; --cheio-papeis: #A6A49F; --x-papeis: #F2B21B;
-  --az-mais: #EAE1FB; --cheio-mais: #8A5BE6; --x-mais: #F2B21B;
+  --az-obras: #FFE8C2; --cheio-obras: #F2B21B; --x-obras: #C9480F;
+  --az-material: #FFDDCB; --cheio-material: #E2622E; --x-material: #F2B21B;
+  --az-equipe: #FFE4CF; --cheio-equipe: #EE8A2A; --x-equipe: #F2B21B;
+  --az-dinheiro: #D3F2E2; --cheio-dinheiro: #3F9C68; --x-dinheiro: #F2B21B;
+  --az-fotos: #D5EEFC; --cheio-fotos: #1E9BE0; --x-fotos: #F2B21B;
+  --az-projetos: #DEE3FF; --cheio-projetos: #4B5BDB; --x-projetos: #F2B21B;
+  --az-papeis: #E8E5F0; --cheio-papeis: #A6A49F; --x-papeis: #F2B21B;
+  --az-mais: #ECE3FF; --cheio-mais: #7C4DFF; --x-mais: #F2B21B;
   /* O espaço da Comunidade: um rosa-terra próprio. Cor provisória, a confirmar com o dono e a cara nova. */
   --az-comunidade: #F6DCE6; --cheio-comunidade: #B8436F; --x-comunidade: #F2B21B;
   /* Miolo dos tipos mais escuro que o azulejo e que o chip escolhido (#E4E0D8 sumia: 1,09 e 1,16). */
   --az-tipo: #F2F0EC; --cheio-tipo: #CFC8BA; --x-tipo: #C4583A;
   --cheio-tijolo: #CC5B3A; --x-tijolo: #F2B21B;
   --cheio-neutro: #F2B21B; --x-neutro: #C9480F;
+  /* Traço dos símbolos na bolha do grupo (ícones de linha, 12/12/2026): o tom forte do grupo, 4,5:1 ou mais sobre a
+     bolha e o painel. */
+  --ln-obras: #9A5200; --ln-material: #B23F14; --ln-equipe: #A84E00; --ln-dinheiro: #1B7347;
+  --ln-fotos: #0A6699; --ln-projetos: #3546C4; --ln-papeis: #575566; --ln-mais: #6A3BD8;
+  --ln-comunidade: #A3335F; --ln-tipo: #5B5E6B; --ln-tijolo: #B23F14;
 }
 
 /* Tema escuro: o petróleo continua petróleo (sem neon). */
 [data-tema='escuro'] {
   color-scheme: dark;
-  --fundo: #151A1B;
-  --painel: #1F2527;
-  --painel-2: #293032;
-  --painel-suave: #1A2E33;
-  --linha: #353D40;
-  --borda: #8C979A;
-  --texto: #EFF1EF;
-  --texto-2: #B3BDBF;
-  --acao: #1C7A94;
-  --acao-borda: #1C7A94;
-  --sobre-acao: #FFFFFF;
-  --acao-degrau: #0E4556;
-  --acao-texto: #7FD0E4;
-  --sel-fundo: #123C47;
-  --sel-borda: #5CBAD3;
-  --sel-texto: #EFF1EF;
-  --campo-fundo: #191E20;
-  --barra-fundo: #353D40;
-  --barra-gasto: #5CC48A;
-  --barra-andamento: #5CBAD3;
+  --fundo: #0F1426;
+  --painel: #182038;
+  --painel-2: #212A45;
+  --painel-suave: #16263E;
+  --linha: #2C3654;
+  --borda: #8E98B8;
+  --borda-leve: #636E99;
+  --texto: #EEF1FA;
+  --texto-2: #B6BED6;
+  --texto-exemplo: #6F7894;
+  --acao: #FF8A3D;
+  --acao-borda: #FF8A3D;
+  --sobre-acao: #1A1206;
+  --acao-degrau: #B8561C;
+  --acao-texto: #FFA066;
+  --sel-fundo: #33263A;
+  --sel-borda: #FF8A3D;
+  --sel-texto: #EEF1FA;
+  --campo-fundo: #121931;
+  --barra-fundo: #2C3654;
+  --barra-gasto: #5CD69A;
+  --barra-andamento: #4CC3FF;
   --trena: #F2B21B;
-  --trena-marca: #151A1B;
+  --trena-marca: #0F1426;
   --fiada: #A84B31;
-  --fiada-junta: #1F2527;
-  --cab-fundo: #151A1B;
-  --cab-texto: #EFF1EF;
-  --cab-texto2: #B3BDBF;
-  --cab-traco: #2A3B40;
+  --fiada-junta: #182038;
+  --cab-fundo: #0F1426;
+  --cab-texto: #EEF1FA;
+  --cab-texto2: #B6BED6;
+  --cab-traco: #26365A;
   --cab-sol: #4A3B16;
   --cab-hover: rgba(255, 255, 255, 0.07);
-  --cab-recorte: #1F2328;
+  --cab-recorte: #182038;
   --tij-fundo: #3D2E0B;
   --tij-borda: #F2B21B;
   --tij-texto: #EFF1EF;
-  --conta-fundo: #F07A3A;
-  --conta-texto: #0F1416;
-  --contagem-fundo: #123C47;
-  --contagem-texto: #A9E2F0;
-  --pri-ic-cheio: #8CC7D8;
+  --conta-fundo: #FF8A3D;
+  --conta-texto: #0F1426;
+  --contagem-fundo: #16304D;
+  --contagem-texto: #A9DBFF;
+  --pri-ic-cheio: #FFE0C7;
   --marca-texto: rgba(242, 178, 27, 0.30);
   --gente: #EE8A2A;
   --gente-anel: transparent;
   --azulejo-sombra: rgba(0, 0, 0, 0);
-  --ic-recorte: #1F2328;
-  --foco: #8FB0FF;
+  --ic-recorte: #182038;
+  --foco: #A5B4FF;
   --ok: #5CC48A;
   --alerta: #FFB84D;
   --perigo: #FF8A93;
-  --sobre-perigo: #151A1B; /* texto sobre --perigo no escuro: 7,7:1 */
-  --sombra: 0 0 0 transparent;
-  --sombra-cartao: none;
-  --borda-cartao: 1px solid #353D40;
-  --veu: rgba(0, 0, 0, 0.6);
+  --sobre-perigo: #0F1426; /* texto sobre --perigo no escuro: 7,7:1 */
+  --sombra: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --sombra-cartao: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --borda-cartao: 1px solid #2C3654;
+  --veu: rgba(5, 8, 20, 0.65);
 
-  --selo-simulacao-fundo: #2A1D4D;
+  --selo-simulacao-fundo: #2B2150;
   --selo-simulacao-texto: #D3C4FF;
-  --selo-exemplo-fundo: #3D2E0B;
+  --selo-exemplo-fundo: #3A2C14;
   --selo-exemplo-texto: #FFD27A;
-  --selo-estimado-fundo: #1B2742;
+  --selo-estimado-fundo: #1A2A4D;
   --selo-estimado-texto: #A9C1FF;
-  --selo-confirmado-fundo: #0D2B22;
+  --selo-confirmado-fundo: #0F2E2A;
   --selo-confirmado-texto: #5CC48A;
 
-  --nota-info-fundo: #1B2742;
-  --nota-alerta-fundo: #3D2E0B;
-  --nota-perigo-fundo: #3A1A1E;
-  --nota-ok-fundo: #12301F;
+  --nota-info-fundo: #1A2A4D;
+  --nota-alerta-fundo: #3A2C14;
+  --nota-perigo-fundo: #3A1A26;
+  --nota-ok-fundo: #10302A;
 
-  --az-obras: #57481B; --cheio-obras: #F2B21B; --x-obras: #C9480F;
-  --az-material: #4C2E24; --cheio-material: #CC5B3A; --x-material: #F2B21B;
-  --az-equipe: #563C20; --cheio-equipe: #EE8A2A; --x-equipe: #F2B21B;
-  --az-dinheiro: #224434; --cheio-dinheiro: #3F9C68; --x-dinheiro: #F2B21B;
-  --az-fotos: #224453; --cheio-fotos: #3E9CCB; --x-fotos: #F2B21B;
-  --az-projetos: #1E3354; --cheio-projetos: #2F64C2; --x-projetos: #F2B21B;
-  --az-papeis: #404343; --cheio-papeis: #A6A49F; --x-papeis: #F2B21B;
-  --az-mais: #3A2F5C; --cheio-mais: #8A5BE6; --x-mais: #F2B21B;
+  --az-obras: #4A3A1A; --cheio-obras: #F2B21B; --x-obras: #C9480F;
+  --az-material: #4A2A20; --cheio-material: #CC5B3A; --x-material: #F2B21B;
+  --az-equipe: #4A3220; --cheio-equipe: #EE8A2A; --x-equipe: #F2B21B;
+  --az-dinheiro: #183C33; --cheio-dinheiro: #3F9C68; --x-dinheiro: #F2B21B;
+  --az-fotos: #123A55; --cheio-fotos: #38B4F5; --x-fotos: #F2B21B;
+  --az-projetos: #262E66; --cheio-projetos: #6A7BFF; --x-projetos: #F2B21B;
+  --az-papeis: #2E3350; --cheio-papeis: #A6A49F; --x-papeis: #F2B21B;
+  --az-mais: #35265E; --cheio-mais: #9B74FF; --x-mais: #F2B21B;
   /* Comunidade: provisória, a confirmar com o dono e a cara nova. */
-  --az-comunidade: #4A2232; --cheio-comunidade: #B8436F; --x-comunidade: #F2B21B;
-  --az-tipo: #2A2D31; --cheio-tipo: #7E7B74; --x-tipo: #C4583A;
+  --az-comunidade: #46203A; --cheio-comunidade: #B8436F; --x-comunidade: #F2B21B;
+  --az-tipo: #232B45; --cheio-tipo: #7E7B74; --x-tipo: #C4583A;
   --cheio-tijolo: #CC5B3A; --x-tijolo: #F2B21B;
   --cheio-neutro: #F2B21B; --x-neutro: #F07A3A;
+  --ln-obras: #FFC861; --ln-material: #FF9A6E; --ln-equipe: #FFB066; --ln-dinheiro: #6FDCA3;
+  --ln-fotos: #6CCBFF; --ln-projetos: #A2ADFF; --ln-papeis: #C3C6D6; --ln-mais: #C4ABFF;
+  --ln-comunidade: #FF9CC4; --ln-tipo: #C0C4D4; --ln-tijolo: #FF9A6E;
 }
 
 /* Nomes de antes, ligados às cores novas (as telas de outras áreas continuam certas sem mudar). */
@@ -242,30 +264,83 @@
   --marca-violeta: var(--acao);
 }
 
+/* Paleta "obra + tecnologia" (pedido do dono, 12/12/2026): laranja da obra (--acao), azul elétrico da tecnologia
+   (--tec) e um toque de violeta da inovação (--inova), só em detalhe: o degradê do cartão em destaque e das faixas.
+   Nomes novos; os de antes continuam valendo. Dinheiro e números ficam na cor do texto. */
+:root,
+[data-tema='claro'] {
+  --tec: #0A72BE;
+  --tec-suave: #E3F1FC;
+  --inova: #6D3FD9;
+  --inova-suave: #EFE8FF;
+  --degrade-destaque: linear-gradient(135deg, #FFF0E4 0%, #FFF6EF 45%, #F1ECFF 100%);
+  --degrade-faixa: linear-gradient(90deg, #F26B1D 0%, #E0457B 50%, #7C4DFF 100%);
+}
+[data-tema='escuro'] {
+  --tec: #4CC3FF;
+  --tec-suave: #16304D;
+  --inova: #A58BFF;
+  --inova-suave: #2B2150;
+  --degrade-destaque: linear-gradient(135deg, #2E2238 0%, #1F2440 55%, #252452 100%);
+  --degrade-faixa: linear-gradient(90deg, #FF8A3D 0%, #FF5C8A 50%, #9B74FF 100%);
+}
+
 /* ───────── ícones em camadas (js/ui.js) ─────────
-   O contorno é a cor do texto em volta (currentColor); miolo e detalhe vêm da família. */
-.ic { --ic-linha: currentColor; --ic-d: var(--ic-recorte); }
-.ic .ic-f { fill: var(--ic-cheio); }
-.ic .ic-b { fill: var(--ic-b, var(--ic-x)); }
-.ic .ic-x { fill: var(--ic-x); }
-.ic .ic-d { fill: var(--ic-d); }
+   Ícones de linha (12/12/2026): traço único de 1,75 na grade de 24, pontas e cantos redondos, sem contorno escuro
+   em volta do miolo. O miolo é só uma tinta clara (o tom do grupo bem fraco) e o detalhe a mesma tinta um pouco mais
+   forte. Solto na tela, o traço é a cor do texto em volta (currentColor); na bolha do grupo (.azulejo e o desenho do
+   estado vazio), o traço é o tom forte do grupo (--ln-<grupo>).
+   Ativo/escolhido (a aba aberta, um chip marcado): a versão cheia, com a classe "ic-ativo" (icone(nome, 'ic-ativo'))
+   ou sozinha dentro de [aria-current='page'], [aria-selected='true'] e [aria-pressed='true']. */
+.ic {
+  --ic-linha: currentColor;
+  --ic-tom: var(--ln-fam, currentColor);
+  --ic-d: var(--ic-recorte);
+  --ic-f-cor: var(--ic-tom); --ic-f-op: 0.16;
+  --ic-x-cor: var(--ic-tom-x, var(--ic-tom)); --ic-x-op: 0.38; --ic-b-op: 0.38;
+  --ic-dentro: var(--ic-linha);
+  --ic-vazado: var(--ic-fundo, var(--az, var(--ic-recorte)));
+}
+.ic .ic-f { fill: var(--ic-f-cor); fill-opacity: var(--ic-f-op); }
+.ic .ic-b { fill: var(--ic-tom-x, var(--ic-tom)); fill-opacity: var(--ic-b-op); }
+.ic .ic-x { fill: var(--ic-x-cor); fill-opacity: var(--ic-x-op); }
 .ic .ic-s,
 .ic .ic-si,
-.ic .ic-sl { fill: none; stroke: var(--ic-linha); stroke-width: var(--ic-traco, 2); stroke-linecap: round; stroke-linejoin: round; }
+.ic .ic-sl,
+.ic .ic-d { fill: none; stroke: var(--ic-linha); stroke-width: var(--ic-traco, 1.75); stroke-linecap: round; stroke-linejoin: round; }
+.ic .ic-si,
+.ic .ic-d { stroke: var(--ic-dentro); }
 .ic .ic-k { fill: var(--ic-linha); }
+.ic:has(.ic-f) .ic-k { fill: var(--ic-dentro); }
+.azulejo .ic,
+.vazio-desenho.ic { --ic-linha: var(--ln-fam, currentColor); }
+/* A versão cheia: o miolo na cor do traço; as linhas, os pontos e o detalhe de dentro vazados na cor da bolha (ou do
+   painel). O glifo só de traço (sem miolo) fica com o traço mais grosso. */
+.ic.ic-ativo,
+[aria-current='page'] .ic,
+[aria-selected='true'] .ic,
+[aria-pressed='true'] .ic { --ic-f-cor: var(--ic-linha); --ic-f-op: 1; --ic-b-op: 0.55; }
+.ic.ic-ativo:has(.ic-f),
+[aria-current='page'] .ic:has(.ic-f),
+[aria-selected='true'] .ic:has(.ic-f),
+[aria-pressed='true'] .ic:has(.ic-f) { --ic-dentro: var(--ic-vazado); --ic-x-cor: var(--ic-vazado); --ic-x-op: 1; }
+.ic.ic-ativo:not(:has(.ic-f)),
+[aria-current='page'] .ic:not(:has(.ic-f)),
+[aria-selected='true'] .ic:not(:has(.ic-f)),
+[aria-pressed='true'] .ic:not(:has(.ic-f)) { --ic-traco: 2.3; }
 .fam-util, .g-util { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); }
-.fam-obras, .g-obras { --az: var(--az-obras); --ic-cheio: var(--cheio-obras); --ic-x: var(--x-obras); }
-.fam-material, .g-material { --az: var(--az-material); --ic-cheio: var(--cheio-material); --ic-x: var(--x-material); }
-.fam-equipe, .g-equipe { --az: var(--az-equipe); --ic-cheio: var(--cheio-equipe); --ic-x: var(--x-equipe); }
-.fam-dinheiro, .g-dinheiro { --az: var(--az-dinheiro); --ic-cheio: var(--cheio-dinheiro); --ic-x: var(--x-dinheiro); }
-.fam-fotos, .g-fotos { --az: var(--az-fotos); --ic-cheio: var(--cheio-fotos); --ic-x: var(--x-fotos); }
-.fam-projetos, .g-projetos { --az: var(--az-projetos); --ic-cheio: var(--cheio-projetos); --ic-x: var(--x-projetos); }
-.fam-papeis, .g-papeis { --az: var(--az-papeis); --ic-cheio: var(--cheio-papeis); --ic-x: var(--x-papeis); }
-.fam-mais, .g-mais { --az: var(--az-mais); --ic-cheio: var(--cheio-mais); --ic-x: var(--x-mais); }
-.fam-comunidade, .g-comunidade { --az: var(--az-comunidade); --ic-cheio: var(--cheio-comunidade); --ic-x: var(--x-comunidade); }
-.fam-tijolo, .g-tijolo { --ic-cheio: var(--cheio-tijolo); --ic-x: var(--x-tijolo); }
-.fam-tipo, .g-tipo { --az: var(--az-tipo); --ic-cheio: var(--cheio-tipo); --ic-x: var(--x-tipo); }
-.ic[data-ic='tipoPiscina'] { --ic-x: var(--cheio-fotos); }
+.fam-obras, .g-obras { --az: var(--az-obras); --ic-cheio: var(--cheio-obras); --ic-x: var(--x-obras); --ln-fam: var(--ln-obras); }
+.fam-material, .g-material { --az: var(--az-material); --ic-cheio: var(--cheio-material); --ic-x: var(--x-material); --ln-fam: var(--ln-material); }
+.fam-equipe, .g-equipe { --az: var(--az-equipe); --ic-cheio: var(--cheio-equipe); --ic-x: var(--x-equipe); --ln-fam: var(--ln-equipe); }
+.fam-dinheiro, .g-dinheiro { --az: var(--az-dinheiro); --ic-cheio: var(--cheio-dinheiro); --ic-x: var(--x-dinheiro); --ln-fam: var(--ln-dinheiro); }
+.fam-fotos, .g-fotos { --az: var(--az-fotos); --ic-cheio: var(--cheio-fotos); --ic-x: var(--x-fotos); --ln-fam: var(--ln-fotos); }
+.fam-projetos, .g-projetos { --az: var(--az-projetos); --ic-cheio: var(--cheio-projetos); --ic-x: var(--x-projetos); --ln-fam: var(--ln-projetos); }
+.fam-papeis, .g-papeis { --az: var(--az-papeis); --ic-cheio: var(--cheio-papeis); --ic-x: var(--x-papeis); --ln-fam: var(--ln-papeis); }
+.fam-mais, .g-mais { --az: var(--az-mais); --ic-cheio: var(--cheio-mais); --ic-x: var(--x-mais); --ln-fam: var(--ln-mais); }
+.fam-comunidade, .g-comunidade { --az: var(--az-comunidade); --ic-cheio: var(--cheio-comunidade); --ic-x: var(--x-comunidade); --ln-fam: var(--ln-comunidade); }
+.fam-tijolo, .g-tijolo { --ic-cheio: var(--cheio-tijolo); --ic-x: var(--x-tijolo); --ln-fam: var(--ln-tijolo); }
+.fam-tipo, .g-tipo { --az: var(--az-tipo); --ic-cheio: var(--cheio-tipo); --ic-x: var(--x-tipo); --ln-fam: var(--ln-tipo); }
+.ic[data-ic='tipoPiscina'] { --ic-x: var(--cheio-fotos); --ic-tom-x: var(--cheio-fotos); }
 /* Azulejo: o quadradinho na cor do grupo atrás do símbolo (glifo fica no cinza do painel). */
 .azulejo {
   display: inline-flex;
@@ -316,14 +391,14 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--fonte-titulo);
-  font-stretch: 110%;
-  font-weight: 800;
-  line-height: 1.12;
+  font-stretch: 104%;
+  font-weight: 750;
+  line-height: 1.15;
   letter-spacing: -0.01em;
 }
-h1 { font-size: 1.5rem; }
-h2 { font-size: 1.2rem; }
-h3 { font-size: 1.02rem; font-weight: 700; }
+h1 { font-size: var(--letra-t1); }
+h2 { font-size: var(--letra-t2); }
+h3 { font-size: var(--letra); font-weight: var(--peso-forte); }
 
 p { margin: 0; }
 
@@ -332,7 +407,7 @@ a {
   text-underline-offset: 3px;
 }
 
-strong { font-weight: 700; }
+strong { font-weight: var(--peso-forte); }
 
 button,
 input,
@@ -374,7 +449,7 @@ svg {
 .pequeno { font-size: var(--letra-p); }
 .centro { text-align: center; }
 .direita { text-align: right; }
-.forte { font-weight: 700; }
+.forte { font-weight: var(--peso-forte); }
 .cor-ok { color: var(--ok); }
 .cor-alerta { color: var(--alerta); }
 .cor-perigo { color: var(--perigo); }
@@ -525,6 +600,19 @@ svg {
   gap: var(--e2);
   margin-left: auto;
 }
+/* Na obra, a linha de situação é uma linha só (revisão 3, achado 20): os selos encolhem (com reticências) e, à
+   direita, "ver como outra pessoa", Avisos e Ajustes, só com o símbolo (o nome vai para o leitor de tela). */
+.topo-faixa:has(.topo-atalho) { flex-wrap: nowrap; padding-bottom: var(--e1); }
+/* Os selos ao lado dos atalhos: inteiros (sem corte); com muitos, eles descem uma linha dentro da faixa. */
+.topo-faixa:has(.topo-atalho) .selos { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+.topo-faixa:has(.topo-atalho) .topo-faixa-lado { gap: 0; flex: none; }
+/* Os três com o alvo de toque do app (48 px, --alvo), como os outros botões de símbolo. */
+.topo-atalho, .topo-faixa .chip-ver-como { position: relative; width: var(--alvo); height: var(--alvo); min-width: var(--alvo); min-height: var(--alvo); }
+.topo-atalho .banco-conta { position: absolute; top: 4px; right: 2px; }
+/* Com as abas de baixo à vista, Avisos e Ajustes ficam nelas: o sino e a chave do cabeçalho da tela inicial saem
+   (revisão 3, achado 15). Sem as abas (ver como), eles continuam. */
+.app.com-abas #topo [data-acao='ver-avisos'],
+.app.com-abas #topo .banco-icone[href='#config'] { display: none; }
 
 .persona {
   display: flex;
@@ -743,11 +831,11 @@ svg {
 }
 /* Ícones nos botões com texto: família neutra; no principal, sobre o petróleo; no de perigo, só o traço. */
 .botao .icone { width: 22px; height: 22px; }
-.botao .ic { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); }
+.botao .ic { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); --ic-tom: currentColor; }
 .botao-primario .ic { --ic-cheio: var(--pri-ic-cheio); --ic-x: var(--trena); }
 .botao-perigo .ic { --ic-cheio: transparent; --ic-d: transparent; }
 .botao-icone .ic,
-.botao-icone.ic { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); }
+.botao-icone.ic { --ic-cheio: var(--cheio-neutro); --ic-x: var(--x-neutro); --ic-tom: currentColor; }
 @media (prefers-reduced-motion: no-preference) {
   .botao { transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease; }
   .botao:active { transform: scale(0.97); }
@@ -804,7 +892,19 @@ svg {
 }
 .cartao-destaque {
   background: var(--sel-fundo);
+  background: var(--degrade-destaque, var(--sel-fundo));
   border: 2px solid var(--sel-borda);
+  position: relative;
+  overflow: hidden;
+}
+/* A faixa de cima do cartão em destaque: laranja → violeta (decorativa). */
+.cartao-destaque::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--degrade-faixa, var(--sel-borda));
+  pointer-events: none;
 }
 .cartao-topo {
   display: flex;
@@ -913,7 +1013,7 @@ svg {
   min-width: 0;
 }
 /* A palavra só quebra no meio quando não cabe sozinha na linha (o corpo da página usa "anywhere"). */
-.lista-titulo { font-weight: 700; overflow-wrap: break-word; }
+.lista-titulo { font-weight: var(--peso-forte); overflow-wrap: break-word; }
 .lista-sub { color: var(--texto-2); font-size: var(--letra-p); overflow-wrap: break-word; }
 .lista-texto .selos { margin-top: 2px; }
 /* Valor e selos à direita, um embaixo do outro: o lado esquerdo fica só com o título e uma linha de detalhe. */
@@ -995,7 +1095,7 @@ svg {
   -webkit-appearance: none;
   appearance: none;
 }
-.entrada::placeholder { color: var(--texto-2); opacity: 1; }
+.entrada::placeholder { color: var(--texto-exemplo); opacity: 1; }
 textarea.entrada { resize: vertical; min-height: 96px; }
 select.entrada {
   padding-right: 40px;
@@ -1085,7 +1185,7 @@ select.entrada {
   font-size: var(--letra-p);
 }
 .progresso-rotulo { color: var(--texto-2); }
-.progresso-valor { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: auto; }
+.progresso-valor { font-weight: var(--peso-forte); font-variant-numeric: tabular-nums; margin-left: auto; }
 .progresso-trilho {
   height: 10px;
   border-radius: 999px;
@@ -1133,21 +1233,22 @@ select.entrada {
   color: var(--texto);
   margin-bottom: var(--e1);
 }
-.vazio-desenho .il-fundo path { fill: none; stroke: var(--cab-traco); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vazio-desenho .il-fundo path { fill: none; stroke: var(--cab-traco); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .vazio-desenho .il-sol { fill: var(--cab-sol); }
 .vazio-desenho .il-az { fill: var(--az, var(--painel-2)); }
-.vazio-desenho .il-chao { fill: none; stroke: var(--ic-linha); stroke-width: 2; stroke-linecap: round; }
-.vazio-desenho .il-tijolo rect { fill: var(--fiada); stroke: var(--ic-linha); stroke-width: 1.5; }
-.vazio-desenho .il-cone { fill: var(--cheio-equipe); stroke: var(--ic-linha); stroke-width: 1.5; stroke-linejoin: round; }
-.vazio-desenho .il-faixa { fill: none; stroke: var(--ic-recorte); stroke-width: 2.2; }
-.vazio-desenho .il-simbolo { --ic-traco: 1.15; }
+/* No mesmo traço dos ícones de linha (12/12/2026): um traço de 1,75 no tom do grupo e só tinta clara por dentro. */
+.vazio-desenho .il-chao { fill: none; stroke: var(--ic-linha); stroke-width: 1.75; stroke-linecap: round; }
+.vazio-desenho .il-tijolo rect,
+.vazio-desenho .il-cone { fill: var(--ic-tom); fill-opacity: 0.16; stroke: var(--ic-linha); stroke-width: 1.75; stroke-linejoin: round; }
+.vazio-desenho .il-faixa { fill: none; stroke: var(--ic-linha); stroke-width: 1.75; stroke-linecap: round; }
+.vazio-desenho .il-simbolo { --ic-traco: 0.875; }
 .vazio h2,
-.vazio h3 { font-size: 1.15rem; margin-top: var(--e1); }
+.vazio h3 { font-size: var(--letra-t2); margin-top: var(--e1); }
 .vazio p { max-width: 34ch; }
 /* Dentro de uma seção da tela: o desenho menor e menos espaço. */
 .vazio-pequeno { padding: var(--e3) var(--e3) var(--e4); }
 .vazio-pequeno .vazio-desenho { width: 112px; height: 70px; }
-.vazio-pequeno h3 { font-size: 1.02rem; }
+.vazio-pequeno h3 { font-size: var(--letra); }
 .vazio-pequeno p { font-size: var(--letra-p); }
 .vazio-acoes {
   display: flex;
@@ -1613,3 +1714,124 @@ body:has(#tela .acao-principal, #tela .loja-barra-carrinho) .avisos:not(.avisos-
 body:has(.app.com-barra-zap):has(#tela .acao-principal, #tela .loja-barra-carrinho) .avisos:not(.avisos-no-alto) {
   bottom: calc(var(--altura-da-barra-zap, 72px) + var(--teclado, 0px) + 52px + var(--e2) + var(--e3) + var(--e3));
 }
+
+/* ───────── números em cartões (tela mais visual, 12/12/2026) ─────────
+   ui.numeros(): ícone, número grande e rótulo curto, em 2 colunas. Com a letra maior ou numa tela estreita, o número
+   longo quebra dentro do cartão (nunca estoura a tela). */
+.numeros {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.numero-cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  border: 1px solid var(--linha);
+}
+.cartao .numero-cartao, .cartao-destaque .numero-cartao { background: var(--painel-2); border-color: transparent; }
+.numero-icone {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  margin-bottom: var(--e1);
+}
+.numero-icone .icone { width: 22px; height: 22px; }
+.numero-valor {
+  font-family: var(--fonte-titulo);
+  font-size: var(--letra-t2);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.numero-rotulo { color: var(--texto-2); font-size: var(--letra-pp); line-height: 1.25; overflow-wrap: break-word; max-width: 100%; }
+.numero-cartao .selos { margin-top: 2px; }
+
+/* Ícone pequeno antes do texto de uma linha (o título de um passo, um rótulo): decorativo. */
+.com-icone { display: inline-flex; align-items: center; gap: var(--e2); }
+.com-icone > .icone, .com-icone > svg { width: 20px; height: 20px; flex: none; }
+
+/* Bolhas dos ícones (tela mais viva, 12/12/2026): o símbolo numa bolha redonda, no tom do grupo. */
+.lista-icone, .cartao-icone, .numero-icone, .grupo-lista .grupo-funcao-icone { border-radius: var(--raio-icone, 13px); }
+/* Uma bolha só (ícones de linha, 12/12/2026): 44 px com o símbolo de 24 px nas listas, nos cartões, nos números e
+   nas funções do grupo. */
+.lista-icone, .cartao-icone, .numero-icone, .grupo-lista .grupo-funcao-icone { width: 44px; height: 44px; }
+.lista-icone .icone, .cartao-icone .icone, .numero-icone .icone, .grupo-lista .grupo-funcao-icone .icone { width: 24px; height: 24px; }
+.lista-imagem { border-radius: 13px; }
+/* Barrinha de andamento dentro do cartão de número (ui.numeros, `progresso`). */
+.numero-barra {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: var(--e1);
+  border-radius: 999px;
+  background: var(--barra-fundo);
+  overflow: hidden;
+}
+.numero-barra > .progresso-barra { display: block; height: 100%; border-radius: 999px; background: var(--barra-andamento); }
+
+/* Retorno na hora: o "certo" do aviso de sucesso dá um pulinho (só quem não pediu menos movimento). */
+@media (prefers-reduced-motion: no-preference) {
+  .aviso-ok > .icone { animation: aviso-certo 0.45s ease-out both; }
+  @keyframes aviso-certo {
+    0% { transform: scale(0.4); opacity: 0; }
+    60% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+}
+
+/* "Saiba mais" com o selo pequeno de estimativa: um aviso só por tela (revisão 3, achado 10). */
+.saiba-mais { margin: 0; }
+.saiba-mais > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--texto-2);
+  font-size: 14px;
+}
+.saiba-mais > summary::-webkit-details-marker { display: none; }
+.saiba-mais-rotulo { text-decoration: underline; text-underline-offset: 3px; }
+.saiba-mais[open] .saiba-mais-rotulo { text-decoration: none; }
+.saiba-mais-corpo { display: grid; gap: 6px; padding: 4px 0 8px; color: var(--texto-2); font-size: 14px; }
+.saiba-mais-corpo p { margin: 0; }
+.selo-referencia { background: var(--selo-estimado-fundo); color: var(--selo-estimado-texto); }
+
+/* "Letra maior": uma chave (liga e desliga), separada da escolha do tema (revisão 3, achado 19). */
+.config-sub { margin: var(--e3) 0 0; font-size: 15px; color: var(--texto-2); }
+.opcao.opcao-chave[aria-checked='true'] { border-color: var(--borda); background: var(--painel); color: var(--texto); }
+.chave-desenho {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--barra-fundo);
+  transition: background 0.15s;
+}
+.chave-desenho::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: transform 0.15s;
+}
+.opcao-chave[aria-checked='true'] .chave-desenho { background: var(--acao); }
+.opcao-chave[aria-checked='true'] .chave-desenho::after { transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) { .chave-desenho, .chave-desenho::after { transition: none; } }

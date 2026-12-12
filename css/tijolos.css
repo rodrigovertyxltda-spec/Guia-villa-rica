@@ -143,3 +143,29 @@
 [data-saldo-guardado] { margin-top: var(--e3); }
 [data-extrato-de-antes] .lista-lado { white-space: nowrap; }
 [data-extrato-de-antes] .lista-texto { min-width: 0; }
+
+/* "O que é" de cada ação da tabela de custos (tela mais leve, 12/12/2026): a descrição fica fechada. O toque tem
+   44 px de altura, mesmo com o texto pequeno. */
+.tijolos-custo-mais > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  min-height: 44px;
+  color: var(--acento);
+  font-weight: 600;
+  font-size: var(--letra-pp);
+  cursor: pointer;
+  list-style: none;
+}
+.tijolos-custo-mais > summary::-webkit-details-marker { display: none; }
+.tijolos-custo-mais > summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.tijolos-custo-mais[open] > summary::after { transform: rotate(-135deg); }
+.tijolos-custo-mais .lista-sub { display: block; }

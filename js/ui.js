@@ -235,6 +235,22 @@ export function selo(tipo, texto) {
   return html`<span class="selo selo-${t}" data-selo="${t}">${texto || TEXTO_SELO[t]}</span>`;
 }
 
+/**
+ * Um aviso só por tela (revisão 3, achado 10): o selo pequeno "estimativa" e o "Saiba mais", que abre os detalhes
+ * (o que é referência, o que precisa de projeto). conteudo: html dentro do bloco aberto.
+ */
+export function avisoDaEstimativa(conteudo, { rotulo = 'Saiba mais', seloTexto = 'estimativa' } = {}) {
+  return html`<details class="saiba-mais" data-saiba-mais>
+    <summary>${seloTexto ? html`<span class="selo selo-estimado" data-selo="estimado">${seloTexto}</span>` : ''}<span class="saiba-mais-rotulo">${rotulo}</span></summary>
+    <div class="saiba-mais-corpo">${conteudo}</div>
+  </details>`;
+}
+
+/** O selo da regra 9, sozinho (não no meio de uma frase com dois-pontos; revisão 3, achado 10). */
+export function seloReferencia() {
+  return html`<span class="selo selo-referencia" data-selo-referencia>referência: confirmar com profissional</span>`;
+}
+
 /** Etiqueta pequena e neutra, para situações que não são selo ("fechada", "urgente", "novo"). */
 export function etiqueta(texto, tom = 'neutro') {
   const t = ['neutro', 'ok', 'alerta', 'perigo'].includes(tom) ? tom : 'neutro';
@@ -265,7 +281,7 @@ const DESENHOS = Object.freeze({
     xs: '<rect x="14.6" y="11.4" width="5" height="4.2" rx=".8"/>',
   }),
   carrinhoDeMao: s('material', 'grupo', { // carrinho de mão com areia
-    x: '<path d="M5 8.6c1-2.6 3.2-4 6-4s4.6 1.6 5.4 4z"/>',
+    xs: '<path d="M5 8.6c1-2.6 3.2-4 6-4s4.6 1.6 5.4 4z"/>',
     fs: '<path d="M2.8 8.6h14.6l-2.6 6.2H6z"/><circle cx="6.6" cy="18.4" r="2.5"/>',
     s: '<path d="M11.4 14.8l9.8-3.6M14.6 14.8l1.3 4.6M7.4 14.8l-.4 1.2"/>',
     si: '<path d="M4.6 8.6h11"/>',
@@ -407,6 +423,11 @@ const DESENHOS = Object.freeze({
     d: '<rect x="9.8" y="8" width="4.4" height="1.8" rx=".9"/>',
     si: '<circle cx="12" cy="13.4" r="2.2"/><path d="M8.6 19.4c.6-1.8 1.8-2.8 3.4-2.8s2.8 1 3.4 2.8"/>',
   }),
+  pinoRelogio: s('equipe', 'funcao', { // Ponto: o pino do local da obra com o relógio dentro
+    fs: '<path d="M12 21.8s-7.2-6.6-7.2-12a7.2 7.2 0 0 1 14.4 0c0 5.4-7.2 12-7.2 12z"/>',
+    d: '<circle cx="12" cy="9.8" r="4.2"/>',
+    si: '<path d="M12 7.6v2.4l1.8 1.2"/>',
+  }),
   envelope: s('equipe', 'funcao', { // Pagamentos e folha: envelope de pagamento com a nota
     b: '<rect x="6" y="2.8" width="12" height="8" rx=".6"/>',
     s: '<path d="M6 6.4V2.8h12v3.6M10.6 4.6h2.8"/>',
@@ -434,8 +455,7 @@ const DESENHOS = Object.freeze({
   }),
   // Rede de profissionais (Marco 6, fora do MVP: só com a chave 'rede' da instalação ligada).
   lupaPessoa: s('equipe', 'funcao', { // Achar profissional: lupa com a pessoa dentro
-    d: '<circle cx="10.2" cy="10.2" r="5.8"/>',
-    s: '<circle cx="10.2" cy="10.2" r="6.8"/>',
+    fs: '<circle cx="10.2" cy="10.2" r="6.8"/>',
     xs: '<path d="M16.1 14.6l5 5a1.6 1.6 0 0 1-2.3 2.3l-5-5z"/>',
     si: '<circle cx="10.2" cy="8.8" r="1.8"/><path d="M7 13.8c.6-1.7 1.7-2.6 3.2-2.6s2.6.9 3.2 2.6"/>',
   }),
@@ -509,8 +529,7 @@ const DESENHOS = Object.freeze({
   termoAssinado: s('dinheiro', 'funcao', { // Autorizações: folha com o visto num selo redondo
     fs: '<path d="M5.4 2.6h8.8l4.2 4.2v5.4H11v9.2H5.4z"/>',
     xs: '<circle cx="16.4" cy="17" r="4.4"/>',
-    si: '<path d="M14.4 17l1.4 1.5 2.7-2.9"/>',
-    sl: '<path d="M8 7.2h4.6M8 10.2h5.6"/>',
+    si: '<path d="M14.4 17l1.4 1.5 2.7-2.9M8 7.2h4.6M8 10.2h5.6"/>',
   }),
 
   // Fotos.
@@ -568,7 +587,7 @@ const DESENHOS = Object.freeze({
   }),
   carimbo: s('projetos', 'funcao', { // Revisões de projeto: carimbo
     fs: '<circle cx="12" cy="5" r="2.6"/><rect x="10.4" y="7.2" width="3.2" height="4.4"/><rect x="4.6" y="11.4" width="14.8" height="4.4" rx="1"/>',
-    x: '<rect x="3.6" y="18.4" width="16.8" height="2.8" rx="1.4"/>',
+    xs: '<rect x="3.6" y="18.4" width="16.8" height="2.8" rx="1.4"/>',
   }),
   pino: s('projetos', 'funcao', { // Locais: pino de lugar
     fs: '<path d="M12 21s-6.8-6.4-6.8-11.4a6.8 6.8 0 0 1 13.6 0C18.8 14.6 12 21 12 21z"/>',
@@ -629,10 +648,9 @@ const DESENHOS = Object.freeze({
     si: '<path d="M18.4 6.9v3.4M16.7 8.6h3.4"/>',
   }),
   lupa: s('mais', 'funcao', { // Consultar a obra: lupa
-    d: '<circle cx="10.2" cy="10.2" r="5.6"/>',
-    s: '<circle cx="10.2" cy="10.2" r="6.6"/>',
+    fs: '<circle cx="10.2" cy="10.2" r="6.6"/>',
     xs: '<path d="M16.3 14.1l5.2 5.2a1.6 1.6 0 0 1-2.3 2.3l-5.2-5.2z"/>',
-    sl: '<path d="M7 9.4a3.4 3.4 0 0 1 2.4-2.4"/>',
+    si: '<path d="M7 9.4a3.4 3.4 0 0 1 2.4-2.4"/>',
   }),
   balao: s('mais', 'funcao', { // Mensagens: balão de conversa
     fs: '<path d="M4.2 4.6h15.6a1.8 1.8 0 0 1 1.8 1.8v9.2a1.8 1.8 0 0 1-1.8 1.8H10.4l-4.8 3.8v-3.8H4.2a1.8 1.8 0 0 1-1.8-1.8V6.4a1.8 1.8 0 0 1 1.8-1.8z"/>',
@@ -904,17 +922,25 @@ function atributosDeDados(dados) {
 /**
  * Botão grande (alvo de 48 px).
  * @param {{rotulo: string, acao?: string, tipo?: 'primario'|'secundario'|'texto'|'perigo', icone?: string,
- *   dados?: object, largo?: boolean, desligado?: boolean, envia?: boolean, href?: string, nome?: string}} o
+ *   dados?: object, largo?: boolean, desligado?: boolean, envia?: boolean, href?: string, nome?: string,
+ *   nomeAcessivel?: string}} o
  *   acao: nome tratado por ligar(); dados: vira data-…; envia: botão de enviar formulário; href: vira link.
  */
 export function botao(o) {
   const tipo = ['primario', 'secundario', 'texto', 'perigo'].includes(o.tipo) ? o.tipo : 'primario';
   const classes = `botao botao-${tipo}${o.largo ? ' botao-largo' : ''}`;
-  const dentro = html`${o.icone ? icone(o.icone) : ''}<span>${o.rotulo}</span>`;
+  // A seta de "seguir" ('avancar') vem depois do texto ("Próximo ›"), como se lê; os outros ícones, antes.
+  const depois = o.icone === 'avancar';
+  const dentro = depois
+    ? html`<span>${o.rotulo}</span>${icone(o.icone, 'botao-seta-depois')}`
+    : html`${o.icone ? icone(o.icone) : ''}<span>${o.rotulo}</span>`;
+  // nomeAcessivel: o nome lido pelo leitor de tela quando o rótulo curto (1 ou 2 palavras) não basta sozinho, por
+  // exemplo "Anexar" num cartão de passo ("Anexar o documento: Alvará"). Começa pelo rótulo que aparece.
+  const nome = o.nomeAcessivel ? cru(` aria-label="${esc(o.nomeAcessivel)}"`) : '';
   if (o.href) {
-    return html`<a class="${classes}" href="${o.href}"${o.acao ? cru(` data-acao="${esc(o.acao)}"`) : ''}${atributosDeDados(o.dados)}>${dentro}</a>`;
+    return html`<a class="${classes}" href="${o.href}"${o.acao ? cru(` data-acao="${esc(o.acao)}"`) : ''}${nome}${atributosDeDados(o.dados)}>${dentro}</a>`;
   }
-  return html`<button class="${classes}" type="${o.envia ? 'submit' : 'button'}"${o.acao ? cru(` data-acao="${esc(o.acao)}"`) : ''}${o.nome ? cru(` name="${esc(o.nome)}"`) : ''}${atributosDeDados(o.dados)}${o.desligado ? cru(' disabled') : ''}>${dentro}</button>`;
+  return html`<button class="${classes}" type="${o.envia ? 'submit' : 'button'}"${o.acao ? cru(` data-acao="${esc(o.acao)}"`) : ''}${o.nome ? cru(` name="${esc(o.nome)}"`) : ''}${nome}${atributosDeDados(o.dados)}${o.desligado ? cru(' disabled') : ''}>${dentro}</button>`;
 }
 
 /** Botão redondo só com ícone. rotulo é lido por leitor de tela. */
@@ -952,7 +978,8 @@ function temSelo(selos) {
  * Pessoa: `avatar` (o nome) troca o ícone pelas iniciais num círculo da cor do grupo (`avatarGrupo`, padrão 'equipe'):
  * um toque de gente nas listas de pessoas, sem repetir o mesmo desenho em cada linha.
  * @param {{titulo: string, sub?: string, lado?: string|Trecho, selos?: Trecho|Trecho[], icone?: string,
- *   avatar?: string, avatarGrupo?: string, acao?: string, dados?: object, href?: string}[]} itens
+ *   avatar?: string, avatarGrupo?: string, acao?: string, dados?: object, href?: string, semSeta?: boolean}[]} itens
+ *   semSeta: a linha que toca mas não segue direto (pede outra coisa antes): sem a seta da direita.
  */
 export function lista(itens) {
   const linhas = (itens || []).map((i) => {
@@ -965,10 +992,11 @@ export function lista(itens) {
     if (typeof i.avatar === 'string') comeco = avatar(i.avatar, i.avatarGrupo);
     else if (i.imagem) comeco = html`<img class="lista-icone lista-imagem" src="${i.imagem}" alt="" width="44" height="44">`;
     else if (i.icone) comeco = html`<span class="lista-icone azulejo g-${familiaDoIcone(i.icone)}">${icone(i.icone)}</span>`;
+    else if (i.figura) comeco = i.figura; // figura do material (js/figura-do-material.js)
     const dentro = html`${comeco}
       <span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">${i.titulo}</span>${i.sub ? html`<span class="lista-sub">${i.sub}</span>` : ''}</span>
       ${fim}</span>
-      ${i.acao || i.href ? html`<span class="lista-seta">${icone('avancar')}</span>` : ''}`;
+      ${(i.acao || i.href) && !i.semSeta ? html`<span class="lista-seta">${icone('avancar')}</span>` : ''}`;
     if (i.href) return html`<li><a class="lista-item lista-toque" href="${i.href}"${atributosDeDados(i.dados)}>${dentro}</a></li>`;
     if (i.acao) return html`<li><button class="lista-item lista-toque" type="button" data-acao="${i.acao}"${atributosDeDados(i.dados)}>${dentro}</button></li>`;
     return html`<li><div class="lista-item"${atributosDeDados(i.dados)}>${dentro}</div></li>`;
@@ -1203,6 +1231,34 @@ export function tijolosComIcone(n, texto) {
 
 export function linhaValor(rotulo, valor, selos) {
   return html`<div class="linha-valor"><span class="mudo">${rotulo}</span><span class="linha-valor-lado">${selos ? html`<span class="selos">${selos}</span>` : ''}<strong>${valor}</strong></span></div>`;
+}
+
+/**
+ * Números em cartões pequenos (tela mais visual, pedido de quem testou, 12/12/2026): no lugar de uma fila de linhas
+ * "rótulo ... valor", uma grade de 2 colunas com o ícone, o número grande e o rótulo curto embaixo. O ícone é
+ * decorativo (aria-hidden); o rótulo e o número ficam em texto. `dados` vira data-… no cartão; `selos` vai embaixo.
+ * `progresso` (0 a 100): uma barrinha embaixo (decorativa: o rótulo já diz o número, como "3 prontas").
+ * @param {{rotulo: string, valor: string|number|Trecho, icone?: string, selos?: Trecho|Trecho[], dados?: object,
+ *   progresso?: number}[]} itens
+ * @param {{classe?: string}} [o]
+ */
+export function numeros(itens, o = {}) {
+  const barra = (v) => {
+    const n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+    return html`<span class="numero-barra" aria-hidden="true"><span class="progresso-barra" data-valor="${n}"></span></span>`;
+  };
+  const cartoes = (itens || []).filter(Boolean).map((i) => html`<li class="numero-cartao"${atributosDeDados(i.dados)}>${i.icone ? html`<span class="numero-icone azulejo g-${familiaDoIcone(i.icone)}">${icone(i.icone)}</span>` : ''}<strong class="numero-valor">${i.valor}</strong><span class="numero-rotulo">${i.rotulo}</span>${typeof i.progresso === 'number' ? barra(i.progresso) : ''}${temSelo(i.selos) ? html`<span class="selos">${i.selos}</span>` : ''}</li>`);
+  return html`<ul class="numeros${o.classe ? ` ${o.classe}` : ''}">${cartoes}</ul>`;
+}
+
+/**
+ * "Saiba mais": a explicação longa de um item (um passo, um cartão), fechada por padrão. É o "Como funciona?" do app
+ * com outro rótulo, para o texto grande não ocupar a tela.
+ * @param {Trecho|string} conteudo
+ * @param {string} [titulo]
+ */
+export function saibaMais(conteudo, titulo = 'Saiba mais') {
+  return comoFunciona(conteudo, { titulo });
 }
 
 // ───────────────────────── ligações de eventos ─────────────────────────

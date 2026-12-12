@@ -107,6 +107,9 @@
     flex: 1 0 100%;
     padding: 0 var(--e2) var(--e1);
   }
+  /* A entrada (sem a seta): o título curto fica na mesma linha de "Voltar ao app". */
+  .esp-cab.esp-cab-sem-voltar .esp-cab-linha { flex-wrap: nowrap; }
+  .esp-cab.esp-cab-sem-voltar .esp-cab-titulo { order: 0; flex: 1 1 auto; min-width: 0; padding: 0 var(--e2); }
 }
 /* "Voltar ao app": sempre com o texto, no mesmo lugar em toda tela do espaço. */
 .esp-cab-obra {
@@ -114,8 +117,8 @@
   align-items: center;
   gap: 6px;
   min-height: var(--alvo);
-  max-width: 7.6em;
   padding: 4px 10px 4px 8px;
+  white-space: nowrap;
   border: 1.5px solid var(--cab-texto2);
   border-radius: 999px;
   color: var(--cab-texto);
@@ -767,3 +770,8 @@ body:has(.barra-comunidade:not([hidden])) .avisos:not(.avisos-no-alto) {
 .esp-segurar-texto { position: relative; }
 .esp-segurar.esp-segurando .esp-segurar-enche { width: 100%; transition: width 2s linear; }
 .esp-segurar.esp-cheio .esp-segurar-enche { width: 100%; transition: none; }
+/* Com a letra grande (o cabeçalho com menos de 21 letras de largura), "Voltar ao app" pode ir para duas linhas: o nome
+   do espaço continua numa linha só. Com a letra normal, em 360 e 390 px, ele fica numa linha (revisão 3, achado 22). */
+@container esp-cab (max-width: 21em) {
+  .esp-cab-obra { max-width: 7.6em; white-space: normal; }
+}

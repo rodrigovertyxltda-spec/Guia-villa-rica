@@ -71,7 +71,7 @@ export async function renderInicio(ctx) {
     icone: 'camera',
     sub: resumoDaFila,
     destaque: true,
-    conteudo: html`${linhaComDuvida(html`<p class="explica">Uma foto de cada etapa em andamento, uma por vez. Funciona sem internet e não gasta Tijolos do app.</p>`, 'fotos', { rotulo: 'as fotos da obra' })}
+    conteudo: html`${linhaComDuvida(html`<p class="explica">Uma foto por etapa. Sem internet e sem gastar Tijolos do app.</p>`, 'fotos', { rotulo: 'as fotos da obra' })}
       ${!podeMandar ? nota({ tipo: 'info', texto: porta.texto || 'Você só vê as fotos desta obra.' }) : ''}`,
     rodape: botoes || undefined,
   })}</div>

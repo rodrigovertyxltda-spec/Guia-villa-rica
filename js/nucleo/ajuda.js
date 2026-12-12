@@ -29,6 +29,9 @@ import { NOME } from '../marca.js';
 export const CAMINHOS_DA_JUNCAO = Object.freeze(['so-uma-area', 'medir']);
 /** O que pode ir para a IA junto da dúvida, por assunto (campo `contexto` de cada assunto). */
 export const CONTEXTOS = Object.freeze(['tipo', 'medidas', 'padrao', 'lazer']);
+
+/** As fases da obra em que o assunto vira a "Dica do dia" (js/telas/inicio/dica.js): começo (0%), meio e fim. */
+export const FASES_DA_DICA = Object.freeze(['comeco', 'meio', 'fim']);
 /** Os lugares da calculadora onde a tela põe o botão de dúvida. */
 export const LUGARES_DA_CALCULADORA = Object.freeze([
   'calc-tipo', 'calc-medidas', 'calc-area', 'calc-terreno', 'calc-padrao', 'calc-comodos', 'calc-lazer', 'calc-resultado',
@@ -190,6 +193,7 @@ export function prepararBanco(json) {
       lugares: Object.freeze(chaves(a.lugares)),
       relacionados: Object.freeze(chaves(a.relacionados).filter((c) => c !== a.chave)),
       contexto: Object.freeze(chaves(a.contexto).filter((c) => CONTEXTOS.includes(c))),
+      fases: Object.freeze(chaves(a.fases).filter((f) => FASES_DA_DICA.includes(f))),
       palavras: Object.freeze(palavras),
       frases: Object.freeze(frases.map((f) => Object.freeze(f))),
       depoisDaJuncao: limparVariante(a.depoisDaJuncao, caminhos),
@@ -288,6 +292,7 @@ export function ajudaDe(chave, banco, opcoes = {}) {
     perguntas,
     relacionados: a.relacionados.filter((c) => b.porChave.has(c)).slice(0, MAXIMO_DE_RELACIONADOS).map((c) => ({ chave: c, titulo: b.porChave.get(c).titulo })),
     contexto: [...a.contexto],
+    fases: [...(a.fases || [])],
     juncao,
     espera: [...espera],
   };

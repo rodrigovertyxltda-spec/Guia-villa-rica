@@ -13,6 +13,7 @@ import { itemAtivo, normalizar, rotulo, SELO_REFERENCIA } from '../../nucleo/mod
 import {
   html, cru, botao, cartao, lista, campo, nota, linhaValor, selo, etiqueta, secao, aviso, perguntar,
   dinheiro, quantidade as qtd, data, mes, acaoPrincipal,
+  seloReferencia,
 } from '../../ui.js';
 import {
   lerDaObra, nomeDaEtapa, seloDePreco, selosDoItem, seloDaOrigem, rotaDaObra, rotaDoItem, textoDeBusca,
@@ -21,6 +22,7 @@ import {
 import { ajustarQuantidade, informarPreco } from './acoes.js';
 import { parteLigada } from '../../instalacao.js';
 import { cartaoDosDadosTecnicos } from './dados-tecnicos.js';
+import { figuraDoMaterial } from '../../figura-do-material.js';
 
 /** Linhas desenhadas de cada vez (no grupo da etapa e no resultado de busca). */
 export const LINHAS_POR_VEZ = 40;
@@ -51,7 +53,7 @@ function linhaDoItem(item, ctxLinha) {
     if (origem === 'informado') selos.push(etiqueta('preço informado'));
   }
   const destino = rotaDoItem(obraId, item.id);
-  return { titulo: item.descricao || item.codigo || 'Item sem nome', sub: partes.filter(Boolean).join(' · '), lado, selos, href: destino ? `#${destino}` : undefined, dados: { item: item.id } };
+  return { figura: figuraDoMaterial(item), titulo: item.descricao || item.codigo || 'Item sem nome', sub: partes.filter(Boolean).join(' · '), lado, selos, href: destino ? `#${destino}` : undefined, dados: { item: item.id } };
 }
 
 /** Pedir material sai da lista e do item (área de compras): só para quem pode pedir, com a obra aberta. */
@@ -198,7 +200,7 @@ export async function renderLista(ctx, obraId) {
   ctx.mostrar(html`
     <header class="obra-topo-da-tela">
       <p class="mudo" data-contagem-da-lista>${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${itens.length - confirmados} estimados · ${confirmados} confirmados</p>
-      ${obra.pacote === true ? '' : html`<p class="mudo pequeno">Quantidades estimadas: ${SELO_REFERENCIA}.</p>`}
+      ${obra.pacote === true ? '' : html`<p class="mudo pequeno">Quantidades estimadas. ${seloReferencia()}</p>`}
     </header>
     ${parteLigada('loja') ? botao({ rotulo: 'Comprar esta lista', href: `#loja-lista-${obraId}-lista`, icone: 'sacolaDeCompras', tipo: 'texto', dados: { 'comprar-esta-lista': 'lista' } }) : ''}
     <div data-area-dos-filtros>${filtros()}</div>
@@ -436,6 +438,7 @@ export async function renderItem(ctx, obraId, itemId) {
 
   ctx.mostrar(html`
     <header class="obra-topo-da-tela">
+      ${figuraDoMaterial(item, { grande: true })}
       <h2 class="obra-nome-do-item" data-nome-do-item>${item.descricao || item.codigo || 'Item sem nome'}</h2>
       <div class="selos">${selosDoItem(item)}</div>
     </header>

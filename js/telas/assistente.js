@@ -120,6 +120,24 @@ function assuntoDaChave(chave, banco) {
   }
 }
 
+/**
+ * O símbolo de cada assunto (tela mais visual, 12/12/2026): decorativo, ao lado do título. Assunto novo do banco sem
+ * símbolo aqui fica com o "i" de sempre.
+ */
+const ICONE_DO_ASSUNTO = Object.freeze({
+  'so-area-de-lazer': 'tipoGourmet', 'calc-tipo': 'tipoCasa', 'calc-medidas': 'trena', 'calc-terreno': 'tipoArea',
+  'calc-padrao': 'arquitetura', 'calc-comodos': 'camaArrumada', 'calc-lazer': 'tipoPiscina', 'calc-so-uma-area': 'plantaComRegua',
+  'calc-casa-existente': 'chaveDaCasa', 'frase-da-obra': 'balao', 'calc-resultado': 'calculadora', 'orcamento-previo': 'orcamentoPedido',
+  'so-o-profissional': 'capacete', 'preco-origem': 'moeda', 'medir-foto': 'fotoComMedida', 'medir-trena': 'trena',
+  'medir-parede': 'esquadro', 'medir-piso': 'plantaComRegua', 'medir-lazer': 'tipoPiscina', 'medir-terreno': 'tipoArea',
+  tijolos: 'tijolos', compras: 'sacoDeCimento', 'material-do-mes': 'caixaDePapelao', equipe: 'turma', fotos: 'camera',
+  fechamento: 'folhinha', assistente: 'balaoPergunta',
+});
+
+function iconeDoAssunto(chave) {
+  return Object.hasOwn(ICONE_DO_ASSUNTO, chave) ? ICONE_DO_ASSUNTO[chave] : 'info';
+}
+
 /** Todos os assuntos, na ordem do banco: [{chave, titulo}]. */
 function todosOsAssuntos(banco) {
   try {
@@ -454,7 +472,7 @@ function htmlDosAchados(achados, volta) {
   if (!achados.length) return html`<p class="assist-linha" data-nada-achado>${TEXTOS.nadaNaBusca}</p>`;
   return html`<div class="pilha-p" data-achados="${String(achados.length)}">
     <p class="assist-linha">${TEXTOS.achouNoApp}</p>
-    ${lista(achados.slice(0, ACHADOS_MAXIMOS).map((a) => ({ titulo: a.titulo, icone: 'info', href: `#${enderecoDoAssistente(a.chave, volta)}`, dados: { 'assunto-achado': a.chave } })))}
+    ${lista(achados.slice(0, ACHADOS_MAXIMOS).map((a) => ({ titulo: a.titulo, icone: iconeDoAssunto(a.chave), href: `#${enderecoDoAssistente(a.chave, volta)}`, dados: { 'assunto-achado': a.chave } })))}
   </div>`;
 }
 
@@ -464,7 +482,7 @@ function blocoDosRelacionados(assunto, volta) {
   if (!relacionados.length) return '';
   return html`<section class="pilha-p" data-relacionados aria-labelledby="assist-relacionados-titulo">
     <h3 class="assist-resposta-topo" id="assist-relacionados-titulo">${TEXTOS.vejaTambem}</h3>
-    ${lista(relacionados.map((r) => ({ titulo: r.titulo, icone: 'info', href: `#${enderecoDoAssistente(r.chave, volta)}`, dados: { relacionado: r.chave } })))}
+    ${lista(relacionados.map((r) => ({ titulo: r.titulo, icone: iconeDoAssunto(r.chave), href: `#${enderecoDoAssistente(r.chave, volta)}`, dados: { relacionado: r.chave } })))}
   </section>`;
 }
 
@@ -508,7 +526,7 @@ async function pessoasParaTirar(ctx) {
 
 function renderLista(ctx, { volta, aviso = '', banco = null }) {
   const assuntos = banco ? todosOsAssuntos(banco) : [];
-  const linhas = (lista_) => lista(lista_.map((a) => ({ titulo: a.titulo, icone: 'info', href: `#${enderecoDoAssistente(a.chave, volta)}`, dados: { assunto: a.chave } })));
+  const linhas = (lista_) => lista(lista_.map((a) => ({ titulo: a.titulo, icone: iconeDoAssunto(a.chave), href: `#${enderecoDoAssistente(a.chave, volta)}`, dados: { assunto: a.chave } })));
   ctx.mostrar(html`<div class="pilha assist" data-assistente="lista">
     ${aviso ? nota({ tipo: 'info', texto: aviso }) : ''}
     <form class="assist-busca" data-acao="assist-buscar" role="search" novalidate>

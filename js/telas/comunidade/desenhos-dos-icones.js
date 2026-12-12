@@ -13,7 +13,7 @@ export const DESENHOS_DA_COMUNIDADE = Object.freeze({
     fs: '<path d="M2.4 19.4a3.8 3.8 0 0 1 7.6 0z"/><rect x="1.6" y="19.4" width="9.4" height="1.9" rx=".9"/>'
       + '<path d="M14 16.2a3.8 3.8 0 0 1 7.6 0z"/><rect x="13" y="16.2" width="9.4" height="1.9" rx=".9"/>',
     xs: '<path d="M12 2.4c2.3 0 4.1 1.6 4.1 3.6s-1.8 3.6-4.1 3.6c-.6 0-1.1-.1-1.6-.3L8.6 10.4l.6-1.9c-.8-.6-1.3-1.5-1.3-2.5 0-2 1.8-3.6 4.1-3.6z"/>',
-    k: '<circle cx="10.4" cy="6" r=".8"/><circle cx="12.2" cy="6" r=".8"/><circle cx="14" cy="6" r=".8"/>',
+    sl: '<path d="M10.4 6h.01M12.2 6h.01M14 6h.01"/>',
   }),
   apito: s('funcao', { // o apito do mestre de obras: corpo redondo, boquilha e cordão
     fs: '<path d="M8.6 9.2H21v3.8h-7.4A5.2 5.2 0 1 1 8.6 9.2z"/>',

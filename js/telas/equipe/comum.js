@@ -20,10 +20,10 @@ export const NOME_DA_FRACAO = Object.freeze({ 1: 'dia inteiro', 0.5: 'meio dia' 
 /** Limite de tamanho de arquivo anexado (comprovante do banco, nota de serviço). */
 export const LIMITE_DE_ARQUIVO = 20 * 1024 * 1024;
 
-const COLECOES = Object.freeze(['equipe', 'combinados', 'presencas', 'vales', 'medicoes', 'pagamentos', 'membros', 'etapas', 'locais']);
+const COLECOES = Object.freeze(['equipe', 'combinados', 'presencas', 'vales', 'medicoes', 'pagamentos', 'membros', 'etapas', 'locais', 'pontos']);
 
 /** Coleções que as telas da equipe observam para redesenhar sozinhas. */
-export const OBSERVADAS = Object.freeze(['equipe', 'combinados', 'presencas', 'vales', 'medicoes', 'pagamentos', 'membros']);
+export const OBSERVADAS = Object.freeze(['equipe', 'combinados', 'presencas', 'vales', 'medicoes', 'pagamentos', 'membros', 'pontos']);
 
 /** Rota da área dentro da obra: rota(ctx, 'equipe', 'pessoa', id) → 'obra-<obra>-equipe-pessoa-<id>'. */
 export function rota(ctx, ...partes) {
@@ -46,7 +46,7 @@ export function rotaDaEquipe(obraId) {
  */
 export async function lerEquipe(obraId) {
   const opcoes = { obra: obraId };
-  const [[equipe, combinados, presencas, vales, medicoes, pagamentos, membros, etapas, locais], todasAsPresencas] = await Promise.all([
+  const [[equipe, combinados, presencas, vales, medicoes, pagamentos, membros, etapas, locais, pontos], todasAsPresencas] = await Promise.all([
     Promise.all(COLECOES.map((c) => dados.listar(c, c === 'equipe' ? { ...opcoes, removidos: true } : opcoes))),
     dados.listar('presencas', { ...opcoes, removidos: true }),
   ]);
@@ -64,6 +64,8 @@ export async function lerEquipe(obraId) {
     membros: membros.filter((m) => vale(m) && m.situacao !== 'removido'),
     etapas,
     locais,
+    // O ponto ("Cheguei" e "Saí" com a localização conferida): só o resultado, nunca a coordenada (js/nucleo/ponto.js).
+    pontos,
   };
 }
 

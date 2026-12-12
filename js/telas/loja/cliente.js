@@ -12,6 +12,7 @@ import { mesDaTabelaDaObra } from '../../nucleo/orcamento.js';
 import { html, botao, vazio, nota, secao, lista, campo, aviso, perguntar, confirmar, numero, acaoPrincipal, cartao, icone, escolherArquivo, reduzirImagem } from '../../ui.js';
 import { somarDias, formatarDiaCurto, ehDia } from '../../nucleo/datas.js';
 import { obraAtual } from '../inicio/obra-atual.js';
+import { figuraDoMaterial } from '../../figura-do-material.js';
 import { marcarPedidoVisto } from '../inicio/lembretes.js';
 import {
   ROTAS, FONTES, base, preco, tijolos, recadoDaDemonstracao, seloDeExemplo, seloDePiloto, etiquetaDaSituacao, linhaDoTempo, itensDoPedido,
@@ -25,6 +26,23 @@ let soVer = false;
 
 // A frase da barra ("comprar cimento") vira a busca da loja.
 let buscaPendente = '';
+
+/** "1 dia", "3 dias" (revisão 3, achado 21: no lugar de "dia(s)"). */
+export function dias(n) {
+  const v = Number(n) || 0;
+  return `${v} ${v === 1 ? 'dia' : 'dias'}`;
+}
+
+/** A ordem da busca: 0 o nome igual, 1 o nome que começa com o buscado, 2 uma palavra que começa com ele, 3 o resto. */
+export function relevancia(nome, buscado) {
+  const n = regras.normalizarTexto(nome);
+  const b = String(buscado || '').trim();
+  if (!b) return 3;
+  if (n === b) return 0;
+  if (n.startsWith(b)) return 1;
+  if (n.split(' ').some((p) => p.startsWith(b))) return 2;
+  return 3;
+}
 
 /** A barra de baixo leva a frase: a loja abre já procurando o produto. */
 export function buscarPelaBarra(frase) {
@@ -54,7 +72,7 @@ function semConta() {
 
 function linhaDoSaldo(s, valor) {
   // Revisão de uso (rodada 2, item 11): uma frase só; o porquê da diferença para o saldo do topo fica no "Por quê?".
-  return html`<div class="loja-saldo" data-saldo-da-loja="${s.pagaLoja}"><p>Você tem <strong>${tijolos(s.pagaLoja, valor)}</strong> para a loja.</p>${s.naoPaga ? html`<details class="loja-saldo-porque"><summary>Por que é diferente do saldo do topo?</summary><p class="mudo pequeno">Os ${regras.textoDeTijolos(s.naoPaga)} grátis do mês e de brinde são para usar no app. Só os comprados pagam a loja.</p></details>` : ''}</div>`;
+  return html`<div class="loja-saldo" data-saldo-da-loja="${s.pagaLoja}"><p>Você tem <strong>${tijolos(s.pagaLoja, valor)}</strong> para a loja.</p>${s.naoPaga ? html`<details class="loja-saldo-porque"><summary>Por que é diferente do saldo do topo?${icone('avancar')}</summary><p class="mudo pequeno">Os ${regras.textoDeTijolos(s.naoPaga)} grátis do mês e de brinde são para usar no app. Só os comprados pagam a loja.</p></details>` : ''}</div>`;
 }
 
 // O carrinho de agora, para as linhas dos produtos mostrarem "– 1 +" no lugar de "Pôr no carrinho".
@@ -109,7 +127,7 @@ function acoesDoPasso(ctx, contaId) {
 
 function linhaDoProduto(loja, item, valor) {
   return html`<li class="loja-produto" data-produto="${item.id}">
-    <div class="loja-produto-texto">
+    ${figuraDoMaterial(item)}<div class="loja-produto-texto">
       <strong>${item.loja || loja ? html`<a href="#${rotaDoProduto(item.loja || loja.id, item.id)}" data-ver-produto="${item.id}">${item.nome}</a>` : item.nome}</strong>
       <span class="mudo pequeno">${item.unidade} · ${preco(item.preco, valor)}${loja ? html` · ${loja.nome}` : ''}</span>
       ${item.garantia ? html`<span class="mudo pequeno" data-garantia>${item.garantia}</span>` : ''}
@@ -147,7 +165,9 @@ export async function renderLoja(ctx) {
     if (!t) return [];
     const palavras = t.split(' ').filter((p) => p.length > 1);
     return todas.flatMap((l) => (l.itens || []).filter((i) => palavras.every((p) => regras.normalizarTexto(i.nome).includes(p.length > 4 && p.endsWith('s') ? p.slice(0, -1) : p))).map((i) => ({ loja: l, item: i })))
-      .sort((a, b) => a.item.preco - b.item.preco).slice(0, 30);
+      // Primeiro o nome igual ao buscado, depois o que começa com ele, depois o resto; no mesmo grupo, o mais barato
+      // (revisão 3, achado 21: "cimento" trazia antes "cola de cimento" mais barata).
+      .sort((a, b) => relevancia(a.item.nome, t) - relevancia(b.item.nome, t) || a.item.preco - b.item.preco).slice(0, 30);
   };
   soVer = false;
   lembrarCarrinho(contaId);
@@ -173,7 +193,7 @@ export async function renderLoja(ctx) {
     </div>` }) : ''}
     ${secao(cidade ? `Lojas que atendem ${cidade}` : 'Lojas', todas.length ? lista(todas.map((l) => ({
       titulo: l.nome,
-      sub: `${l.cidade ? `${l.cidade} - ${l.uf} · ` : ''}${l.categorias.map(regras.nomeDaCategoria).join(', ')} · ${l.entrega && l.entrega.propria ? `entrega em ${l.prazoDias} dia(s)` : 'só retirada'}`,
+      sub: `${l.cidade ? `${l.cidade} - ${l.uf} · ` : ''}${l.categorias.map(regras.nomeDaCategoria).join(', ')} · ${l.entrega && l.entrega.propria ? `entrega em ${dias(l.prazoDias)}` : 'só retirada'}`,
       lado: l.frete ? `frete ${regras.textoDoPreco(l.frete, valor)}` : 'sem frete',
       selos: [seloDePiloto(l), l.exemplo ? seloDeExemplo() : ''],
       href: `#${rotaDaLoja(l.id)}`,
@@ -219,7 +239,7 @@ export async function renderVerLoja(ctx, id) {
     ${vitrineDaLoja(loja)}
     ${loja.exemplo ? html`<p>${seloDePiloto(loja)} ${seloDeExemplo()} <span class="mudo pequeno">${loja.textoDoExemplo || 'Loja inventada para a demonstração.'}</span></p>` : ''}
     <div class="pilha-p mudo pequeno">
-      <p>${loja.entrega && loja.entrega.propria ? `Entrega própria${loja.entrega.raioKm ? ` até ${numero(loja.entrega.raioKm)} km` : ''}${loja.entrega.bairros && loja.entrega.bairros.length ? ` (${loja.entrega.bairros.join(', ')})` : ''}, em ${loja.prazoDias} dia(s).` : 'Não entrega.'} ${loja.retirada ? 'Dá para retirar na loja.' : ''}</p>
+      <p>${loja.entrega && loja.entrega.propria ? `Entrega própria${loja.entrega.raioKm ? ` até ${numero(loja.entrega.raioKm)} km` : ''}${loja.entrega.bairros && loja.entrega.bairros.length ? ` (${loja.entrega.bairros.join(', ')})` : ''}, em ${dias(loja.prazoDias)}.` : 'Não entrega.'} ${loja.retirada ? 'Dá para retirar na loja.' : ''}</p>
       <p>Frete: ${loja.frete ? regras.textoDoPreco(loja.frete, valor) : 'sem frete'}. ${loja.pedidoMinimo ? `Pedido mínimo: ${regras.textoDoPreco(loja.pedidoMinimo, valor)}.` : ''}</p>
     </div>
     ${comAbas ? html`<nav class="loja-abas" aria-label="Seções da loja" data-abas>${porCategoria.map((g) => html`<button type="button" class="loja-aba" data-acao="ir-secao" data-secao="${g.c.id}">${g.c.nome} <span class="mudo">${g.itens.length}</span></button>`)}</nav>` : ''}
@@ -250,10 +270,11 @@ export async function renderProduto(ctx, lojaId, itemId) {
     ${recadoDaDemonstracao(config)}
     <a class="loja-cabeca-mini${loja.logo ? ' loja-marca-tarja' : ''}" href="#${rotaDaLoja(loja.id)}">${logoDaLoja(loja)}<span><strong>${loja.nome}</strong><br><span class="pequeno">${loja.cidade ? `${loja.cidade} - ${loja.uf}` : ''}</span></span></a>
     <div class="loja-produto-ficha">
+      ${figuraDoMaterial(item, { grande: true })}
       <h2>${item.nome}</h2>
       <p class="loja-preco-grande">${preco(item.preco, valor)}</p>
       <p class="mudo">Preço por ${item.unidade} · ${((loja.secoes || []).find((c) => c.id === item.secao) || {}).nome || regras.nomeDaCategoria(item.categoria)}</p>
-      <p class="mudo pequeno">${temEstoque ? `Tem na loja: ${numero(item.quantidade)} (${item.unidade}).` : 'Acabou no estoque.'} ${loja.entrega && loja.entrega.propria ? `Entrega em ${loja.prazoDias} dia(s).` : ''} ${loja.retirada ? 'Dá para retirar na loja.' : ''}</p>
+      <p class="mudo pequeno">${temEstoque ? `Tem na loja: ${numero(item.quantidade)} (${item.unidade}).` : 'Acabou no estoque.'} ${loja.entrega && loja.entrega.propria ? `Entrega em ${dias(loja.prazoDias)}.` : ''} ${loja.retirada ? 'Dá para retirar na loja.' : ''}</p>
       <p class="mudo pequeno">${item.precoDeExemplo ? 'Preço de exemplo (estimativa de varejo). ' : 'Preço da tabela de referência do app. '}Demonstração: 1 Tijolo do app vale ${regras.textoDoPreco(valor, valor).replace(/^.*\((.*)\)$/, '$1')}.</p>
     </div>
     ${temEstoque && !doPainel ? html`<form class="pilha" data-acao="por-qtd" novalidate>
@@ -320,9 +341,9 @@ export async function renderLista(ctx, obraId, fonte) {
     icone: 'deposito',
     destaque: l.loja.piloto === true,
     titulo: l.loja.logo ? `Tem ${l.achados.length} de ${linhas.length} da lista` : l.loja.nome,
-    sub: `${l.loja.logo ? '' : `Tem ${l.achados.length} de ${linhas.length} · `}${regras.textoDoPreco(l.total, valor)} · ${l.loja.frete ? `frete ${regras.textoDoPreco(l.loja.frete, valor)}` : 'sem frete'} · ${l.loja.prazoDias} dia(s)${!l.loja.logo && l.loja.entrega && l.loja.entrega.raioKm ? ` · até ${numero(l.loja.entrega.raioKm)} km` : ''}`,
+    sub: `${l.loja.logo ? '' : `Tem ${l.achados.length} de ${linhas.length} · `}${regras.textoDoPreco(l.total, valor)} · ${l.loja.frete ? `frete ${regras.textoDoPreco(l.loja.frete, valor)}` : 'sem frete'} · ${dias(l.loja.prazoDias)}${!l.loja.logo && l.loja.entrega && l.loja.entrega.raioKm ? ` · até ${numero(l.loja.entrega.raioKm)} km` : ''}`,
     selos: !l.loja.logo && l.loja.exemplo ? seloDeExemplo() : '',
-    conteudo: html`<ul class="loja-produtos">${l.achados.map((a) => html`<li class="loja-produto"><div class="loja-produto-texto"><strong>${a.item.nome}</strong><span class="mudo pequeno">${numero(a.quantidade)} ${a.item.unidade} · ${preco(regras.totalDaLinha(a.item.preco, a.quantidade), valor)}${a.parcial ? ' · a loja não tem tudo' : ''}</span></div></li>`)}</ul>`,
+    conteudo: html`<ul class="loja-produtos">${l.achados.map((a) => html`<li class="loja-produto">${figuraDoMaterial(a.item)}<div class="loja-produto-texto"><strong>${a.item.nome}</strong><span class="mudo pequeno">${numero(a.quantidade)} ${a.item.unidade} · ${preco(regras.totalDaLinha(a.item.preco, a.quantidade), valor)}${a.parcial ? ' · a loja não tem tudo' : ''}</span></div></li>`)}</ul>`,
     rodape: botao({ rotulo: 'Pôr no carrinho o que esta loja tem', acao: 'por-loja', dados: { indice: String(indice) }, tipo: indice === 0 ? 'primario' : 'secundario', largo: true }),
  
   })}</div>`;
@@ -332,7 +353,7 @@ export async function renderLista(ctx, obraId, fonte) {
     <div data-lojas-da-lista>${casamento.porLoja.map(parteHtml)}</div>
     ${divisao.length > 1 ? cartao({ icone: 'sacolaDeCompras', titulo: 'Dividir entre as lojas', sub: `Cada material na loja mais barata: ${divisao.length} pedidos, ${regras.textoDoPreco(divisao.reduce((t, g) => t + g.total, 0), valor)} sem frete.`, rodape: botao({ rotulo: 'Dividir e pôr no carrinho', acao: 'dividir', tipo: 'secundario', largo: true }) }) : ''}
     ${secao('Sem loja agora', casamento.semLoja.length
-      ? html`<ul class="loja-produtos" data-sem-loja="${casamento.semLoja.length}">${casamento.semLoja.map((s) => html`<li class="loja-produto"><div class="loja-produto-texto"><strong>${s.linha.descricao}</strong><span class="mudo pequeno">${numero(s.linha.quantidade)} ${s.linha.unidade}</span></div></li>`)}</ul>`
+      ? html`<ul class="loja-produtos" data-sem-loja="${casamento.semLoja.length}">${casamento.semLoja.map((s) => html`<li class="loja-produto">${figuraDoMaterial(s.linha)}<div class="loja-produto-texto"><strong>${s.linha.descricao}</strong><span class="mudo pequeno">${numero(s.linha.quantidade)} ${s.linha.unidade}</span></div></li>`)}</ul>`
       : html`<p class="mudo" data-sem-loja="0">Todas as lojas juntas têm tudo.</p>`)}
   </div>`);
   const por = (achados) => {
@@ -382,7 +403,7 @@ export async function renderCarrinho(ctx) {
     titulo: p.loja.nome,
     selos: p.loja.exemplo ? seloDeExemplo() : '',
     conteudo: html`<ul class="loja-produtos">${p.linhas.map((l) => html`<li class="loja-produto" data-no-carrinho="${l.item}">
-      <div class="loja-produto-texto"><strong>${l.produto.nome}</strong><span class="mudo pequeno">${preco(l.preco, valor)} por ${l.produto.unidade}${l.quantidade < l.pedida ? ` · a loja tem só ${numero(l.quantidade)}` : ''}</span></div>
+      ${figuraDoMaterial(l.produto)}<div class="loja-produto-texto"><strong>${l.produto.nome}</strong><span class="mudo pequeno">${preco(l.preco, valor)} por ${l.produto.unidade}${l.quantidade < l.pedida ? ` · a loja tem só ${numero(l.quantidade)}` : ''}</span></div>
       <label class="loja-quantidade"><span class="so-leitor">Quantidade de ${l.produto.nome}</span><input class="entrada" type="number" inputmode="decimal" min="0" step="any" value="${String(l.quantidade)}" data-mudou="quantidade" data-loja="${p.loja.id}" data-item="${l.item}"></label>
     </li>`)}</ul>
     <div class="pilha-p">
@@ -390,7 +411,7 @@ export async function renderCarrinho(ctx) {
       <p class="lado entre"><span class="mudo">Frete</span><span>${p.contas.frete ? regras.textoDoPreco(p.contas.frete, valor) : 'sem frete'}</span></p>
       <p class="lado entre"><strong>Total</strong><strong data-total-da-loja="${p.loja.id}">${regras.textoDoPreco(p.contas.total, valor)}</strong></p>
       ${p.contas.abaixoDoMinimo ? html`<p class="campo-erro">Pedido mínimo desta loja: faltam ${regras.textoDoPreco(p.contas.falta, valor)}.</p>` : ''}
-      <p class="mudo pequeno" data-chega-ate="${p.loja.id}">Chega até ${chegaAte(p.loja.prazoDias, tempo.diaLocal())} (prazo da loja: ${p.loja.prazoDias} dia(s)).</p>
+      <p class="mudo pequeno" data-chega-ate="${p.loja.id}">Chega até ${chegaAte(p.loja.prazoDias, tempo.diaLocal())} (prazo da loja: ${dias(p.loja.prazoDias)}).</p>
     </div>`,
   });
   ctx.mostrar(html`<div class="pilha loja" data-carrinho="${chave}">
@@ -545,7 +566,7 @@ export async function renderPedido(ctx, id) {
     ${contasDoPedido(pedido, valor)}
     <p class="mudo pequeno">${pedido.entrega.tipo === 'entrega' ? html`Entrega em: ${pedido.entrega.endereco}` : 'Retirar na loja.'}</p>
     ${pedido.entrega.tipo === 'entrega' && ['novo', 'ajustado', 'confirmado', 'separando', 'saiu'].includes(pedido.situacao)
-    ? html`<p data-chega-ate-pedido><strong>Chega até ${chegaAte(pedido.prazoDias, pedido.criadoEm)}</strong> <span class="mudo pequeno">(prazo da loja: ${pedido.prazoDias ?? 1} dia(s))</span></p>` : ''}
+    ? html`<p data-chega-ate-pedido><strong>Chega até ${chegaAte(pedido.prazoDias, pedido.criadoEm)}</strong> <span class="mudo pequeno">(prazo da loja: ${dias(pedido.prazoDias ?? 1)})</span></p>` : ''}
     ${pedido.compraNaObra ? nota({ tipo: 'ok', texto: 'A compra entrou na obra, em Compras.' }) : ''}
     ${pedido.brinde ? html`<p class="mudo pequeno" data-brinde="${pedido.brinde}">Brinde: ${regras.textoDeTijolos(pedido.brinde)} para usar no app (não pagam loja).</p>` : ''}
     ${secao('Andamento', linhaDoTempo(pedido))}

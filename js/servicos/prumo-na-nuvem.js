@@ -10,12 +10,17 @@
 //   desligado no servidor, nada do Prumo aparece no app, mesmo com a política (prumoNoServidor, abaixo);
 // - contaApagada: a conta da nuvem deste aparelho foi apagada (auth.contaApagadaNaNuvem): o Prumo some do app e a
 //   tela dele diz só isso, sem "Entrar".
+// - demonstração (chave `prumoDemo` de dados/instalacao.json, SÓ sem servidor): o cliente do Prumo recebe a `chamar` de
+//   js/servicos/prumo-demonstracao.js (carregado só então), com os números fixos de dados/prumo-demo.json. A política
+//   aponta para "Dúvidas sobre o Prumo" (ROTA_DA_POLITICA_NA_DEMONSTRACAO: o texto de "Quem vê?" que o app já tem; a
+//   demonstração não traz texto legal). Nada sai do aparelho. Com servidor, a chave é ignorada.
 // Entrar na nuvem pergunta logo as autorizações (temAutorizacoes) e sair esquece o que o Prumo guardou: auth.js.
 
 import * as auth from './auth.js';
-import { configurarPrumo } from './prumo.js';
+import { configurarPrumo, emDemonstracao } from './prumo.js';
 import { lerInstalacao } from '../instalacao.js';
 import * as dados from '../dados.js';
+import * as tempo from '../tempo.js';
 
 /** No máximo tanto tempo esperando o GET /v1/status (o mesmo prazo das telas que desenham com o estado da IA). */
 export const ESPERA_DO_STATUS_MS = 4 * 1000;
@@ -26,6 +31,12 @@ const CHAVE_DO_STATUS = 'prumo-no-servidor';
 
 /** A rota que entra na conta do servidor e volta (o botão "Entrar" das telas do Prumo e do crédito). */
 export const ROTA_DE_ENTRAR_NA_NUVEM = 'entrar-na-nuvem';
+
+/** Na demonstração, a "política" é a tela de dúvidas do Prumo (o texto de privacidade que o app já tem). */
+export const ROTA_DA_POLITICA_NA_DEMONSTRACAO = 'prumo-duvidas';
+
+/** A conta da demonstração (não é conta de verdade: só separa o "último visto" da demonstração das contas da nuvem). */
+export const CONTA_DA_DEMONSTRACAO = 'demonstracao';
 
 /**
  * A chamada do Prumo pelo cliente do servidor: (metodo, caminho, corpo?) → { status, json } para qualquer resposta.
@@ -136,17 +147,64 @@ export async function prumoNoServidor() {
   }
 }
 
+/** Sem servidor? (espera a leitura do endereço; erro vale como "tem", para a demonstração nunca cobrir o servidor.) */
+async function semServidor() {
+  try {
+    await auth.prepararServidor();
+    return auth.modoServidor() !== true;
+  } catch {
+    return false;
+  }
+}
+
+// Um servidor que aparece depois (o endereço definido com o app aberto) tira a demonstração: liga o cliente de verdade.
+let ouvindoOServidor = false;
+
+/** Liga a demonstração (sem servidor). Devolve false se não deu para carregar o arquivo dela. */
+async function ligarDemonstracao(ler) {
+  try {
+    const { criarChamarDaDemonstracao } = await import('./prumo-demonstracao.js');
+    const chamar = criarChamarDaDemonstracao({ guarda: dados.local, agora: () => tempo.agora() });
+    configurarPrumo({
+      chamar,
+      demonstracao: true,
+      temServidor: true,
+      temConta: CONTA_DA_DEMONSTRACAO,
+      rotaDeEntrar: ROTA_DE_ENTRAR_NA_NUVEM,
+      politica: ROTA_DA_POLITICA_NA_DEMONSTRACAO,
+      prumoNoServidor: true,
+      contaApagada: false,
+    });
+    if (!ouvindoOServidor) {
+      ouvindoOServidor = true;
+      auth.aoMudarServidor(() => {
+        if (auth.modoServidor() && emDemonstracao()) ligarPrumoNaNuvem({ lerInstalacao: ler }).catch(() => {});
+      });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Liga o Prumo na partida do app. Nunca falha: instalação ausente ou quebrada vale como sem política (sem Prumo).
- * @returns {Promise<{politica: string|null}>}
+ * Com `prumoDemo` e sem servidor, liga a demonstração.
+ * @param {{lerInstalacao?: () => Promise<object>}} [o] para os testes: outra leitura da instalação
+ * @returns {Promise<{politica: string|null, demonstracao?: true}>}
  */
-export async function ligarPrumoNaNuvem() {
+export async function ligarPrumoNaNuvem({ lerInstalacao: ler = lerInstalacao } = {}) {
   let politica = null;
+  let demo = false;
   try {
-    const instalacao = await lerInstalacao();
+    const instalacao = await ler();
     politica = instalacao && typeof instalacao.politica === 'string' ? instalacao.politica : null;
+    demo = Boolean(instalacao && instalacao.prumoDemo === true);
   } catch {
     politica = null;
+  }
+  if (demo && (await semServidor()) && (await ligarDemonstracao(ler))) {
+    return { politica: ROTA_DA_POLITICA_NA_DEMONSTRACAO, demonstracao: true };
   }
   configurarPrumo({
     chamar: chamarPeloServidor,

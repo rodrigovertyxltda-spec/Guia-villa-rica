@@ -51,14 +51,14 @@ const CODIGO = '([a-hjkmnp-z2-9]{8})';
  *   barra: o botão aceso da barra de baixo (null: barra sem botão aceso; false: tela sem barra). curto: o título que
  *   os olhos veem no cabeçalho quando o título repete o nome do espaço (o leitor de tela lê o inteiro)
  */
-function rota(padrao, titulo, render, { principal = false, barra = false, semAvisos = false, voltarPara = '', curto = '' } = {}) {
+function rota(padrao, titulo, render, { principal = false, barra = false, semAvisos = false, voltarPara = '', curto = '', semVoltar = false } = {}) {
   const def = {
     padrao,
     titulo,
     simulado: false,
     exemplo: false,
     parte: 'comunidade',
-    cabecalho: cabecalhoDoEspaco({ principal, titulo, semAvisos, voltarPara, curto }),
+    cabecalho: cabecalhoDoEspaco({ principal, titulo, semAvisos, voltarPara, curto, semVoltar }),
     render,
   };
   if (barra !== false) {
@@ -70,7 +70,7 @@ function rota(padrao, titulo, render, { principal = false, barra = false, semAvi
 
 export const rotas = [
   // Entrada (sem barra; antes de existir perfil, sem o botão dos avisos)
-  rota(/^comunidade-entrar$/, t('titulo.entrar'), telaEntrar, { semAvisos: true, voltarPara: 'inicio', curto: t('titulo.entrarCurto') }),
+  rota(/^comunidade-entrar$/, t('titulo.entrar'), telaEntrar, { semAvisos: true, semVoltar: true, curto: t('titulo.entrarCurto') }),
   rota(/^comunidade-eu-montar$/, t('entrar.perfilTitulo'), telaMontar, { semAvisos: true, curto: t('titulo.montarCurto') }),
   // O link do convite: não é tela (pública, sem cabeçalho; guarda o código e volta para #inicio).
   {

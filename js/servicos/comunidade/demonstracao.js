@@ -153,9 +153,18 @@ export function desenhoDeExemplo(nome) {
       }
     }
   };
+  // A parede rebocada (revisão 3, achado 22: o "Depois" era um quadro vazio com um risco): o reboco na cor da massa,
+  // as marcas da desempenadeira, o rodapé e o chão.
   const liso = (x0, largura) => {
-    ret(x0, 0, largura, 120, c.fundo);
-    linha(x0, 100, x0 + largura, 100, c.traco);
+    ret(x0, 0, largura, 120, c.parede, ' fill-opacity="0.22"');
+    for (let i = 0; i < Math.floor(largura / 26); i += 1) {
+      const x = x0 + 8 + i * 26;
+      f.push(`<path d="M${x} ${18 + (i % 3) * 22} q8 -5 16 0" fill="none" stroke="${c.traco}" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round"/>`);
+      f.push(`<path d="M${x + 6} ${58 + (i % 2) * 16} q8 -5 16 0" fill="none" stroke="${c.traco}" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round"/>`);
+    }
+    ret(x0, 96, largura, 6, c.traco, ' fill-opacity="0.35"');
+    ret(x0, 102, largura, 18, c.junta);
+    linha(x0, 102, x0 + largura, 102, c.traco);
   };
   ret(0, 0, 160, 120, c.fundo);
   if (n.includes('telhado')) {
@@ -178,8 +187,13 @@ export function desenhoDeExemplo(nome) {
     tijolos(0, 80);
     liso(80, 80);
   } else {
+    // Depois: a parede lisa e, encostado nela, o nível com a bolha no meio ("no nível e no esquadro").
     liso(0, 160);
-    ret(110, 60, 30, 6, c.acento);
+    ret(34, 58, 92, 12, c.acento, ` rx="3" stroke="${c.traco}" stroke-width="1.5"`);
+    ret(70, 60, 20, 8, c.fundo, ` rx="4" stroke="${c.traco}" stroke-width="1"`);
+    f.push(`<circle cx="80" cy="64" r="2.6" fill="${c.traco}"/>`);
+    linha(76, 60, 76, 68, c.traco, 1);
+    linha(84, 60, 84, 68, c.traco, 1);
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="1600" height="1200">${f.join('')}</svg>`;
 }

@@ -899,6 +899,9 @@
 }
 .zap-linhas .voz-linha,
 .zap-linhas .ia-privacidade { margin: 0; font-size: var(--letra-p); color: var(--texto-2); }
+/* A linha do momento da voz ("Ouvindo… fale agora.") alinhada com a linha de baixo (antes ficava 8 px mais à esquerda:
+   a regra geral da voz zerava a margem). */
+.zap .voz-estado.zap-estado { margin: 0 var(--e2) var(--e1); }
 .zap-linhas:not(:has(.voz-linha:not([hidden]), .ia-privacidade)) { display: none; }
 /* "Pensando..." da IA e o "Parar" (js/telas/ia-selo.js), acima do campo. */
 .zap-pensando { margin: 0 var(--e2); }
@@ -1310,3 +1313,455 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
 .inicio-lembrete-linha > span { flex: 1 1 auto; min-width: 0; }
 .inicio-lembrete-linha > .icone { flex: none; width: 22px; height: 22px; }
 .inicio-lembrete-sem-internet { display: flex; flex-direction: column; gap: var(--e1); }
+
+/* ───────── barra de abas de baixo (js/abas.js; pedido do parceiro, 12/12/2026) ─────────
+   Início, Obras, a do espaço, Avisos e Ajustes, fixas embaixo nas telas principais. Com a barra da frase na tela, ela
+   fica logo acima das abas; com o campo da frase em uso (teclado aberto), as abas somem e a barra desce. */
+.abas-app {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  display: flex;
+  justify-content: center;
+  background: var(--painel);
+  border-top: 1px solid var(--linha);
+  padding-bottom: var(--baixo-seguro);
+}
+.abas-app[hidden] { display: none; }
+.abas-app-dentro { display: flex; width: 100%; max-width: var(--largura); }
+.abas-app-dentro > .aba-app,
+.abas-app-dentro > .aba-app-lugar { flex: 1 1 0; min-width: 0; }
+.aba-app-lugar { display: flex; }
+.aba-app-lugar[hidden] { display: none; }
+.aba-app {
+  min-height: var(--barra-altura);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+  position: relative;
+  cursor: pointer;
+}
+.aba-app .icone {
+  width: 52px;
+  height: 30px;
+  padding: 3px 14px;
+  border-radius: 999px;
+}
+.aba-app-rotulo { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aba-app[aria-current='page'] { color: var(--acao-texto); font-weight: 700; }
+.aba-app[aria-current='page'] .icone { background: var(--sel-fundo); color: var(--texto); }
+.aba-app:focus-visible { outline-offset: -3px; }
+.aba-app-conta {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 8px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--conta-fundo);
+  color: var(--conta-texto);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+.aba-app .aba-app-ponto { top: 6px; right: auto; left: calc(50% + 12px); box-shadow: 0 0 0 2px var(--painel); }
+
+/* A tela ganha espaço embaixo do tamanho das abas (sem a barra da frase; com ela, a medida já soma as duas). */
+.app.com-abas:not(.com-barra-zap) .tela { padding-bottom: calc(var(--barra-altura) + var(--e6) + var(--baixo-seguro)); }
+.app.com-abas:not(.com-barra-zap) .acao-principal { bottom: calc(var(--barra-altura) + var(--e2) + var(--baixo-seguro)); }
+/* A barra da frase em cima das abas. */
+.app.com-abas .barra.barra-zap {
+  bottom: calc(var(--teclado, 0px) + var(--barra-altura) + 1px + var(--baixo-seguro));
+  padding-bottom: 8px;
+}
+/* Teclado do celular aberto (html.com-teclado, js/telas/inicio/barra.js): as abas saem e a barra fica logo acima do
+   teclado. Não pelo foco no campo: a barra mudaria de lugar entre apertar e soltar o dedo em "Enviar". */
+.com-teclado .app.com-abas .abas-app { display: none; }
+.com-teclado .app.com-abas .barra.barra-zap {
+  bottom: var(--teclado, 0px);
+  padding-bottom: calc(10px + var(--baixo-seguro));
+}
+
+/* ───────── primeira tela simples, sem obra (pedido do parceiro, 12/12/2026) ───────── */
+.inicio-simples.pilha { gap: var(--e4); }
+.simples-principal {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 96px;
+  padding: var(--e4);
+  border-radius: 20px;
+  background: var(--acao);
+  color: var(--sobre-acao);
+  text-decoration: none;
+  box-shadow: 0 4px 0 var(--acao-degrau);
+}
+.simples-principal:hover { filter: brightness(1.08); }
+.simples-principal:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.simples-principal-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--painel);
+  color: var(--acao-texto);
+}
+.simples-principal-icone .icone { width: 36px; height: 36px; }
+.simples-principal-texto { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.simples-principal-texto strong { font-size: 22px; line-height: 1.15; }
+.simples-principal-texto span { font-size: 15px; line-height: 1.3; opacity: 0.95; }
+.simples-seta { flex: none; width: 26px; height: 26px; }
+.simples-portas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
+.simples-porta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 128px;
+  margin: 0;
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  background: var(--painel);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--sombra-cartao);
+}
+.simples-porta:hover { background: var(--painel-2); }
+.simples-porta-icone { width: 52px; height: 52px; border-radius: 16px; }
+.simples-porta-icone .icone { width: 30px; height: 30px; }
+.simples-porta strong { font-size: 18px; line-height: 1.2; }
+.simples-porta span:last-child { font-size: 14px; line-height: 1.3; color: var(--texto-2); }
+.simples-ver-tudo { align-self: center; }
+
+/* ───────── passeio guiado (js/telas/inicio/tour.js) ───────── */
+.tour { position: fixed; inset: 0; z-index: 80; }
+.tour-fundo { position: absolute; inset: 0; background: rgba(10, 14, 16, 0.72); }
+.tour-fundo[hidden], .tour-luz[hidden] { display: none; }
+.tour-luz {
+  position: fixed;
+  border-radius: 16px;
+  box-shadow: 0 0 0 200vmax rgba(10, 14, 16, 0.72);
+  outline: 3px solid #FFFFFF;
+  outline-offset: 0;
+  pointer-events: none;
+  transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+.tour-pular {
+  /* No canto de cima do cartão (revisão 3, achado 11): fora dele, cobria o sino e a chave do cabeçalho. */
+  position: absolute;
+  top: var(--e2);
+  right: var(--e2);
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 var(--e3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--acao-texto);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.tour-pular:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.tour-pular[hidden] { display: none; }
+.tour-cartao {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(400px, calc(100vw - 24px));
+  padding: var(--e4);
+  border-radius: 20px;
+  background: var(--painel);
+  color: var(--texto);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.tour-cartao[data-lugar='meio'] { top: 50%; transform: translate(-50%, -50%); }
+.tour-passo { margin: 0 72px 4px 0; min-height: 20px; font-size: 14px; font-weight: 700; color: var(--acao-texto); }
+.tour-passo[hidden] { display: none; }
+.tour-titulo { margin: 0; padding-right: 64px; font-size: 22px; line-height: 1.2; outline: none; }
+.tour-texto { margin: 6px 0 0; font-size: 16px; line-height: 1.4; }
+.tour-pontos { display: flex; gap: 6px; margin: var(--e3) 0; }
+.tour-pontos[hidden] { display: none; }
+.tour-pontos[hidden] + .tour-botoes { margin-top: var(--e3); }
+.tour-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--linha); }
+.tour-ponto-agora { width: 22px; border-radius: 999px; background: var(--acao); }
+.tour-botoes { display: flex; gap: var(--e2); justify-content: flex-end; }
+.tour-botoes .botao { flex: 1 1 0; }
+@media (prefers-reduced-motion: reduce) { .tour-luz { transition: none; } }
+
+/* ───────── a barra "fale primeiro" da tela inicial (pedido do dono, 12/12/2026) ─────────
+   O microfone grande no meio, o clipe (Anexar) à esquerda e o lápis (Escrever) à direita; o lápis abre o campo. */
+.zap-fale { display: none; }
+.zap-dicas { display: none; }
+.zap[data-voz-primeiro]:not([data-teclado-aberto]) .zap-linha { display: none; }
+.zap[data-voz-primeiro]:not([data-teclado-aberto]) .zap-fale {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+.zap[data-voz-primeiro]:not([data-teclado-aberto]) .zap-dicas:not([hidden]) {
+  display: flex;
+  gap: var(--e2);
+  margin-top: var(--e2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.zap-dicas .zap-exemplo { flex: none; white-space: nowrap; }
+/* Rolando para baixo, a linha das dicas sai (volta ao rolar para cima). */
+.zap[data-voz-primeiro][data-dicas-escondidas] .zap-dicas { display: none !important; }
+.zap-fale .zap-botao {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border: 1.5px solid var(--linha);
+  background: var(--painel-2);
+}
+.zap .voz-botao.voz-botao-grande {
+  flex: 1 1 auto;
+  width: auto;
+  height: 56px;
+  min-height: 56px;
+  gap: var(--e2);
+  padding: 0 var(--e4);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--acao-degrau);
+}
+.voz-botao-grande .icone { width: 26px; height: 26px; }
+.voz-botao-grande-texto { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ───────── anel do andamento no cartão "Sua obra agora" ───────── */
+.painel-com-anel { position: relative; }
+/* O rótulo ("Andamento") usa a largura toda; o número e a etapa deixam o lugar do anel. */
+.painel-com-anel .painel-valor,
+.painel-com-anel .painel-sub { margin-right: 62px; }
+/* "Nenhum aberto" numa linha só (revisão 3, achado 18). */
+.painel-indicador[data-indicador='pedidos'] .painel-valor-palavra { white-space: nowrap; font-size: clamp(13px, 4vw, 17px); letter-spacing: -0.01em; }
+.painel-anel {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+}
+/* O nome da etapa no indicador do andamento: no máximo 2 linhas, com reticências (revisão 3, achado 18). */
+.painel-com-anel .painel-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: normal;
+}
+/* "Cadastrar" (equipe vazia) com cara de botão. */
+.painel-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 4px;
+  padding: 4px 14px;
+  border: 1.5px solid var(--acao);
+  border-radius: 999px;
+  color: var(--acao-texto);
+  font-size: 15px;
+  font-weight: 700;
+}
+.painel-anel svg { display: block; }
+.painel-anel-fundo { fill: none; stroke: var(--barra-fundo); stroke-width: 7; }
+.painel-anel-cheio { fill: none; stroke: var(--barra-andamento); stroke-width: 7; stroke-linecap: round; }
+
+/* ───────── Dica do dia ───────── */
+.dica-do-dia { display: flex; gap: var(--e3); align-items: flex-start; padding: var(--e3); border: 1px solid var(--linha); border-radius: 16px; background: var(--painel); }
+.dica-do-dia-icone { flex: none; width: 44px; height: 44px; border-radius: 14px; }
+.dica-do-dia-corpo { flex: 1 1 0; min-width: 0; }
+.dica-do-dia-rotulo { margin: 0; font-size: 13px; font-weight: 700; color: var(--acao-texto); text-transform: uppercase; letter-spacing: 0.04em; }
+.dica-do-dia-titulo { margin: 2px 0 0; font-size: 17px; line-height: 1.25; }
+.dica-do-dia-texto { margin: 4px 0 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.dica-do-dia-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e2); }
+
+/* ───────── a festinha da etapa concluída (js/festa.js) ───────── */
+.festa { position: fixed; left: 0; right: 0; top: calc(var(--e5) + var(--cima-seguro)); z-index: 70; display: flex; justify-content: center; pointer-events: none; }
+.festa-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: var(--e3) var(--e4);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: festa-entra 0.35s ease-out;
+}
+.festa-linha .icone { color: var(--ok); }
+.festa-papeis { position: absolute; inset: 0 0 auto; height: 0; }
+.festa-papel {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--trena);
+  animation: festa-cai 1.6s ease-in forwards;
+}
+.festa-papel:nth-child(3n) { background: var(--fiada); }
+.festa-papel:nth-child(3n + 1) { background: var(--acao); }
+.festa-papel:nth-child(1) { left: 8%; animation-delay: 0s; }
+.festa-papel:nth-child(2) { left: 15%; animation-delay: 0.1s; }
+.festa-papel:nth-child(3) { left: 22%; animation-delay: 0.25s; }
+.festa-papel:nth-child(4) { left: 29%; animation-delay: 0.05s; }
+.festa-papel:nth-child(5) { left: 36%; animation-delay: 0.3s; }
+.festa-papel:nth-child(6) { left: 43%; animation-delay: 0.15s; }
+.festa-papel:nth-child(7) { left: 50%; animation-delay: 0.2s; }
+.festa-papel:nth-child(8) { left: 57%; animation-delay: 0.35s; }
+.festa-papel:nth-child(9) { left: 64%; animation-delay: 0.08s; }
+.festa-papel:nth-child(10) { left: 71%; animation-delay: 0.28s; }
+.festa-papel:nth-child(11) { left: 78%; animation-delay: 0.12s; }
+.festa-papel:nth-child(12) { left: 85%; animation-delay: 0.22s; }
+.festa-papel:nth-child(13) { left: 90%; animation-delay: 0.32s; }
+.festa-papel:nth-child(14) { left: 4%; animation-delay: 0.18s; }
+@keyframes festa-cai {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(70vh) rotate(540deg); opacity: 0; }
+}
+@keyframes festa-entra {
+  0% { transform: translateY(-12px) scale(0.96); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festa-papeis { display: none; }
+  .festa-linha { animation: none; }
+}
+/* A aba do espaço com a mesma letra das outras abas (a legenda do botão antigo do cabeçalho era menor). */
+.aba-app .aba-app-rotulo.banco-espaco-legenda { font-family: inherit; font-size: 0.8125rem; font-weight: 600; line-height: 1.1; color: inherit; }
+.aba-espaco .ic { --ic-cheio: var(--cheio-comunidade, var(--cheio-equipe)); --ic-x: var(--x-comunidade, var(--x-equipe)); }
+
+/* A primeira tela simples: a frase curta com o desenho logo embaixo da saudação; zona do polegar: as ações ficam
+   embaixo, perto da barra e das abas (o espaço que sobra fica entre as duas partes). */
+.inicio-simples.pilha {
+  min-height: calc(100svh - var(--altura-da-barra-zap, 190px) - 150px);
+}
+.simples-fim { display: flex; flex-direction: column; gap: var(--e3); margin-top: auto; }
+.simples-heroi {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e3) var(--e4);
+  border-radius: 20px;
+  background: var(--degrade-destaque, var(--painel));
+  border: 1px solid var(--linha);
+}
+.simples-heroi .vazio-desenho { flex: none; width: 112px; height: 70px; margin: 0; }
+.simples-heroi-texto { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.simples-heroi-texto h2 { margin: 0; font-size: var(--letra-t2); line-height: 1.2; }
+.simples-heroi-texto p { margin: 0; font-size: var(--letra-p); line-height: 1.35; color: var(--texto-2); }
+.simples-exemplo {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 64px;
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  background: var(--painel);
+  color: var(--texto);
+  text-decoration: none;
+  box-shadow: var(--sombra-cartao);
+}
+.simples-exemplo-texto { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.simples-exemplo-texto strong { font-size: var(--letra); line-height: 1.2; }
+.simples-exemplo-texto span { font-size: var(--letra-p); color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.simples-exemplo-abrir { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: var(--acao-texto); }
+.simples-exemplo-abrir .icone { width: 20px; height: 20px; }
+.simples-custo { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: var(--letra-p); font-weight: 600; color: var(--texto-2); }
+.simples-custo .icone { width: 20px; height: 20px; flex: none; }
+.inicio-simples .simples-ver-tudo { align-self: center; }
+/* O caminho "Começar minha obra": o passo em cima da calculadora. */
+.criar-passos { display: flex; flex-direction: column; gap: 6px; padding: var(--e1) 0 0; }
+.criar-passos .simples-custo { justify-content: flex-start; }
+.criar-passos > .botao-texto { align-self: flex-start; }
+.criar-passo { margin: 0; font-size: var(--letra-p); font-weight: 700; color: var(--acao-texto); text-transform: none; }
+.criar-titulo { margin: 0; font-size: var(--letra-t1, 1.5rem); line-height: 1.15; }
+.criar-titulo:focus { outline: none; }
+.criar-texto { margin: 0; color: var(--texto-2); }
+.simples-principal { width: 100%; margin: 0; border: 0; font: inherit; text-align: left; cursor: pointer; }
+
+/* A primeira vez, a linha curta embaixo do saldo do cabeçalho: o que são os Tijolos (revisão 3, achado 2). */
+.saldo-botao { position: relative; }
+.saldo-dica {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 3;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--texto);
+  color: var(--fundo);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: var(--sombra-cartao);
+  pointer-events: none;
+}
+.saldo-dica::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 18px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+/* Tela baixa (até 700 px de altura, como 360 × 640; revisão 3, achado 24): a parte de baixo (a barra da frase e as
+   abas) fica mais baixa, e o cabeçalho da tela inicial mais justo, para o "Calcular" ficar acima dela. */
+@media (max-height: 700px) {
+  .app.com-abas { --barra-altura: 50px; }
+  .aba-app { padding: 2px 2px; gap: 0; }
+  .aba-app .icone { height: 26px; padding: 2px 14px; }
+  .aba-app-conta { top: 1px; }
+  .app.com-abas .barra.barra-zap { padding-top: 4px; padding-bottom: 4px; }
+  /* Tela baixa: sem a linha das dicas (o microfone, o lápis e o clipe bastam). */
+  .zap[data-voz-primeiro] .zap-dicas { display: none !important; }
+  .banco { padding-top: 2px; padding-bottom: 4px; }
+  .banco-linha { min-height: 44px; }
+  .cab-ola { padding-top: 0; }
+  .banco-ola { font-size: 23px; }
+  .cab-data { margin-top: 2px; font-size: 13px; }
+  .app.com-abas .tela:has([data-inicio]) { padding-top: var(--e2); }
+  /* O lugar guardado do cabeçalho com a mesma altura do cabeçalho baixo (sem pulo na abertura). */
+  [data-reserva-topo] .topo:empty { min-height: 100px; }
+}

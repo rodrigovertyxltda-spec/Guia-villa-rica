@@ -7,13 +7,17 @@
 // "Autorizações" funciona mesmo com o crédito desligado: retirar tem de ser sempre possível. Sem conta ou com a sessão
 // vencida, as duas telas pedem para entrar ("Entrar" e "Agora não"): nunca dizem "Nenhuma autorização" sem saber.
 // Rotas: 'credito' e 'autorizacoes'.
+// Demonstração (chave `prumoDemo`, sem servidor; prumo.emDemonstracao()): as duas telas levam o selo "demonstração" e
+// a linha "Exemplo: nenhum crédito é pedido de verdade."; o parceiro é de exemplo e as ofertas são valores de exemplo
+// fixos (dados/prumo-demo.json). "Continuar com o parceiro" para na tela "Na demonstração para aqui": nada é enviado,
+// nenhum site abre e nenhum dado pessoal é pedido. As autorizações de exemplo ficam só no aparelho e podem ser apagadas.
 
 import { html, cru, esc, botao, campo, folha, confirmar, aviso, vazio, cartao, nota, selo, secao, acaoPrincipal, dinheiro, lerDinheiro, numero, data } from '../ui.js';
 import * as prumo from '../servicos/prumo.js';
 import * as dados from '../dados.js';
 import { obraAtualGuardada } from '../app.js';
 import { resumoDaObra } from '../obras.js';
-import { telaSemConta, acoesDeSemConta, telaCarregando } from './prumo.js';
+import { telaSemConta, acoesDeSemConta, telaCarregando, comFaixaDaDemonstracao } from './prumo.js';
 
 export const TEXTOS = Object.freeze({
   titulo: 'Simular crédito para a obra',
@@ -41,6 +45,14 @@ export const TEXTOS = Object.freeze({
   carregandoAutorizacoes: 'Buscando as autorizações…',
   soONumero: 'Escreva só o número, por exemplo 30.000.',
   ainda: 'Ainda não enviado.',
+  // Demonstração (sem servidor).
+  demonstracao: 'Exemplo: nenhum crédito é pedido de verdade.',
+  valoresDeExemplo: 'valores de exemplo',
+  ofertasDeExemplo: 'Valores de exemplo, sempre os mesmos, seja qual for o valor e os meses. Não são uma oferta.',
+  fimDaDemonstracaoTitulo: 'Na demonstração para aqui',
+  fimDaDemonstracao: 'Com o app ligado ao servidor, este botão levaria você ao site do parceiro. Na demonstração nada é enviado, nenhum site abre e nenhum crédito é pedido.',
+  apagarDemonstracao: 'Apagar as autorizações de exemplo',
+  demonstracaoApagada: 'Autorizações de exemplo apagadas.',
 });
 
 /** Nome de cada tipo de envio e de cada resultado na lista "Autorizações". */
@@ -143,7 +155,9 @@ function abrirTermoCompleto(t) {
   });
 }
 
-async function renderCredito(ctx) {
+async function renderCredito(ctxDaRota) {
+  const ctx = comFaixaDaDemonstracao(ctxDaRota, TEXTOS.demonstracao);
+  const demo = prumo.emDemonstracao();
   ctx.acoes({ ...acoesDeSemConta(ctx), tentar: () => ctx.atualizar(), 'voltar-tela': () => ctx.voltar() });
   ctx.mostrar(telaCarregando(TEXTOS.carregando));
   const estado = await prumo.estadoDoCredito();
@@ -222,7 +236,7 @@ async function renderCredito(ctx) {
   function oferta(o, simulacao) {
     return cartao({
       titulo: html`<span class="credito-valor">${dinheiro(o.valor)}</span> em ${o.prazoMeses} vezes de <span class="credito-valor">${dinheiro(o.parcela)}</span>`,
-      selos: simulacao.simulado ? selo('simulacao', TEXTOS.parceiroDeTeste) : undefined,
+      selos: demo ? selo('exemplo', TEXTOS.valoresDeExemplo) : (simulacao.simulado ? selo('simulacao', TEXTOS.parceiroDeTeste) : undefined),
       conteudo: html`<p>Taxa de ${taxa(o.taxaMesBp)} ao mês</p>
         ${o.cetAnoBp !== null ? html`<p>Custo total de ${taxa(o.cetAnoBp)} ao ano</p>` : ''}
         ${o.validaAte ? html`<p class="mudo">Vale até ${data(o.validaAte)}</p>` : ''}`,
@@ -242,7 +256,7 @@ async function renderCredito(ctx) {
     if (sim.situacao === 'com-ofertas') {
       return html`<div class="pilha" data-credito-estado="com-ofertas">
         <h2 tabindex="-1" data-foco-do-passo>Ofertas de ${nome}</h2>
-        ${nota({ tipo: 'info', texto: TEXTOS.avisoDoParceiro })}
+        ${nota({ tipo: 'info', texto: demo ? TEXTOS.ofertasDeExemplo : TEXTOS.avisoDoParceiro })}
         ${sim.ofertas.map((o) => oferta(o, sim))}
         ${voltar}
       </div>`;
@@ -258,6 +272,16 @@ async function renderCredito(ctx) {
     return html`<div class="pilha" data-credito-estado="parceiro-fora"><p tabindex="-1" data-foco-do-passo>${TEXTOS.parceiroFora}</p>${voltar}</div>`;
   }
 
+  /** Demonstração: o fim do caminho, no lugar do site do parceiro. Nada é enviado e nada é pedido. */
+  function telaDoFimDaDemonstracao() {
+    return html`<div class="pilha" data-credito-estado="fim-da-demonstracao">
+      <h2 tabindex="-1" data-foco-do-passo>${TEXTOS.fimDaDemonstracaoTitulo}</h2>
+      <p>${TEXTOS.fimDaDemonstracao}</p>
+      ${botao({ rotulo: 'Voltar às ofertas', acao: 'voltar-as-ofertas', tipo: 'secundario', largo: true })}
+      ${linkDasAutorizacoes(s.temAutorizacoes)}
+    </div>`;
+  }
+
   // O passo que está na tela: quando muda para o termo ou para o resultado, o foco vai ao título (ou à primeira linha)
   // do passo novo, e o leitor de tela lê onde ele começa.
   let desenhado = null;
@@ -267,8 +291,9 @@ async function renderCredito(ctx) {
     if (s.passo === 'termo' && s.termo) ctx.mostrar(telaDoTermo());
     else if (s.passo === 'carregando') ctx.mostrar(html`<p class="credito-carregando" role="status" data-credito-estado="carregando">Perguntando a ${nomeDoParceiro()}…</p>`);
     else if (s.passo === 'resultado') ctx.mostrar(telaDoResultado());
+    else if (s.passo === 'fim-da-demonstracao') ctx.mostrar(telaDoFimDaDemonstracao());
     else ctx.mostrar(formulario());
-    if (antes !== null && antes !== s.passo && (s.passo === 'termo' || s.passo === 'resultado')) {
+    if (antes !== null && antes !== s.passo && ['termo', 'resultado', 'fim-da-demonstracao'].includes(s.passo)) {
       const alvo = ctx.raiz.querySelector('[data-foco-do-passo]');
       if (alvo) alvo.focus();
     }
@@ -368,9 +393,19 @@ async function renderCredito(ctx) {
       desenhar();
     },
     falar: () => { if (s.simulacao && s.simulacao.contato) abrirFora(s.simulacao.contato); },
+    'voltar-as-ofertas': () => {
+      s.passo = s.simulacao ? 'resultado' : 'simular';
+      desenhar();
+    },
     continuar: async (el) => {
       const sim = s.simulacao;
       if (!sim) return;
+      if (demo) {
+        // A demonstração para aqui: nada vai para parceiro nenhum e nenhum site abre.
+        s.passo = 'fim-da-demonstracao';
+        desenhar();
+        return;
+      }
       const nome = sim.parceiro.nome;
       const sim2 = await confirmar({ titulo: 'Continuar com o parceiro', texto: `Você vai para o site de ${nome}. Lá ele pede os seus dados.`, sim: 'Continuar com o parceiro', nao: 'Voltar' });
       if (!sim2) return;
@@ -442,10 +477,21 @@ function cartaoDeAntes(a) {
   });
 }
 
-async function renderAutorizacoes(ctx) {
+async function renderAutorizacoes(ctxDaRota) {
+  const ctx = comFaixaDaDemonstracao(ctxDaRota, TEXTOS.demonstracao);
+  const demo = prumo.emDemonstracao();
   ctx.mostrar(telaCarregando(TEXTOS.carregandoAutorizacoes));
   const r = await prumo.autorizacoes();
   ctx.acoes({
+    'apagar-demonstracao': async () => {
+      const sim = await confirmar({ titulo: 'Apagar?', texto: 'As autorizações de exemplo saem deste aparelho.', sim: 'Apagar', nao: 'Voltar' });
+      if (!sim) return;
+      const { apagarDemonstracao } = await import('../servicos/prumo-demonstracao.js');
+      apagarDemonstracao(dados.local);
+      await prumo.esquecerPrumo();
+      aviso(TEXTOS.demonstracaoApagada, { tipo: 'ok' });
+      ctx.atualizar();
+    },
     ...acoesDeSemConta(ctx),
     tentar: () => ctx.atualizar(),
     'voltar-tela': () => ctx.voltar(),
@@ -491,6 +537,7 @@ async function renderAutorizacoes(ctx) {
   ctx.mostrar(html`<div class="pilha" data-autorizacoes>
     ${validas.length ? html`<div class="pilha" data-validas>${validas.map(cartaoValida)}</div>` : html`<p class="mudo">${TEXTOS.nenhuma}</p>`}
     ${outras.length ? secao('Retiradas e vencidas', html`<div class="pilha" data-outras>${outras.map(cartaoDeAntes)}</div>`) : ''}
+    ${demo ? botao({ rotulo: TEXTOS.apagarDemonstracao, acao: 'apagar-demonstracao', tipo: 'texto', largo: true }) : ''}
   </div>`);
 }
 

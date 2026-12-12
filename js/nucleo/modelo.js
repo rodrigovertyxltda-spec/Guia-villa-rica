@@ -87,8 +87,11 @@
  *   lojasCredenciadas: 'sempre'|'perguntar'|'nunca',
  *   parametros: object, exemplo: boolean,
  *   codigo?: string, descricao?: string, resumo?: string[], imagens?: Array<{url: string, legenda: string}>,
- *   curvas?: Array<{nome: string, noMes: number[], acumulado: number[]}>, pacote?: boolean, ordem?: number, meses?: string[]
+ *   curvas?: Array<{nome: string, noMes: number[], acumulado: number[]}>, pacote?: boolean, ordem?: number, meses?: string[],
+ *   localDoPonto?: {lat: number, lng: number, raio: number, precisao: number|null, marcadoEm: string|null, marcadoPor: string|null}|null
  * }} Obra
+ * localDoPonto: o "Local da obra" do ponto (js/nucleo/ponto.js), marcado por quem toca a obra em "Estou na obra agora".
+ * Opcional: sem ele, o ponto fica "sem localização".
  */
 
 /**
@@ -287,6 +290,16 @@
 
 /** @typedef {Comum & {pessoa: string, dia: string, fracao: 1|0.5, marcadoPor: string}} Presenca */
 
+/**
+ * Ponto (coleção 'pontos', js/nucleo/ponto.js): um "Cheguei" ou "Saí". Guarda só o resultado da conferência do local
+ * (situacao, distancia arredondada de 10 em 10 m, precisao), nunca as coordenadas de quem bateu o ponto.
+ * @typedef {Comum & {
+ *   pessoa: string, dia: string, tipo: 'entrada'|'saida', quando: string, hora: string,
+ *   situacao: 'dentro'|'fora'|'sem-local', distancia: number|null, precisao: number|null, motivo: string|null,
+ *   registradoPor: string|null, paraOutro: boolean
+ * }} Ponto
+ */
+
 /** @typedef {Comum & {pessoa: string, valor: number, dia: string, descontado: number}} Vale */
 
 /**
@@ -445,12 +458,14 @@ export const COLECOES_DA_REDE = Object.freeze([
  */
 export const COLECOES_DO_ENXOVAL = Object.freeze(['enxovais']);
 
-/** Todas as coleções do app: as 26 da base, as do pacote, as do cofre, as novas, as da rede e a do enxoval. */
+/** Todas as coleções do app: as 26 da base, a do ponto, as do pacote, as do cofre, as novas, as da rede e a do enxoval. */
 export const COLECOES = Object.freeze([
   'contas', 'casas', 'obras', 'membros', 'locais', 'etapas', 'itens', 'revisoes', 'pedidos',
   'cotacoes', 'propostas', 'compras', 'fornecedores', 'fotos', 'equipe', 'combinados', 'presencas',
   'vales', 'medicoes', 'pagamentos', 'fechamentos', 'fiscal', 'documentos', 'tijolos', 'mensagens',
   'historico',
+  // O ponto (12/12/2026): o "Cheguei" e o "Saí" com a localização conferida (js/nucleo/ponto.js). Dado de pessoa.
+  'pontos',
   ...COLECOES_DO_PACOTE,
   ...COLECOES_DO_COFRE,
   ...COLECOES_NOVAS,
@@ -460,7 +475,7 @@ export const COLECOES = Object.freeze([
 
 /** Coleções com dados de pessoas: nesta entrega não saem do aparelho pela sincronização. */
 export const COLECOES_DE_PESSOAS = Object.freeze([
-  'contas', 'membros', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fiscal',
+  'contas', 'membros', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fiscal', 'pontos',
 ]);
 
 /**

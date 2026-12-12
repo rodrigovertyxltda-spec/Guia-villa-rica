@@ -26,7 +26,8 @@ import { obraAtualGuardada } from '../app.js';
 import { todasAsFuncoes } from '../grupos.js';
 import { painelDaObra, nomeDaSaudacao } from '../nucleo/painel.js';
 import { SITUACOES_EM_ABERTO } from '../nucleo/pedidos.js';
-import { html, cru, botao, cartao, lista, secao, icone, aviso, nota, data, temRascunho, logo, selo, etiqueta, familiaDoIcone } from '../ui.js';
+import { resumoDoDia } from '../nucleo/ponto.js';
+import { html, cru, botao, cartao, lista, secao, icone, aviso, nota, data, temRascunho, logo, selo, etiqueta, familiaDoIcone, ilustracao, vazio } from '../ui.js';
 import { veFotos, maisNovasPrimeiro } from './fotos/comum.js';
 import { formularioDaFrase, aoEnviarFrase, cartoesParaFazer } from './obra.js';
 import { comecarPedido } from './tijolos.js';
@@ -37,6 +38,12 @@ import { desenharBarra } from './inicio/barra.js';
 import { htmlDaCalculadora, ligarCalculadora, entradaGuardada, medidaChegando, EVENTO_DE_PREENCHER } from './inicio/calculadora.js';
 import { contextoDosGrupos, gruposVisiveis, gradeDosGrupos, destinoDaFuncao, rotas as rotasDosGrupos } from './grupo.js';
 import { parteLigada } from '../instalacao.js';
+import { marcarAvisos } from '../abas.js';
+import { agendarTour } from './inicio/tour.js';
+import { temObraDeVerdade, tirarPedidoDoInicio } from './inicio/pedido.js';
+import { dicaDoDia, acoesDaDica, faseDaObra } from './inicio/dica.js';
+import { vigiarEtapas, lembrarEtapasDaObra } from '../festa.js';
+import { novidadeLigada } from '../perfil.js';
 import * as backup from '../backup.js';
 import { saldoSeparadoDe } from '../permissoes.js';
 import * as servicoDaLoja from '../servicos/loja.js';
@@ -102,8 +109,25 @@ function textoDoSino(n) {
 }
 
 function rotuloDoSaldo(saldo, escondido) {
-  if (!escondido && Number(saldo) === 0) return 'Tijolos do app: 0, acabaram. Abrir Tijolos para comprar';
-  return `Tijolos do app: ${escondido ? 'escondido' : saldo}. Abrir Tijolos`;
+  if (!escondido && Number(saldo) === 0) return 'Tijolos do app (créditos do app): 0, acabaram. Abrir Tijolos para comprar';
+  return `Tijolos do app (créditos do app): ${escondido ? 'escondido' : saldo}. Abrir Tijolos`;
+}
+
+// A primeira vez neste aparelho, o saldo do cabeçalho ganha uma linha curta embaixo ("Tijolos: créditos do app"):
+// o número sozinho não diz o que é. Fica a visita inteira; a marca local "goi-saldo-explicado" guarda que já foi visto.
+const CHAVE_DO_SALDO_EXPLICADO = 'saldo-explicado';
+let saldoExplicadoNaVisita = null;
+
+function explicarOSaldo() {
+  if (saldoExplicadoNaVisita === null) {
+    let visto = false;
+    try {
+      visto = dados.local.ler(CHAVE_DO_SALDO_EXPLICADO) === 'sim';
+      if (!visto) dados.local.gravar(CHAVE_DO_SALDO_EXPLICADO, 'sim');
+    } catch { /* sem armazenamento: explica nesta visita */ }
+    saldoExplicadoNaVisita = !visto;
+  }
+  return saldoExplicadoNaVisita;
 }
 
 // ───────────────────────── cabeçalho ─────────────────────────
@@ -118,17 +142,7 @@ function aplicarOlho(esconder) {
 // ── O espaço da Comunidade (desenho da Comunidade, seções 2.2 e 2.5): só com a chave `comunidade` da instalação.
 // Desligada, nada do espaço é carregado nem desenhado aqui.
 
-const SEM_ESPACO = Object.freeze({ html: '', acoes: {} });
-
-/** O botão do espaço, logo à esquerda do saldo (ele mesmo some quando o espaço não aparece para a pessoa). */
-async function botaoDoEspacoOuNada() {
-  if (!parteLigada('comunidade')) return SEM_ESPACO;
-  try {
-    return (await import('./comunidade/botao.js')).botaoDoEspaco();
-  } catch {
-    return SEM_ESPACO;
-  }
-}
+// O botão do espaço saiu do cabeçalho: agora é a aba "Interage" da barra de abas de baixo (js/abas.js).
 
 // A conferência da novidade do botão: ao abrir a tela inicial e a cada 5 minutos enquanto ela está aberta. Uma só,
 // mesmo com a tela se redesenhando; para quando a pessoa sai da tela inicial.
@@ -154,7 +168,6 @@ async function cabecalho({ perm }) {
   // O selo do Prumo (modo servidor, com a conta da nuvem e o Prumo ligado lá): o último visto nesta visita, para o
   // cabeçalho não piscar; porOSeloDoPrumo põe o de agora quando o servidor responder.
   const seloGuardado = auth.modoServidor() && auth.entrouNoServidor() ? seloDoPrumoNaVisita : '';
-  const espaco = await botaoDoEspacoOuNada();
   const escondido = numerosEscondidos() && olhoNaTela;
   const saldo = Math.max(0, Math.round(Number(perm.saldo) || 0));
   // O saldo pequeno (do mês + comprados): um toque abre Tijolos do app. Zerado, na cor de alerta.
@@ -164,7 +177,7 @@ async function cabecalho({ perm }) {
   if (perm.pagaTijolos && semContaNoServidor) {
     saldoPequeno = html`<a class="saldo-botao" href="#tijolos" data-saldo-sem-conta aria-label="Tijolos do app: entrar" title="${semContaNoServidor}">${icone('tijolos')}<span>Entrar</span></a>`;
   } else if (perm.pagaTijolos) {
-    saldoPequeno = html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo, escondido)}" title="Tijolos do app">${icone('tijolos')}${escondivel(String(saldo), escondido, ' data-saldo')}${saldo === 0 ? html`<span class="saldo-alerta" data-saldo-zerado aria-hidden="true">!</span>` : ''}</a>`;
+    saldoPequeno = html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo, escondido)}" title="Tijolos: créditos do app">${icone('tijolos')}${escondivel(String(saldo), escondido, ' data-saldo')}${saldo === 0 ? html`<span class="saldo-alerta" data-saldo-zerado aria-hidden="true">!</span>` : ''}${explicarOSaldo() ? html`<span class="saldo-dica" data-saldo-dica aria-hidden="true">Tijolos: créditos do app</span>` : ''}</a>`;
   }
   return {
     html: html`<div class="banco cab" data-banco>
@@ -173,7 +186,6 @@ async function cabecalho({ perm }) {
         <div class="topo-marca banco-marca">${logo()}<span class="cab-nome">${NOME}</span></div>
         <div class="topo-lado saldo-lado">
           <span class="inicio-prumo" data-prumo-no-inicio${seloGuardado ? '' : cru(' hidden')}>${seloGuardado ? cru(seloGuardado) : ''}</span>
-          ${espaco.html}
           ${saldoPequeno}
           <button class="botao-icone banco-icone" type="button" data-acao="ver-avisos" data-avisos="${quantosParaFazer}" aria-label="${textoDoSino(quantosParaFazer)}" title="Avisos">${icone('sino')}${quantosParaFazer ? html`<span class="banco-conta" data-avisos-quantos aria-hidden="true">${quantosParaFazer > 9 ? '9+' : String(quantosParaFazer)}</span>` : ''}</button>
           ${conta ? html`<a class="botao-icone banco-icone" href="#config" aria-label="Configurações" title="Configurações">${icone('chaveDeBoca')}</a>` : ''}
@@ -185,7 +197,6 @@ async function cabecalho({ perm }) {
       </div>
     </div>`,
     acoes: {
-      ...espaco.acoes,
       'ver-avisos': () => {
         const bloco = document.querySelector('#tela [data-para-fazer]');
         if (!bloco) {
@@ -207,18 +218,20 @@ function tocarNoOlho(el) {
   dados.local.gravar(CHAVE_DO_OLHO, esconder);
   aplicarOlho(esconder);
   el.setAttribute('aria-pressed', esconder ? 'true' : 'false');
-  el.setAttribute('aria-label', esconder ? 'Mostrar os números' : 'Esconder os números');
+  el.setAttribute('aria-label', esconder ? 'Mostrar valores' : 'Esconder valores');
   el.title = el.getAttribute('aria-label');
 }
 
 function botaoDoOlho(escondido) {
-  const rotulo = escondido ? 'Mostrar os números' : 'Esconder os números';
+  // O nome do olho em palavras (revisão 3, achado 18): "Esconder valores" / "Mostrar valores".
+  const rotulo = escondido ? 'Mostrar valores' : 'Esconder valores';
   return html`<button class="botao-icone painel-olho" type="button" data-acao="olho" aria-pressed="${escondido ? 'true' : 'false'}" aria-label="${rotulo}" title="${rotulo}">${icone('olho')}</button>`;
 }
 
 /** Atualiza o número do sino no cabeçalho (os cartões são contados depois do cabeçalho desenhado). */
 function marcarSino(n) {
   quantosParaFazer = n;
+  marcarAvisos(n);
   const sino = document.querySelector('#topo [data-acao=ver-avisos]');
   if (!sino || Number(sino.dataset.avisos) === n) return;
   sino.dataset.avisos = String(n);
@@ -409,13 +422,28 @@ function bolinhas(equipe) {
   return html`<span class="painel-gente" aria-hidden="true">${Array.from({ length: total }, (_, i) => html`<i class="${i < naObra ? 'dentro' : 'fora'}"></i>`)}</span>`;
 }
 
-function indicador({ id, rotulo, destino, valor, sub = '', barra = '', acima = false, palavra = false, falado }) {
-  return html`<a class="painel-indicador${acima ? ' painel-acima' : ''}" href="${destino.href}" data-indicador="${id}" aria-label="${falado}">
+function indicador({ id, rotulo, destino, valor, sub = '', barra = '', acima = false, palavra = false, anel = false, falado }) {
+  return html`<a class="painel-indicador${acima ? ' painel-acima' : ''}${anel ? ' painel-com-anel' : ''}" href="${destino.href}" data-indicador="${id}" aria-label="${falado}">
     <span class="painel-rotulo">${rotulo}</span>
     <span class="painel-valor${palavra ? ' painel-valor-palavra' : ''}">${valor}</span>
     ${sub ? html`<span class="painel-sub">${sub}</span>` : ''}
     ${barra}
   </a>`;
+}
+
+/**
+ * O anel do andamento da obra (pedido do dono, 12/12/2026), no cartão "Sua obra agora": no indicador "Andamento", no
+ * lugar do trilho (o mesmo percentual, js/nucleo/painel.js). No canto do indicador, e não ao lado do nome: em 360 px o
+ * nome da obra não cabia com o anel, o olho e o "Trocar" na mesma linha. Sem etapas lidas, nada.
+ * O desenho é SVG com atributos (a página não aceita style="" escrito no HTML).
+ */
+function anelDoAndamento(percentual) {
+  const v = Math.max(0, Math.min(100, Math.round(Number(percentual) || 0)));
+  const volta = 2 * Math.PI * 20;
+  const cheio = ((v / 100) * volta).toFixed(2);
+  return html`<span class="painel-anel" data-anel-da-obra="${v}" role="img" aria-label="A obra está ${v}% pronta">
+    <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" focusable="false"><circle class="painel-anel-fundo" cx="24" cy="24" r="20"/><circle class="painel-anel-cheio" cx="24" cy="24" r="20" stroke-dasharray="${cheio} ${volta.toFixed(2)}" transform="rotate(-90 24 24)"/></svg>
+  </span>`;
 }
 
 function htmlDoPainel(c, { painel, destinos }, escondido, foto) {
@@ -471,7 +499,7 @@ function htmlDoPainel(c, { painel, destinos }, escondido, foto) {
       id: 'andamento', rotulo: 'Andamento', destino: destinos.andamento,
       valor: comNumero ? `${a.percentual}%` : a.texto, palavra: !comNumero,
       sub: comNumero ? (a.percentual >= 100 ? 'Concluída' : a.etapa) : '',
-      barra: comNumero ? trilho(a.percentual, 'andamento') : '',
+      barra: comNumero ? anelDoAndamento(a.percentual) : '', anel: comNumero,
       falado: `Andamento: ${a.texto}. Abrir o cronograma`,
     }));
   }
@@ -480,7 +508,8 @@ function htmlDoPainel(c, { painel, destinos }, escondido, foto) {
     const comNumero = !e.vazia && e.total > 0;
     itens.push(indicador({
       id: 'equipe', rotulo: 'Equipe hoje', destino: destinos.equipe,
-      valor: comNumero ? `${e.naObra} de ${e.total}` : e.texto, palavra: !comNumero,
+      // Sem ninguém: "Cadastrar" com cara de botão (revisão 3, achado 18).
+      valor: comNumero ? `${e.naObra} de ${e.total}` : html`<span class="painel-cta" data-cadastrar-equipe>${e.texto}</span>`, palavra: !comNumero,
       sub: comNumero ? 'na obra' : '', barra: bolinhas(e),
       falado: `Equipe hoje: ${e.texto}. Abrir a equipe`,
     }));
@@ -489,7 +518,8 @@ function htmlDoPainel(c, { painel, destinos }, escondido, foto) {
     const n = p.pedidos.abertos;
     itens.push(indicador({
       id: 'pedidos', rotulo: 'Pedidos', destino: destinos.pedidos,
-      valor: n > 0 ? String(n) : 'Nenhum', sub: n > 1 ? 'abertos' : 'aberto',
+      // Nenhum: "Nenhum aberto" numa linha só (revisão 3, achado 18).
+      valor: n > 0 ? String(n) : 'Nenhum aberto', palavra: n === 0, sub: n === 0 ? '' : (n > 1 ? 'abertos' : 'aberto'),
       falado: `Pedidos: ${p.pedidos.texto}. Abrir as compras`,
     }));
   }
@@ -521,12 +551,23 @@ async function linhasParaHoje(c) {
   const podeFechar = valeNoPapel('fecharSemana') && destinoDe('fechamento', c);
   const podeAprovar = valeNoPapel('aprovarRevisao') && destinoDe('revisoes', c);
   const podeCotar = valeNoPapel('enviarCotacao') && destinoDe('compras', c);
-  const [fechamentos, revisoes, pedidos] = await Promise.all([
+  // O ponto de quem trabalha (ligado a uma pessoa da equipe): "Bater o ponto" até a saída do dia.
+  const euNaEquipe = ctxDaObra.atuante && ctxDaObra.atuante.membro ? ctxDaObra.atuante.membro.equipe : null;
+  const podePonto = euNaEquipe && ctxDaObra.pode('marcarPresencaPropria') ? destinoDe('ponto', c) : null;
+  const [fechamentos, revisoes, pedidos, pessoaDoPonto, pontos] = await Promise.all([
     podeFechar ? daObra('fechamentos') : [],
     podeAprovar ? daObra('revisoes') : [],
     podeCotar ? daObra('pedidos') : [],
+    podePonto ? dados.ler('equipe', euNaEquipe).catch(() => null) : null,
+    podePonto ? dados.listar('pontos', { obra: obra.id, onde: (p) => p.pessoa === euNaEquipe }) : [],
   ]);
   const linhas = [];
+  if (podePonto && pessoaDoPonto && !pessoaDoPonto.removido && pessoaDoPonto.situacao !== 'removido' && pessoaDoPonto.registrado !== true) {
+    const r = resumoDoDia(pontos, euNaEquipe, tempo.diaLocal());
+    if (!r.entrada || r.aberto) {
+      linhas.push({ titulo: r.aberto ? `Bater o ponto: Saí (chegou ${r.entrada.hora})` : 'Bater o ponto: Cheguei', sub: obra.nome || 'Obra', icone: 'pinoRelogio', href: podePonto.href, dados: { paraHoje: 'ponto' } });
+    }
+  }
   const ultima = fechamentos.filter((f) => !f.removido).sort((a, b) => (Number(b.semana) || 0) - (Number(a.semana) || 0))[0];
   const pendencias = ultima && Array.isArray(ultima.pendencias) ? ultima.pendencias.length : 0;
   if (pendencias) {
@@ -556,11 +597,11 @@ function linhaParaHoje(l) {
 }
 
 /** "Para hoje": até 3 e "Ver tudo" quando há mais. Os cartões de hoje primeiro, depois as linhas (num cartão só). */
-function blocoParaHoje(cartoes, linhas) {
+function blocoParaHoje(cartoes, linhas, { todos = false } = {}) {
   const total = cartoes.length + linhas.length;
   if (!total) return '';
-  const aMais = total - PARA_FAZER_NA_TELA;
-  const escondido = (i) => (i < PARA_FAZER_NA_TELA ? '' : html` data-a-mais hidden`);
+  const aMais = todos ? 0 : total - PARA_FAZER_NA_TELA;
+  const escondido = (i) => (todos || i < PARA_FAZER_NA_TELA ? '' : html` data-a-mais hidden`);
   return html`<div class="para-hoje" data-para-fazer="${total}">${secao('Para hoje', html`<div class="pilha-p">
     ${cartoes.map((c, i) => html`<div data-para-hoje-item${escondido(i)}>${c}</div>`)}
     ${linhas.length ? html`<ul class="hoje-lista">${linhas.map((l, j) => html`<li data-para-hoje-item${escondido(cartoes.length + j)}>${linhaParaHoje(l)}</li>`)}</ul>` : ''}
@@ -664,6 +705,184 @@ async function porOProntoSemInternet(ctx) {
   }
 }
 
+// ───────────────────────── primeira tela simples (sem obra) ─────────────────────────
+
+// Pedido do parceiro (12/12/2026): quem ainda não tem obra (a de exemplo não conta) vê uma tela limpa, com uma ação
+// grande ("Começar minha obra") e duas portas ("Quanto custa?" e "Medir com a foto"). "Ver tudo" mostra a tela inicial
+// inteira de sempre, nesta visita. Com a primeira obra, a tela inicial volta a ser a de sempre.
+let verTudoNaVisita = false;
+// "Quanto custa?" abre a tela inteira com a calculadora no alto e o cursor nela.
+let focarCalculadoraDepois = false;
+// "Começar minha obra": a calculadora no caminho de criar (o passo, o custo e "Voltar"), nesta visita.
+let modoCriarNaVisita = false;
+// "Ver todas as funções": a tela inteira rola até a grade.
+let rolarParaAGradeDepois = false;
+/** Com a tela inicial aberta, o pedido da barra refaz a tela (fora dela, a barra leva para a tela inicial). */
+function ouvirPedidosDaBarra(ctx) {
+  const ouvir = () => {
+    if (ctx.raiz && ctx.raiz.isConnected) ctx.atualizar();
+  };
+  window.addEventListener('inicio-pedido', ouvir);
+  ctx.aoSair(() => window.removeEventListener('inicio-pedido', ouvir));
+}
+
+/** O caminho "Começar minha obra": só o passo e a calculadora (a tela não mostra mais nada). */
+function renderModoCriar(ctx, { modelos, entrada, lazer, custo, rodapeDeTeste }) {
+  ctx.mostrar(html`<div class="pilha inicio-banco inicio-criar" data-inicio data-com-calculadora data-inicio-criar>
+    ${htmlDoModoCriar(custo)}
+    ${htmlDaCalculadora(entrada, modelos, lazer)}
+    ${rodapeDeTeste}
+  </div>`);
+  ligarCalculadora(ctx, { modelos, entrada, lazer });
+  const passo = ctx.raiz.querySelector('[data-criar-passo]');
+  const texto = ctx.raiz.querySelector('[data-criar-texto]');
+  const resultado = ctx.raiz.querySelector('[data-calc-resultado]');
+  // Com a conta na tela (o "Criar a obra" do resultado), o passo 2: conferir e criar.
+  const marcarPasso = () => {
+    const pronto = Boolean(resultado && resultado.querySelector('[data-acao=calc-criar]'));
+    if (passo) passo.textContent = pronto ? 'Passo 2 de 2 · Conferir e criar' : 'Passo 1 de 2 · O tipo e o tamanho';
+    if (texto) texto.textContent = pronto ? 'Confira o preço e toque em "Criar a obra".' : 'Escolha o tipo e as medidas e toque em Calcular. Depois, confira e crie.';
+  };
+  if (resultado && typeof MutationObserver === 'function') {
+    const vigia = new MutationObserver(marcarPasso);
+    vigia.observe(resultado, { childList: true, subtree: true });
+    ctx.aoSair(() => vigia.disconnect());
+  }
+  marcarPasso();
+  ouvirPedidosDaBarra(ctx);
+  requestAnimationFrame(() => {
+    const calc = ctx.raiz.querySelector('[data-calculadora]');
+    const campo = calc && (calc.querySelector('input[data-calc-valor]') || calc.querySelector('input, select, button'));
+    if (campo) campo.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  });
+  ctx.acoes({
+    ...acoesComuns(ctx),
+    'criar-voltar': () => {
+      modoCriarNaVisita = false;
+      verTudoNaVisita = false;
+      ctx.atualizar();
+    },
+  });
+}
+
+export { temObraDeVerdade };
+
+/**
+ * Quanto custa criar a obra, pelas regras dos Tijolos do app (permissoes.contexto fora de obra, ação 'estimativa'): a
+ * linha que aparece antes de começar ("Criar a obra usa 20 Tijolos — você tem 50"). '' quando não custa, quando a
+ * pessoa não paga os Tijolos ou quando o saldo deste aparelho não vale (modo servidor sem a conta).
+ */
+export function linhaDoCustoDeCriar(foraDaObra) {
+  if (!foraDaObra || !foraDaObra.pagaTijolos || foraDaObra.semContaNoServidor) return '';
+  const d = typeof foraDaObra.detalhe === 'function' ? foraDaObra.detalhe('estimativa') : null;
+  if (!d || (d.motivo && d.motivo !== 'tijolos')) return '';
+  if (d.usoDoPlano) return 'Criar a obra está incluído no seu plano';
+  const custo = Math.max(0, Math.round(Number(d.custo) || 0));
+  if (!custo) return '';
+  const saldo = Math.max(0, Math.round(Number(d.saldo) || 0));
+  const palavra = (n) => (n === 1 ? 'Tijolo' : 'Tijolos');
+  return `Criar a obra usa ${custo} ${palavra(custo)} — você tem ${saldo}`;
+}
+
+function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null } = {}) {
+  // O alto: uma frase curta com o desenho do canteiro (a tela começa logo embaixo da saudação). Zona do polegar: as
+  // portas e a ação grande embaixo, perto da barra e das abas. A obra de exemplo, quando carregada, num cartão.
+  const cartaoDoExemplo = exemplo ? html`<a class="simples-exemplo" href="#obra-${exemplo.id}" data-simples="exemplo">
+      <span class="azulejo g-${familiaDoIcone('casa')} simples-exemplo-icone">${icone('casa')}</span>
+      <span class="simples-exemplo-texto"><strong>Obra de exemplo</strong><span>${exemplo.nome || 'Casa de exemplo'}</span></span>
+      <span class="simples-exemplo-abrir">Abrir${icone('avancar')}</span>
+    </a>` : '';
+  return html`<div class="pilha inicio-simples" data-inicio data-inicio-simples>
+    <section class="simples-heroi" data-simples-heroi aria-labelledby="simples-heroi-titulo">
+      ${ilustracao('placaDeObra')}
+      <div class="simples-heroi-texto">
+        <h2 id="simples-heroi-titulo">Sua obra começa aqui</h2>
+        <p>Veja o preço, meça com a foto e comece quando quiser.</p>
+      </div>
+    </section>
+    ${cartaoDoExemplo}
+    <div class="simples-fim">
+      <div class="simples-portas">
+        <button class="simples-porta" type="button" data-acao="simples-quanto-custa" data-simples="quanto-custa">
+          <span class="azulejo g-${familiaDoIcone('calculadora')} simples-porta-icone">${icone('calculadora')}</span>
+          <strong>Quanto custa?</strong><span>Veja o preço na hora</span>
+        </button>
+        <a class="simples-porta" href="#medir" data-simples="medir">
+          <span class="azulejo g-${familiaDoIcone('fotoComMedida')} simples-porta-icone">${icone('fotoComMedida')}</span>
+          <strong>Medir com a foto</strong><span>Tire a foto e meça</span>
+        </a>
+      </div>
+      <button class="simples-principal" type="button" data-acao="simples-comecar" data-simples="comecar" data-principal>
+        <span class="simples-principal-icone" aria-hidden="true">${icone('placaDeObra')}</span>
+        <span class="simples-principal-texto"><strong>Começar minha obra</strong><span>Tipo e tamanho, conferir e criar.</span></span>
+        ${icone('avancar', 'simples-seta')}
+      </button>
+      ${custo ? html`<p class="simples-custo" data-custo-de-criar>${icone('tijolos')}<span>${custo}</span></p>` : ''}
+      <button class="botao botao-texto simples-ver-tudo" type="button" data-acao="simples-ver-tudo" data-simples="ver-tudo">${icone('pontos')}<span>Ver todas as funções</span></button>
+      ${rodapeDeTeste}
+    </div>
+  </div>`;
+}
+
+/**
+ * O alto da calculadora no caminho "Começar minha obra": o passo (1 de 2: o tipo e o tamanho; 2 de 2: conferir e
+ * criar), o custo em Tijolos do app antes de começar e "Voltar" para a tela simples.
+ */
+function htmlDoModoCriar(custo) {
+  return html`<section class="criar-passos" data-modo-criar aria-labelledby="criar-titulo">
+    <p class="criar-passo" data-criar-passo>Passo 1 de 2 · O tipo e o tamanho</p>
+    <h2 class="criar-titulo" id="criar-titulo" tabindex="-1">Começar minha obra</h2>
+    <p class="criar-texto" data-criar-texto>Escolha o tipo e as medidas e toque em Calcular. Depois, confira e crie.</p>
+    ${custo ? html`<p class="simples-custo" data-custo-de-criar>${icone('tijolos')}<span>${custo}</span></p>` : ''}
+    ${botao({ rotulo: 'Voltar', acao: 'criar-voltar', tipo: 'texto', icone: 'voltar' })}
+  </section>`;
+}
+
+// ───────────────────────── Avisos (a aba de baixo) ─────────────────────────
+
+/** As ações dos lembretes (a cópia da obra), na tela inicial e em Avisos. */
+function acoesDosLembretes(ctx) {
+  return {
+    'lembrete-copia-guardar': async () => {
+      const { fluxoExportar } = await import('../config.js');
+      await fluxoExportar();
+      if (backup.ultimoBackup()) ctx.atualizar();
+    },
+    'lembrete-copia-depois': () => {
+      adiarCopia();
+      const cartaoDaCopia = ctx.raiz.querySelector('[data-lembrete-copia]');
+      if (cartaoDaCopia) cartaoDaCopia.remove();
+    },
+  };
+}
+
+/** "Avisos": o "Para hoje" inteiro (das obras que a pessoa toca) e os lembretes curtos, num lugar só. */
+async function renderAvisos(ctx) {
+  ctx.observar(['obras', 'membros', 'controle', 'fechamentos', 'fiscal']);
+  const c = await contextoDosGrupos();
+  const [cartoes, linhas] = await Promise.all([
+    cartoesParaFazer(ctx, [...c.minhas, ...c.trabalho.map((t) => t.obra)]),
+    linhasParaHoje(c),
+  ]);
+  const lembretes = await lembretesDoInicio(ctx, c);
+  marcarSino(cartoes.length + linhas.length);
+  const bloco = blocoParaHoje(cartoes, linhas, { todos: true });
+  if (!bloco && !lembretes) {
+    // A aba Avisos é raiz: sem "Voltar para o início" (a aba Início está embaixo); o desenho do sino no lugar do cartão
+    // vazio (revisão 3, achado 25).
+    ctx.mostrar(html`<div class="pilha" data-avisos-vazio>${vazio({
+      icone: 'sino',
+      titulo: 'Nada para fazer agora',
+      texto: 'Quando a obra pedir alguma coisa, o aviso aparece aqui.',
+      semAcao: true,
+    })}</div>`);
+    return;
+  }
+  ctx.mostrar(html`<div class="pilha" data-avisos>${bloco}${lembretes}</div>`);
+  ctx.acoes(acoesDosLembretes(ctx));
+}
+
 async function render(ctx) {
   // "Para hoje" (seção 7.1): fechamento da semana, material do mês e lembretes de documentação, calculados ao abrir.
   ctx.observar(['obras', 'membros', 'controle', 'fechamentos', 'fiscal']);
@@ -706,10 +925,68 @@ async function render(ctx) {
   const rodapeDeTeste = ondeFicam ? html`<p class="inicio-teste" data-linha-de-teste>${ondeFicam}</p>` : '';
   const grade = gradeDosGrupos(grupos);
 
+  // Sem obra de verdade: a primeira tela simples (a não ser que a pessoa tenha pedido "Ver tudo" nesta visita).
+  const simples = !chegando && c.criaObra && !ctx.verComo && !temObraDeVerdade(c) && novidadeLigada('inicioSimples');
+  const custoDeCriar = simples ? linhaDoCustoDeCriar(c.foraDaObra) : '';
+  // O pedido da barra (as dicas da tela simples: "Quanto custa?", "Começar minha obra") chega por aqui.
+  const pedidoDaBarra = tirarPedidoDoInicio();
+  if (pedidoDaBarra && simples) {
+    modoCriarNaVisita = pedidoDaBarra === 'comecar' && comCalculadora;
+    if (pedidoDaBarra === 'quanto-custa' || pedidoDaBarra === 'comecar') {
+      verTudoNaVisita = true;
+      focarCalculadoraDepois = true;
+    }
+  }
+  if (simples && modoCriarNaVisita && comCalculadora) {
+    renderModoCriar(ctx, { modelos, entrada, lazer, custo: custoDeCriar, rodapeDeTeste });
+    marcarSino(cartoes.length + linhas.length);
+    return;
+  }
+  if (simples && !verTudoNaVisita) {
+    const exemplo = minhas.find((o) => o && o.exemplo && o.situacao !== 'fechada') || null;
+    ctx.mostrar(htmlDoInicioSimples(rodapeDeTeste, { custo: custoDeCriar, exemplo }));
+    marcarSino(cartoes.length + linhas.length);
+    const verTudo = (focar) => {
+      verTudoNaVisita = true;
+      focarCalculadoraDepois = focar;
+      ctx.atualizar();
+    };
+    ctx.acoes({
+      // "Começar minha obra": o caminho de criar (o passo na tela e o custo em Tijolos do app antes de começar); o tipo
+      // e o tamanho dão o preço antes de qualquer pergunta e o "Criar a obra" do resultado cria a obra com a conta
+      // feita. "Quanto custa?" é só a calculadora. Sem a calculadora, a tela "Criar obra".
+      'simples-comecar': () => {
+        if (!comCalculadora) {
+          ctx.ir('nova-obra');
+          return;
+        }
+        modoCriarNaVisita = true;
+        ctx.atualizar();
+      },
+      'simples-quanto-custa': () => (comCalculadora ? verTudo(true) : ctx.ir('nova-obra')),
+      // "Ver todas as funções": a tela inteira, já na grade das funções (não na calculadora).
+      'simples-ver-tudo': () => {
+        rolarParaAGradeDepois = true;
+        verTudo(false);
+      },
+    });
+    ouvirPedidosDaBarra(ctx);
+    agendarTour(ctx);
+    return;
+  }
+
   // Revisão de uso (rodada 2, item 1): com uma obra aberta, quem volta todo dia vê a obra primeiro ("Sua obra agora" e
   // "Para hoje"); a calculadora desce, recolhida em "Quanto custa outra obra?", e abre com um toque. Sem obra, a
   // calculadora continua no alto.
   const obraPrimeiro = Boolean(comCalculadora && painel);
+  // "Dica do dia" (js/telas/inicio/dica.js): só na tela com obra; nos testes de antes, só com o interruptor.
+  // A dica pela fase da obra (o andamento do cartão "Sua obra agora": 0% é a primeira semana).
+  const andamentoAgora = doPainel && doPainel.painel && doPainel.painel.andamento ? doPainel.painel.andamento.percentual : null;
+  const dica = painel && novidadeLigada('dica') ? await dicaDoDia(faseDaObra(andamentoAgora)) : '';
+  if (atual) {
+    vigiarEtapas();
+    lembrarEtapasDaObra(atual.obra.id);
+  }
   const calcAberta = !obraPrimeiro || calculadoraAbertaNaVisita || medidaChegando();
   const calculadora = comCalculadora ? htmlDaCalculadora(entrada, modelos, lazer) : '';
   const calcRecolhida = obraPrimeiro ? html`<section class="calc-outra" data-calc-outra${calcAberta ? cru(' data-aberta') : ''}>
@@ -724,6 +1001,7 @@ async function render(ctx) {
     ${obraPrimeiro ? painel : (comCalculadora ? calculadora : painel)}
     ${obraPrimeiro ? blocoParaHoje(cartoes, linhas) : ''}
     ${obraPrimeiro ? lembretes : ''}
+    ${obraPrimeiro ? dica : ''}
     ${carregandoConteudo}
     ${grade}
     ${comeco}
@@ -767,6 +1045,24 @@ async function render(ctx) {
   const secaoDaCalc = ctx.raiz.querySelector('[data-calc-outra] [data-calculadora]');
   if (secaoDaCalc) secaoDaCalc.addEventListener(EVENTO_DE_PREENCHER, () => abrirCalculadora());
   vigiarOEspaco(ctx);
+  if (rolarParaAGradeDepois) {
+    rolarParaAGradeDepois = false;
+    const grade = ctx.raiz.querySelector('[data-grade-dos-grupos]');
+    if (grade) requestAnimationFrame(() => grade.isConnected && grade.scrollIntoView({ block: 'start' }));
+  }
+  if (focarCalculadoraDepois) {
+    focarCalculadoraDepois = false;
+    const calc = ctx.raiz.querySelector('[data-calculadora]');
+    if (calc) {
+      requestAnimationFrame(() => {
+        if (!calc.isConnected) return;
+        calc.scrollIntoView({ block: 'start' });
+        const campo = calc.querySelector('input[data-calc-valor]') || calc.querySelector('input, select, button');
+        if (campo) campo.focus({ preventScroll: true });
+      });
+    }
+  }
+  agendarTour(ctx);
 
   // O aviso de conteúdo novo pode chegar depois da tela (a conferência usa a rede), e a carga do pacote pode
   // terminar depois dela: a tela se refaz sozinha, menos quando a pessoa está escrevendo.
@@ -794,16 +1090,8 @@ async function render(ctx) {
         ctx.atualizar();
       }
     },
-    'lembrete-copia-guardar': async () => {
-      const { fluxoExportar } = await import('../config.js');
-      await fluxoExportar();
-      if (backup.ultimoBackup()) ctx.atualizar();
-    },
-    'lembrete-copia-depois': () => {
-      adiarCopia();
-      const cartaoDaCopia = ctx.raiz.querySelector('[data-lembrete-copia]');
-      if (cartaoDaCopia) cartaoDaCopia.remove();
-    },
+    ...acoesDosLembretes(ctx),
+    ...acoesDaDica(ctx),
     'sem-internet-visto': () => {
       semInternetVisto();
       const lugar = ctx.raiz.querySelector('[data-sem-internet-no-inicio]');
@@ -940,6 +1228,8 @@ export const rotas = [
   },
   // Os 8 grupos da tela inicial (js/telas/grupo.js).
   ...rotasDosGrupos,
+  // A aba "Avisos" da barra de baixo (js/abas.js): o "Para hoje" inteiro e os lembretes.
+  { padrao: /^avisos$/, titulo: 'Avisos', simulado: false, exemplo: false, render: renderAvisos },
   { padrao: /^obras$/, titulo: 'Minhas obras', simulado: false, exemplo: false, render: (ctx) => renderObras(ctx) },
   // "Nova obra" da folha "Trocar": a mesma lista, já no campo da frase.
   { padrao: /^obras-nova$/, titulo: 'Obras', simulado: false, exemplo: false, render: (ctx) => renderObras(ctx, true) },

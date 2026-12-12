@@ -2,6 +2,7 @@
 // preço acima do mercado, troca ou devolução), a chegada do material com foto e a lista de compras da obra.
 // Valor de compra e nome de loja só aparecem para quem pode ver (critério 4): a tela nem escreve o valor no HTML.
 
+import { figuraDoMaterial } from '../../figura-do-material.js';
 import * as dados from '../../dados.js';
 import * as tempo from '../../tempo.js';
 import * as sessao from '../../sessao.js';
@@ -574,7 +575,7 @@ async function renderCompra(ctx, _obra, compraId) {
     titulo: verLoja ? (compra.lojaNome || 'Loja não informada') : 'Compra',
     sub: `${dataNaTela(compra.data)} · ${compra.tipo === 'servico' ? 'serviço' : 'material'}${compra.quemNome && precos ? ` · registrada por ${compra.quemNome}` : ''}`,
     selos: [fiscal ? etiquetaFiscal(situacao) : '', compra.recebimento ? etiqueta(diferencas.length ? 'chegou diferente' : 'chegou', diferencas.length ? 'alerta' : 'ok') : (compra.tipo !== 'servico' ? etiqueta('a chegar', 'neutro') : '')],
-    conteudo: html`${(compra.itens || []).length ? html`<ul class="compras-linhas">${compra.itens.map((l) => html`<li class="compras-linha"><span class="cresce">${textoDaLinha(l)}</span>${precos && l.valor ? html`<span class="dinheiro">${dinheiro(l.valor)}</span>` : ''}</li>`)}</ul>` : html`<p class="mudo">Compra sem itens da lista.</p>`}
+    conteudo: html`${(compra.itens || []).length ? html`<ul class="compras-linhas">${compra.itens.map((l) => html`<li class="compras-linha">${figuraDoMaterial(l)}<span class="cresce">${textoDaLinha(l)}</span>${precos && l.valor ? html`<span class="dinheiro">${dinheiro(l.valor)}</span>` : ''}</li>`)}</ul>` : html`<p class="mudo">Compra sem itens da lista.</p>`}
       ${precos ? linhaValor('Valor pago', html`<span class="dinheiro" data-valor>${dinheiro(Number(compra.valor) || 0)}</span>`) : ''}
       ${precos && compra.devolucao && compra.devolucao.valor ? linhaValor('Devolvido', html`<span class="dinheiro">${dinheiro(compra.devolucao.valor)}</span>`) : ''}
       ${precos && compra.devolucao && compra.devolucao.valor ? linhaValor('Valor que fica', html`<span class="dinheiro">${dinheiro(valorLiquidoDaCompra(compra))}</span>`) : ''}`,

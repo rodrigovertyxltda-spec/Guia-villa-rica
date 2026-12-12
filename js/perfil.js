@@ -16,7 +16,7 @@
 
 export {
   avisar, conferirUmaVez, ufDoPerfilAgora, qualPergunta, perguntarNaHora, mostrarPergunta, mostrarSugestao,
-  lerPerfil, mudarPerfil, carregarPerguntas, ligado, anunciar, sincronizarComANuvem, contaParaAsRegras,
+  lerPerfil, mudarPerfil, carregarPerguntas, ligado, novidadeLigada, anunciar, sincronizarComANuvem, contaParaAsRegras,
 } from './telas/pergunta-rapida.js';
 export { ufDoPerfil, completarPeloUso, perguntaDaVez } from './nucleo/perfil.js';
 

@@ -1197,20 +1197,22 @@ export async function excluirObra(obraId) {
     }
     return novo;
   };
-  const [membros, equipe, combinados, presencas, outras, casa] = await Promise.all([
+  const [membros, equipe, combinados, presencas, pontos, outras, casa] = await Promise.all([
     dados.listar('membros', { obra: obraId }),
     dados.listar('equipe', { obra: obraId }),
     dados.listar('combinados', { obra: obraId }),
     dados.listar('presencas', { obra: obraId }),
+    dados.listar('pontos', { obra: obraId }),
     obra.casa ? dados.listar('obras', { onde: (o) => o.casa === obra.casa && o.id !== obraId }) : [],
     obra.casa ? dados.ler('casas', obra.casa) : null,
   ]);
   const pares = [
-    { colecao: 'obras', doc: tirar(obra, ['notaEm']) },
+    { colecao: 'obras', doc: tirar(obra, ['notaEm', 'localDoPonto']) },
     ...membros.map((doc) => ({ colecao: 'membros', doc: tirar(doc, dados.CAMPOS_PESSOAIS.membros) })),
     ...equipe.map((doc) => ({ colecao: 'equipe', doc: tirar(doc, dados.CAMPOS_PESSOAIS.equipe) })),
     ...combinados.map((doc) => ({ colecao: 'combinados', doc: tirar(doc) })),
     ...presencas.map((doc) => ({ colecao: 'presencas', doc: tirar(doc) })),
+    ...pontos.map((doc) => ({ colecao: 'pontos', doc: tirar(doc) })),
   ];
   if (casa && !casa.removido && !outras.length) pares.push({ colecao: 'casas', doc: tirar(casa, ['endereco', 'notaEm']) });
   await dados.gravarVarios(pares);

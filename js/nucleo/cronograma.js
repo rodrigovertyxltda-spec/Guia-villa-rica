@@ -123,13 +123,61 @@ export function efeitoDaFoto(etapa, tipo, percentualInformado) {
         : Math.min(TETO_SEM_CONCLUSAO, arredondar(limitarPercentual(etapa.percentual ?? 0)));
       return { ...etapa, situacao: 'em-andamento', percentual };
     }
-    case 'conclusao':
-      return { ...etapa, situacao: 'concluida', percentual: 100 };
+    case 'conclusao': {
+      // A foto de conclusão confirma a etapa: a marca "feita à mão" (se havia) sai.
+      const { feitaAMao: _marca, ...semMarca } = etapa;
+      return { ...semMarca, situacao: 'concluida', percentual: 100 };
+    }
     case 'embutidos':
       return { ...etapa };
     default:
       throw new Error(`tipo de foto desconhecido: ${String(tipo)}`);
   }
+}
+
+/**
+ * "Marcar como feita" (revisão 3, achado 4): a etapa concluída à mão, sem a foto de conclusão. O andamento continua
+ * sendo o da etapa (situação e percentual): a etapa feita à mão vale 100, como a concluída pela foto, e entra igual no
+ * avanço da obra, no painel e no Feito/Agora/Depois. O que ela era antes fica em `feitaAMao.antes`, para "Desfazer"
+ * voltar exatamente ao mesmo ponto. Etapa já concluída não muda.
+ * @param {Etapa} etapa
+ * @param {{quando: string, por: string|null}} o
+ * @returns {Etapa}
+ */
+export function marcarEtapaFeita(etapa, { quando = null, por = null } = {}) {
+  if (!etapa || etapa.situacao === 'concluida') return { ...etapa };
+  const situacao = ['nao-iniciada', 'em-andamento'].includes(etapa.situacao) ? etapa.situacao : 'nao-iniciada';
+  return {
+    ...etapa,
+    situacao: 'concluida',
+    percentual: 100,
+    feitaAMao: { quando, por, antes: { situacao, percentual: Math.min(TETO_SEM_CONCLUSAO, arredondar(limitarPercentual(etapa.percentual ?? 0))) } },
+  };
+}
+
+/**
+ * A etapa foi marcada como feita à mão (e ainda está concluída)? Só essa se desfaz: a concluída pela foto de conclusão
+ * ou pela medição tem o caminho dela (a foto fica no registro).
+ * @param {Etapa} etapa
+ * @returns {boolean}
+ */
+export function feitaAMao(etapa) {
+  return Boolean(etapa && etapa.situacao === 'concluida' && etapa.feitaAMao && typeof etapa.feitaAMao === 'object');
+}
+
+/**
+ * "Desfazer": a etapa volta para o que era antes de "Marcar como feita" (situação e percentual). Etapa que não foi
+ * feita à mão não muda.
+ * @param {Etapa} etapa
+ * @returns {Etapa}
+ */
+export function desfazerEtapaFeita(etapa) {
+  if (!feitaAMao(etapa)) return { ...etapa };
+  const { feitaAMao: marca, ...resto } = etapa;
+  const antes = marca.antes || {};
+  const situacao = ['nao-iniciada', 'em-andamento'].includes(antes.situacao) ? antes.situacao : 'em-andamento';
+  const percentual = Math.min(TETO_SEM_CONCLUSAO, arredondar(limitarPercentual(antes.percentual ?? 0)));
+  return { ...resto, situacao, percentual };
 }
 
 /** As duas instalações que ficam escondidas: cada uma pede a sua foto de embutidos. */

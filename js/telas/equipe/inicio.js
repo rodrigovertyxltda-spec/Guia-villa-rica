@@ -2,7 +2,9 @@
 // - titular e consultor: a folha de hoje (total, medições para confirmar, "Ver a remessa"), a presença de hoje
 //   e a equipe com o valor a receber de cada um;
 // - construtor: a presença de hoje e a equipe, sem nenhum valor;
-// - executor (ligado a uma pessoa da equipe): o "cheguei" de hoje, os próprios dias e os próprios pagamentos.
+// - executor (ligado a uma pessoa da equipe): o ponto (Cheguei/Saí com a localização; o "Cheguei" do ponto é o único
+//   botão grande e marca o dia), o ajuste do dia já marcado (meio dia/dia inteiro), os próprios dias e os próprios
+//   pagamentos.
 //   O valor dele só aparece depois de um toque ("Quanto vou receber"), em uma folha que sobe, e só o dele;
 // - contador e projetistas: esta parte não é da função deles.
 
@@ -17,17 +19,20 @@ import {
 } from './comum.js';
 import { gravarPresenca, linhaDePresenca, presencaDoDia, textoDoDia, botaoTodosVieram, acoesDePresenca, naoVeioNoDia } from './presencas.js';
 import { diasEmAberto, linhasDoCalculo } from './pessoa.js';
+import { cartaoDoMeuPonto, acoesDoPonto, rotaDoPonto } from './ponto.js';
 
 // ───────────────────────── executor: o próprio "cheguei" e o próprio pagamento ─────────────────────────
 
-function botoesDoCheguei(eu, hoje, presenca, pago) {
+// Com o cartão do ponto na tela, o "Cheguei" grande é o do ponto. Aqui fica só o ajuste do dia já marcado (um
+// botão pequeno, para a outra fração) e o "Desmarcar"; sem nada marcado, só a frase que aponta para o ponto.
+function ajusteDoDia(eu, hoje, presenca, pago) {
   if (pago) return html`<p>${etiqueta('dia já pago', 'neutro')}</p>`;
-  const atual = presenca ? (Number(presenca.fracao) === 0.5 ? '0.5' : '1') : '';
-  return html`<div class="equipe-cheguei" role="group" aria-label="Cheguei hoje">
-    <button type="button" class="equipe-opcao equipe-opcao-grande" data-acao="cheguei" data-pessoa="${eu.id}" data-dia="${hoje}" data-fracao="1" aria-pressed="${atual === '1' ? 'true' : 'false'}">Cheguei: dia inteiro</button>
-    <button type="button" class="equipe-opcao equipe-opcao-grande" data-acao="cheguei" data-pessoa="${eu.id}" data-dia="${hoje}" data-fracao="0.5" aria-pressed="${atual === '0.5' ? 'true' : 'false'}">Cheguei: meio dia</button>
-  </div>
-  ${presenca ? botao({ rotulo: 'Desmarcar o dia de hoje', acao: 'cheguei', tipo: 'texto', largo: true, dados: { pessoa: eu.id, dia: hoje, fracao: '0' } }) : ''}`;
+  if (!presenca) return html`<p class="mudo pequeno" data-sem-presenca>Toque em "Cheguei" no ponto para marcar o dia.</p>`;
+  const meio = Number(presenca.fracao) === 0.5;
+  return html`<div class="pilha-p" data-ajuste-do-dia>
+    ${botao({ rotulo: meio ? 'Marcar dia inteiro' : 'Marcar meio dia', acao: 'cheguei', tipo: 'texto', largo: true, dados: { pessoa: eu.id, dia: hoje, fracao: meio ? '1' : '0.5' } })}
+    ${botao({ rotulo: 'Desmarcar o dia de hoje', acao: 'cheguei', tipo: 'texto', largo: true, dados: { pessoa: eu.id, dia: hoje, fracao: '0' } })}
+  </div>`;
 }
 
 function abrirMeuValor(ctx, calculo) {
@@ -69,15 +74,20 @@ async function telaDoExecutor(ctx, obraId, base, eu) {
     .sort((a, b) => String(b.pagoEm || '').localeCompare(String(a.pagoEm || ''))) : [];
   const semRecibo = meus.filter((p) => p.recebimentoConfirmado !== true).length;
 
+  const comPonto = ctx.pode('marcarPresencaPropria');
+  let marcar = html`<p class="mudo">Quem marca a presença é o titular ou o construtor.</p>`;
+  if (comPonto) marcar = ajusteDoDia(eu, hoje, presenca, pago);
+
   ctx.mostrar(html`
-    <section class="cartao cartao-destaque" data-cheguei-de="${eu.id}">
+    ${comPonto ? cartaoDoMeuPonto(ctx, base, eu, ctx.obra || {}, { comLink: true }) : ''}
+    <section class="cartao${comPonto ? '' : ' cartao-destaque'}" data-cheguei-de="${eu.id}">
       <header class="cartao-topo"><div class="cartao-titulos">
         <h3>${eu.nome || 'Você'}</h3>
         <p class="mudo" data-hoje="${hoje}">Hoje: ${textoDoDia(hoje)}</p>
       </div><div class="selos">${presenca ? seloSimulado(presenca) : ''}</div></header>
       <div class="cartao-corpo pilha-p">
         ${presenca ? html`<p data-presenca-marcada="${presenca.fracao}">Marcado: <strong>${NOME_DA_FRACAO[Number(presenca.fracao) === 0.5 ? 0.5 : 1]}</strong></p>` : ''}
-        ${ctx.pode('marcarPresencaPropria') ? botoesDoCheguei(eu, hoje, presenca, pago) : html`<p class="mudo">Quem marca a presença é o titular ou o construtor.</p>`}
+        ${marcar}
       </div>
     </section>
     ${secao('Seus dias desde o último pagamento', dias.length
@@ -97,6 +107,7 @@ async function telaDoExecutor(ctx, obraId, base, eu) {
     : html`<p class="mudo">Nenhum pagamento ainda.</p>`) : ''}`);
 
   ctx.acoes({
+    ...acoesDoPonto(ctx),
     cheguei: async (el) => {
       await gravarPresenca(ctx, { pessoaId: el.dataset.pessoa, dia: el.dataset.dia, fracao: el.dataset.fracao });
     },
@@ -163,6 +174,7 @@ async function telaDeQuemGere(ctx, obraId, base) {
     ? html`<p class="mudo pequeno" data-marcados-hoje="${marcados}"><span data-dia-da-presenca>${textoDoDia(hoje)}</span> · ${marcados} de ${calculaveis.length} marcados</p>
         ${podePresenca ? botaoTodosVieram(base, calculaveis, hoje) : ''}
         <ul class="equipe-presencas" data-lista-de-presenca>${calculaveis.map((p) => linhaDePresenca(ctx, base, p, hoje))}</ul>
+        ${podePresenca ? botao({ rotulo: 'Ponto: cheguei e saí', href: `#${rotaDoPonto(obraId)}`, tipo: 'secundario', icone: 'pinoRelogio', largo: true }) : ''}
         ${podePresenca ? botao({ rotulo: 'Outro dia ou correção', href: `#${rota(ctx, 'equipe', 'presencas')}`, tipo: 'secundario', icone: 'cracha', largo: true }) : ''}`
     : html`<p class="mudo">Ninguém na equipe para marcar presença.</p>`, undefined, 'cracha')}
     ${secao('Equipe', html`<div class="pilha-p" data-equipe="${base.ativos.length}">

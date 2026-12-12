@@ -205,3 +205,19 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Revisão 3, achado 14: os símbolos das opções no mesmo azulejo (a cor da marca, clara) e as bordas mais leves. */
+.bv .bv-opcao .azulejo,
+.bv .bv-grupo-topo .azulejo {
+  --az: var(--sel-fundo);
+  --ic-cheio: var(--cheio-obras);
+  --ic-x: var(--x-obras);
+  box-shadow: none;
+}
+.bv .bv-opcao,
+.bv .bv-grupo { border-width: 1.5px; border-color: var(--borda-leve); }
+.bv .bv-escolha { border-width: 1.5px; border-color: var(--borda-leve); }
+.bv .bv-opcao[aria-pressed='true'],
+.bv .bv-escolha[aria-pressed='true'] { border-color: var(--sel-borda); }
+.bv .bv-opcao .azulejo .ic,
+.bv .bv-grupo-topo .azulejo .ic { --ic-cheio: var(--cheio-obras); --ic-x: var(--x-obras); }

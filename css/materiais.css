@@ -1,0 +1,85 @@
+/* Figura do material (js/figura-do-material.js, desenhos em js/desenhos-de-material.js).
+   Quadrinho arredondado na tinta da categoria, desenho com a linha na cor da tinta (currentColor) e miolos chapados
+   suaves. Só tokens de css/base.css: segue o tema claro e o escuro e a troca de paleta sem mudar nada aqui. */
+.mf-quadro {
+  --mf-acento: var(--cheio-material);
+  --mf-fundo: var(--az-material);
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--mf-fundo);
+  color: color-mix(in srgb, var(--texto) 40%, var(--mf-acento));
+  /* As cores dos miolos: o token puxado para o painel, para ficar suave nos dois temas. */
+  --mf-o: color-mix(in srgb, var(--cheio-equipe) 78%, var(--painel));
+  --mf-b: color-mix(in srgb, var(--cheio-fotos) 70%, var(--painel));
+  --mf-v: color-mix(in srgb, var(--cheio-mais) 70%, var(--painel));
+  --mf-c: color-mix(in srgb, var(--cheio-papeis) 85%, var(--painel));
+  --mf-cc: color-mix(in srgb, var(--cheio-papeis) 40%, var(--painel));
+  --mf-t: color-mix(in srgb, var(--cheio-tijolo) 82%, var(--painel));
+  --mf-tc: color-mix(in srgb, var(--cheio-tijolo) 45%, var(--painel));
+  --mf-y: color-mix(in srgb, var(--cheio-obras) 85%, var(--painel));
+  --mf-m: color-mix(in srgb, color-mix(in srgb, var(--cheio-tijolo) 45%, var(--cheio-obras)) 80%, var(--painel));
+  --mf-a: color-mix(in srgb, var(--cheio-obras) 45%, var(--painel));
+  --mf-e: color-mix(in srgb, color-mix(in srgb, var(--cheio-papeis) 75%, var(--cheio-fotos)) 75%, var(--painel));
+  --mf-g: color-mix(in srgb, var(--cheio-dinheiro) 75%, var(--painel));
+  --mf-w: var(--painel-2);
+  --mf-d: color-mix(in srgb, var(--trena-marca) 80%, var(--mf-acento));
+}
+.mf-quadro .mf { display: block; width: 42px; height: 42px; }
+.mf-grande { width: 96px; height: 96px; border-radius: var(--raio); }
+.mf-grande .mf { width: 84px; height: 84px; }
+
+.mf-basico { --mf-acento: var(--cheio-obras); --mf-fundo: var(--az-obras); }
+.mf-estrutura { --mf-acento: var(--cheio-projetos); --mf-fundo: var(--az-projetos); }
+.mf-alvenaria { --mf-acento: var(--cheio-material); --mf-fundo: var(--az-material); }
+.mf-hidraulica { --mf-acento: var(--cheio-fotos); --mf-fundo: var(--az-fotos); }
+.mf-eletrica { --mf-acento: var(--cheio-equipe); --mf-fundo: var(--az-equipe); }
+.mf-cobertura { --mf-acento: var(--cheio-material); --mf-fundo: var(--az-material); }
+.mf-acabamento { --mf-acento: var(--cheio-mais); --mf-fundo: var(--az-mais); }
+.mf-pintura { --mf-acento: var(--cheio-mais); --mf-fundo: var(--az-mais); }
+.mf-ferragens { --mf-acento: var(--cheio-projetos); --mf-fundo: var(--az-papeis); }
+.mf-loucas-e-metais { --mf-acento: var(--cheio-fotos); --mf-fundo: var(--az-fotos); }
+.mf-mao-de-obra { --mf-acento: var(--cheio-equipe); --mf-fundo: var(--az-equipe); }
+.mf-material { --mf-acento: var(--cheio-material); --mf-fundo: var(--az-material); }
+
+.mf .o { fill: var(--mf-o); }
+.mf .b { fill: var(--mf-b); }
+.mf .v { fill: var(--mf-v); }
+.mf .c { fill: var(--mf-c); }
+.mf .cc { fill: var(--mf-cc); }
+.mf .t { fill: var(--mf-t); }
+.mf .tc { fill: var(--mf-tc); }
+.mf .y { fill: var(--mf-y); }
+.mf .m { fill: var(--mf-m); }
+.mf .a { fill: var(--mf-a); }
+.mf .e { fill: var(--mf-e); }
+.mf .g { fill: var(--mf-g); }
+.mf .w { fill: var(--mf-w); }
+.mf .d { fill: var(--mf-d); }
+.mf .f { fill: currentColor; stroke: none; }
+.mf .l { stroke-width: 1.3; }
+.mf .r { stroke-opacity: 0.45; }
+.mf .h { stroke: var(--sobre-acao); stroke-width: 1.6; stroke-opacity: 0.85; }
+.mf .So { stroke: var(--mf-o); }
+.mf .Sw { stroke: var(--mf-w); }
+.mf .Se { stroke: var(--mf-e); }
+.mf .Sg { stroke: var(--mf-g); }
+.mf .Sy { stroke: var(--mf-y); }
+.mf .Sb { stroke: var(--mf-b); }
+.mf .Sd { stroke: var(--mf-d); }
+
+/* Nas linhas das compras e da loja: o quadrinho à esquerda, o texto ao lado. */
+.compras-linha > .mf-quadro,
+.loja-produto > .mf-quadro { align-self: center; }
+.compras-linha:has(> .mf-quadro) { align-items: center; justify-content: flex-start; }
+.compras-linha > .mf-quadro + span { flex: 1 1 9rem; overflow-wrap: anywhere; }
+.compras-linha > .mf-quadro ~ .dinheiro { margin-left: auto; }
+.compras-org-topo:has(> .mf-quadro) { display: flex; align-items: center; gap: var(--e3); }
+.compras-org-topo:has(> .mf-quadro) > :not(.mf-quadro) { flex: 1 1 auto; min-width: 0; }
+/* O produto da loja: figura e texto ficam juntos; o botão desce quando falta largura. */
+.loja-produto:has(> .mf-quadro) > .loja-produto-texto { flex-basis: 9rem; }
+.loja-produto-ficha > .mf-quadro,
+.obra-topo-da-tela > .mf-quadro { align-self: flex-start; }

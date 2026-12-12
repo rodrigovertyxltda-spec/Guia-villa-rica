@@ -8,6 +8,8 @@ import { html, botao, campo, lista, nota, secao, aviso, etiqueta, dataHora, vazi
 import { vale } from '../../nucleo/modelo.js';
 import { marcarPresenca, idDaPresenca } from '../../nucleo/folha.js';
 import { ehDia, formatarDiaCurto, diaDaSemana } from '../../nucleo/datas.js';
+import { resumoDoDia } from '../../nucleo/ponto.js';
+import { seloDoPonto, sugestaoDoPonto } from './ponto-selo.js';
 import {
   lerEquipe, exigir, registroDoHistorico, diaJaPago, quemAge, nomeDoDia, NOME_DA_FRACAO, OBSERVADAS,
   semAcesso, seloSimulado, rotaDaEquipe,
@@ -115,19 +117,23 @@ export function controleDePresenca({ pessoa, dia, presenca, pago, pode, naoVeio 
   </div>`;
 }
 
-/** Linha de uma pessoa na lista de presença do dia. */
+/** Linha de uma pessoa na lista de presença do dia (com o selo do ponto, quando a pessoa bateu o ponto). */
 export function linhaDePresenca(ctx, base, pessoa, dia) {
   const presenca = presencaDoDia(base.presencas, pessoa.id, dia);
   const pago = diaJaPago(pessoa.id, dia, base.pagamentos);
   const pode = ctx.pode('marcarPresencaOutros');
   const naoVeio = !presenca && naoVeioNoDia(base.naoVieram, pessoa.id, dia);
   const marcada = Boolean(presenca) || naoVeio;
+  // O ponto do dia (Cheguei/Saí com a localização): só um selo e, com poucas horas, a sugestão de meio dia.
+  const ponto = resumoDoDia(base.pontos, pessoa.id, dia);
   return html`<li class="equipe-linha-presenca${marcada ? ' equipe-linha-marcada' : ''}" data-presenca-de="${pessoa.id}">
     <div class="equipe-linha-topo">
       <span class="equipe-nome">${pessoa.nome || 'Sem nome'}</span>
       <span class="mudo pequeno">${pessoa.funcao || ''}</span>
       ${presenca ? seloSimulado(presenca) : ''}
+      ${seloDoPonto(ponto)}
     </div>
+    ${pode && !pago ? sugestaoDoPonto(ponto, presenca) : ''}
     ${controleDePresenca({ pessoa, dia, presenca, pago, pode, naoVeio })}
   </li>`;
 }

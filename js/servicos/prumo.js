@@ -15,6 +15,11 @@
 //   - rejeita com um erro que tem `status` (e `corpo`, ou `erro` com o código) para resposta de erro;
 //   - rejeita sem `status` quando não houve resposta (sem internet, servidor fora).
 //
+// Demonstração (chave `prumoDemo` da instalação, sem servidor): js/servicos/prumo-na-nuvem.js liga aqui uma `chamar` de
+// mentira (js/servicos/prumo-demonstracao.js) com `demonstracao: true`. Os números são os fixos de dados/prumo-demo.json;
+// as telas mostram o selo "demonstração" (emDemonstracao) e o crédito vale como ligado. Trocar a `chamar` sem
+// `demonstracao: true` sai da demonstração.
+//
 // Guarda a última resposta de meuPrumo() em "goi-prumo" (js/dados.js, dados.local): fora do backup e do sync, e
 // "Apagar os dados" apaga. Ela é da conta que pediu: outra conta no mesmo aparelho não a vê.
 
@@ -74,6 +79,7 @@ const PADRAO = Object.freeze({
   politica: null,
   prumoNoServidor: () => null,
   contaApagada: () => false,
+  demonstracao: false,
 });
 
 let config = { ...PADRAO };
@@ -111,6 +117,8 @@ function funcaoOuValor(v) {
  *   (GET /v1/status, campo `prumo`)? false: nada do Prumo aparece; null (padrão): não sabe, vale o resto.
  * @param {() => boolean|Promise<boolean>} [o.contaApagada] a conta da nuvem deste aparelho foi apagada (e ninguém
  *   entrou de novo)? Sim: o Prumo some do app e a tela dele diz só isso, sem "Entrar".
+ * @param {boolean} [o.demonstracao] a `chamar` é a da demonstração (sem servidor, números de exemplo). Vale só junto
+ *   com a `chamar` dada na mesma vez: trocar a `chamar` sem ela sai da demonstração.
  */
 export function configurarPrumo(o = {}) {
   const novo = { ...config };
@@ -123,6 +131,7 @@ export function configurarPrumo(o = {}) {
   if (Object.hasOwn(o, 'politica')) novo.politica = typeof o.politica === 'string' && /^[a-z0-9-]+$/.test(o.politica) ? o.politica : null;
   if (Object.hasOwn(o, 'prumoNoServidor')) novo.prumoNoServidor = funcaoOuValor(o.prumoNoServidor);
   if (Object.hasOwn(o, 'contaApagada')) novo.contaApagada = funcaoOuValor(o.contaApagada);
+  if (Object.hasOwn(o, 'chamar') || Object.hasOwn(o, 'demonstracao')) novo.demonstracao = novo.chamar !== null && o.demonstracao === true;
   config = novo;
   foraNoServidor = false;
   esquecerMemoria();
@@ -138,6 +147,14 @@ export function desligarPrumo() {
 /** A rota da tela de entrar (o botão "Entrar" do Prumo leva para lá). */
 export function rotaDeEntrar() {
   return config.rotaDeEntrar;
+}
+
+/**
+ * O Prumo e o crédito estão na demonstração (sem servidor, números de exemplo fixos, nada sai do aparelho)? As telas
+ * mostram o selo "demonstração" e param antes de qualquer passo de verdade.
+ */
+export function emDemonstracao() {
+  return config.demonstracao === true && typeof config.chamar === 'function';
 }
 
 /** A rota da política de privacidade, ou null (sem ela, o Prumo não aparece no app). */
@@ -168,6 +185,8 @@ async function lerCreditoDoArquivo() {
 }
 
 async function lerInstalacao() {
+  // Na demonstração o crédito vale como ligado (o parceiro e as ofertas são de exemplo).
+  if (emDemonstracao()) return { credito: true };
   try {
     if (config.lerInstalacao) return (await config.lerInstalacao()) || {};
     const m = await import('../instalacao.js');

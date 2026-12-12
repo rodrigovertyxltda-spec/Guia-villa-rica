@@ -36,16 +36,28 @@
 
 /* Dois valores lado a lado, cada um com o selo embaixo (material e mão de obra). */
 /* Material e mão de obra lado a lado; quando o valor não cabe (obra grande em 360 px), um embaixo do outro. */
+/* Dois números lado a lado, em cartões pequenos com o ícone (tela mais visual, 12/12/2026). */
 .par-de-valores {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--e3);
-  padding: var(--e3) 0;
-  border-top: 1px solid var(--linha);
-  border-bottom: 1px solid var(--linha);
+  gap: var(--e2);
+  padding: var(--e2) 0;
 }
-.par-de-valores > div { flex: 1 1 8rem; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.par-de-valores > div {
+  flex: 1 1 8rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel-2);
+}
+.cartao-destaque .par-de-valores > div { background: var(--painel); }
+.par-de-valores > div > p { margin: 0; overflow-wrap: anywhere; max-width: 100%; }
 .par-de-valores .mudo { font-size: var(--letra-p); }
+.par-de-valores .par-icone { width: 22px; height: 22px; margin-bottom: 2px; }
 .cartao-corpo > .progresso { margin-top: var(--e3); }
 .cartao-corpo > .nota { margin-top: var(--e3); }
 
@@ -277,3 +289,72 @@
 .obra-curta-tipo { margin: 0; font-family: var(--fonte-titulo); font-size: 1.25rem; font-weight: 800; }
 .obra-curta-linha { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
 .frase-lida-curta { padding-block: var(--e2); }
+
+/* Onde a obra está (Resumo): feito → agora → depois, como o acompanhamento de um pedido. Os três passos dividem a
+   largura; o nome longo quebra dentro do passo. */
+.rastreio {
+  display: block;
+  margin-top: var(--e3);
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+  border: var(--borda-cartao);
+  color: var(--texto);
+  text-decoration: none;
+}
+.rastreio-passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.rastreio-passo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  min-width: 0;
+}
+/* A linha que liga um passo ao seguinte. */
+.rastreio-passo + .rastreio-passo::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  right: calc(50% + 22px);
+  width: calc(100% - 36px);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--barra-fundo);
+}
+/* A linha até "Agora" só se enche com uma etapa feita (obra nova: vazia). */
+.rastreio-feito:not(.rastreio-vazio) + .rastreio-agora::before { background: var(--barra-andamento); }
+.rastreio-quando { font-size: var(--letra-pp); color: var(--texto-2); font-style: italic; }
+.rastreio-a-comecar .rastreio-bolha { background: var(--painel-2); box-shadow: 0 0 0 2px var(--linha); }
+.rastreio-bolha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--painel-2);
+}
+.rastreio-bolha .icone { width: 20px; height: 20px; }
+.rastreio-feito .rastreio-bolha { background: var(--selo-confirmado-fundo); }
+.rastreio-agora .rastreio-bolha { background: var(--sel-fundo); box-shadow: 0 0 0 2px var(--sel-borda); }
+.rastreio-depois .rastreio-bolha { background: var(--tec-suave, var(--painel-2)); }
+.rastreio-vazio .rastreio-bolha { background: transparent; box-shadow: inset 0 0 0 2px var(--linha); }
+.rastreio-rotulo { font-size: var(--letra-pp); font-weight: var(--peso-forte); color: var(--texto-2); }
+.rastreio-nome { font-size: var(--letra-pp); line-height: 1.25; overflow-wrap: anywhere; max-width: 100%; }
+.rastreio-topo { display: flex; align-items: center; gap: var(--e2); margin-bottom: var(--e2); font-weight: var(--peso-forte); font-size: var(--letra-p); }
+.rastreio-topo .icone { width: 20px; height: 20px; }
+.rastreio-seta { margin-left: auto; color: var(--texto-2); display: inline-flex; }
+
+/* Exemplos de um toque embaixo do campo da frase (preenchem o campo). */
+.frase-exemplos { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: calc(-1 * var(--e1)); }
+.frase-exemplo { border-width: 1px; background: var(--painel-2); }

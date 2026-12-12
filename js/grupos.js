@@ -71,7 +71,10 @@ export const GRUPOS = Object.freeze([
     chave: 'equipe', nome: 'Equipe', icone: 'capacete', sub: 'Pessoas, presença e pagamentos',
     palavras: Object.freeze(['equipe', 'peao', 'peoes', 'equipe da obra']),
     funcoes: Object.freeze([
-      f({ id: 'equipe', nome: 'Equipe', sub: 'Quem trabalha na obra e o que foi combinado', icone: 'turma', sufixo: 'equipe', pode: ['verFolha', 'cadastrarEquipe', 'marcarPresencaOutros', 'marcarPresencaPropria', 'verProprioPagamento'], principal: true, palavras: ['ver a equipe', 'minha equipe', 'cadastrar pessoa', 'pedreiro', 'pedreiros', 'servente'] }),
+      f({ id: 'equipe', nome: 'Equipe', sub: 'Quem trabalha e o combinado', icone: 'turma', sufixo: 'equipe', pode: ['verFolha', 'cadastrarEquipe', 'marcarPresencaOutros', 'marcarPresencaPropria', 'verProprioPagamento'], principal: true, palavras: ['ver a equipe', 'minha equipe', 'cadastrar pessoa', 'pedreiro', 'pedreiros', 'servente'] }),
+      // O ponto (pedido do dono, 12/12/2026): "Cheguei" e "Saí" com a localização conferida, de quem trabalha (o
+      // próprio) e de quem toca a obra (o da equipe e o local da obra).
+      f({ id: 'ponto', nome: 'Ponto', sub: 'Cheguei e saí, com a localização', icone: 'pinoRelogio', sufixo: 'equipe-ponto', pode: ['marcarPresencaPropria', 'marcarPresencaOutros'], palavras: ['bater ponto', 'bater o ponto', 'cheguei na obra', 'registrar entrada', 'sai da obra', 'registrar saida', 'registro de presenca'] }),
       f({ id: 'presencas', nome: 'Presenças', sub: 'Quem veio hoje', icone: 'cracha', sufixo: 'equipe-presencas', pode: ['marcarPresencaOutros'], soBarra: 'Equipe: "Outro dia ou correção"', palavras: ['presenca', 'presencas', 'marcar presenca', 'quem veio', 'chamada'] }),
       f({ id: 'pagamentos', nome: 'Pagamentos e folha', sub: 'Quanto pagar a cada pessoa', icone: 'envelope', sufixo: 'remessa', pode: ['verFolha'], principal: true, palavras: ['pagar o pessoal', 'pagar a equipe', 'pagar pessoal', 'pagar equipe', 'pagar o pedreiro', 'pagamento', 'pagamentos', 'folha', 'folha de pagamento', 'remessa', 'acerto da semana'] }),
       f({ id: 'fechamento', nome: 'Fechar a semana', sub: 'O que falta e a planilha da semana', icone: 'folhinha', sufixo: 'fechamento', principal: true, palavras: ['fechar a semana', 'fechamento', 'fechamento da semana', 'semana fechada', 'semanas fechadas'] }),
@@ -92,8 +95,8 @@ export const GRUPOS = Object.freeze([
     funcoes: Object.freeze([
       f({ id: 'orcamento', nome: 'Orçamento', sub: 'Quanto a obra vai custar, por etapa', icone: 'calculadora', sufixo: 'orcamento', principal: true, palavras: ['orcamento', 'ver orcamento', 'orcamento da obra', 'quanto vai custar', 'custo da obra'] }),
       f({ id: 'detalhar', nome: 'Detalhar a obra', sub: 'Perguntas que deixam o preço mais certo', icone: 'balaoPergunta', sufixo: 'detalhar', pode: ['verPrecos', 'ajustarQuantidade', 'aprovarRevisao', 'publicarRevisao'], aberta: true, principal: true, palavras: ['detalhar minha obra', 'detalhar a obra', 'detalhar obra', 'melhorar o orcamento', 'preco muito por cima'] }),
-      f({ id: 'planilha', nome: 'Planilha', sub: 'Quanto gastou e quanto ia gastar, em PDF', icone: 'tabela', sufixo: 'planilha', gasto: true, principal: true, palavras: ['planilha', 'ver a planilha', 'planilha da obra', 'planilha em pdf', 'gasto', 'gastos', 'gastei', 'quanto gastei', 'gasto do mes', 'quanto ja gastei', 'gastou'] }),
-      f({ id: 'previsto', nome: 'Cronograma previsto', sub: 'O que era para gastar e o que foi, mês a mês', icone: 'curva', sufixo: 'previsto', palavras: ['previsto', 'previsto e realizado', 'cronograma previsto'] }),
+      f({ id: 'planilha', nome: 'Planilha', sub: 'Gasto × previsto, em PDF', icone: 'tabela', sufixo: 'planilha', gasto: true, principal: true, palavras: ['planilha', 'ver a planilha', 'planilha da obra', 'planilha em pdf', 'gasto', 'gastos', 'gastei', 'quanto gastei', 'gasto do mes', 'quanto ja gastei', 'gastou'] }),
+      f({ id: 'previsto', nome: 'Cronograma previsto', sub: 'Previsto × gasto, mês a mês', icone: 'curva', sufixo: 'previsto', palavras: ['previsto', 'previsto e realizado', 'cronograma previsto'] }),
       f({ id: 'fiscal', nome: 'Notas e contador', sub: 'As notas da obra', icone: 'notaFiscal', sufixo: 'fiscal', principal: true, palavras: ['nota fiscal', 'notas fiscais', 'notas', 'notas da obra', 'cupom fiscal'] }),
       f({ id: 'material-do-mes', nome: 'Material do mês', sub: 'O pacote do mês para o contador', icone: 'caixaDePapelao', sufixo: 'material-do-mes', pode: ['verFiscal'], soBarra: 'Notas e contador', palavras: ['material do mes', 'pacote do contador', 'mandar para o contador'] }),
       f({ id: 'estimativa-de-impostos', nome: 'Estimativa de impostos', sub: 'Uma ideia, para conferir com o contador', icone: 'porcento', sufixo: 'estimativa-de-impostos', pode: ['verFiscal'], soBarra: 'Notas e contador', palavras: ['impostos', 'imposto', 'inss', 'estimativa de impostos'] }),
@@ -113,7 +116,7 @@ export const GRUPOS = Object.freeze([
       // Medir pela foto (pedido do dono, 06/12/2026): abre sem obra (a foto da câmera ou da galeria; o valor pode ir
       // para a calculadora). Guardar na obra e "Fotos da obra" seguem a regra das fotos, na tela (js/telas/fotos/medir.js).
       f({ id: 'medir', nome: 'Medir pela foto', sub: 'Com régua, folha ou azulejo na foto', icone: 'fotoComMedida', rota: 'medir', principal: true, palavras: ['medir pela foto', 'medir parede', 'medir com a regua', 'quanto mede', 'tirar medida pela foto', 'mandar foto com medida'] }),
-      f({ id: 'medicoes', nome: 'Medições para confirmar', sub: 'Quanto do serviço ficou pronto, para pagar certo', icone: 'esquadro', sufixo: 'medicoes', soBarra: 'Fotos da obra: "Medições para confirmar"', palavras: ['medicao', 'medicoes', 'confirmar medicao'] }),
+      f({ id: 'medicoes', nome: 'Medições para confirmar', sub: 'O que ficou pronto, para pagar certo', icone: 'esquadro', sufixo: 'medicoes', soBarra: 'Fotos da obra: "Medições para confirmar"', palavras: ['medicao', 'medicoes', 'confirmar medicao'] }),
       f({ id: 'embutidos', nome: 'Canos e fios', sub: 'Fotos antes de fechar a parede', icone: 'tomada', sufixo: 'embutidos', principal: true, palavras: ['canos e fios', 'embutidos', 'canos', 'fiacao', 'encanamento'] }),
     ]),
   }),
@@ -158,7 +161,7 @@ export const GRUPOS = Object.freeze([
       f({ id: 'tijolos', nome: 'Tijolos do app', sub: 'Saldo, planos e compra', icone: 'tijolos', rota: 'tijolos', pagaTijolos: true, soBarra: 'o saldo no alto da tela inicial', palavras: ['tijolos', 'tijolos do app', 'saldo', 'creditos', 'plano', 'planos', 'assinatura'] }),
       f({ id: 'perfil', nome: 'Meu perfil', sub: 'O que o app sabe de você', icone: 'fichaDaPessoa', rota: 'perfil', principal: true, palavras: ['meu perfil', 'perfil', 'meus dados', 'o que o app sabe de mim'] }),
       f({ id: 'prumo', nome: 'Meu Prumo', sub: 'O seu número e o nível, toda semana', icone: 'fioDePrumo', rota: 'prumo', prumo: true, palavras: ['meu prumo', 'minha pontuacao', 'meu nivel'] }),
-      f({ id: 'guardar-na-nuvem', nome: 'Guardar na nuvem', sub: 'Entre com o seu número para não perder as obras', icone: 'nuvemComSeta', rota: 'entrar-na-nuvem', nuvem: true, principal: true, palavras: ['guardar na nuvem', 'salvar na nuvem', 'entrar com o numero', 'usar em outro celular'] }),
+      f({ id: 'guardar-na-nuvem', nome: 'Guardar na nuvem', sub: 'Para não perder as obras', icone: 'nuvemComSeta', rota: 'entrar-na-nuvem', nuvem: true, principal: true, palavras: ['guardar na nuvem', 'salvar na nuvem', 'entrar com o numero', 'usar em outro celular'] }),
       f({ id: 'config', nome: 'Configurações', sub: 'Tema, conta e dados do aparelho', icone: 'chaveDeBoca', rota: 'config', soBarra: 'a chave no alto da tela inicial (com conta)', soBarraComConta: true, palavras: ['configuracoes', 'configuracao', 'ajustes', 'tema escuro', 'modo escuro'] }),
     ]),
   }),

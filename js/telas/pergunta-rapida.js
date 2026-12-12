@@ -58,7 +58,7 @@ const INTERRUPTOR = (() => {
   try {
     const g = globalThis.GOI_INICIO_DO_APP;
     if (!g || typeof g !== 'object') return undefined;
-    return Object.freeze({ boasVindas: g.boasVindas, perfil: g.perfil });
+    return Object.freeze({ boasVindas: g.boasVindas, perfil: g.perfil, inicioSimples: g.inicioSimples, tour: g.tour, vozPrimeiro: g.vozPrimeiro, dica: g.dica });
   } catch {
     return undefined;
   }
@@ -71,6 +71,18 @@ const INTERRUPTOR = (() => {
  */
 export function ligado(parte) {
   return !(INTERRUPTOR && INTERRUPTOR[parte] === false);
+}
+
+/**
+ * As novidades da primeira tela (pedido do parceiro, 12/12/2026): 'inicioSimples' (a primeira tela simples de quem
+ * ainda não tem obra) e 'tour' (o passeio guiado da primeira abertura). Sem o global (o app de verdade), ligadas. Com o
+ * global dos testes, só ligam com o valor true: os testes de antes (e os que montam o próprio global sem estas
+ * chaves) continuam vendo a tela inicial de antes, sem o passeio por cima.
+ * 'dica' (a "Dica do dia" da tela inicial com obra), 'vozPrimeiro' (a barra da tela inicial com o microfone grande na frente do campo).
+ * @param {'inicioSimples'|'tour'|'vozPrimeiro'|'dica'} parte
+ */
+export function novidadeLigada(parte) {
+  return !INTERRUPTOR || INTERRUPTOR[parte] === true;
 }
 
 /** O interruptor como veio da página (para precisaDasBoasVindas e perguntaDaVez), ou undefined. */
@@ -354,7 +366,17 @@ function tituloAVista(titulo) {
   if (r.width <= 0 || r.height <= 0) return false;
   const alto = window.innerHeight || document.documentElement.clientHeight || 0;
   const largo = window.innerWidth || document.documentElement.clientWidth || 0;
-  return r.top >= alturaPorCima('topo') - 1 && r.bottom <= alto - alturaPorCima('barra') + 1 && r.left >= -1 && r.right <= largo + 1;
+  return r.top >= alturaPorCima('topo') - 1 && r.bottom <= alto - alturaEmbaixo(alto) + 1 && r.left >= -1 && r.right <= largo + 1;
+}
+
+/** Quanto do pé da janela fica coberto: da borda de cima da barra (ou das abas, se estão mais no alto) até o fim. */
+function alturaEmbaixo(alto) {
+  let topo = alto;
+  for (const id of ['barra', 'abas']) {
+    if (!alturaPorCima(id)) continue;
+    topo = Math.min(topo, document.getElementById(id).getBoundingClientRect().top);
+  }
+  return Math.max(0, alto - topo);
 }
 
 /** Para de olhar o cartão da caixa (outro cartão entrou, a caixa foi limpa). */

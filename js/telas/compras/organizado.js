@@ -6,6 +6,7 @@
 // campo por campo (texto.js) e as linhas entram com a marca "lido pela IA, confira". Sem IA, ou quando ela não
 // consegue, vale o leitor por regras, com a linha "Lido pelas regras do app.".
 
+import { figuraDoMaterial } from '../../figura-do-material.js';
 import * as ia from '../../servicos/ia.js';
 import * as tempo from '../../tempo.js';
 import { ehDia, somarDias } from '../../nucleo/datas.js';
@@ -55,7 +56,7 @@ function linhaOrganizada(l, i) {
     ? html`<label class="compras-org-nome"><span class="so-leitor">${`Nome do item ${i + 1}`}</span><input class="entrada" type="text" name="${`n-${i}`}" value="${l.descricao || ''}" maxlength="${NOME_MAXIMO}" placeholder="Nome do item" autocomplete="off" data-mudou="mudou-linha" data-i="${i}" data-campo="nome"></label>`
     : html`<strong class="compras-org-titulo" data-nome>${l.descricao || l.codigo || 'item'}</strong>`;
   return html`<li class="compras-linha compras-org" data-i="${i}" data-fora="${l.foraDaLista ? 'sim' : 'nao'}" data-ia="${l.lidoPelaIA ? 'sim' : 'nao'}">
-    <div class="compras-org-topo">${nome}</div>
+    <div class="compras-org-topo">${figuraDoMaterial(l)}${nome}</div>
     <div class="compras-org-marcas" data-marcas>${marcas(l)}</div>
     <div class="compras-org-campos">
       <label class="compras-org-campo"><span>Quantidade</span><input class="entrada" type="text" name="${`q-${i}`}" inputmode="decimal" value="${quantidadeNaTela(l.quantidade)}" autocomplete="off" data-mudou="mudou-linha" data-i="${i}" data-campo="quantidade"></label>

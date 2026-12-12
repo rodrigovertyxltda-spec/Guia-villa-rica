@@ -554,7 +554,7 @@ function desenhar(c) {
   ctx.mostrar(html`<div class="detalhar" data-detalhar="${c.modo}" data-tipo="${c.tipo}">
     ${cabecalho(c, perguntas, vez, conta)}
     <div class="detalhar-conversa" data-detalhar-conversa>
-      ${bolhaDoApp(html`<p class="detalhar-abertura">Responda o que souber: cada resposta deixa o preço mais certo.</p>
+      ${bolhaDoApp(html`<p class="detalhar-abertura">Responda o que souber: o preço fica mais certo.</p>
         <p class="mudo pequeno detalhar-notas">Perguntas ${extras && extras.aviso ? `de ${extras.aviso}` : 'de exemplo'}.${c.verValores ? html` <span class="detalhar-origem" data-detalhar-origem>${origemDaFaixa(c, conta)}</span>` : ''}${c.verValores && c.precoDeLoja ? html` <span data-detalhar-preco-de-loja>${c.modo === 'calculadora' ? 'O valor de cada opção é pelo preço de loja.' : 'Os valores desta conversa são pelo preço de loja.'}</span>` : ''}</p>`, { marca: 'abertura' })}
       ${conversa.map((p) => html`<div class="detalhar-passo" data-passo="${p.id}">
         ${bolhaDoApp(html`<p class="detalhar-pergunta-feita">${p.texto}</p>`)}

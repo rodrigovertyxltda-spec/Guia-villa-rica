@@ -2,9 +2,9 @@
 
 import { percentualDaEtapa } from '../../nucleo/cronograma.js';
 import { AVISO_ESTRUTURAL } from '../../nucleo/estimador.js';
-import { html, lista, nota, secao, abas, botao, etiqueta, selo, vazio, dataCurta } from '../../ui.js';
+import { html, lista, nota, secao, abas, botao, etiqueta, selo, vazio, dataCurta, progresso } from '../../ui.js';
 import {
-  lerDaObra, rotaDaObra, rotuloDoTipoDeLocal, situacaoDaEtapa, definirFiltrosDaLista, estadoDasEtapas,
+  lerDaObra, rotaDaObra, rotuloDoTipoDeLocal, situacaoDaEtapa, estadoDasEtapas,
   definirEstadoDasEtapas,
 } from './comum.js';
 import { medidaDeTela } from './medidas.js';
@@ -104,11 +104,15 @@ export async function renderEtapas(ctx, obraId) {
     </div>`;
   }
 
+  // Quanto já ficou pronto, numa barra (tela que dá vontade de seguir, 12/12/2026): o número em texto vai junto.
+  const prontas = etapas.filter((e) => e.situacao === 'concluida').length;
   ctx.mostrar(html`
+    <div data-etapas-prontas="${prontas}">${progresso({ valor: etapas.length ? (prontas / etapas.length) * 100 : 0, rotulo: 'Etapas prontas', detalhe: `${prontas} de ${etapas.length}` })}</div>
     <p class="mudo" data-contagem-de-etapas>${etapas.length} ${etapas.length === 1 ? 'etapa' : 'etapas'} em ${locais.length} ${locais.length === 1 ? 'local' : 'locais'}</p>
     ${abas({ itens: [{ id: 'local', rotulo: 'Por local' }, { id: 'servico', rotulo: 'Por serviço' }], ativa: estado.modo, acao: 'modo' })}
     ${temEstrutural && ctx.obra.pacote !== true ? nota({ tipo: 'alerta', titulo: 'Etapas de estrutura:', texto: `${AVISO_ESTRUTURAL}. O app dá só quantidade global.` }) : ''}
-    ${corpo}`);
+    ${corpo}
+    <div data-proximo-passo="cronograma">${botao({ rotulo: 'Ver o cronograma', href: `#${rotaDaObra(obraId, 'cronograma')}`, icone: 'gantt', tipo: 'secundario', largo: true })}</div>`);
 
   ctx.acoes({
     modo: (el) => {
@@ -119,9 +123,7 @@ export async function renderEtapas(ctx, obraId) {
       definirEstadoDasEtapas(obraId, { local: '' });
       ctx.atualizar();
     },
-    'ver-etapa': (el) => {
-      definirFiltrosDaLista(obraId, { etapa: el.dataset.id }, { limpar: true });
-      ctx.ir(rotaDaObra(obraId, 'lista'));
-    },
+    // A etapa abre a tela dela (situação, "Marcar como feita", foto e o material: js/telas/obra/etapa.js).
+    'ver-etapa': (el) => ctx.ir(rotaDaObra(obraId, `etapa-${el.dataset.id}`)),
   });
 }

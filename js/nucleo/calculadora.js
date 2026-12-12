@@ -789,7 +789,8 @@ export function fraseDaCalculadora(entrada, modelo) {
     if (v) partes.push(`${v} ${v === 1 ? um : varios}`);
   }
   partes.push(`padrão ${nomeDoPadrao(e.padrao).toLocaleLowerCase('pt-BR')}`);
-  return `${partes.join(', ')} (calculadora)`;
+  // Sem "(calculadora)" no fim (revisão 3, achado 23): a origem fica no rascunho (origem: 'calculadora').
+  return partes.join(', ');
 }
 
 /**

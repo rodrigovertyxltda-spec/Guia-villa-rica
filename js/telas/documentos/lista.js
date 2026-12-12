@@ -9,7 +9,7 @@ import * as sessao from '../../sessao.js';
 import * as tempo from '../../tempo.js';
 import {
   html, cru, botao, cartao, nota, etiqueta, selo, progresso, campo, aviso, escolherArquivo, reduzirImagem,
-  data as dataNaTela, confirmar,
+  data as dataNaTela, confirmar, icone, familiaDoIcone, saibaMais,
 } from '../../ui.js';
 import {
   SITUACOES, NOMES_DAS_SITUACOES, TOM_DA_SITUACAO, passosDaObra, contagem, lembreteDeHoje, lembreteParado, mudancasDoLembrete,
@@ -17,6 +17,17 @@ import {
 } from './regras.js';
 import { ACAO_DOCUMENTOS, baseDaDocumentacao } from './comum.js';
 import { verPendente, pegarPendente, avisoDoPendente } from '../inicio/pendentes.js';
+
+/** O símbolo de cada passo (decorativo, ao lado do nome): a tela fica mais fácil de achar de olho. */
+const ICONE_DO_PASSO = Object.freeze({
+  cno: 'carimbo', alvara: 'termoAssinado', 'art-rrt': 'esquadro', 'ligacao-agua': 'balde', 'ligacao-luz': 'lampada',
+  'habite-se': 'chaveDaCasa', 'certidao-inss': 'documento', averbacao: 'pasta',
+});
+
+function azulejoDoPasso(tipo) {
+  const nome = ICONE_DO_PASSO[tipo] || 'prancheta';
+  return html`<span class="cartao-icone azulejo g-${familiaDoIcone('prancheta')}">${icone(nome)}</span>`;
+}
 
 async function exigir(ctx) {
   const d = await permissoes.podeFazer(ACAO_DOCUMENTOS, { obra: ctx.obraId });
@@ -77,25 +88,27 @@ export async function renderDocumentos(ctx) {
       ? (parado ? `O lembrete de ${dataNaTela(doc.lembrarEm)} parou porque a situação do passo mudou. Escolha o dia de novo para voltar a lembrar.` : `Lembrete marcado para ${dataNaTela(doc.lembrarEm)}.`)
       : '';
     return html`<section class="cartao documentos-passo" data-passo="${passo.tipo}" data-situacao="${situacao}">
-      <header class="cartao-topo"><div class="cartao-titulos"><h3>${passo.nome}</h3></div>
+      <header class="cartao-topo cartao-topo-icone">${azulejoDoPasso(passo.tipo)}<div class="cartao-titulos"><h3>${passo.nome}</h3></div>
         <div class="selos">${etiqueta(NOMES_DAS_SITUACOES[situacao], TOM_DA_SITUACAO[situacao])}${doc && doc.simulado ? selo('simulado') : ''}</div></header>
       <div class="cartao-corpo pilha-p">
-        <div data-textos-do-passo>
+        ${saibaMais(html`<div class="pilha-p" data-textos-do-passo>
           <p><span class="rotulo">O que é</span> ${passo.oQueE}</p>
           <p><span class="rotulo">Quem emite</span> ${passo.quemEmite}</p>
           <ul class="documentos-avisos mudo pequeno">${avisos.map((a) => html`<li>${a.charAt(0).toUpperCase() + a.slice(1)}.</li>`)}</ul>
-        </div>
+        </div>`, 'O que é e quem emite')}
         ${lembrete ? html`<div data-lembrete-na-lista="${passo.tipo}">${nota({ tipo: 'alerta', titulo: 'Lembrete:', texto: `${passo.nome}. Data escolhida: ${dataNaTela(doc.lembrarEm)}.` })}
           ${cuida ? botao({ rotulo: 'Visto', acao: 'visto', tipo: 'secundario', icone: 'certo', largo: true, dados: { tipo: passo.tipo } }) : ''}</div>` : ''}
         ${arquivos[i]}
         ${cuida ? html`
-          ${escolhaDaSituacao(passo.tipo, situacao, `situacao-${passo.tipo}`)}
-          ${botao({ rotulo: doc && doc.arquivo ? 'Trocar o documento' : 'Anexar o documento', acao: 'anexar', tipo: 'secundario', icone: 'documento', largo: true, dados: { tipo: passo.tipo } })}
-          <form class="pilha-p" data-acao="lembrete" data-form-lembrete="${passo.tipo}"${parado ? html` data-lembrete-parado="${passo.tipo}"` : ''} novalidate>
+          <div class="documentos-linha">
+            ${escolhaDaSituacao(passo.tipo, situacao, `situacao-${passo.tipo}`)}
+            ${botao({ rotulo: doc && doc.arquivo ? 'Trocar' : 'Anexar', acao: 'anexar', tipo: 'secundario', icone: 'clipe', nomeAcessivel: `${doc && doc.arquivo ? 'Trocar o documento' : 'Anexar o documento'}: ${passo.nome}`, dados: { tipo: passo.tipo } })}
+          </div>
+          <form class="documentos-linha" data-acao="lembrete" data-form-lembrete="${passo.tipo}"${parado ? html` data-lembrete-parado="${passo.tipo}"` : ''} novalidate>
             <input type="hidden" name="tipo" value="${passo.tipo}">
-            ${campo({ rotulo: 'Lembrar em', nome: 'dia', tipo: 'date', valor: temData ? doc.lembrarEm : '', dica: temData ? textoDoLembrete : 'Escolha um dia para o app lembrar deste passo.' })}
+            ${campo({ rotulo: 'Lembrar em', nome: 'dia', tipo: 'date', valor: temData ? doc.lembrarEm : '', dica: temData ? textoDoLembrete : '' })}
             <div class="documentos-botoes">
-              ${botao({ rotulo: 'Guardar lembrete', envia: true, tipo: 'secundario', icone: 'calendario' })}
+              ${botao({ rotulo: 'Lembrar', envia: true, tipo: 'secundario', icone: 'calendario', nomeAcessivel: `Lembrar em: ${passo.nome}` })}
               ${temData ? botao({ rotulo: 'Tirar o lembrete', acao: 'tirar-lembrete', tipo: 'texto', dados: { tipo: passo.tipo } }) : ''}
             </div>
           </form>` : (temData ? html`<p class="mudo pequeno"${parado ? html` data-lembrete-parado="${passo.tipo}"` : ''}>${textoDoLembrete}</p>` : '')}
@@ -160,9 +173,9 @@ export async function renderDocumentos(ctx) {
 
   const daBarra = cuida && !fechada ? verPendente('documento', ctx.obraId) : null;
   ctx.mostrar(html`<div class="pilha documentos" data-documentos="${ctx.obraId}">
-    ${daBarra ? avisoDoPendente(daBarra, 'Toque em "Anexar o documento" no passo certo: o arquivo entra nele.') : ''}
+    ${daBarra ? avisoDoPendente(daBarra, 'Toque em "Anexar" no passo certo: o arquivo entra nele.') : ''}
     ${fechada ? nota({ tipo: 'info', titulo: 'Obra no arquivo.', texto: 'A documentação fica só para consulta.' }) : ''}
-    ${cuida && !fechada ? html`<p class="explica" data-explica-documentos>Marque a situação de cada passo, anexe o documento e escolha um dia para o app lembrar.</p>` : ''}
+    ${cuida && !fechada ? html`<p class="explica" data-explica-documentos>Situação, documento e lembrete de cada passo.</p>` : ''}
     ${progresso({ valor: total ? (feitos / total) * 100 : 0, rotulo: 'Passos feitos', detalhe: `${feitos} de ${total}` })}
     ${!cuida && !fechada ? html`<p class="mudo pequeno" data-so-leitura>Quem muda a situação, anexa e marca lembrete é o titular ou o consultor da obra.</p>` : ''}
     <div class="pilha" data-passos>${passos.map(cartaoDoPasso)}</div>

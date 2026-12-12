@@ -1,6 +1,7 @@
 // Pedidos de material: a aba Compras (lista dos pedidos e avisos ao titular), o pedido novo (da lista da obra, por
 // texto ou à mão) e o andamento de um pedido. Quem pediu vê só o andamento: sem preço, sem loja, sem alerta.
 
+import { figuraDoMaterial } from '../../figura-do-material.js';
 import * as dados from '../../dados.js';
 import * as tempo from '../../tempo.js';
 import * as sessao from '../../sessao.js';
@@ -88,8 +89,9 @@ async function renderCompras(ctx) {
   // O que pede atenção vira uma lista "Para resolver": uma linha por assunto (título e uma frase), que abre a tela
   // certa. Antes eram uma caixa e um botão grande para cada um.
   const avisos = [];
-  const alerta = (dados, titulo, sub, href) => avisos.push({ titulo, sub, href, icone: 'alerta', dados });
-  const info = (dados, titulo, sub, href) => avisos.push({ titulo, sub, href, icone: 'info', dados });
+  // O ícone diz o assunto (tela mais visual, 12/12/2026); sem ícone próprio, o alerta ou o "i" de sempre.
+  const alerta = (dados, titulo, sub, href, icone = 'alerta') => avisos.push({ titulo, sub, href, icone, dados });
+  const info = (dados, titulo, sub, href, icone = 'info') => avisos.push({ titulo, sub, href, icone, dados });
   if (gestor) {
     for (const c of cotacoesSemResposta(d.cotacoes, d.propostas, tempo.agora())) {
       alerta({ 'aviso-sem-resposta': c.id }, `Cotação nº ${c.numero} sem resposta há mais de 2 horas.`, 'Dá para mandar para outra loja.', `#${rota(ctx, 'cotacao', c.id)}`);
@@ -103,7 +105,7 @@ async function renderCompras(ctx) {
     }
     const prontas = d.cotacoes.filter((c) => vale(c) && c.situacao === 'pronta' && (c.lojas || []).length);
     for (const c of prontas) {
-      info({ 'aviso-pronta': c.id }, `Cotação nº ${c.numero} pronta para enviar.`, 'As mensagens para as lojas já estão escritas.', `#${rota(ctx, 'cotacao', c.id)}`);
+      info({ 'aviso-pronta': c.id }, `Cotação nº ${c.numero} pronta para enviar.`, 'As mensagens já estão escritas.', `#${rota(ctx, 'cotacao', c.id)}`, 'enviar');
     }
   }
   if (gestor) {
@@ -115,16 +117,24 @@ async function renderCompras(ctx) {
       alerta({ 'aviso-diferenca': c.id }, 'Chegou diferente do comprado.', textoDasDiferencas(c.recebimento.diferencas), `#${rota(ctx, 'compra', c.id)}`);
     }
   }
-  if (ctx.pode('verPrecos') || ctx.pode('registrarCompra')) {
-    const pendentes = d.compras.filter((c) => vale(c) && PENDENCIA_FISCAL.includes(c.situacaoFiscal || 'sem-nota'));
-    if (pendentes.length) {
-      alerta({ 'aviso-fiscal': '' }, pendentes.length === 1 ? '1 compra com pendência fiscal.' : `${pendentes.length} compras com pendência fiscal.`, 'Sem nota ou com nota em outro nome.', `#${rota(ctx, 'lista', 'de', 'compras')}`);
-    }
-  }
+  // A compra sem nota não fica no alto como "pendência fiscal" (revisão 3, achado 10): vai para baixo dos pedidos, como
+  // "Pedir a nota desta compra", uma linha por compra (até 3), que abre a compra.
+  const semNota = (ctx.pode('verPrecos') || ctx.pode('registrarCompra'))
+    ? d.compras.filter((c) => vale(c) && PENDENCIA_FISCAL.includes(c.situacaoFiscal || 'sem-nota'))
+      .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')))
+    : [];
+  const linhasDaNota = semNota.slice(0, 3).map((c) => ({
+    titulo: 'Pedir a nota desta compra',
+    sub: [ctx.pode('verLoja') ? c.lojaNome : '', c.data ? dataNaTela(c.data) : '', (c.situacaoFiscal || 'sem-nota') === 'sem-nota' ? 'sem nota' : 'nota em outro nome'].filter(Boolean).join(' · '),
+    href: `#${rota(ctx, 'compra', c.id)}`,
+    icone: 'notaFiscal',
+    dados: { 'pedir-nota': c.id },
+  }));
+  if (semNota.length > 3) linhasDaNota.push({ titulo: `Ver as ${semNota.length} compras sem nota`, href: `#${rota(ctx, 'lista', 'de', 'compras')}`, icone: 'lista', dados: { 'aviso-fiscal': '' } });
   if (ctx.pode('confirmarChegada')) {
     const aChegar = d.compras.filter((c) => vale(c) && !c.recebimento && c.tipo !== 'servico');
     if (aChegar.length) {
-      info({ 'aviso-chegada': '' }, aChegar.length === 1 ? '1 compra esperando a chegada.' : `${aChegar.length} compras esperando a chegada.`, 'Quem recebe o material confirma com foto.', `#${rota(ctx, 'lista', 'de', 'compras')}`);
+      info({ 'aviso-chegada': '' }, aChegar.length === 1 ? '1 compra esperando a chegada.' : `${aChegar.length} compras esperando a chegada.`, 'Quem recebe confirma com foto.', `#${rota(ctx, 'lista', 'de', 'compras')}`, 'caminhao');
     }
   }
 
@@ -139,10 +149,11 @@ async function renderCompras(ctx) {
     ${abasDeCompras(ctx, 'pedidos')}
     ${botoes.length ? html`<div class="acoes-lado">${botoes}</div>` : ''}
     ${avisos.length ? html`<div data-para-resolver="${avisos.length}">${secao('Para resolver', lista(avisos), undefined, 'bandeira')}</div>` : ''}
-    ${cartao}
     ${secao('Pedidos em aberto', abertos.length
     ? lista(abertos.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes)))
-    : vazio({ icone: 'sacoDeCimento', titulo: 'Nenhum pedido em aberto', texto: pede ? 'Falta material? Fale ou escreva o pedido, como no WhatsApp: o app organiza.' : 'Quando alguém pedir material, o pedido aparece aqui.', pequeno: true, acoes: botao({ rotulo: 'Ver a lista de material', href: `#obra-${ctx.obraId}-lista`, tipo: 'secundario', icone: 'caderneta' }) }), ladoComDuvida('', 'compras', { rotulo: 'compras e cotação' }), 'sacoDeCimento')}
+    : vazio({ icone: 'sacoDeCimento', titulo: 'Nenhum pedido em aberto', texto: pede ? 'Fale ou escreva o pedido: o app organiza.' : 'Quando alguém pedir material, o pedido aparece aqui.', pequeno: true, acoes: botao({ rotulo: 'Ver a lista de material', href: `#obra-${ctx.obraId}-lista`, tipo: 'secundario', icone: 'caderneta' }) }), ladoComDuvida('', 'compras', { rotulo: 'compras e cotação' }), 'sacoDeCimento')}
+    ${linhasDaNota.length ? html`<div data-notas-a-pedir="${semNota.length}">${secao('Notas das compras', lista(linhasDaNota), undefined, 'notaFiscal')}</div>` : ''}
+    ${cartao}
     ${fechados.length ? secao('Comprados', lista(fechados.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes))), undefined, 'caixaDePapelao') : ''}
     ${cancelados.length ? html`<details class="recolhe"><summary>Cancelados (${cancelados.length})</summary><div class="recolhe-corpo">${lista(cancelados.map((p) => linhaDoPedido(ctx, p, gestor, cotacoes)))}</div></details>` : ''}
   </div>
@@ -715,7 +726,7 @@ async function renderPedido(ctx, _obra, pedidoId) {
     titulo,
     sub: pedido.quemNome ? `Pedido por ${pedido.quemNome} em ${dataHora(visao.criadoEm)}` : `Pedido em ${dataHora(visao.criadoEm)}`,
     selos: [etiquetaDoPedido(visao.situacao), visao.urgente ? etiqueta('urgente', 'perigo') : '', porFoto ? etiqueta('pedido por foto', 'alerta') : ''],
-    conteudo: html`${visao.itens.length ? html`<ul class="compras-linhas">${visao.itens.map((l) => html`<li class="compras-linha"><span>${textoDaLinha(l)}</span></li>`)}</ul>` : ''}
+    conteudo: html`${visao.itens.length ? html`<ul class="compras-linhas">${visao.itens.map((l) => html`<li class="compras-linha">${figuraDoMaterial(l)}<span>${textoDaLinha(l)}</span></li>`)}</ul>` : ''}
         ${porFoto ? html`<p class="mudo" data-espera-itens>${gestor ? 'Só a foto da lista: monte os itens abaixo para a cotação.' : 'Só a foto da lista: quem compra monta os itens a partir da foto.'}</p>` : ''}
         <p class="mudo">Para quando: <strong>${quando}</strong></p>
         <ol class="compras-andamento" data-andamento>${['pedido', 'cotando', 'comprado', 'chegou'].map((s) => html`<li data-feito="${passou(visao.situacao, s) ? 'sim' : 'nao'}">${s}</li>`)}</ol>

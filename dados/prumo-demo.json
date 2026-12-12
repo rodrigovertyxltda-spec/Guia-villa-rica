@@ -1,0 +1,45 @@
+{
+  "sobre": "Demonstração do Prumo e do crédito para a obra (chave prumoDemo de dados/instalacao.json, sem servidor). Tudo aqui é exemplo fixo: nenhum número é calculado e nada sai do aparelho. O parceiro não existe.",
+  "prumo": {
+    "situacao": "com-prumo",
+    "pontos": 600,
+    "nivel": "laje",
+    "provisorio": false,
+    "semana": "2026-12-07",
+    "proxima": "2026-12-14",
+    "evolucao": [
+      { "semana": "2026-11-02", "pontos": 520, "nivel": "laje" },
+      { "semana": "2026-11-09", "pontos": 540, "nivel": "laje" },
+      { "semana": "2026-11-16", "pontos": 540, "nivel": "laje" },
+      { "semana": "2026-11-23", "pontos": 560, "nivel": "laje" },
+      { "semana": "2026-11-30", "pontos": 580, "nivel": "laje" },
+      { "semana": "2026-12-07", "pontos": 600, "nivel": "laje" }
+    ]
+  },
+  "pedidos": [],
+  "credito": {
+    "ligado": true,
+    "parceiros": [
+      { "id": "parceiro-de-exemplo", "nome": "Parceiro de exemplo", "termoVersao": "exemplo-1", "simulado": false }
+    ],
+    "valorMinimo": 100000,
+    "valorMaximo": 50000000,
+    "prazosMeses": [12, 24, 36]
+  },
+  "termo": {
+    "parceiro": { "id": "parceiro-de-exemplo", "nome": "Parceiro de exemplo" },
+    "versao": "exemplo-1",
+    "texto": "Este é um termo de exemplo, só para mostrar como o app pede a sua autorização antes de enviar qualquer coisa a um parceiro.\n\nNa demonstração nada é enviado: o Parceiro de exemplo não existe e nenhum crédito é pedido de verdade.\n\nA autorização de exemplo fica só neste aparelho. Você pode retirar ou apagar quando quiser, em Autorizações.",
+    "validadeDias": 30,
+    "vai": [
+      "O seu Prumo: o número, o nível e a semana.",
+      "O valor e os meses que você escolher."
+    ],
+    "naoVai": [
+      "Nome, documentos, telefone, e-mail, endereço e onde fica a obra, fotos, o que você escreve, contatos, dados da equipe e valores das compras."
+    ]
+  },
+  "ofertas": [
+    { "id": "oferta-de-exemplo", "valor": 3000000, "prazoMeses": 12, "parcela": 284000, "taxaMesBp": 200, "cetAnoBp": null }
+  ]
+}

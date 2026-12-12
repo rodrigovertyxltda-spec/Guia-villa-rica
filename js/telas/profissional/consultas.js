@@ -263,7 +263,10 @@ export async function simularCliente(cadastro, tipo, base) {
   const todas = await dados.listar(COLECOES.consultas);
   let inicio;
   if (tipo === 'marcada') {
-    const livres = horariosLivres(cadastro, todas, { agora, rede: base.rede });
+    // O cliente de exemplo marca um horário que ainda não abriu a sala (mais de entrarAntesMin à frente): a consulta
+    // marcada aparece sempre em "Próximas", seja qual for a hora em que se toca no botão.
+    const antes = (base.rede && base.rede.consulta && base.rede.consulta.entrarAntesMin) || 0;
+    const livres = horariosLivres(cadastro, todas, { agora, rede: base.rede }).filter((l) => minutosEntre(agora, l.inicio) > antes);
     if (!livres.length) return { ok: false, texto: 'A sua agenda não tem horário livre nos próximos dias. Acerte a agenda no cadastro.', consulta: null };
     inicio = livres[0].inicio;
   }

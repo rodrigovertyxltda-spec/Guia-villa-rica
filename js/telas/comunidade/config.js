@@ -648,7 +648,7 @@ export async function opcoesNoApp() {
         conteudo: html`<div class="pilha" data-esp-config-app="mostrar">
           ${chave('comunidade-mostrar', t('configApp.mostrar'), porta.visivel(), 'comunidade-mostrar', t('configApp.mostrarLinha'))}
         </div>`,
-      })),
+      }), undefined, 'capacetesConversando'),
       acoes: {
         'comunidade-mostrar': async (el) => {
           try {
@@ -676,7 +676,7 @@ export async function opcoesNoApp() {
         ${ui.botao({ rotulo: t('config.baixar'), acao: 'comunidade-baixar', icone: 'baixar', tipo: 'secundario', largo: true })}
         ${ui.botao({ rotulo: t('config.apagar'), acao: 'comunidade-apagar', icone: 'lixeira', tipo: 'perigo', largo: true })}
       </div>`,
-    })),
+    }), undefined, 'capacetesConversando'),
     acoes: {
       'comunidade-baixar': () => baixarMeusDados(),
       'comunidade-apagar': () => apagarMeuPerfil(null),

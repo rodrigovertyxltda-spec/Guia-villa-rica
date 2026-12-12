@@ -254,8 +254,10 @@ function mostrarPalpite(s, texto) {
 function desenharBotao(s, ouvindo) {
   const b = s.botao;
   b.setAttribute('aria-pressed', ouvindo ? 'true' : 'false');
-  b.setAttribute('aria-label', ouvindo ? TEXTOS.parar : TEXTOS.falar);
-  b.title = ouvindo ? TEXTOS.parar : TEXTOS.falar;
+  // O botão grande da barra de voz (botaoGrandeDoMicrofone) guarda o nome dele em data-voz-rotulo.
+  const falar = b.dataset.vozRotulo || TEXTOS.falar;
+  b.setAttribute('aria-label', ouvindo ? TEXTOS.parar : falar);
+  b.title = ouvindo ? TEXTOS.parar : falar;
   b.classList.toggle('voz-ouvindo', ouvindo);
   if (s.grupo) s.grupo.toggleAttribute('data-voz-ouvindo', ouvindo);
 }
@@ -288,6 +290,11 @@ function terminar(s) {
   ativa = null;
   desenharBotao(s, false);
   if (!s.botao.isConnected) return;
+  // A pessoa trocou para escrever (o lápis da barra): para sem linha nenhuma.
+  if (s.semAviso) {
+    mostrarEstado(s, '', 'info');
+    return;
+  }
   if (s.erro !== null && s.erro !== undefined) {
     const texto = s.caminho === 'claude' ? textoDoErroDoClaude(s.erro, semInternet()) : textoDoErroDoNavegador(s.erro, semInternet());
     mostrarEstado(s, texto, 'erro');
@@ -393,10 +400,15 @@ function comecarPeloNavegador(s, R) {
   mostrarEstado(s, TEXTOS.ouvindo, 'ouvindo');
 }
 
-/** Para a fala em curso (troca de tela, outro toque). */
-export function pararDeOuvir() {
+/**
+ * Para a fala em curso (troca de tela, outro toque).
+ * @param {{semAviso?: boolean}} [o] semAviso: para sem a linha do fim ("Não ouvi nada"): a pessoa foi escrever.
+ */
+export function pararDeOuvir(o = {}) {
   const s = ativa;
-  if (!s || s.parando) return;
+  if (!s) return;
+  if (o.semAviso) s.semAviso = true;
+  if (s.parando) return;
   s.parando = true;
   if (s.caminho === 'claude') pararPeloClaude(s);
   else if (typeof s.parar === 'function') s.parar();
@@ -522,6 +534,18 @@ function botaoHtml(alvo) {
  */
 export function botaoDoMicrofone(alvo) {
   return botaoHtml(alvo);
+}
+
+/**
+ * O microfone grande, com o nome escrito ao lado (a barra "fale primeiro" da tela inicial, js/telas/inicio/barra.js).
+ * O mesmo caminho do botão pequeno: o toque fala (ou abre o teclado quando o aparelho não ouve) e o texto cai no campo.
+ * @param {string} alvo id do campo de texto
+ * @param {string} rotulo o nome do botão ("Fale o que precisa")
+ * @returns {import('../ui.js').Trecho}
+ */
+export function botaoGrandeDoMicrofone(alvo, rotulo) {
+  const id = String(alvo || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  return html`<button class="voz-botao voz-botao-grande" type="button" data-voz-botao data-voz-alvo="${id}" data-voz-rotulo="${rotulo}" aria-label="${rotulo}" title="${rotulo}" aria-pressed="false">${cru(ICONE_MICROFONE)}${cru(ICONE_PARAR)}<span class="voz-botao-grande-texto" aria-hidden="true">${rotulo}</span></button>`;
 }
 
 /**

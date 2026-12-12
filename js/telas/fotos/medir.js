@@ -679,7 +679,7 @@ async function telaInicial(tela) {
     };
   });
   return html`<div class="pilha medir" data-medir="inicio">
-    ${explica('Com uma régua, folha, cartão, porta ou azulejo à vista na foto, o app calcula distâncias e áreas.')}
+    ${explica('Ponha uma régua, folha ou azulejo na foto: o app mede.')}
     <section class="medir-passo" data-ajuda-como-fotografar>
       ${linhaComDuvida(html`<h2 class="medir-passo-titulo">Como fotografar</h2>`, 'medir-foto', { rotulo: 'medir pela foto' })}
       ${ajudaComoFotografar()}

@@ -10,9 +10,9 @@ import * as tempo from '../../tempo.js';
 import * as perfil from '../../perfil.js';
 import { servicosDoModoLivre, AVISO_ESTRUTURAL } from '../../nucleo/estimador.js';
 import { lerQuantidade, formatarQuantidade } from '../../nucleo/dinheiro.js';
-import { PADROES, ROTULOS, SELO_REFERENCIA } from '../../nucleo/modelo.js';
+import { PADROES, ROTULOS } from '../../nucleo/modelo.js';
 import { faixaDosServicos } from '../../nucleo/calculadora.js';
-import { html, cru, botao, campo, cartao, nota, linhaValor, etiqueta, aviso, tijolosComIcone, dinheiro, selo } from '../../ui.js';
+import { html, cru, botao, campo, cartao, nota, linhaValor, etiqueta, aviso, tijolosComIcone, dinheiro, selo, seloReferencia } from '../../ui.js';
 
 // A obra é gravada por obras.criarObraLivre (js/obras.js), o mesmo caminho de obras.criarObra.
 // Cidade, UF e em nome de quem saem as notas não entram aqui: o app pergunta na primeira compra (Comprei) ou em Notas
@@ -145,7 +145,7 @@ export async function renderNovaObraLivre(ctx) {
           ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}`,
       })}
       ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}`}
-      ${nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` })}
+      ${nota({ tipo: 'info', texto: html`Estimativa não é projeto: tudo nasce "estimado" e dá para mudar depois. ${seloReferencia()}` })}
       ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true })}
     </form>
     ${botao({ rotulo: 'Voltar para a frase', href: '#nova-obra', tipo: 'texto', icone: 'voltar' })}`);

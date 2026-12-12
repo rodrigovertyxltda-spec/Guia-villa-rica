@@ -52,7 +52,7 @@ function semCamposDoAparelho(colecao, doc) {
  * Coleções com dados de pessoas (seção 7 da especificação): não são enviadas nesta entrega. Continuam no aparelho
  * e no backup; só não entram na fila de envio nem são aceitas de fora pela sincronização.
  */
-export const COLECOES_DE_PESSOAS = Object.freeze(['contas', 'membros', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fiscal']);
+export const COLECOES_DE_PESSOAS = Object.freeze(['contas', 'membros', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fiscal', 'pontos']);
 
 /**
  * Coleções da rede de profissionais (Marco 6: cadastro, consultas, chat, recebimentos, saques, chave Pix, pedidos de

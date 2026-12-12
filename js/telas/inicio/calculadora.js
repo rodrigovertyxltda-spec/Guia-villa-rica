@@ -813,7 +813,7 @@ function htmlDoResultado(r, det, extra = {}) {
     ${htmlDaOrigem(r, extra.mesDaLoja)}
     ${respondidas ? html`<p class="calc-linha" data-calc-com-escolhas>Com as suas respostas do "Detalhar a obra".</p>` : ''}
     ${extra.comPerguntas && !r.soFaixa ? html`<div class="calc-detalhar" data-calc-detalhar>
-      <p class="calc-linha">Quer o preço mais certo? Responda umas perguntas sobre a sua obra.</p>
+      <p class="calc-linha">Quer o preço mais certo? Responda umas perguntas.</p>
       ${botao({ rotulo: 'Detalhar minha obra', href: '#detalhar', icone: 'balaoPergunta', tipo: 'secundario', largo: true })}
     </div>` : ''}
     ${r.soFaixa ? html`<p class="calc-linha forte" data-calc-so-faixa>${TEXTO_SO_FAIXA}</p>` : linhaDoCusto}

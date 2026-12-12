@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "observacao": "Banco de respostas do assistente de dúvidas (pedido do dono, 06/12/2026). Cada assunto tem uma chave estável, o título, a resposta curta do próprio app (funciona sem internet), as perguntas comuns com resposta curta e, quando houver, irPara: a chave de uma função de js/comandos.js ou de um destino abaixo. Regra do dono: o banco de dados e a métrica do app fazem as contas; o app e a IA explicam, não sugerem. Sem preço, sem número de custo, sem recomendar material, loja ou profissional.",
-  "campos": "assuntos[]: chave, titulo, resposta (2 a 4 frases), perguntas[] (3 a 5: pergunta, resposta, irPara?, depoisDaJuncao?), irPara?, lugares[] (onde fica o botão de dúvida: um lugar da calculadora 'calc-*' ou a chave de uma função de js/comandos.js), relacionados[] (outros assuntos), contexto[] (o que pode ir para a IA junto da dúvida: tipo, medidas, padrao, lazer), palavras[] (o jeito que a pessoa fala, sem acento), depoisDaJuncao? ({caminho, resposta?, perguntas?, irPara?}: o texto que vale quando o caminho novo estiver ligado). destinos: os lugares que não estão em js/comandos.js, cada um com o caminho que precisa estar ligado. caminhosLigados: os caminhos novos que já existem nesta cópia (a junção liga).",
+  "campos": "assuntos[]: chave, titulo, resposta (2 a 4 frases), perguntas[] (3 a 5: pergunta, resposta, irPara?, depoisDaJuncao?), irPara?, lugares[] (onde fica o botão de dúvida: um lugar da calculadora 'calc-*' ou a chave de uma função de js/comandos.js), relacionados[] (outros assuntos), contexto[] (o que pode ir para a IA junto da dúvida: tipo, medidas, padrao, lazer), palavras[] (o jeito que a pessoa fala, sem acento), depoisDaJuncao? ({caminho, resposta?, perguntas?, irPara?}: o texto que vale quando o caminho novo estiver ligado), fases[]? (quando o assunto vira a \"Dica do dia\": comeco = obra em 0%, meio, fim). destinos: os lugares que não estão em js/comandos.js, cada um com o caminho que precisa estar ligado. caminhosLigados: os caminhos novos que já existem nesta cópia (a junção liga).",
   "caminhos": {
     "so-uma-area": "O caminho \"Só uma área\" da calculadora (ligado na junção do MVP, etapa B).",
     "medir": "A tela \"Medir pela foto\", rota medir (ligado na junção do MVP, etapa B)."
@@ -552,6 +552,7 @@
     },
     {
       "chave": "medir-trena",
+      "fases": ["comeco"],
       "titulo": "Medir com a trena",
       "resposta": "Estique a trena reta, rente ao chão ou à parede, de uma ponta à outra. Anote em metros: 3 metros e 40 centímetros é 3,40. Meça cada lado duas vezes; se der diferente, meça de novo.",
       "perguntas": [
@@ -582,6 +583,7 @@
     },
     {
       "chave": "medir-parede",
+      "fases": ["meio"],
       "titulo": "Medir parede",
       "resposta": "Meça o comprimento da parede, de canto a canto, e a altura, do chão até o teto. A área da parede é o comprimento vezes a altura, em m². Para portas e janelas grandes, meça cada uma do mesmo jeito e desconte. A altura vai no campo \"Altura das paredes\", em Obras, Nova obra, depois de escolher o tipo; no muro, a calculadora pede o comprimento e a altura.",
       "perguntas": [
@@ -610,6 +612,7 @@
     },
     {
       "chave": "medir-piso",
+      "fases": ["fim"],
       "titulo": "Medir piso",
       "resposta": "Meça a largura e o comprimento do cômodo, por dentro, de parede a parede. A área do piso é um vezes o outro, em m². Se o cômodo tem um canto a mais, divida em retângulos, meça cada um e some.",
       "perguntas": [
@@ -675,6 +678,7 @@
     },
     {
       "chave": "medir-terreno",
+      "fases": ["comeco"],
       "titulo": "Medir o terreno",
       "resposta": "Meça a frente do terreno, de uma divisa à outra, e o comprimento, da frente até o fundo. Se o fundo tem outra largura, meça também o fundo. Os papéis do terreno costumam trazer as medidas: confira com eles.",
       "perguntas": [
@@ -737,6 +741,7 @@
     },
     {
       "chave": "compras",
+      "fases": ["comeco", "meio"],
       "titulo": "Compras e cotação",
       "resposta": "O caminho é: pedir o material, juntar os pedidos numa cotação e mandar para as lojas. As respostas das lojas chegam como propostas, lado a lado. Você escolhe, registra a compra e marca quando o material chegou.",
       "perguntas": [
@@ -773,6 +778,7 @@
     },
     {
       "chave": "material-do-mes",
+      "fases": ["fim"],
       "titulo": "Material do mês",
       "resposta": "Material do mês é o pacote do mês para o contador: as compras, as notas e os pagamentos do mês, em PDF e em CSV. Você gera e manda para o contador pelo WhatsApp. Gerar de novo o mesmo mês não gasta.",
       "perguntas": [
@@ -806,6 +812,7 @@
     },
     {
       "chave": "equipe",
+      "fases": ["comeco", "meio"],
       "titulo": "Equipe",
       "resposta": "Em Equipe você cadastra quem trabalha na obra e o combinado de cada um: diária, empreitada, por m² ou fixo. A presença marca quem veio; a folha junta presenças, medições e vales e mostra quanto pagar a cada pessoa. O app faz a conta, e quem paga é você.",
       "perguntas": [
@@ -841,6 +848,7 @@
     },
     {
       "chave": "fotos",
+      "fases": ["meio", "fim"],
       "titulo": "Fotos da obra",
       "resposta": "Tire fotos do andamento de cada etapa: o app guarda com o dia e o lugar da obra. Pela foto, o app sugere quanto a etapa andou, e você confirma ou corrige. Antes de fechar a parede, fotografe os canos e os fios em Canos e fios.",
       "perguntas": [
@@ -875,6 +883,7 @@
     },
     {
       "chave": "fechamento",
+      "fases": ["meio", "fim"],
       "titulo": "Fechar a semana",
       "resposta": "No dia marcado, o app junta a semana: o que falta lançar, a planilha da semana e o relatório em PDF. Você confere a lista do que falta e fecha. As semanas fechadas ficam guardadas para consulta.",
       "perguntas": [

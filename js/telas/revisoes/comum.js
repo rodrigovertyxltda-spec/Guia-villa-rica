@@ -9,7 +9,7 @@ import { orcamentoDaObra, obraUsaExemplo, precoDoItem } from '../../nucleo/orcam
 import { nomeDaRevisao, disciplinasDaObra, disciplinasDoMembro, camposQueMudam, produtoTrocado } from '../../nucleo/revisoes.js';
 import { formatarQuantidade } from '../../nucleo/dinheiro.js';
 import { vale, itemAtivo, rotulo, PAPEIS_DE_PROJETO } from '../../nucleo/modelo.js';
-import { html, cru, selo, etiqueta, dinheiro, cartao, progresso, botao, vazio, nota } from '../../ui.js';
+import { html, cru, selo, etiqueta, dinheiro, cartao, progresso, botao, vazio, nota, icone, saibaMais } from '../../ui.js';
 
 /** Maior arquivo de projeto aceito: 20 MB (seção 6.1). */
 export const LIMITE_DO_ARQUIVO = 20 * 1024 * 1024;
@@ -265,11 +265,11 @@ export function cartaoEstimadoConfirmado(o) {
     corpo = html`
       ${progresso({ valor: ec.percentual, rotulo: `Confirmado por ${porQuem}`, detalhe: `${ec.percentual}% confirmado` })}
       ${ec.peloValor ? html`<div class="par-de-valores revisoes-par">
-        <div data-parte-confirmada><p class="mudo">Confirmado</p><p class="forte dinheiro">${dinheiro(ec.confirmado)}</p>${selo('confirmado')}</div>
-        <div data-parte-estimada><p class="mudo">Estimado</p><p class="forte dinheiro">${dinheiro(ec.estimado)}</p>${selo('estimado')}</div>
+        <div data-parte-confirmada>${icone('certo', 'par-icone')}<p class="mudo">Confirmado</p><p class="forte dinheiro">${dinheiro(ec.confirmado)}</p>${selo('confirmado')}</div>
+        <div data-parte-estimada>${icone('calculadora', 'par-icone')}<p class="mudo">Estimado</p><p class="forte dinheiro">${dinheiro(ec.estimado)}</p>${selo('estimado')}</div>
       </div>
-      <p class="mudo pequeno">Percentual confirmado = valor dos itens confirmados ÷ total da lista (${contagem}).</p>
-      ${o.origem ? html`<p class="mudo pequeno" data-origem-do-estimado>Valores pela ${o.origem}, como o orçamento da obra.</p>` : ''}`
+      ${o.origem ? html`<p class="mudo pequeno" data-origem-do-estimado>Valores pela ${o.origem}, como o orçamento da obra.</p>` : ''}
+      ${saibaMais(html`<p>Percentual confirmado = valor dos itens confirmados ÷ total da lista (${contagem}).</p>`, 'Como é a conta')}`
     : html`<p class="mudo pequeno">Nenhum item tem preço ainda: o percentual conta os itens (${contagem}).</p>`}
       ${ec.semPreco > 0 && ec.peloValor ? html`<p class="mudo pequeno">${ec.semPreco} ${ec.semPreco === 1 ? 'item sem preço de referência ficou' : 'itens sem preço de referência ficaram'} fora da conta.</p>` : ''}`;
   } else {
@@ -280,6 +280,7 @@ export function cartaoEstimadoConfirmado(o) {
   const publicadas = Number(o.publicadas) || 0;
   return html`<div data-estimado-confirmado data-percentual-confirmado="${o.vePrecos ? ec.percentual : ec.percentualDeItens}" data-pelo="${o.vePrecos ? 'valor' : 'itens'}">${cartao({
     titulo: 'Estimado × confirmado',
+    icone: 'carimbo',
     selos: exemplo || undefined,
     conteudo: html`${corpo}
       ${publicadas > 0 ? nota({ tipo: 'alerta', texto: `${publicadas} ${publicadas === 1 ? 'revisão publicada espera' : 'revisões publicadas esperam'} decisão do titular.` }) : ''}`,

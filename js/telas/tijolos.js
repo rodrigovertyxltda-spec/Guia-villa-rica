@@ -312,7 +312,7 @@ function secaoDasCondicoes(tabela, noServidor = false) {
   const condicoes = noServidor ? condicoesNoServidor(daTabela) : daTabela;
   return secao('Condições', html`<div class="pilha-p" data-condicoes>
     ${nota({ tipo: 'alerta', titulo: AVISO_DAS_CONDICOES, texto: noServidor ? 'Ainda podem mudar.' : 'Ainda podem mudar. Nesta versão nada é cobrado.' })}
-    ${condicoes.length ? html`<ul class="tijolos-incluso">${condicoes.map((t) => html`<li>${t}</li>`)}</ul>` : html`<p class="mudo">Condições a definir.</p>`}
+    ${condicoes.length ? comoFunciona(html`<ul class="tijolos-incluso">${condicoes.map((t) => html`<li>${t}</li>`)}</ul>`, { titulo: 'Ver as condições' }) : html`<p class="mudo">Condições a definir.</p>`}
   </div>`, undefined, 'prancheta');
 }
 
@@ -338,15 +338,18 @@ function blocoDoUso(situacao, tabela, perm) {
  */
 function marcasDoCusto(c) {
   const marcas = [];
-  if (c.emBreve && !c.descricao) marcas.push(marcaEmBreve());
+  if (c.emBreve) marcas.push(marcaEmBreve());
   if (c.soDepoisDaPrimeiraCompra) marcas.push(html`<span class="selo etiqueta etiqueta-alerta" data-marca="primeira-compra">só depois da primeira compra</span>`);
   return marcas.length ? html`<span class="selos">${marcas}</span>` : '';
 }
 
-/** A descrição da ação, com o "em breve" no fim quando o app ainda não faz. */
+/**
+ * A descrição da ação, fechada em "O que é" (tela mais leve, 12/12/2026): a linha mostra o nome, o custo e o "com
+ * plano"; o "em breve" fica à vista, nos selos (marcasDoCusto).
+ */
 function descricaoDoCusto(c) {
   if (!c.descricao) return '';
-  return html`<span class="lista-sub">${c.descricao}${c.emBreve ? html` ${marcaEmBreve()}` : ''}</span>`;
+  return html`<details class="tijolos-custo-mais"><summary>O que é</summary><span class="lista-sub" data-descricao-do-custo>${c.descricao}</span></details>`;
 }
 
 /**
@@ -397,13 +400,13 @@ function secaoDosCustos(tabela, planos) {
   const custos = tabelaDeCustos(tabela).filter((c) => naLoja(c.acao));
   const usoJusto = usoJustoDosPlanos(planos, tabela);
   return secao('Quanto custa cada ação', html`
-    <p class="explica">Em Tijolos do app. Valores sugeridos, que ainda podem mudar.</p>
+    <p class="explica">Em Tijolos do app. Valores sugeridos.</p>
     <ul class="lista tijolos-custos" data-custos>
       ${custos.map((c) => html`<li><div class="lista-item" data-acao-de-custo="${c.acao}">
         <span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">${c.nome}</span>
-          ${descricaoDoCusto(c)}
           <span class="lista-sub" data-custo-com-plano>${custoComPlano(c, usoJusto)}</span>
-          ${marcasDoCusto(c)}</span>
+          ${marcasDoCusto(c)}
+          ${descricaoDoCusto(c)}</span>
           <span class="lista-lado" data-custo="${c.custo === null ? '' : c.custo}">${custoComIcone(c.custo)}</span></span>
       </div></li>`)}
       <li><div class="lista-item" data-acao-de-custo="ver-e-registrar"><span class="lista-meio"><span class="lista-texto"><span class="lista-titulo">Ver a obra e registrar o dia a dia</span>
@@ -418,6 +421,7 @@ function secaoDosCustos(tabela, planos) {
 function comoFuncionamOsTijolos(tabela) {
   const regras = Array.isArray(tabela.regras) ? tabela.regras.map((t) => textoDaLoja(t, tabela)) : [];
   return comoFunciona(html`
+    <p>O saldo é a soma do extrato.</p>
     <p>Com plano, o que diz "sem gastar" sai sem gastar Tijolos do app até o uso justo do ciclo; depois, gasta como sem plano.</p>
     <p>O app gasta primeiro os Tijolos do app do mês e depois os comprados.</p>
     <p>Sem Tijolos do app você continua vendo tudo e registrando o dia a dia. Só as ações que custam ficam travadas.</p>
@@ -452,7 +456,6 @@ async function renderInicio(ctx) {
     destaque: true,
     titulo: 'Seu saldo',
     icone: 'tijolos',
-    sub: 'O saldo é a soma do extrato.',
     conteudo: html`<p class="numero-grande tijolos-saldo" data-saldo-da-loja="${saldo}">${comIcone(tijolos(saldo))}</p>
       ${linhasDoSaldo(perm)}
       ${reservados ? html`<p class="mudo pequeno" data-saldo-reservado="${reservados}">${tijolos(reservados)} ${reservados === 1 ? 'reservado' : 'reservados'} para consultas, já fora do saldo.</p>` : ''}

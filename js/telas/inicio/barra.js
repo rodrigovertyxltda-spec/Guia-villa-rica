@@ -50,8 +50,10 @@ import { parteLigada } from '../../instalacao.js';
 // O espaço da Comunidade só entra na barra quando aparece para a pessoa (desenho da Comunidade, seção 2.7). Módulo
 // folha: com a chave da instalação desligada, nada mais do espaço é carregado.
 import { ligadaComOEspaco } from '../../servicos/comunidade/aparece.js';
-import { html, cru, botao, lista, nota, folha, aviso, escolherArquivo, icone, ligar, selo, ICONES } from '../../ui.js';
-import { botaoDoMicrofone, linhaDaVoz } from '../voz.js';
+import { html, cru, botao, lista, nota, folha, aviso, escolherArquivo, icone, ligar, selo, etiqueta, ICONES } from '../../ui.js';
+import { botaoDoMicrofone, linhaDaVoz, botaoGrandeDoMicrofone, caminhoDaVoz, pararDeOuvir } from '../voz.js';
+import { novidadeLigada } from '../../perfil.js';
+import { tremer } from '../../festa.js';
 import { pensandoEm, marcaLidoPelaIA, linhaDasRegras, linhaDePrivacidade, TEXTO_TENTAR } from '../ia-selo.js';
 import { lerPedidoEscrito, linhasDaIA } from '../compras/texto.js';
 import { lerDaObra, textoDaLinha } from '../compras/comum.js';
@@ -64,6 +66,7 @@ import { prepararObraLivre } from '../obra/livre.js';
 import { obraAtual, escolherObra } from './obra-atual.js';
 import { contextoDaObra, iconesDaObra } from './icones.js';
 import { guardarPendente } from './pendentes.js';
+import { temObraDeVerdade, pedirAoInicio, guardarIntencaoDeAnexar } from './pedido.js';
 import { EVENTO_DE_PREENCHER } from './calculadora.js';
 import { contextoDosGrupos, destinoDaFuncao, gruposVisiveis } from '../grupo.js';
 import { rotaDoPapel } from '../../app.js';
@@ -103,6 +106,11 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   subSemRede: 'Quem já trabalha com você fica na equipe da obra.',
   semCredito: TEXTO_DO_QUE_O_APP_NAO_FAZ,
   soFoto: 'Com o seu papel, aqui vai foto (do material ou da obra). PDF de nota, de projeto e de documento fica com quem cuida disso.',
+  // A barra "fale primeiro" da tela inicial (pedido do dono, 12/12/2026).
+  falar: 'Fale o que precisa',
+  escrever: 'Escrever',
+  anexar: 'Anexar foto ou arquivo',
+  anexarTitulo: 'Anexar',
 });
 
 const ID_DO_CAMPO = 'barra-texto';
@@ -110,8 +118,8 @@ const LINHAS_DO_CAMPO = 4;
 
 // ───────────────────────── a barra ─────────────────────────
 
-function htmlDaBarra() {
-  return html`<form class="zap" data-acao="barra-enviar" data-voz-grupo novalidate>
+function htmlDaBarra({ vozPrimeiro = false } = {}) {
+  return html`<form class="zap" data-acao="barra-enviar" data-voz-grupo${vozPrimeiro ? cru(' data-voz-primeiro') : ''} novalidate>
     <div class="zap-balao" data-barra-balao hidden></div>
     <div class="zap-exemplos" data-barra-exemplos role="group" aria-label="${TEXTOS_DA_BARRA.exemplos}" hidden></div>
     <p class="so-leitor" data-barra-anuncio role="status" aria-live="polite"></p>
@@ -129,6 +137,12 @@ function htmlDaBarra() {
       <span class="zap-voz">${botaoDoMicrofone(ID_DO_CAMPO)}</span>
       <button class="zap-botao zap-enviar" type="submit" aria-label="Enviar" title="Enviar">${icone('enviar')}</button>
     </div>
+    ${vozPrimeiro ? html`<div class="zap-fale" data-barra-fale>
+      <button class="zap-botao zap-anexar" type="button" data-acao="barra-anexar" aria-label="${TEXTOS_DA_BARRA.anexar}" title="${TEXTOS_DA_BARRA.anexar}">${icone('clipe')}</button>
+      ${botaoGrandeDoMicrofone(ID_DO_CAMPO, TEXTOS_DA_BARRA.falar)}
+      <button class="zap-botao zap-teclado" type="button" data-acao="barra-teclado" aria-label="${TEXTOS_DA_BARRA.escrever}" title="${TEXTOS_DA_BARRA.escrever}" aria-expanded="false" aria-controls="${ID_DO_CAMPO}">${icone('lapis')}</button>
+    </div>
+    <div class="zap-dicas" data-barra-dicas role="group" aria-label="${TEXTOS_DA_BARRA.exemplos}" hidden></div>` : ''}
   </form>`;
 }
 
@@ -136,14 +150,19 @@ function htmlDaBarra() {
 function acompanharAltura(barra) {
   // Na raiz da página: a tela (espaço embaixo) e os avisos rápidos (ficam acima da barra) usam a medida.
   const raiz = document.documentElement;
+  // Com as abas de baixo (js/abas.js) à vista, a barra fica em cima delas: a medida é das duas juntas (elas somem com
+  // o teclado do celular aberto, e a medida volta a ser só a da barra).
+  const abas = document.getElementById('abas');
   const medir = () => {
     if (!barra.isConnected || barra.hidden) return;
-    raiz.style.setProperty('--altura-da-barra-zap', `${Math.ceil(barra.getBoundingClientRect().height)}px`);
+    const deBaixo = abas && !abas.hidden && !raiz.classList.contains('com-teclado') ? abas.getBoundingClientRect().height : 0;
+    raiz.style.setProperty('--altura-da-barra-zap', `${Math.ceil(barra.getBoundingClientRect().height + deBaixo)}px`);
   };
   let observador = null;
   if (typeof ResizeObserver === 'function') {
     observador = new ResizeObserver(medir);
     observador.observe(barra);
+    if (abas) observador.observe(abas);
   }
   medir();
   // Teclado aberto: com visualViewport, a barra sobe junto (fica logo acima do teclado).
@@ -151,6 +170,10 @@ function acompanharAltura(barra) {
   const aoMudarJanela = () => {
     const teclado = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
     raiz.style.setProperty('--teclado', `${teclado}px`);
+    // Teclado do celular aberto: as abas de baixo saem e a barra desce para logo acima do teclado. Só pelo teclado de
+    // verdade (não pelo foco no campo): mudar o lugar da barra entre apertar e soltar o dedo perderia o toque em "Enviar".
+    raiz.classList.toggle('com-teclado', teclado > 80);
+    requestAnimationFrame(medir);
   };
   if (vv) {
     vv.addEventListener('resize', aoMudarJanela);
@@ -163,6 +186,7 @@ function acompanharAltura(barra) {
       vv.removeEventListener('scroll', aoMudarJanela);
     }
     raiz.style.removeProperty('--teclado');
+    raiz.classList.remove('com-teclado');
     raiz.style.removeProperty('--altura-da-barra-zap');
   }, { once: true });
 }
@@ -196,9 +220,40 @@ function mostrarEstado(barra, texto) {
  * @param {{rota: string, obraId: string|null, ir: (rota: string) => void}} info
  */
 export function desenharBarra(barra, info) {
-  barra.innerHTML = htmlDaBarra().toString();
+  // A barra "fale primeiro" (pedido do dono, 12/12/2026): na tela inicial, o microfone grande no lugar do campo; o lápis
+  // abre o campo de sempre. Nos testes de antes, só com o interruptor (abrirApp com vozPrimeiro: true).
+  // No Resumo da obra, a mesma barra "fale primeiro" (revisão 3, achado 6: o mesmo jeito dentro e fora da obra).
+  const vozPrimeiro = Boolean(info && (info.rota === 'inicio' || /^obra-[a-z0-9]+$/.test(String(info.rota || '')))) && novidadeLigada('vozPrimeiro');
+  barra.innerHTML = htmlDaBarra({ vozPrimeiro }).toString();
   const form = barra.querySelector('form');
   const campo = form.querySelector('textarea');
+  const abrirTeclado = (focar = true) => {
+    if (!form.hasAttribute('data-voz-primeiro') || form.hasAttribute('data-teclado-aberto')) return;
+    form.setAttribute('data-teclado-aberto', '');
+    const lapis = form.querySelector('[data-acao="barra-teclado"]');
+    if (lapis) lapis.setAttribute('aria-expanded', 'true');
+    ajustarCampo(form);
+    if (focar) campo.focus();
+  };
+  if (vozPrimeiro) {
+    // O texto que a voz escreveu (ou o que a pessoa colou) aparece no campo, com o Enviar.
+    campo.addEventListener('input', () => {
+      if (campo.value.trim()) abrirTeclado(false);
+    });
+    // Aparelho que não ouve (sem reconhecimento de fala, ou sem internet para transcrever): o microfone grande abre o
+    // campo antes, e a voz.js põe o foco nele com a linha de sempre ("Use o microfone do teclado").
+    form.addEventListener('click', (evento) => {
+      const grande = evento.target instanceof Element ? evento.target.closest('.voz-botao-grande') : null;
+      if (!grande) return;
+      if (grande.getAttribute('aria-pressed') !== 'true') tremer();
+      const semRede = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (caminhoDaVoz() === 'teclado' || semRede) {
+        abrirTeclado(false);
+      }
+    });
+    mostrarDicas(barra, info.rota);
+    esconderDicasAoRolar(barra, form);
+  }
   const ir = (rota) => {
     campo.value = '';
     ajustarCampo(form);
@@ -293,6 +348,26 @@ export function desenharBarra(barra, info) {
         if (arquivo) await perguntarArquivo(arquivo, { camera: true, ir });
       });
     },
+    'barra-dica-inicio': (el) => {
+      const pedido = el.dataset.pedido;
+      if (pedido === 'medir') {
+        ir('medir');
+        return;
+      }
+      pedirAoInicio(pedido);
+      if (info.rota !== 'inicio') ir('inicio');
+    },
+    'barra-teclado': () => {
+      // O lápis: a voz que estava ouvindo para, e a linha "Ouvindo…" sai (revisão 3, achado 16).
+      pararDeOuvir({ semAviso: true });
+      const estado = barra.querySelector('[data-voz-estado]');
+      if (estado) {
+        estado.textContent = '';
+        estado.hidden = true;
+      }
+      abrirTeclado(true);
+    },
+    'barra-anexar': () => abrirAnexar({ ir }),
     'barra-anexo': () => {
       const escolha = escolherArquivo({ aceita: 'image/*,application/pdf,.pdf' });
       vez(async () => {
@@ -1075,6 +1150,132 @@ function esconderRespostas(barra) {
 }
 
 /** Os 3 primeiros exemplos que o papel da pessoa abre agora, como botões acima da barra. */
+/** As dicas curtas embaixo do microfone grande (as mesmas frases dos exemplos, só as que a pessoa abre; até 2). */
+async function mostrarDicas(barra, rota = '') {
+  const caixa = barra.querySelector('[data-barra-dicas]');
+  if (!caixa) return;
+  try {
+    const c = await contextoDosGrupos();
+    if (!caixa.isConnected) return;
+    // A tela inicial simples (sem obra de verdade; a de exemplo não conta): as dicas são as dela, que não pedem obra
+    // (revisão 3, achado 8: as dicas combinam com a tela).
+    if (rota === 'inicio' && c.criaObra && !temObraDeVerdade(c) && novidadeLigada('inicioSimples')) {
+      caixa.innerHTML = DICAS_SEM_OBRA.map((d) => html`<button class="chip zap-exemplo" type="button" data-acao="barra-dica-inicio" data-pedido="${d.pedido}">${d.texto}</button>`.toString()).join('');
+      caixa.hidden = false;
+      return;
+    }
+    const liberado = (precisa) => (precisa.startsWith('numero:') ? numeroLiberado(precisa.slice(7), c) : Boolean(destinoComAlternativa(precisa, c)));
+    const escolhidos = EXEMPLOS_DA_BARRA.filter((ex) => liberado(ex.precisa)).slice(0, 2);
+    if (!escolhidos.length) return;
+    caixa.innerHTML = escolhidos.map((ex) => html`<button class="chip zap-exemplo" type="button" data-acao="barra-exemplo" data-exemplo="${ex.texto}">${ex.texto}</button>`.toString()).join('');
+    caixa.hidden = false;
+  } catch {
+    /* sem as dicas agora */
+  }
+}
+
+/** As dicas da tela inicial simples (sem obra): o que ela mostra, sem pedir obra. */
+const DICAS_SEM_OBRA = Object.freeze([
+  Object.freeze({ texto: 'Quanto custa?', pedido: 'quanto-custa' }),
+  Object.freeze({ texto: 'Medir com a foto', pedido: 'medir' }),
+  Object.freeze({ texto: 'Começar minha obra', pedido: 'comecar' }),
+]);
+
+/**
+ * Esconde a linha das dicas quando a tela rola para baixo e mostra de novo quando ela sobe (revisão 3, achado 24: a
+ * parte de baixo ocupava quase 190 px em 360 × 740).
+ */
+function esconderDicasAoRolar(barra, form) {
+  let antes = window.scrollY;
+  const aoRolar = () => {
+    if (!form.isConnected) return;
+    const y = window.scrollY;
+    if (Math.abs(y - antes) < 12) return;
+    form.toggleAttribute('data-dicas-escondidas', y > antes && y > 24);
+    antes = y;
+  };
+  window.addEventListener('scroll', aoRolar, { passive: true });
+  barra.addEventListener('barra-saiu', () => window.removeEventListener('scroll', aoRolar), { once: true });
+}
+
+/** As opções da folha "Anexar": só os caminhos que já existem (a foto da obra, medir, a nota e o projeto). */
+const OPCOES_DE_ANEXAR = Object.freeze([
+  { valor: 'foto', titulo: 'Foto da obra', sub: 'Do andamento de uma etapa', icone: 'camera', aceita: 'image/*', obra: true },
+  { valor: 'medir', titulo: 'Medir pela foto', sub: 'Meça a parede ou o cômodo', icone: 'fotoComMedida', aceita: null, obra: false },
+  { valor: 'nota', titulo: 'Nota ou recibo', sub: 'Vai para "Comprei" com a nota junto', icone: 'documento', aceita: 'image/*,application/pdf,.pdf', obra: true },
+  { valor: 'projeto', titulo: 'Planta ou projeto', sub: 'Junto de uma revisão de projeto', icone: 'lapis', aceita: 'image/*,application/pdf,.pdf', obra: true },
+]);
+
+/**
+ * A folha "Anexar" do clipe da barra "fale primeiro". Cada opção leva ao caminho que já existe, com o arquivo escolhido
+ * (câmera ou galeria, pelo seletor do aparelho). Sem obra, as opções que pedem obra levam a "Começar minha obra".
+ * Exportada para os testes.
+ * @param {{ir: (rota: string) => void}} o
+ */
+export async function abrirAnexar(o) {
+  const { atual, todas, ctx } = await obraDaPergunta();
+  const semObra = !ctx;
+  // Quem não pode a opção na obra (pelo papel) vai para a pergunta de sempre ("O que é este arquivo?"), que explica.
+  const pode = (valor) => {
+    if (!ctx) return false;
+    const imagem = { type: 'image/jpeg', name: 'foto.jpg' };
+    return opcoesDoArquivo(ctx, imagem, { camera: false }).some((op) => op.valor === valor)
+      || opcoesDoArquivo(ctx, { type: 'application/pdf', name: 'a.pdf' }, { camera: false }).some((op) => op.valor === valor);
+  };
+  const f = folha({
+    titulo: TEXTOS_DA_BARRA.anexarTitulo,
+    conteudo: html`<div class="pilha" data-anexar>
+      ${ctx ? linhaDaObra(ctx, todas) : ''}
+      ${lista(OPCOES_DE_ANEXAR.map((op) => {
+        // Sem obra: a opção que pede obra não tem a seta (não abre direto); o selo diz por quê. O toque leva a
+        // "Começar minha obra" e, com a obra criada, o Resumo oferece continuar o anexo.
+        const pedeObra = op.obra && semObra;
+        return {
+          titulo: op.titulo,
+          sub: op.sub,
+          icone: op.icone,
+          acao: 'anexar-escolha',
+          dados: { anexar: op.valor },
+          semSeta: pedeObra,
+          selos: pedeObra ? etiqueta('precisa de obra') : '',
+        };
+      }))}
+    </div>`,
+    acoes: {
+      trocar: async () => {
+        f.fechar(null);
+        await trocarEDepois(todas, atual ? atual.obra.id : null, () => abrirAnexar(o), o.ir);
+      },
+      'anexar-escolha': (el) => {
+        const op = OPCOES_DE_ANEXAR.find((x) => x.valor === el.dataset.anexar);
+        if (!op) return undefined;
+        if (op.valor === 'medir') {
+          f.fechar(null);
+          o.ir('medir');
+          return undefined;
+        }
+        if (semObra) {
+          f.fechar(null);
+          // "Começar minha obra" (o caminho de criar na tela inicial); depois de criar, o Resumo oferece o anexo.
+          guardarIntencaoDeAnexar(op.valor);
+          pedirAoInicio('comecar');
+          if (!['', '#', '#inicio'].includes(location.hash || '')) o.ir('inicio');
+          return undefined;
+        }
+        // O seletor abre direto do toque (sem esperar nada antes).
+        const escolha = escolherArquivo({ aceita: op.aceita });
+        f.fechar(op.valor);
+        return escolha.then((arquivo) => {
+          if (!arquivo) return null;
+          if (!pode(op.valor)) return perguntarArquivo(arquivo, { camera: false, ir: o.ir });
+          return levarArquivo(op.valor, arquivo, ctx.obraId, o.ir);
+        });
+      },
+    },
+  });
+  return f;
+}
+
 async function mostrarExemplos(barra) {
   const caixa = barra.querySelector('[data-barra-exemplos]');
   const balao = barra.querySelector('[data-barra-balao]');
@@ -1444,6 +1645,17 @@ export async function perguntarArquivo(arquivo, o) {
     },
   });
   return f;
+}
+
+/**
+ * Continua o anexo que a pessoa pediu antes de ter obra (a folha "Anexar"): abre o seletor e leva o arquivo pelo
+ * caminho de sempre, na obra nova. Chamado pelo Resumo da obra ("Anexar agora").
+ */
+export function continuarAnexo(valor, obraId, ir) {
+  const op = OPCOES_DE_ANEXAR.find((x) => x.valor === valor && x.obra);
+  if (!op || !obraId) return Promise.resolve(null);
+  const escolha = escolherArquivo({ aceita: op.aceita });
+  return escolha.then((arquivo) => (arquivo ? levarArquivo(op.valor, arquivo, obraId, ir) : null));
 }
 
 async function levarArquivo(tipo, arquivo, obraId, ir) {

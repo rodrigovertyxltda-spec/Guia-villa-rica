@@ -10,7 +10,7 @@ import {
   html, cartao, lista, secao, progresso, linhaValor, nota, vazio, data, dataCurta, mes, etiqueta, selo, botao, comoFunciona,
 } from '../../ui.js';
 import {
-  lerDaObra, situacaoDaEtapa, definirFiltrosDaLista, rotaDaObra, gruposPorLocal, nomeCurtoDaEtapa,
+  lerDaObra, situacaoDaEtapa, rotaDaObra, gruposPorLocal, nomeCurtoDaEtapa,
 } from './comum.js';
 
 const SITUACAO_DO_PRAZO = { adiantada: 'adiantada', 'no-prazo': 'no prazo', atrasada: 'atrasada' };
@@ -123,9 +123,7 @@ export async function renderCronograma(ctx, obraId) {
     </ul>`)}`);
 
   ctx.acoes({
-    'ver-etapa': (el) => {
-      definirFiltrosDaLista(obraId, { etapa: el.dataset.id }, { limpar: true });
-      ctx.ir(rotaDaObra(obraId, 'lista'));
-    },
+    // A etapa abre a tela dela (situação, "Marcar como feita", foto e o material: js/telas/obra/etapa.js).
+    'ver-etapa': (el) => ctx.ir(rotaDaObra(obraId, `etapa-${el.dataset.id}`)),
   });
 }

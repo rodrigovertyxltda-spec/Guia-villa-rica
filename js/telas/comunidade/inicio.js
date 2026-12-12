@@ -40,17 +40,29 @@ function chipsDosFiltros() {
 /** As linhas "Mostrando também {cidade}/{uf}" das cidades da lista que não são a minha. */
 function linhasDeRegiao(itens, minha) {
   const vistas = new Map();
+  let daMinha = 0;
   for (const p of itens) {
     const c = p.cidade;
     if (!c || typeof c.nome !== 'string' || !c.nome || typeof c.uf !== 'string') continue;
-    if (minha && c.nome === minha.nome && c.uf === minha.uf) continue;
+    if (minha && c.nome === minha.nome && c.uf === minha.uf) {
+      daMinha += 1;
+      continue;
+    }
     const chave = `${c.nome}|${c.uf}`;
-    if (!vistas.has(chave)) vistas.set(chave, c);
+    if (!vistas.has(chave)) vistas.set(chave, { ...c, exemplo: true });
+    // A cidade é "exemplo" quando tudo dela na lista é publicação de exemplo (a demonstração).
+    if (p.exemplo !== true) vistas.get(chave).exemplo = false;
   }
   // Uma linha só (revisão de uso, rodada 2, item 25): "Mostrando também Sorocaba/SP, Bauru/SP e Jundiaí/SP".
   const cidades = [...vistas.values()].slice(0, LINHAS_DE_REGIAO);
   if (!cidades.length) return [];
-  const partes = cidades.map((c, i) => html`${i === 0 ? '' : (i === cidades.length - 1 ? ' e ' : ', ')}<span data-esp-regiao>${`${c.nome}/${c.uf}`}</span>`);
+  const partes = cidades.map((c, i) => html`${i === 0 ? '' : (i === cidades.length - 1 ? ' e ' : ', ')}<span data-esp-regiao>${`${c.nome}/${c.uf}`}</span>${c.exemplo ? html` ${ui.selo('exemplo', t('comum.exemplo'))}` : ''}`);
+  // A minha cidade sem nenhuma publicação (revisão 3, achado 7): a tela diz isso antes das outras cidades.
+  if (minha && minha.nome && !daMinha) {
+    const soExemplos = cidades.every((c) => c.exemplo);
+    return [html`<p class="esp-regiao esp-regiao-vazia" data-esp-sem-na-cidade>${ui.icone('pino')}<span>${t('inicio.semNaCidade', { cidade: minha.nome })} ${t(soExemplos ? 'inicio.vejaExemplos' : 'inicio.vejaOutras')}</span></p>
+      <p class="esp-regiao mudo pequeno">${ui.icone('pino')}<span>${partes}</span></p>`];
+  }
   return [html`<p class="esp-regiao mudo pequeno">${ui.icone('pino')}<span>${t('inicio.regiaoTambemVarias')} ${partes}</span></p>`];
 }
 

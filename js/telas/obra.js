@@ -17,14 +17,15 @@ import { tijolosDasDuasObras, NOME_DA_OBRA_DE_LAZER } from '../nucleo/calculador
 import { TEXTOS_DO_ORCAMENTO } from '../nucleo/orcamento-referencia.js';
 import {
   html, botao, campo, cartao, secao, lista, linhaValor, nota, progresso, selo, etiqueta, vazio, aviso,
-  dinheiro, data, cru, tijolosComIcone, explica,
+  dinheiro, data, cru, tijolosComIcone, explica, numeros as numerosEmCartoes, icone, avisoDaEstimativa, seloReferencia,
 } from '../ui.js';
-import { rotaDaObra } from './obra/comum.js';
+import { rotaDaObra, nomeCurtoDaEtapa } from './obra/comum.js';
 import { imagensDaObra, topicosDaObra, atributoDaImagem, ligarImagensDoPacote } from './conteudo/comum.js';
 import { renderLista, renderItem } from './obra/lista.js';
 import { renderLocais, renderEtapas } from './obra/locais.js';
 import { renderCronograma } from './obra/cronograma.js';
-import { renderOrcamento, blocoDaReferenciaNoResumo, origemDaFaixa, origemDoTotal } from './obra/orcamento.js';
+import { renderEtapa } from './obra/etapa.js';
+import { renderOrcamento, blocoDaReferenciaNoResumo, explicacaoDaReferencia, origemDaFaixa, origemDoTotal } from './obra/orcamento.js';
 import { renderPlanilha, documentos as documentosDaPlanilha } from './obra/planilha.js';
 import { renderNovaObraLivre, notaDosTijolosSemConta } from './obra/livre.js';
 import { renderPlanta3d, vePlanta3d } from './obra/planta3d.js';
@@ -42,7 +43,8 @@ import { cartaoDoMaterialDoMes } from './fiscal/material.js';
 import { cartoesDeLembrete } from './documentos/lembretes.js';
 import { gastoEOrcado } from '../nucleo/gasto-do-mes.js';
 import { iconesDaObra, iconesDaGrade, gradeDeIcones } from './inicio/icones.js';
-import { desenharBarra } from './inicio/barra.js';
+import { desenharBarra, continuarAnexo } from './inicio/barra.js';
+import { tirarIntencaoDeAnexar } from './inicio/pedido.js';
 import { nomesDasPessoasDaConta } from './compras/pedidos.js';
 import * as ia from '../servicos/ia.js';
 import * as bases from '../bases.js';
@@ -52,6 +54,34 @@ import { campoComDuvida, linhaComDuvida } from './duvida.js';
 
 export const FRASE_DE_EXEMPLO = 'casa térrea de 80 m², 2 quartos, padrão médio';
 
+/** Os exemplos de um toque embaixo do campo da frase (preenchem o campo). */
+export const EXEMPLOS_DA_FRASE = Object.freeze([
+  Object.freeze({ rotulo: 'Casa de 80 m²', frase: FRASE_DE_EXEMPLO }),
+  Object.freeze({ rotulo: 'Muro de 30 m', frase: 'muro de 30 metros com 2 de altura' }),
+  Object.freeze({ rotulo: 'Galpão 10 × 20', frase: 'galpão de 10 por 20' }),
+]);
+
+/**
+ * Liga os exemplos de um toque do formulário da frase (um ouvinte só, no documento: vale para "Minhas obras", "Criar
+ * obra" e a obra nova da vida). O texto vai para o campo e o cursor fica no fim dele.
+ */
+let exemplosLigados = false;
+function ligarExemplosDaFrase() {
+  if (exemplosLigados || typeof document === 'undefined') return;
+  exemplosLigados = true;
+  document.addEventListener('click', (evento) => {
+    const el = evento.target instanceof Element ? evento.target.closest('[data-frase-exemplo]') : null;
+    if (!el) return;
+    const form = el.closest('form');
+    const caixa = form ? form.querySelector('[name=frase]') : null;
+    if (!caixa) return;
+    caixa.value = el.dataset.fraseExemplo || '';
+    caixa.dispatchEvent(new Event('input', { bubbles: true }));
+    caixa.focus();
+    try { caixa.setSelectionRange(caixa.value.length, caixa.value.length); } catch { /* campo sem seleção */ }
+  });
+}
+
 /**
  * Campo da frase (com o microfone) e o botão de montar a estimativa. Usado na tela inicial e em "Criar obra".
  * Com a IA ligada, a linha de privacidade fica perto do botão (a frase vai para a IA).
@@ -60,6 +90,7 @@ export const FRASE_DE_EXEMPLO = 'casa térrea de 80 m², 2 quartos, padrão méd
  * a pessoa está fazendo, não de uma obra nova (docs/inicio-do-app.md, achado 11d).
  */
 export function formularioDaFrase(valor = '', o = {}) {
+  ligarExemplosDaFrase();
   const comIA = Boolean(ia.estadoAgora() && ia.estadoAgora().ligada);
   const campoDaFrase = campoComVoz({
     rotulo: o.comecada ? 'Conte em uma frase a obra que está fazendo' : 'Conte em uma frase o que você vai construir',
@@ -68,11 +99,17 @@ export function formularioDaFrase(valor = '', o = {}) {
     linhas: 3,
     maximo: 300,
     valor,
-    exemplo: FRASE_DE_EXEMPLO,
-    dica: 'Diga o tipo de obra e as medidas. Exemplos: "muro de 30 metros com 2 de altura", "galpão de 10 por 20".',
+    // "Ex.:" na frente e cor mais clara (css/base.css, --texto-exemplo): o exemplo não parece texto já escrito.
+    exemplo: `Ex.: ${FRASE_DE_EXEMPLO}`,
+    dica: 'Diga o tipo de obra e as medidas.',
   });
+  // Exemplos de um toque: preenchem o campo (a pessoa confere e muda o que quiser).
+  const exemplos = html`<div class="frase-exemplos" role="group" aria-label="Exemplos para preencher" data-frase-exemplos>
+    ${EXEMPLOS_DA_FRASE.map((ex) => html`<button class="chip frase-exemplo" type="button" data-frase-exemplo="${ex.frase}">${ex.rotulo}</button>`)}
+  </div>`;
   return html`<form class="pilha frase" data-acao="frase" novalidate>
     ${o.duvida ? campoComDuvida(campoDaFrase, 'frase-da-obra', { rotulo: 'o que escrever na frase' }) : campoDaFrase}
+    ${exemplos}
     <div data-ia-pensando-frase></div>
     ${comIA ? linhaDePrivacidade() : ''}
     ${botao({ rotulo: 'Montar estimativa', envia: true, icone: 'avancar', largo: true })}
@@ -289,7 +326,7 @@ async function renderNovaObra(ctx) {
       <p class="obra-curta-linha" data-resumo-curto>${resumoCurtoDaObra(leitura).join(' · ')}</p>
       ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : (custo.usoDoPlano ? 'incluído no plano' : 'sem custo'))}
       ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}
-      <p class="mudo pequeno">Estimativa, não projeto: vale como ${SELO_REFERENCIA}. Dá para mudar tudo depois.</p>
+      <p class="mudo pequeno">Estimativa, não projeto. Dá para mudar tudo depois. ${seloReferencia()}</p>
     </section>` : '';
 
   const corpo = leitura.modelo ? html`
@@ -315,7 +352,7 @@ async function renderNovaObra(ctx) {
       ${custo.ok && custo.limite ? html`<div data-limite-do-plano>${nota({ tipo: 'alerta', titulo: 'Você chegou ao limite do plano.', texto: `Esta estimativa vai usar ${tijolosDoApp(custo.custo)}. O app pergunta antes de usar.` })}</div>` : ''}
       ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}`}
       ${blocoDoLazer}
-      ${linhaComDuvida(nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` }), 'orcamento-previo', { rotulo: 'o orçamento prévio' })}` : '';
+      ${linhaComDuvida(nota({ tipo: 'info', texto: html`Estimativa não é projeto: tudo nasce "estimado" e dá para mudar depois. ${seloReferencia()}` }), 'orcamento-previo', { rotulo: 'o orçamento prévio' })}` : '';
   const botoesDeCriar = leitura.modelo ? html`<div class="pilha-p" data-botoes-de-criar>
       ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true, dados: { principal: '' } })}
       ${curta ? botao({ rotulo: 'Mudar detalhes', acao: 'mudar-detalhes', tipo: 'secundario', icone: 'lapis', largo: true }) : ''}
@@ -493,7 +530,7 @@ function renderSoDaAreaDeLazer(ctx, rascunho) {
           ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}`,
       })}
       ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}
-      ${nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` })}
+      ${nota({ tipo: 'info', texto: html`Estimativa não é projeto: tudo nasce "estimado" e dá para mudar depois. ${seloReferencia()}` })}
       ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true })}
     </form>`);
   ctx.acoes({
@@ -732,6 +769,46 @@ function escolhasNoResumo(obra, escolhas) {
   </div>`;
 }
 
+/**
+ * Onde a obra está, em três passos (como o acompanhamento de um pedido): a última etapa feita, a de agora e a próxima,
+ * pela ordem das datas previstas. Cada passo diz "Feito", "Agora" ou "Depois" em texto; o ícone é decorativo.
+ * Obra nova, nada começado (revisão 3, achado 5): "Feito" diz "nada ainda" (sem o certo), "Agora" é a primeira etapa
+ * que falta, com "a começar", e a linha entre os dois fica vazia até a primeira etapa feita.
+ * Sem etapas, nada.
+ * @param {object[]} etapas
+ * @param {string} obraId
+ */
+export function passosDoRastreio(etapas) {
+  const vivas = (etapas || []).filter((e) => e && !e.removido);
+  if (!vivas.length) return [];
+  const ordem = [...vivas].sort((a, b) => String(a.inicioPrevisto || '9999').localeCompare(String(b.inicioPrevisto || '9999')) || (a.ordem || 0) - (b.ordem || 0));
+  const feitas = ordem.filter((e) => e.situacao === 'concluida');
+  const emAndamento = ordem.find((e) => e.situacao === 'em-andamento') || null;
+  const agora = emAndamento || ordem.find((e) => e.situacao !== 'concluida') || null;
+  const depois = ordem.find((e) => e.situacao !== 'concluida' && e !== agora) || null;
+  const feita = feitas[feitas.length - 1] || null;
+  return [
+    { qual: 'feito', rotulo: 'Feito', etapa: feita, nome: feita ? nomeCurtoDaEtapa(feita) : 'nada ainda', icone: feita ? 'certo' : null },
+    { qual: 'agora', rotulo: 'Agora', etapa: agora, nome: agora ? nomeCurtoDaEtapa(agora) : 'tudo pronto', aComecar: Boolean(agora && !emAndamento), icone: 'martelo' },
+    { qual: 'depois', rotulo: 'Depois', etapa: depois, nome: depois ? nomeCurtoDaEtapa(depois) : '—', icone: 'bandeira' },
+  ];
+}
+
+function rastreioDasEtapas(etapas, obraId) {
+  const passos = passosDoRastreio(etapas);
+  if (!passos.length) return '';
+  const falado = (p) => `${p.rotulo}: ${p.etapa ? `${p.nome}${p.aComecar ? ', a começar' : ''}` : (p.qual === 'depois' ? 'nenhuma' : p.nome)}`;
+  return html`<a class="rastreio" href="#${rotaDaObra(obraId, 'etapas')}" data-rastreio-das-etapas aria-label="Etapas: ${passos.map(falado).join('; ')}">
+    <span class="rastreio-topo" aria-hidden="true">${icone('degraus')}<span>Etapas</span><span class="rastreio-seta">${icone('avancar')}</span></span>
+    <ol class="rastreio-passos" aria-hidden="true">${passos.map((p) => html`<li class="rastreio-passo rastreio-${p.qual}${p.etapa ? '' : ' rastreio-vazio'}${p.aComecar ? ' rastreio-a-comecar' : ''}" data-passo-da-obra="${p.qual}">
+      <span class="rastreio-bolha">${p.icone ? icone(p.icone) : ''}</span>
+      <span class="rastreio-rotulo">${p.rotulo}</span>
+      <span class="rastreio-nome">${p.nome}</span>
+      ${p.aComecar ? html`<span class="rastreio-quando" data-a-comecar>a começar</span>` : ''}
+    </li>`)}</ol>
+  </a>`;
+}
+
 async function renderResumo(ctx) {
   // Além da obra, o Resumo ouve o que muda os avisos (medições, revisões, folha) e o estimado × confirmado.
   // Os cartões de "Para fazer" ouvem também o fechamento, o material do mês e as compras (a documentação, o cartão
@@ -767,6 +844,16 @@ async function renderResumo(ctx) {
   // no "Como foi calculado" da aba Orçamento; o selo do cabeçalho diz "referência do estado + exemplo" (reconferência
   // da etapa B, achados 10 e 18).
   ctx.seloDeExemplo?.(r.referencia.referenciaNoTotal && r.exemplo ? TEXTOS_DO_ORCAMENTO.seloComReferencia : null);
+  // Um aviso só no Resumo (revisão 3, achado 10): o selo "estimativa" e o "Saiba mais" com a fonte dos preços, a
+  // referência e, com etapa de estrutura, "precisa de projeto e de responsável técnico" (uma vez, aqui). Quem não vê
+  // preço tem o mesmo bloco no alto, sem a fonte dos preços.
+  const textoDoSaibaMais = html`
+    ${vePrecos ? explicacaoDaReferencia(r.referencia, { uf: obra.uf }) : ''}
+    ${doPacote ? '' : html`<p>Os números são estimativa: tudo nasce "estimado" e dá para mudar depois.</p><p data-referencia>${SELO_REFERENCIA}</p>`}
+    ${r.temEstrutural && !doPacote ? html`<p data-aviso-estrutural><strong>Fundação e estrutura</strong> ${AVISO_ESTRUTURAL}. Aqui o app dá só quantidade global para orçamento.</p>` : ''}`;
+  const temSaibaMais = !semItens && (!doPacote || (vePrecos && explicacaoDaReferencia(r.referencia, { uf: obra.uf })));
+  const saibaMaisDoResumo = temSaibaMais && vePrecos ? avisoDaEstimativa(textoDoSaibaMais) : '';
+  const saibaMaisNoAlto = temSaibaMais && !vePrecos ? avisoDaEstimativa(textoDoSaibaMais) : '';
   const orcamento = !vePrecos ? '' : cartao({
     destaque: true,
     titulo: 'Orçamento da obra',
@@ -780,16 +867,16 @@ async function renderResumo(ctx) {
         <p class="faixa-de-custo-valores">${semNenhumPreco ? html`<span class="mudo">sem preço de referência</span>` : html`<strong>${dinheiro(o.minimo)}</strong> <span class="mudo">a</span> <strong>${dinheiro(o.maximo)}</strong>`}</p>
       </div>
       ${semNenhumPreco || r.referencia.referenciaNoTotal ? '' : html`<div class="par-de-valores">
-        <div data-material><p class="mudo">Material</p><p class="forte dinheiro">${valor(o.material)}</p>${seloDePreco}</div>
-        <div data-mao-de-obra><p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p>${seloDePreco}</div>
+        <div data-material>${icone('sacoDeCimento', 'par-icone')}<p class="mudo">Material</p><p class="forte dinheiro">${valor(o.material)}</p>${seloDePreco}</div>
+        <div data-mao-de-obra>${icone('colher', 'par-icone')}<p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p>${seloDePreco}</div>
       </div>`}
-      ${blocoDaReferenciaNoResumo(r.referencia, { uf: obra.uf, exemplo: Boolean(r.exemplo) })}
+      ${blocoDaReferenciaNoResumo(r.referencia, { uf: obra.uf, exemplo: Boolean(r.exemplo), explicacao: false })}
       ${semNenhumPreco
     // Nenhum preço: uma frase só, sem repetir "sem preço de referência" em cada número (achado da conferência).
     ? nota({ tipo: 'alerta', texto: 'Nenhum item tem preço ainda. Informe o preço de um item na lista e ele entra no total.' })
     : (o.semPreco > 0 ? nota({ tipo: 'alerta', texto: `${o.semPreco} ${o.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ${o.semPreco === 1 ? 'ficou' : 'ficaram'} fora do total.` }) : '')}
-      ${escolhasNoResumo(obra, r.escolhas)}`,
-    rodape: doPacote ? '' : html`<p class="mudo" data-referencia>${SELO_REFERENCIA}</p>`,
+      ${escolhasNoResumo(obra, r.escolhas)}
+      ${saibaMaisDoResumo}`,
   });
 
   // Estimado × confirmado (seção 5.3), o mesmo cartão da tela de revisões: quem vê preço vê o percentual pelo valor;
@@ -818,15 +905,19 @@ async function renderResumo(ctx) {
   const numeros = cartao({
     titulo: doPacote ? 'O que veio do projeto' : 'O que o app montou',
     icone: 'caderneta',
-    conteudo: html`
-      ${linhaValor('Locais', String(r.locais.length))}
-      ${linhaValor('Etapas', String(r.etapas.length))}
-      ${linhaValor('Itens de material', String(r.materiais))}
-      ${linhaValor('Itens de mão de obra', String(r.maoDeObra))}
-      ${linhaValor('Estimados', `${r.estimados} de ${r.itens}`, r.estimados > 0 ? selo('estimado') : '')}
-      ${linhaValor('Revisões', r.revisoes.length ? String(r.revisoes.length) : 'nenhuma')}
-      ${doPacote && !r.inicioPrevisto ? '' : html`${linhaValor('Início previsto', r.inicioPrevisto ? data(r.inicioPrevisto) : 'a definir')}
-      ${linhaValor('Fim previsto', r.fimPrevisto ? data(r.fimPrevisto) : 'a definir')}`}`,
+    // Em cartões pequenos (tela mais visual, 12/12/2026): o ícone, o número grande e o rótulo curto.
+    conteudo: numerosEmCartoes([
+      { rotulo: 'Locais', valor: String(r.locais.length), icone: 'pino' },
+      { rotulo: `Etapas · ${r.etapas.filter((e) => e.situacao === 'concluida').length} prontas`, valor: String(r.etapas.length), icone: 'degraus', progresso: r.etapas.length ? (r.etapas.filter((e) => e.situacao === 'concluida').length / r.etapas.length) * 100 : 0 },
+      { rotulo: 'Itens de material', valor: String(r.materiais), icone: 'sacoDeCimento' },
+      { rotulo: 'Itens de mão de obra', valor: String(r.maoDeObra), icone: 'colher' },
+      { rotulo: 'Estimados', valor: `${r.estimados} de ${r.itens}`, icone: 'calculadora', selos: r.estimados > 0 ? selo('estimado') : '' },
+      { rotulo: 'Revisões', valor: r.revisoes.length ? String(r.revisoes.length) : 'nenhuma', icone: 'carimbo' },
+      ...(doPacote && !r.inicioPrevisto ? [] : [
+        { rotulo: 'Início previsto', valor: r.inicioPrevisto ? data(r.inicioPrevisto) : 'a definir', icone: 'data' },
+        { rotulo: 'Fim previsto', valor: r.fimPrevisto ? data(r.fimPrevisto) : 'a definir', icone: 'bandeira' },
+      ]),
+    ]),
     rodape: html`${botao({ rotulo: 'Ver o cronograma', href: `#${rotaDaObra(obra.id, 'cronograma')}`, tipo: 'texto', icone: 'gantt' })}
       ${ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rotaDaObra(obra.id, 'fotos')}`, tipo: 'texto', icone: 'filme', dados: { caminho: 'fotos' } }) : ''}`,
   });
@@ -864,6 +955,12 @@ async function renderResumo(ctx) {
     gastoNoTopo = html`<p class="resumo-numero" data-gasto-e-orcado="${g.percentual ?? ''}"><span class="mudo">Gasto</span> <strong class="dinheiro">${dinheiro(g.gasto)}</strong> <span class="mudo">de</span> <strong class="dinheiro">${dinheiro(g.orcado)}</strong> <span class="mudo">orçado</span>${doTotal.origem}</p>`;
   }
   const grade = gradeDeIcones(iconesDaGrade(icones, obra.id), 'Atalhos da obra');
+  // O anexo pedido antes de ter obra (a folha "Anexar" da tela inicial, revisão 3, achado 17): com a obra criada, o
+  // Resumo oferece continuar. Vale uma vez, na primeira obra que abre depois do pedido.
+  const intencao = !obra.exemplo ? tirarIntencaoDeAnexar() : null;
+  const nomesDoAnexo = { foto: 'a foto da obra', nota: 'a nota ou o recibo', projeto: 'a planta ou o projeto' };
+  const continuarOAnexo = intencao ? html`<div class="pilha-p" data-continuar-anexo="${intencao}">${nota({ tipo: 'info', texto: `Obra criada. Agora dá para anexar ${nomesDoAnexo[intencao]}.` })}
+    <div class="acoes">${botao({ rotulo: 'Anexar agora', acao: 'continuar-anexo', icone: 'clipe', tipo: 'secundario', largo: true })}</div></div>` : '';
 
   ctx.mostrar(html`
     <header class="resumo-topo">
@@ -874,7 +971,10 @@ async function renderResumo(ctx) {
         ${progresso({ valor: r.avanco, rotulo: 'Avanço' })}
         ${gastoNoTopo}
       </div>
+      ${rastreioDasEtapas(r.etapas, obra.id)}
+      ${saibaMaisNoAlto}
     </header>
+    ${continuarOAnexo}
     ${grade}
     ${avisos}
     ${blocoDaVidaDaObra(ctx)}
@@ -883,7 +983,6 @@ async function renderResumo(ctx) {
       ${orcamento}
       ${estimadoConfirmado}
       ${plantasDaObra}
-      ${r.temEstrutural && !doPacote ? nota({ tipo: 'alerta', titulo: 'Fundação e estrutura:', texto: `${AVISO_ESTRUTURAL}. Aqui o app dá só quantidade global para orçamento.` }) : ''}
       ${daObra}
       ${cartaoDaEquipeEPrazo(obra.id, equipeEPrazo)}
       ${doPacote ? cartaoSobreAObra(obra) : ''}
@@ -899,6 +998,15 @@ async function renderResumo(ctx) {
   ctx.raiz.addEventListener('error', aoFalhar, true);
   ctx.aoSair(() => ctx.raiz.removeEventListener('error', aoFalhar, true));
   ligarImagensDoPacote(ctx.raiz, semImagem);
+  if (intencao) {
+    ctx.acoes({
+      'continuar-anexo': () => {
+        const lugar = ctx.raiz.querySelector('[data-continuar-anexo]');
+        if (lugar) lugar.remove();
+        return continuarAnexo(intencao, obra.id, ctx.ir);
+      },
+    });
+  }
 }
 
 // Quem pode ver preços vê orçamento e planilha no "Mais"; para os outros as entradas nem aparecem.
@@ -934,6 +1042,8 @@ export const rotas = [
     padrao: /^obra-([a-z0-9]+)-etapas$/, titulo: 'Etapas', simulado: false, exemplo: 'obra', render: renderEtapas,
     menu: { rotulo: 'Etapas', sub: 'Por local e por serviço', icone: 'degraus', ordem: 4 },
   },
+  // A etapa (revisão 3, achado 4): situação, "Marcar como feita", a foto de conclusão e o material dela.
+  { padrao: /^obra-([a-z0-9]+)-etapa-([a-z0-9]+)$/, titulo: 'Etapa', simulado: false, exemplo: false, render: renderEtapa },
   {
     padrao: /^obra-([a-z0-9]+)-cronograma$/, titulo: 'Cronograma', simulado: false, exemplo: 'obra', render: renderCronograma,
     menu: { rotulo: 'Cronograma', sub: 'Datas, avanço e o que começa na semana', icone: 'gantt', ordem: 5 },

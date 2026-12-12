@@ -15,6 +15,10 @@
 //   app (fora do MVP: decisão do dono; junção do MVP, etapa B, 07/12/2026).
 // - credito: true → a chave do crédito (Prumo, só no modo servidor): "Simular crédito para a obra" pode aparecer.
 //   Ausente ou qualquer outro valor = desligada: nada de crédito aparece no app (nem no grupo, nem na barra).
+// - prumoDemo: true → sem servidor, o Prumo e o crédito para a obra aparecem em DEMONSTRAÇÃO (pedido do dono, 12/12/2026):
+//   js/servicos/prumo-na-nuvem.js liga o cliente do Prumo a respostas fixas de dados/prumo-demo.json
+//   (js/servicos/prumo-demonstracao.js). Números de exemplo, nunca calculados; nada sai do aparelho; as telas levam o selo
+//   "demonstração". Com servidor, é ignorada. Ausente ou false: como antes (sem servidor, nada do Prumo).
 // - politica: "rota-da-politica" → a rota da tela da política de privacidade com o trecho do Prumo (só letras
 //   minúsculas, números e hífen). Sem ela, o Prumo não aparece no app, nem no modo servidor (docs/prumo-servidor.md).
 // - comunidade: true → o espaço da Comunidade existe nesta instalação (o botão, a barra e as rotas comunidade-*, que
@@ -29,7 +33,7 @@
 // - O arquivo publicado (pedido do dono, 12/12/2026: "a app completa, tudo junto, num link só"): planta3d, rede,
 //   comunidade, mostrarExemplos e loja em true. Sem servidor, a Comunidade e a Loja abrem na DEMONSTRAÇÃO (selo, nada
 //   sai do aparelho); a rede usa os cadastros de exemplo; a Planta 3D roda no aparelho. O crédito continua sem chave
-//   (precisa do servidor). Os links de teste continuam valendo, sem efeito quando a parte já está ligada no arquivo.
+//   (precisa do servidor); o Prumo e o crédito aparecem só em demonstração, pela chave prumoDemo. Os links de teste continuam valendo, sem efeito quando a parte já está ligada no arquivo.
 // - loja: true → a Loja do app aparece (comprar material com Tijolos do app ou Pix, "Sou loja"), em DEMONSTRAÇÃO nesta
 //   versão sem servidor; ausente ou false → some do app (decisão do dono, 11/12/2026). O link de teste "#teste-loja" liga
 //   a loja só no aparelho que abrir (js/app.js grava a marca local e chama ligarPorTeste; este arquivo não lê o
@@ -43,7 +47,7 @@ export const MINIMO_DE_ITERACOES_DA_LIBERACAO = 600000;
 const HEX = /^(?:[0-9a-f]{2})+$/;
 
 /** O padrão do repositório: abre sem código, pede só o nome e não libera pagamento. */
-export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false, rede: false, credito: false, politica: null, comunidade: false, mostrarExemplos: false, loja: false });
+export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false, rede: false, credito: false, politica: null, comunidade: false, mostrarExemplos: false, loja: false, prumoDemo: false });
 
 /** As partes do app com chave na instalação (fora do MVP: desligadas no padrão). */
 export const PARTES_COM_CHAVE = Object.freeze(['planta3d', 'rede', 'comunidade', 'loja']);
@@ -98,7 +102,7 @@ function lerLiberacao(bruto) {
  * @param {any} bruto conteúdo de dados/instalacao.json (ou qualquer outra coisa)
  * @returns {{acessoPorCodigo: boolean, contaInicial: {nome: string}|null, liberacao: {sal: string, iteracoes: number, resultado: string}|null,
  *   linkComIA: string|null, linkDoApp: string|null, planta3d: boolean, rede: boolean, credito: boolean,
- *   politica: string|null, comunidade: boolean, mostrarExemplos: boolean, loja: boolean}}
+ *   politica: string|null, comunidade: boolean, mostrarExemplos: boolean, loja: boolean, prumoDemo: boolean}}
  */
 export function normalizarInstalacao(bruto) {
   if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return INSTALACAO_PADRAO;
@@ -115,6 +119,7 @@ export function normalizarInstalacao(bruto) {
     comunidade: bruto.comunidade === true,
     mostrarExemplos: bruto.mostrarExemplos === true,
     loja: bruto.loja === true,
+    prumoDemo: bruto.prumoDemo === true,
   });
 }
 

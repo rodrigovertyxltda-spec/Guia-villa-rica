@@ -15,7 +15,7 @@ import { rotas as todasAsRotas, rotaDoPapel } from '../app.js';
 import { GRUPOS, grupoDaChave, acharFuncao, EXEMPLOS_DOS_GRUPOS } from '../grupos.js';
 import { ligarPartes } from '../comandos.js';
 import { lerInstalacao } from '../instalacao.js';
-import { prumoNoApp, autorizacoesNaConta } from '../servicos/prumo.js';
+import { prumoNoApp, autorizacoesNaConta, emDemonstracao as prumoEmDemonstracao } from '../servicos/prumo.js';
 import * as auth from '../servicos/auth.js';
 import { mostraCalculadora } from '../nucleo/painel.js';
 import { parteLigada } from '../instalacao.js';
@@ -91,7 +91,8 @@ async function partesLigadas() {
     return auth.mostrarGuardarNaNuvem();
   });
   if (!(await sim(prumoNoApp))) return { prumo: false, credito: false, autorizacoes: false, nuvem };
-  const credito = await sim(async () => (await lerInstalacao()).credito);
+  // Na demonstração do Prumo (chave `prumoDemo`, sem servidor), o crédito de exemplo também aparece.
+  const credito = prumoEmDemonstracao() || (await sim(async () => (await lerInstalacao()).credito));
   // Autorizações: com o crédito ligado, ou desligado quando a conta já deu alguma (retirar fica sempre possível). O
   // aparelho pode não saber (aparelho novo, depois de sair da conta ou de "Apagar os dados"): o cliente pergunta ao
   // servidor uma vez por abertura (sem esperar), e a resposta vale para o grupo e a barra dali em diante.
@@ -192,7 +193,7 @@ function caixaNaoAchou(exemplos) {
   return html`<aside class="nao-achou" data-nao-achou aria-label="Não achou?">
     ${icone('microfone', 'nao-achou-icone')}
     <div class="nao-achou-texto">
-      <p><strong>Não achou?</strong> Escreva ou fale lá embaixo o que precisa. O app acha e abre para você.</p>
+      <p><strong>Não achou?</strong> Fale ou escreva lá embaixo.</p>
       ${exemplos.length ? html`<div class="nao-achou-exemplos">${exemplos.map((frase) => html`<button class="nao-achou-exemplo" type="button" data-acao="nao-achou" data-frase="${frase}">${frase}</button>`)}</div>` : ''}
     </div>
   </aside>`;

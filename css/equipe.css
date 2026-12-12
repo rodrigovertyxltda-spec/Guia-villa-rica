@@ -269,3 +269,61 @@
 .equipe-prazo-funcao-topo strong { overflow-wrap: anywhere; }
 .equipe-prazo-funcao p { margin: .2rem 0 0; }
 .equipe-prazo-funcao .botao { margin-top: .25rem; }
+
+/* Ponto (Cheguei / Saí, com a localização conferida): o botão grande, o selo da linha e o raio. */
+.ponto-botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--e3);
+  border: 2px solid var(--acao-borda);
+  border-radius: var(--raio-botao);
+  background: var(--acao);
+  color: var(--sobre-acao);
+  font-family: var(--fonte-titulo);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--acao-degrau);
+}
+.ponto-botao .icone { width: 30px; height: 30px; flex: none; }
+.ponto-botao[data-tipo='saida'] {
+  background: var(--painel);
+  color: var(--texto);
+  border-color: var(--acao-borda);
+}
+/* Na lista da equipe (um botão por pessoa): o do secundário, para a tela não ficar com vários botões principais. */
+.ponto-botao-pequeno,
+.ponto-botao-pequeno[data-tipo='saida'] {
+  min-height: var(--alvo);
+  font-size: var(--letra);
+  background: var(--painel);
+  color: var(--texto);
+  border: 2px solid var(--borda);
+  box-shadow: none;
+}
+.ponto-botao-pequeno .icone { width: 22px; height: 22px; }
+.ponto-botao:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.ponto-botao[aria-busy='true'] { opacity: 0.75; cursor: progress; }
+.ponto-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 1px 8px 1px 4px;
+  border-radius: 999px;
+  font-family: var(--fonte-rotulo);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.ponto-selo .icone { width: 18px; height: 18px; flex: none; }
+.ponto-selo-ok { background: var(--nota-ok-fundo); color: var(--ok); }
+.ponto-selo-alerta { background: var(--nota-alerta-fundo); color: var(--alerta); }
+.ponto-selo-neutro { background: var(--painel-2); color: var(--texto-2); }
+.ponto-raio { display: flex; flex-direction: column; gap: var(--e2); }

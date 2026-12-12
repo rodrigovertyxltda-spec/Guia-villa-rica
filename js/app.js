@@ -18,6 +18,11 @@ import './compartilhar.js'; // o texto para copiar quando o WhatsApp não abre d
 import * as marca from './marca.js';
 import * as sync from './servicos/sync.js';
 import { simboloDaRota } from './grupos.js';
+import { desenharAbas, rotaComAbas, quantosAvisosAgora } from './abas.js';
+
+/** As telas que são a raiz de uma aba de baixo (sem voltar nem início no cabeçalho). */
+const RAIZES_DAS_ABAS = Object.freeze(['avisos', 'obras', 'config']);
+import { vigiarEtapas, lembrarEtapasDaObra } from './festa.js';
 import { ligarPrumoNaNuvem } from './servicos/prumo-na-nuvem.js';
 import { ligarPrecosNaNuvem } from './servicos/precos-na-nuvem.js';
 
@@ -122,6 +127,7 @@ let carregado = null;
 const elTopo = () => document.getElementById('topo');
 const elTela = () => document.getElementById('tela');
 const elBarra = () => document.getElementById('barra');
+const elAbas = () => document.getElementById('abas');
 
 // A última frase mandada pela barra de baixo ("preciso de um eletricista"): quando a barra abre a busca da rede
 // (Marco 6), a busca recebe a frase para ler a profissão. Só fica alguns minutos e só vale para essa rota.
@@ -215,7 +221,12 @@ function esconderBarra() {
     barra.innerHTML = '';
     barra.dispatchEvent(new CustomEvent('barra-saiu'));
   }
-  elApp().classList.remove('com-barra', 'com-barra-zap');
+  elApp().classList.remove('com-barra', 'com-barra-zap', 'com-abas');
+  const abas = elAbas();
+  if (abas) {
+    abas.hidden = true;
+    abas.replaceChildren();
+  }
 }
 
 // ───────────────────────── registro de telas ─────────────────────────
@@ -620,6 +631,11 @@ async function navegar(opcoes = {}) {
 
   // A obra aberta vira a obra atual da tela inicial (decisão do dono, 06/12/2026).
   if (perm && perm.conta && obraId && perm.obra && perm.atuante) guardarObraAtual(perm.conta.id, obraId);
+  // A festinha da etapa concluída (js/festa.js): o app lembra as etapas da obra aberta para saber o que mudou depois.
+  if (perm && perm.conta && obraId && perm.obra && perm.atuante) {
+    vigiarEtapas();
+    lembrarEtapasDaObra(obraId);
+  }
   // "Entendi" dos recados: lembrado por conta, neste aparelho (chaves "goi-entendi-<conta>-<recado>").
   ui.lembrarRecadosEm({
     ler: (chave) => dados.local.ler(chave),
@@ -1013,11 +1029,23 @@ function tirarReservaDoTopo() {
   document.documentElement.removeAttribute('data-reserva-topo');
 }
 
+/** As abas de baixo (js/abas.js): a classe com-abas na raiz dá o espaço embaixo da tela e sobe a barra da frase. */
+async function porAsAbas(o) {
+  let comAbas = false;
+  try {
+    comAbas = await desenharAbas(elAbas(), o);
+  } catch (erro) {
+    console.error('Erro ao desenhar as abas de baixo:', erro);
+  }
+  elApp().classList.toggle('com-abas', comAbas);
+}
+
 async function desenharCasca() {
   if (!atual || !atual.perm) {
     elTopo().innerHTML = '';
     tirarReservaDoTopo();
     esconderBarra();
+    await porAsAbas({ rota: '', conta: null, obraId: null, esconder: true });
     return;
   }
   const { rota, def, obraId, perm } = atual;
@@ -1052,6 +1080,10 @@ async function desenharCasca() {
     ? html`<div class="faixa faixa-memoria" role="status">${ui.icone('alerta')}<span>Modo de visualização: neste endereço os dados não ficam guardados.</span></div>`
     : '';
 
+  // A classe das abas já antes do cabeçalho (o sino e a chave do cabeçalho somem com as abas): sem pulo na abertura.
+  // Mesma conta de porAsAbas: sem abas em "ver como" e nas telas sem casca (o sino e a chave então ficam).
+  elApp().classList.toggle('com-abas', !semCasca && !sessao.verComo() && rotaComAbas(rota, { conta: perm.conta || null, obraId }));
+
   // A rota pode trazer o próprio cabeçalho (a tela inicial "como app de banco": cor da marca, "Olá", saldo).
   const proprio = !semCasca && def && typeof def.cabecalho === 'function';
   elTopo().classList.toggle('topo-proprio', Boolean(proprio));
@@ -1083,6 +1115,12 @@ async function desenharCasca() {
       chipDoSaldo = html`<a class="chip chip-tijolos" href="#tijolos" aria-label="Tijolos do app: ${perm.saldo}" title="Tijolos do app: créditos de uso do app">${ui.icone('tijolos')}<span data-saldo>${perm.saldo}</span></a>`;
     }
     const comFaixa = Boolean(selos.length || naObra);
+    // As raízes das abas de baixo (Avisos, Obras, Ajustes) não ganham voltar nem início: a aba já diz onde a pessoa
+    // está e leva de volta (achado 25 da revisão 3).
+    const raizDeAba = !naObra && RAIZES_DAS_ABAS.includes(rota) && rotaComAbas(rota, { conta: perm.conta || null, obraId }) && !sessao.verComo();
+    // Dentro da obra as abas de baixo não aparecem: Avisos e Ajustes ficam na linha de situação (sino e chave).
+    const avisosNaObra = naObra ? quantosAvisosAgora() : 0;
+    const atalhosDaObra = naObra && perm.conta ? html`<a class="botao-icone topo-atalho" href="#avisos" data-topo-avisos aria-label="${avisosNaObra ? `Avisos: ${avisosNaObra}` : 'Avisos'}" title="Avisos">${ui.icone('sino')}${avisosNaObra ? html`<span class="banco-conta" aria-hidden="true">${avisosNaObra > 9 ? '9+' : String(avisosNaObra)}</span>` : ''}</a><a class="botao-icone topo-atalho" href="#config" data-topo-ajustes aria-label="Ajustes: Configurações" title="Ajustes">${ui.icone('chaveDeBoca')}</a>` : '';
     // Cara nova (06/12/2026): o símbolo da função da tela, na cor do grupo, ao lado do título (o mesmo da grade, da tela
     // de grupo e do menu "Mais"). A primeira tela tem o cabeçalho dela; a de entrar e as sem função não têm símbolo.
     const simbolo = def && !noInicio ? simboloDaRota(def.padrao.source, def.area, def.menu && def.menu.icone) : null;
@@ -1090,6 +1128,7 @@ async function desenharCasca() {
       <div class="topo-linha">
         ${noInicio
           ? html`<div class="topo-marca">${ui.logo()}</div>`
+          : raizDeAba ? ''
           // Um toque volta para a tela inicial, de qualquer tela (decisão do dono, 06/12/2026).
           : html`${ui.botaoIcone({ rotulo: 'Voltar', icone: 'voltar', acao: 'voltar' })}<a class="botao-icone topo-casa" href="#inicio" aria-label="Início" title="Início" data-casa>${ui.icone('inicio')}</a>`}
         ${simbolo ? html`<span class="topo-simbolo azulejo g-${ui.familiaDoIcone(simbolo)}" data-simbolo-da-tela="${simbolo}">${ui.icone(simbolo)}</span>` : ''}
@@ -1098,21 +1137,26 @@ async function desenharCasca() {
           <h1 class="topo-titulo${noInicio ? ' topo-titulo-marca' : ''}">${titulo}</h1>
         </div>
         <div class="topo-lado">
-          ${comFaixa ? '' : chipDoSaldo}
+          ${comFaixa && !naObra ? '' : chipDoSaldo}
           ${noInicio && perm.conta ? html`<a class="botao-icone" href="#config" aria-label="Configurações" title="Configurações">${ui.icone('chaveDeBoca')}</a>` : ''}
         </div>
       </div>
       ${comFaixa ? html`<div class="topo-faixa">
         <div class="selos" data-selos-da-rota>${selos}</div>
         <div class="topo-faixa-lado">
-          ${chipDoSaldo}
-          ${podeVerComo ? html`<button class="chip chip-ver-como" type="button" data-acao="ver-como">${ui.icone('olho')}<span>ver como</span></button>` : ''}
+          ${naObra ? '' : chipDoSaldo}
+          ${podeVerComo ? html`<button class="botao-icone chip-ver-como" type="button" data-acao="ver-como" aria-label="Ver como outra pessoa" title="Ver como outra pessoa">${ui.icone('lupaPessoa')}</button>` : ''}
+          ${atalhosDaObra}
         </div>
       </div>` : ''}
       ${persona}
       ${modoMemoria}`.toString();
     tirarReservaDoTopo();
   }
+
+  // As abas de baixo (Início, Obras, Interage, Avisos, Ajustes) antes da barra da frase: ela mede a altura das duas.
+  await porAsAbas({ rota, conta: perm.conta || null, obraId, esconder: semCasca || Boolean(sessao.verComo()) });
+  if (!atual || atual.rota !== rota) return;
 
   const barra = elBarra();
   // A barra "como o WhatsApp" (anexo, texto, foto e microfone): só na tela inicial e no Resumo da obra.

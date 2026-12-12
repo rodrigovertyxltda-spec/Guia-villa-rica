@@ -8,9 +8,10 @@ import * as obras from '../../obras.js';
 import * as bases from '../../bases.js';
 import { servicosDoModoLivre } from '../../nucleo/estimador.js';
 import { lerQuantidade, formatarQuantidade } from '../../nucleo/dinheiro.js';
-import { ROTULOS, PADROES, SELO_REFERENCIA } from '../../nucleo/modelo.js';
+import { ROTULOS, PADROES } from '../../nucleo/modelo.js';
 import {
   html, cru, botao, campo, cartao, nota, linhaValor, aviso, vazio, tijolosComIcone,
+  seloReferencia,
 } from '../../ui.js';
 import { formularioDaFrase } from '../obra.js';
 import { notaDosTijolosSemConta } from '../obra/livre.js';
@@ -55,7 +56,7 @@ function cartaoDoCusto(ctx) {
   // Modo servidor sem a conta da nuvem: o custo e o saldo deste aparelho não valem lá (só a linha de entrar).
   if (ctx.tijolosSemConta) {
     return html`${notaDosTijolosSemConta(ctx.tijolosSemConta)}
-  ${nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` })}`;
+  ${nota({ tipo: 'info', texto: html`Estimativa não é projeto: tudo nasce "estimado" e dá para mudar depois. ${seloReferencia()}` })}`;
   }
   return html`${cartao({
     conteudo: html`${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
@@ -63,7 +64,7 @@ function cartaoDoCusto(ctx) {
       ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}`,
   })}
   ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}
-  ${nota({ tipo: 'info', texto: `Estimativa não é projeto. Tudo nasce "estimado" e vale como ${SELO_REFERENCIA}.` })}`;
+  ${nota({ tipo: 'info', texto: html`Estimativa não é projeto: tudo nasce "estimado" e dá para mudar depois. ${seloReferencia()}` })}`;
 }
 
 /**

@@ -18,7 +18,7 @@ import {
   TIPOS_DE_PENDENCIA, TITULOS_DE_PENDENCIA,
 } from '../../nucleo/fechamento.js';
 import {
-  html, cartao, lista, secao, botao, nota, linhaValor, selo, aviso, folha, tijolosComIcone, dataHora, dataCurta, comoFunciona,
+  html, cartao, lista, secao, botao, nota, linhaValor, selo, aviso, folha, tijolosComIcone, dataHora, dataCurta, comoFunciona, saibaMais,
 } from '../../ui.js';
 import { ladoComDuvida } from '../duvida.js';
 import {
@@ -27,6 +27,12 @@ import {
   resolveAqui,
 } from './comum.js';
 import { arquivoDoRelatorio } from './relatorio.js';
+
+/** O símbolo de cada tipo de pendência (decorativo): a lista fica fácil de ler de olho. */
+const ICONE_DA_PENDENCIA = Object.freeze({
+  medicao: 'fotoComMedida', pagamento: 'envelope', 'compra-sem-nota': 'notaFiscal', 'cotacao-sem-resposta': 'balcaoDaLoja',
+  revisao: 'carimbo', 'preco-acima': 'alerta', 'etapa-sem-foto': 'camera', 'material-a-comprar': 'sacoDeCimento',
+});
 
 /**
  * A lista do que falta, agrupada pelos tipos da seção 5.8, cada linha levando para onde se resolve.
@@ -45,6 +51,7 @@ export function listaDePendencias(obraId, pendencias, { comLinks = true, podeAbr
     const destino = comLinks && (!podeAbrir || podeAbrir(p.tipo)) ? rotaDaPendencia(obraId, p) : null;
     return {
       titulo: p.texto,
+      icone: ICONE_DA_PENDENCIA[p.tipo] || 'folhinha',
       lado: destino ? ONDE_RESOLVE[p.tipo] : undefined,
       href: destino ? `#${destino}` : undefined,
       dados: { pendencia: p.tipo },
@@ -285,8 +292,9 @@ function cartaoDeAtualizar(ctx, obra, semana, quem) {
     titulo: 'Atualizar planilha',
     sub: 'Fecha a semana',
     icone: 'tabela',
-    conteudo: html`<p>Guarda a cópia da planilha desta semana (semana ${semana.semana}), numerada, e gera o relatório em PDF. Nenhum número muda.</p>
+    conteudo: html`<p>Copia a planilha da semana ${semana.semana} e gera o PDF.</p>
       ${comoFunciona(html`<ul class="como-funciona-lista">
+        <li>A cópia da planilha fica numerada. Nenhum número muda.</li>
         <li>Dá para fechar com pendência: o que ficar em aberto passa para a semana seguinte.</li>
         <li>Semana fechada não é reaberta; o que for lançado depois entra na semana seguinte, com a data real.</li>
       </ul>`)}
@@ -300,7 +308,7 @@ function cartaoDeAtualizar(ctx, obra, semana, quem) {
 function secaoDasSemanas(obraId, fechamentos) {
   const fechadas = semanasFechadas(fechamentos);
   if (!fechadas.length) {
-    return secao('Semanas fechadas', html`<p class="mudo" data-semanas-fechadas="0">Nenhuma semana fechada ainda. A primeira cópia da planilha nasce no primeiro toque em "Atualizar planilha".</p>`, undefined, 'folhinha');
+    return secao('Semanas fechadas', html`<p class="mudo" data-semanas-fechadas="0">Nenhuma semana fechada ainda.</p>`, undefined, 'folhinha');
   }
   return secao('Semanas fechadas', html`<div data-semanas-fechadas="${fechadas.length}">${lista(fechadas.map((f) => ({
     titulo: `Semana ${f.semana}`,
@@ -335,13 +343,13 @@ export async function renderFechamento(ctx, obraId) {
   ctx.mostrar(html`<div class="pilha fechamento" data-fechamento="${obraId}">
     ${cartaoDaSemana(ctx, obra, semana, quem)}
     ${arquivada ? '' : secao(semana.jaFechada ? 'Para a semana seguinte' : 'O que falta', html`
-      <p class="mudo pequeno">Abrir esta lista não custa nada. Cada linha leva para onde ela se resolve.${quem.veValores ? '' : ' Valores e lojas aparecem só para quem vê preços.'}</p>
+      <p class="mudo pequeno">Toque na linha para resolver. Ver não custa nada.${quem.veValores ? '' : ' Valores e lojas: só para quem vê preços.'}</p>
       ${listaDePendencias(obraId, pendencias, { podeAbrir: (tipo) => resolveAqui(ctx, tipo) })}`, ladoComDuvida(exemplo ? selo('exemplo') : '', 'fechamento', { rotulo: 'fechar a semana' }))}
     ${cartaoDeAtualizar(ctx, obra, semana, quem)}
     ${secaoDasSemanas(obraId, base.fechamentos)}
     ${arquivada ? '' : secao('Dia do fechamento', html`<div class="pilha-p" data-dia-do-fechamento>
       ${linhaValor('Aviso', textoDoMomento(obra))}
-      <p class="mudo pequeno">O aviso aparece dentro do app, no dia e na hora marcados, e volta nos dias seguintes até alguém fechar.</p>
+      ${saibaMais(html`<p>O aviso aparece dentro do app, no dia e na hora marcados, e volta nos dias seguintes até alguém fechar.</p>`, 'Como é o aviso')}
       ${quem.titular ? botao({ rotulo: 'Mudar o dia e a hora', href: `#${rotaDoDia(obraId)}`, tipo: 'texto', icone: 'despertador', largo: true }) : ''}
     </div>`, undefined, 'despertador')}
     ${guardado && guardado.texto ? html`<p class="mudo pequeno" data-guardado>${guardado.texto}</p>` : ''}

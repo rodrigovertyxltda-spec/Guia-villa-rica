@@ -64,7 +64,7 @@ export function botaoVoltarAObra(classe = 'esp-cab-obra') {
  *   que os olhos veem nas telas de dentro cujo título repete o nome do espaço ("Configurações"); o leitor de tela
  *   continua lendo o título inteiro
  */
-export function cabecalhoDoEspaco({ principal = false, titulo = '', semAvisos = false, voltarPara = '', curto = '' } = {}) {
+export function cabecalhoDoEspaco({ principal = false, titulo = '', semAvisos = false, voltarPara = '', curto = '', semVoltar = false } = {}) {
   return () => {
     const tituloDeDentro = curto && curto !== titulo
       ? html`<span aria-hidden="true">${curto}</span><span class="so-leitor">${titulo}</span>`
@@ -72,10 +72,11 @@ export function cabecalhoDoEspaco({ principal = false, titulo = '', semAvisos = 
     const esquerda = principal
       ? html`<span class="esp-cab-simbolo azulejo g-comunidade">${iconeDoEspaco('capacetesConversando')}</span>
         <h1 class="esp-cab-titulo esp-cab-nome"><span class="esp-nome-longo">${NOME_DO_ESPACO}</span><span class="esp-nome-curto" aria-hidden="true">${PALAVRA_DO_ESPACO}</span></h1>`
-      : html`${ui.botaoIcone({ rotulo: t('comum.voltar'), icone: 'voltar', acao: 'comunidade-voltar' })}
+      // semVoltar: a entrada (o "Voltar ao app" ao lado já leva de volta; um controle só, revisão 3, achado 22).
+      : html`${semVoltar ? '' : ui.botaoIcone({ rotulo: t('comum.voltar'), icone: 'voltar', acao: 'comunidade-voltar' })}
         <h1 class="topo-titulo esp-cab-titulo">${tituloDeDentro}</h1>`;
     return {
-      html: html`<div class="esp-cab${principal ? ' esp-cab-principal' : ''}" data-espaco-cab>
+      html: html`<div class="esp-cab${principal ? ' esp-cab-principal' : ''}${!principal && semVoltar ? ' esp-cab-sem-voltar' : ''}" data-espaco-cab>
         <div class="esp-cab-linha">
           <div class="esp-cab-esquerda">${esquerda}</div>
           <div class="esp-cab-lado">${semAvisos ? '' : botaoDosAvisos()}${botaoVoltarAObra()}</div>

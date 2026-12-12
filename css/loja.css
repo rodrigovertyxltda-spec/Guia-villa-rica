@@ -220,3 +220,8 @@ a.loja-marca-tarja, a.loja-marca-tarja:visited { text-decoration: none; color: #
 /* As fotos do "Avisar um problema" (até 3, rodada 2). */
 .loja-fotos-do-problema { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .loja-fotos-do-problema img { width: 88px; height: 88px; object-fit: cover; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--painel-2); }
+/* "Por que é diferente?": abre e fecha, com a seta depois do texto (revisão 3, achado 21). */
+.loja-saldo-porque > summary { list-style: none; gap: 6px; }
+.loja-saldo-porque > summary::-webkit-details-marker { display: none; }
+.loja-saldo-porque > summary .icone { width: 18px; height: 18px; flex: none; transform: rotate(90deg); transition: transform 0.15s; }
+.loja-saldo-porque[open] > summary .icone { transform: rotate(-90deg); }

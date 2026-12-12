@@ -25,7 +25,7 @@ import { linhaDoCaminho, caminhoDaVoz, TEXTOS as TEXTOS_DA_VOZ } from './telas/v
 // A linha da voz mora aqui (revisão de uso, rodada 2, item 6): nos campos ela aparece só no primeiro toque no microfone.
 function linhaDoMicrofone() {
   const linha = linhaDoCaminho(caminhoDaVoz()) || TEXTOS_DA_VOZ.teclado;
-  return html`<p class="mudo" data-config-voz><strong>Microfone:</strong> ${linha} O app não grava som.</p>`;
+  return html`<p class="mudo pequeno" data-config-voz><strong>Microfone:</strong> ${linha} O app não grava som.</p>`;
 }
 
 const { html } = ui;
@@ -38,7 +38,7 @@ const OPCOES_DE_TEMA = Object.freeze([
 // Tema (cara nova, decisão do dono, 06/12/2026): claro, escuro ou igual ao celular ('sistema', o padrão). A escolha
 // fica na chave local 'goi-tema'; lib/goi-tema.js aplica antes da primeira pintura e acompanha a troca do celular.
 const TEMAS = ['claro', 'escuro', 'sistema'];
-const COR_DA_BARRA = { claro: '#ECEAE6', escuro: '#151A1B' };
+const COR_DA_BARRA = { claro: '#F7F3EE', escuro: '#0F1426' };
 
 function escuroNoAparelho() {
   try {
@@ -755,23 +755,34 @@ async function render(ctx) {
     if (lugar) lugar.innerHTML = cartaoDaConta().toString();
   } : null;
 
+  // Conta sem nome e sem celular (a conta que o app cria sozinho neste aparelho): nada de "Sem nome" e "Sair da conta"
+  // (revisão 3, achado 19); a linha diz onde as obras ficam.
+  const contaDeVerdade = Boolean(conta && (conta.nome || conta.celular || naNuvem));
   ctx.mostrar(html`
-    ${conta ? ui.secao('Conta', html`<div data-config-conta>${cartaoDaConta()}</div>`, undefined, 'pessoa') : ui.nota({ tipo: 'info', texto: 'Você ainda não entrou. Daqui dá para importar um backup deste app e voltar de onde parou.' })}
+    ${contaDeVerdade ? ui.secao('Conta', html`<div data-config-conta>${cartaoDaConta()}</div>`, undefined, 'pessoa') : (conta
+    ? html`<p class="mudo pequeno" data-config-sem-conta>Você usa o app sem cadastro: as obras ficam guardadas neste aparelho.</p>`
+    : ui.nota({ tipo: 'info', texto: 'Você ainda não entrou. Daqui dá para importar um backup deste app e voltar de onde parou.' }))}
 
     ${nuvem ? ui.secao('Nuvem', ui.cartao({ conteudo: nuvem })) : ''}
 
     ${ui.secao('Aparência', html`<div class="opcoes" role="group" aria-label="Tema">
       ${OPCOES_DE_TEMA.map((o) => html`<button class="opcao" type="button" data-acao="tema" data-tema-opcao="${o.valor}" aria-pressed="${tema === o.valor ? 'true' : 'false'}">${ui.icone(o.icone)}<span class="opcao-texto"><span>${o.rotulo}</span>${o.sub ? html`<small>${o.sub}</small>` : ''}</span></button>`)}
     </div>
-    <div class="opcoes" role="group" aria-label="Tamanho da letra">
-      <button class="opcao" type="button" data-acao="letra-maior" data-letra-maior aria-pressed="${letraMaior() ? 'true' : 'false'}">${ui.icone('lupa')}<span class="opcao-texto"><span>Letra maior</span><small>Para ler melhor no sol ou sem óculos</small></span></button>
+    <div class="pilha-p" data-tamanho-da-letra>
+      <h3 class="config-sub">Tamanho da letra</h3>
+      <button class="opcao opcao-chave" type="button" role="switch" data-acao="letra-maior" data-letra-maior aria-checked="${letraMaior() ? 'true' : 'false'}">${ui.icone('lupa')}<span class="opcao-texto"><span>Letra maior</span><small>Para ler no sol ou sem óculos</small></span><span class="chave-desenho" aria-hidden="true"></span></button>
     </div>`, undefined, 'sol')}
 
-    ${ui.secao('IA', ui.cartao({ conteudo: daIA }), undefined, 'info')}
+    ${conta ? ui.secao('Primeiros passos', ui.cartao({
+      conteudo: html`<p class="mudo">O passeio curto pela tela inicial, passo a passo.</p>`,
+      rodape: ui.botao({ rotulo: 'Ver o tour de novo', acao: 'ver-tour', icone: 'olho', tipo: 'secundario', dados: { verTour: '' } }),
+    }), undefined, 'degraus') : ''}
+
+    ${ui.secao('IA', ui.cartao({ conteudo: daIA }), undefined, 'lampada')}
 
     ${ui.secao('Backup', ui.cartao({
-      conteudo: html`<p class="mudo">Guarde uma cópia de tudo em um arquivo, ou traga de volta uma cópia guardada.</p>`,
-      rodape: html`${ui.botao({ rotulo: 'Exportar backup', acao: 'exportar', icone: 'baixar' })}${ui.botao({ rotulo: 'Importar backup', acao: 'importar', tipo: 'secundario' })}`,
+      conteudo: html`<p class="mudo">Uma cópia de tudo, num arquivo.</p>`,
+      rodape: html`${ui.botao({ rotulo: 'Exportar backup', acao: 'exportar', icone: 'baixar' })}${ui.botao({ rotulo: 'Importar backup', acao: 'importar', tipo: 'secundario', icone: 'pasta' })}`,
     }), undefined, 'baixar')}
 
     ${ui.secao('Neste aparelho', ui.cartao({ conteudo: html`<div class="pilha">${blocoDoAparelho()}${semInternet}${espaco}${linhaDoMicrofone()}</div>` }), undefined, 'celular')}
@@ -797,7 +808,7 @@ async function render(ctx) {
     }), undefined, 'sacolaDeCompras') : ''}
 
     ${ui.secao('Apagar', ui.cartao({
-      conteudo: html`<p class="mudo">Apaga as obras, pessoas, fotos e notas deste app, neste aparelho.</p>`,
+      conteudo: html`<p class="mudo">Obras, pessoas, fotos e notas deste aparelho.</p>`,
       rodape: ui.botao({ rotulo: 'Apagar os dados', acao: 'apagar', tipo: 'perigo', icone: 'lixeira' }),
     }), undefined, 'lixeira')}
 
@@ -805,10 +816,15 @@ async function render(ctx) {
   `);
 
   ctx.acoes({
+    'ver-tour': async () => {
+      const { pedirTour } = await import('./telas/inicio/tour.js');
+      pedirTour();
+      ir('inicio');
+    },
     'letra-maior': (el) => {
-      const ligar = el.getAttribute('aria-pressed') !== 'true';
+      const ligar = el.getAttribute('aria-checked') !== 'true';
       definirLetraMaior(ligar);
-      el.setAttribute('aria-pressed', ligar ? 'true' : 'false');
+      el.setAttribute('aria-checked', ligar ? 'true' : 'false');
     },
     tema: (el) => {
       definirTema(el.dataset.temaOpcao);

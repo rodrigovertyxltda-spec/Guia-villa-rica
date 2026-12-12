@@ -3,8 +3,10 @@
 // Só existe no modo servidor: o cálculo fica no servidor e esta tela só mostra o que ele manda (a lista fechada de
 // js/servicos/prumo.js). Este arquivo é publicado: nada de fórmula, pesos, dimensões, motivos ou dica de "como subir".
 // Rotas: 'prumo', 'prumo-duvidas', 'prumo-pedidos'. Textos: os da tela do Prumo (curtos, neutros, sem propaganda).
+// Na demonstração (chave `prumoDemo`, sem servidor; prumo.emDemonstracao()): as três telas levam o selo "demonstração"
+// e a linha de exemplo no alto (faixaDaDemonstracao); os pedidos sobre o Prumo ficam de fora.
 
-import { html, cru, esc, botao, folha, confirmar, aviso, vazio, cartao, etiqueta, data, dataCurta } from '../ui.js';
+import { html, cru, esc, botao, folha, confirmar, aviso, vazio, cartao, etiqueta, selo, data, dataCurta } from '../ui.js';
 import { campoComVoz } from './voz.js';
 import * as prumo from '../servicos/prumo.js';
 import { TEXTO_DA_CONTA_APAGADA } from '../servicos/auth.js';
@@ -45,7 +47,31 @@ export const TEXTOS = Object.freeze({
   // Sem o Prumo neste app (o link, o servidor com o Prumo desligado): a mesma linha das outras partes desligadas.
   naoDisponivel: 'Esta parte do app não está disponível.',
   contaApagada: TEXTO_DA_CONTA_APAGADA,
+  // Demonstração (sem servidor): o selo e a linha no alto das telas.
+  seloDaDemonstracao: 'demonstração',
+  demonstracao: 'Exemplo: este Prumo tem números fixos de demonstração. Ele não vem da sua obra.',
+  pedidosNaDemonstracao: 'Na demonstração, os pedidos sobre o Prumo ficam de fora.',
 });
+
+/**
+ * O selo "demonstração" e a linha de exemplo, no alto das telas do Prumo e do crédito na demonstração.
+ * @param {string} linha
+ */
+export function faixaDaDemonstracao(linha) {
+  return html`<div class="demo-faixa" data-demonstracao>${selo('exemplo', TEXTOS.seloDaDemonstracao)}<p>${linha}</p></div>`;
+}
+
+/**
+ * O ctx da tela com a faixa da demonstração antes de tudo o que ela mostrar. Fora da demonstração, o próprio ctx.
+ * @param {object} ctx
+ * @param {string} linha
+ * @param {() => boolean} [ligada] padrão: prumo.emDemonstracao
+ */
+export function comFaixaDaDemonstracao(ctx, linha, ligada = prumo.emDemonstracao) {
+  if (!ligada()) return ctx;
+  const mostrar = ctx.mostrar;
+  return { ...ctx, mostrar: (conteudo) => mostrar(html`${faixaDaDemonstracao(linha)}${conteudo}`) };
+}
 
 /** O que diz "Quem vê?" (a frase do parceiro só com o crédito ligado ou quando a conta já autorizou). */
 export function quemVe(parceiro) {
@@ -357,7 +383,8 @@ function pedidoQueEspera(pedidos, situacao) {
   return prumo.pedidoEmAberto(lista, situacao === 'desligado' ? 'retomar' : 'oposicao');
 }
 
-async function renderPrumo(ctx) {
+async function renderPrumo(ctxDaRota) {
+  const ctx = comFaixaDaDemonstracao(ctxDaRota, TEXTOS.demonstracao);
   ctx.acoes(acoesComuns(ctx));
   ctx.mostrar(telaCarregando(TEXTOS.carregando));
   if (!(await prumoNaTela(ctx))) return;
@@ -429,7 +456,9 @@ function folhaDoPedido(tipo) {
   return f.fechada.then((v) => v === true);
 }
 
-async function renderDuvidas(ctx) {
+async function renderDuvidas(ctxDaRota) {
+  const ctx = comFaixaDaDemonstracao(ctxDaRota, TEXTOS.demonstracao);
+  const demo = prumo.emDemonstracao();
   ctx.mostrar(telaCarregando(TEXTOS.carregando));
   if (!(await prumoNaTela(ctx))) return;
   const [r, pedidos, credito, autorizacoes] = await Promise.all([prumo.meuPrumo(), prumo.meusPedidos(), prumo.chaveDoCredito(), prumo.temAutorizacoes()]);
@@ -437,9 +466,11 @@ async function renderDuvidas(ctx) {
     semPrumoNoApp(ctx, 'fora');
     return;
   }
-  const comConta = !r.semConta;
+  // Na demonstração não há conta de verdade: sem pedidos (revisão, critérios, "não quero o Prumo").
+  const comConta = !r.semConta && !demo;
   const situacao = r.situacao || (r.ultimo && r.ultimo.situacao) || null;
-  const politica = prumo.rotaDaPolitica();
+  // A "política" desta tela é ela mesma na demonstração (o texto de "Quem vê?"): sem link para si mesma.
+  const politica = prumo.rotaDaPolitica() === ctx.rota ? null : prumo.rotaDaPolitica();
   const lista = pedidos && Array.isArray(pedidos.pedidos) ? pedidos.pedidos : [];
   const oposicaoEmAberto = prumo.pedidoEmAberto(lista, 'oposicao');
 
@@ -460,6 +491,7 @@ async function renderDuvidas(ctx) {
     ? linhaDoPedidoEmAberto(oposicaoEmAberto)
     : html`<p>Você pode pedir para ele não ser calculado.</p>${botao({ rotulo: 'Não quero o Prumo', acao: 'oposicao', tipo: 'secundario', largo: true })}`}
     </section>` : ''}
+    ${demo ? html`<p class="mudo" data-pedidos-na-demonstracao>${TEXTOS.pedidosNaDemonstracao}</p>` : ''}
     <nav class="prumo-links" aria-label="Mais sobre o Prumo">
       ${comConta ? botao({ rotulo: 'Seus pedidos', href: '#prumo-pedidos', tipo: 'texto', largo: true }) : ''}
       ${autorizacoes ? botao({ rotulo: 'Autorizações', href: '#autorizacoes', tipo: 'texto', largo: true }) : ''}
@@ -497,7 +529,8 @@ async function renderDuvidas(ctx) {
 
 // ───────────────────────── "Seus pedidos" ─────────────────────────
 
-async function renderPedidos(ctx) {
+async function renderPedidos(ctxDaRota) {
+  const ctx = comFaixaDaDemonstracao(ctxDaRota, TEXTOS.demonstracao);
   ctx.acoes(acoesComuns(ctx));
   ctx.mostrar(telaCarregando(TEXTOS.carregandoPedidos));
   if (!(await prumoNaTela(ctx))) return;

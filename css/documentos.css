@@ -189,3 +189,17 @@
 .enx-junto {
   white-space: nowrap;
 }
+
+/* Tela mais leve (12/12/2026): a situação e o "Anexar" numa linha; o dia e o "Lembrar" em outra. Em 360 px ou com a
+   letra maior, o botão desce para baixo do campo (quebra a linha, nunca estoura a tela). */
+.documentos-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e2);
+}
+.documentos-linha > .campo { flex: 1 1 9rem; min-width: 0; }
+.documentos-linha > .botao,
+.documentos-linha > .documentos-botoes { flex: 0 1 auto; }
+.documentos-linha > .documentos-botoes { align-self: flex-end; }
+.documentos-passo .cartao-topo-icone .cartao-titulos h3 { overflow-wrap: anywhere; }

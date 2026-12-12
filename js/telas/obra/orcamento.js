@@ -81,7 +81,7 @@ export function comoFoiCalculado(ref, o = {}) {
  * A folga para imprevistos (pesquisa com usuários, rodada 2: "ninguém me avisou dos imprevistos"). Só texto: a conta do
  * orçamento não muda.
  */
-export const TEXTO_DA_FOLGA = 'Deixe uma folga para imprevistos e frete: muita gente separa uns 10% a mais.';
+export const TEXTO_DA_FOLGA = 'Guarde uns 10% a mais para imprevistos e frete.';
 
 /**
  * A linha única que compara o total (com a referência do estado) com o preço de loja da obra inteira, no Resumo e na
@@ -107,12 +107,17 @@ export function linhaDaComparacaoDaLoja(ref, { exemplo = true } = {}) {
  * @param {ReturnType<typeof orcamentoComReferencia>} ref
  * @param {{uf?: string, exemplo?: boolean}} [o] exemplo: o preço de loja é o de exemplo
  */
-export function blocoDaReferenciaNoResumo(ref, { uf, exemplo = true } = {}) {
+export function blocoDaReferenciaNoResumo(ref, { uf, exemplo = true, explicacao = true } = {}) {
   const comReferencia = ref.etapasComReferencia > 0;
   if (!comReferencia && !ufValida(uf)) return '';
+  return html`${linhaDaComparacaoDaLoja(ref, { exemplo })}${explicacao ? explicacaoDaReferencia(ref, { uf }) : ''}`;
+}
+
+/** As frases curtas da fonte (no Resumo, dentro do "Saiba mais"; revisão 3, achado 10). */
+export function explicacaoDaReferencia(ref, { uf } = {}) {
+  if (!ref || (!(ref.etapasComReferencia > 0) && !ufValida(uf))) return '';
   const frases = Array.isArray(ref.explicacao.curtas) ? ref.explicacao.curtas : ref.explicacao.frases.slice(0, 1);
-  return html`${linhaDaComparacaoDaLoja(ref, { exemplo })}
-    <div data-explicacao-da-referencia>${frases.map((f) => html`<p class="mudo pequeno">${f}</p>`)}</div>`;
+  return html`<div data-explicacao-da-referencia>${frases.map((f) => html`<p class="mudo pequeno">${f}</p>`)}</div>`;
 }
 
 /**
@@ -193,6 +198,7 @@ export async function renderOrcamento(ctx, obraId) {
   const total = cartao({
     destaque: true,
     titulo: 'Orçamento da obra',
+    icone: 'calculadora',
     sub: doTotal.sub,
     selos: doTotal.selo,
     conteudo: html`
@@ -205,12 +211,12 @@ export async function renderOrcamento(ctx, obraId) {
       ${semNenhumPreco ? '' : html`<p class="mudo pequeno" data-folga-do-orcamento>${TEXTO_DA_FOLGA}</p>`}
       ${progresso({ valor: o.percentualConfirmado, rotulo: 'Estimado × confirmado', detalhe: `${o.percentualConfirmado}% confirmado` })}
       <div class="par-de-valores" data-estimado-confirmado>
-        <div data-parte-confirmada><p class="mudo">Confirmado</p><p class="forte dinheiro">${valor(o.confirmado)}</p>${selo('confirmado')}</div>
-        <div data-parte-estimada><p class="mudo">Estimado</p><p class="forte dinheiro">${valor(o.estimado)}</p>${selo('estimado')}</div>
+        <div data-parte-confirmada>${icone('certo', 'par-icone')}<p class="mudo">Confirmado</p><p class="forte dinheiro">${valor(o.confirmado)}</p>${selo('confirmado')}</div>
+        <div data-parte-estimada>${icone('calculadora', 'par-icone')}<p class="mudo">Estimado</p><p class="forte dinheiro">${valor(o.estimado)}</p>${selo('estimado')}</div>
       </div>
       ${noTotal ? '' : html`<div class="par-de-valores" data-material-e-mao-de-obra>
-        <div data-material><p class="mudo">Material</p><p class="forte dinheiro">${valor(o.material)}</p></div>
-        <div data-mao-de-obra><p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p></div>
+        <div data-material>${icone('sacoDeCimento', 'par-icone')}<p class="mudo">Material</p><p class="forte dinheiro">${valor(o.material)}</p></div>
+        <div data-mao-de-obra>${icone('colher', 'par-icone')}<p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p></div>
       </div>`}
       ${o.semPreco > 0 ? html`<div data-aviso-sem-preco>${nota({ tipo: 'alerta', texto: `${o.semPreco} ${o.semPreco === 1 ? 'item está' : 'itens estão'} sem preço de referência e ${o.semPreco === 1 ? 'ficou' : 'ficaram'} fora do total.` })}</div>` : ''}
       ${o.comPrecoInformado > 0 ? html`<p class="mudo pequeno">${o.comPrecoInformado} ${o.comPrecoInformado === 1 ? 'item tem' : 'itens têm'} preço informado por alguém da obra.</p>` : ''}
@@ -289,6 +295,7 @@ export async function renderOrcamento(ctx, obraId) {
     ${total}
     ${abas({ itens: [{ id: 'etapa', rotulo: 'Por etapa' }, { id: 'local', rotulo: 'Por local' }, { id: 'revisoes', rotulo: 'Revisões' }], ativa: aba, acao: 'aba' })}
     ${secao(aba === 'local' ? 'Por local' : (aba === 'revisoes' ? 'R00 e revisões aprovadas' : 'Por etapa'), corpo, ladoComDuvida(seloDasPartes, 'orcamento-previo', { rotulo: 'o orçamento' }))}
+    ${ctx.pode('pedirMaterial') || ctx.pode('registrarCompra') ? html`<div data-proximo-passo="compras">${botao({ rotulo: 'Ver compras', href: `#${rotaDaObra(obraId, 'compras')}`, icone: 'caminhao', largo: true })}</div>` : ''}
     ${botao({ rotulo: 'Ver planilha', href: `#${rotaDaObra(obraId, 'planilha')}`, icone: 'tabela', tipo: 'secundario', largo: true })}
     ${parteLigada('loja') ? botao({ rotulo: 'Comprar esta lista', href: `#loja-lista-${obraId}-orcamento`, icone: 'sacolaDeCompras', tipo: 'secundario', largo: true, dados: { 'comprar-esta-lista': 'orcamento' } }) : ''}
     ${podeDetalhar ? botao({ rotulo: 'Detalhar a obra', href: `#${rotaDaObra(obraId, 'detalhar')}`, icone: 'balaoPergunta', tipo: 'secundario', largo: true, dados: { 'entrada-detalhar': '' } }) : ''}

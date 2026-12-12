@@ -1,6 +1,7 @@
 // Cotações: a lista, a cotação (lojas, mensagens prontas, envio com o custo de cada botão, aviso de 2 horas,
 // propostas e o resumo com o menor preço) e o registro da proposta de uma loja, à mão ou simulado.
 
+import { figuraDoMaterial } from '../../figura-do-material.js';
 import * as dados from '../../dados.js';
 import * as tempo from '../../tempo.js';
 import * as sessao from '../../sessao.js';
@@ -110,7 +111,7 @@ function cartaoDaOferta(ctx, oferta, menor, cotacao, proposta) {
     conteudo: html`${linhaValor('Total', html`<span class="dinheiro" data-total>${dinheiro(oferta.total)}</span>`)}
       ${linhaValor('Frete', dinheiro(oferta.frete))}
       ${linhaValor('Prazo', oferta.prazoDias === null ? 'não informado' : (oferta.prazoDias === 1 ? '1 dia' : `${numero(oferta.prazoDias, 0)} dias`))}
-      <ul class="compras-linhas">${oferta.itens.map((i) => html`<li class="compras-linha"><span class="cresce">${textoDaLinha(linhas[i.indice])}</span><span class="dinheiro">${dinheiro(i.preco)} cada</span></li>`)}</ul>
+      <ul class="compras-linhas">${oferta.itens.map((i) => html`<li class="compras-linha">${figuraDoMaterial(linhas[i.indice])}<span class="cresce">${textoDaLinha(linhas[i.indice])}</span><span class="dinheiro">${dinheiro(i.preco)} cada</span></li>`)}</ul>
       ${proposta && proposta.respostaColada ? html`<details class="compras-mensagem-loja" data-resposta-colada><summary>Resposta da loja</summary><p class="compras-mensagem">${proposta.respostaColada}</p></details>` : ''}`,
     rodape: ctx.pode('registrarCompra') && !['cancelada'].includes(cotacao.situacao)
       ? botao({ rotulo: 'Comprei', href: `#${rota(ctx, 'comprei', oferta.proposta)}`, icone: 'caminhao', largo: true, tipo: ehMenor ? 'primario' : 'secundario' })
@@ -297,7 +298,7 @@ async function renderCotacao(ctx, _obra, cotacaoId) {
     titulo: `Cotação nº ${cotacao.numero}`,
     sub: `${pedidos.length === 1 ? '1 pedido' : `${pedidos.length} pedidos`}${pedidos.length ? ` · ${[...new Set(pedidos.map((p) => p.quemNome).filter(Boolean))].join(', ')}` : ''}`,
     selos: [etiquetaDaCotacao(cotacao.situacao), esperando ? etiqueta('aguardando o titular', 'alerta') : ''],
-    conteudo: html`<ul class="compras-linhas">${(cotacao.itens || []).map((l) => html`<li class="compras-linha"><span>${textoDaLinha(l)}</span></li>`)}</ul>`,
+    conteudo: html`<ul class="compras-linhas">${(cotacao.itens || []).map((l) => html`<li class="compras-linha">${figuraDoMaterial(l)}<span>${textoDaLinha(l)}</span></li>`)}</ul>`,
   })}
     ${alertas.length ? html`<div class="pilha-p" data-alertas>${alertas.map((a) => nota({ tipo: 'alerta', texto: a.texto }))}</div>` : ''}
     ${comFoto.ids.length ? html`<div data-fotos-da-cotacao="${comFoto.comFotos ? 'com-fotos' : 'salvar'}">${secao(comFoto.ids.length === 1 ? 'Foto do pedido' : 'Fotos do pedido', html`<div class="pilha-p">

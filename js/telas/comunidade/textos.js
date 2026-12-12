@@ -47,7 +47,7 @@ const DO_ARQUIVO_DE_TEXTOS = {
 
   // 3. Barra de baixo
   'barra.nome': 'Navegação do {espaco}',
-  'barra.inicio': 'Início',
+  'barra.inicio': 'Mural',
   'barra.procurar': 'Procurar',
   'barra.conversas': 'Conversas',
   'barra.perfil': 'Perfil',
@@ -104,7 +104,6 @@ const DO_ARQUIVO_DE_TEXTOS = {
   'entrar.sugestaoNao': 'Não',
   'entrar.regiaoTitulo': 'Ainda não abriu na sua cidade',
   'entrar.regiaoLinha': 'O {espaco} está abrindo aos poucos, cidade por cidade.',
-  'entrar.regiaoNoTeste': 'No teste, escolha uma cidade de {uf}.',
   'entrar.tenhoConvite': 'Tenho um convite',
   'entrar.codigo': 'Código do convite',
   'entrar.codigoPreenchido': 'É o código do convite que você abriu.',
@@ -191,6 +190,9 @@ const DO_ARQUIVO_DE_TEXTOS = {
   'inicio.filtro.so-humor': 'Só humor',
   'inicio.regiaoTambem': 'Mostrando também {cidade}/{uf}',
   'inicio.regiaoTambemVarias': 'Mostrando também',
+  'inicio.semNaCidade': 'Ainda não há publicações em {cidade}.',
+  'inicio.vejaExemplos': 'Veja exemplos de outras cidades.',
+  'inicio.vejaOutras': 'Veja as de outras cidades.',
   'inicio.fim': 'Você viu tudo de hoje por aqui.',
   'inicio.fimProcurar': 'Procurar',
   'inicio.fimDeNovo': 'Ver de novo do começo',
