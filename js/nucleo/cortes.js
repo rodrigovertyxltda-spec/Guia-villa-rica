@@ -145,8 +145,19 @@ export function corte(modelo, def) {
   }
   // o telhado e a estrutura metálica além do plano (recortados no plano)
   const recortadas = (faces) => faces.map((face) => ({ ...face, pontos: recortarPoligono(face.pontos, perp, c, 'menos') })).filter((face) => face.pontos.length >= 3);
+  // a churrasqueira e o fogão a lenha além do plano (ou cortados por ele), quando nenhuma parede fica na frente
+  const facesDosFogos = modelo.facesDosFogos || [];
+  const paredesNaFrente = (r) => pavimentos[0] && (pavimentos[0].paredes || []).some((p) => {
+    if (!p) return false;
+    const [a, b] = faixa(p, perp);
+    const [pa, pb] = faixa(p, vista.ao);
+    const [ra, rb] = faixa(r, vista.ao);
+    return a >= faixa(r, perp)[1] - 0.5 && b <= c + 0.5 && pb > ra + 1 && pa < rb - 1;
+  });
+  const fogosVistos = facesDosFogos.filter((fc) => fc.camada !== 'cobertura' && fc.caixa && (cruza(fc.caixa) || alem(fc.caixa)) && !paredesNaFrente(fc.caixa));
+  for (const face of facesNaVista(recortadas(fogosVistos), vista)) area(d, face.pts, 'fundoParede');
   for (const face of facesNaVista(recortadas(modelo.metal), vista)) area(d, face.pts, 'fundoParede');
-  for (const face of facesNaVista(recortadas(modelo.facesDoTelhado), vista)) {
+  for (const face of facesNaVista(recortadas([...modelo.facesDoTelhado, ...facesDosFogos.filter((fc) => fc.camada === 'cobertura')]), vista)) {
     const { estilo } = estiloDaFace(face);
     area(d, face.pts, estilo === 'telha' ? 'fundoTelha' : 'fundoParede');
   }

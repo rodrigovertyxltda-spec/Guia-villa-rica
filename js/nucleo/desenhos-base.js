@@ -62,6 +62,7 @@ export const ESTILOS_DO_DESENHO = Object.freeze({
   casa: Object.freeze({ preenche: '#d8d2c6', traco: '#1d2130', largura: 1.4 }),
   etiqueta: Object.freeze({ preenche: '#ffffff', traco: '#1d2130', largura: 0.8 }),
   movel: Object.freeze({ preenche: '#ffffff', traco: '#5d6373', largura: 0.7 }),
+  fogo: Object.freeze({ preenche: '#f1dccb', traco: '#1d2130', largura: 1.1 }),
   cabecalho: Object.freeze({ preenche: '#eceae4', traco: '#1d2130', largura: 0.8 }),
   // textos
   texto: Object.freeze({ cor: '#1d2130' }),
@@ -379,9 +380,13 @@ export function modeloDoEstudo({ opcao, cena = null, tipo = '', nomeDaObra = '' 
   const facesDe = (p) => p.faces.map((f) => ({
     pontos: f.pontos.map((q) => q.map(Number)), normal: normalDaFace(f), tipo: f.tipo || p.tipo, material: f.material || p.material,
     peca: p.tipo, bloco: p.faces.every((g) => g.lado !== 'n'), caixa: p.caixa, ordem: (ordem += 1),
+    ...(p.fogo ? { fogo: p.fogo, camada: p.camada } : {}),
   }));
   const pecas = temCena ? cena.pecas : [];
-  const cobertura = pecas.filter((p) => p.camada === 'cobertura');
+  // a churrasqueira e o fogão a lenha (peças com `fogo`): a chaminé acima do telhado é da camada cobertura no 3D, mas
+  // não é telhado (não entra na cumeeira, na planta de cobertura nem na área do telhado)
+  const pecasDosFogos = pecas.filter((p) => p.fogo);
+  const cobertura = pecas.filter((p) => p.camada === 'cobertura' && !p.fogo);
   const facesDoTelhado = cobertura.flatMap(facesDe);
   const ehGalpao = tipo === 'galpao' || (temCena && cena.tipo === 'galpao');
   // a estrutura metálica do galpão aparece na fachada e no corte (é ela que fica à vista acima do fechamento)
@@ -418,6 +423,9 @@ export function modeloDoEstudo({ opcao, cena = null, tipo = '', nomeDaObra = '' 
     estrutura: temCena && cena.estrutura ? cena.estrutura : null,
     lote: temCena && cena.lote ? cena.lote : null,
     presumidos: temCena && Array.isArray(cena.presumidos) ? cena.presumidos : [],
+    fogos: temCena && Array.isArray(cena.fogos) ? cena.fogos : [],
+    pecasDosFogos,
+    facesDosFogos: pecasDosFogos.flatMap(facesDe),
     topoDasParedes,
     cumeeira: Math.round(cumeeira),
     caixaDoTelhado,

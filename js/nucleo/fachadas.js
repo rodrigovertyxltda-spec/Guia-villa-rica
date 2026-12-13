@@ -62,6 +62,37 @@ export function desenharVao(d, v, tipo, o = {}) {
 }
 
 /**
+ * As faces da chaminé (churrasqueira e fogão a lenha) para uma vista de fora: `acima`, o trecho acima do telhado
+ * (vai junto com as faces do telhado); `porFora`, o trecho que sobe por fora da parede, quando quem olha o vê (fora
+ * do contorno da casa na largura do desenho ou na frente da parede do lado de quem olha).
+ * @param {object} modelo modeloDoEstudo
+ * @param {object} vista vistaDoLado
+ */
+export function facesDaChamineNaVista(modelo, vista) {
+  const faces = modelo.facesDosFogos || [];
+  const acima = faces.filter((fc) => fc.camada === 'cobertura');
+  const { W, L } = modelo;
+  const porFora = [];
+  const pecas = new Map();
+  for (const fc of faces) {
+    if (fc.camada === 'cobertura' || !fc.caixa) continue;
+    const c = fc.caixa;
+    const fora = c.x2 <= 0.5 || c.x1 >= W - 0.5 || c.y2 <= 0.5 || c.y1 >= L - 0.5;
+    if (!fora) continue;
+    const ha = vista.h(c.x1, c.y1);
+    const hb = vista.h(c.x2, c.y2);
+    const foraDaLargura = Math.max(ha, hb) <= 0.5 || Math.min(ha, hb) >= vista.largura - 0.5;
+    const naFrente = vista.lado === 'frente' ? c.y1 >= L - 0.5 : vista.lado === 'fundo' ? c.y2 <= 0.5
+      : vista.lado === 'direita' ? c.x1 >= W - 0.5 : c.x2 <= 0.5;
+    if (!foraDaLargura && !naFrente) continue;
+    if (!pecas.has(fc.caixa)) pecas.set(fc.caixa, []);
+    pecas.get(fc.caixa).push(fc);
+  }
+  for (const lista of pecas.values()) porFora.push(...facesNaVista(lista, vista));
+  return { porFora, acima };
+}
+
+/**
  * A fachada de um lado.
  * @param {object} modelo modeloDoEstudo
  * @param {'frente'|'fundo'|'esquerda'|'direita'} lado
@@ -103,8 +134,16 @@ export function fachada(modelo, lado) {
     for (const v of vaos) desenharVao(d, v, v.tipo, { codigo: v.codigo });
   }
 
-  // o telhado: as faces do 3D que olham para cá, da mais longe para a mais perto
-  for (const face of facesNaVista(modelo.facesDoTelhado, vista)) {
+  // a chaminé que sobe por fora da parede (sobrado): aparece quando não fica escondida atrás da casa
+  const { porFora, acima } = facesDaChamineNaVista(modelo, vista);
+  for (const face of porFora) {
+    const { estilo, cor } = estiloDaFace(face);
+    area(d, face.pts, estilo, cor ? { cor } : {});
+  }
+
+  // o telhado: as faces do 3D que olham para cá, da mais longe para a mais perto (com a chaminé acima do telhado
+  // junto: a que fica atrás da cumeeira some atrás da telha)
+  for (const face of facesNaVista([...modelo.facesDoTelhado, ...acima], vista)) {
     const { estilo, cor } = estiloDaFace(face);
     area(d, face.pts, estilo, cor ? { cor } : {});
   }
@@ -135,6 +174,14 @@ export function fachada(modelo, lado) {
   for (const pav of modelo.pavimentos.slice(1)) marcaDeNivel(d, xn, -pav.z0, textoDoNivel(pav.z0), { nome: `piso ${abreviarNome(pav.nome).toLowerCase()}` });
   marcaDeNivel(d, xn, -modelo.topoDasParedes, textoDoNivel(modelo.topoDasParedes), { nome: 'topo das paredes' });
   if (topo > modelo.topoDasParedes + 30) marcaDeNivel(d, xn, -topo, textoDoNivel(topo), { nome: modelo.telhado && modelo.telhado.forma === 'laje-plana' ? 'platibanda' : 'cumeeira' });
+  const topoDaChamine = Math.max(0, ...acima.flatMap((fc) => fc.pontos.map((q) => q[2])));
+  if (topoDaChamine > topo + 20) {
+    // a marca ao lado da chaminé mais alta (à esquerda ela encostava na da cumeeira)
+    const alta = acima.filter((fc) => fc.pontos.some((q) => q[2] >= topoDaChamine - 0.5));
+    const hDaChamine = Math.max(...alta.flatMap((fc) => fc.pontos.map(([x, y]) => vista.h(x, y))));
+    marcaDeNivel(d, hDaChamine + 1.8 * f, -topoDaChamine, textoDoNivel(Math.round(topoDaChamine)), { nome: 'chaminé', lado: 'direita' });
+    d.notas.push('Chaminé: 60 cm acima do telhado em volta dela e pelo menos 30 cm acima da cumeeira, como no 3D.');
+  }
 
   texto(d, Wv / 2, yChao + 5.2 * f, info.nome.toUpperCase(), { tam: f * 1.05, peso: 700 });
   d.notas.push('Medidas em metros; níveis a partir do piso pronto do térreo.');

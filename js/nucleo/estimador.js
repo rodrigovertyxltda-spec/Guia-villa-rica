@@ -68,6 +68,8 @@ import { fatorDoAcoDoGalpao } from './estrutura-sugerida.js';
  * @property {number} [minimo]
  * @property {number} [maximo]
  * @property {boolean} [opcional] fica vazio quando a pessoa não diz (sem valor inicial); no sim-não, fica de fora
+ * @property {string} [padraoDe] sim-não sem resposta vale o que a pessoa disse deste outro campo (a churrasqueira da
+ *   casa segue a área gourmet)
  * @property {string} [grupo] 'comodos': cômodo que a casa pode ter (a tela pode mostrar junto)
  */
 
@@ -429,7 +431,7 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
       construcao: { largura: 'construcaoLargura', comprimento: 'construcaoComprimento', area: 'area' },
       parSozinho: 'perguntar',
     },
-    partes: ['suites', 'lavabos', 'vagas', 'varanda', 'escritorio', 'closet', 'despensa', 'gourmet', 'circulacao'],
+    partes: ['suites', 'lavabos', 'vagas', 'varanda', 'escritorio', 'closet', 'despensa', 'gourmet', 'churrasqueira', 'fogaoLenha', 'circulacao'],
   },
   {
     tipo: 'sobrado',
@@ -446,7 +448,7 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
       construcao: { largura: 'construcaoLargura', comprimento: 'construcaoComprimento', area: 'area', andares: 'pavimentos' },
       parSozinho: 'perguntar',
     },
-    partes: ['suites', 'lavabos', 'vagas', 'varanda', 'escritorio', 'closet', 'despensa', 'gourmet', 'circulacao'],
+    partes: ['suites', 'lavabos', 'vagas', 'varanda', 'escritorio', 'closet', 'despensa', 'gourmet', 'churrasqueira', 'fogaoLenha', 'circulacao'],
   },
   {
     tipo: 'reforma-banheiro',
@@ -588,7 +590,7 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
   {
     tipo: 'area-gourmet',
     nome: 'Área gourmet',
-    palavras: ['area gourmet', 'espaco gourmet', 'varanda gourmet', 'churrasqueira', 'quiosque'],
+    palavras: ['area gourmet', 'espaco gourmet', 'varanda gourmet', 'churrasqueira', 'quiosque', 'fogao a lenha', 'fogao de lenha', 'forno a lenha'],
     obrigatorios: ['area'],
     metrosSoltos: 'area',
     perguntas: [{ campo: 'area', texto: 'Qual é a área coberta da área gourmet, em m²?' }],
@@ -597,7 +599,7 @@ export const RESUMO_DOS_TIPOS = Object.freeze([
       construcao: { largura: 'construcaoLargura', comprimento: 'construcaoComprimento', area: 'area' },
       parSozinho: 'construcao',
     },
-    partes: ['churrasqueira', 'bancada'],
+    partes: ['churrasqueira', 'fogaoLenha', 'forno', 'bancada'],
   },
   {
     tipo: 'garagem',
@@ -1578,7 +1580,14 @@ function encaixarMedidas(medidas, { entendido, areasLidas, pares, lados, respost
  * gourmet" é a área gourmet, não a varanda. `valor`: o que a parte vale quando a palavra aparece.
  */
 const PARTES_DA_FRASE = Object.freeze([
+  // "sem churrasqueira" antes da área gourmet: a palavra "churrasqueira" sozinha liga a área gourmet da casa
+  { campo: 'churrasqueira', padrao: /\bsem\s+churrasqueiras?\b/, valor: false },
   { campo: 'gourmet', padrao: /\b(?:area|espaco|varanda)\s+gourmet\b(?:\s+com\s+churrasqueiras?)?|\bchurrasqueiras?\b/, valor: true },
+  // fogão a lenha e forno a lenha (casa, sobrado e área gourmet; pedido do dono, 13/12/2026)
+  { campo: 'fogaoLenha', padrao: /\bsem\s+fog(?:ao|oes)\s+(?:a|de)\s+lenha\b/, valor: false },
+  { campo: 'fogaoLenha', padrao: /\b(?:com\s+)?fog(?:ao|oes)\s+(?:a|de)\s+lenha\b|\bfog(?:ao|oes)\s+caipiras?\b/, valor: true },
+  { campo: 'forno', padrao: /\bsem\s+forno(?:s|inho)?\s+(?:a|de)\s+(?:lenha|pizza|barro)\b/, valor: false },
+  { campo: 'forno', padrao: /\b(?:com\s+)?forno(?:s|inho)?\s+(?:a|de)\s+(?:lenha|pizza|barro)\b/, valor: true },
   { campo: 'varanda', padrao: /\b(?:varandas?|alpendres?|sacadas?)\b/, valor: true },
   { campo: 'escritorio', padrao: /\b(?:escritorios?|home office)\b/, valor: true },
   { campo: 'closet', padrao: /\bclosets?\b/, valor: true },
@@ -1699,6 +1708,10 @@ function lerPartes(partes, { resumo, entendido, tirar, descartar, suitesLidas, l
       entendido[campo] = valor;
     })) descartar(new RegExp(padrao.source, 'g'));
   }
+  // "quero um fogão a lenha", "forno a lenha": na área gourmet (que já vem com a churrasqueira), quem pede só o fogão
+  // ou o forno não pediu a churrasqueira
+  if (resumo?.tipo === 'area-gourmet' && partes.has('churrasqueira') && entendido.churrasqueira === undefined
+    && (entendido.fogaoLenha === true || entendido.forno === true)) entendido.churrasqueira = false;
 }
 
 function nomeSugerido(resumo, p) {
@@ -2299,6 +2312,13 @@ export function completar(parametros, modelo) {
     const nome = campo.campo;
     if (campo.tipo === 'sim-nao') {
       if (informado[nome] === undefined) {
+        // "padraoDe": sem resposta, vale o que a pessoa disse do outro campo (a churrasqueira da casa segue a área
+        // gourmet: a obra antiga, de antes do campo, continua com a churrasqueira que já tinha)
+        if (typeof campo.padraoDe === 'string' && typeof informado[campo.padraoDe] === 'boolean') {
+          saida[nome] = informado[campo.padraoDe];
+          presumido.push(nome);
+          continue;
+        }
         // parte opcional (cômodo da casa) que ninguém citou: fica de fora, como se não existisse
         if (campo.opcional === true && campo.padrao === undefined) continue;
         saida[nome] = Boolean(campo.padrao);

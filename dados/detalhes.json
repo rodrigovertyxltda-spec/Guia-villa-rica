@@ -6908,6 +6908,72 @@
           ]
         },
         {
+          "id": "gourmet-fogao-lenha",
+          "texto": "Vai ter fogão a lenha?",
+          "porque": "O fogão a lenha é outra peça de alvenaria, com chapa de ferro e chaminé própria.",
+          "padrao": {
+            "economico": "nao",
+            "medio": "nao",
+            "alto": "nao"
+          },
+          "opcoes": [
+            {
+              "id": "nao",
+              "rotulo": "Não",
+              "base": true,
+              "oQueE": "A área fica só com o que você já escolheu (churrasqueira, bancada e pia).",
+              "pros": [
+                "Mais barato"
+              ],
+              "contras": [
+                "Sem o fogão de alvenaria"
+              ],
+              "comum": {
+                "texto": "A maioria das áreas gourmet.",
+                "padroes": [
+                  "economico",
+                  "medio",
+                  "alto"
+                ]
+              },
+              "efeitos": [
+                {
+                  "tipo": "campo",
+                  "campo": "fogaoLenha",
+                  "valor": false
+                }
+              ]
+            },
+            {
+              "id": "sim",
+              "rotulo": "Sim, fogão a lenha de alvenaria",
+              "oQueE": "Fogão de tijolo com chapa de ferro em cima, fornalha na frente e chaminé que passa pelo telhado. Fica encostado numa parede de fora, longe de madeira.",
+              "pros": [
+                "Cozinha e aquece a área",
+                "Comida de fogão a lenha"
+              ],
+              "contras": [
+                "Pede chaminé própria e lenha seca",
+                "Soma tijolo, chapa e dias de pedreiro"
+              ],
+              "comum": {
+                "texto": "Casa de campo, sítio e área gourmet de padrão médio e alto.",
+                "padroes": [
+                  "medio",
+                  "alto"
+                ]
+              },
+              "efeitos": [
+                {
+                  "tipo": "campo",
+                  "campo": "fogaoLenha",
+                  "valor": true
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "gourmet-bancada",
           "texto": "Como vai ser a bancada?",
           "porque": "Bancada de pedra é cara por metro: tamanho e material pesam no preço.",
@@ -21161,6 +21227,7 @@
         "tipo": "area-gourmet",
         "perguntas": [
           "gourmet-churrasqueira",
+          "gourmet-fogao-lenha",
           "gourmet-bancada",
           "gourmet-telhado",
           "gourmet-piso",
@@ -21169,19 +21236,6 @@
           "gourmet-lavabo"
         ],
         "aMais": [
-          {
-            "id": "gourmet-fogao-lenha",
-            "texto": "Vai ter fogão a lenha?",
-            "oQueE": "Fogão de alvenaria com chapa de ferro e chaminé, comum em casa de campo. Ocupa bancada e pede chaminé própria.",
-            "efeitos": [
-              {
-                "tipo": "pendente",
-                "falta": "fogao-lenha",
-                "semPreco": true,
-                "peca": "o fogão a lenha"
-              }
-            ]
-          },
           {
             "id": "gourmet-coifa",
             "texto": "Vai ter coifa ou exaustor?",
@@ -23395,92 +23449,6 @@
       "codigosNovos": [
         "mourao-concreto",
         "mourao-concreto-reforcado"
-      ]
-    },
-    {
-      "id": "fogao-lenha",
-      "tipo": "composicao",
-      "oQue": "Fogão a lenha de alvenaria, na área gourmet (sem preço hoje).",
-      "composicoes": {
-        "fogao-lenha": {
-          "nome": "Fogão a lenha de alvenaria",
-          "disciplina": "arquitetura",
-          "unidade": "un",
-          "oQueMedir": "quantidade de fogões",
-          "cobreInstalacoes": false,
-          "estrutural": false,
-          "fase": 85,
-          "diasPorUnidade": 4,
-          "insumos": [
-            {
-              "codigo": "tijolo-macico",
-              "descricao": "Tijolo maciço",
-              "unidade": "un",
-              "categoria": "material",
-              "porUnidade": 300
-            },
-            {
-              "codigo": "tijolo-refratario",
-              "descricao": "Tijolo refratário",
-              "unidade": "un",
-              "categoria": "material",
-              "porUnidade": 60
-            },
-            {
-              "codigo": "chapa-fogao",
-              "descricao": "Chapa de ferro de fogão a lenha",
-              "unidade": "un",
-              "categoria": "material",
-              "porUnidade": 1
-            },
-            {
-              "codigo": "tubo-chamine",
-              "descricao": "Tubo de chaminé",
-              "unidade": "m",
-              "categoria": "material",
-              "porUnidade": 3
-            },
-            {
-              "codigo": "argamassa-refrataria",
-              "descricao": "Argamassa refratária (saco de 25 kg)",
-              "unidade": "saco",
-              "categoria": "material",
-              "porUnidade": 2
-            },
-            {
-              "codigo": "cimento",
-              "descricao": "Cimento (saco de 50 kg)",
-              "unidade": "saco",
-              "categoria": "material",
-              "porUnidade": 2
-            },
-            {
-              "codigo": "areia",
-              "descricao": "Areia média",
-              "unidade": "m³",
-              "categoria": "material",
-              "porUnidade": 0.2
-            },
-            {
-              "codigo": "mo-pedreiro",
-              "descricao": "Pedreiro",
-              "unidade": "dia",
-              "categoria": "mao-de-obra",
-              "porUnidade": 3
-            },
-            {
-              "codigo": "mo-servente",
-              "descricao": "Servente",
-              "unidade": "dia",
-              "categoria": "mao-de-obra",
-              "porUnidade": 3
-            }
-          ]
-        }
-      },
-      "codigosNovos": [
-        "chapa-fogao",
-        "tubo-chamine"
       ]
     },
     {

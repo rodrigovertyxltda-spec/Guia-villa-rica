@@ -35,6 +35,7 @@ import {
   AVISO_DA_PLANTA, plantaSeAplica, entradaDaObra, gerarPlantas, metros, textoDaArea, assinaturaDaOpcao,
 } from '../../nucleo/planta.js';
 import { svgDaPlanta, desenhoDaPorta, linhasDaEscada, pontosARever } from '../../nucleo/planta-svg.js';
+import { FOGOS, fogosDaObra } from '../../nucleo/churrasqueira-fogao.js';
 import { dxfDaPlanta } from '../../nucleo/dxf.js';
 import { carregarJsPdf, faixaDoPdf } from '../../pdf.js';
 import { ASSINATURA } from '../../marca.js';
@@ -706,7 +707,7 @@ export function dxfDoAndar(opcao, indice, o = {}) {
 export async function pngDoAndar(opcao, indice, o = {}) {
   const pav = opcao.pavimentos[indice] || opcao.pavimentos[0];
   const svg = svgDaPlanta(opcao, {
-    nivel: 'arquitetonica', pavimento: indice, titulo: o.titulo || 'Planta baixa', data: o.data || '', escalaTexto: 'sem escala (imagem)', aviso: AVISO_DA_PLANTA, tema: 'claro',
+    nivel: 'arquitetonica', pavimento: indice, titulo: o.titulo || 'Planta baixa', data: o.data || '', escalaTexto: 'sem escala (imagem)', aviso: AVISO_DA_PLANTA, tema: 'claro', fogos: o.fogos,
   });
   const { largura, altura } = tamanhoDoPng(svg);
   const endereco = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -809,10 +810,17 @@ function linhaDoLido(estado) {
   return html`<div class="planta-lido" data-planta-lido="regras">${l.aviso ? html`<p class="mudo pequeno">${l.aviso}</p>` : ''}${l.chaves.length ? '' : html`<p class="mudo pequeno">${TEXTOS_DA_PLANTA.nadaEntendido}</p>`}<p class="mudo pequeno" data-planta-regras>${TEXTOS_DA_PLANTA.regras}</p></div>`;
 }
 
-function miniaturas(opcao, tema) {
+/** A linha "CH: churrasqueira · FL: fogão a lenha" embaixo do desenho (só quando a obra tem alguma das duas). */
+function legendaDosFogosNaTela(fogos) {
+  const lista = (fogos || []).filter((id) => Object.hasOwn(FOGOS, id));
+  if (!lista.length) return '';
+  return html`<p class="mudo pequeno" data-legenda-dos-fogos>${lista.map((id) => `${FOGOS[id].sigla}: ${FOGOS[id].nome.toLowerCase()}`).join(' · ')}</p>`;
+}
+
+function miniaturas(opcao, tema, fogos) {
   const pavs = opcao.pavimentos || [];
   return html`<div class="planta-miniaturas${pavs.length > 1 ? ' planta-miniaturas-andares' : ''}">${pavs.map((p, i) => html`<figure class="planta-miniatura" data-andar="${i}">
-    ${cru(svgDaPlanta(opcao, { nivel: 'estudo', pavimento: i, tema }))}
+    ${cru(svgDaPlanta(opcao, { nivel: 'estudo', pavimento: i, tema, fogos }))}
     ${pavs.length > 1 ? html`<figcaption class="mudo pequeno">${p.nome}</figcaption>` : ''}
   </figure>`)}</div>`;
 }
@@ -825,7 +833,8 @@ function cartaoDaOpcao(opcao, o) {
       <div><h3 class="planta-opcao-titulo">Opção ${opcao.id}</h3><p class="forte planta-opcao-nome" data-nome-da-opcao>${opcao.nome}</p></div>
       ${escolhida ? html`<span data-escolhida>${etiqueta('Escolhida', 'ok')}</span>` : ''}
     </header>
-    ${miniaturas(opcao, o.tema)}
+    ${miniaturas(opcao, o.tema, o.fogos)}
+    ${legendaDosFogosNaTela(o.fogos)}
     <p class="pequeno" data-area-da-opcao>Área construída: <strong>${textoDaArea(q.areaConstruida)}</strong> · útil ${textoDaArea(q.areaUtil)}</p>
     ${(opcao.avisos || []).length ? html`<ul class="planta-avisos pequeno mudo" data-avisos-da-opcao>${opcao.avisos.map((a) => html`<li>${a}</li>`)}</ul>` : ''}
     ${o.podeEscolher && !escolhida ? botao({ rotulo: 'Usar esta', acao: 'planta-usar', tipo: 'secundario', icone: 'certo', largo: true, dados: { escolher: opcao.id } }) : ''}
@@ -908,7 +917,7 @@ function blocoDosArquivos(opcao, prontoDe) {
 function visor(opcao, andar, o) {
   const pavs = opcao.pavimentos || [];
   const svg = svgDaPlanta(opcao, {
-    nivel: 'arquitetonica', pavimento: andar, titulo: o.titulo, data: o.data, aviso: AVISO_DA_PLANTA, tema: o.tema,
+    nivel: 'arquitetonica', pavimento: andar, titulo: o.titulo, data: o.data, aviso: AVISO_DA_PLANTA, tema: o.tema, fogos: o.fogos,
   });
   return html`<div class="planta-completa" data-planta-completa>
     ${pavs.length > 1 ? html`<div data-planta-andares>${abas({ itens: pavs.map((p, i) => ({ id: String(i), rotulo: p.nome })), ativa: String(andar), acao: 'aba' })}</div>` : ''}
@@ -920,6 +929,7 @@ function visor(opcao, andar, o) {
       ${botaoIcone({ rotulo: 'Aproximar', icone: 'mais', acao: 'aproximar' })}
       ${botao({ rotulo: 'Ajustar à tela', acao: 'ajustar', tipo: 'secundario' })}
     </div>
+    ${legendaDosFogosNaTela(o.fogos)}
     <p class="mudo pequeno">Dois dedos aproximam; um dedo arrasta o desenho.</p>
   </div>`;
 }
@@ -1142,6 +1152,7 @@ export async function renderPlanta(ctx, obraId) {
     permissoes.tabelaDeTijolos().catch(() => null),
   ]);
   const entrada = entradaParaPlanta(obra, modelo, locais);
+  const fogos = fogosDaObra(tipoDaObra(obra), obra.parametros);
   if (!temMedidas(entrada)) {
     telaSemMedidas(ctx, obraId, podeMudar);
     ligarAcoesDasMedidas(ctx, obraId);
@@ -1172,7 +1183,7 @@ export async function renderPlanta(ctx, obraId) {
   if (escolhida && estado.andar >= escolhida.pavimentos.length) estado.andar = 0;
 
   const opcoesDeAgora = () => gerar(entrada, estado.preferencias);
-  const oDasOpcoes = () => ({ obraId, tema, podeEscolher: podeMudar, escolhida: guardada && !mudaram ? guardada.opcao.assinatura : null });
+  const oDasOpcoes = () => ({ obraId, tema, fogos, podeEscolher: podeMudar, escolhida: guardada && !mudaram ? guardada.opcao.assinatura : null });
 
   const estudo = html`<div class="pilha-p" data-planta-estudo>
     ${mudaram ? html`<div data-medidas-mudaram>${nota({ tipo: 'alerta', texto: TEXTOS_DA_PLANTA.medidasMudaram })}</div>` : ''}
@@ -1193,7 +1204,7 @@ export async function renderPlanta(ctx, obraId) {
   if (liberada && escolhida) {
     completa = html`<div class="pilha-p" data-planta-liberada>
       <p class="forte">Opção ${escolhida.id}: ${escolhida.nome}</p>
-      ${visor(escolhida, estado.andar, { titulo, data: hoje, tema })}
+      ${visor(escolhida, estado.andar, { titulo, data: hoje, tema, fogos })}
       ${secao('Quadro de áreas', quadroDeAreas(escolhida))}
       ${gere ? secao('Arquivos', blocoDosArquivos(escolhida, (chave) => estado.prontos[`${escolhida.assinatura}|${chave}`])) : ''}
       ${secao('Desenhos do estudo', blocoDosDesenhosNaPlanta(obraId))}
@@ -1242,7 +1253,7 @@ export async function renderPlanta(ctx, obraId) {
   const fazerArquivo = async (chave) => {
     const [tipo, n] = chave.split('-');
     const andar = Number(n) || 0;
-    const o = { titulo, data: hoje, dia: tempo.diaLocal(), quando: dataHoraNaTela(tempo.agora()), antesDoProjeto: Boolean(projeto), simulado: sessao.emVerComo() };
+    const o = { titulo, data: hoje, dia: tempo.diaLocal(), quando: dataHoraNaTela(tempo.agora()), antesDoProjeto: Boolean(projeto), simulado: sessao.emVerComo(), fogos };
     if (tipo === 'pdf') return pdfDaPlanta(escolhida, { ...o, titulo: 'Planta baixa' }); // o carimbo do PDF já tem a linha do "antes do projeto"
     if (tipo === 'dxf') return dxfDoAndar(escolhida, andar, o);
     return pngDoAndar(escolhida, andar, o);

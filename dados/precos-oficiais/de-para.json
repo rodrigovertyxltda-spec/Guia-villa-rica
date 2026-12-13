@@ -441,6 +441,11 @@
       "semEquivalente": true,
       "motivo": "A referência não tem forno a lenha."
     },
+    "fogao-lenha": {
+      "unidade": "un",
+      "semEquivalente": true,
+      "motivo": "A referência não tem fogão a lenha."
+    },
     "ducha-externa": {
       "unidade": "un",
       "semEquivalente": true,

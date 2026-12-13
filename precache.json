@@ -1,5 +1,5 @@
 {
-  "versao": "469023dd016a",
+  "versao": "6cda2d35326d",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -59,6 +59,7 @@
     "js/nucleo/assistente-pedido.js",
     "js/nucleo/assistente-validar.js",
     "js/nucleo/calculadora.js",
+    "js/nucleo/churrasqueira-fogao.js",
     "js/nucleo/cofre.js",
     "js/nucleo/colecoes-da-nuvem.js",
     "js/nucleo/comandos.js",

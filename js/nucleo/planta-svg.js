@@ -12,6 +12,7 @@
 // e cada elemento tem uma classe (planta-...) para a tela trocar a cor pelo CSS se quiser.
 
 import { AVISO_DA_PLANTA, REFERENCIAS, espelharOpcao, metros, textoDaArea } from './planta.js';
+import { caixaNoFogo, pontoNoFogo, posicionarFogos, simboloDoFogo } from './churrasqueira-fogao.js';
 
 /** Cores de cada tema (claro e escuro seguem as do app; impressão é preto no branco). */
 export const TEMAS_DA_PLANTA = Object.freeze({
@@ -272,6 +273,51 @@ function cadeia(pontos) {
 }
 
 /**
+ * Os símbolos da churrasqueira e do fogão a lenha (vista de cima) em SVG: o corpo de alvenaria, o miolo (braseiro ou
+ * chapa), a chaminé com o "X" e a sigla (CH, FL). Serve à planta da tela e aos desenhos do estudo.
+ * @param {object[]} postos peças de posicionarFogos
+ * @param {{linha: string, texto: string, papel: string, fina: string}} cores
+ * @param {number} fino espessura da linha fina
+ * @param {number} f tamanho da letra
+ */
+export function svgDosFogos(postos, cores, fino, f) {
+  let s = '';
+  for (const fogo of postos || []) {
+    let g = '';
+    for (const p of simboloDoFogo(fogo)) {
+      const traco = p.estilo === 'fina' ? fino : p.estilo === 'miolo' ? fino * 1.2 : fino * 1.8;
+      if (p.forma === 'retangulo') {
+        g += el('rect', {
+          x: p.x1, y: p.y1, width: p.x2 - p.x1, height: p.y2 - p.y1,
+          fill: p.estilo === 'corpo' || p.estilo === 'chamine' ? cores.papel : 'none', stroke: cores.linha, 'stroke-width': traco,
+        });
+      } else if (p.forma === 'circulo') {
+        g += el('circle', { cx: p.x, cy: p.y, r: p.r, fill: p.estilo === 'chamine' ? cores.papel : 'none', stroke: cores.linha, 'stroke-width': traco });
+      } else if (p.forma === 'linha') {
+        const [[x1, y1], [x2, y2]] = p.pontos;
+        g += el('line', { x1, y1, x2, y2, stroke: p.estilo === 'fina' ? cores.fina : cores.linha, 'stroke-width': traco });
+      } else if (p.forma === 'texto') {
+        // a sigla logo na frente da peça: na parede de lado, o texto (deitado) precisa de meia largura de folga
+        const tam = Math.max(10, f * 0.75);
+        const folga = fogo.eixo === 'y' ? 0.62 * tam * String(p.texto).length * 0.5 + 6 : tam * 0.6 + 4;
+        const [tx, ty] = pontoNoFogo(fogo, fogo.largura / 2, fogo.fundo + folga);
+        g += texto(tx, ty, p.texto, { tamanho: tam, cor: cores.texto, classe: 'planta-fogo-sigla', peso: 700 });
+      }
+    }
+    s += el('g', { class: `planta-fogo planta-fogo-${fogo.tipo}`, 'data-fogo': fogo.tipo }, g);
+  }
+  return s;
+}
+
+/** A área que a peça ocupa (com a sigla), no formato dos giros de porta, para o nome do cômodo sair de cima. */
+function areaDoFogo(fogo) {
+  const c = caixaNoFogo(fogo, 0, fogo.largura, 0, fogo.fundo + 40);
+  const hx = (c.x1 + c.x2) / 2;
+  const hy = (c.y1 + c.y2) / 2;
+  return { ...c, hx, hy, r: Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / 2 + 1 };
+}
+
+/**
  * A planta de um pavimento em SVG.
  * @param {object} opcao uma opção de gerarPlantas
  * @param {{nivel?: 'estudo'|'arquitetonica', pavimento?: number|string, titulo?: string, data?: string,
@@ -293,9 +339,19 @@ export function svgDaPlanta(opcao, opcoes = {}) {
   const f = Math.max(12, Math.min(48, Math.round(Math.max(W, L) / 38)));
   const fino = Math.max(1, f / 12);
   const aviso = typeof o.aviso === 'string' && o.aviso.trim() ? o.aviso : AVISO_DA_PLANTA;
-  const ml = arq ? 6 * f : 2 * f;
-  const mt = arq ? 6 * f : 2 * f;
-  const mr = 2 * f;
+  // churrasqueira e fogão a lenha: postos na opção já espelhada, só no térreo; a chaminé que sobe por fora da parede
+  // pode passar do contorno, e a margem cresce para ela caber
+  const fogos = indice === 0 && Array.isArray(o.fogos) && o.fogos.length ? posicionarFogos(opc, o.fogos) : [];
+  const fora = { esq: 0, topo: 0, dir: 0, frente: 0 };
+  for (const fg of fogos) {
+    fora.esq = Math.max(fora.esq, -fg.chamine.x1);
+    fora.topo = Math.max(fora.topo, -fg.chamine.y1);
+    fora.dir = Math.max(fora.dir, fg.chamine.x2 - W);
+    fora.frente = Math.max(fora.frente, fg.chamine.y2 - L);
+  }
+  const ml = (arq ? 6 * f : 2 * f) + fora.esq;
+  const mt = (arq ? 6 * f : 2 * f) + fora.topo;
+  const mr = 2 * f + fora.dir;
   const larguraTotal = ml + W + mr;
   const caracteresPorLinha = Math.max(20, Math.floor((larguraTotal - 2 * f) / (0.56 * f * 0.9)));
   const partes = [];
@@ -417,6 +473,8 @@ export function svgDaPlanta(opcao, opcoes = {}) {
     partes.push(el('g', { class: 'planta-janela' }, s));
   }
 
+  if (fogos.length) partes.push(el('g', { class: 'planta-fogos', 'font-family': 'system-ui, sans-serif' }, svgDosFogos(fogos, tema, fino, f)));
+
   // nomes, áreas (e medidas na arquitetônica)
   {
     let s = '';
@@ -430,6 +488,7 @@ export function svgDaPlanta(opcao, opcoes = {}) {
       const caixa = { x1: Math.min(...xs), y1: Math.min(...ys), x2: Math.max(...xs), y2: Math.max(...ys), hx: g.dobradica[0], hy: g.dobradica[1], r: g.raio };
       giros.set(d.abreParaDentroDe, [...(giros.get(d.abreParaDentroDe) || []), caixa]);
     }
+    for (const fogo of fogos) giros.set(fogo.comodo, [...(giros.get(fogo.comodo) || []), areaDoFogo(fogo)]);
     for (const c of comodos) {
       const centro = { x: c.x + c.largura / 2, y: c.y + c.comprimento / 2 };
       const menor = Math.min(c.largura, c.comprimento);
@@ -492,7 +551,7 @@ export function svgDaPlanta(opcao, opcoes = {}) {
   }
 
   // FRENTE
-  let y = L + 2.6 * f;
+  let y = L + 2.6 * f + fora.frente;
   partes.push(texto(W / 2, y, 'FRENTE', { tamanho: f * 0.95, cor: tema.texto, classe: 'planta-frente', peso: 700 }));
   y += 1.6 * f;
 

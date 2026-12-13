@@ -34,6 +34,9 @@ import {
   TELHAS, TEXTO_DO_ESTUDO, VALORES_DE_ESTUDO, acoDoGalpaoKgM2, cargaNoPilar, espacamentoDasTercas, numerosDoOrcamento, perfilDoVao,
   sugerirLaje, sugerirPilar, sugerirSapata, sugerirTesoura, sugerirViga,
 } from './estrutura-sugerida.js';
+import {
+  FOGOS, alturaDaChamine, caixaNoFogo, fogosDaObra, fogosQueNaoCouberam, pontoNoFogo, posicionarFogos,
+} from './churrasqueira-fogao.js';
 
 export { TEXTO_DO_ESTUDO };
 
@@ -109,6 +112,10 @@ export const CORES_DOS_MATERIAIS = Object.freeze({
   tijolo: '#b5653f',
   'piscina-parede': '#7cc4e0',
   'fita-led': '#fff2a8',
+  refratario: '#d9b48c',
+  'reboco-fogao': '#b9553d',
+  'chapa-fogao': '#3b3f44',
+  'tubo-chamine': '#4a4f55',
 });
 
 const CAMADA_PADRAO = 'arquitetura';
@@ -935,6 +942,17 @@ function receitaCasa(tipo, completos, ctx) {
     pecas.push(...t.pecas);
     areaDoTelhado = t.areaM2;
   }
+  // ── churrasqueira e fogão a lenha (no térreo; a chaminé passa pelo telhado ou sobe por fora no sobrado)
+  const quaisFogos = fogosDaObra(tipo, completos);
+  let fogos = [];
+  if (quaisFogos.length && visiveis.includes(0)) {
+    const postos = posicionarFogos(opcao, quaisFogos);
+    const facesDoTelhado = comTopo ? pecas.filter((p) => p.camada === 'cobertura').flatMap((p) => p.faces) : [];
+    const r = pecasDosFogos(postos, { pe, topoDasParedes: topo * andar + pe, faces: facesDoTelhado });
+    pecas.push(...r.pecas);
+    fogos = r.fogos;
+    presumidos.push(...frasesDosFogos(postos, quaisFogos));
+  }
   // ── paisagismo: o lote com gramado, árvores, caminho, muro com portão e o lazer da casa (só com o térreo à mostra)
   let jardim = null;
   if (visiveis.includes(0) && camadas.has('paisagismo')) {
@@ -970,10 +988,14 @@ function receitaCasa(tipo, completos, ctx) {
     linha('estrutura', 'Sapatas', `${sapata.lado} × ${sapata.lado} cm, ${sapata.altura} cm de altura`),
     linha('estrutura', 'Laje', `${laje.espessura} cm (${laje.texto})`),
     ...(jardim ? [linha('medidas', 'Paisagismo', jardim.itens.join(', '))] : []),
+    ...(fogos.length ? [linha('medidas', fogos.length > 1 ? 'Churrasqueira e fogão a lenha' : fogos[0].nome, fogos.map((f) => `${f.nome.toLowerCase()} ${textoDoNumero(f.largura / 100)} × ${textoDoNumero(f.fundo / 100)} m${f.alturas.topo ? `, chaminé até ${metros(f.alturas.topo)}` : ''}`).join('; '))] : []),
   ];
   return {
     ...cena,
     titulo: modelo.nome,
+    // a churrasqueira e o fogão a lenha postos (js/nucleo/churrasqueira-fogao.js), com as alturas da chaminé: os
+    // desenhos do estudo leem daqui
+    fogos,
     tipo,
     medidas: { largura: W, comprimento: L, peDireito: pe, pavimentos: pavs.length },
     telhado: { ...telha, areaM2: areaDoTelhado },
@@ -986,6 +1008,114 @@ function receitaCasa(tipo, completos, ctx) {
     presumidos,
     resumo,
   };
+}
+
+// ───────────────────────── churrasqueira e fogão a lenha ─────────────────────────
+
+/** Tronco de pirâmide de base retangular (a coifa da churrasqueira): de `baixo` (z1) a `alto` (z2). */
+function tronco(o, baixo, alto, z1, z2) {
+  const B = [[baixo.x1, baixo.y1, z1], [baixo.x2, baixo.y1, z1], [baixo.x2, baixo.y2, z1], [baixo.x1, baixo.y2, z1]];
+  const T = [[alto.x1, alto.y1, z2], [alto.x2, alto.y1, z2], [alto.x2, alto.y2, z2], [alto.x1, alto.y2, z2]];
+  const centro = [(baixo.x1 + baixo.x2 + alto.x1 + alto.x2) / 4, (baixo.y1 + baixo.y2 + alto.y1 + alto.y2) / 4, (z1 + z2) / 2];
+  const faces = [];
+  for (let k = 0; k < 4; k += 1) {
+    const j = (k + 1) % 4;
+    const q = [B[k], B[j], T[j], T[k]];
+    const meio = q.reduce((a, p) => soma(a, p), [0, 0, 0]).map((v) => v / 4);
+    faces.push(poligono(q, sub(meio, centro)));
+  }
+  faces.push(poligono(T, [0, 0, 1]));
+  return peca({ ...o, faces });
+}
+
+/**
+ * As peças da churrasqueira e do fogão a lenha (js/nucleo/churrasqueira-fogao.js diz onde vão), no térreo.
+ * O corpo, a coifa e a chaminé até o forro ficam na camada da arquitetura; a chaminé acima do telhado, na da cobertura
+ * (some com "Sem telhado", junto do telhado), com nível 3 (por cima da telha, como a cumeeira).
+ * @param {object[]} fogos posicionarFogos
+ * @param {{pe: number, topoDasParedes: number, faces: object[]}} o faces: as do telhado (vazio sem telhado à mostra)
+ * @returns {{pecas: object[], fogos: object[]}} fogos: as peças postas com as alturas da chaminé
+ */
+function pecasDosFogos(fogos, { pe, topoDasParedes, faces }) {
+  const pecas = [];
+  const saida = [];
+  let atual = '';
+  // cada peça leva `fogo` (o id da peça de FOGOS): os desenhos do estudo separam a chaminé do telhado por ele
+  const add = (p) => { if (p) pecas.push({ ...p, fogo: atual }); };
+  const arq = { camada: 'arquitetura', nivel: 0 };
+  const cob = { camada: 'cobertura', nivel: 3 };
+  for (const f of fogos) {
+    atual = f.tipo;
+    const cx = (u1, u2, v1, v2) => caixaNoFogo(f, u1, u2, v1, v2);
+    const ch = f.chamine;
+    const porParede = ch.por === 'parede';
+    // de onde a chaminé sai do telhado e o topo (60 cm acima do telhado num raio de 3 m)
+    const alt = faces && faces.length ? alturaDaChamine(faces, ch, porParede ? topoDasParedes : pe) : null;
+    let zBase;
+    if (f.tipo === 'churrasqueira') {
+      const d = FOGOS.churrasqueira;
+      add(bloco({ ...arq, tipo: 'churrasqueira', material: 'tijolo' }, { ...cx(0, f.largura, 0, f.fundo), z1: 0, z2: d.base - 4 }));
+      add(bloco({ ...arq, tipo: 'bancada', material: 'granito' }, { ...cx(-3, f.largura + 3, 0, f.fundo + 5), z1: d.base - 4, z2: d.base }));
+      add(bloco({ ...arq, tipo: 'braseiro', material: 'refratario' }, { ...cx(14, f.largura - 14, 0, f.fundo), z1: d.base, z2: d.base + 3 }));
+      add(bloco({ ...arq, tipo: 'churrasqueira', material: 'tijolo' }, { ...cx(0, 14, 0, f.fundo), z1: d.base, z2: d.boca }));
+      add(bloco({ ...arq, tipo: 'churrasqueira', material: 'tijolo' }, { ...cx(f.largura - 14, f.largura, 0, f.fundo), z1: d.base, z2: d.boca }));
+      add(bloco({ ...arq, tipo: 'braseiro', material: 'refratario' }, { ...cx(14, f.largura - 14, 0, 12), z1: d.base, z2: d.boca }));
+      add(bloco({ ...arq, tipo: 'grelha', material: 'ferro' }, { ...cx(16, f.largura - 16, 14, f.fundo - 6), z1: d.base + 30, z2: d.base + 32 }));
+      add(bloco({ ...arq, tipo: 'churrasqueira', material: 'tijolo' }, { ...cx(0, f.largura, 0, f.fundo), z1: d.boca, z2: d.boca + 12 }));
+      const l = d.chamine.lado;
+      const u1 = (f.largura - l) / 2;
+      add(tronco({ ...arq, tipo: 'coifa', material: 'tijolo' }, cx(0, f.largura, 0, f.fundo), cx(u1, u1 + l, 0, l), d.boca + 12, d.coifa));
+      zBase = d.coifa;
+      if (porParede) {
+        // o duto atravessa a parede e a chaminé sobe por fora
+        add(bloco({ ...arq, tipo: 'chamine', material: 'tijolo' }, { ...cx(u1, u1 + l, -f.espessuraDaParede, 0), z1: d.coifa - 45, z2: d.coifa }));
+        zBase = d.coifa - 60;
+      }
+      const base = { x1: ch.x1, x2: ch.x2, y1: ch.y1, y2: ch.y2 };
+      const ate = porParede ? Math.min(topoDasParedes, alt ? alt.saida : topoDasParedes) : Math.min(pe, alt ? alt.saida : pe);
+      add(bloco({ ...arq, tipo: 'chamine', material: 'tijolo' }, { ...base, z1: zBase, z2: ate }));
+      if (alt) {
+        add(bloco({ ...cob, tipo: 'chamine', material: 'tijolo' }, { ...base, z1: alt.saida, z2: alt.topo }));
+        add(bloco({ ...cob, tipo: 'chamine-chapeu', material: 'concreto' }, { x1: base.x1 - 6, x2: base.x2 + 6, y1: base.y1 - 6, y2: base.y2 + 6, z1: alt.topo + 12, z2: alt.topo + 18 }));
+        for (const [x, y] of [[base.x1, base.y1], [base.x2 - 6, base.y1], [base.x1, base.y2 - 6], [base.x2 - 6, base.y2 - 6]]) {
+          add(bloco({ ...cob, tipo: 'chamine-chapeu', material: 'tijolo' }, { x1: x, x2: x + 6, y1: y, y2: y + 6, z1: alt.topo, z2: alt.topo + 12 }));
+        }
+      }
+    } else {
+      const d = FOGOS['fogao-lenha'];
+      add(bloco({ ...arq, tipo: 'fogao-lenha', material: 'reboco-fogao' }, { ...cx(0, f.largura, 0, f.fundo), z1: 0, z2: d.altura - 3 }));
+      add(bloco({ ...arq, tipo: 'fogao-lenha', material: 'reboco-fogao' }, { ...cx(f.largura - 30, f.largura, 0, f.fundo), z1: d.altura - 3, z2: d.altura }));
+      add(bloco({ ...arq, tipo: 'chapa', material: 'chapa-fogao' }, { ...cx(4, f.largura - 30, 4, f.fundo - 4), z1: d.altura - 3, z2: d.altura }));
+      add(bloco({ ...arq, tipo: 'fornalha', material: 'chapa-fogao' }, { ...cx(14, 48, f.fundo, f.fundo + 2), z1: 32, z2: 58 }));
+      add(bloco({ ...arq, tipo: 'fornalha', material: 'chapa-fogao' }, { ...cx(14, 48, f.fundo, f.fundo + 2), z1: 8, z2: 22 }));
+      const r = ch.raio || 7.5;
+      zBase = d.altura;
+      if (porParede) {
+        const u = f.eixo === 'x' ? ch.x - f.inicio : ch.y - f.inicio;
+        const dentro = pontoNoFogo(f, u, 14);
+        const fora = [ch.x, ch.y];
+        add(cilindro({ ...arq, tipo: 'chamine', material: 'tubo-chamine' }, { x: dentro[0], y: dentro[1], raio: r, z1: d.altura, z2: 150 }));
+        add(barra({ ...arq, tipo: 'chamine', material: 'tubo-chamine' }, [dentro[0], dentro[1], 150], [fora[0], fora[1], 150], 2 * r));
+        zBase = 150 - r;
+      }
+      const ate = porParede ? Math.min(topoDasParedes, alt ? alt.saida : topoDasParedes) : Math.min(pe, alt ? alt.saida : pe);
+      add(cilindro({ ...arq, tipo: 'chamine', material: 'tubo-chamine' }, { x: ch.x, y: ch.y, raio: r, z1: zBase, z2: ate, lados: 10 }));
+      if (alt) {
+        add(cilindro({ ...cob, tipo: 'chamine', material: 'tubo-chamine' }, { x: ch.x, y: ch.y, raio: r, z1: alt.saida, z2: alt.topo, lados: 10 }));
+        add(cilindro({ ...cob, tipo: 'chamine-chapeu', material: 'tubo-chamine' }, { x: ch.x, y: ch.y, raio: r * 2, z1: alt.topo + 8, z2: alt.topo + 11, lados: 10 }));
+      }
+    }
+    saida.push({ ...f, alturas: { base: zBase, saida: alt ? alt.saida : null, topo: alt ? alt.topo : null } });
+  }
+  return { pecas, fogos: saida };
+}
+
+/** A frase do presumido: onde o app pôs cada peça. */
+function frasesDosFogos(fogos, quais) {
+  const lado = { fundo: 'do fundo', frente: 'da frente', esquerda: 'da esquerda', direita: 'da direita' };
+  const frases = fogos.map((f) => `${f.nome}: ${f.nomeDoComodo ? `${f.nomeDoComodo.toLowerCase().startsWith('cozinha') || f.nomeDoComodo.toLowerCase().startsWith('área') || f.nomeDoComodo.toLowerCase().startsWith('varanda') ? 'na' : 'em'} ${f.nomeDoComodo}, ` : ''}encostad${f.tipo === 'churrasqueira' ? 'a' : 'o'} na parede ${lado[f.lado] || ''}${f.externa ? ' (de fora)' : ''}, com a chaminé ${f.chamine.por === 'parede' ? 'saindo pela parede e subindo por fora' : 'passando pelo telhado'} (o lugar comum: confira com quem projeta).`);
+  for (const nome of fogosQueNaoCouberam(quais, fogos)) frases.push(`${nome}: não coube encostado numa parede de fora desta planta; ele está no orçamento.`);
+  return frases;
 }
 
 // ───────────────────────── metal: galpão ─────────────────────────

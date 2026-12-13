@@ -27,6 +27,7 @@ import {
 } from './desenhos-base.js';
 import { FACHADAS, desenharVao, fachada } from './fachadas.js';
 import { corte, escolherCortes } from './cortes.js';
+import { caixaNoFogo, legendaDosFogos, pontoNoFogo, simboloDoFogo } from './churrasqueira-fogao.js';
 
 export { AVISO_DOS_DESENHOS, TEXTO_DO_ESTUDO, modeloDoEstudo };
 
@@ -263,6 +264,29 @@ function desenharMovel(d, m) {
   }
 }
 
+/** A área da peça (com a sigla na frente), para o móvel e o nome do cômodo saírem de cima. */
+function areaDoFogo(fg) {
+  return caixaNoFogo(fg, -4, fg.largura + 4, 0, fg.fundo + 34);
+}
+
+/** A churrasqueira e o fogão a lenha vistos de cima (os mesmos símbolos da planta da tela). */
+function desenharFogos(d, fogos) {
+  const f = d.f;
+  for (const fg of fogos) {
+    for (const p of simboloDoFogo(fg)) {
+      if (p.forma === 'retangulo') retangulo(d, p.x1, p.y1, p.x2, p.y2, p.estilo === 'miolo' ? 'movel' : p.estilo === 'chamine' ? 'base' : 'fogo');
+      else if (p.forma === 'circulo') circulo(d, p.x, p.y, p.r, p.estilo === 'chamine' ? 'base' : 'fina', p.estilo === 'chamine' ? { preenche: true } : {});
+      else if (p.forma === 'linha') linha(d, p.pontos, 'fina');
+      else if (p.forma === 'texto') {
+        const tam = f * 0.7;
+        const folga = fg.eixo === 'y' ? larguraDoTexto(p.texto, tam, 700) / 2 + 6 : tam * 0.6 + 4;
+        const [x, y] = pontoNoFogo(fg, fg.largura / 2, fg.fundo + folga);
+        texto(d, x, y, p.texto, { tam, peso: 700 });
+      }
+    }
+  }
+}
+
 /**
  * A planta baixa de um pavimento, com as etiquetas das esquadrias e as linhas dos cortes (ou os móveis, no layout).
  * @param {object} modelo
@@ -284,14 +308,19 @@ export function plantaDoPavimento(modelo, k, o = {}) {
 
   // pisos (leves) e móveis do layout por baixo das paredes
   for (const c of comodos) retangulo(d, c.x, c.y, c.x + c.largura, c.y + c.comprimento, 'caminho', { semTraco: true });
+  // churrasqueira e fogão a lenha (no térreo): o móvel do layout que caía em cima deles sai
+  const fogos = k === 0 ? (modelo.fogos || []) : [];
+  const areasDosFogos = fogos.map(areaDoFogo);
   const moveis = new Map();
   if (o.layout) {
     for (const c of comodos) {
-      const lista = moveisDoComodo(c, pav.portas || [], pav.janelas || []);
-      moveis.set(c.id, lista);
+      const lista = moveisDoComodo(c, pav.portas || [], pav.janelas || [])
+        .filter((m) => areasDosFogos.every((a) => m.x2 <= a.x1 || m.x1 >= a.x2 || m.y2 <= a.y1 || m.y1 >= a.y2));
+      moveis.set(c.id, [...lista, ...areasDosFogos.filter((a, i) => fogos[i].comodo === String(c.id))]);
       for (const m of lista) desenharMovel(d, m);
     }
   }
+  desenharFogos(d, fogos);
   for (const c of comodos) {
     if (c.bancada) retangulo(d, c.bancada.x, c.bancada.y, c.bancada.x + c.bancada.largura, c.bancada.y + c.bancada.comprimento, 'movel');
   }
@@ -376,6 +405,7 @@ export function plantaDoPavimento(modelo, k, o = {}) {
   cotaH(d, 0, W, -5.4 * f, metros(W), { yRef: 0 });
   cotaV(d, 0, L, -5.4 * f, metros(L), { xRef: 0 });
   texto(d, W / 2, L + 5.6 * f, 'FRENTE', { tam: f, peso: 700 });
+  for (const l of legendaDosFogos(fogos)) d.notas.push(`${l.sigla}: ${l.texto}.`);
   if (o.layout) {
     d.notas.push('Móveis em símbolo, só para ter ideia do espaço: as medidas são as comuns, não as do móvel da obra.');
   } else {
@@ -606,6 +636,18 @@ export function desenhoDoQuadro(modelo) {
   const portas = q.linhas.filter((l) => l.tipo === 'porta' || l.tipo === 'portao').reduce((s, l) => s + l.quantidade, 0);
   const janelas = q.linhas.filter((l) => l.tipo === 'janela' || l.tipo === 'alta').reduce((s, l) => s + l.quantidade, 0);
   texto(d, x0, y + 1.4 * f, `Total: ${portas} ${portas === 1 ? 'porta' : 'portas'} e ${janelas} ${janelas === 1 ? 'janela' : 'janelas'}${q.passagens ? `; ${q.passagens} ${q.passagens === 1 ? 'passagem' : 'passagens'} sem porta (vão livre)` : ''}.`, { tam, ancora: 'start', peso: 600 });
+  // a churrasqueira e o fogão a lenha: não são esquadria, mas o quadro diz que estão na planta (com a chaminé)
+  const fogos = modelo.fogos || [];
+  if (fogos.length) {
+    let yf = y + 3.1 * f;
+    texto(d, x0, yf, 'Na planta também:', { tam, ancora: 'start', peso: 700 });
+    for (const l of legendaDosFogos(fogos)) {
+      for (const [i, t] of quebrarLinhas(`${l.sigla}: ${l.texto}.`, Math.max(30, Math.floor(larguraTotal / (tam * 0.56)))).entries()) {
+        yf += 1.25 * tam;
+        texto(d, x0 + (i ? 1.2 * f : 0), yf, t, { tam, ancora: 'start' });
+      }
+    }
+  }
   texto(d, larguraTotal / 2, -1.6 * f, 'QUADRO DE ESQUADRIAS', { tam: f * 1.05, peso: 700 });
   d.notas.push('Medidas do vão em metros (largura × altura); peitoril: do piso até a janela. As alturas são as do 3D.');
   d.notas.push('Material, modelo e acabamento das esquadrias: a definir.');

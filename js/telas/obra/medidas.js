@@ -60,7 +60,8 @@ export function parametrosDoFormulario(valores, modelo) {
     const nome = chave.slice(2);
     if (valor === '' || valor === null || valor === undefined) continue;
     const def = definicao(nome);
-    if (valor === false && def && def.opcional === true && def.padrao === undefined) continue;
+    // "padraoDe" (a churrasqueira da casa segue a área gourmet): o "não" marcado vai, senão a área gourmet traria de volta
+    if (valor === false && def && def.opcional === true && def.padrao === undefined && !def.padraoDe) continue;
     parametros[nome] = valor;
   }
   return parametros;

@@ -1040,6 +1040,29 @@
         { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 4 }
       ]
     },
+    "fogao-lenha": {
+      "nome": "Fogão a lenha de alvenaria",
+      "disciplina": "arquitetura",
+      "unidade": "un",
+      "oQueMedir": "quantidade de fogões",
+      "cobreInstalacoes": false,
+      "estrutural": false,
+      "fase": 85,
+      "diasPorUnidade": 4.13,
+      "equipe": [{ "funcao": "pedreiro", "qtd": 1 }, { "funcao": "servente", "qtd": 1 }],
+      "produtividadeDia": 0.33,
+      "insumos": [
+        { "codigo": "tijolo-macico", "descricao": "Tijolo maciço", "unidade": "un", "categoria": "material", "porUnidade": 300 },
+        { "codigo": "tijolo-refratario", "descricao": "Tijolo refratário", "unidade": "un", "categoria": "material", "porUnidade": 60 },
+        { "codigo": "chapa-fogao", "descricao": "Chapa de ferro de fogão a lenha", "unidade": "un", "categoria": "material", "porUnidade": 1 },
+        { "codigo": "tubo-chamine", "descricao": "Tubo de chaminé", "unidade": "m", "categoria": "material", "porUnidade": 3 },
+        { "codigo": "argamassa-refrataria", "descricao": "Argamassa refratária (saco de 25 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 2 },
+        { "codigo": "cimento", "descricao": "Cimento (saco de 50 kg)", "unidade": "saco", "categoria": "material", "porUnidade": 2 },
+        { "codigo": "areia", "descricao": "Areia média", "unidade": "m³", "categoria": "material", "porUnidade": 0.2 },
+        { "codigo": "mo-pedreiro", "descricao": "Pedreiro", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 3 },
+        { "codigo": "mo-servente", "descricao": "Servente", "unidade": "dia", "categoria": "mao-de-obra", "porUnidade": 3 }
+      ]
+    },
     "ducha-externa": {
       "nome": "Ducha externa",
       "disciplina": "hidraulica",
