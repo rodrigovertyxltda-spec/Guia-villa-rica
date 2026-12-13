@@ -78,6 +78,11 @@ const SINONIMOS = Object.freeze({
   // Projetos
   projetos: ['projeto', 'projetos', 'pranchas', 'prancha', 'planta baixa', 'planta', 'plantas', 'desenho', 'desenhos', 'projeto arquitetonico', 'projeto estrutural', 'projeto eletrico', 'projeto hidraulico'],
   planta: ['planta da casa', 'planta do app', 'planta da obra', 'desenhar a planta', 'desenho da casa', 'estudo da planta', 'opcoes de planta', 'planta completa', 'planta arquitetonica', 'divisao dos comodos', 'distribuicao dos comodos', 'como fica a divisao', 'planta em pdf', 'planta dxf', 'dxf', 'autocad', 'planta em png'],
+  // "fachada" sozinha continua nos Estilos de casa (inspiração); a fachada da obra, o corte e as esquadrias vêm para cá.
+  desenhos: ['desenhos do estudo', 'desenhos da planta', 'corte', 'cortes', 'corte da casa', 'corte aa', 'corte bb', 'corte longitudinal', 'corte transversal',
+    'fachada da obra', 'fachadas da obra', 'fachada lateral', 'fachada dos fundos', 'fachada da frente', 'fachadas e cortes', 'vista da fachada',
+    'esquadrias', 'quadro de esquadrias', 'tabela de esquadrias', 'lista de portas e janelas', 'planta de cobertura', 'cobertura da casa', 'planta do telhado',
+    'implantacao', 'implantacao da casa', 'situacao do lote', 'casa no lote', 'planta com moveis', 'planta com layout', 'layout da casa'],
   'planta-3d': ['planta 3d', '3d', 'maquete', 'maquete 3d', 'imagem 3d', 'video da obra', 'video', 'como vai ficar',
     // Junção da frente m5: com a função Planta ("planta da casa"), "planta 3d da casa" ficava empatada e ia para a Planta.
     'planta 3d da casa', 'planta 3d da obra', '3d da casa', 'casa em 3d'],
@@ -132,6 +137,9 @@ const SINONIMOS = Object.freeze({
   // Termos de uso (pedido do dono, 13/12/2026): os números são estimativas para estudo (js/telas/termos.js).
   termos: ['termos de uso', 'termo de uso', 'termos do app', 'termos', 'regras do app', 'regras de uso', 'condicoes de uso',
     'contrato de uso', 'aviso legal', 'responsabilidade do app', 'o app garante o preco', 'o preco e garantido', 'a estimativa vale'],
+  // Política de privacidade (js/telas/privacidade.js): onde ficam os dados, a IA e os direitos da pessoa.
+  privacidade: ['politica de privacidade', 'privacidade', 'privacidade dos dados', 'protecao de dados', 'lgpd',
+    'o que o app faz com meus dados', 'onde ficam meus dados', 'quem ve meus dados', 'meus dados vao para onde', 'apagar meus dados'],
   'mais-da-obra': ['mais da obra', 'mais desta obra', 'mais opcoes', 'outras opcoes', 'menu da obra', 'outro link', 'ia', 'inteligencia artificial', 'link da ia'],
   tijolos: ['tijolos', 'tijolos do app', 'meus tijolos', 'creditos', 'extrato', 'extrato de tijolos'],
   // Prumo (só no modo servidor) e crédito (só com a chave do crédito ligada): veja PARTES_QUE_LIGAM.

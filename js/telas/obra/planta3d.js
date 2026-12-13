@@ -123,7 +123,7 @@ function tipoDaObra(obra) {
  * o id guardado, a regra desenha de novo com as preferências da escolha. `mudou`: as medidas mudaram depois da
  * escolha (a tela da planta pede para escolher de novo).
  */
-async function opcaoEscolhida(obra) {
+export async function opcaoEscolhida(obra) {
   const planta = obra.planta;
   let apoio = null;
   try {
@@ -517,7 +517,7 @@ async function lazerDaCasa(obra) {
 }
 
 /** O que a receita do 3D precisa da obra: o tipo, os parâmetros, o modelo, o orçamento e a planta escolhida. */
-async function entradaDaObra3d(obra, escolhida) {
+export async function entradaDaObra3d(obra, escolhida) {
   const tipo = tipoDaObra(obra);
   const [modelo, itens, etapas, locais] = await Promise.all([
     bases.modelo(tipo),

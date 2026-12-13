@@ -1,5 +1,5 @@
 // Tela de Configurações: conta, tema, backup, espaço usado, uso sem internet, tabela de preços (simulação),
-// bloco Avançado (sincronização), os termos de uso (#termos) e "apagar os dados".
+// bloco Avançado (sincronização), os termos de uso (#termos), a política de privacidade (#privacidade) e "apagar os dados".
 // Faz parte da casca do app. O bloco Avançado (sincronização) só fala com js/servicos/sync.js.
 // MODO SERVIDOR (dados/instalacao.json com `servidor`): no lugar do Avançado › Sincronização entra o bloco "Nuvem"
 // (entrar com o número, a fila, sincronizar agora e sair da nuvem). Sem servidor, a tela fica como antes.
@@ -811,6 +811,11 @@ async function render(ctx) {
       conteudo: html`<p class="mudo" data-config-termos>Os números do app são estimativas para estudo. Os termos explicam o que isso quer dizer.</p>`,
       rodape: ui.botao({ rotulo: 'Ler os termos de uso', href: '#termos', tipo: 'secundario', icone: 'termosDeUso' }),
     }), undefined, 'termosDeUso')}
+
+    ${ui.secao('Privacidade', ui.cartao({
+      conteudo: html`<p class="mudo" data-config-privacidade>Onde ficam os seus dados, o que vai para a IA e o que você pode pedir.</p>`,
+      rodape: ui.botao({ rotulo: 'Ler a política de privacidade', href: '#privacidade', tipo: 'secundario', icone: 'privacidade' }),
+    }), undefined, 'privacidade')}
 
     ${ui.secao('Apagar', ui.cartao({
       conteudo: html`<p class="mudo">Obras, pessoas, fotos e notas deste aparelho.</p>`,

@@ -1,4 +1,5 @@
-// Termos de uso: a tela (#termos), o cartão "Antes de usar" da tela inicial e o link pequeno "Estimativa para estudo ·
+// Termos de uso: a tela (#termos), o cartão "Antes de usar" da tela inicial (com o link da política de privacidade,
+// js/telas/privacidade.js, embaixo dos botões; a tela dos termos também leva esse link) e o link pequeno "Estimativa para estudo ·
 // ver termos" que vai perto dos totais (calculadora, orçamento da obra, planta, financiamento e crédito).
 // O texto e a versão são de js/nucleo/termos.js; quem oferece o app (razão social, CNPJ e suporte) vem da `empresa`
 // de dados/instalacao.json e, vazia, deixa o texto como sempre.
@@ -20,6 +21,7 @@ import * as tempo from '../tempo.js';
 import { html, botao, aviso, data } from '../ui.js';
 import { novidadeLigada } from './pergunta-rapida.js';
 import { lerInstalacao } from '../instalacao.js';
+import { linkDaPolitica } from './privacidade.js';
 import {
   VERSAO_DOS_TERMOS, ROTA_DOS_TERMOS, TEXTOS_DOS_TERMOS, secoesDosTermos, dataDaVersao, aceitouAVersao, lerAceite, novoAceite,
 } from '../nucleo/termos.js';
@@ -76,6 +78,7 @@ export function cartaoDosTermos(ctx) {
       ${botao({ rotulo: TEXTOS_DOS_TERMOS.ler, href: `#${ROTA_DOS_TERMOS}`, tipo: 'texto', dados: { 'termos-ler': '' } })}
       ${botao({ rotulo: TEXTOS_DOS_TERMOS.aceitar, acao: 'termos-aceitar', tipo: 'secundario', icone: 'certo' })}
     </div>
+    ${linkDaPolitica()}
   </section>`;
 }
 
@@ -119,6 +122,7 @@ async function renderTermos(ctx) {
       ${s.paragrafos.map((p) => html`<p>${p}</p>`)}
       ${s.link ? html`<p class="termos-suporte"><a href="${s.link.href}" target="_blank" rel="noopener noreferrer" data-termos-suporte>${s.link.rotulo}</a></p>` : ''}
     </section>`)}
+    ${linkDaPolitica()}
     <div data-termos-rodape>${rodape()}</div>
   </article>`);
   ctx.acoes({

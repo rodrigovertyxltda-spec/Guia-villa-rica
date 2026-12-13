@@ -30,6 +30,7 @@ import { renderPlanilha, documentos as documentosDaPlanilha } from './obra/plani
 import { renderNovaObraLivre, notaDosTijolosSemConta } from './obra/livre.js';
 import { renderPlanta3d, vePlanta3d } from './obra/planta3d.js';
 import { rotas as rotasDaPlanta, cartaoDaPlantaDoApp } from './obra/planta.js';
+import { rotas as rotasDosDesenhos } from './obra/desenhos.js';
 import { cartaoDoProjetoDaObra } from './revisoes/projeto.js';
 import {
   numeroDeTela, medidaDeTela, campoDoModelo, camposDosBlocos, duvidaDeMedida, blocosDeMedidas, caixaDeAvisos, ligarMedidas, medidasDaObra,
@@ -1059,6 +1060,8 @@ export const rotas = [
   },
   // Planta da obra (Marco 5): estudo grátis e a planta completa (js/telas/obra/planta.js).
   ...rotasDaPlanta,
+  // Desenhos do estudo (parte 3 do 3D): fachadas, cortes, cobertura, implantação e esquadrias (js/telas/obra/desenhos.js).
+  ...rotasDosDesenhos,
 ];
 
 /**

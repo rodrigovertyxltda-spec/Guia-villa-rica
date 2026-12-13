@@ -1867,3 +1867,14 @@ body:has(.app.com-barra-zap):has(#tela .acao-principal, #tela .loja-barra-carrin
 .termos-secao p { margin: 0 0 var(--e2); line-height: 1.5; }
 .termos-aceitar { display: flex; flex-direction: column; gap: var(--e2); }
 .termos-suporte a { display: inline-flex; align-items: center; min-height: 44px; color: var(--acao-texto); text-decoration: underline; overflow-wrap: anywhere; }
+/* Política de privacidade (js/telas/privacidade.js): a tela usa as peças dos termos; o link curto "Como o app cuida dos
+   seus dados" (no cartão "Antes de usar", na tela dos termos e no pé da política) tem alvo de 44 px. */
+.privacidade-link { margin: 0; font-size: var(--letra-p); line-height: 1.2; }
+.privacidade-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--acao-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

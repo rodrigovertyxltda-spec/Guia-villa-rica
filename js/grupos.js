@@ -136,6 +136,8 @@ export const GRUPOS = Object.freeze([
       // Levantamento pela planta (pedido do dono, 12/12/2026): anexar a planta (DXF, PDF ou foto) e tirar parede, piso e
       // material. Fora da obra: cria obra nova ou atualiza a obra atual (js/telas/levantamento.js).
       f({ id: 'levantamento', nome: 'Levantamento pela planta', sub: 'Mede paredes, piso e material pela planta', icone: 'plantaComClipe', rota: 'levantamento', principal: true, palavras: ['levantamento', 'levantamento pela planta', 'quantitativo pela planta', 'quantitativos pela planta', 'anexar planta', 'anexar a planta', 'ler a planta', 'ler planta', 'levantamento de material', 'medir pela planta'] }),
+      // Desenhos do estudo (parte 3 do 3D): fachadas, cortes, cobertura, implantação e esquadrias da planta escolhida.
+      f({ id: 'desenhos', nome: 'Desenhos do estudo', sub: 'Fachadas, cortes e esquadrias da planta', icone: 'fachadaComCorte', sufixo: 'desenhos', palavras: ['desenhos do estudo', 'corte', 'cortes', 'esquadrias', 'quadro de esquadrias'] }),
       f({ id: 'planta-3d', nome: 'Planta 3D e vídeo', sub: 'A obra em 3D', icone: 'cubo', sufixo: 'planta-3d', parte: 'planta3d', palavras: ['planta 3d', '3d', 'video da obra'] }),
       f({ id: 'revisoes', nome: 'Revisões de projeto', sub: 'O que mudou e quem aprovou', icone: 'carimbo', sufixo: 'revisoes', palavras: ['revisao', 'revisoes', 'revisao de projeto'] }),
       f({ id: 'locais', nome: 'Locais', sub: 'Cômodos e partes da obra', icone: 'pino', sufixo: 'locais', palavras: ['locais', 'comodos'] }),
@@ -169,6 +171,9 @@ export const GRUPOS = Object.freeze([
       f({ id: 'fontes', nome: 'De onde vêm os números', sub: 'De onde vêm os preços e as contas do app', icone: 'estante', rota: 'fontes', palavras: ['de onde vem os numeros', 'de onde vem esse preco', 'fontes', 'fonte'] }),
       // Termos de uso: a porta fica nas Configurações, no cartão da tela inicial e no link perto dos totais (um caminho
       // só por função: soBarra); a barra acha pela palavra.
+      // Política de privacidade: como os termos, a porta fica nas Configurações (e no cartão da tela inicial e na tela dos
+      // termos); a barra acha pela palavra.
+      f({ id: 'privacidade', nome: 'Política de privacidade', sub: 'Onde ficam os seus dados', icone: 'privacidade', rota: 'privacidade', soBarra: 'Configurações: "Ler a política de privacidade"', palavras: ['politica de privacidade', 'privacidade', 'protecao de dados'] }),
       f({ id: 'termos', nome: 'Termos de uso', sub: 'Os números são estimativas para estudo', icone: 'termosDeUso', rota: 'termos', soBarra: 'Configurações: "Ler os termos de uso"', palavras: ['termos de uso', 'termo de uso', 'termos do app', 'regras do app'] }),
       f({ id: 'tijolos', nome: 'Tijolos do app', sub: 'Saldo, planos e compra', icone: 'tijolos', rota: 'tijolos', pagaTijolos: true, soBarra: 'o saldo no alto da tela inicial', palavras: ['tijolos', 'tijolos do app', 'saldo', 'creditos', 'plano', 'planos', 'assinatura'] }),
       f({ id: 'perfil', nome: 'Meu perfil', sub: 'O que o app sabe de você', icone: 'fichaDaPessoa', rota: 'perfil', principal: true, palavras: ['meu perfil', 'perfil', 'meus dados', 'o que o app sabe de mim'] }),

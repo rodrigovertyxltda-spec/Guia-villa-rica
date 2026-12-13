@@ -938,10 +938,13 @@ function receitaCasa(tipo, completos, ctx) {
   // ── paisagismo: o lote com gramado, árvores, caminho, muro com portão e o lazer da casa (só com o térreo à mostra)
   let jardim = null;
   if (visiveis.includes(0) && camadas.has('paisagismo')) {
-    const portaDaFrente = m.pecas.filter((p) => p.tipo === 'porta' && p.pavimento === 0 && p.caixa && p.caixa.y2 >= L - 25)
-      .sort((a, b) => a.caixa.x1 - b.caixa.x1)[0];
+    // a porta da frente vem da planta (a maquete não tem peça 'porta': o caminho caía sempre a 30% da largura)
+    const portasDaFrente = ((opcao.pavimentos[0] || {}).portas || [])
+      .filter((p) => p.tipo !== 'portao' && p.tipo !== 'vao' && Math.max(p.y1, p.y2) >= L - 25)
+      .sort((a, b) => (b.principal === true) - (a.principal === true) || Math.min(a.x1, a.x2) - Math.min(b.x1, b.x2));
+    const portaDaFrente = portasDaFrente[0];
     jardim = paisagismoDaCasa({
-      W, L, completos, portaX: portaDaFrente ? (portaDaFrente.caixa.x1 + portaDaFrente.caixa.x2) / 2 : W * 0.3,
+      W, L, completos, portaX: portaDaFrente ? (portaDaFrente.x1 + portaDaFrente.x2) / 2 : W * 0.3,
       lazer: Array.isArray(opcoes.lazer) ? opcoes.lazer : [], vagas: inteiroEntre(completos.vagas, 0, 10, 0),
     });
     pecas.push(...jardim.pecas);
@@ -976,6 +979,8 @@ function receitaCasa(tipo, completos, ctx) {
     telhado: { ...telha, areaM2: areaDoTelhado },
     estrutura: { pilar, viga, baldrame, sapata, laje, carga, maiorVao, pilares: porPavimento.map((p) => p.pilares.length) },
     temPlanta: !opcao.retangulo,
+    // o lote do paisagismo (doTerreno: pelas medidas do terreno da obra; sem elas, a margem que o desenho supôs)
+    lote: jardim ? { ...jardim.lote, doTerreno: jardim.lote.doTerreno === true } : null,
     rotuloDaCobertura: 'telhado',
     camadasPossiveis: ['arquitetura', 'estrutura', 'cobertura', 'paisagismo', 'terreno'],
     presumidos,
@@ -1442,6 +1447,19 @@ function quiosque(o, { x1, x2, y1, y2 }) {
  * caminho da porta ao portão, o muro com portão e o lazer (piscina, deck, área gourmet...).
  * @returns {{pecas: object[], lote: object, presumidos: string[], itens: string[]}}
  */
+/**
+ * O lote pelas medidas do terreno (cm), com a construção W × L no meio da largura e a frente a metade da sobra do
+ * comprimento (de 1,5 m a 5 m). null quando o terreno não foi informado ou não cabe a construção com 30 cm de cada
+ * lado. A mesma regra do paisagismo do 3D e da implantação dos desenhos do estudo (js/nucleo/desenhos.js).
+ * @returns {{x1: number, x2: number, y1: number, y2: number, doTerreno: true}|null}
+ */
+export function loteNoTerreno(W, L, tl, tc) {
+  if (!(tl >= W + 60 && tc >= L + 60)) return null;
+  const frente = Math.max(150, Math.min(500, (tc - L) * 0.5));
+  const x1 = -Math.round((tl - W) / 2);
+  return { x1, x2: x1 + tl, y2: L + Math.round(frente), y1: L + Math.round(frente) - tc, doTerreno: true };
+}
+
 function paisagismoDaCasa({ W, L, completos, portaX, lazer = [], vagas = 0 }) {
   const pecas = [];
   const presumidos = [];
@@ -1473,12 +1491,9 @@ function paisagismoDaCasa({ W, L, completos, portaX, lazer = [], vagas = 0 }) {
   // o lote
   const tl = metro(completos.terrenoLargura);
   const tc = metro(completos.terrenoComprimento);
-  let lote;
-  if (tl >= W + 60 && tc >= L + 60) {
-    const frente = Math.max(150, Math.min(500, (tc - L) * 0.5));
-    const x1 = -Math.round((tl - W) / 2);
-    lote = { x1, x2: x1 + tl, y2: L + Math.round(frente), y1: L + Math.round(frente) - tc };
-    presumidos.push(`Casa no meio do terreno de ${textoDoNumero(tl / 100)} × ${textoDoNumero(tc / 100)} m, a ${metros(frente)} da frente.`);
+  let lote = loteNoTerreno(W, L, tl, tc);
+  if (lote) {
+    presumidos.push(`Casa no meio do terreno de ${textoDoNumero(tl / 100)} × ${textoDoNumero(tc / 100)} m, a ${metros(lote.y2 - L)} da frente.`);
   } else {
     const lado = Math.max(200, Math.ceil((larguraDoLazer - W) / 2 / 50) * 50);
     const fundo = Math.max(300, fundoDoLazer + 150);

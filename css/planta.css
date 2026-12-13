@@ -119,6 +119,10 @@
 }
 .planta-visor-desenho.planta-arrastando { cursor: grabbing; }
 .planta-tela .planta-visor-desenho svg.planta { width: 100%; height: 100%; }
+/* desenhos do estudo (fachadas, cortes...): o SVG traz a folha branca */
+.planta-tela .planta-visor-desenho svg.desenho { width: 100%; height: 100%; }
+.desenhos-escolha .chip { white-space: normal; text-align: left; }
+.desenhos-escolha .chip[aria-current='page'] { border-color: var(--acento); background: var(--painel-2); color: var(--texto); }
 .planta-visor-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); }
 
 .planta-quadro .planta-quadro-totais {

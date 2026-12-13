@@ -49,6 +49,7 @@ import { rotaDaObra } from './comum.js';
 import { textoDoProjetoDaObra } from '../revisoes/projeto.js';
 import { nomesDasPessoasDaObra } from '../compras/pedidos.js';
 import { linkDosTermos } from '../termos.js';
+import { blocoDosDesenhosNaPlanta } from './desenhos.js';
 
 // ───────────────────────── constantes ─────────────────────────
 
@@ -771,7 +772,7 @@ function movimentoReduzido() {
 }
 
 /** A planta completa já foi liberada nesta obra (o gasto com o alvo da obra está no extrato, ou a obra marca)? */
-async function arquitetonicaLiberada(obra) {
+export async function arquitetonicaLiberada(obra) {
   if (obra.planta && obra.planta.arquitetonicaEm) return true;
   try {
     const movimentos = await permissoes.extrato(obra.titular);
@@ -946,7 +947,7 @@ export function cartaoDaPlantaDoApp(obra, o = {}) {
 
 // ───────────────────────── zoom do desenho (dedos e mouse) ─────────────────────────
 
-function ligarVisor(raiz, estado) {
+export function ligarVisor(raiz, estado) {
   const caixa = raiz.querySelector('[data-planta-visor]');
   const desenho = caixa && caixa.querySelector('[data-visor-desenho]');
   const svg = desenho && desenho.querySelector('svg');
@@ -1195,6 +1196,7 @@ export async function renderPlanta(ctx, obraId) {
       ${visor(escolhida, estado.andar, { titulo, data: hoje, tema })}
       ${secao('Quadro de áreas', quadroDeAreas(escolhida))}
       ${gere ? secao('Arquivos', blocoDosArquivos(escolhida, (chave) => estado.prontos[`${escolhida.assinatura}|${chave}`])) : ''}
+      ${secao('Desenhos do estudo', blocoDosDesenhosNaPlanta(obraId))}
       ${parteLigada('planta3d') ? botao({ rotulo: 'Ver a planta em 3D', href: `#${rotaDaObra(obraId, 'planta-3d')}`, tipo: 'secundario', icone: 'cubo', largo: true, dados: { caminho: 'planta-3d' } }) : ''}
     </div>`;
   } else {

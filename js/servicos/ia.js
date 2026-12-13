@@ -14,6 +14,9 @@
 // - Só este arquivo fala com o Claude. A IA só ENTENDE; as contas ficam nas regras do app.
 // - Vai só o que a pessoa escolheu mandar (a frase, a fala, a foto e os nomes dos itens da lista da obra), sem CPF,
 //   CNPJ, telefone, e-mail, chave Pix e nome de pessoa (js/nucleo/ia-validar.js, filtrarTexto).
+// - Toda foto vai SEM os metadados (EXIF, GPS, XMP, comentários) e sem o nome do arquivo, de qualquer tamanho
+//   (fotoSemMetadados: js/nucleo/foto-sem-metadados.js para JPEG, PNG e WEBP, sem mexer nos pixels; GIF ou foto que
+//   não deu para limpar é redesenhada na tela, no mesmo tamanho; se nem isso der, a foto não vai).
 // - Toda resposta é conferida campo por campo (js/nucleo/ia-validar.js). Nada é gravado aqui: a tela mostra o que veio
 //   com a marca "lido pela IA, confira" e grava só quando a pessoa confirma.
 // - Uma pergunta por vez, só por toque da pessoa: nunca em laço, nunca sozinha ao abrir a tela. Cada chamada tem um
@@ -35,6 +38,7 @@ import {
   LINHAS_MAXIMAS, ACOES_DA_FUNCAO, FORMATOS_DA_FUNCAO, TEXTO_MAXIMO,
 } from '../nucleo/ia-validar.js';
 import { UNIDADES_DA_TELA, unidadeConhecida } from '../telas/compras/texto.js';
+import { semMetadados, TIPOS_LIMPOS_SEM_RECODIFICAR } from '../nucleo/foto-sem-metadados.js';
 import { PARTES_QUE_LIGAM } from '../comandos.js';
 
 export { TEXTOS_DA_IA };
@@ -648,10 +652,15 @@ function tijolosDaLeitura(t) {
 
 /** Lê a foto pela IA do servidor (POST /v1/ia/foto). O servidor cobra a leitura e devolve quando ela falha. */
 async function fotoNoServidor(tipo, arquivo, opcoes) {
+  // O servidor limpa de novo (servidor/ia.mjs, limparImagem); o aparelho já manda sem os metadados.
+  const limpa = await fotoSemMetadados(arquivo);
+  if (!limpa) return falha(FOTO_SEM_LIMPAR, 'foto');
+  if (!FOTOS_DO_SERVIDOR.includes(String(limpa.type).toLowerCase())) return falha(TEXTOS_DO_SERVIDOR.fotoDeOutroTipo, 'foto');
+  if (limpa.size > FOTO_MAXIMA_NO_SERVIDOR) return falha(TEXTOS_DA_IA.fotoGrande, 'foto');
   const corpo = {
     tipo,
-    imagem: await paraBase64(arquivo),
-    tipoDaImagem: String(arquivo.type).toLowerCase(),
+    imagem: await paraBase64(limpa),
+    tipoDaImagem: String(limpa.type).toLowerCase(),
     obra: obraDoServidor(opcoes.obra),
     chave: chaveDaFoto(arquivo),
   };
@@ -774,6 +783,18 @@ async function perguntar(texto, { modelTier, imagens, nome, opcoes = {} }) {
   if (new TextEncoder().encode(texto).length > TAMANHO_MAXIMO_DO_PEDIDO) return falha(TEXTOS_DA_IA.grandeDemais, 'grande-demais');
   const externo = opcoes.sinal && typeof opcoes.sinal.addEventListener === 'function' ? opcoes.sinal : null;
   if (externo && externo.aborted) return falha('', 'cancelled', { cancelado: true });
+  // Toda foto vai sem os metadados (EXIF, GPS...) e sem o nome do arquivo; a limpa passa de novo pela conferência.
+  let limpas = null;
+  if (imagens) {
+    limpas = [];
+    for (const foto of imagens) {
+      const limpa = await fotoSemMetadados(foto);
+      if (!limpa) return falha(FOTO_SEM_LIMPAR, 'foto');
+      const problema = conferirFoto(limpa);
+      if (problema) return falha(problema, 'foto');
+      limpas.push(limpa);
+    }
+  }
 
   ocupada = true;
   const controle = new AbortController();
@@ -786,8 +807,9 @@ async function perguntar(texto, { modelTier, imagens, nome, opcoes = {} }) {
     const pedido = {
       modelTier,
       signal: controle.signal,
-      // A foto vai sem o nome do arquivo do aparelho (o nome pode ter CPF, nome de pessoa, e-mail): só os bytes e o tipo.
-      ...(imagens ? { images: imagens.map((foto) => (foto instanceof Blob ? new Blob([foto], { type: foto.type }) : foto)) } : {}),
+      // A foto vai sem o nome do arquivo do aparelho (o nome pode ter CPF, nome de pessoa, e-mail) e sem os metadados:
+      // só os bytes da imagem e o tipo (fotoSemMetadados, acima).
+      ...(limpas ? { images: limpas } : {}),
       ...(repetir.has(nome) || opcoes.deNovo === true ? { cache: false } : {}),
     };
     const parado = new Promise((resolver) => {
@@ -1190,6 +1212,54 @@ function conferirFoto(arquivo) {
   if (imagens && typeof imagens.maxInputBytes === 'number' && arquivo.size > imagens.maxInputBytes) return TEXTOS_DA_IA.fotoGrande;
   if (imagens && typeof imagens.maxCount === 'number' && imagens.maxCount < 1) return TEXTOS_DA_IA.semFotos;
   return '';
+}
+
+/** O aviso quando a foto não pôde ser limpa dos metadados (ela não vai para a IA). */
+export const FOTO_SEM_LIMPAR = 'Não deu para preparar esta foto. Tire outra e tente de novo.';
+
+/** Redesenha a imagem numa tela do mesmo tamanho (a tela não leva metadado nenhum). null quando não dá. */
+async function redesenhar(foto) {
+  if (typeof createImageBitmap !== 'function') return null;
+  let fonte = null;
+  try {
+    fonte = await createImageBitmap(foto);
+    const { width: largura, height: altura } = fonte;
+    if (!largura || !altura) return null;
+    const tela = typeof OffscreenCanvas === 'function'
+      ? new OffscreenCanvas(largura, altura)
+      : (typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: largura, height: altura }) : null);
+    if (!tela) return null;
+    tela.getContext('2d').drawImage(fonte, 0, 0);
+    // PNG: sem perda (a GIF tem poucas cores; a leitura não muda).
+    const saida = typeof tela.convertToBlob === 'function'
+      ? await tela.convertToBlob({ type: 'image/png' })
+      : await new Promise((resolver) => tela.toBlob(resolver, 'image/png'));
+    return saida instanceof Blob && saida.size ? saida : null;
+  } catch {
+    return null;
+  } finally {
+    if (fonte && typeof fonte.close === 'function') fonte.close();
+  }
+}
+
+/**
+ * A foto como vai para a IA: só os bytes da imagem, sem EXIF, GPS, XMP, comentários e sem o nome do arquivo, de
+ * qualquer tamanho. JPEG, PNG e WEBP: limpos sem recodificar (os pixels e o tamanho não mudam; o arquivo nunca cresce).
+ * GIF, ou a foto que não deu para limpar: redesenhada no mesmo tamanho, em PNG. null quando nada disso deu: a foto
+ * não vai. Exportada para os testes.
+ * @param {Blob} foto
+ * @returns {Promise<Blob|null>}
+ */
+export async function fotoSemMetadados(foto) {
+  if (typeof Blob === 'undefined' || !(foto instanceof Blob)) return null;
+  const tipo = String(foto.type).toLowerCase();
+  if (TIPOS_LIMPOS_SEM_RECODIFICAR.includes(tipo)) {
+    try {
+      const limpa = semMetadados(new Uint8Array(await foto.arrayBuffer()), tipo);
+      if (limpa) return new Blob([limpa], { type: tipo });
+    } catch { /* tenta redesenhar */ }
+  }
+  return redesenhar(foto);
 }
 
 // ───────────────────────── funções da IA ─────────────────────────

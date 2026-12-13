@@ -68,7 +68,8 @@ function num(v) {
   return s.includes('.') || s.includes('e') ? s : `${s}.0`;
 }
 
-class Escritor {
+/** Quem escreve as entidades do DXF (pares de código e valor). Os desenhos do estudo usam o mesmo. */
+export class Escritor {
   constructor() {
     this.linhas = [];
   }
@@ -126,6 +127,29 @@ class Escritor {
   retangulo(camada, x1, y1, x2, y2) {
     this.poligono(camada, [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]);
   }
+
+  /** Linha aberta por vários pontos (POLYLINE sem fechar). */
+  polilinha(camada, pontos) {
+    this.par(0, 'POLYLINE');
+    this.par(8, camada);
+    this.par(66, 1);
+    this.par(10, '0.0'); this.par(20, '0.0'); this.par(30, '0.0');
+    this.par(70, 0);
+    for (const [x, y] of pontos) {
+      this.par(0, 'VERTEX');
+      this.par(8, camada);
+      this.par(10, num(x)); this.par(20, num(y)); this.par(30, '0.0');
+    }
+    this.par(0, 'SEQEND');
+    this.par(8, camada);
+  }
+
+  circulo(camada, cx, cy, raio) {
+    this.par(0, 'CIRCLE');
+    this.par(8, camada);
+    this.par(10, num(cx)); this.par(20, num(cy)); this.par(30, '0.0');
+    this.par(40, num(raio));
+  }
 }
 
 function escolherPavimento(opcao, qual) {
@@ -164,7 +188,6 @@ export function dxfDaPlanta(opcao, opcoes = {}) {
   const o = opcoes && typeof opcoes === 'object' ? opcoes : {};
   const opc = opcao && o.espelhar ? espelharOpcao(opcao) : opcao;
   const { pav, indice } = escolherPavimento(opc, o.pavimento);
-  const w = new Escritor();
   const W = pav ? pav.largura / 100 : 1;
   const L = pav ? pav.comprimento / 100 : 1;
   // cm da planta (y do fundo para a frente) para metros do DXF (y da frente para o fundo)
@@ -273,19 +296,31 @@ export function dxfDaPlanta(opcao, opcoes = {}) {
     yMin = topo - alturaDoCarimbo;
   }
 
+  return arquivoDxf({ camadas: [['0', 7], ...Object.entries(CAMADAS_DO_DXF)], entidades: ent, ext: { x1: -1.5, y1: yMin - 0.2, x2: W + 0.5, y2: L + 1.5 } });
+}
+
+/**
+ * O arquivo DXF R12 inteiro: cabeçalho (extensão em metros), tipo de linha, camadas com cor, estilo de texto e as
+ * entidades já escritas.
+ * @param {{camadas: Array<[string, number]>, entidades: Escritor, ext: {x1: number, y1: number, x2: number, y2: number}}} o
+ * @returns {string} o texto do arquivo (linhas com \r\n, termina em EOF)
+ */
+export function arquivoDxf({ camadas, entidades, ext }) {
+  const w = new Escritor();
+  const ent = entidades;
   // cabeçalho
   w.par(0, 'SECTION');
   w.par(2, 'HEADER');
   w.par(9, '$ACADVER');
   w.par(1, 'AC1009');
   w.par(9, '$EXTMIN');
-  w.par(10, num(-1.5)); w.par(20, num(yMin - 0.2)); w.par(30, '0.0');
+  w.par(10, num(ext.x1)); w.par(20, num(ext.y1)); w.par(30, '0.0');
   w.par(9, '$EXTMAX');
-  w.par(10, num(W + 0.5)); w.par(20, num(L + 1.5)); w.par(30, '0.0');
+  w.par(10, num(ext.x2)); w.par(20, num(ext.y2)); w.par(30, '0.0');
   w.par(9, '$LIMMIN');
-  w.par(10, num(-1.5)); w.par(20, num(yMin - 0.2));
+  w.par(10, num(ext.x1)); w.par(20, num(ext.y1));
   w.par(9, '$LIMMAX');
-  w.par(10, num(W + 0.5)); w.par(20, num(L + 1.5));
+  w.par(10, num(ext.x2)); w.par(20, num(ext.y2));
   w.par(0, 'ENDSEC');
   // tabelas: tipo de linha, camadas e estilo de texto
   w.par(0, 'SECTION');
@@ -303,8 +338,8 @@ export function dxfDaPlanta(opcao, opcoes = {}) {
   w.par(0, 'ENDTAB');
   w.par(0, 'TABLE');
   w.par(2, 'LAYER');
-  w.par(70, Object.keys(CAMADAS_DO_DXF).length + 1);
-  for (const [nome, cor] of [['0', 7], ...Object.entries(CAMADAS_DO_DXF)]) {
+  w.par(70, camadas.length);
+  for (const [nome, cor] of camadas) {
     w.par(0, 'LAYER');
     w.par(2, nome);
     w.par(70, 0);

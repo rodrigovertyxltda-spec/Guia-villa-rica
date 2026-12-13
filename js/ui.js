@@ -593,6 +593,12 @@ const DESENHOS = Object.freeze({
     s: '<path d="M12 2.4V1.2M7.6 15.4q4.4 2.4 8.8 0"/>',
     xs: '<circle cx="12" cy="5" r="2.6"/>',
   }),
+  fachadaComCorte: s('projetos', 'funcao', { // Desenhos do estudo: a fachada da casa com a linha do corte
+    fs: '<path d="M3.4 10.4L12 3.6l8.6 6.8v10.4H3.4z"/>',
+    d: '<rect x="6.4" y="13" width="3.6" height="7.8"/>',
+    si: '<path d="M13.4 13h4v3.6h-4z"/>',
+    sl: '<path d="M12 1.6v2M12 6.4v2.4M12 11.6v2.4M12 16.8v2.4M12 22v.6"/>',
+  }),
   plantaComClipe: s('projetos', 'funcao', { // Levantamento pela planta: a folha da planta com o clipe do anexo
     fs: '<rect x="3" y="4.6" width="15.2" height="16.8" rx="1"/>',
     si: '<path d="M6 8.6h5.6v5.8H6zM11.6 11.4h3.8M8.8 14.4v4"/>',
@@ -699,6 +705,12 @@ const DESENHOS = Object.freeze({
     fs: '<path d="M4.6 2.6h9.6l4.2 4.2v5H12v9.6H4.6z"/>',
     xs: '<circle cx="16.8" cy="17" r="4.6"/>',
     si: '<path d="M7.4 7h5M7.4 10.2h6.4M7.4 13.4h3M16.8 16.2v3.2M16.8 14.4h.01"/>',
+  }),
+  privacidade: s('mais', 'funcao', { // Política de privacidade: a folha do texto com um cadeado no canto
+    fs: '<path d="M4.6 2.6h9.6l4.2 4.2v5H12v9.6H4.6z"/>',
+    xs: '<rect x="12.6" y="15" width="8.6" height="6.8" rx="1.2"/>',
+    s: '<path d="M14.6 15v-1.4a2.3 2.3 0 0 1 4.6 0V15"/>',
+    si: '<path d="M7.4 7h5M7.4 10.2h6.4M7.4 13.4h3M16.9 17.6v1.6"/>',
   }),
   // Configurações na família neutra (miolo amarelo), como o sino e a chave do cabeçalho: o azulejo roxo saiu.
   chaveDeBoca: s('util', 'funcao', { // Configurações: chave de boca
