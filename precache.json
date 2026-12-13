@@ -1,5 +1,5 @@
 {
-  "versao": "140a03fe1c4d",
+  "versao": "88a1e475f540",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -75,6 +75,7 @@
     "js/nucleo/comunidade-perfil.js",
     "js/nucleo/comunidade-tipos.js",
     "js/nucleo/consultas.js",
+    "js/nucleo/conta-rapida.js",
     "js/nucleo/conteudo.js",
     "js/nucleo/cronograma.js",
     "js/nucleo/csv.js",

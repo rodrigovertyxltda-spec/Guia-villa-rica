@@ -1,9 +1,11 @@
 // As ferramentas rápidas da tela inicial (pedido do dono, 12/12/2026: "quem usa o básico fica na tela inicial e faz as
 // coisas simples ali; quem quer mais entra nas telas detalhadas"). Um bloco só, entre o cartão da obra e os atalhos,
 // com duas abas pequenas:
-// - Calcular: o tipo (Casa, Laje, Muro, Banheiro) e a medida; a faixa de custo sai na hora, numa linha, com os 2 ou 3
-//   materiais que mais pesam, pela mesma conta da calculadora (js/nucleo/calculadora.js, calcularFaixa). "Ver
-//   detalhado" abre a calculadora inteira já com a medida (e, dali, o "Detalhar a obra").
+// - Calcular: o tipo e a medida; a faixa de custo sai na hora, numa linha, com os 2 ou 3 materiais que mais pesam, pela
+//   mesma conta da calculadora (js/nucleo/calculadora.js, calcularFaixa). Todas as obras da calculadora inteira, em
+//   grupos (pedido do dono, 12/12/2026: "Aqui tem que ter todas as obras: galpão, piscina, tudo"): a lista e a medida
+//   de cada tipo saem dos modelos (js/nucleo/conta-rapida.js). "Ver detalhado" abre a calculadora inteira já no mesmo
+//   tipo e com a medida (e, dali, o "Detalhar a obra").
 // - Planta: quartos e banheiros (a área é a da conta de casa, ou 70 m²); um desenho pequeno dos cômodos, pela regra das plantas (js/nucleo/planta.js),
 //   sem medida, sem nome e sem arquivo. É o mesmo estudo que a tela da planta mostra de graça; a planta completa
 //   continua cobrando os Tijolos do app na tela dela ("Abrir a planta completa" só leva até lá). "Anexar planta" abre o
@@ -13,20 +15,15 @@
 import * as bases from '../../bases.js';
 import * as precos from '../../servicos/precos.js';
 import * as tempo from '../../tempo.js';
-import { calcularFaixa, limparEntrada } from '../../nucleo/calculadora.js';
+import { gruposRapidos, tiposRapidos, entradaRapida, contaRapida, medidaServe } from '../../nucleo/conta-rapida.js';
 import { gerarPlantas, entradaDaObra, plantaSeAplica } from '../../nucleo/planta.js';
 import { formatarQuantidade } from '../../nucleo/dinheiro.js';
 import { html, icone } from '../../ui.js';
 import { referenciaDoPerfil, guardarEntrada } from './calculadora.js';
 import { anexarPlanta } from '../levantamento.js';
 
-/** Os tipos da conta rápida: o modelo, a medida que ele pede e a unidade. */
-export const TIPOS_RAPIDOS = Object.freeze([
-  Object.freeze({ chave: 'casa', rotulo: 'Casa', tipo: 'casa-terrea', campo: 'area', unidade: 'm²', soArea: true, padrao: '70' }),
-  Object.freeze({ chave: 'laje', rotulo: 'Laje', tipo: 'laje', campo: 'area', unidade: 'm²', padrao: '40' }),
-  Object.freeze({ chave: 'muro', rotulo: 'Muro', tipo: 'muro', campo: 'comprimento', unidade: 'm', padrao: '20' }),
-  Object.freeze({ chave: 'banheiro', rotulo: 'Banheiro', tipo: 'reforma-banheiro', campo: 'area', unidade: 'm²', padrao: '4' }),
-]);
+/** O tipo que a conta rápida mostra primeiro (a casa). */
+const TIPO_INICIAL = 'casa-terrea';
 
 /** Os limites dos contadores da planta (os mesmos campos do modelo da casa). */
 const QUARTOS = Object.freeze({ minimo: 1, maximo: 5 });
@@ -34,7 +31,7 @@ const BANHEIROS = Object.freeze({ minimo: 1, maximo: 4 });
 const TIPO_DA_PLANTA = 'casa-terrea';
 
 // O que a pessoa escolheu nesta visita (a tela inicial se redesenha sozinha: as escolhas ficam).
-const estado = { aba: 'calcular', tipo: 'casa', medida: '', quartos: 2, banheiros: 1 };
+const estado = { aba: 'calcular', tipo: TIPO_INICIAL, medida: '', quartos: 2, banheiros: 1 };
 
 /** Lê o número que a pessoa escreveu ("70", "12,5"); null quando não é número positivo. */
 export function lerMedida(texto) {
@@ -59,16 +56,30 @@ export function nomeCurto(descricao) {
   return texto.length > 22 ? `${texto.slice(0, 21).trim()}…` : texto;
 }
 
-/** A entrada da calculadora para o tipo e a medida da conta rápida (limparEntrada). */
-export function entradaRapida(chave, medida) {
-  const t = TIPOS_RAPIDOS.find((x) => x.chave === chave) || TIPOS_RAPIDOS[0];
-  return limparEntrada({ tipo: t.tipo, padrao: 'medio', soArea: t.soArea === true, valores: { [t.campo]: String(medida ?? '') } });
+/** O tipo escolhido nesta visita (ou a casa, ou o primeiro). */
+function tipoDaVez(tipos) {
+  return tipos.find((x) => x.tipo === estado.tipo) || tipos.find((x) => x.tipo === TIPO_INICIAL) || tipos[0] || null;
 }
 
-/** O bloco (as duas abas). comPlanta: a aba da planta aparece (a pessoa pode abrir a planta, ou ainda não tem obra). */
-export function htmlDasFerramentas({ comPlanta = true } = {}) {
+/** O nome da medida para o leitor de tela: "Área construída, em m²". */
+function nomeDaMedida(t) {
+  return t ? `${t.rotuloDaMedida}, em ${t.unidade === 'un' ? 'unidades' : t.unidade}` : 'Medida';
+}
+
+/** A dica com a caixa vazia. */
+function dicaVazia(t) {
+  return t && !t.soArea ? `${t.rotuloDaMedida}: ponha o número e veja o preço na hora.` : 'Ponha a medida e veja o preço na hora.';
+}
+
+/**
+ * O bloco (as duas abas). comPlanta: a aba da planta aparece (a pessoa pode abrir a planta, ou ainda não tem obra).
+ * modelos: os modelos de obra (a lista de tipos sai deles).
+ */
+export function htmlDasFerramentas({ comPlanta = true, modelos = [] } = {}) {
   if (!comPlanta) estado.aba = 'calcular';
-  const t = TIPOS_RAPIDOS.find((x) => x.chave === estado.tipo) || TIPOS_RAPIDOS[0];
+  const grupos = gruposRapidos(modelos);
+  const t = tipoDaVez(grupos.flatMap((g) => g.tipos));
+  if (t) estado.tipo = t.tipo;
   const naPlanta = estado.aba === 'planta';
   const aba = (id, rotulo) => html`<button class="rapido-aba" type="button" role="tab" id="rapido-aba-${id}" aria-controls="rapido-${id}" aria-selected="${estado.aba === id ? 'true' : 'false'}" tabindex="${estado.aba === id ? '0' : '-1'}" data-acao="rapido-aba" data-aba="${id}">${rotulo}</button>`;
   const contador = (campo, rotulo, valor, limites) => html`<span class="rapido-contador" data-rapido-contador="${campo}">
@@ -89,15 +100,15 @@ export function htmlDasFerramentas({ comPlanta = true } = {}) {
       <div class="rapido-linha">
         <label class="so-leitor" for="rapido-tipo">Tipo de obra</label>
         <select class="entrada rapido-tipo" id="rapido-tipo" data-rapido-tipo>
-          ${TIPOS_RAPIDOS.map((x) => html`<option value="${x.chave}"${x.chave === t.chave ? html` selected` : ''}>${x.rotulo}</option>`)}
+          ${grupos.map((g) => html`<optgroup label="${g.grupo}">${g.tipos.map((x) => html`<option value="${x.tipo}"${t && x.tipo === t.tipo ? html` selected` : ''}>${x.rotulo}</option>`)}</optgroup>`)}
         </select>
         <span class="rapido-medida">
-          <label class="so-leitor" for="rapido-medida" data-rapido-rotulo>${t.unidade === 'm' ? 'Comprimento em metros' : 'Área em metros quadrados'}</label>
-          <input class="entrada rapido-numero" id="rapido-medida" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="${t.padrao}" value="${estado.medida}" data-rapido-medida>
-          <span class="rapido-unidade" data-rapido-unidade aria-hidden="true">${t.unidade}</span>
+          <label class="so-leitor" for="rapido-medida" data-rapido-rotulo>${nomeDaMedida(t)}</label>
+          <input class="entrada rapido-numero" id="rapido-medida" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="${t ? t.inicial : ''}" value="${estado.medida}" title="${t ? t.rotuloDaMedida : ''}" data-rapido-medida>
+          <span class="rapido-unidade" data-rapido-unidade aria-hidden="true">${t ? t.unidade : ''}</span>
         </span>
       </div>
-      <p class="rapido-resultado" data-rapido-resultado aria-live="polite"><span class="rapido-dica">Ponha a medida e veja o preço na hora.</span></p>
+      <p class="rapido-resultado" data-rapido-resultado aria-live="polite"><span class="rapido-dica">${dicaVazia(t)}</span></p>
     </div>
     ${comPlanta ? html`<div class="rapido-painel rapido-planta" id="rapido-planta" role="tabpanel" aria-labelledby="rapido-aba-planta" data-rapido-planta${naPlanta ? '' : html` hidden`}>
       <div class="rapido-contadores">
@@ -120,7 +131,7 @@ function nomeDoContador(campo, n) {
 
 /** A área do desenho: a medida da conta quando ela é de casa; senão, 70 m². */
 function areaDaPlanta() {
-  return (estado.tipo === 'casa' && lerMedida(estado.medida)) || 70;
+  return (estado.tipo === TIPO_INICIAL && lerMedida(estado.medida)) || 70;
 }
 
 /**
@@ -150,6 +161,7 @@ export function ligarFerramentas(ctx, { modelos, abrirDetalhado, abrirPlanta }) 
   const raiz = ctx.raiz.querySelector('[data-ferramentas-rapidas]');
   if (!raiz) return {};
   const modeloDe = (tipo) => (Array.isArray(modelos) ? modelos.find((m) => m && m.tipo === tipo) : null) || null;
+  const tipos = tiposRapidos(modelos);
   let vez = 0;
   let espera = null;
   const resultado = raiz.querySelector('[data-rapido-resultado]');
@@ -158,10 +170,10 @@ export function ligarFerramentas(ctx, { modelos, abrirDetalhado, abrirPlanta }) 
   };
   async function contar() {
     const minhaVez = ++vez;
-    const t = TIPOS_RAPIDOS.find((x) => x.chave === estado.tipo) || TIPOS_RAPIDOS[0];
+    const t = tipoDaVez(tipos);
     const medida = lerMedida(estado.medida);
-    if (!estado.medida.trim()) {
-      mostrar(html`<span class="rapido-dica">Ponha a medida e veja o preço na hora.</span>`);
+    if (!estado.medida.trim() || !t) {
+      mostrar(html`<span class="rapido-dica">${dicaVazia(t)}</span>`);
       return;
     }
     if (!medida) {
@@ -179,7 +191,7 @@ export function ligarFerramentas(ctx, { modelos, abrirDetalhado, abrirPlanta }) 
       ]);
       const contexto = await bases.contextoDaObra({ padrao: 'medio', tabelaPrecos: { regiao: tabela.regiao, mes: mesDaTabela } });
       if (minhaVez !== vez) return;
-      const r = calcularFaixa(entradaRapida(t.chave, estado.medida), {
+      const r = contaRapida(t, estado.medida, {
         modelo, composicoes, contexto, referencias, detalhes: banco, hoje: tempo.diaLocal(), agora: tempo.agora(), referencia: refs,
       });
       if (minhaVez !== vez) return;
@@ -189,8 +201,11 @@ export function ligarFerramentas(ctx, { modelos, abrirDetalhado, abrirPlanta }) 
       }
       const materiais = (r.principais || []).slice(0, 3).map((m) => nomeCurto(m.descricao)).filter(Boolean);
       const origem = r.referencia && r.referencia.uf ? `referência ${r.referencia.uf}` : '';
+      // Fora da área (o comprimento do muro, a largura do portão, os chuveiros): a linha de baixo diz qual medida foi.
+      const qual = t.soArea ? '' : `${t.rotuloDaMedida}: ${formatarQuantidade(medida)}${t.unidade === 'un' ? '' : ` ${t.unidade}`}`;
+      const embaixo = [qual, materiais.length ? `Mais pesam: ${materiais.join(' · ')}` : ''].filter(Boolean).join(' · ');
       mostrar(html`<span class="rapido-faixa" data-rapido-faixa="${r.faixa.minimo}-${r.faixa.maximo}"><strong>${reaisCurtos(r.faixa.minimo)} a ${reaisCurtos(r.faixa.maximo)}</strong> <span class="selo selo-estimado" data-selo="estimado">estimativa</span>${origem ? html` <span class="rapido-origem">${origem}</span>` : ''}</span>
-        <span class="rapido-materiais" data-rapido-materiais>${materiais.length ? `Mais pesam: ${materiais.join(' · ')}` : ''}</span>`);
+        <span class="rapido-materiais" data-rapido-materiais>${embaixo}</span>`);
     } catch (erro) {
       console.warn('A conta rápida não saiu agora:', erro && erro.message ? erro.message : erro);
       if (minhaVez === vez) mostrar(html`<span class="rapido-dica">A conta não saiu agora. Tente "Ver detalhado".</span>`);
@@ -240,20 +255,30 @@ export function ligarFerramentas(ctx, { modelos, abrirDetalhado, abrirPlanta }) 
     if (el.hasAttribute('data-rapido-medida')) {
       estado.medida = el.value.slice(0, 7);
       contarDepois();
-      if (estado.tipo === 'casa') desenharDepois(400);
+      if (estado.tipo === TIPO_INICIAL) desenharDepois(400);
     }
   });
   raiz.addEventListener('change', (evento) => {
     const el = evento.target;
     if (!(el instanceof HTMLSelectElement) || !el.hasAttribute('data-rapido-tipo')) return;
-    estado.tipo = TIPOS_RAPIDOS.some((x) => x.chave === el.value) ? el.value : 'casa';
-    const t = TIPOS_RAPIDOS.find((x) => x.chave === estado.tipo);
+    const antes = tipoDaVez(tipos);
+    const t = tipos.find((x) => x.tipo === el.value) || tipoDaVez(tipos);
+    if (!t) return;
+    estado.tipo = t.tipo;
     const unidade = raiz.querySelector('[data-rapido-unidade]');
     if (unidade) unidade.textContent = t.unidade;
     const rotulo = raiz.querySelector('[data-rapido-rotulo]');
-    if (rotulo) rotulo.textContent = t.unidade === 'm' ? 'Comprimento em metros' : 'Área em metros quadrados';
+    if (rotulo) rotulo.textContent = nomeDaMedida(t);
     const campo = raiz.querySelector('[data-rapido-medida]');
-    if (campo) campo.placeholder = t.padrao;
+    // A medida fica quando é da mesma espécie e cabe no tipo novo (120 m² da casa no sobrado); senão, vem o número
+    // inicial do tipo novo (3 m no portão, 1 chuveiro) e o preço sai na hora.
+    const mesma = antes && antes.campo === t.campo && antes.unidade === t.unidade && medidaServe(t, lerMedida(estado.medida));
+    if (!mesma) estado.medida = t.inicial;
+    if (campo) {
+      campo.placeholder = t.inicial;
+      campo.title = t.rotuloDaMedida;
+      campo.value = estado.medida;
+    }
     contarDepois(0);
   });
   if (estado.medida) contar();
@@ -291,9 +316,11 @@ export function ligarFerramentas(ctx, { modelos, abrirDetalhado, abrirPlanta }) 
       desenharDepois(60);
     },
     'rapido-detalhado': () => {
-      const t = TIPOS_RAPIDOS.find((x) => x.chave === estado.tipo) || TIPOS_RAPIDOS[0];
-      const medida = lerMedida(estado.medida);
-      guardarEntrada(entradaRapida(t.chave, medida ? formatarQuantidade(medida) : ''));
+      const t = tipoDaVez(tipos);
+      if (t) {
+        const medida = lerMedida(estado.medida);
+        guardarEntrada(entradaRapida(t, medida ? formatarQuantidade(medida) : ''));
+      }
       abrirDetalhado();
     },
     'rapido-planta-completa': () => abrirPlanta(),
@@ -304,5 +331,5 @@ export function ligarFerramentas(ctx, { modelos, abrirDetalhado, abrirPlanta }) 
 
 /** Só para os testes: volta as escolhas ao começo. */
 export function esquecerFerramentas() {
-  Object.assign(estado, { aba: 'calcular', tipo: 'casa', medida: '', quartos: 2, banheiros: 1 });
+  Object.assign(estado, { aba: 'calcular', tipo: TIPO_INICIAL, medida: '', quartos: 2, banheiros: 1 });
 }

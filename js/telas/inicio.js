@@ -843,7 +843,7 @@ async function render(ctx) {
     const exemplo = minhas.find((o) => o && o.exemplo && o.situacao !== 'fechada') || null;
     ctx.mostrar(htmlDoInicioSimples(rodapeUnico, {
       custo: custoDeCriar, exemplo,
-      ferramentas: comCalculadora ? htmlDasFerramentas({ comPlanta: true }) : '',
+      ferramentas: comCalculadora ? htmlDasFerramentas({ comPlanta: true, modelos }) : '',
       atalhos: atalhosDoInicio(grupos, { semObra: true }),
     }));
     marcarSino(cartoes.length + linhas.length);
@@ -896,7 +896,7 @@ async function render(ctx) {
   </section>` : '';
   const destinoDaPlanta = atual ? destinoDe('planta', c) : null;
   const comPlanta = Boolean(destinoDaPlanta && atual && plantaSeAplica(atual.obra.tipo));
-  const ferramentas = obraPrimeiro && comCalculadora ? htmlDasFerramentas({ comPlanta }) : '';
+  const ferramentas = obraPrimeiro && comCalculadora ? htmlDasFerramentas({ comPlanta, modelos }) : '';
   const atalhos = obraPrimeiro ? atalhosDoInicio(grupos, { obraId: atual.obra.id }) : '';
   ctx.mostrar(html`<div class="pilha inicio-banco${obraPrimeiro ? ' inicio-unico' : ''}" data-inicio${comCalculadora ? cru(' data-com-calculadora') : ''}${obraPrimeiro ? cru(' data-obra-primeiro') : ''}>
     ${obraPrimeiro ? painel : (comCalculadora ? calculadora : painel)}

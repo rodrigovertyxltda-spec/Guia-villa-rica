@@ -1905,7 +1905,9 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
 .rapido-painel { display: flex; flex-direction: column; gap: 6px; }
 .rapido-painel[hidden] { display: none; }
 .rapido-linha { display: flex; gap: var(--e2); }
-.rapido-tipo { flex: 1 1 auto; min-width: 0; min-height: 48px; }
+/* Todas as obras no seletor (nomes longos, como "Cobertura metálica (policarbonato ou telha)"): a caixa fica na largura
+   da linha e o nome escolhido corta com reticências, sem empurrar a medida. */
+.rapido-tipo { flex: 1 1 0; width: 0; min-width: 0; max-width: 100%; min-height: 48px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rapido-medida { position: relative; flex: 0 0 128px; display: flex; }
 .rapido-numero { width: 100%; min-height: 48px; padding-right: 40px; font-variant-numeric: tabular-nums; }
 .rapido-unidade { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--texto-2); font-weight: 600; pointer-events: none; }
@@ -1921,7 +1923,9 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   font-size: 14px;
   line-height: 1.4;
 }
-.rapido-faixa, .rapido-materiais, .rapido-dica { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rapido-faixa, .rapido-materiais { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* A dica cabe em duas linhas (a da peça que pede mais de uma medida diz qual e manda para "Ver detalhado"). */
+.rapido-dica { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.35; }
 .rapido-faixa strong { font-size: 16px; font-variant-numeric: tabular-nums; }
 .rapido-faixa .selo { vertical-align: 1px; }
 .rapido-origem, .rapido-materiais, .rapido-dica { color: var(--texto-2); font-size: 13.5px; }
