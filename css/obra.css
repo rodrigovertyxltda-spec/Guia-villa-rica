@@ -225,14 +225,16 @@
   cursor: pointer;
   font-weight: 700;
 }
-.planta3d-lista {
+.planta3d-lista,
+.obra3d-presumidos {
   display: grid;
   gap: var(--e1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.planta3d-lista li {
+.planta3d-lista li,
+.obra3d-presumidos li {
   display: flex;
   justify-content: space-between;
   gap: var(--e3);
@@ -240,6 +242,9 @@
   border-bottom: 1px solid var(--linha);
   overflow-wrap: anywhere;
 }
+.obra3d-resumo { padding-top: var(--e2); border-top: 1px solid var(--linha); }
+.obra3d-resumo-titulo { margin: 0; font-size: var(--letra-t2); }
+.obra3d-resumo .linha-valor strong { overflow-wrap: anywhere; text-align: right; }
 .planta3d-figura { margin: 0; }
 .planta3d-figura img { display: block; width: 100%; height: auto; border-radius: var(--raio); background: var(--painel); }
 .planta3d-figura figcaption { margin-top: var(--e2); }

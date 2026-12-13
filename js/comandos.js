@@ -129,6 +129,9 @@ const SINONIMOS = Object.freeze({
     'referencias tecnicas', 'referencias do brasil e do mundo', 'catalogo tecnico', 'catalogos tecnicos',
     'catalogo de fabricante', 'catalogos de fabricante', 'tabela publica', 'biblioteca de fontes', 'bibliografia',
     'citacao', 'citacoes', 'esse preco e confiavel', 'preco de referencia', 'custo de referencia', 'custo por metro quadrado de referencia'],
+  // Termos de uso (pedido do dono, 13/12/2026): os números são estimativas para estudo (js/telas/termos.js).
+  termos: ['termos de uso', 'termo de uso', 'termos do app', 'termos', 'regras do app', 'regras de uso', 'condicoes de uso',
+    'contrato de uso', 'aviso legal', 'responsabilidade do app', 'o app garante o preco', 'o preco e garantido', 'a estimativa vale'],
   'mais-da-obra': ['mais da obra', 'mais desta obra', 'mais opcoes', 'outras opcoes', 'menu da obra', 'outro link', 'ia', 'inteligencia artificial', 'link da ia'],
   tijolos: ['tijolos', 'tijolos do app', 'meus tijolos', 'creditos', 'extrato', 'extrato de tijolos'],
   // Prumo (só no modo servidor) e crédito (só com a chave do crédito ligada): veja PARTES_QUE_LIGAM.

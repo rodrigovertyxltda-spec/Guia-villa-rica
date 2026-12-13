@@ -1,5 +1,5 @@
 // Tela de Configurações: conta, tema, backup, espaço usado, uso sem internet, tabela de preços (simulação),
-// bloco Avançado (sincronização) e "apagar os dados".
+// bloco Avançado (sincronização), os termos de uso (#termos) e "apagar os dados".
 // Faz parte da casca do app. O bloco Avançado (sincronização) só fala com js/servicos/sync.js.
 // MODO SERVIDOR (dados/instalacao.json com `servidor`): no lugar do Avançado › Sincronização entra o bloco "Nuvem"
 // (entrar com o número, a fila, sincronizar agora e sair da nuvem). Sem servidor, a tela fica como antes.
@@ -806,6 +806,11 @@ async function render(ctx) {
       conteudo: html`<p class="mudo">A Loja do app está ligada só neste aparelho, em demonstração. Desligar apaga as lojas, o estoque, os pedidos e o saldo da demonstração.</p>`,
       rodape: ui.botao({ rotulo: 'Desligar o teste da loja', acao: 'desligar-teste-da-loja', tipo: 'secundario', icone: 'sacolaDeCompras' }),
     }), undefined, 'sacolaDeCompras') : ''}
+
+    ${ui.secao('Termos de uso', ui.cartao({
+      conteudo: html`<p class="mudo" data-config-termos>Os números do app são estimativas para estudo. Os termos explicam o que isso quer dizer.</p>`,
+      rodape: ui.botao({ rotulo: 'Ler os termos de uso', href: '#termos', tipo: 'secundario', icone: 'termosDeUso' }),
+    }), undefined, 'termosDeUso')}
 
     ${ui.secao('Apagar', ui.cartao({
       conteudo: html`<p class="mudo">Obras, pessoas, fotos e notas deste aparelho.</p>`,

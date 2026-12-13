@@ -167,6 +167,9 @@ export const GRUPOS = Object.freeze([
       f({ id: 'mensagens', nome: 'Mensagens', sub: 'As mensagens com as lojas', icone: 'balao', sufixo: 'mensagens', palavras: ['mensagens', 'mensagem', 'conversas', 'whatsapp das lojas'] }),
       f({ id: 'mais-da-obra', nome: 'Mais desta obra', sub: 'Tudo da obra atual, a IA e o outro link', icone: 'balde', sufixo: 'mais', soBarra: 'a aba "Mais" da obra', palavras: ['mais da obra', 'mais opcoes', 'outras opcoes', 'outro link'] }),
       f({ id: 'fontes', nome: 'De onde vêm os números', sub: 'De onde vêm os preços e as contas do app', icone: 'estante', rota: 'fontes', palavras: ['de onde vem os numeros', 'de onde vem esse preco', 'fontes', 'fonte'] }),
+      // Termos de uso: a porta fica nas Configurações, no cartão da tela inicial e no link perto dos totais (um caminho
+      // só por função: soBarra); a barra acha pela palavra.
+      f({ id: 'termos', nome: 'Termos de uso', sub: 'Os números são estimativas para estudo', icone: 'termosDeUso', rota: 'termos', soBarra: 'Configurações: "Ler os termos de uso"', palavras: ['termos de uso', 'termo de uso', 'termos do app', 'regras do app'] }),
       f({ id: 'tijolos', nome: 'Tijolos do app', sub: 'Saldo, planos e compra', icone: 'tijolos', rota: 'tijolos', pagaTijolos: true, soBarra: 'o saldo no alto da tela inicial', palavras: ['tijolos', 'tijolos do app', 'saldo', 'creditos', 'plano', 'planos', 'assinatura'] }),
       f({ id: 'perfil', nome: 'Meu perfil', sub: 'O que o app sabe de você', icone: 'fichaDaPessoa', rota: 'perfil', principal: true, palavras: ['meu perfil', 'perfil', 'meus dados', 'o que o app sabe de mim'] }),
       f({ id: 'prumo', nome: 'Meu Prumo', sub: 'O seu número e o nível, toda semana', icone: 'fioDePrumo', rota: 'prumo', prumo: true, palavras: ['meu prumo', 'minha pontuacao', 'meu nivel'] }),

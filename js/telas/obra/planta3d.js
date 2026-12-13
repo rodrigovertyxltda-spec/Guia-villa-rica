@@ -11,6 +11,14 @@
 // do extrato da conta que paga a obra (sem estorno) ou da marca obra.planta3dEm, que a obra leva para quem vê a obra
 // em outro aparelho. Quem paga: titular e consultor (a porta confere). Quem vê o 3D já pago: todo papel que vê a obra.
 //
+// 3D DE TODAS AS OBRAS (13/12/2026): a mesma tela mostra o 3D de qualquer tipo de obra que tenha receita
+// (js/nucleo/obra-3d.js): todo tipo com modelo (a casa com a planta escolhida ou um retângulo pela área, o galpão, o
+// prédio, a piscina, o muro, as reformas, as esquadrias, as instalações...). Botões "Com telhado / Sem telhado" (ou
+// "Com telha / Sem telha"), "Estrutura" (a estrutura sugerida, para estudo), "Fechamento", "Instalações" e
+// "Paisagismo" (o lote da casa com o lazer das outras obras da mesma casa); embaixo, o resumo com as medidas, os números
+// do orçamento da obra e a estrutura sugerida com "Sugestão para estudo. Quem confirma é o engenheiro da obra.". Obra
+// sem modelo (livre): "O 3D deste tipo de obra chega em breve.", sem cobrar nada.
+//
 // VÍDEO: continua como antes, SIMULAÇÃO (a ilustração de exemplo do serviço de IA, com o selo), com custo e só depois
 // da primeira compra; só titular e consultor veem o bloco. O selo de simulação fica só no bloco do vídeo.
 
@@ -22,11 +30,14 @@ import * as bases from '../../bases.js';
 import * as ia from '../../servicos/ia.js';
 import { entregarArquivo } from '../../compartilhar.js';
 import { gastoJaFeito } from '../../nucleo/tijolos.js';
-import { AVISO_DA_PLANTA, plantaSeAplica, gerarPlantas, entradaDaObra, textoDaArea } from '../../nucleo/planta.js';
+import { AVISO_DA_PLANTA, gerarPlantas, entradaDaObra, textoDaArea } from '../../nucleo/planta.js';
 import {
-  CAMERA_INICIAL, aproximar, camera, cena, corComLuz, girar, limparNome, maquete, misturarCores, opcaoDaObra,
+  CAMERA_INICIAL, aproximar, camera, cena, corComLuz, girar, limparNome, misturarCores, opcaoDaObra,
   preferenciasDaEscolha, temPlantaEscolhida, vista,
 } from '../../nucleo/planta-3d.js';
+import {
+  TEXTO_DO_ESTUDO, TEXTO_SEM_RECEITA, filtrarCamadas, lazerDasObras, receita3d, temReceita, usaPlanta,
+} from '../../nucleo/obra-3d.js';
 import {
   html, cru, esc, botao, botaoIcone, cartao, nota, selo, linhaValor, vazio, tijolosComIcone, icone, data as dataNaTela,
 } from '../../ui.js';
@@ -62,7 +73,11 @@ const estados = new Map();
 
 function estadoDe(obraId) {
   if (!estados.has(obraId)) {
-    estados.set(obraId, { cam: camera(CAMERA_INICIAL), nomes: true, andares: 'todos', girando: false, png: null, chave: null, maquete: null });
+    estados.set(obraId, {
+      cam: camera(CAMERA_INICIAL), nomes: true, andares: 'todos', girando: false, png: null, chave: null, maquete: null,
+      // camadas: a cobertura começa ligada fora da casa (na casa, a maquete abre sem telhado, para ver dentro)
+      cobertura: null, estrutura: false, fechamento: true, paisagismo: true, instalacoes: true,
+    });
   }
   return estados.get(obraId);
 }
@@ -171,6 +186,8 @@ function paleta(dentro, claro = false) {
     bancada: t['--texto-2'],
     texto: t['--texto'],
     halo: t['--painel'],
+    oitao: escuro ? misturarCores(t['--texto'], t['--painel-2'], 0.22) : misturarCores(t['--painel'], t['--painel-2'], 0.35),
+    platibanda: escuro ? misturarCores(t['--texto'], t['--painel-2'], 0.22) : misturarCores(t['--painel'], t['--painel-2'], 0.35),
   };
 }
 
@@ -197,26 +214,31 @@ function pintar(g, s, pal, o = {}) {
     return cores.get(chave);
   };
   for (const f of s.faces) {
-    const [p0, p1, p2, p3] = f.pontos;
+    const pts = f.pontos;
     g.beginPath();
-    g.moveTo(p0[0], p0[1]);
-    g.lineTo(p1[0], p1[1]);
-    g.lineTo(p2[0], p2[1]);
-    g.lineTo(p3[0], p3[1]);
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i += 1) g.lineTo(pts[i][0], pts[i][1]);
     g.closePath();
     const cor = corDe(f.cor || pal[f.material] || pal.parede, f.luz);
     g.fillStyle = cor;
-    if (f.material === 'vidro') {
-      g.globalAlpha = 0.45;
+    if (f.material === 'vidro' || f.opacidade !== undefined) {
+      g.globalAlpha = f.material === 'vidro' ? 0.45 : f.opacidade;
       g.fill();
+      if (f.contorno && f.material !== 'vidro') {
+        g.strokeStyle = pal.contorno;
+        g.globalAlpha = 0.5;
+        g.lineWidth = 0.6;
+        g.stroke();
+      }
       g.globalAlpha = 1;
       continue;
     }
     g.fill();
     if (f.contorno) {
+      const deCima = f.lado === '+z' || f.deCima;
       g.strokeStyle = pal.contorno;
-      g.globalAlpha = f.lado === '+z' ? 0.85 : 0.35;
-      g.lineWidth = f.lado === '+z' ? 1 : 0.6;
+      g.globalAlpha = deCima ? 0.85 : 0.35;
+      g.lineWidth = deCima ? 1 : 0.6;
       g.stroke();
       g.globalAlpha = 1;
     } else {
@@ -267,24 +289,52 @@ function linhasDoTexto(g, texto, largura) {
   return linhas;
 }
 
-function maqueteDo(e, opcao) {
+/** As camadas ligadas agora (o chão some com a estrutura ligada: ela desce para dentro dele). */
+function camadasLigadas(e, entrada) {
+  const cobertura = e.cobertura === null ? !usaPlanta(entrada.tipo) : e.cobertura;
+  const lista = ['arquitetura'];
+  if (e.paisagismo) lista.push('paisagismo');
+  if (cobertura) lista.push('cobertura');
+  if (e.estrutura) lista.push('estrutura');
+  else lista.push('terreno');
+  if (e.fechamento) lista.push('fechamento');
+  if (e.instalacoes) lista.push('instalacoes');
+  return lista;
+}
+
+/** A cena da obra (a receita do tipo, só com as camadas ligadas); guardada até mudar o que entra nela. */
+function maqueteDo(e, entrada) {
   const visiveis = e.andares === 'todos' ? 'todos' : [e.andares];
-  const chave = JSON.stringify([opcao.assinatura || opcao.id, opcao.largura, opcao.comprimento, visiveis]);
+  const camadas = camadasLigadas(e, entrada);
+  const opcao = entrada.opcao;
+  const chave = JSON.stringify([entrada.chave, opcao ? [opcao.assinatura || opcao.id, opcao.largura, opcao.comprimento] : null, visiveis, camadas]);
   if (e.chave !== chave || !e.maquete) {
-    e.maquete = maquete(opcao, { pavimentos: visiveis });
+    const c = receita3d(entrada.tipo, entrada.parametros, {
+      modelo: entrada.modelo, orcamento: entrada.orcamento, opcao, camadas, pavimentos: visiveis === 'todos' ? undefined : visiveis,
+      lazer: entrada.lazer,
+    });
+    e.maquete = c && c.pecas ? filtrarCamadas(c, camadas) : null;
     e.chave = chave;
   }
   return e.maquete;
 }
 
+/** O nome do 3D (título do PNG e do cartão). */
+function nomeDoDesenho(entrada, m) {
+  if (entrada.opcao) return `Opção ${entrada.opcao.id}${entrada.opcao.nome ? `: ${entrada.opcao.nome}` : ''}`;
+  const md = m && m.medidas;
+  return `${(m && m.titulo) || 'Obra'}${md ? ` · ${String(Math.round(md.largura) / 100).replace('.', ',')} × ${String(Math.round(md.comprimento) / 100).replace('.', ',')} m` : ''}`;
+}
+
 /** O PNG da vista de agora, no tema claro, com o título da opção e o aviso do dono no canto de baixo. */
-async function imagemDaPlanta(e, opcao) {
+async function imagemDaPlanta(e, entrada) {
+  const opcao = entrada.opcao;
   const tela = document.createElement('canvas');
   tela.width = PNG.largura;
   tela.height = PNG.altura;
   const g = tela.getContext('2d');
   const pal = paleta(document.body, true);
-  const m = maqueteDo(e, opcao);
+  const m = maqueteDo(e, entrada);
   const alturaDoDesenho = PNG.altura - PNG.rodape;
   g.fillStyle = pal.fundo;
   g.fillRect(0, 0, PNG.largura, PNG.altura);
@@ -297,7 +347,7 @@ async function imagemDaPlanta(e, opcao) {
   g.textBaseline = 'top';
   g.font = `700 34px ${pal.fonte}`;
   g.fillStyle = pal.texto;
-  g.fillText(limparNome(`Planta 3D · Opção ${opcao.id}: ${opcao.nome || ''}`), 48, 36);
+  g.fillText(limparNome(opcao ? `Planta 3D · Opção ${opcao.id}: ${opcao.nome || ''}` : `3D · ${nomeDoDesenho(entrada, m)}`), 48, 36);
   // o aviso do dono, no canto de baixo, à esquerda, numa caixa
   g.font = `600 26px ${pal.fonte}`;
   const linhas = linhasDoTexto(g, AVISO_DA_PLANTA, PNG.largura * 0.62);
@@ -314,7 +364,8 @@ async function imagemDaPlanta(e, opcao) {
   linhas.forEach((l, i) => g.fillText(l, 54, y0 + 18 + i * 36));
   const blob = await new Promise((ok) => tela.toBlob((b) => ok(b), 'image/png'));
   if (!blob) throw new Error('A imagem não saiu.');
-  return { blob, nome: `planta-3d-opcao-${String(opcao.id).toLowerCase()}-${tempo.diaLocal()}.png` };
+  const nome = opcao ? `planta-3d-opcao-${String(opcao.id).toLowerCase()}` : `obra-3d-${String(entrada.tipo).replace(/[^a-z0-9-]/g, '') || 'obra'}`;
+  return { blob, nome: `${nome}-${tempo.diaLocal()}.png` };
 }
 
 // ───────────────────────── blocos da tela ─────────────────────────
@@ -323,24 +374,70 @@ function botaoAlterna(o) {
   return html`<button class="botao botao-secundario planta3d-botao" type="button" data-acao="${o.acao}"${o.dados ? cru(Object.entries(o.dados).map(([k, v]) => ` data-${esc(k)}="${esc(v)}"`).join('')) : ''} aria-pressed="${o.ligado ? 'true' : 'false'}">${o.icone ? icone(o.icone) : ''}<span>${o.rotulo}</span></button>`;
 }
 
-function nomesDosAndares(opcao) {
-  const pavs = opcao.pavimentos;
-  return pavs.map((p, i) => limparNome(p && p.nome) || (i === 0 ? 'Térreo' : `Superior ${i}`));
+function nomesDosAndares(entrada, m) {
+  if (entrada.opcao) return entrada.opcao.pavimentos.map((p, i) => limparNome(p && p.nome) || (i === 0 ? 'Térreo' : `Superior ${i}`));
+  const n = (m && m.medidas && m.medidas.pavimentos) || 1;
+  return Array.from({ length: n }, (_, i) => (i === 0 ? 'Térreo' : `Superior ${i}`));
 }
 
-function blocoDoVisor(e, opcao) {
-  const andares = nomesDosAndares(opcao);
+/** O texto do canvas para quem não vê a imagem. */
+function textoDoCanvas(e, entrada, m) {
+  const camadas = camadasLigadas(e, entrada);
+  const rotulo = (m && m.rotuloDaCobertura) || 'telhado';
+  const partes = [`Maquete em 3D ${entrada.opcao ? `da opção ${entrada.opcao.id}` : `de ${(m && m.titulo) || 'obra'}`}`];
+  if (m && m.rotuloDaCobertura) partes.push(camadas.includes('cobertura') ? `com ${rotulo}` : `sem ${rotulo}`);
+  if (camadas.includes('estrutura')) partes.push('com a estrutura sugerida');
+  return `${partes.join(', ')}. Arraste para girar; use as setas do teclado para girar e + ou − para aproximar.`;
+}
+
+/** O resumo embaixo do desenho: medidas, números do orçamento e a estrutura sugerida (para estudo). */
+function blocoDoResumo(m) {
+  if (!m || !Array.isArray(m.resumo)) return '';
+  const grupo = (g) => m.resumo.filter((l) => l.grupo === g);
+  const linhas = (lista) => lista.map((l) => linhaValor(l.rotulo, l.valor));
+  const estrutura = grupo('estrutura');
+  return html`<div class="pilha-p obra3d-resumo" data-obra3d-resumo>
+    <h3 class="obra3d-resumo-titulo">Resumo</h3>
+    <div data-obra3d-medidas>${linhas([...grupo('medidas'), ...grupo('orcamento')])}</div>
+    ${estrutura.length ? html`<h3 class="obra3d-resumo-titulo">Estrutura sugerida</h3>
+      <div data-obra3d-estudo>${nota({ tipo: 'alerta', texto: TEXTO_DO_ESTUDO })}</div>
+      <div data-obra3d-estrutura>${linhas(estrutura)}</div>` : ''}
+    ${m.presumidos && m.presumidos.length ? html`<details class="planta3d-comodos" data-obra3d-presumidos>
+      <summary>O que o app supôs (${m.presumidos.length})</summary>
+      <ul class="obra3d-presumidos">${m.presumidos.map((t) => html`<li><span>${t}</span></li>`)}</ul>
+    </details>` : ''}
+  </div>`;
+}
+
+function blocoDoVisor(e, entrada, obraId) {
+  const m = maqueteDo(e, entrada);
+  const andares = nomesDosAndares(entrada, m);
   const sobrado = andares.length > 1;
-  const comodos = opcao.pavimentos.flatMap((p, i) => (p.comodos || []).filter(Boolean).map((c) => ({ ...c, andar: andares[i] })));
+  const opcao = entrada.opcao;
+  const comodos = opcao ? opcao.pavimentos.flatMap((p, i) => (p.comodos || []).filter(Boolean).map((c) => ({ ...c, andar: andares[i] }))) : [];
+  const camadas = camadasLigadas(e, entrada);
+  const presentes = (m && m.camadasDaReceita) || [];
+  const rotulo = m && m.rotuloDaCobertura;
+  const comCobertura = camadas.includes('cobertura');
   return cartao({
-    titulo: 'Planta 3D',
-    sub: `Opção ${opcao.id}${opcao.nome ? `: ${opcao.nome}` : ''}`,
+    titulo: opcao ? 'Planta 3D' : 'Obra em 3D',
+    sub: nomeDoDesenho(entrada, m),
     conteudo: html`<div class="pilha-p">
+      ${!opcao && usaPlanta(entrada.tipo) ? html`<div data-obra3d-sem-planta>${nota({ tipo: 'info', texto: html`Sem planta escolhida, a obra aparece como um retângulo pela área. <a href="#${rotaDaObra(obraId, 'planta')}">Escolher uma opção de planta</a> mostra os cômodos.` })}</div>` : ''}
       <div class="planta3d-palco" data-planta3d-palco>
         <canvas class="planta3d-canvas" data-planta3d-canvas role="img" tabindex="0"
-          aria-label="Maquete em 3D da opção ${opcao.id}, sem telhado. Arraste para girar; use as setas do teclado para girar e + ou − para aproximar."></canvas>
+          aria-label="${textoDoCanvas(e, entrada, m)}"></canvas>
       </div>
       <p class="mudo pequeno">Arraste para girar. Dois dedos ou os botões + e − aproximam.</p>
+      <div class="planta3d-botoes" role="group" aria-label="O que mostrar" data-obra3d-camadas>
+        ${rotulo && presentes.includes('cobertura') ? html`
+          ${botaoAlterna({ rotulo: `Com ${rotulo}`, acao: 'cobertura', dados: { ligar: 'sim' }, ligado: comCobertura })}
+          ${botaoAlterna({ rotulo: `Sem ${rotulo}`, acao: 'cobertura', dados: { ligar: 'nao' }, ligado: !comCobertura })}` : ''}
+        ${presentes.includes('estrutura') ? botaoAlterna({ rotulo: 'Estrutura', acao: 'camada', dados: { camada: 'estrutura' }, ligado: e.estrutura }) : ''}
+        ${presentes.includes('fechamento') ? botaoAlterna({ rotulo: 'Fechamento', acao: 'camada', dados: { camada: 'fechamento' }, ligado: e.fechamento }) : ''}
+        ${presentes.includes('instalacoes') ? botaoAlterna({ rotulo: 'Instalações', acao: 'camada', dados: { camada: 'instalacoes' }, ligado: e.instalacoes }) : ''}
+        ${presentes.includes('paisagismo') ? botaoAlterna({ rotulo: 'Paisagismo', acao: 'camada', dados: { camada: 'paisagismo' }, ligado: e.paisagismo }) : ''}
+      </div>
       <div class="planta3d-botoes" role="group" aria-label="Vistas">
         ${botao({ rotulo: 'Frente', acao: 'vista', dados: { vista: 'frente' }, tipo: 'secundario' })}
         ${botao({ rotulo: 'Lado', acao: 'vista', dados: { vista: 'lado' }, tipo: 'secundario' })}
@@ -350,16 +447,17 @@ function blocoDoVisor(e, opcao) {
       <div class="planta3d-botoes planta3d-zoom" role="group" aria-label="Aproximar">
         ${botaoIcone({ rotulo: 'Afastar', icone: 'menos', acao: 'zoom', dados: { fator: 'menos' } })}
         ${botaoIcone({ rotulo: 'Aproximar', icone: 'mais', acao: 'zoom', dados: { fator: 'mais' } })}
-        ${botaoAlterna({ rotulo: 'Mostrar nomes', acao: 'nomes', ligado: e.nomes })}
+        ${opcao ? botaoAlterna({ rotulo: 'Mostrar nomes', acao: 'nomes', ligado: e.nomes }) : ''}
       </div>
       ${sobrado ? html`<div class="planta3d-botoes" role="group" aria-label="Pavimentos" data-planta3d-andares>
         ${andares.map((nome, i) => botaoAlterna({ rotulo: nome, acao: 'andar', dados: { andar: String(i) }, ligado: e.andares === i }))}
         ${botaoAlterna({ rotulo: andares.length > 2 ? 'Todos' : 'Os dois', acao: 'andar', dados: { andar: 'todos' }, ligado: e.andares === 'todos' })}
       </div>` : ''}
-      <details class="planta3d-comodos">
+      ${blocoDoResumo(m)}
+      ${opcao ? html`<details class="planta3d-comodos">
         <summary>Cômodos (${comodos.length})</summary>
         <ul class="planta3d-lista">${comodos.map((c) => html`<li><span>${limparNome(c.nome)}${sobrado ? html` <span class="mudo">(${c.andar})</span>` : ''}</span><span class="mudo">${Number(c.area) > 0 ? textoDaArea(Number(c.area)) : ''}</span></li>`)}</ul>
-      </details>
+      </details>` : ''}
     </div>`,
   });
 }
@@ -402,6 +500,39 @@ async function blocoDoVideo(ctx, obraId, fechada) {
 
 // ───────────────────────── a tela ─────────────────────────
 
+/**
+ * O lazer da casa para o paisagismo: as outras obras da mesma casa (a área de lazer da calculadora, a piscina, a área
+ * gourmet, o muro) e os locais delas.
+ */
+async function lazerDaCasa(obra) {
+  if (!obra.casa) return [];
+  const irmas = await dados.listar('obras', { onde: (o) => o.casa === obra.casa && o.id !== obra.id && !o.removido });
+  if (!irmas.length) return [];
+  const [itensDoLazer, ...locais] = await Promise.all([
+    bases.lazerOuNada(),
+    ...irmas.map((o) => dados.listar('locais', { obra: o.id })),
+  ]);
+  const locaisPorObra = Object.fromEntries(irmas.map((o, i) => [o.id, (locais[i] || []).map((l) => l.nome)]));
+  return lazerDasObras(irmas, locaisPorObra, (itensDoLazer && itensDoLazer.itens) || []);
+}
+
+/** O que a receita do 3D precisa da obra: o tipo, os parâmetros, o modelo, o orçamento e a planta escolhida. */
+async function entradaDaObra3d(obra, escolhida) {
+  const tipo = tipoDaObra(obra);
+  const [modelo, itens, etapas, locais] = await Promise.all([
+    bases.modelo(tipo),
+    dados.listar('itens', { obra: obra.id }),
+    dados.listar('etapas', { obra: obra.id }),
+    dados.listar('locais', { obra: obra.id }),
+  ]);
+  const orcamento = itens.length || etapas.length ? { itens, etapas, locais } : null;
+  const lazer = usaPlanta(tipo) ? await lazerDaCasa(obra).catch(() => []) : [];
+  // a chave muda quando muda o que entra na conta (parâmetros, a planilha e o lazer da casa)
+  const chave = JSON.stringify([tipo, obra.parametros || {}, itens.length, etapas.length,
+    itens.reduce((s, i) => s + (Number(i.quantidade) || 0) * (i.ativo === false ? 0 : 1), 0), lazer]);
+  return { tipo, parametros: { ...(obra.parametros || {}), ...(obra.area > 0 && !(obra.parametros && obra.parametros.area) ? { area: obra.area } : {}) }, modelo, orcamento, opcao: escolhida ? escolhida.opcao : null, lazer, chave };
+}
+
 export async function renderPlanta3d(ctx, obraId) {
   ctx.observar(['tijolos', 'obras']);
   const obra = ctx.obra || (await dados.ler('obras', obraId));
@@ -409,34 +540,29 @@ export async function renderPlanta3d(ctx, obraId) {
   const e = estadoDe(obraId);
   const gere = geraPlanta3d(ctx);
   const fechada = obra.situacao === 'fechada';
-  const aplica = plantaSeAplica(tipoDaObra(obra));
-  const escolhida = aplica.aplica && temPlantaEscolhida(obra) ? await opcaoEscolhida(obra) : null;
-  const gasto = await gastoDaPlanta3d(obraId);
+  const tipo = tipoDaObra(obra);
+  const tem = temReceita(tipo);
+  const escolhida = tem && usaPlanta(tipo) && temPlantaEscolhida(obra) ? await opcaoEscolhida(obra) : null;
+  const gasto = tem ? await gastoDaPlanta3d(obraId) : null;
   const paga = Boolean(gasto || obra.planta3dEm);
   // pedido do consultor sem saldo: fica aguardando o titular (a tela mostra, como a planta completa)
-  const esperando = paga ? [] : await permissoes.aguardandoTitular(obraId).catch(() => []);
+  const esperando = paga || !tem ? [] : await permissoes.aguardandoTitular(obraId).catch(() => []);
   const aguardandoTitular = esperando.some((h) => h.aguardandoTitular && h.aguardandoTitular.acao === ACAO && h.alvo === alvoDaPlanta3d(obraId));
   const custo = ctx.permissao(ACAO);
   const video = gere ? await blocoDoVideo(ctx, obraId, fechada) : '';
   const soGere = gere ? '' : html`<p class="mudo pequeno" data-so-quem-gere>Só o titular e o consultor liberam a planta 3D e geram o vídeo da obra.</p>`;
+  const entrada = tem ? await entradaDaObra3d(obra, escolhida) : null;
+  const sub = escolhida ? `Opção ${escolhida.opcao.id}${escolhida.opcao.nome ? `: ${escolhida.opcao.nome}` : ''}` : ((entrada && entrada.modelo && entrada.modelo.nome) || '');
 
   let estado;
   let corpo;
-  if (!aplica.aplica) {
-    estado = 'sem-planta';
+  if (!tem) {
+    estado = 'em-breve';
     corpo = vazio({
       icone: 'cubo',
-      titulo: 'Esta obra não tem planta 3D',
-      texto: aplica.motivo,
+      titulo: TEXTO_SEM_RECEITA,
+      texto: 'O 3D sai do modelo do tipo de obra, e esta obra não tem um (foi montada serviço por serviço). Nada é cobrado.',
       acoes: botao({ rotulo: 'Voltar para a obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'voltar' }),
-    });
-  } else if (!escolhida) {
-    estado = 'sem-escolha';
-    corpo = vazio({
-      icone: 'cubo',
-      titulo: 'Escolha uma opção de planta primeiro.',
-      texto: 'A planta 3D mostra em maquete a opção de planta que você escolher.',
-      acoes: botao({ rotulo: 'Ver as opções de planta', href: `#${rotaDaObra(obraId, 'planta')}`, icone: 'avancar' }),
     });
   } else if (!paga) {
     if (!gere) {
@@ -453,9 +579,10 @@ export async function renderPlanta3d(ctx, obraId) {
       const rotulo = custo.custo > 0 ? `Ver em 3D · ${custo.custo} Tijolos do app` : 'Ver em 3D';
       corpo = cartao({
         titulo: 'Planta 3D',
-        sub: `Opção ${escolhida.opcao.id}${escolhida.opcao.nome ? `: ${escolhida.opcao.nome}` : ''}`,
+        sub,
         conteudo: html`<div class="pilha-p">
-          <p>A maquete da planta escolhida, sem telhado, para ver por dentro: gire, aproxime, veja por cima e salve a imagem.</p>
+          <p>A obra em maquete 3D: gire, aproxime, veja por cima, com e sem telhado, com a estrutura sugerida para estudo, e salve a imagem.</p>
+          ${!escolhida && usaPlanta(tipo) ? html`<p class="mudo pequeno" data-obra3d-sem-planta>Sem planta escolhida, a obra aparece como um retângulo pela área. <a href="#${rotaDaObra(obraId, 'planta')}">Escolher uma opção de planta</a> mostra os cômodos.</p>` : ''}
           ${linhaValor('Custo', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
           ${custo.usoDoPlano ? linhaValor('No seu plano', custo.usoDoPlano.texto) : ''}
           <p class="mudo pequeno">Paga uma vez por obra: girar, trocar de opção, mudar as medidas e abrir de novo não cobram.</p>
@@ -464,17 +591,20 @@ export async function renderPlanta3d(ctx, obraId) {
         </div>`,
       });
     }
+  } else if (!maqueteDo(e, entrada)) {
+    estado = 'sem-medidas';
+    corpo = cartao({ titulo: 'Planta 3D', conteudo: html`<p class="mudo" data-obra3d-sem-medidas>Faltam medidas da obra para montar o 3D. Confira as medidas na obra.</p>` });
   } else {
     estado = 'pronta';
-    corpo = html`${blocoDoVisor(e, escolhida.opcao)}${blocoDaImagem(e)}`;
+    corpo = html`${blocoDoVisor(e, entrada, obraId)}${blocoDaImagem(e)}`;
   }
 
-  const aviso3d = escolhida && aplica.aplica ? nota({ tipo: 'info', texto: AVISO_DA_PLANTA }) : '';
+  const aviso3d = tem ? nota({ tipo: 'info', texto: AVISO_DA_PLANTA }) : '';
   const mudou = escolhida && escolhida.mudou && estado === 'pronta'
     ? html`<div data-planta3d-medidas-mudaram>${nota({ tipo: 'alerta', texto: html`As medidas da obra mudaram depois da escolha: este 3D é da opção escolhida antes. <a href="#${rotaDaObra(obraId, 'planta')}">Ver as opções de novo</a>.` })}</div>`
     : '';
 
-  ctx.mostrar(html`<div class="pilha planta3d" data-planta3d data-planta3d-estado="${estado}" data-planta3d-paga="${paga ? 'sim' : 'nao'}">
+  ctx.mostrar(html`<div class="pilha planta3d" data-planta3d data-planta3d-estado="${estado}" data-planta3d-paga="${paga ? 'sim' : 'nao'}" data-obra3d-tipo="${tipo}">
     ${aviso3d}
     ${mudou}
     <div class="pilha" data-planta3d-bloco>${corpo}</div>
@@ -482,14 +612,14 @@ export async function renderPlanta3d(ctx, obraId) {
     ${video}
   </div>`);
 
-  if (estado === 'pronta') ligarVisor(ctx, obraId, e, escolhida.opcao);
+  if (estado === 'pronta') ligarVisor(ctx, obraId, e, entrada);
 
   ctx.acoes({
     'ver-3d': async () => {
-      if (!escolhida) return;
+      if (!tem) return;
       const r = await permissoes.fazerComCusto(ACAO, {
         obra: obraId,
-        motivo: `Planta 3D: ${obra.nome || 'obra'} (opção ${escolhida.opcao.id})`,
+        motivo: escolhida ? `Planta 3D: ${obra.nome || 'obra'} (opção ${escolhida.opcao.id})` : `Planta 3D: ${obra.nome || 'obra'}`,
         alvo: alvoDaPlanta3d(obraId),
       }, async () => {
         // a marca na obra: quem vê a obra em outro aparelho sabe que a planta 3D foi liberada
@@ -516,7 +646,7 @@ export async function renderPlanta3d(ctx, obraId) {
 
 // ───────────────────────── o visor (canvas, toque, botões) ─────────────────────────
 
-function ligarVisor(ctx, obraId, e, opcao) {
+function ligarVisor(ctx, obraId, e, entrada) {
   const raiz = ctx.raiz;
   const canvas = raiz.querySelector('[data-planta3d-canvas]');
   const palco = raiz.querySelector('[data-planta3d-palco]');
@@ -544,7 +674,7 @@ function ligarVisor(ctx, obraId, e, opcao) {
       canvas.height = h;
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const m = maqueteDo(e, opcao);
+    const m = maqueteDo(e, entrada);
     const s = cena(m, e.cam, { largura, altura, margem: 10 });
     const faces = pintar(g, s, pal, { nomes: e.nomes });
     desenhos += 1;
@@ -557,6 +687,8 @@ function ligarVisor(ctx, obraId, e, opcao) {
     d.faces = String(faces);
     d.nomes = e.nomes ? 'sim' : 'nao';
     d.andares = String(e.andares);
+    d.camadas = camadasLigadas(e, entrada).join(' ');
+    canvas.setAttribute('aria-label', textoDoCanvas(e, entrada, m));
     d.desenhoMs = String(Math.round(ms * 10) / 10);
     d.desenhos = String(desenhos);
   };
@@ -683,16 +815,28 @@ function ligarVisor(ctx, obraId, e, opcao) {
       el.setAttribute('aria-pressed', e.nomes ? 'true' : 'false');
       desenhar();
     },
+    cobertura: (el) => {
+      e.cobertura = el.dataset.ligar === 'sim';
+      for (const b of raiz.querySelectorAll('[data-acao=cobertura]')) b.setAttribute('aria-pressed', b === el ? 'true' : 'false');
+      desenhar();
+    },
+    camada: (el) => {
+      const nome = el.dataset.camada;
+      if (!['estrutura', 'fechamento', 'paisagismo', 'instalacoes'].includes(nome)) return;
+      e[nome] = !e[nome];
+      el.setAttribute('aria-pressed', e[nome] ? 'true' : 'false');
+      desenhar();
+    },
     andar: (el) => {
       const v = el.dataset.andar;
-      e.andares = v === 'todos' ? 'todos' : Math.max(0, Math.min(opcao.pavimentos.length - 1, Number(v) || 0));
+      e.andares = v === 'todos' ? 'todos' : Math.max(0, Math.min(nomesDosAndares(entrada, e.maquete).length - 1, Number(v) || 0));
       for (const b of raiz.querySelectorAll('[data-acao=andar]')) b.setAttribute('aria-pressed', b === el ? 'true' : 'false');
       desenhar();
     },
     'salvar-imagem': async (el) => {
       el.disabled = true;
       try {
-        e.png = await imagemDaPlanta(e, opcao);
+        e.png = await imagemDaPlanta(e, entrada);
       } finally {
         el.disabled = false;
       }

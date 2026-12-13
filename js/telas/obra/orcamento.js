@@ -21,6 +21,7 @@ import {
 import { ladoComDuvida } from '../duvida.js';
 import { parteLigada } from '../../instalacao.js';
 import { blocoDoOrcamento, cotacoesAnexadas, ajusteLigado, ligarAjuste } from '../compras/anexada.js';
+import { linkDosTermos } from '../termos.js';
 
 const abaPorObra = new Map();
 
@@ -208,6 +209,7 @@ export async function renderOrcamento(ctx, obraId) {
         <p class="faixa-de-custo-topo"><span class="mudo">Faixa de custo</span>${origemDaFaixa(ref, seloExemplo)}</p>
         <p class="faixa-de-custo-valores">${semNenhumPreco ? html`<span class="mudo">sem preço de referência</span>` : html`<strong>${dinheiro(o.minimo)}</strong> <span class="mudo">a</span> <strong>${dinheiro(o.maximo)}</strong>`}</p>
       </div>
+      ${linkDosTermos()}
       ${linhaDaComparacaoDaLoja(ref, { exemplo: Boolean(seloExemplo) })}
       ${semNenhumPreco ? '' : html`<p class="mudo pequeno" data-folga-do-orcamento>${TEXTO_DA_FOLGA}</p>`}
       ${progresso({ valor: o.percentualConfirmado, rotulo: 'Estimado × confirmado', detalhe: `${o.percentualConfirmado}% confirmado` })}

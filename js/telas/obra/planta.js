@@ -48,6 +48,7 @@ import { marcaLidoPelaIA, linhaDePrivacidade, pensandoEm } from '../ia-selo.js';
 import { rotaDaObra } from './comum.js';
 import { textoDoProjetoDaObra } from '../revisoes/projeto.js';
 import { nomesDasPessoasDaObra } from '../compras/pedidos.js';
+import { linkDosTermos } from '../termos.js';
 
 // ───────────────────────── constantes ─────────────────────────
 
@@ -1218,6 +1219,7 @@ export async function renderPlanta(ctx, obraId) {
 
   ctx.mostrar(html`<div class="planta-tela pilha" data-planta-tela>
     <div data-aviso-da-planta>${nota({ tipo: 'info', texto: AVISO_DA_PLANTA })}</div>
+    ${linkDosTermos()}
     ${projeto ? html`<div data-antes-do-projeto>${nota({ tipo: 'alerta', titulo: 'Esta obra já tem o projeto do profissional.', texto: `${textoDoProjetoDaObra(projeto)}. O projeto aprovado é o projeto da obra. Este desenho é o ${TEXTOS_DA_PLANTA.antesDoProjeto}.` })}
       ${botao({ rotulo: 'Ver o projeto da obra', href: `#${rotaDaObra(obraId, 'projetos')}`, tipo: 'secundario', icone: 'avancar' })}</div>` : ''}
     ${secao('Estudo · grátis', estudo, projeto ? etiqueta(TEXTOS_DA_PLANTA.antesDoProjeto, 'alerta') : '')}

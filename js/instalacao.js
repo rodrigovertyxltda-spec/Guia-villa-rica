@@ -38,8 +38,30 @@
 //   versão sem servidor; ausente ou false → some do app (decisão do dono, 11/12/2026). O link de teste "#teste-loja" liga
 //   a loja só no aparelho que abrir (js/app.js grava a marca local e chama ligarPorTeste; este arquivo não lê o
 //   armazenamento do navegador).
+// - empresa: { razaoSocial, cnpj, suporte } → quem oferece o app, para os termos de uso (js/nucleo/termos.js, lerEmpresa):
+//   preenchida, a tela dos termos ganha "Quem oferece o app" e o "fale pelo suporte do app" aponta para `suporte` (um
+//   endereço https:// ou um texto como "WhatsApp do suporte: ..."). Vazia (o arquivo publicado, até o lançamento), os
+//   termos ficam com o texto de sempre. Mudar a empresa não pede o aceite de novo (só a versão dos termos pede).
 // Só entra endereço que começa com https:// (o resto vale como ausente).
 // Arquivo ausente ou quebrado vale como o padrão: sem código, sem conta inicial, sem liberação, sem links, sem 3D e sem a rede.
+
+/** A empresa vazia: os termos de uso ficam com o texto de sempre ("fale pelo suporte do app"). */
+const EMPRESA_VAZIA = Object.freeze({ razaoSocial: '', cnpj: '', suporte: '' });
+
+/** Os tamanhos máximos de cada campo da empresa (o resto é cortado). */
+export const TAMANHOS_DA_EMPRESA = Object.freeze({ razaoSocial: 120, cnpj: 20, suporte: 200 });
+
+/** A empresa de dados/instalacao.json, conferida: três textos (vazios quando ausentes, quebrados ou longos demais). */
+export function lerEmpresa(bruto) {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return EMPRESA_VAZIA;
+  const texto = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  const empresa = {
+    razaoSocial: texto(bruto.razaoSocial, TAMANHOS_DA_EMPRESA.razaoSocial),
+    cnpj: texto(bruto.cnpj, TAMANHOS_DA_EMPRESA.cnpj),
+    suporte: texto(bruto.suporte, TAMANHOS_DA_EMPRESA.suporte),
+  };
+  return empresa.razaoSocial || empresa.cnpj || empresa.suporte ? Object.freeze(empresa) : EMPRESA_VAZIA;
+}
 
 /** Menor número de iterações aceito para a senha de liberação. */
 export const MINIMO_DE_ITERACOES_DA_LIBERACAO = 600000;
@@ -47,7 +69,7 @@ export const MINIMO_DE_ITERACOES_DA_LIBERACAO = 600000;
 const HEX = /^(?:[0-9a-f]{2})+$/;
 
 /** O padrão do repositório: abre sem código, pede só o nome e não libera pagamento. */
-export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false, rede: false, credito: false, politica: null, comunidade: false, mostrarExemplos: false, loja: false, prumoDemo: false });
+export const INSTALACAO_PADRAO = Object.freeze({ acessoPorCodigo: false, contaInicial: null, liberacao: null, linkComIA: null, linkDoApp: null, planta3d: false, rede: false, credito: false, politica: null, comunidade: false, mostrarExemplos: false, loja: false, prumoDemo: false, empresa: EMPRESA_VAZIA });
 
 /** As partes do app com chave na instalação (fora do MVP: desligadas no padrão). */
 export const PARTES_COM_CHAVE = Object.freeze(['planta3d', 'rede', 'comunidade', 'loja']);
@@ -120,6 +142,7 @@ export function normalizarInstalacao(bruto) {
     mostrarExemplos: bruto.mostrarExemplos === true,
     loja: bruto.loja === true,
     prumoDemo: bruto.prumoDemo === true,
+    empresa: lerEmpresa(bruto.empresa),
   });
 }
 

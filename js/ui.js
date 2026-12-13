@@ -695,6 +695,11 @@ const DESENHOS = Object.freeze({
     xs: '<path d="M15.2 9.4l3.4-1 3.2 11.8-3.4 1z"/>',
     si: '<path d="M3.8 8h4.4M9.6 11h4.4"/>',
   }),
+  termosDeUso: s('mais', 'funcao', { // Termos de uso: folha com as linhas do texto e o "i" num selo redondo
+    fs: '<path d="M4.6 2.6h9.6l4.2 4.2v5H12v9.6H4.6z"/>',
+    xs: '<circle cx="16.8" cy="17" r="4.6"/>',
+    si: '<path d="M7.4 7h5M7.4 10.2h6.4M7.4 13.4h3M16.8 16.2v3.2M16.8 14.4h.01"/>',
+  }),
   // Configurações na família neutra (miolo amarelo), como o sino e a chave do cabeçalho: o azulejo roxo saiu.
   chaveDeBoca: s('util', 'funcao', { // Configurações: chave de boca
     rot: -45,

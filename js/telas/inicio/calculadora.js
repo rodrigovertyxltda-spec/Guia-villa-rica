@@ -40,6 +40,7 @@ import { tomarValorParaCalculadora, valorSeparadoParaCalculadora } from '../foto
 import { blocoDoTipo } from '../../nucleo/detalhes.js';
 import { botaoDuvida, linhaComDuvida } from '../duvida.js';
 import { mostrarParaCopiar } from '../../compartilhar.js';
+import { linkDosTermos } from '../termos.js';
 
 const CHAVE = 'calculadora';
 const TIPO_INICIAL = 'casa-terrea';
@@ -814,6 +815,7 @@ function htmlDoResultado(r, det, extra = {}) {
       ${r.porM2 && !r.soFaixa ? html`<p class="calc-por-m2" data-calc-por-m2>uns ${dinheiro(r.porM2)} por m²</p>` : ''}`;
   return html`<div class="calc-saida" data-calc-saida data-calc-conta-total="${r.total}"${r.soDaArea ? html` data-calc-so-da-area="${r.onde || ''}"` : ''}>
     ${faixaToda}
+    ${linkDosTermos()}
     <p class="calc-area-usada" data-calc-area-usada>${linhaDaArea(r)}</p>
     ${r.soDaArea ? html`<p class="calc-linha forte" data-calc-texto-da-separacao>${r.texto}</p>` : ''}
     ${htmlDaSeparacaoNoResultado(extra.separacao)}

@@ -18,6 +18,7 @@ import * as dados from '../dados.js';
 import { obraAtualGuardada } from '../app.js';
 import { resumoDaObra } from '../obras.js';
 import { telaSemConta, acoesDeSemConta, telaCarregando, comFaixaDaDemonstracao } from './prumo.js';
+import { linkDosTermos } from './termos.js';
 
 export const TEXTOS = Object.freeze({
   titulo: 'Simular crédito para a obra',
@@ -257,6 +258,7 @@ async function renderCredito(ctxDaRota) {
       return html`<div class="pilha" data-credito-estado="com-ofertas">
         <h2 tabindex="-1" data-foco-do-passo>Ofertas de ${nome}</h2>
         ${nota({ tipo: 'info', texto: demo ? TEXTOS.ofertasDeExemplo : TEXTOS.avisoDoParceiro })}
+        ${linkDosTermos()}
         ${sim.ofertas.map((o) => oferta(o, sim))}
         ${voltar}
       </div>`;

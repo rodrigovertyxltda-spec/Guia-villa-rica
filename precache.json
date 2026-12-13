@@ -1,5 +1,5 @@
 {
-  "versao": "a5ab928e6c63",
+  "versao": "cd5e51ba445a",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -90,6 +90,7 @@
     "js/nucleo/equipe-prazo.js",
     "js/nucleo/estilos.js",
     "js/nucleo/estimador.js",
+    "js/nucleo/estrutura-sugerida.js",
     "js/nucleo/fechamento.js",
     "js/nucleo/financiamento.js",
     "js/nucleo/fiscal.js",
@@ -111,6 +112,7 @@
     "js/nucleo/medicoes.js",
     "js/nucleo/medir-foto.js",
     "js/nucleo/modelo.js",
+    "js/nucleo/obra-3d.js",
     "js/nucleo/orcamento-referencia.js",
     "js/nucleo/orcamento.js",
     "js/nucleo/painel.js",
@@ -138,6 +140,7 @@
     "js/nucleo/referencias.js",
     "js/nucleo/revisoes.js",
     "js/nucleo/servico-da-frase.js",
+    "js/nucleo/termos.js",
     "js/nucleo/tijolos.js",
     "js/obras.js",
     "js/pdf.js",
@@ -350,6 +353,7 @@
     "js/telas/revisoes/quantidades.js",
     "js/telas/revisoes/revisao.js",
     "js/telas/revisoes.js",
+    "js/telas/termos.js",
     "js/telas/tijolos.js",
     "js/telas/vida/enxoval.js",
     "js/telas/vida/fim.js",

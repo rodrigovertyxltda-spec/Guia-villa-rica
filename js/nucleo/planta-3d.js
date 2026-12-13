@@ -17,6 +17,10 @@
 // Unidades e eixos: CENTÍMETROS INTEIROS, os mesmos da planta. x da esquerda para a direita; y do FUNDO (0) para a
 // FRENTE (a rua); z para cima, a partir do piso do térreo.
 //
+// A mesma câmera e o mesmo desenho servem para o 3D de qualquer obra (js/nucleo/obra-3d.js): a cena pode trazer, além
+// das faces dos lados da caixa, faces com uma NORMAL qualquer (o telhado inclinado, a tesoura, a copa da árvore), e
+// cada peça pode ter um NÍVEL (a telha fica por cima do que está embaixo dela quando o plano não separa as duas).
+//
 // O desenho usa o algoritmo do pintor: cada peça é uma caixa alinhada aos eixos, e as caixas não se sobrepõem. Duas
 // peças cujas sombras na tela se cruzam são ordenadas pelo plano que as separa (a câmera de um lado ou do outro);
 // as outras, pela distância até a câmera, com desempate pelo número da peça (estável e determinístico).
@@ -262,7 +266,10 @@ function ladosExpostos(rets) {
 /**
  * A maquete da opção: as peças (caixas alinhadas aos eixos) com as faces que aparecem, e os rótulos dos cômodos.
  * @param {object} opcao uma opção de gerarPlantas
- * @param {{pavimentos?: 'todos'|number[], referencias?: object}} [o] pavimentos: os índices a mostrar
+ * @param {{pavimentos?: 'todos'|number[], referencias?: object, cortes?: {pilares?: object[], viga?: number}}} [o]
+ *   pavimentos: os índices a mostrar; cortes (a camada da estrutura do 3D da obra): pilares [{pavimento, parede, a1,
+ *   a2}] tiram da parede o trecho [a1, a2] do eixo dela, na altura toda; viga (cm) tira a faixa de cima de toda parede.
+ *   Quem desenha o pilar e a viga no lugar é js/nucleo/obra-3d.js.
  * @returns {null|{largura: number, comprimento: number, peDireito: number, laje: number, pavimentos: object[],
  *   visiveis: number[], pecas: object[], rotulos: object[], caixa: object}}
  *   pecas: [{i, id, tipo, material, pavimento, cor|null, contorno, caixa: {x1, x2, y1, y2, z1, z2},
@@ -377,6 +384,22 @@ export function maquete(opcao, o = {}) {
       abrir(inteiro(j.parede), { tipo: 'janela', marco: true, item: j, z1: peitoril, z2: topo, ret: retangulo(j) });
     }
 
+    // a estrutura (pilares e viga) no lugar de um pedaço da parede
+    const cortes = o.cortes && typeof o.cortes === 'object' ? o.cortes : null;
+    if (cortes) {
+      const viga = positivo(cortes.viga);
+      for (const w of paredes) {
+        if (viga) abrir(w.idx, { tipo: 'viga', marco: false, item: null, z1: Math.max(0, pe - viga), z2: pe, ret: null });
+      }
+      for (const c of Array.isArray(cortes.pilares) ? cortes.pilares : []) {
+        if (!c || c.pavimento !== k) continue;
+        const a1 = inteiro(c.a1);
+        const a2 = inteiro(c.a2);
+        if (a1 === null || a2 === null || a2 <= a1) continue;
+        abrir(inteiro(c.parede), { tipo: 'pilar', marco: false, item: null, z1: 0, z2: pe, a1, a2 });
+      }
+    }
+
     const dentroDeOutraParede = (x, y, eu) => paredes.some((w) => w.idx !== eu && x > w.ret.x1 && x < w.ret.x2 && y > w.ret.y1 && y < w.ret.y2);
 
     for (const w of paredes) {
@@ -397,6 +420,7 @@ export function maquete(opcao, o = {}) {
 
       const abs = (aberturas.get(w.idx) || [])
         .map((ab) => {
+          if (ab.tipo === 'pilar') return { ...ab, a1: entre(ab.a1, a1, a2), a2: entre(ab.a2, a1, a2) };
           const ret = ab.ret || r;
           const [b1, b2] = horizontal ? [ret.x1, ret.x2] : [ret.y1, ret.y2];
           return { ...ab, a1: entre(b1, a1, a2), a2: entre(b2, a1, a2) };
@@ -615,6 +639,47 @@ function sobeParaOFim(pavs, k, escada, porX) {
   return porX;
 }
 
+/**
+ * As paredes de cada pavimento da opção, pelo eixo (para quem põe a estrutura no lugar: js/nucleo/obra-3d.js).
+ * @param {object} opcao
+ * @returns {Array<Array<{idx: number, horizontal: boolean, externa: boolean, a1: number, a2: number, t1: number, t2: number,
+ *   inicioLivre: boolean, fimLivre: boolean, aberturas: Array<[number, number]>}>>|null}
+ *   a1..a2: o trecho no eixo da parede (x na horizontal, y na vertical); t1..t2: a espessura; inicioLivre/fimLivre: a
+ *   ponta não encosta em outra parede (quina); aberturas: os vãos de porta e de janela no eixo.
+ */
+export function eixosDasParedes(opcao) {
+  if (!validarOpcao(opcao)) return null;
+  return opcao.pavimentos.map((pav) => {
+    const paredes = pav.paredes.map((p, idx) => ({ idx, ret: retangulo(p), p })).filter((x) => x.ret);
+    const dentro = (x, y, eu) => paredes.some((w) => w.idx !== eu && x > w.ret.x1 && x < w.ret.x2 && y > w.ret.y1 && y < w.ret.y2);
+    const vaos = new Map();
+    for (const d of [...(Array.isArray(pav.portas) ? pav.portas : []), ...(Array.isArray(pav.janelas) ? pav.janelas : [])]) {
+      const r = d && typeof d === 'object' ? retangulo(d) : null;
+      const idx = d && inteiro(d.parede);
+      if (!r || idx === null) continue;
+      if (!vaos.has(idx)) vaos.set(idx, []);
+      vaos.get(idx).push(r);
+    }
+    return paredes.map((w) => {
+      const r = w.ret;
+      const horizontal = w.p.orientacao === 'h' || (w.p.orientacao !== 'v' && r.x2 - r.x1 >= r.y2 - r.y1);
+      const [a1, a2] = horizontal ? [r.x1, r.x2] : [r.y1, r.y2];
+      const [t1, t2] = horizontal ? [r.y1, r.y2] : [r.x1, r.x2];
+      const meio = (t1 + t2) / 2;
+      const encosta = (v) => (horizontal ? dentro(v, meio, w.idx) : dentro(meio, v, w.idx));
+      const aberturas = (vaos.get(w.idx) || [])
+        .map((v) => (horizontal ? [v.x1, v.x2] : [v.y1, v.y2]))
+        .map(([p, q]) => [entre(p, a1, a2), entre(q, a1, a2)])
+        .filter(([p, q]) => q > p)
+        .sort((x, y) => x[0] - y[0]);
+      return {
+        idx: w.idx, horizontal, externa: w.p.externa === true, a1, a2, t1, t2,
+        inicioLivre: !encosta(a1 - 0.5), fimLivre: !encosta(a2 + 0.5), aberturas,
+      };
+    });
+  });
+}
+
 // ───────────────────────── câmera ─────────────────────────
 
 function arredondar(v, casas = 2) {
@@ -663,6 +728,20 @@ export function vista(nome, c = {}) {
 // ───────────────────────── cena (projeção e ordem) ─────────────────────────
 
 const DIRECAO_DO_LADO = Object.freeze({ '+x': [0, 1], '-x': [0, -1], '+y': [1, 1], '-y': [1, -1], '+z': [2, 1] });
+
+/**
+ * A luz de uma face com normal qualquer: a mistura das luzes dos lados, pelo quanto a face olha para cada um (a face
+ * de baixo, que só aparece por dentro, fica com meia luz).
+ * @param {number[]} normal [x, y, z]
+ * @returns {number}
+ */
+export function luzDaNormal(normal) {
+  const n = Array.isArray(normal) ? normal.map(Number) : [0, 0, 1];
+  const t = Math.hypot(n[0], n[1], n[2]) || 1;
+  const [x, y, z] = n.map((v) => v / t);
+  const L = LUZ_POR_LADO;
+  return arredondar(x * x * (x > 0 ? L['+x'] : L['-x']) + y * y * (y > 0 ? L['+y'] : L['-y']) + z * z * (z > 0 ? L['+z'] : 0.5), 3);
+}
 
 /** Pilha de prioridade pequena (a peça mais longe sai primeiro; empate: a de número menor). */
 function pilha(antes) {
@@ -727,7 +806,11 @@ function ordemPeloPlano(a, b, olho, direcao) {
     if (voto === null) voto = v;
     else if (voto !== v) return 0;
   }
-  if (!separadas) return b.profundidade > a.profundidade ? 1 : (a.profundidade > b.profundidade ? -1 : (a.i < b.i ? -1 : 1));
+  if (!separadas) {
+    // a telha (nível maior) fica por cima do que está embaixo dela
+    if (a.nivel !== b.nivel) return a.nivel < b.nivel ? -1 : 1;
+    return b.profundidade > a.profundidade ? 1 : (a.profundidade > b.profundidade ? -1 : (a.i < b.i ? -1 : 1));
+  }
   return voto;
 }
 
@@ -800,6 +883,14 @@ export function cena(m, cam, tela = {}) {
     return [cx + s * xc * k, cy - s * yc * k];
   };
   const aparece = (f) => {
+    if (f.normal) {
+      const n = f.normal;
+      if (perspectiva) {
+        const p = f.pontos[0];
+        return n[0] * (olho[0] - p[0]) + n[1] * (olho[1] - p[1]) + n[2] * (olho[2] - p[2]) > 1e-6;
+      }
+      return n[0] * d[0] + n[1] * d[1] + n[2] * d[2] > 1e-9;
+    }
     const [eixo, sinal] = DIRECAO_DO_LADO[f.lado];
     if (perspectiva) {
       const valor = f.pontos[0][eixo];
@@ -838,7 +929,7 @@ export function cena(m, cam, tela = {}) {
     const pc = p.caixa;
     const centro = [(pc.x1 + pc.x2) / 2, (pc.y1 + pc.y2) / 2, (pc.z1 + pc.z2) / 2];
     const profundidade = -((centro[0] - C[0]) * d[0] + (centro[1] - C[1]) * d[1] + (centro[2] - C[2]) * d[2]);
-    vivas.push({ i: p.i, p, caixa: pc, faces, x1, y1, x2, y2, profundidade, depois: [], falta: 0 });
+    vivas.push({ i: p.i, p, caixa: pc, faces, x1, y1, x2, y2, profundidade, nivel: Number(p.nivel) || 0, depois: [], falta: 0 });
   }
 
   // arestas: quem cobre quem, só entre peças cujas sombras na tela se cruzam
@@ -869,8 +960,11 @@ export function cena(m, cam, tela = {}) {
       if (!feito.has(x.i)) { v = x; break; }
     }
     if (!v) {
-      // ciclo (raro): sai a mais longe que falta
-      for (const x of vivas) if (!feito.has(x.i) && (!v || vemAntes(x, v))) v = x;
+      // ciclo (raro): sai a que espera menos peças (no empate, a mais longe); a telha, que espera muitas, fica para depois
+      for (const x of vivas) {
+        if (feito.has(x.i)) continue;
+        if (!v || x.falta < v.falta || (x.falta === v.falta && vemAntes(x, v))) v = x;
+      }
     }
     feito.add(v.i);
     ordem.push(v);
@@ -884,8 +978,11 @@ export function cena(m, cam, tela = {}) {
   for (const v of ordem) {
     for (const { f, pts } of v.faces) {
       faces.push({
-        peca: v.p.id, tipo: v.p.tipo, material: v.p.material, cor: v.p.cor, contorno: v.p.contorno,
-        lado: f.lado, luz: LUZ_POR_LADO[f.lado], pontos: pts,
+        // a face pode ter o próprio material (o oitão, de parede, na mesma peça do telhado)
+        peca: v.p.id, tipo: f.tipo || v.p.tipo, material: f.material || v.p.material, cor: f.cor !== undefined ? f.cor : v.p.cor, contorno: v.p.contorno,
+        lado: f.lado, luz: f.normal ? luzDaNormal(f.normal) : LUZ_POR_LADO[f.lado], pontos: pts,
+        ...(f.normal ? { deCima: f.normal[2] > 0.5 * Math.hypot(f.normal[0], f.normal[1], f.normal[2]) } : {}),
+        ...(v.p.opacidade !== undefined && v.p.opacidade < 1 ? { opacidade: v.p.opacidade } : {}),
       });
     }
   }

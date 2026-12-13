@@ -1835,3 +1835,35 @@ body:has(.app.com-barra-zap):has(#tela .acao-principal, #tela .loja-barra-carrin
 .opcao-chave[aria-checked='true'] .chave-desenho { background: var(--acao); }
 .opcao-chave[aria-checked='true'] .chave-desenho::after { transform: translateX(20px); }
 @media (prefers-reduced-motion: reduce) { .chave-desenho, .chave-desenho::after { transition: none; } }
+
+/* ───────── Termos de uso (js/telas/termos.js) ───────── */
+/* O cartão "Antes de usar" no alto da tela inicial: compacto, duas ações numa linha (cabe em 360 px). */
+.termos-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--painel-suave);
+  border-left: 4px solid var(--acao-borda);
+}
+.termos-cartao-texto { margin: 0; font-weight: var(--peso-forte); line-height: 1.35; }
+.termos-cartao-botoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2); }
+.termos-cartao-botoes .botao { min-height: 44px; }
+/* O link pequeno perto dos totais: uma linha só, alvo de 44 px de altura. */
+.termos-link { margin: 0; font-size: var(--letra-pp); line-height: 1.2; white-space: nowrap; }
+.termos-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--acao-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* A tela dos termos: títulos curtos, parágrafos com ar entre eles. */
+.termos-topo p { margin: 0 0 var(--e1); }
+.termos-versao { font-weight: var(--peso-forte); }
+.termos-secao h2 { font-size: 1.1rem; margin: 0 0 var(--e2); }
+.termos-secao p { margin: 0 0 var(--e2); line-height: 1.5; }
+.termos-aceitar { display: flex; flex-direction: column; gap: var(--e2); }
+.termos-suporte a { display: inline-flex; align-items: center; min-height: 44px; color: var(--acao-texto); text-decoration: underline; overflow-wrap: anywhere; }

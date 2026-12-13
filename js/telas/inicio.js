@@ -2,6 +2,8 @@
 // escondidas, porque vai ter a IA: o cara puxa tudo no chat"; cara nova "Canteiro" com a paleta "Cimento e petróleo"):
 // - o cabeçalho no fundo da tela: a marca, o saldo pequeno dos Tijolos do app, os avisos e as Configurações; embaixo,
 //   a saudação pelo relógio ("Bom dia, Ana"), a data por extenso com a etiqueta "versão de teste" e o desenho da obra;
+// - no alto, até a pessoa aceitar a versão de agora dos termos de uso, o cartão "Antes de usar" (js/telas/termos.js),
+//   que não trava nada;
 // - a calculadora "Quanto custa a sua obra?" (js/telas/inicio/calculadora.js), para quem pode criar obra;
 // - a grade dos 8 grupos (js/grupos.js, cada um abre 'grupo-<chave>'), só com o que o papel abre;
 // - o cartão "Sua obra agora" (js/nucleo/painel.js): a última foto da obra para quem vê as fotos (senão a fiada de
@@ -41,6 +43,7 @@ import { marcarAvisos } from '../abas.js';
 import { agendarTour } from './inicio/tour.js';
 import { temObraDeVerdade, tirarPedidoDoInicio } from './inicio/pedido.js';
 import { dicaDoDia, acoesDaDica, faseDaObra } from './inicio/dica.js';
+import { cartaoDosTermos, acoesDoCartao as acoesDosTermos } from './termos.js';
 import { htmlDasFerramentas, ligarFerramentas } from './inicio/ferramentas.js';
 import { plantaSeAplica } from '../nucleo/planta.js';
 import { GRUPOS } from '../grupos.js';
@@ -689,7 +692,7 @@ export function linhaDoCustoDeCriar(foraDaObra) {
   return `Criar a obra usa ${custo} ${palavra(custo)} — você tem ${saldo}`;
 }
 
-function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null, ferramentas = '', atalhos = '' } = {}) {
+function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null, ferramentas = '', atalhos = '', termos = '' } = {}) {
   // A tela inicial única (pedido do dono, 12/12/2026), sem obra: o cartão "Sua obra começa aqui" com "Começar minha
   // obra", as contas rápidas (o preço e a planta na hora) e os 5 atalhos, numa tela só. A obra de exemplo, quando
   // carregada, numa linha.
@@ -699,6 +702,7 @@ function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null, ferram
       <span class="simples-exemplo-abrir">Abrir${icone('avancar')}</span>
     </a>` : '';
   return html`<div class="pilha inicio-simples inicio-unico" data-inicio data-inicio-simples>
+    ${termos}
     <section class="simples-heroi" data-simples-heroi aria-labelledby="simples-heroi-titulo">
       <div class="simples-heroi-texto">
         <h2 id="simples-heroi-titulo">Sua obra começa aqui</h2>
@@ -845,6 +849,7 @@ async function render(ctx) {
       custo: custoDeCriar, exemplo,
       ferramentas: comCalculadora ? htmlDasFerramentas({ comPlanta: true, modelos }) : '',
       atalhos: atalhosDoInicio(grupos, { semObra: true }),
+      termos: cartaoDosTermos(ctx),
     }));
     marcarSino(cartoes.length + linhas.length);
     porOProntoSemInternet(ctx);
@@ -863,6 +868,7 @@ async function render(ctx) {
     };
     ctx.acoes({
       ...(comCalculadora ? ligarFerramentas(ctx, { modelos, abrirDetalhado: () => verTudo(true), abrirPlanta: comecar }) : {}),
+      ...acoesDosTermos(ctx),
       'sem-internet-visto': () => fecharSemInternet(ctx),
       // "Começar minha obra": o caminho de criar (o passo na tela e o custo em Tijolos do app antes de começar); o tipo
       // e o tamanho dão o preço antes de qualquer pergunta e o "Criar a obra" do resultado cria a obra com a conta
@@ -899,6 +905,7 @@ async function render(ctx) {
   const ferramentas = obraPrimeiro && comCalculadora ? htmlDasFerramentas({ comPlanta, modelos }) : '';
   const atalhos = obraPrimeiro ? atalhosDoInicio(grupos, { obraId: atual.obra.id }) : '';
   ctx.mostrar(html`<div class="pilha inicio-banco${obraPrimeiro ? ' inicio-unico' : ''}" data-inicio${comCalculadora ? cru(' data-com-calculadora') : ''}${obraPrimeiro ? cru(' data-obra-primeiro') : ''}>
+    ${cartaoDosTermos(ctx)}
     ${obraPrimeiro ? painel : (comCalculadora ? calculadora : painel)}
     ${ferramentas}
     ${atalhos}
@@ -966,6 +973,7 @@ async function render(ctx) {
 
   ctx.acoes({
     ...acoesComuns(ctx),
+    ...acoesDosTermos(ctx),
     ...(ferramentas ? ligarFerramentas(ctx, {
       modelos,
       abrirDetalhado: () => {

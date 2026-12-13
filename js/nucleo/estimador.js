@@ -23,6 +23,7 @@ import { datasDasEtapas, fimPrevistoDaObra } from './cronograma.js';
 import { revisoesIniciais } from './revisoes.js';
 import { idDaPresenca } from './folha.js';
 import { lerQuantidade, formatarQuantidade } from './dinheiro.js';
+import { fatorDoAcoDoGalpao } from './estrutura-sugerida.js';
 
 /** @typedef {import('./modelo.js').Local} Local */
 /** @typedef {import('./modelo.js').Etapa} Etapa */
@@ -182,6 +183,8 @@ const FUNCOES = {
   raiz: (v) => (v > 0 ? Math.sqrt(v) : 0),
   abs: (v) => Math.abs(v),
   se: (condicao, entao, senao) => (condicao ? entao : senao),
+  // o aço do galpão pelo vão e pela altura (a regra única de js/nucleo/estrutura-sugerida.js; decisão do dono, 13/12/2026)
+  fatorDoAcoDoGalpao: (vao, altura) => fatorDoAcoDoGalpao(vao, altura),
 };
 
 const PEDACO = /\s*(\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|>=|<=|==|!=|[-+*/(),<>])/y;

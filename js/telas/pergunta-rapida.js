@@ -58,7 +58,7 @@ const INTERRUPTOR = (() => {
   try {
     const g = globalThis.GOI_INICIO_DO_APP;
     if (!g || typeof g !== 'object') return undefined;
-    return Object.freeze({ boasVindas: g.boasVindas, perfil: g.perfil, inicioSimples: g.inicioSimples, tour: g.tour, vozPrimeiro: g.vozPrimeiro, dica: g.dica });
+    return Object.freeze({ boasVindas: g.boasVindas, perfil: g.perfil, inicioSimples: g.inicioSimples, tour: g.tour, vozPrimeiro: g.vozPrimeiro, dica: g.dica, termos: g.termos });
   } catch {
     return undefined;
   }
@@ -78,8 +78,9 @@ export function ligado(parte) {
  * ainda não tem obra) e 'tour' (o passeio guiado da primeira abertura). Sem o global (o app de verdade), ligadas. Com o
  * global dos testes, só ligam com o valor true: os testes de antes (e os que montam o próprio global sem estas
  * chaves) continuam vendo a tela inicial de antes, sem o passeio por cima.
- * 'dica' (a "Dica do dia" da tela inicial com obra), 'vozPrimeiro' (a barra da tela inicial com o microfone grande na frente do campo).
- * @param {'inicioSimples'|'tour'|'vozPrimeiro'|'dica'} parte
+ * 'dica' (a "Dica do dia" da tela inicial com obra), 'vozPrimeiro' (a barra da tela inicial com o microfone grande na frente do campo),
+ * 'termos' (o cartão "Antes de usar" dos termos de uso, no alto da tela inicial: js/telas/termos.js).
+ * @param {'inicioSimples'|'tour'|'vozPrimeiro'|'dica'|'termos'} parte
  */
 export function novidadeLigada(parte) {
   return !INTERRUPTOR || INTERRUPTOR[parte] === true;

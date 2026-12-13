@@ -18,6 +18,7 @@ import {
   lerDinheiro, lerNumero, lerFormulario, mes,
 } from '../ui.js';
 import { simular, compararPropostas, serieDaParcela, LIMITE_DE_MESES, LIMITE_DE_MESES_DE_OBRA } from '../nucleo/financiamento.js';
+import { linkDosTermos } from './termos.js';
 
 export const TEXTOS = Object.freeze({
   titulo: 'Financiamento da obra',
@@ -240,6 +241,7 @@ function cartaoDoResultado(l, r) {
     { rotulo: 'Total de juros', valor: dinheiro(r.totalJuros), dados: { valor: 'juros' } },
   ], { classe: 'financiamento-numeros' })}
       <p class="mudo pequeno">Seguros e tarifa no período: ${dinheiro(r.totalEncargos)} (estimativa). Seu dinheiro: ${dinheiro(r.recursosProprios)}${r.subsidio ? `; desconto do governo: ${dinheiro(r.subsidio)}` : ''}.</p>
+      ${linkDosTermos()}
       ${desenhoDaParcela(r)}
       ${cabe}
       ${r.acimaDaCota ? html`<div data-acima-da-cota>${nota({ tipo: 'alerta', texto: `O banco costuma financiar até ${r.cotaMaxima}% do valor do imóvel. Talvez precise de mais entrada.` })}</div>` : ''}
