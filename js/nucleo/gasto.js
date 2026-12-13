@@ -154,7 +154,7 @@ export const MOTIVOS_DO_GASTO = Object.freeze(['acao-desconhecida', 'sem-obra', 
  */
 export function decidirGasto(o) {
   const {
-    acao, obra = null, atuante = null, saldo = 0, plano = 'nenhum', usoNoCiclo = {}, comprou = false, tabela,
+    acao, obra = null, atuante = null, saldo = 0, plano = 'nenhum', usoNoCiclo = {}, usoDaFranquia = {}, comprou = false, tabela,
   } = o || {};
   const ehDePapel = ACOES.includes(acao);
   const ehDeTijolos = ACOES_QUE_CUSTAM.includes(acao);
@@ -162,7 +162,7 @@ export function decidirGasto(o) {
   const acaoPapel = ehDePapel ? acao : (Object.hasOwn(EXIGE, acao) ? EXIGE[acao] : null);
   const acaoTijolos = ehDeTijolos ? acao : (Object.hasOwn(GASTA, acao) ? GASTA[acao] : null);
   const resposta = (extra) => ({
-    ok: false, motivo: null, custo: 0, falta: 0, limite: false, acaoTijolos, acaoPapel, contaUso: false, convidado, confirmar: false, ...extra,
+    ok: false, motivo: null, custo: 0, falta: 0, limite: false, acaoTijolos, acaoPapel, contaUso: false, convidado, confirmar: false, franquia: false, franquiaAcabou: false, ...extra,
   });
   if (!ehDePapel && !ehDeTijolos) return resposta({ motivo: 'acao-desconhecida', acaoTijolos: null, acaoPapel: null });
 
@@ -184,15 +184,16 @@ export function decidirGasto(o) {
   // Cotação pelo app, vídeo por IA e planta arquitetônica: só depois da primeira compra (de Tijolos do app ou de plano).
   if (soDepoisDaPrimeiraCompra(acaoTijolos, tabela) && !comprou) return resposta({ motivo: 'primeira-compra' });
   const tem = Math.max(0, Math.round(Number(saldo) || 0));
-  const gasto = podeGastar(tem, acaoTijolos, { plano, usoNoCiclo }, tabela);
-  const contaUso = contaUsoNoPlano(acaoTijolos, plano, tabela);
+  const gasto = podeGastar(tem, acaoTijolos, { plano, usoNoCiclo, usoDaFranquia }, tabela);
+  // A franquia da tabela também conta o uso (até o que sai sem gastar vai para o extrato, marcado `franquia`).
+  const contaUso = contaUsoNoPlano(acaoTijolos, plano, tabela) || gasto.franquia === true;
   if (!gasto.ok) {
     return resposta({
-      motivo: 'tijolos', custo: gasto.custo, falta: gasto.falta, limite: gasto.limite, contaUso,
+      motivo: 'tijolos', custo: gasto.custo, falta: gasto.falta, limite: gasto.limite, contaUso, franquiaAcabou: gasto.franquiaAcabou === true,
     });
   }
   const confirmar = gasto.custo > 0 && (gasto.limite || convidado || pedeConfirmacao(gasto.custo, tem));
   return resposta({
-    ok: true, custo: gasto.custo, limite: gasto.limite, contaUso, confirmar,
+    ok: true, custo: gasto.custo, limite: gasto.limite, contaUso, confirmar, franquia: gasto.franquia === true, franquiaAcabou: gasto.franquiaAcabou === true,
   });
 }

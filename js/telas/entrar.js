@@ -11,6 +11,27 @@ import * as auth from '../servicos/auth.js';
 import { avisarEntrou } from '../perfil.js';
 import * as tempo from '../tempo.js';
 import { NOME, COMPLEMENTO } from '../marca.js';
+import { mascararCpf, situacaoDoCpf, TEXTO_DO_CPF, TEXTO_DO_CPF_INVALIDO } from '../nucleo/cpf.js';
+
+/**
+ * MODO SERVIDOR: o campo do CPF no passo do código (os 50 Tijolos grátis do cadastro saem uma vez por CPF). Só a
+ * frase do porquê e, ao tocar, como ele é guardado; a conta funciona sem o CPF, só sem os grátis do cadastro.
+ * O CPF fica só na memória desta folha até entrar: não vai para o aparelho nem para o registro.
+ */
+export const TEXTO_DE_COMO_O_CPF_E_GUARDADO = 'O app não guarda o CPF. A nuvem guarda só um código feito a partir dele, que não dá para ler de volta, para saber se este CPF já ganhou os Tijolos grátis. Para ver ou apagar o que a nuvem guarda de você: Configurações, Nuvem, "Baixar meus dados" ou "Apagar minha conta da nuvem".';
+
+function campoDoCpf(valor, erro) {
+  const situacao = situacaoDoCpf(valor);
+  const confere = situacao === 'valido' ? html`<p class="campo-dica" data-cpf-situacao="valido">CPF confere.</p>`
+    : situacao === 'invalido' && !erro ? html`<p class="campo-erro" data-cpf-situacao="invalido">${TEXTO_DO_CPF_INVALIDO}</p>`
+      : html`<p class="campo-dica" data-cpf-situacao="${situacao}" hidden></p>`;
+  return html`<div class="pilha-p" data-cpf>
+    ${campo({ rotulo: 'CPF', nome: 'cpf', tipo: 'text', modo: 'numeric', valor: mascararCpf(valor), maximo: 14, exemplo: '000.000.000-00', erro })}
+    ${confere}
+    <p class="mudo pequeno" data-cpf-porque>${TEXTO_DO_CPF}</p>
+    <details class="mudo pequeno" data-cpf-privacidade><summary>Como o CPF é guardado</summary><p>${TEXTO_DE_COMO_O_CPF_E_GUARDADO}</p></details>
+  </div>`;
+}
 
 /** Quando o código não chega (pesquisa com usuários, rodada 2): o que fazer, sem perder nada. */
 export const TEXTO_CODIGO_NAO_CHEGOU = 'Não chegou? Confira o número com o DDD, espere um minuto e peça de novo. O que você fez no app continua aqui.';
@@ -314,6 +335,8 @@ function abrirFolhaDeEntrar(motivo, frase, o) {
       reenviarAte: 0,
       confirmando: false,
       terminou: false,
+      cpf: '',
+      erroDoCpf: '',
     };
     let relogio = null;
 
@@ -349,6 +372,14 @@ function abrirFolhaDeEntrar(motivo, frase, o) {
           await pedirCodigo(entrada ? entrada.value : estado.numero, 'sms');
         },
         'confirmar-codigo': async (form, evento, valores) => {
+          estado.cpf = String(valores.cpf ?? '').slice(0, 14);
+          const situacao = situacaoDoCpf(estado.cpf);
+          if (situacao === 'invalido' || situacao === 'incompleto') {
+            estado.erroDoCpf = TEXTO_DO_CPF_INVALIDO;
+            desenhar();
+            return;
+          }
+          estado.erroDoCpf = '';
           await confirmar(valores.codigo);
         },
         reenviar: async () => {
@@ -412,6 +443,7 @@ function abrirFolhaDeEntrar(motivo, frase, o) {
             <p class="codigo-grande" data-codigo>${estado.codigoSimulado}</p>
           </div>` : ''}
           <form class="pilha" data-acao="confirmar-codigo" novalidate>
+            ${campoDoCpf(estado.cpf, estado.erroDoCpf)}
             ${campo({ rotulo: 'Código', nome: 'codigo', tipo: 'text', modo: 'numeric', completar: 'one-time-code', maximo: 6, erro: estado.erro })}
             ${botao({ rotulo: 'Entrar', envia: true, largo: true })}
           </form>
@@ -423,7 +455,7 @@ function abrirFolhaDeEntrar(motivo, frase, o) {
         if (estado.reenviarAte > tempo.milissegundos()) relogio = setInterval(atualizarReenvio, 1000);
       }
       corpo.innerHTML = html`${miolo}`.toString();
-      const entrada = corpo.querySelector('input');
+      const entrada = corpo.querySelector(estado.erroDoCpf ? 'input[name=cpf]' : (estado.passo === 'codigo' ? 'input[name=codigo]' : 'input'));
       focar(entrada || corpo.querySelector('button'));
     }
 
@@ -452,7 +484,7 @@ function abrirFolhaDeEntrar(motivo, frase, o) {
       estado.confirmando = true;
       let r;
       try {
-        r = await auth.confirmarCodigoDoServidor(estado.telefone, codigo);
+        r = await auth.confirmarCodigoDoServidor(estado.telefone, codigo, estado.cpf);
       } finally {
         estado.confirmando = false;
       }
@@ -469,12 +501,35 @@ function abrirFolhaDeEntrar(motivo, frase, o) {
       }
       f.fechar(true);
       terminar(true);
+      estado.cpf = '';
       aviso(textoDeQuemEntrou(r, motivo), { tipo: 'ok' });
+      // O que a nuvem disse do CPF (por exemplo: já deu os grátis em outra conta), num aviso à parte, sem o número.
+      if (r.cpf && r.cpf.texto) aviso(r.cpf.texto, { tipo: r.cpf.bonus === 'recebe' ? 'ok' : 'info' });
     }
 
-    // Entrada do código: com os 6 números, já confere.
+    // Entrada do código: com os 6 números, já confere. CPF: máscara e conferência enquanto digita.
     f.raiz.addEventListener('input', (evento) => {
       const el = evento.target;
+      if (el instanceof HTMLInputElement && el.name === 'cpf') {
+        const mascarado = mascararCpf(el.value);
+        if (mascarado !== el.value) el.value = mascarado;
+        estado.cpf = mascarado;
+        const linha = f.raiz.querySelector('[data-cpf-situacao]');
+        const situacao = situacaoDoCpf(mascarado);
+        if (linha) {
+          linha.dataset.cpfSituacao = situacao;
+          linha.hidden = situacao === 'vazio' || situacao === 'incompleto';
+          linha.className = situacao === 'invalido' ? 'campo-erro' : 'campo-dica';
+          linha.textContent = situacao === 'invalido' ? TEXTO_DO_CPF_INVALIDO : (situacao === 'valido' ? 'CPF confere.' : '');
+        }
+        if (situacao === 'valido' || situacao === 'vazio') {
+          el.removeAttribute('aria-invalid');
+          const dica = el.parentElement && el.parentElement.querySelector('.campo-erro');
+          if (dica && estado.erroDoCpf) dica.remove();
+          estado.erroDoCpf = '';
+        }
+        return;
+      }
       if (!(el instanceof HTMLInputElement) || el.name !== 'codigo') return;
       const digitos = el.value.replace(/\D/g, '');
       if (digitos !== el.value) el.value = digitos.slice(0, 6);

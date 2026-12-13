@@ -365,6 +365,12 @@ const DESENHOS = Object.freeze({
     d: '<path d="M15.6 10.2h2l1.8 2.4h-3.8z"/>',
     k: '<circle cx="6.6" cy="17.8" r="2.3"/><circle cx="17.4" cy="17.8" r="2.3"/>',
   }),
+  notaComClipe: s('material', 'funcao', { // Cotação do fornecedor: a folha da cotação com o clipe e as linhas de preço
+    fs: '<rect x="4.4" y="3.6" width="13.4" height="17.8" rx="1"/>',
+    si: '<path d="M7.2 9.4h5.2M7.2 12.6h7.4M7.2 15.8h4.2"/>',
+    d: '<circle cx="15.2" cy="15.8" r="1.3"/>',
+    s: '<path d="M19.4 2.2v8.4a2.2 2.2 0 0 1-4.4 0V5"/>',
+  }),
   caderneta: s('material', 'funcao', { // Lista de material: caderneta de espiral
     fs: '<rect x="5" y="4.6" width="14.4" height="17" rx="1.6"/>',
     s: '<path d="M8.4 2.6v4M12.2 2.6v4M16 2.6v4"/>',

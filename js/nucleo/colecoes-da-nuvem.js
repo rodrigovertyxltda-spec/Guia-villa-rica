@@ -13,6 +13,8 @@ import { COLECOES, COLECOES_DE_PESSOAS, COLECOES_DO_COFRE, COLECOES_NOVAS, COLEC
 export const COLECOES_DA_NUVEM = Object.freeze([
   'casas', 'obras', 'locais', 'etapas', 'itens', 'revisoes', 'pedidos', 'cotacoes', 'propostas', 'compras',
   'fornecedores', 'fotos', 'medicoes', 'fechamentos', 'documentos', 'mensagens', 'historico', 'projetos', 'guias',
+  // A cotação anexada (13/12/2026): só nome do fornecedor, itens e preços; quem não vê preço não recebe o preço.
+  'cotacoesAnexadas',
 ].filter((c) => COLECOES.includes(c)));
 
 /** Coleções que ficam só no aparelho, cada uma com o porquê (para quem lê o código e o documento). */

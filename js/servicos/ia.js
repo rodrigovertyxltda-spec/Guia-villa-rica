@@ -426,6 +426,25 @@ export const servidor = Object.freeze({
   pedir: pedirAoServidor,
   pedirParaEntrar,
   simulacao: simulacaoDoServidor,
+  /**
+   * Dá para comprar Tijolos neste servidor? (GET /v1/status, compras; false com PROVEDOR_DE_PAGAMENTO=desligado.)
+   * @returns {Promise<boolean|null>} null sem servidor ou sem resposta no prazo (quem chama segue como se desse)
+   */
+  compras: async () => {
+    if (!(await enderecoDoServidor())) return null;
+    const s = await statusDoServidor(tempos.estadoMs);
+    return s ? s.compras !== false : null;
+  },
+  /**
+   * O servidor tem a repescagem ligada? (GET /v1/status, repescagem.) Sem servidor, sem resposta ou servidor sem o
+   * campo: false (o app não pergunta pela oferta).
+   * @returns {Promise<boolean>}
+   */
+  repescagem: async () => {
+    if (!(await enderecoDoServidor())) return false;
+    const s = await statusDoServidor(tempos.estadoMs);
+    return Boolean(s && s.repescagem === true);
+  },
   /** Os tempos de agora (TEMPOS_DO_SERVIDOR, ou os dos testes). */
   get tempos() {
     return tempos;

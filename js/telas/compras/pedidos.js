@@ -38,6 +38,7 @@ import { devolverCotacoesSemResposta, numeroInicialDaCotacao } from './envio.js'
 import { cartaoDaNota, notaEmDaObra, acaoCopiarNota } from './compra.js';
 import { religarLinha } from './texto.js';
 import { obraDoDestino } from '../inicio/obra-atual.js';
+import { podeAnexarCotacao } from './anexada.js';
 
 // ───────────────────────── aba Compras: os pedidos ─────────────────────────
 
@@ -144,6 +145,7 @@ async function renderCompras(ctx) {
   if (ctx.pode('registrarCompra')) botoes.push(botao({ rotulo: 'Comprei', href: `#${rota(ctx, 'comprei')}`, icone: 'caminhao', tipo: 'secundario' }));
   if (ctx.pode('indicarLoja') && !ctx.pode('verLoja')) botoes.push(botao({ rotulo: 'Indicar loja', href: `#${rota(ctx, 'nova', 'loja')}`, icone: 'loja', tipo: 'secundario' }));
   if (gestor) botoes.push(botao({ rotulo: 'Mensagens', href: `#${rota(ctx, 'mensagens')}`, icone: 'mensagem', tipo: 'secundario' }));
+  if (podeAnexarCotacao(ctx)) botoes.push(botao({ rotulo: 'Cotação do fornecedor', href: `#${rota(ctx, 'anexar', 'cotacao')}`, icone: 'notaComClipe', tipo: 'secundario', dados: { 'entrada-cotacao-anexada': 'compras' } }));
 
   return html`<div class="pilha compras" data-compras>
     ${abasDeCompras(ctx, 'pedidos')}

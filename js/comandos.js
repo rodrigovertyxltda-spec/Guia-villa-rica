@@ -37,6 +37,7 @@ const SINONIMOS = Object.freeze({
   // Material
   pedir: ['pedir material', 'pedido de material', 'fazer pedido', 'fazer um pedido', 'novo pedido', 'pedido novo', 'pedir', 'encomendar material', 'falta material', 'acabou o material', 'mandar pedido'],
   compras: ['compras', 'cotacao', 'cotacoes', 'cotar', 'cotar material', 'proposta', 'propostas', 'pedidos', 'meus pedidos', 'compras da obra', 'comparar precos', 'preco das lojas', 'acompanhar pedido', 'status do pedido', 'entrega', 'entregas', 'material chegou', 'chegada do material', 'conferir entrega', 'falta chegar', 'o que falta chegar', 'nao chegou', 'ainda nao chegou'],
+  'cotacao-anexada': ['anexar cotacao', 'anexar a cotacao', 'anexar uma cotacao', 'cotacao do fornecedor', 'cotacao da loja', 'orcamento do fornecedor', 'orcamento da loja', 'anexar orcamento da loja', 'anexar orcamento do fornecedor', 'colar cotacao', 'colar a cotacao', 'preco do fornecedor', 'precos do fornecedor', 'atualizar preco', 'atualizar os precos', 'preco real'],
   lista: ['lista de material', 'lista de materiais', 'lista da obra', 'material da obra', 'materiais da obra', 'relacao de material', 'levantamento de material', 'quantidade de material', 'o que a obra vai usar'],
   lojas: ['lojas', 'loja', 'fornecedor', 'fornecedores', 'deposito', 'depositos', 'loja de material', 'contato da loja', 'telefone da loja'],
   quantitativos: ['quantitativos', 'quantitativo', 'quantidades do projeto', 'levantamento de quantidades', 'quantidade do projeto'],

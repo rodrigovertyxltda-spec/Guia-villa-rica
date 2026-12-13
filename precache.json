@@ -1,5 +1,5 @@
 {
-  "versao": "05705cd6eb0b",
+  "versao": "a5ab928e6c63",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -77,6 +77,8 @@
     "js/nucleo/consultas.js",
     "js/nucleo/conta-rapida.js",
     "js/nucleo/conteudo.js",
+    "js/nucleo/cotacao-anexada.js",
+    "js/nucleo/cpf.js",
     "js/nucleo/cronograma.js",
     "js/nucleo/csv.js",
     "js/nucleo/datas.js",
@@ -153,6 +155,7 @@
     "js/servicos/comunidade/rascunhos.js",
     "js/servicos/comunidade/servidor.js",
     "js/servicos/comunidade.js",
+    "js/servicos/ia-cotacao.js",
     "js/servicos/ia-projetos.js",
     "js/servicos/ia.js",
     "js/servicos/loja.js",
@@ -170,6 +173,7 @@
     "js/telas/boas-vindas.js",
     "js/telas/casa.js",
     "js/telas/cofre.js",
+    "js/telas/compras/anexada.js",
     "js/telas/compras/compra.js",
     "js/telas/compras/comum.js",
     "js/telas/compras/cotacao.js",

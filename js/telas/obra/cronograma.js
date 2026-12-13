@@ -2,7 +2,10 @@
 // Obra do pacote de conteúdo: as etapas não têm datas próprias; o previsto é a curva mês a mês do pacote.
 
 import * as tempo from '../../tempo.js';
-import { avancoDaObra, fimPrevistoDaObra, percentualDaEtapa } from '../../nucleo/cronograma.js';
+import { avancoDaObra, fimPrevistoDaObra, percentualDaEtapa, previsaoAjustada } from '../../nucleo/cronograma.js';
+import { avisosDeEntrega } from '../../nucleo/cotacao-anexada.js';
+import * as dados from '../../dados.js';
+import { vale } from '../../nucleo/modelo.js';
 import { orcadoPorEtapa } from '../../nucleo/orcamento.js';
 import { previstoDaObra, comparativoDoMes } from '../../nucleo/conteudo.js';
 import { somarDias, noPeriodo, ehDia } from '../../nucleo/datas.js';
@@ -56,10 +59,23 @@ function previstoDoPacote(obra, etapas) {
   });
 }
 
+/** "As etapas terminadas levaram 50% mais tempo que o previsto." (o ritmo bruto, sem o limite). */
+function textoDoRitmo(p) {
+  const pontos = Math.round((p.bruto - 1) * 100);
+  const quantas = p.medidas === 1 ? 'A etapa terminada levou' : `As ${p.medidas} etapas terminadas levaram`;
+  if (Math.abs(pontos) < 1) return `${quantas} o tempo previsto.`;
+  return pontos > 0 ? `${quantas} ${pontos}% mais tempo que o previsto.` : `${quantas} ${Math.abs(pontos)}% menos tempo que o previsto.`;
+}
+
 export async function renderCronograma(ctx, obraId) {
-  ctx.observar(['etapas', 'locais', 'itens', 'obras']);
+  ctx.observar(['etapas', 'locais', 'itens', 'obras', 'fotos', 'medicoes', 'cotacoesAnexadas']);
   const { obra } = ctx;
-  const { etapas, ativos, contexto, mapaDeLocais } = await lerDaObra(obra);
+  const [{ etapas, ativos, contexto, mapaDeLocais }, fotos, medicoes, anexadas] = await Promise.all([
+    lerDaObra(obra),
+    dados.listar('fotos', { obra: obraId }),
+    dados.listar('medicoes', { obra: obraId }),
+    dados.listar('cotacoesAnexadas', { obra: obraId }),
+  ]);
   if (!etapas.length) {
     ctx.mostrar(vazio({ icone: 'gantt', titulo: 'Esta obra ainda não tem cronograma', texto: 'As etapas e as datas aparecem aqui quando a obra tem a lista.', acoes: botao({ rotulo: 'Voltar para a obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'placaDeObra' }) }));
     return;
@@ -76,6 +92,11 @@ export async function renderCronograma(ctx, obraId) {
   const atrasadas = naoIniciadas.filter((e) => ehDia(e.inicioPrevisto) && e.inicioPrevisto < hoje);
   const inicio = obra.inicioPrevisto || etapas.map((e) => e.inicioPrevisto).filter(ehDia).sort()[0] || null;
   const fim = fimPrevistoDaObra(etapas);
+  // A previsão ajustada pelo andamento real (13/12/2026): o ritmo das etapas terminadas (fotos, medições, "Marcar como
+  // feita") aplicado ao que falta. Fica ao lado da previsão original; nenhuma data muda.
+  const ajustada = comDatas ? previsaoAjustada(etapas, { fotos, medicoes, hoje }) : null;
+  // A entrega da cotação do fornecedor: etapa que precisa do material e começa antes de ele chegar. Só aviso.
+  const entregas = comDatas ? avisosDeEntrega(etapas, ativos, anexadas.filter(vale)) : [];
 
   const topo = cartao({
     destaque: true,
@@ -87,7 +108,9 @@ export async function renderCronograma(ctx, obraId) {
         <p><strong>${emAndamento.length}</strong> <span class="mudo">em andamento</span></p>
         <p><strong>${naoIniciadas.length}</strong> <span class="mudo">não iniciadas</span></p>
       </div>
-      ${comDatas ? html`${linhaValor('Início previsto', inicio ? data(inicio) : 'a definir')}${linhaValor('Fim previsto', fim ? data(fim) : 'a definir')}` : ''}`,
+      ${comDatas ? html`${linhaValor('Início previsto', inicio ? data(inicio) : 'a definir')}${linhaValor('Fim previsto', fim ? data(fim) : 'a definir')}` : ''}
+      ${ajustada ? html`<p class="cronograma-ajustado" data-previsao-ajustada="${ajustada.fimAjustado}">previsão ajustada: termina em ${dataCurta(ajustada.fimAjustado)}</p>
+        <p class="mudo pequeno" data-ritmo>${textoDoRitmo(ajustada)}</p>` : ''}`,
     // O andamento muda pelas fotos (seção 5.7): quem pode mandar foto vai direto para "Fotos da obra".
     rodape: ctx.pode('mandarFoto') ? botao({ rotulo: 'Fotos da obra', href: `#${rotaDaObra(obraId, 'fotos')}`, tipo: 'texto', icone: 'filme', dados: { caminho: 'fotos' } }) : undefined,
   });
@@ -107,18 +130,21 @@ export async function renderCronograma(ctx, obraId) {
     lista_ = html`<div class="pilha" data-etapas-do-cronograma>${secao('Etapas', listaPorLocal(etapas, mapaDeLocais, { comDatas: false }))}</div>`;
   }
 
+  const nomeDaEtapa = (id) => nomeCurtoDaEtapa(etapas.find((e) => e.id === id));
   ctx.mostrar(html`
     ${topo}
     ${obra.pacote === true && !comDatas ? previstoDoPacote(obra, etapas) : ''}
     ${comDatas ? html`<div data-comeca-na-semana="${comecamNaSemana.length}">${secao('Começa nesta semana', comecamNaSemana.length
       ? listaPorLocal(comecamNaSemana, mapaDeLocais)
       : html`<p class="mudo">Nenhuma etapa começa entre ${dataCurta(semana.de)} e ${dataCurta(semana.ate)}.</p>`)}</div>` : ''}
+    ${entregas.length ? html`<div data-avisos-de-entrega="${entregas.length}">${secao('Material que chega depois', html`${entregas.map((a) => nota({ tipo: 'alerta', texto: `${nomeDaEtapa(a.etapa)} começa em ${dataCurta(a.inicio)}, mas ${a.material} chega em ${dataCurta(a.entrega)}.` }))}<p class="mudo pequeno">Pela entrega da cotação do fornecedor. Só um aviso: as datas não mudam.</p>`)}</div>` : ''}
     ${atrasadas.length ? html`<div data-atrasadas="${atrasadas.length}">${secao('Já deviam ter começado', listaPorLocal(atrasadas, mapaDeLocais))}</div>` : ''}
     ${emAndamento.length ? html`<div data-em-andamento="${emAndamento.length}">${secao('Em andamento', listaPorLocal(emAndamento, mapaDeLocais))}</div>` : ''}
     ${lista_}
     ${comoFunciona(html`<ul class="como-funciona-lista">
       <li>O avanço é a média do andamento das etapas, com peso pelo valor de cada uma.</li>
       <li>O andamento muda pelas fotos da obra.</li>
+      ${comDatas ? html`<li>A previsão ajustada usa o tempo real das etapas que já terminaram (pelas fotos e pelo "Marcar como feita") e aplica o mesmo ritmo ao que falta. A previsão original não muda.</li>` : ''}
       ${obra.pacote === true && !comDatas ? html`<li>As etapas desta obra não têm datas próprias: o previsto é a curva mês a mês do projeto.</li>` : ''}
     </ul>`)}`);
 

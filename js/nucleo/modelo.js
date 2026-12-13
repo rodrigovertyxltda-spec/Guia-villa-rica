@@ -303,6 +303,17 @@
 /** @typedef {Comum & {pessoa: string, valor: number, dia: string, descontado: number}} Vale */
 
 /**
+ * Cotação anexada (coleção 'cotacoesAnexadas', js/nucleo/cotacao-anexada.js): a cotação de um fornecedor que a pessoa
+ * anexou (texto, PDF ou foto). Guarda só o nome do fornecedor, os itens e os preços (centavos por unidade); nunca
+ * telefone, e-mail, documento ou endereço. codigo: o material da obra ligado à linha (a pessoa confirmou).
+ * @typedef {Comum & {
+ *   fornecedor: string, data: string|null, entregaDias: number|null, origem: 'texto'|'pdf'|'foto',
+ *   arquivo: string|null, lida: boolean,
+ *   linhas: Array<{descricao: string, quantidade: number|null, unidade: string, preco: number, codigo: string|null, comprei: boolean}>
+ * }} CotacaoAnexada
+ */
+
+/**
  * @typedef {Comum & {
  *   etapa: string, percentual: number, foto: string|null,
  *   confirmadaPor: string|null, confirmadaEm: string|null
@@ -369,8 +380,9 @@
 /**
  * Movimento do extrato de Tijolos. quantidade: positiva no crédito, negativa no gasto (ou zero no uso
  * incluso no plano, que conta para o uso justo do ciclo). O saldo é a soma das quantidades.
- * Decisão do dono, 06/12/2026: 50 Tijolos do app grátis por mês ('gratis'), que não acumulam, e um plano só
- * (R$ 59,90, 100 por mês, 'plano'), que também não acumula. Cada crédito do mês tem `vence` (o último dia do ciclo);
+ * Modelo de 12/12/2026: 'gratis' só no cadastro (vence 30 dias depois; também a oferta de volta da repescagem) e
+ * 'plano' que acumula até o teto e vence 90 dias depois do fim do plano. No modelo de antes (06/12/2026), 'gratis'
+ * entrava todo ciclo e 'plano' vencia no fim do ciclo. Cada crédito com prazo tem `vence`;
  * o que sobra vira um 'vencimento' (venceuDe: o id do crédito). 'boas-vindas' só existe em conta de antes.
  * liberacao: 'senha' quando o crédito foi liberado pela senha de liberação. pedido: o que foi pedido na loja.
  * alvo: chave que impede debitar duas vezes a mesma coisa. estornoDe: id do gasto devolvido. cicloInicio: no gasto
@@ -458,7 +470,7 @@ export const COLECOES_DA_REDE = Object.freeze([
  */
 export const COLECOES_DO_ENXOVAL = Object.freeze(['enxovais']);
 
-/** Todas as coleções do app: as 26 da base, a do ponto, as do pacote, as do cofre, as novas, as da rede e a do enxoval. */
+/** Todas as coleções do app: as 26 da base, a do ponto, a da cotação anexada, as do pacote, as do cofre, as novas, as da rede e a do enxoval. */
 export const COLECOES = Object.freeze([
   'contas', 'casas', 'obras', 'membros', 'locais', 'etapas', 'itens', 'revisoes', 'pedidos',
   'cotacoes', 'propostas', 'compras', 'fornecedores', 'fotos', 'equipe', 'combinados', 'presencas',
@@ -466,6 +478,8 @@ export const COLECOES = Object.freeze([
   'historico',
   // O ponto (12/12/2026): o "Cheguei" e o "Saí" com a localização conferida (js/nucleo/ponto.js). Dado de pessoa.
   'pontos',
+  // A cotação anexada (13/12/2026): a cotação do fornecedor que a pessoa anexou na obra (js/nucleo/cotacao-anexada.js).
+  'cotacoesAnexadas',
   ...COLECOES_DO_PACOTE,
   ...COLECOES_DO_COFRE,
   ...COLECOES_NOVAS,

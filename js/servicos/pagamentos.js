@@ -7,9 +7,9 @@
 // número nenhum.
 // Plano: os Tijolos do app entram por ciclo de 30 dias. O ciclo 1 entra na liberação, junto com a assinatura;
 // os outros (no anual) entram com creditarCiclosPendentes, na abertura do app e antes de gastar.
-// Plano Obra (decisão do dono, 06/12/2026): o único à venda; os Tijolos do app dele não acumulam (cada crédito vale
-// até o fim do seu ciclo, `vence`). Os planos antigos (Plano Básico e Plano Construtor) continuam para quem já tem,
-// até o fim do que pagou, mas não se assinam nem se renovam.
+// Planos (modelo de 12/12/2026): Básico, Obra e Premium, em mensal, semestral e anual; os Tijolos do app do plano
+// acumulam até o teto (planoAcumula) e valem 90 dias depois do fim. Os planos antigos (Plano Básico de antes, id
+// 'inicial', e Plano Construtor) continuam para quem já tem, até o fim do que pagou, mas não se assinam nem se renovam.
 // MODO SERVIDOR (o endereço do servidor do app preenchido; vazio, tudo como acima): o saldo e o extrato vêm do
 // servidor (com uma cópia no aparelho para mostrar sem internet), a compra é por Pix ou cartão (o servidor cria a
 // cobrança e o provedor confirma), e a liberação por senha não existe. Valores e Tijolos do app vêm sempre da tabela
@@ -24,7 +24,7 @@ import { creditar, extrato, tabelaDeTijolos, creditarCiclosPendentes as creditar
 import {
   tijolosDoPlano, plantasDoPlano, planoVigente, planoAVenda, pacoteDaTabela, creditoDoPedido, precoDoPedido, PERIODOS,
   montarPedido, planoPertoDoFim, situacaoDoPlano, movimento as montarMovimento, separarSaldo, liberacaoDoPedido,
-  TEXTO_LIBERADO_POR_SENHA, idDoCredito, alvoDoCiclo, itemForaDaTabela, NOMES_DOS_TIPOS, tijolosVencem,
+  TEXTO_LIBERADO_POR_SENHA, idDoCredito, alvoDoCiclo, itemForaDaTabela, NOMES_DOS_TIPOS, tijolosVencem, tetoDoPlano,
   partesDoPedido, creditoDaParte, nomeDoPacote,
 } from '../nucleo/tijolos.js';
 import { liberacaoValida, consegueConferir, conferirSenha, lerTentativas, esperaRestante, aposErro, ancorarEspera } from '../nucleo/liberacao.js';
@@ -50,10 +50,12 @@ const MEIOS = Object.freeze([
 /**
  * Planos à venda, como estão em dados/tijolos.json (lista "planos"; os planos antigos não entram).
  * @returns {Promise<{id: string, nome: string, tijolosPorMes: number, tijolosVencem: boolean, plantas3d: number,
- *   preco: number|null, precoAnual: number|null, textoAnual: string, logoNoRelatorio: boolean, incluso: string[],
- *   limites: Record<string, number>, sugerido: true}[]>} preco (por mês) e precoAnual em centavos; null: a definir;
- *   tijolosPorMes: Tijolos do app a cada ciclo de 30 dias (no lugar dos grátis do mês); tijolosVencem: eles não
- *   acumulam (o que sobra vence no fim do ciclo); plantas3d: plantas 3D incluídas por ciclo;
+ *   preco: number|null, precoSemestral: number|null, precoAnual: number|null, textoSemestral: string, textoAnual: string,
+ *   logoNoRelatorio: boolean, incluso: string[], teto: number|null, limites: Record<string, number>, sugerido: true}[]>}
+ *   preco (o mensal), precoSemestral e precoAnual em centavos; null: a definir (precoSemestral null também quando a
+ *   tabela não vende o semestral); tijolosPorMes: Tijolos do app a cada ciclo de 30 dias; tijolosVencem: eles não
+ *   acumulam (modelo de antes); teto: quantos Tijolos do app do plano a conta guarda (null: sem teto);
+ *   plantas3d: plantas 3D incluídas por ciclo;
  *   limites[acao]: o uso justo: quantas vezes por ciclo a ação sai pelo custo de assinante (vazio = o plano não
  *   limita nada).
  */
@@ -66,8 +68,12 @@ export async function planos() {
     tijolosVencem: tijolosVencem(p.id, tabela),
     plantas3d: plantasDoPlano(p.id, tabela),
     preco: p.preco ?? null,
+    precoSemestral: p.precoSemestral ?? null,
     precoAnual: p.precoAnual ?? null,
+    semestral: Object.hasOwn(p, 'precoSemestral'),
+    textoSemestral: typeof p.textoSemestral === 'string' ? p.textoSemestral : '',
     textoAnual: typeof p.textoAnual === 'string' ? p.textoAnual : '',
+    teto: tetoDoPlano(p.id, tabela),
     logoNoRelatorio: p.logoNoRelatorio === true,
     incluso: Array.isArray(p.incluso) ? [...p.incluso] : [],
     limites: { ...(p.limites || {}) },
@@ -274,6 +280,9 @@ async function gravarPedido(conta, pedidoId, base, liberacao, tabela) {
     agora: tempo.agora(),
     tabela,
     liberacao,
+    // Plano que acumula: o ciclo 1 só completa até o teto.
+    movimentos: base.tipo === 'plano' ? (await dados.listar('tijolos', { onde: { conta: conta.id } })).filter((m) => !m.removido) : null,
+    diaDe: (instante) => tempo.diaLocal(instante),
   });
   if (!liberado) return { gravou: false, linha: null, assinatura: null, invalido: true };
   const { movimento: linha, assinatura } = liberado;
@@ -472,7 +481,7 @@ const SITUACOES_DO_SERVIDOR = Object.freeze(['criando', 'aguardando', 'vencida',
 /** Erros da compra que a tela conhece (o resto vira 'servidor'). */
 const MOTIVOS_DA_COMPRA = Object.freeze([
   'sem-servidor', 'sem-conta', 'sem-internet', 'sem-resposta', 'limite', 'item-desconhecido', 'item-fora-da-tabela', 'meio-nao-aceito',
-  'provedor-falhou', 'conta-em-analise', 'nao-encontrado', 'campo-invalido', 'cancelado',
+  'provedor-falhou', 'conta-em-analise', 'nao-encontrado', 'campo-invalido', 'cancelado', 'pagamento-desligado',
 ]);
 
 // A chave de cada compra (o servidor não cria duas cobranças com a mesma chave): uma por pedido e meio, na memória
@@ -492,6 +501,18 @@ export async function modoServidor() {
  * A conta do servidor (id), ou null quando a pessoa ainda não entrou com o número (ou sem servidor).
  * @returns {Promise<string|null>}
  */
+/**
+ * O servidor vende Tijolos agora? false só quando ele disse que o pagamento está desligado
+ * (PROVEDOR_DE_PAGAMENTO=desligado); sem servidor ou sem resposta: true (a compra mesma diz, se for o caso).
+ */
+export async function comprasNoServidor() {
+  try {
+    return (await servidor.compras()) !== false;
+  } catch {
+    return true;
+  }
+}
+
 export async function contaDoServidor() {
   try {
     const s = await servidor.sessao();
@@ -1083,4 +1104,39 @@ export async function lerComIANoServidor(onde = {}, ler, opcoes = {}) {
   const g = await gastarNoServidor({ acao: 'leituraIA', obra: onde.obra || null, alvo: alvoDaLeitura(), motivo: onde.motivo });
   const gasto = g.ok ? { ok: true, noServidor: true, custo: g.custo, saldo: g.saldo } : null;
   return { ok: true, motivo: null, texto: '', resposta, gasto, avisado: false };
+}
+
+// ───────────────────────── repescagem (oferta de volta) ─────────────────────────
+// Modo servidor: quem usou o app e parou pode ter uma oferta de Tijolos do app esperando (servidor/modulos/
+// repescagem.mjs). Os Tijolos só entram quando a pessoa toca em "Pegar" (POST aceitar). Sem servidor, nada.
+
+/**
+ * A oferta de volta da conta, se houver. Nunca falha (sem servidor, sem conta ou sem internet: oferta null).
+ * @returns {Promise<{oferta: null|{id: string, bonus: number, diasParaUsar: number, ate: string, texto: string}}>}
+ */
+export async function ofertaDeVolta() {
+  try {
+    if (!(await modoServidor()) || !(await contaDoServidor()) || !(await servidor.repescagem())) return { oferta: null };
+    const r = await servidor.pedir('GET', '/v1/repescagem');
+    const o = r.ok && r.corpo && r.corpo.oferta;
+    if (!o || typeof o.id !== 'string' || !Number.isInteger(o.bonus)) return { oferta: null };
+    return { oferta: { id: o.id, bonus: o.bonus, diasParaUsar: o.diasParaUsar, ate: o.ate, texto: String(o.texto || '') } };
+  } catch {
+    return { oferta: null };
+  }
+}
+
+/**
+ * Pega a oferta de volta: os Tijolos do app entram na conta (o servidor diz até quando valem).
+ * @returns {Promise<{ok: boolean, texto: string}>}
+ */
+export async function pegarOfertaDeVolta(id) {
+  const r = await servidor.pedir('POST', '/v1/repescagem/aceitar', { corpo: { id } });
+  if (r.ok && r.corpo) {
+    await tijolosDoServidor();
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('goi-tijolos-do-servidor'));
+    return { ok: true, texto: String(r.corpo.texto || 'Pronto: os Tijolos do app entraram na sua conta.') };
+  }
+  if (r.erro === 'oferta-vencida') return { ok: false, texto: 'Esta oferta já venceu.' };
+  return { ok: false, texto: r.semInternet ? 'Sem internet agora. Tente de novo quando a conexão voltar.' : 'Não deu para pegar agora. Tente de novo daqui a pouco.' };
 }

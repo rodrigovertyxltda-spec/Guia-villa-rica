@@ -6,10 +6,11 @@ import { rotas as rotasDePedidos } from './compras/pedidos.js';
 import { rotas as rotasDeCotacao } from './compras/cotacao.js';
 import { rotas as rotasDeCompra } from './compras/compra.js';
 import { rotas as rotasDeLojas } from './compras/lojas.js';
+import { rotas as rotasDaCotacaoAnexada } from './compras/anexada.js';
 import { devolverCotacoesSemResposta } from './compras/envio.js';
 import * as sessao from '../sessao.js';
 
-export const rotas = [...rotasDePedidos, ...rotasDeCotacao, ...rotasDeCompra, ...rotasDeLojas];
+export const rotas = [...rotasDePedidos, ...rotasDeCotacao, ...rotasDeCompra, ...rotasDeLojas, ...rotasDaCotacaoAnexada];
 
 /**
  * Ao abrir o app (js/app.js): devolve os Tijolos do app das cotações pelo app que ficaram 24 horas sem proposta,

@@ -650,7 +650,8 @@ export async function cartoesParaFazer(ctx, obras, { lembretes = true, rede = tr
   ])));
   const deDocumentos = lembretes ? await cartoesDeLembrete(ctx).catch(semCartao('lembrete')) : '';
   const daRede = rede ? await cartoesDaRede(ctx).catch(semCartao('consulta online')) : [];
-  return [...porObra.flat(), deDocumentos, ...[].concat(daRede)].filter(Boolean);
+  // A consulta de hoje tem hora marcada: vem primeiro (a primeira tela com obra mostra só o primeiro item).
+  return [...[].concat(daRede), ...porObra.flat(), deDocumentos].filter(Boolean);
 }
 
 /**

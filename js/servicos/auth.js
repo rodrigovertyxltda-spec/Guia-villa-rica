@@ -20,6 +20,7 @@ import { NOME } from '../marca.js';
 import { PAPEIS, nomeDoPapel } from '../nucleo/papeis.js';
 import { rotulo } from '../nucleo/modelo.js';
 import { lerInstalacao } from '../instalacao.js';
+import { normalizarCpf, TEXTO_DO_CPF_INVALIDO, TEXTO_DO_BONUS_JA_USADO } from '../nucleo/cpf.js';
 // O pedido de rede fica em js/servicos/sync.js (o único lugar que fala com o servidor); os dois arquivos se importam,
 // e nenhum usa o outro ao carregar, só dentro das funções.
 import { pedirAoServidorDaNuvem, lerServidorDaInstalacao, obraNaNuvem } from './sync.js';
@@ -399,6 +400,7 @@ export const TEXTOS_DE_ENTRAR = Object.freeze({
   'envio-pausado': 'O envio de códigos está parado agora. Tente de novo em {tempo}.',
   'envio-falhou': 'Não deu para mandar o código agora. Tente de novo ou peça por SMS.',
   'sem-servidor': 'Este app guarda as obras só neste aparelho.',
+  'cpf-invalido': TEXTO_DO_CPF_INVALIDO,
   outro: 'Não deu certo. Tente de novo.',
 });
 
@@ -879,19 +881,26 @@ export async function pedirCodigoDoServidor(celular, canal = 'whatsapp') {
  * pessoa é titular sobem para a conta, sem perder e sem duplicar). A senha nenhuma vai junto: o servidor não pede.
  * @param {string} telefone o que pedirCodigoDoServidor devolveu
  * @param {string} codigo os 6 dígitos
+ * @param {string} [cpf] o CPF digitado (só para os Tijolos do app grátis do cadastro, uma vez por CPF). Vai para o
+ *   servidor e não fica no aparelho; vazio: não vai. O servidor guarda só um código que não dá para ler de volta.
  * Se a conta deste aparelho já tinha entrado com OUTRO número, ela não vai junto e não muda: quem entra fica na própria
  * conta (outroNumero: true), e as obras da outra conta continuam no aparelho, sem subir para esta.
  * fila: quantos registros entraram na fila da nuvem; obras: quantas obras deste aparelho sobem (sync.quantasObrasSobem).
- * @returns {Promise<{ok: true, conta: {id: string, nova: boolean}, trocou: boolean, outroNumero: boolean, fila: number, obras: number}
+ * cpf (quando foi um CPF): bonus 'recebe' | 'ja-tinha' | 'ja-usado' | null (não deu para guardar agora) e o texto.
+ * @returns {Promise<{ok: true, conta: {id: string, nova: boolean}, trocou: boolean, outroNumero: boolean, fila: number, obras: number,
+ *   cpf: {bonus: string|null, texto: string}|null}
  *   | {ok: false, motivo: string, texto: string, restam?: number, esperar?: number}>}
  */
-export async function confirmarCodigoDoServidor(telefone, codigo) {
+export async function confirmarCodigoDoServidor(telefone, codigo, cpf = '') {
   await prepararServidor();
   if (!modoServidor()) return erroDeEntrar('sem-servidor');
   const tel = telefoneParaOServidor(telefone);
   if (!tel) return erroDeEntrar('telefone-invalido');
   const digitos = soDigitos(codigo);
   if (digitos.length !== 6) return erroDeEntrar('codigo-errado');
+  const cpfDigitado = String(cpf ?? '').trim();
+  const cpfNormal = cpfDigitado ? normalizarCpf(cpfDigitado) : null;
+  if (cpfDigitado && !cpfNormal) return erroDeEntrar('cpf-invalido');
   // A conta deste aparelho só vai junto (e só vira a da nuvem) se for da mesma pessoa: sem número, ou com este número.
   // Conta que já entrou com OUTRO número (alguém saiu da nuvem e outra pessoa entra neste aparelho) fica como está, com
   // as obras dela; quem entra começa na própria conta.
@@ -900,6 +909,7 @@ export async function confirmarCodigoDoServidor(telefone, codigo) {
   const contaDoAparelho = contaLocal && !outroNumero ? contaLocal.id : null;
   const corpo = { telefone: tel, codigo: digitos, dispositivo: dispositivoDoServidor(), aparelho: APARELHOS.includes(tipoDeAparelho()) ? tipoDeAparelho() : 'outro' };
   if (contaDoAparelho && contaDoAparelho.length >= 8) corpo.contaDoAparelho = contaDoAparelho;
+  if (cpfNormal) corpo.cpf = cpfNormal;
   let r;
   try {
     r = await chamarServidor('/v1/entrar/confirmar', { metodo: 'POST', corpo, semToken: true });
@@ -935,7 +945,17 @@ export async function confirmarCodigoDoServidor(telefone, codigo) {
   // num aparelho novo, depois de "Apagar os dados" ou de sair e entrar, mesmo com o crédito desligado). Sem o Prumo no
   // app (sem a política), a entrada nem existe: nada é perguntado.
   import('./prumo.js').then(async (p) => { if (await p.prumoNoApp()) await p.temAutorizacoes(); }).catch(() => {});
-  return { ok: true, conta: { id: j.conta.id, nova: j.conta.nova === true }, trocou, outroNumero, fila, obras };
+  return { ok: true, conta: { id: j.conta.id, nova: j.conta.nova === true }, trocou, outroNumero, fila, obras, cpf: cpfNormal ? respostaDoCpf(j.cpf) : null };
+}
+
+/** O que o servidor disse do CPF informado ao entrar, só com o que o app mostra (o CPF nunca volta). */
+function respostaDoCpf(c) {
+  const bonus = c && ['recebe', 'ja-tinha', 'ja-usado'].includes(c.bonus) ? c.bonus : null;
+  if (bonus === 'ja-usado') return { bonus, texto: TEXTO_DO_BONUS_JA_USADO };
+  if (bonus === 'recebe') return { bonus, texto: 'Os Tijolos grátis do cadastro já estão na sua conta.' };
+  if (bonus === 'ja-tinha') return { bonus, texto: '' };
+  if (c && c.erro === 'cpf-ja-informado') return { bonus: null, texto: 'Esta conta já tem outro CPF guardado. Nada mudou.' };
+  return { bonus: null, texto: c ? 'O CPF não foi guardado agora. Você pode informar depois, em Tijolos do app.' : '' };
 }
 
 /**

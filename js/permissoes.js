@@ -14,7 +14,7 @@ import * as regras from './nucleo/tijolos.js';
 // de referência (servidor/modulos/tijolos.mjs): as listas e decidirGasto vêm de js/nucleo/gasto.js, nunca copiadas.
 import { GASTA, decidirGasto, FORMATO_DO_ALVO } from './nucleo/gasto.js';
 import { semanaJaFechada, diaMarcadoMaisRecente, agoraDoFechamento } from './nucleo/fechamento.js';
-import { ehDia, somarDias } from './nucleo/datas.js';
+import { ehDia, somarDias, formatarDiaCurto } from './nucleo/datas.js';
 import * as tempo from './tempo.js';
 import { abrirFolhaDeTrava, aviso, confirmarGasto } from './ui.js';
 
@@ -112,6 +112,8 @@ function numerosDoServidor(resumo) {
     assinante: plano !== 'nenhum',
     ciclo,
     usoNoCiclo: { ...resumo.usoNoCiclo },
+    usoDaFranquia: { ...(resumo.usoDaFranquia || {}) },
+    cicloDaFranquia: resumo.cicloDaFranquia || null,
     renovaEm: resumo.renovaEm || null,
   };
 }
@@ -136,6 +138,17 @@ export function tabelaDeTijolos() {
 export async function extrato(contaId) {
   if (!contaId) return [];
   return dados.listar('tijolos', { onde: { conta: contaId }, ordem: '-criadoEm' });
+}
+
+/**
+ * Os grátis do cadastro (modelo de 12/12/2026) são um por APARELHO nesta versão sem servidor: a conta só recebe se
+ * nenhuma outra conta deste aparelho já recebeu (no servidor, quem decide é o CPF). Tabela de antes: sempre.
+ * @returns {Promise<boolean>}
+ */
+async function gratisDoAparelhoLivre(contaId, tabela) {
+  if (!contaId || !regras.gratisSoNoCadastro(tabela)) return true;
+  const gratis = await dados.listar('tijolos', { onde: { tipo: 'gratis' } });
+  return !gratis.some((m) => m && !m.removido && m.conta !== contaId && typeof m.alvo === 'string' && m.alvo.startsWith('gratis/ciclo/'));
 }
 
 /** O dia local de um instante, pelo relógio único (para os lotes do mês e o dia da conta). */
@@ -230,10 +243,16 @@ export async function contexto(obraId = null) {
   let ciclo = regras.cicloDoPlano(assinatura, hoje, movimentos);
   const contarUso = (lista) => regras.usoNoCiclo(lista, ciclo, (instante) => tempo.diaLocal(instante));
   let usoNoCiclo = contarUso(movimentos);
+  // A franquia da tabela (ex.: orçamentos de obra nova sem gastar) conta no ciclo do plano ou, sem plano, no da conta.
+  let cicloDaFranquia = regras.cicloDaFranquia(assinatura, hoje, movimentos, regras.diaDaContaDe(contaViva, movimentos, diaDe));
+  const contarFranquia = (lista) => regras.usoDaFranquia(lista, cicloDaFranquia);
+  let usoDaFranquia = contarFranquia(movimentos);
   let comprou = regras.jaComprou(movimentos) || assinante;
   // A renovação do mês que falta gravar: a mesma conta que renovarAgora faz (e refaz dentro da transação).
+  // Grátis do cadastro (modelo de 12/12/2026): um por aparelho na demonstração (gratisDoAparelhoLivre).
+  const gratisPermitido = await gratisDoAparelhoLivre(contaQuePaga, tabela);
   const renovacaoDe = (lista) => (contaQuePaga ? regras.renovacaoDoMes({
-    assinatura, movimentos: lista, hoje, tabela, diaDaConta: regras.diaDaContaDe(contaViva, lista, diaDe), diaDe, comConta: Boolean(contaViva),
+    assinatura, movimentos: lista, hoje, tabela, diaDaConta: regras.diaDaContaDe(contaViva, lista, diaDe), diaDe, comConta: Boolean(contaViva), gratisPermitido,
   }) : []);
   const pendentes = renovacaoDe(movimentos);
   let renovaEm = proximaRenovacao({
@@ -246,6 +265,8 @@ export async function contexto(obraId = null) {
   if (naNuvem && pagaTijolos && naNuvem.resumo) {
     const n = numerosDoServidor(naNuvem.resumo);
     ({ separado, plano, assinante, ciclo, usoNoCiclo, renovaEm } = n);
+    usoDaFranquia = n.usoDaFranquia;
+    if (n.cicloDaFranquia) cicloDaFranquia = n.cicloDaFranquia;
     comprou = true; // a primeira compra é conferida pelo servidor, na hora de gastar
   } else if (naNuvem && obraOk && !pagaTijolos) {
     saldoParaDecidir = Number.MAX_SAFE_INTEGER;
@@ -271,7 +292,9 @@ export async function contexto(obraId = null) {
     // ação só de quem gere, obra fechada (vale só o que está em ACOES_NO_ARQUIVO de js/nucleo/papeis.js e em
     // VALEM_NO_ARQUIVO), fora de obra só a estimativa, primeira compra, saldo e limite do plano no ciclo. Daqui saem só
     // os textos da tela (folhas de trava).
-    const d = decidirGasto({ acao, obra: obraOk, atuante, saldo: saldoParaDecidir === null ? saldo : saldoParaDecidir, plano, usoNoCiclo, comprou, tabela });
+    const d = decidirGasto({
+      acao, obra: obraOk, atuante, saldo: saldoParaDecidir === null ? saldo : saldoParaDecidir, plano, usoNoCiclo, usoDaFranquia, comprou, tabela,
+    });
     if (!d.ok && d.motivo !== 'tijolos' && d.motivo !== 'primeira-compra') return negar(d.motivo);
     const { acaoTijolos, convidado } = d;
     if (!acaoTijolos) {
@@ -289,15 +312,25 @@ export async function contexto(obraId = null) {
     if (d.motivo === 'tijolos') {
       // folha: o que a folha de trava mostra (título, texto e botões); é a mesma para todas as ações com custo.
       // O convidado não vê nada do saldo do titular ("Aguardando o titular", sem "Faltam N" nem "acabaram").
-      const folha = regras.folhaDeTrava({ falta: d.falta, limite: d.limite, convidado, saldo, ciclo, renovaDoMes: renovaEm });
+      const folha = regras.folhaDeTrava({
+        falta: d.falta,
+        limite: d.limite,
+        franquia: d.franquiaAcabou,
+        convidado,
+        saldo,
+        ciclo: d.franquiaAcabou ? null : ciclo,
+        renovaEm: d.franquiaAcabou && cicloDaFranquia ? cicloDaFranquia.renovaEm : undefined,
+        renovaDoMes: renovaEm,
+        tabela,
+      });
       // Saldo zero: "acabaram". Saldo que não cobre: "não bastam". No limite: "Renova em DD/MM." (no último ciclo do
       // plano, "O plano vale até DD/MM e não renova sozinho.").
       const quantos = d.falta === 1 ? 'Falta 1 Tijolo do app.' : `Faltam ${d.falta} Tijolos do app.`;
       let texto = folha.texto;
       if (!convidado) {
         texto = d.limite
-          ? ['Você chegou ao limite do plano.', regras.textoDoFimDoCiclo(ciclo), quantos].filter(Boolean).join(' ')
-          : [regras.textoDeFalta({ saldo }), quantos, regras.textoDaRenovacaoDoMes(renovaEm)].filter(Boolean).join(' ');
+          ? [d.franquiaAcabou ? 'Você passou do uso justo deste ciclo.' : 'Você chegou ao limite do plano.', d.franquiaAcabou ? (cicloDaFranquia && cicloDaFranquia.renovaEm ? `Volta em ${formatarDiaCurto(cicloDaFranquia.renovaEm)}.` : '') : regras.textoDoFimDoCiclo(ciclo), quantos].filter(Boolean).join(' ')
+          : [regras.textoDeFalta({ saldo }), quantos, regras.textoDaRenovacaoDoMes(renovaEm, tabela)].filter(Boolean).join(' ');
       }
       return negar('tijolos', { texto, custo: d.custo, falta: d.falta, acaoTijolos, limite: d.limite, contaUso: d.contaUso, usoDoPlano, folha });
     }
@@ -307,6 +340,7 @@ export async function contexto(obraId = null) {
     // do titular; perguntar sempre faz a pergunta não contar nada do saldo dele).
     return {
       ok: true, motivo: null, texto: '', custo: d.custo, falta: 0, saldo, acaoTijolos, limite: d.limite, contaUso: d.contaUso, usoDoPlano, confirmar: d.confirmar,
+      franquia: d.franquia, franquiaAcabou: d.franquiaAcabou,
     };
   }
 
@@ -328,6 +362,8 @@ export async function contexto(obraId = null) {
     ciclo,
     usoNoCiclo,
     usoNoMes: usoNoCiclo,
+    usoDaFranquia,
+    cicloDaFranquia,
     jaComprou: comprou,
     pendentes,
     pagaTijolos,
@@ -336,6 +372,7 @@ export async function contexto(obraId = null) {
     primeiraObraSemConta,
     // Para gastar(): a mesma conta do limite e do saldo, para refazer dentro da transação.
     contarUso,
+    contarFranquia,
     saldoDe,
     tabela,
     pode: (acao) => detalhe(acao).ok,
@@ -402,8 +439,9 @@ async function renovarAgora(contaId, hoje = tempo.diaLocal()) {
     const doc = await dados.ler('contas', contaId);
     const conta = doc && !doc.removido ? doc : null;
     const assinatura = (conta && conta.assinatura) || null;
+    const gratisPermitido = await gratisDoAparelhoLivre(contaId, tabela);
     const calcular = (lista) => regras.renovacaoDoMes({
-      assinatura, movimentos: lista, hoje, tabela, diaDaConta: regras.diaDaContaDe(conta, lista, diaDe), diaDe, comConta: Boolean(conta),
+      assinatura, movimentos: lista, hoje, tabela, diaDaConta: regras.diaDaContaDe(conta, lista, diaDe), diaDe, comConta: Boolean(conta), gratisPermitido,
     });
     const pendentes = calcular(await extrato(contaId));
     if (!pendentes.length) return [];
@@ -502,7 +540,9 @@ export function gastar(acao, onde = {}, extras = {}) {
         plano: ctx.assinante ? ctx.plano : null,
         ciclo: ctx.assinante && ctx.ciclo ? ctx.ciclo.numero : null,
         // O dia em que o ciclo começou: o limite conta por ele (o fuso ou o relógio que muda não trocam o ciclo do gasto).
-        cicloInicio: ctx.assinante && ctx.ciclo ? ctx.ciclo.inicio : null,
+        cicloInicio: d.franquia && ctx.cicloDaFranquia ? ctx.cicloDaFranquia.inicio : (ctx.assinante && ctx.ciclo ? ctx.ciclo.inicio : null),
+        // Saiu sem gastar pela franquia da tabela: é por esta marca que a franquia conta o ciclo.
+        franquia: d.franquia === true,
         criadoEm: tempo.agora(),
       });
       let jaFeito = null;
@@ -513,7 +553,7 @@ export function gastar(acao, onde = {}, extras = {}) {
         // Um vencimento gravado depois do instante deste gasto (outra aba, na virada do dia) mudaria de onde ele sai:
         // confere tudo de novo, com um instante novo.
         if (vivos.some((m) => m.tipo === 'vencimento' && String(m.criadoEm) > String(linha.criadoEm))) return false;
-        const agora = regras.podeGastar(ctx.saldoDe(vivos), d.acaoTijolos, { plano: ctx.plano, usoNoCiclo: ctx.contarUso(vivos) }, ctx.tabela);
+        const agora = regras.podeGastar(ctx.saldoDe(vivos), d.acaoTijolos, { plano: ctx.plano, usoNoCiclo: ctx.contarUso(vivos), usoDaFranquia: ctx.contarFranquia(vivos) }, ctx.tabela);
         return agora.ok && agora.custo === d.custo;
       }, [{ colecao: 'tijolos', doc: linha }, ...junto]);
       if (r.gravou) return { ...d, saldo: ctx.saldo - d.custo, movimento: r.docs[0], repetido: false };
@@ -548,8 +588,11 @@ export async function perguntarAntesDeGastar(acao, onde = {}, opcoes = {}) {
   const convidado = !!(previa.atuante && !previa.atuante.titular);
   // Acima do limite do plano: "Você chegou ao limite do plano. Renova em DD/MM. Esta ação vai usar N dos seus S
   // Tijolos do app." Gasto grande: "Vai usar N dos seus S Tijolos do app". O convidado não vê o saldo do titular.
+  const franquia = d.franquiaAcabou && d.acaoTijolos ? {
+    acao: d.acaoTijolos, vezes: regras.franquiaDaAcao(d.acaoTijolos, previa.tabela), renovaEm: previa.cicloDaFranquia ? previa.cicloDaFranquia.renovaEm : null,
+  } : null;
   const texto = d.limite
-    ? regras.confirmacaoDoLimite({ custo: d.custo, saldo: d.saldo, convidado, ciclo: previa.ciclo })
+    ? regras.confirmacaoDoLimite({ custo: d.custo, saldo: d.saldo, convidado, ciclo: previa.ciclo, franquia, tabela: previa.tabela })
     : regras.confirmacaoDeGasto({ custo: d.custo, saldo: d.saldo, convidado });
   const pergunta = { ...texto, custo: d.custo, saldo: convidado ? null : d.saldo, limite: d.limite };
   if (!(await perguntar(pergunta))) return { ...nada, cancelado: true };
@@ -956,7 +999,8 @@ export function estornar(gasto, motivo) {
  * app grátis do primeiro ciclo (decisão do dono, 06/12/2026: no lugar das boas-vindas de antes, todo mês). Nunca
  * repete: o crédito de cada ciclo tem a sua chave, conferida na mesma transação da gravação.
  * A conta antiga, que já ganhou as boas-vindas, fica com elas (contam como comprados, não vencem) e passa a ganhar os
- * grátis do mês a partir de agora.
+ * grátis do mês a partir de agora. Modelo de 12/12/2026 (gratisNoCadastro): só a primeira conta do aparelho ganha os
+ * grátis, uma vez; as contas de antes ficam com o que têm.
  * @returns {Promise<object|null>} o crédito grátis gravado agora, ou null (já tinha, ou a conta tem plano valendo)
  */
 export function darBoasVindas(contaId) {

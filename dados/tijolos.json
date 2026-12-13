@@ -3,10 +3,17 @@
   "sugerido": true,
   "observacao": "Valores sugeridos. Tijolos do app são créditos de uso do app.",
   "moeda": "BRL",
-  "valorDoTijolo": 10,
-  "gratisPorMes": 50,
+  "valorDoTijolo": 70,
+  "gratisNoCadastro": 50,
   "boasVindasAntigas": 100,
-  "mensagemBoasVindas": "Todo mês você ganha 50 Tijolos do app. Dão para o orçamento de uma obra nova e 6 cotações pelo seu WhatsApp, ou para 4 fechamentos de sexta, o material do mês e 4 cotações pelo seu WhatsApp. Eles não acumulam: a cada 30 dias o que sobrou vence e entram 50 novos.",
+  "franquia": {
+    "estimativa": 10
+  },
+  "planoAcumula": {
+    "tetoEmMeses": 3,
+    "diasDepoisDoFim": 90
+  },
+  "mensagemBoasVindas": "Ao criar a conta você ganha 50 Tijolos do app, uma vez por pessoa. Eles valem 30 dias. Dão para 4 fechamentos de sexta, o material do mês e 4 cotações pelo seu WhatsApp. O orçamento de obra nova (estimativa) sai sem gastar até 10 vezes a cada 30 dias.",
   "acoes": {
     "estimativa": {
       "custo": 20,
@@ -75,29 +82,29 @@
   },
   "pacotes": [
     {
-      "id": "avulso-100",
-      "tijolos": 100,
-      "preco": 1000,
-      "rotulo": "100 Tijolos do app · dá 3 cotações pelo app",
+      "id": "avulso-50",
+      "tijolos": 50,
+      "preco": 3490,
+      "rotulo": "50 Tijolos do app · dá 1 cotação pelo app",
       "pagamento": [
         "pix"
       ]
     },
     {
-      "id": "avulso-300",
-      "tijolos": 300,
-      "preco": 3000,
-      "rotulo": "300 Tijolos do app · dá 10 cotações pelo app",
+      "id": "avulso-100",
+      "tijolos": 100,
+      "preco": 6490,
+      "rotulo": "100 Tijolos do app · dá 3 cotações pelo app",
       "pagamento": [
         "pix",
         "cartao"
       ]
     },
     {
-      "id": "avulso-500",
-      "tijolos": 550,
-      "preco": 5000,
-      "rotulo": "500 + 50 de bônus · dá 18 cotações pelo app",
+      "id": "avulso-300",
+      "tijolos": 300,
+      "preco": 17990,
+      "rotulo": "300 Tijolos do app · dá 10 cotações pelo app",
       "pagamento": [
         "pix",
         "cartao"
@@ -106,21 +113,71 @@
   ],
   "planos": [
     {
-      "id": "obra",
-      "nome": "Plano Obra",
-      "preco": 5990,
-      "precoAnual": 59900,
-      "textoAnual": "Anual: 12 ciclos pelo preço de 10, 2 meses grátis",
-      "tijolosPorMes": 100,
-      "tijolosVencem": true,
+      "id": "basico",
+      "nome": "Plano Básico",
+      "preco": 2990,
+      "precoSemestral": 15990,
+      "precoAnual": 29900,
+      "textoSemestral": "Semestral: 6 ciclos com mais de 10% de desconto",
+      "textoAnual": "Anual: 12 ciclos pelo preço de 10",
+      "tijolosPorMes": 50,
+      "tijolosVencem": false,
       "plantas3d": 0,
       "logoNoRelatorio": false,
       "incluso": [
-        "100 Tijolos do app a cada ciclo de 30 dias, no lugar dos 50 grátis (no anual, 12 ciclos). Não acumulam: o que sobra vence no fim do ciclo e entram 100 novos",
+        "50 Tijolos do app a cada ciclo de 30 dias (no semestral, 6 ciclos; no anual, 12 ciclos)",
+        "Os Tijolos do app do plano acumulam até 3 vezes o que o plano dá por ciclo; passou disso, o crédito do ciclo completa só até esse teto. Depois que o plano acaba, eles ainda valem 90 dias",
+        "Orçamento de obra nova (estimativa) sem gastar até 10 vezes por ciclo, como para todo mundo; as outras ações gastam Tijolos do app",
+        "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D (50 por obra), vídeo por IA e planta arquitetônica (30 por obra)"
+      ],
+      "limites": {}
+    },
+    {
+      "id": "obra",
+      "nome": "Plano Obra",
+      "preco": 5090,
+      "precoSemestral": 26990,
+      "precoAnual": 50900,
+      "textoSemestral": "Semestral: 6 ciclos com mais de 10% de desconto",
+      "textoAnual": "Anual: 12 ciclos pelo preço de 10",
+      "tijolosPorMes": 100,
+      "tijolosVencem": false,
+      "plantas3d": 0,
+      "logoNoRelatorio": false,
+      "incluso": [
+        "100 Tijolos do app a cada ciclo de 30 dias (no semestral, 6 ciclos; no anual, 12 ciclos)",
+        "Os Tijolos do app do plano acumulam até 3 vezes o que o plano dá por ciclo; passou disso, o crédito do ciclo completa só até esse teto. Depois que o plano acaba, eles ainda valem 90 dias",
         "Sem gastar Tijolos do app, com uso justo por ciclo: orçamento de obra nova (estimativa), fechamento de toda sexta, material do mês, cotação pelo seu WhatsApp e leitura por IA (nota e lista por foto)",
-        "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D (50 por obra), vídeo por IA e planta arquitetônica (30 por obra)",
         "Passou do uso justo: a ação gasta Tijolos do app como para quem não tem plano, e o app pergunta antes",
-        "Uso justo e Tijolos do app do plano renovam a cada 30 dias desde a liberação do plano"
+        "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D (50 por obra), vídeo por IA e planta arquitetônica (30 por obra)"
+      ],
+      "limites": {
+        "estimativa": 10,
+        "fecharSemana": 10,
+        "materialMes": 6,
+        "cotacaoWhatsApp": 60,
+        "leituraIA": 80
+      }
+    },
+    {
+      "id": "premium",
+      "nome": "Plano Premium",
+      "preco": 9990,
+      "precoSemestral": 52990,
+      "precoAnual": 99900,
+      "textoSemestral": "Semestral: 6 ciclos com mais de 10% de desconto",
+      "textoAnual": "Anual: 12 ciclos pelo preço de 10",
+      "tijolosPorMes": 250,
+      "tijolosVencem": false,
+      "plantas3d": 0,
+      "logoNoRelatorio": true,
+      "incluso": [
+        "250 Tijolos do app a cada ciclo de 30 dias (no semestral, 6 ciclos; no anual, 12 ciclos)",
+        "Os Tijolos do app do plano acumulam até 3 vezes o que o plano dá por ciclo; passou disso, o crédito do ciclo completa só até esse teto. Depois que o plano acaba, eles ainda valem 90 dias",
+        "Sem gastar Tijolos do app, com uso justo por ciclo: orçamento de obra nova (estimativa), fechamento de toda sexta, material do mês, cotação pelo seu WhatsApp e leitura por IA (nota e lista por foto)",
+        "Passou do uso justo: a ação gasta Tijolos do app como para quem não tem plano, e o app pergunta antes",
+        "Sua logo no relatório",
+        "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D (50 por obra), vídeo por IA e planta arquitetônica (30 por obra)"
       ],
       "limites": {
         "estimativa": 10,
@@ -162,11 +219,12 @@
     }
   ],
   "regras": [
-    "Todo mês, todo mundo ganha 50 Tijolos do app. O mês conta em ciclos de 30 dias desde o dia em que a conta foi criada.",
-    "Os Tijolos do app do mês não acumulam: no fim do ciclo, o que sobrou vence e entram os do ciclo novo. O vencimento aparece no extrato.",
-    "Com o Plano Obra entram 100 Tijolos do app a cada ciclo de 30 dias desde a liberação do plano, no lugar dos 50 grátis. Eles também não acumulam.",
-    "Tijolos do app comprados (avulsos) nunca vencem. O app gasta primeiro os do mês e depois os comprados.",
-    "No plano, orçamento de obra nova, fechamento de sexta, material do mês, cotação pelo seu WhatsApp e leitura por IA saem sem gastar Tijolos do app, com uso justo por ciclo. Passou do uso justo, a ação gasta Tijolos do app como para quem não tem plano, e o app pergunta antes.",
+    "Ao criar a conta, você ganha 50 Tijolos do app, uma vez por pessoa (no servidor, uma vez por CPF; no modo de demonstração, uma vez por aparelho). Eles valem 30 dias desde o cadastro.",
+    "O orçamento de obra nova (estimativa) sai sem gastar até 10 vezes a cada 30 dias, com ou sem plano. Passou disso, ele gasta 20 Tijolos do app, e o app pergunta antes.",
+    "Com plano, entram Tijolos do app a cada ciclo de 30 dias desde a liberação do plano: 50 no Básico, 100 no Obra e 250 no Premium. No semestral e no anual também entram a cada 30 dias.",
+    "Os Tijolos do app do plano acumulam até 3 vezes o que o plano dá por ciclo. Chegou nesse teto, o crédito do ciclo completa só até ele, e o app avisa. Depois que o plano acaba, eles ainda valem 90 dias.",
+    "Tijolos do app comprados (avulsos) nunca vencem e não têm teto. O app gasta primeiro os grátis do cadastro, depois os do plano e por último os comprados.",
+    "Nos planos Obra e Premium, orçamento de obra nova, fechamento de sexta, material do mês, cotação pelo seu WhatsApp e leitura por IA saem sem gastar Tijolos do app, com uso justo por ciclo. Passou do uso justo, a ação gasta Tijolos do app como para quem não tem plano, e o app pergunta antes.",
     "Sempre em Tijolos do app, com ou sem plano: cotação enviada pelo app, planta 3D, vídeo por IA e planta arquitetônica. A planta arquitetônica (planta completa com PDF, DXF e PNG) e a planta 3D gastam uma vez por obra.",
     "Leitura por IA (nota ou lista por foto): só gasta quando a IA respondeu. Sem IA, ou se ela não conseguiu ler, nada é usado. Frase e pedido escrito ou falado não gastam.",
     "O uso justo é do titular da obra: soma todas as obras dele e tudo o que as pessoas convidadas fazem. O gasto de quem é convidado sai dos Tijolos do app do titular, na mesma ordem.",
@@ -179,11 +237,11 @@
   ],
   "condicoes": [
     "Tijolos do app comprados não vencem.",
-    "Os 50 Tijolos do app grátis por mês e os 100 do plano não acumulam: o que sobra vence no fim de cada ciclo de 30 dias.",
-    "Os 50 Tijolos do app grátis por mês valem para uma conta por telefone confirmado.",
+    "Os 50 Tijolos do app grátis do cadastro valem 30 dias desde o cadastro e saem uma vez por pessoa: no servidor, uma vez por CPF, mesmo se a conta for apagada e criada de novo.",
+    "Os Tijolos do app do plano acumulam até 3 vezes o que o plano dá por ciclo e valem até 90 dias depois do fim do plano.",
     "Cancelar o plano pelo app: em breve. Desistência em até 7 dias da compra: devolve o valor menos o que foi usado, pelo preço avulso. Tijolos do app do plano já usados não voltam.",
-    "Plano anual: ao cancelar, devolve o valor pago menos os ciclos já começados, pelo preço do plano mensal.",
-    "Pix e cartão: em breve. O pacote de 100 Tijolos do app é só por Pix. Cartão a partir do pacote de 300 e no plano, com a confirmação de segurança do seu banco.",
+    "Plano semestral ou anual: ao cancelar, devolve o valor pago menos os ciclos de 30 dias já começados, cada um pelo preço do plano mensal.",
+    "Pix e cartão: em breve. O pacote de 50 Tijolos do app é só por Pix. Cartão a partir do pacote de 100 e no plano, com a confirmação de segurança do seu banco.",
     "Se você contestar a compra com o banco do cartão, o saldo e o plano ficam parados até a resposta.",
     "Mudança de preço é avisada com 30 dias de antecedência; quem já pagou mantém o preço até o fim do período pago.",
     "Quem tem um plano antigo, que saiu da venda, continua com ele até o fim do que pagou."

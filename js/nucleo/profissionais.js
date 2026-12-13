@@ -513,7 +513,7 @@ export function validarCadastro(cadastro, contexto = {}) {
   } else if (valorDoTijoloDe(contexto) && c.precoDaConsulta % valorDoTijoloDe(contexto) !== 0) {
     // A consulta é paga em Tijolos do app: um preço que não fecha em Tijolos cobraria centavos que não vão para ninguém.
     const passo = valorDoTijoloDe(contexto);
-    erros.push({ campo: 'precoDaConsulta', texto: `O preço da consulta vai de ${formatarReais(passo)} em ${formatarReais(passo)} (o valor de um Tijolo do app). Ex.: ${formatarReais(consulta.precoMinimo)}.` });
+    erros.push({ campo: 'precoDaConsulta', texto: `O preço da consulta vai de ${formatarReais(passo)} em ${formatarReais(passo)} (o valor de um Tijolo do app). Ex.: ${formatarReais(Math.ceil(consulta.precoMinimo / passo) * passo)}.` });
   }
 
   if (c.aceiteReferencia !== undefined && typeof c.aceiteReferencia !== 'boolean') erros.push({ campo: 'aceiteReferencia', texto: 'Marque ou desmarque o aceite.' });

@@ -20,6 +20,7 @@ import {
 } from './comum.js';
 import { ladoComDuvida } from '../duvida.js';
 import { parteLigada } from '../../instalacao.js';
+import { blocoDoOrcamento, cotacoesAnexadas, ajusteLigado, ligarAjuste } from '../compras/anexada.js';
 
 const abaPorObra = new Map();
 
@@ -163,9 +164,9 @@ export async function renderOrcamento(ctx, obraId) {
     ctx.mostrar(semPermissaoDeValores(obraId));
     return;
   }
-  ctx.observar(['itens', 'etapas', 'locais', 'revisoes', 'obras']);
+  ctx.observar(['itens', 'etapas', 'locais', 'revisoes', 'obras', 'cotacoesAnexadas']);
   const { obra } = ctx;
-  const [lido, escolhas, banco] = await Promise.all([lerDaObra(obra, { revisoes: true }), escolhasGuardadas(obra), bases.detalhesOuNada()]);
+  const [lido, escolhas, banco, anexadas] = await Promise.all([lerDaObra(obra, { revisoes: true }), escolhasGuardadas(obra), bases.detalhesOuNada(), cotacoesAnexadas(obraId)]);
   // "Detalhar a obra" (js/telas/detalhar.js): para quem mexe no orçamento, na obra aberta, quando o tipo tem perguntas.
   const podeDetalhar = obra.situacao !== 'fechada' && ['ajustarQuantidade', 'aprovarRevisao', 'publicarRevisao'].some((a) => ctx.pode(a))
     && Boolean(blocoDoTipo(banco, obra.parametros?.tipo ?? obra.tipo));
@@ -291,8 +292,12 @@ export async function renderOrcamento(ctx, obraId) {
     corpo = html`<div data-orcamento-por="etapa" class="pilha-p">${grupos}${semEtapa}</div>`;
   }
 
+  // A cotação do fornecedor anexada (13/12/2026): à parte do total, com a chave que desliga o ajuste.
+  const daCotacao = blocoDoOrcamento(ctx, { itens, contexto, cotacoes: anexadas });
+
   ctx.mostrar(html`
     ${total}
+    ${daCotacao}
     ${abas({ itens: [{ id: 'etapa', rotulo: 'Por etapa' }, { id: 'local', rotulo: 'Por local' }, { id: 'revisoes', rotulo: 'Revisões' }], ativa: aba, acao: 'aba' })}
     ${secao(aba === 'local' ? 'Por local' : (aba === 'revisoes' ? 'R00 e revisões aprovadas' : 'Por etapa'), corpo, ladoComDuvida(seloDasPartes, 'orcamento-previo', { rotulo: 'o orçamento' }))}
     ${ctx.pode('pedirMaterial') || ctx.pode('registrarCompra') ? html`<div data-proximo-passo="compras">${botao({ rotulo: 'Ver compras', href: `#${rotaDaObra(obraId, 'compras')}`, icone: 'caminhao', largo: true })}</div>` : ''}
@@ -306,9 +311,14 @@ export async function renderOrcamento(ctx, obraId) {
       <li>A R00 é a estimativa do app (ou a lista do pacote), aprovada sozinha.</li>
       <li>O orçamento só muda por revisão aprovada, pela virada do mês da tabela, por preço informado, pelo estado da obra (a referência do estado) ou, enquanto a obra não andou, pelo "Detalhar a obra".</li>
       <li>Compras e pagamentos não mudam o orçamento: o orçado × realizado fica na planilha.</li>
+      <li>As cotações que você anexa aparecem à parte, em "Com as suas cotações": o item cotado usa o preço real e o resto sobe ou desce pelo ajuste delas. Dá para desligar.</li>
     </ul>`)}`);
 
   ctx.acoes({
+    'trocar-ajuste-das-cotacoes': () => {
+      ligarAjuste(obraId, !ajusteLigado(obraId));
+      ctx.atualizar();
+    },
     aba: (el) => {
       abaPorObra.set(obraId, ['etapa', 'local', 'revisoes'].includes(el.dataset.id) ? el.dataset.id : 'etapa');
       ctx.atualizar();

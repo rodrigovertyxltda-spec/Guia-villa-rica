@@ -383,3 +383,36 @@
   font-weight: 600;
   color: var(--texto);
 }
+
+/* Cotação do fornecedor anexada (js/telas/compras/anexada.js): uma caixa por linha lida, a linha do ajuste e os preços
+   cotados. 360 px: nada passa da largura; o "Apagar" da lista tem o alvo de toque de sempre. */
+.cotacao-linha {
+  margin: 0;
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-m);
+  min-width: 0;
+}
+.cotacao-linha legend {
+  padding: 0 var(--e1);
+  font-weight: 600;
+}
+.cotacao-ajuste {
+  margin: 0;
+  font-weight: 600;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+.cotacao-materiais {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cotacao-material {
+  padding: var(--e1) 0;
+  border-bottom: 1px solid var(--linha);
+  overflow-wrap: anywhere;
+}
+.cotacao-material:last-child { border-bottom: 0; }
+.cotacao-material .recolhe-corpo { list-style: none; padding-left: 0; }
+.cotacao-anexada [data-acao='apagar-cotacao-anexada'] { min-height: var(--alvo); }

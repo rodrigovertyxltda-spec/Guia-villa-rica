@@ -55,6 +55,9 @@ export const GRUPOS = Object.freeze([
     funcoes: Object.freeze([
       f({ id: 'pedir', nome: 'Pedir material', sub: 'Escreva ou fale o que falta', icone: 'sacoDeCimento', sufixo: 'pedir', pode: ['pedirMaterial'], principal: true, palavras: ['pedir material', 'pedido de material', 'fazer pedido', 'fazer um pedido', 'novo pedido'] }),
       f({ id: 'compras', nome: 'Compras e cotações', sub: 'Pedidos, preços das lojas e o que chegou', icone: 'caminhao', sufixo: 'compras', pode: ['pedirMaterial', 'enviarCotacao', 'verPrecos', 'registrarCompra', 'confirmarChegada'], principal: true, palavras: ['compras', 'cotacao', 'cotacoes', 'proposta', 'propostas', 'pedidos', 'meus pedidos', 'registrar compra'] }),
+      // A cotação do fornecedor anexada (pedido do dono, 13/12/2026): PDF, foto ou texto; o preço real entra no lugar da
+      // conta e ajusta o que não foi cotado (js/telas/compras/anexada.js).
+      f({ id: 'cotacao-anexada', nome: 'Cotação do fornecedor', sub: 'Anexe e o preço fica mais real', icone: 'notaComClipe', sufixo: 'anexar-cotacao', pode: ['ajustarQuantidade', 'registrarCompra', 'enviarCotacao', 'verPrecos'], palavras: ['anexar cotacao', 'cotacao do fornecedor', 'orcamento do fornecedor', 'anexar orcamento da loja'] }),
       f({ id: 'lista', nome: 'Lista de material', sub: 'Tudo o que a obra vai usar', icone: 'caderneta', sufixo: 'lista', principal: true, palavras: ['lista de material', 'lista de materiais', 'lista da obra'] }),
       f({ id: 'lojas', nome: 'Lojas da obra', sub: 'Para pedir cotação', icone: 'deposito', sufixo: 'lojas', pode: ['verLoja', 'indicarLoja'], palavras: ['lojas', 'loja', 'fornecedor', 'fornecedores'] }),
       f({ id: 'quantitativos', nome: 'Quantitativos', sub: 'Quanto de cada material o projeto pede', icone: 'trena', sufixo: 'quantitativos', palavras: ['quantitativos', 'quantitativo', 'quantidades do projeto'] }),

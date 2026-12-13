@@ -294,6 +294,10 @@ const SEPARADOR_CURTO = /^[^\p{L}\p{N}]{0,5}$/u;
 // sequência também é algarismo ou letra no lugar de algarismo ("trabalhei 2019 2020 o ano todo" não junta o "o"); a
 // mesma letra repetida ("oooo", "ll") conta sempre que vier na sequência.
 const LETRA_NO_LUGAR_DE_ALGARISMO = /^(?:o{1,5}|l{1,5}|i{1,5})$/;
+// "S" no lugar do 5 e "B" no lugar do 8 ("9I23 4S67", "OO9I234S678"): só a letra sozinha grudada no algarismo que vem
+// depois, dentro da sequência ("anos 1990s, 2000s" e "apto 12b" não juntam). E a sequência pode começar pela letra no
+// lugar do algarismo quando ela vem grudada no algarismo seguinte ("O0 9I23...", "OO9I234...").
+const LETRA_ENTRE_ALGARISMOS = /^[sb]$/;
 
 // O que tem 8 algarismos ou mais e não é telefone: CEP, data, hora, dinheiro com centavos, anos.
 const CEP_INTEIRO = /^(?:\d{5}-\d{3}|\d{2}\.\d{3}-\d{3})$/;
@@ -356,6 +360,23 @@ function acharSequencias(dob) {
       continue;
     }
     const proxima = fichas[i + 1];
+    const grudadaNaProxima = ehAlgarismos(proxima) && proxima.inicio === f.fim;
+    if (!corrida && grudadaNaProxima && ehLetraDeAlgarismo(f)) {
+      corrida = abrir(f);
+      corrida.digitos += f.texto.length;
+      corrida.ultimaFoiLetra = true;
+      corrida.temLetra = true;
+      i += 1;
+      continue;
+    }
+    if (corrida && corrida.digitos > 0 && !corrida.ultimaFoiPalavra && grudadaNaProxima && LETRA_ENTRE_ALGARISMOS.test(f.texto)) {
+      corrida.digitos += 1;
+      corrida.fim = f.fim;
+      corrida.ultimaFoiLetra = true;
+      corrida.temLetra = true;
+      i += 1;
+      continue;
+    }
     if (corrida && corrida.digitos > 0 && !corrida.ultimaFoiPalavra && ehLetraDeAlgarismo(f)) {
       const grudada = corrida.fim === f.inicio || (ehAlgarismos(proxima) && proxima.inicio === f.fim);
       const segue = (ehAlgarismos(proxima) || ehLetraDeAlgarismo(proxima)) && pertoSemLetra(f, proxima);
@@ -565,8 +586,15 @@ const CONDOMINIO = /\b(?:condominio|cond)\b\.?[^.\n]{0,40}?\b(?:bloco|bl\.?|torr
 const BLOCO_E_APTO = /\b(?:bloco|bl\.?|torre)\s{0,3}[a-z0-9]{1,3}\b[,\s-]{0,5}(?:apto|apartamento|ap)\b\.?\s{0,3}\d{1,4}\b/g;
 const APTO = /\b(?:apto\.?|apartamento|ap\.)\s{0,3}(\d{1,4})\b/g;
 const QUADRA_E_LOTE = /\b(?:quadra|qd\.?)\s{0,3}[a-z]?\d{1,4}\b[,\s-]{0,5}(?:lote|lt\.?)\s{0,3}\d{1,4}\b|\b(?:lote|lt\.?)\s{0,3}\d{1,4}\b[,\s-]{0,5}(?:quadra|qd\.?)\s{0,3}[a-z]?\d{1,4}\b/g;
-// "lixa número 120", "prego nº 18": número de ferramenta ou material, não de casa.
-const ANTES_DE_NUMERO_QUE_NAO_E_CASA = /\b(?:lixa|prego|pregos|broca|fio|cabo|disco|tela|ferro|vergalhao|bitola|chave|parafuso|rolo|pincel|tamanho|calcado|sapato|bota|bucha|mangueira|cano|camisa|luva|serra|lamina|ponteira|talhadeira|espatula|desempenadeira|massa|areia|brita|pedra|tinta|telha|tijolo|bloco)s?\s*$/;
+// "lixa número 120", "prego nº 18", "massa corrida nº 2", "dica número 3": número de ferramenta, material ou lista, não
+// de casa. A palavra pode estar até duas palavras antes do número, desde que no meio não haja lugar ("foto da casa nº 3"
+// continua endereço).
+const ANTES_DE_NUMERO_QUE_NAO_E_CASA = /\b(?:lixa|prego|pregos|broca|fio|cabo|disco|tela|ferro|vergalhao|bitola|chave|parafuso|rolo|pincel|tamanho|calcado|sapato|bota|bucha|mangueira|cano|camisa|luva|serra|lamina|ponteira|talhadeira|espatula|desempenadeira|massa|areia|brita|pedra|tinta|telha|tijolo|bloco|arame|dica|item|passo|etapa|foto|modelo|opcao|corrida)s?\b((?:\s+\S+){0,2})\s*$/;
+const LUGAR_NO_MEIO = /\b(?:casa|rua|avenida|av|travessa|alameda|estrada|rodovia|apto|apartamento|ap|condominio|cond|lote|quadra|predio|numero|n)\b/;
+const naoECasa = (antes) => {
+  const m = ANTES_DE_NUMERO_QUE_NAO_E_CASA.exec(antes);
+  return Boolean(m) && !LUGAR_NO_MEIO.test(m[1] || '');
+};
 
 function acharEndereco(dob) {
   const saida = [];
@@ -583,7 +611,7 @@ function acharEndereco(dob) {
     for (const m of todas(re, dob.d)) marcarNumero(m);
   }
   for (const m of todas(NUMERO_DA_CASA, dob.d)) {
-    if (ANTES_DE_NUMERO_QUE_NAO_E_CASA.test(dob.d.slice(Math.max(0, m.index - 25), m.index))) continue;
+    if (naoECasa(dob.d.slice(Math.max(0, m.index - 40), m.index))) continue;
     marcarNumero(m);
   }
   for (const re of [CEP, CONDOMINIO, BLOCO_E_APTO, QUADRA_E_LOTE]) {

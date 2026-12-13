@@ -31,6 +31,7 @@ import {
 } from './envio.js';
 import { fotosParaTela, miniaturas, acaoVerFoto, mandarComFotos, salvarAsFotos } from './fotos-do-pedido.js';
 import { campoComVoz } from '../voz.js';
+import { podeAnexarCotacao } from './anexada.js';
 import { ladoComDuvida } from '../duvida.js';
 
 const SEM_ACESSO = 'Quem envia a cotação e vê as propostas é quem compra na obra.';
@@ -89,7 +90,7 @@ async function renderCotacoes(ctx) {
   });
   return html`<div class="pilha compras" data-cotacoes>
     ${abasDeCompras(ctx, 'cotacoes')}
-    <div class="acoes-lado">${botao({ rotulo: 'Mensagens', href: `#${rota(ctx, 'mensagens')}`, icone: 'mensagem', tipo: 'secundario' })}</div>
+    <div class="acoes-lado">${botao({ rotulo: 'Mensagens', href: `#${rota(ctx, 'mensagens')}`, icone: 'mensagem', tipo: 'secundario' })}${podeAnexarCotacao(ctx) ? botao({ rotulo: 'Cotação do fornecedor', href: `#${rota(ctx, 'anexar', 'cotacao')}`, icone: 'notaComClipe', tipo: 'secundario', dados: { 'entrada-cotacao-anexada': 'cotacoes' } }) : ''}</div>
     ${linhas.length ? lista(linhas) : vazio({ icone: 'caminhao', titulo: 'Nenhuma cotação ainda', texto: 'Ela nasce do pedido de material: peça, e o app monta a cotação para as lojas.', pequeno: true, acoes: ctx.pode('pedirMaterial') ? botao({ rotulo: 'Pedir material', href: `#${rota(ctx, 'pedir')}`, tipo: 'secundario', icone: 'sacoDeCimento' }) : botao({ rotulo: 'Voltar para Compras', href: `#${rota(ctx, 'compras')}`, tipo: 'secundario', icone: 'caminhao' }) })}
   </div>`;
 }

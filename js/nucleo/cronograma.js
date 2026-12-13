@@ -3,7 +3,7 @@
 
 import { vale, porId } from './modelo.js';
 import { arredondar, limitarPercentual } from './dinheiro.js';
-import { ehDia, somarDias, noPeriodo, diaDoInstante, semanaSeguinte } from './datas.js';
+import { ehDia, somarDias, noPeriodo, diaDoInstante, semanaSeguinte, diasEntre } from './datas.js';
 
 /** @typedef {import('./modelo.js').Etapa} Etapa */
 /** @typedef {import('./modelo.js').Local} Local */
@@ -341,4 +341,111 @@ export function mapaLocalEtapa(etapas, locais) {
     }),
   }));
   return { colunas, linhas };
+}
+
+// ───────────────────────── a previsão ajustada pelo andamento real ─────────────────────────
+// Pedido do dono, 13/12/2026 ("o algoritmo vai alimentando e ajustando o cronograma"): a previsão original fica como
+// está; ao lado, uma previsão ajustada pelo ritmo que a obra mostrou nas etapas já terminadas. Só mostra: nenhuma data
+// de etapa muda.
+
+/** O ritmo observado nunca passa destes limites (0,8: 20% mais rápido; 2: o dobro do tempo). */
+export const RITMO_MINIMO = 0.8;
+export const RITMO_MAXIMO = 2;
+
+const dataDoInstante = (instante) => (typeof instante === 'string' && instante.length >= 10 ? diaDoInstante(instante) : null);
+
+/** Dias previstos da etapa: das datas previstas; sem elas, a duração. */
+export function diasPrevistosDaEtapa(etapa) {
+  if (!etapa) return 0;
+  if (ehDia(etapa.inicioPrevisto) && ehDia(etapa.fimPrevisto) && etapa.fimPrevisto >= etapa.inicioPrevisto) {
+    return diasEntre(etapa.inicioPrevisto, etapa.fimPrevisto) + 1;
+  }
+  return Math.max(1, Math.ceil(Number(etapa.duracaoDias) || 1));
+}
+
+/**
+ * As datas reais de uma etapa, pelo que o app já registrou: fotos com a etapa (início, andamento, conclusão), medições
+ * e o "Marcar como feita". Início: o primeiro registro; fim (só da etapa concluída): a foto de conclusão, a marca de
+ * feita, a medição de 100% ou, sem eles, o último registro. Sem registro de início, o início previsto.
+ * @param {Etapa} etapa
+ * @param {{fotos?: Foto[], medicoes?: object[]}} [registros]
+ * @returns {{inicio: string|null, fim: string|null}}
+ */
+export function datasReaisDaEtapa(etapa, registros = {}) {
+  if (!etapa) return { inicio: null, fim: null };
+  const fotos = (registros.fotos || []).filter((f) => vale(f) && f.etapa === etapa.id && FOTOS_DE_ANDAMENTO.includes(f.tipo));
+  const medicoes = (registros.medicoes || []).filter((m) => vale(m) && m.etapa === etapa.id);
+  const dias = [
+    ...fotos.map((f) => dataDoInstante(f.quando)),
+    ...medicoes.map((m) => dataDoInstante(m.criadoEm || m.confirmadaEm)),
+  ].filter(ehDia).sort();
+  const inicio = dias[0] || (ehDia(etapa.inicioPrevisto) ? etapa.inicioPrevisto : null);
+  if (etapa.situacao !== 'concluida') return { inicio, fim: null };
+  const fins = [
+    ...fotos.filter((f) => f.tipo === 'conclusao').map((f) => dataDoInstante(f.quando)),
+    dataDoInstante(etapa.feitaAMao && etapa.feitaAMao.quando),
+    ...medicoes.filter((m) => Number(m.percentual) >= 100).map((m) => dataDoInstante(m.confirmadaEm || m.criadoEm)),
+  ].filter(ehDia).sort();
+  const fim = fins[fins.length - 1] || dias[dias.length - 1] || null;
+  return { inicio, fim: fim && inicio && fim < inicio ? inicio : fim };
+}
+
+/**
+ * O ritmo da obra: dias reais ÷ dias previstos, somados nas etapas concluídas que têm as duas datas reais. Mais que 1:
+ * a obra anda mais devagar que o previsto. Sempre de 0,8 a 2. Sem etapa medida: null.
+ * @param {Etapa[]} etapas
+ * @param {{fotos?: Foto[], medicoes?: object[]}} [registros]
+ * @returns {{ritmo: number, bruto: number, medidas: number}|null}
+ */
+export function ritmoObservado(etapas, registros = {}) {
+  let reais = 0;
+  let previstos = 0;
+  let medidas = 0;
+  for (const etapa of (etapas || []).filter((e) => vale(e) && e.situacao === 'concluida')) {
+    const { inicio, fim } = datasReaisDaEtapa(etapa, registros);
+    if (!ehDia(inicio) || !ehDia(fim)) continue;
+    reais += diasEntre(inicio, fim) + 1;
+    previstos += diasPrevistosDaEtapa(etapa);
+    medidas += 1;
+  }
+  if (!medidas || !previstos) return null;
+  const bruto = reais / previstos;
+  return { ritmo: Math.min(RITMO_MAXIMO, Math.max(RITMO_MINIMO, bruto)), bruto, medidas };
+}
+
+/**
+ * A previsão ajustada do fim da obra: o que falta de cada etapa (dias previstos × o que falta do andamento), na ordem
+ * das etapas (as da mesma ordem andam juntas: conta a maior), vezes o ritmo observado, a partir de hoje (ou do início
+ * previsto do que falta, se for depois). Sem etapa terminada para medir o ritmo: null.
+ * @param {Etapa[]} etapas
+ * @param {{fotos?: Foto[], medicoes?: object[], hoje: string}} o
+ * @returns {{fimOriginal: string|null, fimAjustado: string, ritmo: number, bruto: number, medidas: number,
+ *   diasQueFaltam: number, diferenca: number|null}|null} diferenca: dias do ajustado menos o original
+ */
+export function previsaoAjustada(etapas, o = {}) {
+  const hoje = o.hoje;
+  if (!ehDia(hoje)) return null;
+  const validas = (etapas || []).filter(vale);
+  const r = ritmoObservado(validas, o);
+  if (!r) return null;
+  const fimOriginal = fimPrevistoDaObra(validas);
+  const faltam = validas.filter((e) => e.situacao !== 'concluida');
+  if (!faltam.length) {
+    const fins = validas.map((e) => datasReaisDaEtapa(e, o).fim).filter(ehDia).sort();
+    const fim = fins[fins.length - 1] || hoje;
+    return { fimOriginal, fimAjustado: fim, ...r, diasQueFaltam: 0, diferenca: fimOriginal ? diasEntre(fimOriginal, fim) : null };
+  }
+  const porOrdem = new Map();
+  for (const e of faltam) {
+    const resto = diasPrevistosDaEtapa(e) * (1 - percentualDaEtapa(e) / 100);
+    const ordem = e.ordem ?? 0;
+    porOrdem.set(ordem, Math.max(porOrdem.get(ordem) || 0, resto));
+  }
+  const previstosQueFaltam = [...porOrdem.values()].reduce((s, d) => s + d, 0);
+  const diasQueFaltam = Math.max(1, Math.ceil(previstosQueFaltam * r.ritmo - 1e-9));
+  const emAndamento = faltam.some((e) => e.situacao === 'em-andamento');
+  const proximoInicio = faltam.map((e) => e.inicioPrevisto).filter(ehDia).sort()[0] || null;
+  const base = !emAndamento && proximoInicio && proximoInicio > hoje ? proximoInicio : hoje;
+  const fimAjustado = somarDias(base, diasQueFaltam - 1);
+  return { fimOriginal, fimAjustado, ...r, diasQueFaltam, diferenca: fimOriginal ? diasEntre(fimOriginal, fimAjustado) : null };
 }

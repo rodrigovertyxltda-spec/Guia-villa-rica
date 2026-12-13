@@ -82,6 +82,7 @@ const DIAS_DA_ESPERA_DEPOIS_DE_APAGAR = 30;
 const HORAS_DA_CHAVE = 24;
 /** O arquivo de "Baixar o que eu publiquei" fica "preparando" este tempo depois do pedido (no servidor, demora mais). */
 const PREPARA_EXPORTACAO_MS = 2000;
+const HORAS_DA_EXPORTACAO_MS = 24 * 60 * 60 * 1000;
 const USOS_DA_FOTO = Object.freeze(['perfil', 'publicacao', 'mensagem']);
 const TAMANHOS_DA_FOTO = Object.freeze(['grande', 'mini']);
 const ASSUNTOS_DO_CONTATO = Object.freeze(['idade', 'decisao', 'conta', 'outro']);
@@ -1036,11 +1037,14 @@ export async function criarMioloDaDemonstracao(ctx) {
           if (!st.exportacao) return ok({ situacao: 'nenhum', baixarAte: null });
           // Como no servidor, o arquivo não sai na hora: fica "preparando" um pouco depois do pedido.
           if (agoraMs() - Date.parse(st.exportacao.em) < PREPARA_EXPORTACAO_MS) return ok({ situacao: 'preparando', baixarAte: null });
-          return ok({ situacao: 'pronto', baixarAte: tempo.diaLocal(Date.parse(st.exportacao.em) + 7 * DIA_MS) });
+          // Como no servidor: o arquivo fica 24 h depois de pronto (instante ISO); depois disso, 'nenhum'.
+          const baixarAteMs = Date.parse(st.exportacao.em) + PREPARA_EXPORTACAO_MS + HORAS_DA_EXPORTACAO_MS;
+          if (agoraMs() >= baixarAteMs) return ok({ situacao: 'nenhum', baixarAte: null });
+          return ok({ situacao: 'pronto', baixarAte: new Date(baixarAteMs).toISOString() });
         }
         if (r1 === 'exportar' && r2 === 'arquivo') {
           meusDados(st);
-          if (!st.exportacao) throw naoEncontrado();
+          if (!st.exportacao || agoraMs() >= Date.parse(st.exportacao.em) + PREPARA_EXPORTACAO_MS + HORAS_DA_EXPORTACAO_MS) throw naoEncontrado();
           // O que a tela promete (config.baixarLinha) e o desenho lista (5.11, exportarDaConta): perfil, publicações,
           // comentários, amigos (apelidos), guardados, bloqueios, minhas denúncias e só as mensagens que eu mandei, com
           // a data e o apelido de quem recebeu (também nas conversas com perfil de exemplo).

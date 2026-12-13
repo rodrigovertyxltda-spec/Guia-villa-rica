@@ -358,3 +358,10 @@
 /* Exemplos de um toque embaixo do campo da frase (preenchem o campo). */
 .frase-exemplos { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: calc(-1 * var(--e1)); }
 .frase-exemplo { border-width: 1px; background: var(--painel-2); }
+
+/* A previsão ajustada pelo andamento real, ao lado do fim previsto (js/telas/obra/cronograma.js). */
+.cronograma-ajustado {
+  margin: var(--e1) 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

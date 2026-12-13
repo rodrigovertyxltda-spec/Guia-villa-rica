@@ -758,6 +758,18 @@ export const baixarExportacao = () => fazer((m) => m.baixarExportacao(), { meusD
 // ───────────────────────── amizades e guardados ─────────────────────────
 
 export const amizades = (lista, cursor) => fazer((m) => m.amizades(lista, conferirCursor(cursor)));
+/** Todos os amigos (segue o cursor, até 50 páginas): para a folha "marcar amigos" e os apelidos dos marcados. */
+export const todosOsAmigos = () => fazer(async (m) => {
+  const itens = [];
+  let cursor;
+  for (let pagina = 0; pagina < 50; pagina += 1) {
+    const r = await m.amizades('amigos', conferirCursor(cursor));
+    itens.push(...((r && Array.isArray(r.itens)) ? r.itens : []));
+    cursor = r && r.cursor;
+    if (!cursor) break;
+  }
+  return { itens, cursor: null };
+});
 export const pedirAmizade = (id) => fazer((m) => m.pedirAmizade(conferirId(id)));
 export const aceitarAmizade = (id) => fazer((m) => m.aceitarAmizade(conferirId(id)));
 export const recusarAmizade = (id) => fazer((m) => m.recusarAmizade(conferirId(id)));
@@ -840,15 +852,27 @@ function ehObjeto(v) {
  * `situacao: 'recusada'` com `motivo`): recusada, o rascunho fica para a pessoa mudar, e a porta falha com
  * `publicacao-recusada`.
  */
+const publicandoAgora = new Map();
 export function publicar(rascunhoOuId) {
   const id = typeof rascunhoOuId === 'string' ? rascunhoOuId : (rascunhoOuId && rascunhoOuId.id);
+  // Duas chamadas ao mesmo tempo no mesmo rascunho (duas abas, toque duplo) recebem a mesma promessa: uma publicação só.
+  const chaveDaVez = `${contaDeAgora() || ''}:${id}`;
+  if (publicandoAgora.has(chaveDaVez)) return publicandoAgora.get(chaveDaVez);
+  const vez = publicarUmaVez(id).finally(() => publicandoAgora.delete(chaveDaVez));
+  publicandoAgora.set(chaveDaVez, vez);
+  return vez;
+}
+
+function publicarUmaVez(id) {
   return fazer(async (m) => {
     const conta = contaDeAgora();
     const r = await rascunhosDoAparelho.ler(id, conta);
     if (!r) throw new ErroDaComunidade('nao-encontrado', 404, { campo: 'rascunho' });
     let chave = r.chave;
     if (!chave) {
-      chave = guarda.aleatorio(32);
+      // A chave sai do id do rascunho (sorteado, 16 letras): duas abas que publicam o mesmo rascunho mandam a mesma
+      // chave e o servidor devolve a mesma publicação (achado 23 da parte 7).
+      chave = `rascunho.${r.id}`;
       await rascunhosDoAparelho.anotar(id, conta, { chave });
     }
     const fotos = r.fotos.map(({ grande, mini, ...f }) => f);

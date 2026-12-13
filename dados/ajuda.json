@@ -746,7 +746,7 @@
     {
       "chave": "tijolos",
       "titulo": "Tijolos do app e plano",
-      "resposta": "Tijolos do app são os créditos do app. Algumas ações gastam Tijolos do app, como criar a obra com o orçamento completo; calcular na calculadora é de graça. Antes de gastar, o app mostra quanto vai usar. Todo mês entram Tijolos do app grátis; com plano, entram mais e algumas ações não gastam.",
+      "resposta": "Tijolos do app são os créditos do app. Algumas ações gastam Tijolos do app, como criar a obra com o orçamento completo, e o app mostra antes quanto vai usar. A conta nova ganha Tijolos do app grátis uma vez, no cadastro. O orçamento de obra nova sai sem gastar algumas vezes por ciclo; com plano, entram Tijolos do app a cada ciclo e mais ações não gastam.",
       "perguntas": [
         {
           "pergunta": "Tijolo do app é o tijolo da obra?",
@@ -754,11 +754,11 @@
         },
         {
           "pergunta": "Os Tijolos do app vencem?",
-          "resposta": "Os grátis do mês e os do plano vencem no fim do ciclo de 30 dias. Os comprados não vencem."
+          "resposta": "Os grátis do cadastro vencem 30 dias depois do cadastro. Os do plano acumulam até um teto e valem até 90 dias depois do fim do plano. Os comprados não vencem."
         },
         {
           "pergunta": "O que é o plano?",
-          "resposta": "O plano dá Tijolos do app a cada ciclo e deixa algumas ações sem gastar, até um número de vezes por ciclo. Os detalhes estão em Planos.",
+          "resposta": "O plano dá Tijolos do app a cada ciclo de 30 dias, que acumulam até um teto. No Plano Obra e no Premium, algumas ações saem sem gastar, até um número de vezes por ciclo. Os detalhes estão em Planos.",
           "irPara": "tijolos-planos"
         },
         {
