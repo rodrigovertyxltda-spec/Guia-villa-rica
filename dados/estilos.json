@@ -54,6 +54,16 @@
    "desenho": {
     "mostra": "a versão com telhado escondido atrás da mureta e painel ripado"
    },
+   "parametros3d": {
+    "telhado": "escondido",
+    "platibanda": 110,
+    "fachada": "reboco",
+    "corDaFachada": "#efede8",
+    "corDasParedes": "#f4f1ea",
+    "janela": "vidro-grande",
+    "esquadria": "aluminio",
+    "corDaEsquadria": "#2b2d30"
+   },
    "conferencia": {
     "situacao": "conferido",
     "aRevisar": []
@@ -101,6 +111,18 @@
    ],
    "desenho": {
     "mostra": "o padrão médio: quatro águas, alpendre com esteios e janelas com venezianas"
+   },
+   "parametros3d": {
+    "telhado": "quatro-aguas",
+    "telha": "ceramica",
+    "corDoTelhado": "#a9502f",
+    "inclinacao": 0.4,
+    "beiral": 110,
+    "fachada": "reboco",
+    "corDaFachada": "#f6f3ec",
+    "janela": "veneziana",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#2f6b4f"
    },
    "conferencia": {
     "situacao": "em parte de memória",
@@ -161,6 +183,18 @@
    ],
    "desenho": {
     "mostra": "o padrão alto: laje fina com beiral grande, cobogó, portas de vidro e plantas tropicais"
+   },
+   "parametros3d": {
+    "telhado": "uma-agua",
+    "telha": "metalica",
+    "corDoTelhado": "#6d7175",
+    "inclinacao": 0.1,
+    "beiral": 120,
+    "fachada": "concreto",
+    "corDaFachada": "#d6d2c9",
+    "janela": "correr",
+    "esquadria": "aluminio",
+    "corDaEsquadria": "#3a3c3f"
    },
    "conferencia": {
     "situacao": "em parte de memória",
@@ -224,6 +258,18 @@
    "desenho": {
     "mostra": "o padrão médio: duas águas com beiral passando das paredes, varanda com esteios de madeira, rede e coqueiro"
    },
+   "parametros3d": {
+    "telhado": "duas-aguas",
+    "telha": "ceramica",
+    "corDoTelhado": "#b8643f",
+    "inclinacao": 0.35,
+    "beiral": 90,
+    "fachada": "reboco",
+    "corDaFachada": "#f7f5ef",
+    "janela": "veneziana",
+    "esquadria": "aluminio",
+    "corDaEsquadria": "#3f78a6"
+   },
    "conferencia": {
     "situacao": "em parte de memória",
     "aRevisar": [
@@ -279,6 +325,18 @@
    ],
    "desenho": {
     "mostra": "o padrão médio: tábua com mata-junta, base e chaminé de pedra, varanda de madeira e telhado passando das paredes"
+   },
+   "parametros3d": {
+    "telhado": "duas-aguas",
+    "telha": "ceramica",
+    "corDoTelhado": "#a4552f",
+    "inclinacao": 0.4,
+    "beiral": 100,
+    "fachada": "madeira",
+    "corDaFachada": "#8a5a36",
+    "janela": "veneziana",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#5b3a22"
    },
    "conferencia": {
     "situacao": "em parte de memória",
@@ -337,6 +395,18 @@
    "desenho": {
     "mostra": "o padrão médio: duas águas inclinado e escuro, ripas brancas em pé, janelas pretas e varanda na frente"
    },
+   "parametros3d": {
+    "telhado": "duas-aguas",
+    "telha": "escura",
+    "corDoTelhado": "#2e3135",
+    "inclinacao": 0.75,
+    "beiral": 40,
+    "fachada": "ripado",
+    "corDaFachada": "#f4f3ef",
+    "janela": "vidro-grande",
+    "esquadria": "ferro",
+    "corDaEsquadria": "#1f2124"
+   },
    "conferencia": {
     "situacao": "em parte de memória",
     "aRevisar": [
@@ -380,6 +450,18 @@
    "avisosDeEstrutura": [],
    "desenho": {
     "mostra": "o padrão médio: telha de barro capa e canal com beiral, paredes brancas, cantos marcados e janelas azuis"
+   },
+   "parametros3d": {
+    "telhado": "quatro-aguas",
+    "telha": "ceramica",
+    "corDoTelhado": "#a9502f",
+    "inclinacao": 0.4,
+    "beiral": 70,
+    "fachada": "reboco",
+    "corDaFachada": "#fbfaf6",
+    "janela": "abrir",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#2f5d8a"
    },
    "conferencia": {
     "situacao": "em parte de memória",
@@ -432,6 +514,18 @@
    "desenho": {
     "mostra": "a versão da serra brasileira, no padrão médio: telhado a 45°, triângulo de madeira com sacada, base de pedra e janelas com venezianas"
    },
+   "parametros3d": {
+    "telhado": "duas-aguas",
+    "telha": "escura",
+    "corDoTelhado": "#3b3a38",
+    "inclinacao": 1,
+    "beiral": 110,
+    "fachada": "madeira",
+    "corDaFachada": "#8b5a2b",
+    "janela": "veneziana",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#3d5a3a"
+   },
    "conferencia": {
     "situacao": "em parte de memória",
     "aRevisar": [
@@ -475,6 +569,18 @@
    "avisosDeEstrutura": [],
    "desenho": {
     "mostra": "o padrão médio: paredes brancas, telha baixa, varanda de arcos abertos com sombra, porta azul e buganvília"
+   },
+   "parametros3d": {
+    "telhado": "duas-aguas",
+    "telha": "ceramica",
+    "corDoTelhado": "#c06a3e",
+    "inclinacao": 0.25,
+    "beiral": 25,
+    "fachada": "reboco",
+    "corDaFachada": "#f8f6f0",
+    "janela": "veneziana",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#2f5f9e"
    },
    "conferencia": {
     "situacao": "em parte de memória",
@@ -524,6 +630,18 @@
    "desenho": {
     "mostra": "o padrão médio: reboco ocre, cantos de pedra, venezianas verdes, loggia em arcos e cipreste"
    },
+   "parametros3d": {
+    "telhado": "quatro-aguas",
+    "telha": "ceramica",
+    "corDoTelhado": "#b5603a",
+    "inclinacao": 0.3,
+    "beiral": 35,
+    "fachada": "reboco",
+    "corDaFachada": "#d6a76c",
+    "janela": "veneziana",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#5e6b3a"
+   },
    "conferencia": {
     "situacao": "em parte de memória",
     "aRevisar": [
@@ -562,6 +680,15 @@
    "avisosDeEstrutura": [],
    "desenho": {
     "mostra": "o padrão médio: caixa branca comprida, laje fina, parede de vidro de perfil preto e uma árvore"
+   },
+   "parametros3d": {
+    "telhado": "laje-plana",
+    "fachada": "reboco",
+    "corDaFachada": "#f2f2f0",
+    "corDasParedes": "#f5f5f3",
+    "janela": "vidro-grande",
+    "esquadria": "aluminio",
+    "corDaEsquadria": "#1f2022"
    },
    "conferencia": {
     "situacao": "em parte de memória",
@@ -602,6 +729,17 @@
    "avisosDeEstrutura": [],
    "desenho": {
     "mostra": "o padrão médio: telhado de uma água com a armação de metal à mostra, tijolo à vista, janelas pretas quadriculadas e porta de ferro com vidro"
+   },
+   "parametros3d": {
+    "telhado": "uma-agua",
+    "telha": "metalica",
+    "corDoTelhado": "#55595e",
+    "inclinacao": 0.1,
+    "beiral": 30,
+    "fachada": "tijolo",
+    "janela": "abrir",
+    "esquadria": "ferro",
+    "corDaEsquadria": "#1d1f21"
    },
    "conferencia": {
     "situacao": "em parte de memória",
@@ -660,6 +798,18 @@
    "desenho": {
     "mostra": "o padrão médio: telhado alto e escuro de quatro águas, esteios de madeira, base de pedra e jardim tropical"
    },
+   "parametros3d": {
+    "telhado": "quatro-aguas",
+    "telha": "ceramica",
+    "corDoTelhado": "#6b4a35",
+    "inclinacao": 0.8,
+    "beiral": 120,
+    "fachada": "pedra",
+    "corDaFachada": "#9d9384",
+    "janela": "abrir",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#4a3222"
+   },
    "conferencia": {
     "situacao": "em parte de memória",
     "aRevisar": [
@@ -702,6 +852,18 @@
    "desenho": {
     "mostra": "o padrão médio: telhado escuro baixo com beiral fundo, portas de correr quadriculadas, deck e pinheiro"
    },
+   "parametros3d": {
+    "telhado": "duas-aguas",
+    "telha": "escura",
+    "corDoTelhado": "#3a3d42",
+    "inclinacao": 0.45,
+    "beiral": 110,
+    "fachada": "reboco",
+    "corDaFachada": "#efebe2",
+    "janela": "correr",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#b89068"
+   },
    "conferencia": {
     "situacao": "em parte de memória",
     "aRevisar": [
@@ -741,6 +903,18 @@
    "avisosDeEstrutura": [],
    "desenho": {
     "mostra": "o padrão médio: paredes brancas, barras azuis, chaminé rendada, telha de barro e painel de azulejo"
+   },
+   "parametros3d": {
+    "telhado": "duas-aguas",
+    "telha": "ceramica",
+    "corDoTelhado": "#b5603a",
+    "inclinacao": 0.35,
+    "beiral": 30,
+    "fachada": "reboco",
+    "corDaFachada": "#fbfbf8",
+    "janela": "guilhotina",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#1f4e9c"
    },
    "conferencia": {
     "situacao": "em parte de memória",
@@ -793,6 +967,18 @@
    ],
    "desenho": {
     "mostra": "a versão de parede vermelha (o estilo também usa parede branca), com o beiral fazendo sombra na parede: duas águas inclinado e limpo, ripas, cantos e janelas brancas"
+   },
+   "parametros3d": {
+    "telhado": "duas-aguas",
+    "telha": "escura",
+    "corDoTelhado": "#2d2f33",
+    "inclinacao": 0.8,
+    "beiral": 30,
+    "fachada": "ripado",
+    "corDaFachada": "#8e2f25",
+    "janela": "abrir",
+    "esquadria": "madeira",
+    "corDaEsquadria": "#f4f4f2"
    },
    "conferencia": {
     "situacao": "em parte de memória",

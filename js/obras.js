@@ -18,6 +18,7 @@ import { DIA_DE_FECHAMENTO_PADRAO } from './nucleo/datas.js';
 import { UFS, PADROES } from './nucleo/modelo.js';
 import { formatarQuantidade, lerQuantidade } from './nucleo/dinheiro.js';
 import { imovelGuardavel } from './nucleo/imovel-e-area.js';
+import { normalizarDesenho3d } from './nucleo/acabamentos-3d.js';
 import { avisoDoCusto } from './nucleo/referencias.js';
 import {
   estimarComEscolhas, orcamentoComEscolhas, detalhesGuardaveis, escolhasDaObra, camposDasRespostas, campoDigitadoVence, mesmasRespostas,
@@ -1066,6 +1067,24 @@ export async function guardarEscolhasNaObra(obraId, detalhes) {
   await dados.alterar('obras', obraId, { detalhesGuardados: { ...guardados, guardadoEm: tempo.agora() } });
   await sessao.registrar(obraId, 'guardou as escolhas do "Detalhar a obra", sem mudar o orçamento', `obras/${obraId}`);
   return { ok: true, texto: 'Escolhas guardadas. O orçamento não mudou.' };
+}
+
+/**
+ * Guarda na obra o estilo e os acabamentos do desenho 3D (obras.desenho3d = { versao, estilo, acabamentos, moveis,
+ * guardadoEm }). Só desenho: o orçamento não muda (quem leva uma escolha para o orçamento é o "Detalhar a obra").
+ * Quem pode guardar: quem mexe nas escolhas da obra (a mesma porta do "Guardar as escolhas"). Sem nada escolhido,
+ * o campo volta a null. Sem histórico (é só a aparência do desenho, como a vista escolhida).
+ * @returns {Promise<{ok: boolean, motivo?: string, texto?: string}>}
+ */
+export async function guardarDesenho3d(obraId, desenho) {
+  const porta = await portaDasEscolhas(obraId, false);
+  if (!porta.ok) return porta;
+  const d = normalizarDesenho3d(desenho);
+  const antes = porta.perm.obra.desenho3d || null;
+  const igual = JSON.stringify(antes ? { ...antes, guardadoEm: undefined } : null) === JSON.stringify(d ? { ...d, guardadoEm: undefined } : null);
+  if (igual) return { ok: true, texto: '' };
+  await dados.alterar('obras', obraId, { desenho3d: d ? { ...d, guardadoEm: tempo.agora() } : null });
+  return { ok: true, texto: '' };
 }
 
 // ───────────────────────── fim da obra e vida da casa (seção 5.10) ─────────────────────────

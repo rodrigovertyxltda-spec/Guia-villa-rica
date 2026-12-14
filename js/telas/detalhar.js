@@ -19,7 +19,7 @@
 // - 'obra-<id>-detalhar' (e 'obra-<id>-detalhar-<assunto>'): na obra. "Aplicar no orçamento" estima de novo pela porta
 //   'estimativa' (obras.aplicarEscolhasNaObra), só se nada mexeu na obra depois da estimativa; senão a tela avisa o que
 //   achou e oferece guardar as escolhas sem mudar o orçamento (obras.guardarEscolhasNaObra).
-// O <assunto> (telhado, altura, paredes, piso, terreno) abre direto na pergunta dele (a barra: "telha térmica"); um
+// O <assunto> (telhado, altura, paredes, piso, terreno, esquadrias, azulejo, pintura) abre direto na pergunta dele (a barra: "telha térmica"); um
 // assunto que o banco não tem abre a conversa do começo.
 // Quem não vê preço faz a conversa sem nenhum R$ (nem no HTML) e não aplica. Texto de fora (a dúvida, o que a IA
 // devolveu) entra como texto, nunca como HTML.
@@ -59,6 +59,10 @@ export const ASSUNTOS = Object.freeze({
   paredes: Object.freeze(['paredes', 'fechamento', 'parede']),
   piso: Object.freeze(['piso']),
   terreno: Object.freeze(['terreno', 'chao', 'solo']),
+  // os acabamentos do 3D ("Levar para o orçamento", js/nucleo/acabamentos-3d.js)
+  esquadrias: Object.freeze(['esquadrias']),
+  azulejo: Object.freeze(['azulejo']),
+  pintura: Object.freeze(['pintura']),
 });
 
 /** A linha do fim do resumo (as perguntas e os preços são de exemplo). Sem a palavra "banco": lembra o do dinheiro. */

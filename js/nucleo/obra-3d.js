@@ -34,6 +34,7 @@ import {
   TELHAS, TEXTO_DO_ESTUDO, VALORES_DE_ESTUDO, acoDoGalpaoKgM2, cargaNoPilar, espacamentoDasTercas, numerosDoOrcamento, perfilDoVao,
   sugerirLaje, sugerirPilar, sugerirSapata, sugerirTesoura, sugerirViga,
 } from './estrutura-sugerida.js';
+import { aplicarEstilo, fraseDoEstilo, marcarFachada, normalizarParametros3d, telhadoComEstilo } from './estilo-3d.js';
 import {
   FOGOS, alturaDaChamine, caixaNoFogo, fogosDaObra, fogosQueNaoCouberam, pontoNoFogo, posicionarFogos,
 } from './churrasqueira-fogao.js';
@@ -896,7 +897,11 @@ function receitaCasa(tipo, completos, ctx) {
     pilares: porPavimento.flatMap((p, k) => p.pilares.map((x) => ({ pavimento: k, parede: x.parede, a1: x.a1, a2: x.a2 }))),
   } : null;
   const m = maquete(opcao, { pavimentos: visiveis, ...(cortes ? { cortes } : {}) });
-  for (const p of m.pecas) pecas.push({ ...p, camada: 'arquitetura', nivel: 0 });
+  // as faces de parede que olham para fora ganham `fachada: true` (o 3D novo põe o revestimento de fora nelas)
+  for (const p of marcarFachada(m.pecas, opcao)) pecas.push({ ...p, camada: 'arquitetura', nivel: 0 });
+  // estilo do desenho (dados/estilos.json, parametros3d): muda só o desenho, nunca as contas
+  const estilo = normalizarParametros3d(opcoes.estilo);
+  if (estilo) presumidos.push(fraseDoEstilo(typeof opcoes.nomeDoEstilo === 'string' ? opcoes.nomeDoEstilo : 'escolhido', estilo));
 
   if (comEstrutura) {
     const est = { camada: 'estrutura', material: 'concreto' };
@@ -928,18 +933,29 @@ function receitaCasa(tipo, completos, ctx) {
     const Wt = numero(pt.largura) || W;
     const Lt = numero(pt.comprimento) || L;
     let z0 = topo * andar + pe;
-    if (telha.laje && telha.forma !== 'laje-plana') {
+    // sem estilo, `te` é o telhado da obra (o mesmo desenho de antes)
+    const te = telhadoComEstilo(telha, estilo, { beiralPadrao: tipo === 'chale' ? 40 : 60 });
+    if (te.laje && te.forma !== 'laje-plana') {
       pecas.push(bloco({ tipo: 'laje', camada: 'cobertura', material: 'laje' }, { x1: 0, x2: Wt, y1: 0, y2: Lt, z1: z0, z2: z0 + laje.espessura }));
       z0 += laje.espessura;
     }
     const t = telhado(
-      { tipo: telha.forma === 'laje-plana' ? 'laje' : 'telhado', camada: 'cobertura', material: telha.forma === 'laje-plana' ? 'laje' : TELHAS[telha.telha].material },
+      { tipo: te.forma === 'laje-plana' ? 'laje' : 'telhado', camada: 'cobertura', material: te.forma === 'laje-plana' ? 'laje' : (te.material || TELHAS[telha.telha].material), ...(te.cor && te.forma !== 'laje-plana' ? { cor: te.cor } : {}) },
       {
-        forma: telha.forma, x1: 0, x2: Wt, y1: 0, y2: Lt, z: z0, inclinacao: telha.inclinacao, beiral: tipo === 'chale' ? 40 : 60,
-        oitao: { material: 'parede', cor: null }, espessura: laje.espessura, testeira: 8,
+        forma: te.forma, x1: 0, x2: Wt, y1: 0, y2: Lt, z: z0, inclinacao: te.inclinacao, beiral: te.beiral,
+        oitao: { material: 'parede', cor: null }, espessura: laje.espessura, testeira: te.beiral > 0 ? 8 : 0,
       },
     );
     pecas.push(...t.pecas);
+    // platibanda do estilo (a mureta em volta, que esconde o telhado escondido)
+    if (te.platibanda > 0 && te.forma !== 'laje-plana') {
+      const sobe = te.escondido ? Math.max(te.platibanda, Math.min(Wt, Lt) * te.inclinacao + 30) : te.platibanda;
+      const e = 15;
+      for (const c of [
+        { x1: 0, x2: Wt, y1: 0, y2: e }, { x1: 0, x2: Wt, y1: Lt - e, y2: Lt },
+        { x1: 0, x2: e, y1: e, y2: Lt - e }, { x1: Wt - e, x2: Wt, y1: e, y2: Lt - e },
+      ]) pecas.push(bloco({ tipo: 'platibanda', camada: 'cobertura', material: 'parede', cor: null, nivel: 3 }, { ...c, z1: z0, z2: z0 + Math.round(sobe) }));
+    }
     areaDoTelhado = t.areaM2;
   }
   // ── churrasqueira e fogão a lenha (no térreo; a chaminé passa pelo telhado ou sobe por fora no sobrado)
@@ -973,7 +989,7 @@ function receitaCasa(tipo, completos, ctx) {
     pecas.push(...terreno({}, { ...l, margem: 150 }));
   }
 
-  const cena = montarCena(pecas, { rotulos: camadas.has('cobertura') && comTopo ? [] : m.rotulos });
+  const cena = montarCena(aplicarEstilo(pecas, estilo), { rotulos: camadas.has('cobertura') && comTopo ? [] : m.rotulos });
   const orc = numerosDoOrcamento(ctx.orcamento);
   const nomeDoTelhado = telha.forma === 'laje-plana' ? 'laje plana' : `${{ 'duas-aguas': 'duas águas', 'uma-agua': 'uma água', 'quatro-aguas': 'quatro águas' }[telha.forma]}, ${TELHAS[telha.telha].nome}${telha.laje ? ', com laje' : ''}`;
   const resumo = [
@@ -1003,6 +1019,20 @@ function receitaCasa(tipo, completos, ctx) {
     temPlanta: !opcao.retangulo,
     // o lote do paisagismo (doTerreno: pelas medidas do terreno da obra; sem elas, a margem que o desenho supôs)
     lote: jardim ? { ...jardim.lote, doTerreno: jardim.lote.doTerreno === true } : null,
+    // a planta e o lote para os detalhes do desenho em WebGL (acabamentos, móveis, jardim); não entra em conta nenhuma
+    casa3d: {
+      tipo, largura: W, comprimento: L, peDireito: pe, andar, visiveis, chao: CHAO, retangulo: Boolean(opcao.retangulo),
+      pavimentos: pavs.map((pv, k) => ({
+        z: k * andar,
+        comodos: (pv.comodos || []).map((c) => ({ id: c.id, tipo: c.tipo, zona: c.zona, nome: c.nome, x1: c.x, x2: c.x + c.largura, y1: c.y, y2: c.y + c.comprimento })),
+        portas: (pv.portas || []).map((q) => ({
+          id: q.id, tipo: q.tipo, principal: q.principal === true, entre: q.entre || [], x1: q.x1, x2: q.x2, y1: q.y1, y2: q.y2,
+          altura: q.altura || 210, orientacao: q.orientacao, dobradica: q.dobradica || 'inicio', abreParaDentroDe: q.abreParaDentroDe || null,
+        })),
+        janelas: (pv.janelas || []).map((q) => ({ x1: q.x1, x2: q.x2, y1: q.y1, y2: q.y2, peitoril: q.peitoril, altura: q.altura })),
+      })),
+      jardim: jardim ? jardim.mapa : null,
+    },
     rotuloDaCobertura: 'telhado',
     camadasPossiveis: ['arquitetura', 'estrutura', 'cobertura', 'paisagismo', 'terreno'],
     presumidos,
@@ -1653,6 +1683,7 @@ function paisagismoDaCasa({ W, L, completos, portaX, lazer = [], vagas = 0 }) {
   }
   // a entrada do carro (vaga), do lado oposto ao da porta
   let portaoCarro = null;
+  let garagem = null;
   if (vagas > 0 || tem('garagem')) {
     const lado = px < W / 2 ? 'direita' : 'esquerda';
     const g1 = lado === 'direita' ? Math.max(caminho.x2 + 60, W - 300) : Math.min(caminho.x1 - 360, 0);
@@ -1660,11 +1691,13 @@ function paisagismoDaCasa({ W, L, completos, portaX, lazer = [], vagas = 0 }) {
     if (g.x2 - g.x1 >= 250 && g.y2 > g.y1 + 10 && !(g.x1 < caminho.x2 && caminho.x1 < g.x2)) {
       pecas.push(bloco({ ...pz, tipo: 'caminho', material: 'piso-concreto' }, { ...g, z1: CHAO, z2: CHAO + 3 }));
       ocupados.push(g);
+      garagem = g;
       portaoCarro = { a1: g.x1, a2: g.x2 };
     }
   }
   // o lazer no fundo
   let xLivre = Math.max(dentro.x1 + 40, Math.min(0, dentro.x2 - larguraDoLazer));
+  const lazerPosto = [];
   for (const p of pedidos) {
     const yb = -100; // a frente do lazer fica a 1 m do fundo da casa
     const r = { x1: xLivre, x2: xLivre + p.w + 2 * p.folga, y2: yb, y1: yb - p.d - 2 * p.folga };
@@ -1675,6 +1708,7 @@ function paisagismoDaCasa({ W, L, completos, portaX, lazer = [], vagas = 0 }) {
     xLivre = r.x2 + 60;
     ocupados.push(r);
     const miolo = { x1: r.x1 + p.folga, x2: r.x2 - p.folga, y1: r.y1 + p.folga, y2: r.y2 - p.folga };
+    lazerPosto.push({ chave: p.chave, ...r, miolo, deck: Boolean(tem('deck')) });
     if (p.chave === 'piscina') {
       for (const q of moldura(r, miolo)) {
         if (tem('deck')) pecas.push(...deck(pz, q));
@@ -1699,6 +1733,7 @@ function paisagismoDaCasa({ W, L, completos, portaX, lazer = [], vagas = 0 }) {
       pecas.push(bloco({ ...pz, tipo: 'ducha', material: 'inox' }, { x1: x - 4, x2: x + 4, y1: y - 4, y2: y + 4, z1: CHAO, z2: 230 }));
       pecas.push(bloco({ ...pz, tipo: 'ducha', material: 'inox' }, { x1: x - 4, x2: x + 40, y1: y - 4, y2: y + 4, z1: 222, z2: 230 }));
       ocupados.push({ x1: x - 20, x2: x + 50, y1: y - 20, y2: y + 20 });
+      lazerPosto.push({ chave: 'ducha', x1: x - 20, x2: x + 50, y1: y - 20, y2: y + 20 });
       itens.push('ducha');
     }
   }
@@ -1751,7 +1786,13 @@ function paisagismoDaCasa({ W, L, completos, portaX, lazer = [], vagas = 0 }) {
   // o gramado: o que sobrou do lote (nada passa por baixo da casa nem do caminho)
   for (const r of livres) pecas.push(...gramado(pz, r));
   itens.unshift('gramado', ...(nArvores ? [`${nArvores} ${nArvores === 1 ? 'árvore' : 'árvores'}`] : []), ...(nArbustos ? ['arbustos'] : []), 'caminho até o portão');
-  return { pecas, lote, presumidos, itens };
+  // o mapa do lote para o desenho em WebGL (js/nucleo/jardim-3d.js, detalhes-3d.js): onde cada coisa ficou, em cm
+  const mapa = {
+    lote: { ...lote }, dentro, casa: { x1: 0, x2: W, y1: 0, y2: L }, caminho: caminho.y2 > caminho.y1 + 10 ? caminho : null,
+    garagem, lazer: lazerPosto, calcadaEmVolta: Boolean(tem('calcada-em-volta')), calcadaFrente: Boolean(tem('calcada-frente')),
+    alturaDoMuro, muro: muroT, livres, jardim: Boolean(tem('jardim')),
+  };
+  return { pecas, lote, presumidos, itens, mapa };
 }
 
 // ───────────────────────── prédio ─────────────────────────

@@ -19,6 +19,13 @@
 // do orçamento da obra e a estrutura sugerida com "Sugestão para estudo. Quem confirma é o engenheiro da obra.". Obra
 // sem modelo (livre): "O 3D deste tipo de obra chega em breve.", sem cobrar nada.
 //
+// MOTOR NOVO (13/12/2026): com WebGL 2, a mesma cena sai em WebGL (js/motor-3d.js, Three.js de lib/three.min.js):
+// texturas geradas por código, sol com sombra, céu, hora do dia (Manhã, Meio-dia, Tarde) e movimento suave. Celular
+// fraco: o modo leve (sem sombra, menos detalhe). Sem WebGL (o visualizador do Claude, aparelho antigo) ou se o WebGL
+// falhar: o desenho 2D de sempre, que aparece primeiro e fica até o WebGL estar pronto (nunca tela branca).
+// `canvas.dataset.motor` diz qual desenhou ('2d', 'webgl' ou 'leve'). ESTILO DO DESENHO (casas): os estilos de
+// dados/estilos.json com `parametros3d` mudam telhado, fachada, cores e janelas (js/nucleo/estilo-3d.js), só no desenho.
+//
 // VÍDEO: continua como antes, SIMULAÇÃO (a ilustração de exemplo do serviço de IA, com o selo), com custo e só depois
 // da primeira compra; só titular e consultor veem o bloco. O selo de simulação fica só no bloco do vídeo.
 
@@ -42,6 +49,16 @@ import {
   html, cru, esc, botao, botaoIcone, cartao, nota, selo, linhaValor, vazio, tijolosComIcone, icone, data as dataNaTela,
 } from '../../ui.js';
 import { rotaDaObra } from './comum.js';
+import { HORAS, NOMES_DAS_HORAS } from '../../nucleo/cena-webgl.js';
+import { lerEstilos } from '../../nucleo/estilos.js';
+import { criarMotor, motorDoAparelho } from '../../motor-3d.js';
+import { desenharTextura } from '../../texturas-3d.js';
+import * as obras from '../../obras.js';
+import { detalharCena } from '../../nucleo/detalhes-3d.js';
+import {
+  CAMPO_PEDE, GRUPOS_DE_ACABAMENTO, NOMES_DOS_CAMPOS, OPCOES_DE_ACABAMENTO, acabamentosEfetivos, estiloComAcabamentos,
+  levarParaOrcamento, normalizarAcabamentos, normalizarDesenho3d, respostasDoOrcamento,
+} from '../../nucleo/acabamentos-3d.js';
 
 const ACAO = 'planta3d';
 const GIRO_POR_SEGUNDO = 24; // graus por segundo no "Girar"
@@ -77,9 +94,33 @@ function estadoDe(obraId) {
       cam: camera(CAMERA_INICIAL), nomes: true, andares: 'todos', girando: false, png: null, chave: null, maquete: null,
       // camadas: a cobertura começa ligada fora da casa (na casa, a maquete abre sem telhado, para ver dentro)
       cobertura: null, estrutura: false, fechamento: true, paisagismo: true, instalacoes: true,
+      // motor novo: a hora do sol, o estilo do desenho (id de dados/estilos.json; '' = o da obra) e se o WebGL falhou
+      hora: 'meio-dia', estilo: '', motorFalhou: false,
+      // acabamentos do desenho (só os tocados), móveis, a aba aberta; carregado: já leu o que a obra guardou
+      acab: {}, moveis: false, aba: GRUPOS_DE_ACABAMENTO[0].id, carregado: false, sujo: false, detalhada: null, chaveDetalhada: null,
     });
   }
   return estados.get(obraId);
+}
+
+// o motor deste aparelho (a sondagem do WebGL roda uma vez por abertura do app)
+let motorSondado = null;
+function motorDaTela(e) {
+  if (e.motorFalhou) return '2d';
+  if (!motorSondado) motorSondado = motorDoAparelho();
+  return motorSondado;
+}
+
+// os estilos que mudam o 3D (os que têm parametros3d), lidos uma vez
+let leituraDosEstilos3d = null;
+function estilosDo3d() {
+  if (!leituraDosEstilos3d) {
+    leituraDosEstilos3d = fetch(new URL('../../../dados/estilos.json', import.meta.url))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((a) => lerEstilos(a).estilos.filter((x) => x.parametros3d))
+      .catch(() => []);
+  }
+  return leituraDosEstilos3d;
 }
 
 // planta gerada de novo (só quando a obra guardou só o id da opção): uma por entrada e preferências
@@ -307,16 +348,34 @@ function maqueteDo(e, entrada) {
   const visiveis = e.andares === 'todos' ? 'todos' : [e.andares];
   const camadas = camadasLigadas(e, entrada);
   const opcao = entrada.opcao;
-  const chave = JSON.stringify([entrada.chave, opcao ? [opcao.assinatura || opcao.id, opcao.largura, opcao.comprimento] : null, visiveis, camadas]);
+  const estilo = usaPlanta(entrada.tipo) && e.estilo ? (entrada.estilos || []).find((x) => x.id === e.estilo) : null;
+  // o telhado dos acabamentos (telha, forma, beiral) vai por cima do estilo
+  const telhado = usaPlanta(entrada.tipo) ? Object.fromEntries(['telha', 'formaDoTelhado', 'beiral'].filter((k) => e.acab[k]).map((k) => [k, e.acab[k]])) : {};
+  const comTelhado = usaPlanta(entrada.tipo) ? estiloComAcabamentos(estilo ? estilo.parametros3d : null, telhado) : null;
+  const chave = JSON.stringify([entrada.chave, opcao ? [opcao.assinatura || opcao.id, opcao.largura, opcao.comprimento] : null, visiveis, camadas, estilo ? estilo.id : '', telhado]);
   if (e.chave !== chave || !e.maquete) {
     const c = receita3d(entrada.tipo, entrada.parametros, {
       modelo: entrada.modelo, orcamento: entrada.orcamento, opcao, camadas, pavimentos: visiveis === 'todos' ? undefined : visiveis,
-      lazer: entrada.lazer,
+      lazer: entrada.lazer, ...(comTelhado ? { estilo: comTelhado, nomeDoEstilo: estilo ? estilo.nome : 'o escolhido nos acabamentos' } : {}),
     });
     e.maquete = c && c.pecas ? filtrarCamadas(c, camadas) : null;
     e.chave = chave;
   }
   return e.maquete;
+}
+
+/** A cena do desenho em WebGL: a da obra com os acabamentos, as peças só do desenho e o jardim (detalhes-3d.js). */
+function cenaDoMotor(e, entrada, detalhe) {
+  const m = maqueteDo(e, entrada);
+  if (!m || !usaPlanta(entrada.tipo)) return m;
+  const chave = JSON.stringify([e.chave, e.acab, e.moveis, detalhe]);
+  if (e.detalhada && e.chaveDetalhada === chave && e.detalhadaDe === m) return e.detalhada;
+  e.detalhada = detalharCena(m, {
+    acabamentos: acabamentosEfetivos(e.acab, entrada.respostas), escolhidos: e.acab, moveis: e.moveis, detalhe, semente: entrada.obraId || entrada.chave,
+  });
+  e.chaveDetalhada = chave;
+  e.detalhadaDe = m;
+  return e.detalhada;
 }
 
 /** O nome do 3D (título do PNG e do cartão). */
@@ -327,7 +386,7 @@ function nomeDoDesenho(entrada, m) {
 }
 
 /** O PNG da vista de agora, no tema claro, com o título da opção e o aviso do dono no canto de baixo. */
-async function imagemDaPlanta(e, entrada) {
+async function imagemDaPlanta(e, entrada, motor = null) {
   const opcao = entrada.opcao;
   const tela = document.createElement('canvas');
   tela.width = PNG.largura;
@@ -338,8 +397,15 @@ async function imagemDaPlanta(e, entrada) {
   const alturaDoDesenho = PNG.altura - PNG.rodape;
   g.fillStyle = pal.fundo;
   g.fillRect(0, 0, PNG.largura, PNG.altura);
-  const s = cena(m, e.cam, { largura: PNG.largura, altura: alturaDoDesenho, margem: 60 });
-  pintar(g, s, pal, { nomes: e.nomes, tamanhoDaLetra: 24 });
+  if (motor) {
+    // o motor novo desenha a vista de agora no tamanho do PNG; os nomes vão por cima, como no visor
+    const r = motor.imagem(PNG.largura, alturaDoDesenho, e.nomes ? m.rotulos : []);
+    g.drawImage(r.tela, 0, 0);
+    if (e.nomes) pintarNomes(g, { rotulos: r.rotulos, largura: PNG.largura, altura: alturaDoDesenho }, pal, 24);
+  } else {
+    const s = cena(m, e.cam, { largura: PNG.largura, altura: alturaDoDesenho, margem: 60 });
+    pintar(g, s, pal, { nomes: e.nomes, tamanhoDaLetra: 24 });
+  }
   g.fillStyle = pal.fundo;
   g.fillRect(0, alturaDoDesenho, PNG.largura, PNG.rodape);
   // título no alto, à esquerda
@@ -409,7 +475,95 @@ function blocoDoResumo(m) {
   </div>`;
 }
 
-function blocoDoVisor(e, entrada, obraId) {
+/** O seletor do estilo do desenho (casas, quando há estilos com parametros3d). */
+function blocoDoEstilo(e, entrada) {
+  const lista = entrada.estilos || [];
+  if (!usaPlanta(entrada.tipo) || !lista.length) return '';
+  return html`<div class="campo planta3d-estilo" data-planta3d-estilos>
+    <label class="campo-rotulo" for="planta3d-estilo">Estilo do desenho</label>
+    <select class="entrada" id="planta3d-estilo" data-mudou="estilo3d" data-planta3d-estilo>
+      <option value=""${e.estilo ? '' : cru(' selected')}>O da obra</option>
+      ${lista.map((x) => html`<option value="${x.id}"${x.id === e.estilo ? cru(' selected') : ''}>${x.nome}</option>`)}
+    </select>
+    <p class="campo-dica">Muda o telhado, a fachada, as cores e as janelas só no desenho. O orçamento continua o da obra.</p>
+  </div>`;
+}
+
+/** Uma amostra tocável (o desenho da amostra sai num canvas, pintado depois de a tela aparecer). */
+function amostra(campo, op, ligada) {
+  return html`<button type="button" class="acab-amostra" data-acao="acab" data-campo="${campo}" data-valor="${op.id}" aria-pressed="${ligada ? 'true' : 'false'}">
+    <canvas class="acab-desenho" width="96" height="96" data-amostra="${JSON.stringify(op.amostra || {})}" aria-hidden="true"></canvas>
+    <span class="acab-nome">${op.nome}</span>
+  </button>`;
+}
+
+/** O painel "Acabamentos" (casas): abas curtas, amostras grandes, e o caminho para o orçamento quando houver. */
+function blocoDosAcabamentos(e, entrada, obraId, motor) {
+  if (!usaPlanta(entrada.tipo)) return '';
+  const ef = acabamentosEfetivos(e.acab, entrada.respostas);
+  const grupo = GRUPOS_DE_ACABAMENTO.find((g) => g.id === e.aba) || GRUPOS_DE_ACABAMENTO[0];
+  const campos = grupo.campos.filter((c) => !CAMPO_PEDE[c] || CAMPO_PEDE[c](ef));
+  const tocados = Object.keys(e.acab).length;
+  return html`<details class="planta3d-acabamentos" data-planta3d-acabamentos${e.acabAberto ? cru(' open') : ''}>
+    <summary>Acabamentos${tocados ? html` <span class="mudo">(${tocados} escolhido${tocados > 1 ? 's' : ''})</span>` : ''}</summary>
+    <div class="pilha-p">
+      <p class="campo-dica">Piso, cores, revestimentos, janelas e o lado de fora. Muda só o desenho: o orçamento continua o da obra.${motor === '2d' ? ' Neste aparelho o 3D está no desenho simples: as cores e as texturas aparecem no desenho completo.' : ''}</p>
+      <div class="acab-abas" role="tablist" aria-label="Partes da casa">
+        ${GRUPOS_DE_ACABAMENTO.map((g) => html`<button type="button" class="acab-aba" role="tab" data-acao="acab-aba" data-aba="${g.id}" aria-selected="${g.id === grupo.id ? 'true' : 'false'}">${g.nome}</button>`)}
+      </div>
+      <div class="pilha-p" role="tabpanel" data-acab-grupo="${grupo.id}">
+        ${campos.map((c) => {
+          const valor = ef[c];
+          const levar = Object.hasOwn(e.acab, c) ? levarParaOrcamento(c, e.acab[c], entrada.tipo, entrada.respostas, entrada.detalhes) : null;
+          return html`<fieldset class="acab-campo" data-acab-campo="${c}">
+            <legend>${NOMES_DOS_CAMPOS[c]}</legend>
+            <div class="acab-amostras">${OPCOES_DE_ACABAMENTO[c].map((op) => amostra(c, op, op.id === valor))}</div>
+            ${levar && !levar.jaEsta ? html`<div class="acab-levar" data-acab-levar="${c}">
+              <p class="pequeno">No orçamento está outra opção. Em "Detalhar a obra", escolha "${levar.rotulo}" para ver quanto muda no preço.</p>
+              ${botao({ rotulo: 'Levar para o orçamento', href: `#${rotaDaObra(obraId, `detalhar-${levar.assunto}`)}`, tipo: 'secundario', icone: 'avancar' })}
+            </div>` : ''}
+          </fieldset>`;
+        })}
+      </div>
+      <div class="planta3d-botoes" role="group" aria-label="Mais">
+        ${botaoAlterna({ rotulo: 'Mostrar móveis', acao: 'moveis', ligado: e.moveis })}
+        ${tocados ? botao({ rotulo: 'Voltar ao da obra', acao: 'acab-limpar', tipo: 'secundario' }) : ''}
+      </div>
+    </div>
+  </details>`;
+}
+
+/** Pinta as amostras do painel (texturas do 3D, cores, ícones do telhado). */
+function pintarAmostras(raiz) {
+  for (const tela of raiz.querySelectorAll('canvas[data-amostra]')) {
+    if (tela.dataset.pintada) continue;
+    tela.dataset.pintada = 'sim';
+    let a = {};
+    try { a = JSON.parse(tela.dataset.amostra || '{}'); } catch { a = {}; }
+    const g = tela.getContext('2d');
+    if (!g) continue;
+    const s = tela.width;
+    const cor = /^#[0-9a-f]{6}$/i.test(String(a.cor || '')) ? a.cor : '#cccccc';
+    if (a.telhadinho) {
+      g.fillStyle = '#dfe9ef'; g.fillRect(0, 0, s, s);
+      g.fillStyle = '#f2ede4'; g.fillRect(s * 0.2, s * 0.5, s * 0.6, s * 0.35);
+      g.fillStyle = cor;
+      g.beginPath();
+      const beiral = a.telhadinho === 'beiral-largo' ? 0.16 : a.telhadinho === 'beiral-curto' ? 0.04 : 0.1;
+      if (a.telhadinho === 'platibanda') { g.fillStyle = '#e9e4da'; g.fillRect(s * 0.18, s * 0.36, s * 0.64, s * 0.16); g.strokeStyle = '#b9b1a3'; g.strokeRect(s * 0.18, s * 0.36, s * 0.64, s * 0.16); continue; }
+      if (a.telhadinho === 'uma-agua') { g.moveTo(s * (0.2 - beiral), s * 0.52); g.lineTo(s * (0.8 + beiral), s * 0.34); g.lineTo(s * (0.8 + beiral), s * 0.4); g.lineTo(s * (0.2 - beiral), s * 0.56); }
+      else if (a.telhadinho === 'quatro-aguas') { g.moveTo(s * (0.2 - beiral), s * 0.52); g.lineTo(s * 0.38, s * 0.28); g.lineTo(s * 0.62, s * 0.28); g.lineTo(s * (0.8 + beiral), s * 0.52); }
+      else { g.moveTo(s * (0.2 - beiral), s * 0.54); g.lineTo(s * 0.5, s * 0.24); g.lineTo(s * (0.8 + beiral), s * 0.54); }
+      g.closePath(); g.fill();
+      continue;
+    }
+    const tx = a.textura ? desenharTextura(a.textura, cor, 128, { variante: a.variante, janela: a.janela }) : null;
+    if (tx) g.drawImage(tx, 0, 0, s, s);
+    else { g.fillStyle = cor; g.fillRect(0, 0, s, s); }
+  }
+}
+
+function blocoDoVisor(e, entrada, obraId, motor = '2d') {
   const m = maqueteDo(e, entrada);
   const andares = nomesDosAndares(entrada, m);
   const sobrado = andares.length > 1;
@@ -424,8 +578,8 @@ function blocoDoVisor(e, entrada, obraId) {
     sub: nomeDoDesenho(entrada, m),
     conteudo: html`<div class="pilha-p">
       ${!opcao && usaPlanta(entrada.tipo) ? html`<div data-obra3d-sem-planta>${nota({ tipo: 'info', texto: html`Sem planta escolhida, a obra aparece como um retângulo pela área. <a href="#${rotaDaObra(obraId, 'planta')}">Escolher uma opção de planta</a> mostra os cômodos.` })}</div>` : ''}
-      <div class="planta3d-palco" data-planta3d-palco>
-        <canvas class="planta3d-canvas" data-planta3d-canvas role="img" tabindex="0"
+      <div class="planta3d-palco" data-planta3d-palco data-motor-previsto="${motor}">
+        <canvas class="planta3d-canvas" data-planta3d-canvas data-motor="2d" role="img" tabindex="0"
           aria-label="${textoDoCanvas(e, entrada, m)}"></canvas>
       </div>
       <p class="mudo pequeno">Arraste para girar. Dois dedos ou os botões + e − aproximam.</p>
@@ -449,6 +603,11 @@ function blocoDoVisor(e, entrada, obraId) {
         ${botaoIcone({ rotulo: 'Aproximar', icone: 'mais', acao: 'zoom', dados: { fator: 'mais' } })}
         ${opcao ? botaoAlterna({ rotulo: 'Mostrar nomes', acao: 'nomes', ligado: e.nomes }) : ''}
       </div>
+      ${motor !== '2d' ? html`<div class="planta3d-botoes planta3d-horas" role="group" aria-label="Sol" data-planta3d-horas>
+        ${HORAS.map((h) => botaoAlterna({ rotulo: NOMES_DAS_HORAS[h], acao: 'hora', dados: { hora: h }, ligado: e.hora === h }))}
+      </div>` : ''}
+      ${blocoDoEstilo(e, entrada)}
+      ${blocoDosAcabamentos(e, entrada, obraId, motor)}
       ${sobrado ? html`<div class="planta3d-botoes" role="group" aria-label="Pavimentos" data-planta3d-andares>
         ${andares.map((nome, i) => botaoAlterna({ rotulo: nome, acao: 'andar', dados: { andar: String(i) }, ligado: e.andares === i }))}
         ${botaoAlterna({ rotulo: andares.length > 2 ? 'Todos' : 'Os dois', acao: 'andar', dados: { andar: 'todos' }, ligado: e.andares === 'todos' })}
@@ -527,10 +686,14 @@ export async function entradaDaObra3d(obra, escolhida) {
   ]);
   const orcamento = itens.length || etapas.length ? { itens, etapas, locais } : null;
   const lazer = usaPlanta(tipo) ? await lazerDaCasa(obra).catch(() => []) : [];
+  const estilos = usaPlanta(tipo) ? await estilosDo3d() : [];
+  // as respostas do Detalhar que valem no orçamento: o ponto de partida dos acabamentos
+  const detalhes = usaPlanta(tipo) ? await bases.detalhesOuNada() : null;
+  const respostas = detalhes ? respostasDoOrcamento({ ...obra, parametros: { ...(obra.parametros || {}), tipo } }, detalhes) : {};
   // a chave muda quando muda o que entra na conta (parâmetros, a planilha e o lazer da casa)
   const chave = JSON.stringify([tipo, obra.parametros || {}, itens.length, etapas.length,
     itens.reduce((s, i) => s + (Number(i.quantidade) || 0) * (i.ativo === false ? 0 : 1), 0), lazer]);
-  return { tipo, parametros: { ...(obra.parametros || {}), ...(obra.area > 0 && !(obra.parametros && obra.parametros.area) ? { area: obra.area } : {}) }, modelo, orcamento, opcao: escolhida ? escolhida.opcao : null, lazer, chave };
+  return { tipo, parametros: { ...(obra.parametros || {}), ...(obra.area > 0 && !(obra.parametros && obra.parametros.area) ? { area: obra.area } : {}) }, modelo, orcamento, opcao: escolhida ? escolhida.opcao : null, lazer, estilos, detalhes, respostas, obraId: obra.id, chave };
 }
 
 export async function renderPlanta3d(ctx, obraId) {
@@ -538,6 +701,12 @@ export async function renderPlanta3d(ctx, obraId) {
   const obra = ctx.obra || (await dados.ler('obras', obraId));
   if (!obra) return;
   const e = estadoDe(obraId);
+  if (!e.carregado) {
+    // o estilo e os acabamentos que a obra guardou (obras.desenho3d)
+    const d = normalizarDesenho3d(obra.desenho3d);
+    if (d) { e.acab = d.acabamentos; e.moveis = d.moveis; e.estilo = d.estilo; }
+    e.carregado = true;
+  }
   const gere = geraPlanta3d(ctx);
   const fechada = obra.situacao === 'fechada';
   const tipo = tipoDaObra(obra);
@@ -596,7 +765,7 @@ export async function renderPlanta3d(ctx, obraId) {
     corpo = cartao({ titulo: 'Planta 3D', conteudo: html`<p class="mudo" data-obra3d-sem-medidas>Faltam medidas da obra para montar o 3D. Confira as medidas na obra.</p>` });
   } else {
     estado = 'pronta';
-    corpo = html`${blocoDoVisor(e, entrada, obraId)}${blocoDaImagem(e)}`;
+    corpo = html`${blocoDoVisor(e, entrada, obraId, motorDaTela(e))}${blocoDaImagem(e)}`;
   }
 
   const aviso3d = tem ? nota({ tipo: 'info', texto: AVISO_DA_PLANTA }) : '';
@@ -612,7 +781,7 @@ export async function renderPlanta3d(ctx, obraId) {
     ${video}
   </div>`);
 
-  if (estado === 'pronta') ligarVisor(ctx, obraId, e, entrada);
+  if (estado === 'pronta') ligarVisor(ctx, obraId, e, entrada, motorDaTela(e));
 
   ctx.acoes({
     'ver-3d': async () => {
@@ -646,12 +815,15 @@ export async function renderPlanta3d(ctx, obraId) {
 
 // ───────────────────────── o visor (canvas, toque, botões) ─────────────────────────
 
-function ligarVisor(ctx, obraId, e, entrada) {
+function ligarVisor(ctx, obraId, e, entrada, motorPrevisto = '2d') {
   const raiz = ctx.raiz;
-  const canvas = raiz.querySelector('[data-planta3d-canvas]');
+  let canvas = raiz.querySelector('[data-planta3d-canvas]');
   const palco = raiz.querySelector('[data-planta3d-palco]');
   if (!canvas || !palco) return;
-  const g = canvas.getContext('2d');
+  // o desenho 2D sai primeiro (nunca tela branca); com WebGL, o canvas do motor novo entra no lugar quando fica pronto
+  let g = canvas.getContext('2d');
+  let motor = null;
+  let rotulosTela = null;
   const menosMovimento = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let pal = paleta(raiz.querySelector('[data-planta3d]') || raiz);
   let pedido = 0;
@@ -660,26 +832,58 @@ function ligarVisor(ctx, obraId, e, entrada) {
   let ultimoQuadro = 0;
   let encerrado = false;
 
-  const desenharAgora = () => {
-    pedido = 0;
-    if (encerrado || !canvas.isConnected) return;
-    const t0 = performance.now();
+  /** Os nomes dos cômodos por cima do WebGL (um canvas 2D transparente, do mesmo tamanho). */
+  const pintarRotulos = () => {
+    if (!motor || !rotulosTela) return;
     const largura = Math.max(1, Math.round(canvas.clientWidth || palco.clientWidth));
     const altura = Math.max(1, Math.round(canvas.clientHeight || largura * 0.8));
     const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
-    const w = Math.round(largura * dpr);
-    const h = Math.round(altura * dpr);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
+    if (rotulosTela.width !== Math.round(largura * dpr) || rotulosTela.height !== Math.round(altura * dpr)) {
+      rotulosTela.width = Math.round(largura * dpr);
+      rotulosTela.height = Math.round(altura * dpr);
     }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const gr = rotulosTela.getContext('2d');
+    gr.setTransform(1, 0, 0, 1, 0, 0);
+    gr.clearRect(0, 0, rotulosTela.width, rotulosTela.height);
+    const m = e.maquete;
+    if (!e.nomes || !m || !m.rotulos || !m.rotulos.length) return;
+    gr.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pintarNomes(gr, { rotulos: motor.rotulos(m.rotulos), largura, altura }, pal, 12);
+  };
+
+  const desenharAgora = () => {
+    pedido = 0;
+    if (encerrado || !canvas.isConnected) {
+      if (motor && !canvas.isConnected) { motor.liberar(); motor = null; }
+      return;
+    }
+    const t0 = performance.now();
+    const largura = Math.max(1, Math.round(canvas.clientWidth || palco.clientWidth));
+    const altura = Math.max(1, Math.round(canvas.clientHeight || largura * 0.8));
     const m = maqueteDo(e, entrada);
-    const s = cena(m, e.cam, { largura, altura, margem: 10 });
-    const faces = pintar(g, s, pal, { nomes: e.nomes });
+    let faces;
+    if (motor) {
+      motor.tamanho(largura, altura);
+      motor.hora(e.hora);
+      motor.cena(cenaDoMotor(e, entrada, motor.motor === 'leve' ? 0 : 1));
+      motor.camera(e.cam);
+      faces = motor.info.faces;
+    } else {
+      const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+      const w = Math.round(largura * dpr);
+      const h = Math.round(altura * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const s = cena(m, e.cam, { largura, altura, margem: 10 });
+      faces = pintar(g, s, pal, { nomes: e.nomes });
+    }
     desenhos += 1;
     const ms = performance.now() - t0;
     const d = canvas.dataset;
+    d.motor = motor ? motor.motor : '2d';
     d.azimute = String(e.cam.azimute);
     d.inclinacao = String(e.cam.inclinacao);
     d.zoom = String(e.cam.zoom);
@@ -688,6 +892,10 @@ function ligarVisor(ctx, obraId, e, entrada) {
     d.nomes = e.nomes ? 'sim' : 'nao';
     d.andares = String(e.andares);
     d.camadas = camadasLigadas(e, entrada).join(' ');
+    d.hora = e.hora;
+    d.estilo = e.estilo || '';
+    d.acabamentos = Object.entries(e.acab).map(([k, v]) => `${k}=${v}`).join(' ');
+    d.moveis = e.moveis ? 'sim' : 'nao';
     canvas.setAttribute('aria-label', textoDoCanvas(e, entrada, m));
     d.desenhoMs = String(Math.round(ms * 10) / 10);
     d.desenhos = String(desenhos);
@@ -698,6 +906,68 @@ function ligarVisor(ctx, obraId, e, entrada) {
   const mudarCamera = (nova) => {
     e.cam = camera(nova);
     desenhar();
+  };
+
+  // o WebGL falhou (não carregou, perdeu o contexto): a tela volta para o desenho 2D
+  const voltarPara2d = (erro) => {
+    if (encerrado || e.motorFalhou) return;
+    console.error('3D em WebGL indisponível, desenho 2D:', erro);
+    e.motorFalhou = true;
+    if (motor) { try { motor.liberar(); } catch { /* já solto */ } motor = null; }
+    ctx.atualizar();
+  };
+
+  if (motorPrevisto === 'webgl' || motorPrevisto === 'leve') {
+    const novo = canvas.cloneNode(false);
+    novo.dataset.motor = motorPrevisto;
+    criarMotor(novo, {
+      motor: motorPrevisto,
+      menosMovimento,
+      aoFalhar: voltarPara2d,
+      aoDesenhar: ({ desenhos: quadros }) => {
+        if (novo.isConnected) {
+          novo.dataset.quadros = String(quadros);
+          pintarRotulos();
+        }
+      },
+    }).then((pronto) => {
+      if (encerrado || !canvas.isConnected) { pronto.liberar(); return; }
+      const comFoco = document.activeElement === canvas;
+      canvas.replaceWith(novo);
+      canvas = novo;
+      g = null;
+      motor = pronto;
+      rotulosTela = document.createElement('canvas');
+      rotulosTela.className = 'planta3d-rotulos';
+      rotulosTela.setAttribute('aria-hidden', 'true');
+      rotulosTela.dataset.planta3dRotulos = '';
+      palco.append(rotulosTela);
+      if (comFoco) canvas.focus({ preventScroll: true });
+      desenharAgora();
+    }).catch(voltarPara2d);
+  }
+
+  // o estilo e os acabamentos ficam na obra: guarda ao sair da tela e quando o app vai para o fundo (guardar na hora
+  // redesenharia a tela inteira a cada toque, porque a tela acompanha a obra)
+  const guardar = () => {
+    if (!e.sujo) return;
+    e.sujo = false;
+    obras.guardarDesenho3d(obraId, { estilo: e.estilo, acabamentos: e.acab, moveis: e.moveis })
+      .catch((erro) => console.error('Não deu para guardar os acabamentos do 3D:', erro));
+  };
+  const aoEsconder = () => { if (document.visibilityState === 'hidden') guardar(); };
+  document.addEventListener('visibilitychange', aoEsconder);
+  pintarAmostras(raiz);
+  const trocarPainel = () => {
+    const painel = raiz.querySelector('[data-planta3d-acabamentos]');
+    if (!painel) return;
+    e.acabAberto = painel.open;
+    painel.outerHTML = blocoDosAcabamentos(e, entrada, obraId, motor ? motor.motor : '2d').toString();
+    pintarAmostras(raiz);
+  };
+  const trocarResumo = () => {
+    const resumo = raiz.querySelector('[data-obra3d-resumo]');
+    if (resumo) resumo.outerHTML = blocoDoResumo(maqueteDo(e, entrada)).toString();
   };
 
   // girar sozinho (sem animação quando a pessoa pede menos movimento)
@@ -726,21 +996,23 @@ function ligarVisor(ctx, obraId, e, entrada) {
     if (!animacao) animacao = requestAnimationFrame(quadro);
   };
 
-  // dedo e mouse: um ponteiro gira; dois aproximam (pinça)
+  // dedo e mouse: um ponteiro gira; dois aproximam (pinça). Os ouvintes ficam no palco: o canvas pode ser trocado.
   const ponteiros = new Map();
   let distancia = 0;
   const dist = () => {
     const [a, b] = [...ponteiros.values()];
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
-  canvas.addEventListener('pointerdown', (ev) => {
+  const noCanvas = (ev) => ev.target instanceof Element && ev.target.closest('[data-planta3d-canvas]');
+  palco.addEventListener('pointerdown', (ev) => {
+    if (!noCanvas(ev)) return;
     if (e.girando) pararDeGirar();
     try { canvas.setPointerCapture(ev.pointerId); } catch { /* ponteiro que já saiu */ }
     ponteiros.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (ponteiros.size === 2) distancia = dist();
     ev.preventDefault();
   });
-  canvas.addEventListener('pointermove', (ev) => {
+  palco.addEventListener('pointermove', (ev) => {
     const antes = ponteiros.get(ev.pointerId);
     if (!antes) return;
     const agora = { x: ev.clientX, y: ev.clientY };
@@ -757,13 +1029,15 @@ function ligarVisor(ctx, obraId, e, entrada) {
     ponteiros.delete(ev.pointerId);
     if (ponteiros.size < 2) distancia = 0;
   };
-  canvas.addEventListener('pointerup', soltar);
-  canvas.addEventListener('pointercancel', soltar);
-  canvas.addEventListener('wheel', (ev) => {
+  palco.addEventListener('pointerup', soltar);
+  palco.addEventListener('pointercancel', soltar);
+  palco.addEventListener('wheel', (ev) => {
+    if (!noCanvas(ev)) return;
     ev.preventDefault();
     mudarCamera(aproximar(e.cam, ev.deltaY < 0 ? 1.1 : 1 / 1.1));
   }, { passive: false });
-  canvas.addEventListener('keydown', (ev) => {
+  palco.addEventListener('keydown', (ev) => {
+    if (!noCanvas(ev)) return;
     const passos = { ArrowLeft: [15, 0], ArrowRight: [-15, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] };
     if (Object.hasOwn(passos, ev.key)) {
       mudarCamera(girar(e.cam, ...passos[ev.key]));
@@ -783,6 +1057,7 @@ function ligarVisor(ctx, obraId, e, entrada) {
   const tema = new MutationObserver(() => {
     pal = paleta(raiz.querySelector('[data-planta3d]') || raiz);
     desenhar();
+    pintarRotulos();
   });
   tema.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
 
@@ -793,6 +1068,9 @@ function ligarVisor(ctx, obraId, e, entrada) {
     animacao = 0;
     if (tamanho) tamanho.disconnect();
     tema.disconnect();
+    if (motor) { motor.liberar(); motor = null; }
+    document.removeEventListener('visibilitychange', aoEsconder);
+    guardar();
   });
 
   ctx.acoes({
@@ -813,6 +1091,57 @@ function ligarVisor(ctx, obraId, e, entrada) {
     nomes: (el) => {
       e.nomes = !e.nomes;
       el.setAttribute('aria-pressed', e.nomes ? 'true' : 'false');
+      desenhar();
+      pintarRotulos();
+    },
+    hora: (el) => {
+      const h = el.dataset.hora;
+      if (!HORAS.includes(h)) return;
+      e.hora = h;
+      for (const b of raiz.querySelectorAll('[data-acao=hora]')) b.setAttribute('aria-pressed', b === el ? 'true' : 'false');
+      desenhar();
+    },
+    estilo3d: (el) => {
+      const id = String(el.value || '');
+      e.estilo = (entrada.estilos || []).some((x) => x.id === id) ? id : '';
+      e.sujo = true;
+      // o resumo diz o estilo (nos presumidos): troca só o bloco do resumo
+      trocarResumo();
+      desenhar();
+    },
+    'acab-aba': (el) => {
+      const id = el.dataset.aba;
+      if (!GRUPOS_DE_ACABAMENTO.some((g) => g.id === id)) return;
+      e.aba = id;
+      trocarPainel();
+      const aba = raiz.querySelector(`[data-acao="acab-aba"][data-aba="${id}"]`);
+      if (aba) aba.focus({ preventScroll: true });
+    },
+    acab: (el) => {
+      const campo = el.dataset.campo;
+      const novo = normalizarAcabamentos({ ...e.acab, [campo]: el.dataset.valor });
+      if (novo[campo] !== el.dataset.valor) return;
+      e.acab = novo;
+      e.sujo = true;
+      const rolagem = window.scrollY;
+      trocarPainel();
+      window.scrollTo(0, rolagem);
+      const b = raiz.querySelector(`[data-acao="acab"][data-campo="${campo}"][data-valor="${el.dataset.valor}"]`);
+      if (b) b.focus({ preventScroll: true });
+      if (['telha', 'formaDoTelhado', 'beiral'].includes(campo)) trocarResumo();
+      desenhar();
+    },
+    moveis: (el) => {
+      e.moveis = !e.moveis;
+      e.sujo = true;
+      el.setAttribute('aria-pressed', e.moveis ? 'true' : 'false');
+      desenhar();
+    },
+    'acab-limpar': () => {
+      e.acab = {};
+      e.sujo = true;
+      trocarPainel();
+      trocarResumo();
       desenhar();
     },
     cobertura: (el) => {
@@ -836,7 +1165,7 @@ function ligarVisor(ctx, obraId, e, entrada) {
     'salvar-imagem': async (el) => {
       el.disabled = true;
       try {
-        e.png = await imagemDaPlanta(e, entrada);
+        e.png = await imagemDaPlanta(e, entrada, motor);
       } finally {
         el.disabled = false;
       }

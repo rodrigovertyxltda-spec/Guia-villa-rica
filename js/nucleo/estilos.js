@@ -9,6 +9,7 @@
 
 import { PADROES } from './modelo.js';
 import { AVISO_ESTRUTURA } from './fontes.js';
+import { normalizarParametros3d, problemasDosParametros3d } from './estilo-3d.js';
 
 /** Versão do formato de dados/estilos.json que este arquivo lê. */
 export const VERSAO_DOS_ESTILOS = 1;
@@ -130,6 +131,8 @@ function problemasDoEstilo(s, regioes) {
     for (const chave of Object.keys(s.padroes)) if (!PADROES.includes(chave)) p.push(`padrão ${chave} desconhecido`);
   }
   if (!ehObjeto(s.desenho) || !ehTexto(s.desenho.mostra, 300)) p.push('desenho sem "mostra"');
+  // parâmetros do 3D (opcional): listas fechadas de js/nucleo/estilo-3d.js
+  if (s.parametros3d !== undefined) p.push(...problemasDosParametros3d(s.parametros3d));
   if (!ehObjeto(s.conferencia) || !SITUACOES.includes(s.conferencia.situacao) || !Array.isArray(s.conferencia.aRevisar)) {
     p.push('conferência fora do formato');
   } else {
@@ -227,6 +230,8 @@ function congelarEstilo(s) {
       padroes: Object.freeze(PADROES.filter((p) => a.padroes.includes(p))),
     }))),
     desenho: Object.freeze({ mostra: s.desenho.mostra }),
+    // como o 3D desenha a casa neste estilo (só o desenho; null quando o estilo não diz)
+    parametros3d: normalizarParametros3d(s.parametros3d),
     conferencia: Object.freeze({ situacao: s.conferencia.situacao, aRevisar: Object.freeze([...s.conferencia.aRevisar]) }),
     fontes: Object.freeze([...new Set(s.fontes)]),
   });

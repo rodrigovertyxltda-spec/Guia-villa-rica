@@ -177,6 +177,7 @@
    As cores do desenho saem das variáveis do tema (lidas pela tela). O vídeo (simulação) mantém a ilustração de exemplo,
    que ocupa a largura do cartão. */
 .planta3d-palco {
+  position: relative;
   width: 100%;
   border: 1px solid var(--linha);
   border-radius: var(--raio-m);
@@ -194,6 +195,15 @@
   -webkit-user-select: none;
 }
 .planta3d-canvas:active { cursor: grabbing; }
+/* Motor novo (WebGL): os nomes dos cômodos num canvas transparente por cima, que não pega o toque. */
+.planta3d-rotulos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.planta3d-botoes.planta3d-horas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .planta3d-canvas:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
 .planta3d-botoes {
   display: grid;
@@ -370,3 +380,25 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* Acabamentos do 3D: abas curtas e amostras grandes, tocáveis (no mínimo 48 px de alvo). */
+.planta3d-acabamentos { border: 1px solid var(--borda-leve); border-radius: var(--raio-m); padding: 0 12px; background: var(--painel); }
+.planta3d-acabamentos[open] { padding-bottom: 12px; }
+.planta3d-acabamentos > summary { display: flex; align-items: center; gap: 6px; min-height: var(--alvo); cursor: pointer; font-weight: 700; }
+.acab-abas { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.acab-aba {
+  flex: 0 0 auto; min-height: var(--alvo); padding: 0 14px; border-radius: var(--raio-botao, 999px);
+  border: 1px solid var(--borda); background: var(--painel-suave); color: var(--texto); font: inherit; cursor: pointer;
+}
+.acab-aba[aria-selected='true'] { background: var(--sel-fundo); border-color: var(--sel-borda); color: var(--sel-texto); font-weight: 700; }
+.acab-campo { border: 0; margin: 0; padding: 0; min-width: 0; }
+.acab-campo > legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.acab-amostras { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.acab-amostra {
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-height: 96px; padding: 4px;
+  border: 2px solid var(--borda-leve); border-radius: var(--raio-p); background: var(--painel); color: var(--texto);
+  font: inherit; font-size: var(--letra-pp); line-height: 1.2; text-align: center; cursor: pointer;
+}
+.acab-amostra[aria-pressed='true'] { border-color: var(--sel-borda); box-shadow: 0 0 0 2px var(--sel-borda); font-weight: 700; }
+.acab-desenho { width: 100%; aspect-ratio: 1; height: auto; border-radius: calc(var(--raio-p) - 3px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.acab-levar { display: grid; gap: 6px; margin-top: 8px; padding: 10px; border-radius: var(--raio-p); background: var(--painel-suave); }
