@@ -122,7 +122,7 @@ const SINONIMOS = Object.freeze({
   // uma palavra que não é só de conversa ("como faço" sozinho já leva aos Guias). "Só a área" fica na entrada
   // 'duvida-so-uma-area' (EXTRAS), que abre o assistente já no assunto. A barra dá a vez a estas duas entradas sobre o
   // pedido e a obra nova quando o texto tem palavra de dúvida ou pede só uma área (js/nucleo/intencao.js).
-  assistente: ['tirar duvida', 'tirar uma duvida', 'tenho uma duvida', 'tenho duvida', 'estou com duvida', 'fiquei com duvida', 'duvida', 'duvidas', 'nao entendi', 'nao entendo', 'nao sei mexer', 'como faco aqui', 'como funciona o app', 'como usar o app', 'ajuda', 'me ajuda', 'preciso de ajuda', 'socorro', 'assistente', 'assistente de duvidas'],
+  assistente: ['seu ze', 'perguntar ao seu ze', 'pergunta pro seu ze', 'falar com o seu ze', 'tirar duvida', 'tirar uma duvida', 'tenho uma duvida', 'tenho duvida', 'estou com duvida', 'fiquei com duvida', 'duvida', 'duvidas', 'nao entendi', 'nao entendo', 'nao sei mexer', 'como faco aqui', 'como funciona o app', 'como usar o app', 'ajuda', 'me ajuda', 'preciso de ajuda', 'socorro', 'assistente', 'assistente de duvidas'],
   pessoas: ['pessoas', 'pessoas da obra', 'quem participa', 'participantes', 'acesso', 'permissoes', 'permissao', 'liberar acesso', 'tirar acesso', 'convites'],
   consulta: ['consultar', 'consultar a obra', 'procurar na obra', 'buscar na obra', 'pesquisar na obra', 'pesquisar', 'procurar', 'buscar'],
   mensagens: ['mensagens', 'mensagem', 'conversas', 'conversa com a loja', 'whatsapp das lojas', 'resposta da loja', 'respostas das lojas', 'whatsapp', 'zap'],
@@ -502,7 +502,7 @@ export const EXEMPLOS_DA_BARRA = Object.freeze([
   Object.freeze({ texto: 'Notas fiscais', precisa: 'fiscal' }),
   Object.freeze({ texto: 'Calcular uma obra', precisa: 'calculadora' }),
   // Conferência de 07/12/2026: a ajuda à vista na primeira tela ("um itemzinho lá do lado" do pedido do dono).
-  Object.freeze({ texto: 'Tirar uma dúvida', precisa: 'assistente' }),
+  Object.freeze({ texto: 'Perguntar ao Seu Zé', precisa: 'assistente' }),
   Object.freeze({ texto: 'Minhas obras', precisa: 'obras' }),
   Object.freeze({ texto: 'Ver meus Tijolos', precisa: 'tijolos' }),
 ]);

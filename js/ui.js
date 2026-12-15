@@ -680,6 +680,12 @@ const DESENHOS = Object.freeze({
     fs: '<path d="M4.2 4.6h15.6a1.8 1.8 0 0 1 1.8 1.8v9.2a1.8 1.8 0 0 1-1.8 1.8H10.4l-4.8 3.8v-3.8H4.2a1.8 1.8 0 0 1-1.8-1.8V6.4a1.8 1.8 0 0 1 1.8-1.8z"/>',
     d: '<circle cx="7.8" cy="11" r="1.3"/><circle cx="12" cy="11" r="1.3"/><circle cx="16.2" cy="11" r="1.3"/>',
   }),
+  seuZe: s('mais', 'funcao', { // Seu Zé, o assistente de dúvidas: o rosto de bonequinho com capacete e bigode
+    fs: '<path d="M5.4 10.4a6.6 6.6 0 0 1 13.2 0z"/><rect x="3.6" y="10.2" width="16.8" height="2.4" rx="1.1"/>',
+    s: '<path d="M6.8 12.6v1.8a5.2 5.2 0 0 0 10.4 0v-1.8"/>',
+    si: '<path d="M9 17c1.1-.9 2.3-.9 3 0 .7-.9 1.9-.9 3 0"/>',
+    k: '<circle cx="9.7" cy="14.4" r=".9"/><circle cx="14.3" cy="14.4" r=".9"/>',
+  }),
   duvida: s('mais', 'funcao', { // Tirar dúvida: o balão redondo com a interrogação (também o botão de dúvida dos campos)
     fs: '<path d="M12 2.8a8.6 8.6 0 0 1 0 17.2c-1.4 0-2.7-.3-3.9-.9L3.4 20.6l1.4-4.3A8.6 8.6 0 0 1 12 2.8z"/>',
     si: '<path d="M9.4 9.2a2.6 2.6 0 1 1 3.8 2.3c-.8.4-1.2 1-1.2 1.8v.6"/>',

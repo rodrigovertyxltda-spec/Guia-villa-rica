@@ -121,12 +121,15 @@ function palavrasDoApp(banco) {
         for (const p of semAcento(t).match(/[a-z0-9]+/g) || []) vocabularioDasFuncoes.add(p);
       }
     }
+    // "ze" vem do nome do assistente (Seu Zé), mas é também nome de gente: não conta como palavra do app.
+    vocabularioDasFuncoes.delete('ze');
   }
   if (!objeto(banco)) return vocabularioDasFuncoes;
   if (!vocabularios.has(banco)) {
     let v = null;
     try {
       v = new Set([...vocabularioDasFuncoes, ...vocabularioDoApp(banco)]);
+      v.delete('ze');
     } catch {
       v = vocabularioDasFuncoes;
     }

@@ -163,7 +163,7 @@ export const GRUPOS = Object.freeze([
     chave: 'mais', nome: 'Mais', icone: 'caixaDeFerramentas', sub: 'Dúvidas, fontes, perfil e o app',
     palavras: Object.freeze([]),
     funcoes: Object.freeze([
-      f({ id: 'assistente', nome: 'Tirar dúvida', sub: 'Pergunte sobre qualquer parte do app', icone: 'duvida', rota: 'assistente', principal: true, palavras: ['tirar duvida', 'tirar uma duvida', 'tenho uma duvida', 'assistente de duvidas'] }),
+      f({ id: 'assistente', nome: 'Seu Zé', sub: 'Tire sua dúvida com o assistente do app', icone: 'seuZe', rota: 'assistente', principal: true, palavras: ['seu ze', 'tirar duvida', 'tirar uma duvida', 'tenho uma duvida', 'assistente de duvidas'] }),
       f({ id: 'pessoas', nome: 'Pessoas e convites', sub: 'Quem participa da obra', icone: 'convite', sufixo: 'pessoas', principal: true, palavras: ['pessoas', 'convidar', 'convite', 'convites', 'chamar arquiteto', 'chamar engenheiro'] }),
       f({ id: 'consulta', nome: 'Consultar a obra', sub: 'Procure no projeto, guias e lista', icone: 'lupa', sufixo: 'consulta', palavras: ['consultar', 'consulta', 'procurar na obra', 'buscar na obra'] }),
       f({ id: 'mensagens', nome: 'Mensagens', sub: 'As mensagens com as lojas', icone: 'balao', sufixo: 'mensagens', palavras: ['mensagens', 'mensagem', 'conversas', 'whatsapp das lojas'] }),

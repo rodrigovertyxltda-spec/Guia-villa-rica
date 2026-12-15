@@ -23,6 +23,7 @@
 // Ganchos do "Pensando...": o último parâmetro aceita { aoComecar({ parar }), aoTerminar(), sinal }, como em ia.js
 // (js/telas/ia-selo.js, pensandoEm).
 
+import { semChamadoDoSeuZe } from '../nucleo/intencao.js';
 import * as ia from './ia.js';
 import { TEXTOS_DA_IA, lerRecusa } from '../nucleo/ia-validar.js';
 import * as ajuda from '../nucleo/ajuda.js';
@@ -270,7 +271,8 @@ export function _criarServico({ fonte, claude = () => (typeof window !== 'undefi
     if (!a || typeof a.chave !== 'string') return falha(TEXTOS_DO_ASSISTENTE.semAssunto, 'sem-assunto');
     const original = String(pergunta ?? '').trim().slice(0, DUVIDA_MAXIMA);
     const pessoas = Array.isArray(c.pessoas) ? c.pessoas.filter((p) => typeof p === 'string') : [];
-    const mandada = filtrarDuvida(original, pessoas, { banco });
+    // "Seu Zé, como meço?": o chamado sai antes do filtro de nomes (senão vira "Seu [removido]").
+    const mandada = filtrarDuvida(semChamadoDoSeuZe(original), pessoas, { banco });
     if (!mandada) return falha(TEXTOS_DO_ASSISTENTE.semDuvida, 'sem-texto');
     if (semRede()) return falha(TEXTOS_DO_ASSISTENTE.semInternet, 'sem-internet', { tentarDepois: true });
 

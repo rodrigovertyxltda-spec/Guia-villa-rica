@@ -11,6 +11,15 @@ export const NOME_CURTO = 'Já Deu Obra';
 /** O complemento que explica o nome. */
 export const COMPLEMENTO = 'o app da obra';
 
+/**
+ * O assistente de dúvidas do app (pedido do dono, 15/12/2026): o "Seu Zé", o mestre de obras de confiança. É a IA do
+ * app, não uma pessoa: a tela diz isso sempre (ASSISTENTE_E_IA), e o desenho é de bonequinho, nunca foto.
+ */
+export const ASSISTENTE = 'Seu Zé';
+
+/** A linha que fica embaixo do nome dele, na tela de dúvidas. */
+export const ASSISTENTE_E_IA = 'Assistente do app, feito com inteligência artificial. Não é uma pessoa.';
+
 /** A empresa. */
 export const EMPRESA = 'VLR';
 

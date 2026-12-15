@@ -954,8 +954,8 @@
     },
     {
       "chave": "assistente",
-      "titulo": "Sobre este assistente",
-      "resposta": "Aqui você tira dúvidas sobre o app. A primeira resposta é do próprio app e funciona sem internet. Com a IA ligada, dá para perguntar com as suas palavras: ela explica, mas não dá preço, não indica loja, material ou profissional e não decide por você.",
+      "titulo": "Quem é o Seu Zé",
+      "resposta": "O Seu Zé é o assistente do app, feito com inteligência artificial: não é uma pessoa. Aqui você tira dúvidas sobre o app. A primeira resposta é do próprio app e funciona sem internet. Com a IA ligada, dá para perguntar com as suas palavras: ela explica, mas não dá preço, não indica loja, material ou profissional e não decide por você.",
       "perguntas": [
         {
           "pergunta": "Por que a IA não dá preço?",
@@ -974,7 +974,7 @@
       "relacionados": [],
       "contexto": [],
       "palavras": [
-        "assistente", "ajuda", "duvida", "tirar duvida", "como funciona o assistente", "ia", "inteligencia artificial",
+        "seu ze", "quem e o seu ze", "assistente", "ajuda", "duvida", "tirar duvida", "como funciona o assistente", "ia", "inteligencia artificial",
         "perguntar para a ia", "a ia da preco", "o que vai para a ia", "ia desligada"
       ]
     }

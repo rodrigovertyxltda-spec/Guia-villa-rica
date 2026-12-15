@@ -33,7 +33,7 @@ import * as ia from '../../servicos/ia.js';
 import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
-import { entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra, pedeProfissional, pedeOQueOAppNaoFaz, TEXTO_DO_QUE_O_APP_NAO_FAZ, linhaQueEProfissao } from '../../nucleo/intencao.js';
+import { semChamadoDoSeuZe, entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra, pedeProfissional, pedeOQueOAppNaoFaz, TEXTO_DO_QUE_O_APP_NAO_FAZ, linhaQueEProfissao } from '../../nucleo/intencao.js';
 import { lerLazerDaFrase, falaDaAreaDeLazer } from '../../nucleo/calculadora.js';
 import { lerServicoDaFrase, servicoDaPerguntaDeCusto } from '../../nucleo/servico-da-frase.js';
 import { estiloPelaPalavra, rotaDoEstilo } from '../../nucleo/estilos.js';
@@ -480,6 +480,7 @@ function temMaterialConhecido(linhas) {
  * @param {{barra?: HTMLElement, ir: (rota: string) => void, limpar?: () => void}} o
  */
 export async function entenderTexto(texto, o) {
+  texto = semChamadoDoSeuZe(texto);
   if (o.barra) esconderRespostas(o.barra);
   // "chamar um engenheiro por vídeo", "fazer um vídeo da obra": com a chave dos vídeos desligada, a resposta curta (em
   // vez de "1 m² de vidro" ou "Obra nova"). Achado da conferência da junção A2, 07/12/2026.

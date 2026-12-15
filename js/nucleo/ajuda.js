@@ -659,6 +659,8 @@ const NOMES_QUE_SAO_PALAVRAS = new Set([
   'conceicao', 'aparecida', 'exemplo', 'lima', 'costa', 'pereira', 'oliveira', 'moreira', 'silva', 'santos', 'souza', 'sousa',
   'ferreira', 'alves', 'ribeiro', 'martins', 'barbosa', 'duarte', 'teixeira', 'mendes', 'nunes', 'vieira', 'cardoso',
   'castro', 'freitas', 'pinheiro', 'machado', 'moura', 'araujo', 'bonfim', 'amparo', 'carmo', 'gracas', 'angela',
+  // "ze" é o nome do assistente (Seu Zé) e também nome de gente: na dúvida, conta como nome (a barra tira o chamado antes)
+  'ze',
 ]);
 let vocabularioBase = null;
 
@@ -670,10 +672,12 @@ function palavrasConhecidas(banco) {
         for (const p of semAcento(t).match(/[a-z0-9]+/g) || []) vocabularioBase.add(p);
       }
     }
+    // "ze" vem do nome do assistente (Seu Zé), mas é também nome de gente: não entra como palavra do app.
+    vocabularioBase.delete('ze');
   }
   if (!objeto(banco)) return vocabularioBase;
   const saida = new Set(vocabularioBase);
-  for (const p of vocabularioDoApp(banco)) saida.add(p);
+  for (const p of vocabularioDoApp(banco)) if (p !== 'ze') saida.add(p);
   return saida;
 }
 

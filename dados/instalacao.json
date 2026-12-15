@@ -10,9 +10,9 @@
   "loja": true,
   "prumoDemo": true,
   "liberacao": {
-    "sal": "f02fcf41ed798b041cb5680f336daaf9",
+    "sal": "46f50f69d47f24acde34559d8dc9df2b",
     "iteracoes": 600000,
-    "resultado": "dfa025f62abeed5f95adbdbf8f7fa1357b9a5c4881b4d23c5a68241d238d000a"
+    "resultado": "1b8efdcb4482449e00dffc4065adecf89576208bbc557b00cd4a564ac5d68cad"
   },
   "linkComIA": "https://claude.ai/artifact/J7yHhv8sQHCa2JEMxVsRmX",
   "linkDoApp": "https://rodrigovertyxltda-spec.github.io/Guia-villa-rica/"

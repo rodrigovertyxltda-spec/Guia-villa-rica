@@ -16,6 +16,7 @@
 // js/nucleo/assistente-validar.js). Todo texto de dado e toda resposta da IA entram como TEXTO (html`` escapa).
 // Nada é gravado no banco: a conversa e o que está escrito no campo ficam só na memória desta visita.
 
+import { ASSISTENTE, ASSISTENTE_E_IA } from '../marca.js';
 import * as ajuda from '../nucleo/ajuda.js';
 import * as assistente from '../servicos/assistente.js';
 import * as bases from '../bases.js';
@@ -31,15 +32,16 @@ import { DESTINOS_SO_DO_APP } from '../nucleo/assistente-validar.js';
 
 /** Textos da tela (um lugar só). */
 export const TEXTOS = Object.freeze({
-  titulo: 'Tirar dúvida',
+  titulo: ASSISTENTE,
   sobre: 'Dúvida sobre',
   doApp: 'Resposta do app',
+  quemE: ASSISTENTE_E_IA,
   comuns: 'Perguntas comuns',
   irPara: 'Ir para lá',
   abre: 'Abre:',
   suaDuvida: 'Sua dúvida',
   exemploDaDuvida: 'Escreva ou fale do seu jeito',
-  perguntarIA: 'Perguntar à IA',
+  perguntarIA: `Perguntar ao ${ASSISTENTE}`,
   procurar: 'Procurar no app',
   semIA: assistente.TEXTOS_DO_ASSISTENTE.semIA,
   semInternet: assistente.TEXTOS_DO_ASSISTENTE.semInternet,
@@ -389,6 +391,11 @@ function focarCalculadoraQuandoAbrir(sobre = '') {
 
 // ───────────────────────── pedaços da tela ─────────────────────────
 
+/** Quem responde: o Seu Zé, com a linha que diz que ele é a IA do app (não é uma pessoa). */
+function apresentacao() {
+  return html`<p class="assist-quem" data-quem-responde><span class="assist-quem-icone" aria-hidden="true">${icone('seuZe')}</span><span><strong>${ASSISTENTE}</strong> · ${TEXTOS.quemE}</span></p>`;
+}
+
 function cabeca(assunto) {
   return html`<header class="assist-cab">
     <span class="assist-cab-icone" aria-hidden="true">${icone('info')}</span>
@@ -527,6 +534,7 @@ function renderLista(ctx, { volta, aviso = '', banco = null }) {
   const assuntos = banco ? todosOsAssuntos(banco) : [];
   const linhas = (lista_) => lista(lista_.map((a) => ({ titulo: a.titulo, icone: iconeDoAssunto(a.chave), href: `#${enderecoDoAssistente(a.chave, volta)}`, dados: { assunto: a.chave } })));
   ctx.mostrar(html`<div class="pilha assist" data-assistente="lista">
+    ${apresentacao()}
     ${aviso ? nota({ tipo: 'info', texto: aviso }) : ''}
     <form class="assist-busca" data-acao="assist-buscar" role="search" novalidate>
       ${campoComVoz({ nome: 'busca', rotulo: TEXTOS.buscar, exemplo: TEXTOS.exemploDaBusca, maximo: 120 })}
@@ -593,6 +601,7 @@ async function render(ctx, doCaminho) {
   const estado = await assistente.disponivel();
   const chave = assunto.chave;
   ctx.mostrar(html`<div class="pilha assist" data-assistente="assunto" data-sobre="${chave}">
+    ${apresentacao()}
     ${cabeca(assunto)}
     ${blocoDoApp(assunto, c, banco, volta)}
     ${blocoDasComuns(assunto, c, banco, volta)}

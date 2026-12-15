@@ -512,6 +512,19 @@ function pedeSoUmaArea(t, linhas) {
  *   medida vai para a calculadora)
  * @returns {'obra'|'pedido'|'pergunta'|'compra'|'abrir'|null}
  */
+/**
+ * Tira o chamado do começo ("Seu Zé, quanto custa um muro?" → "quanto custa um muro?"; pedido do dono, 15/12/2026:
+ * o assistente se chama Seu Zé, e a pessoa fala com ele pela barra ou pela voz). Só o chamado sozinho ("Seu Zé")
+ * fica como está: a barra abre o assistente por ele.
+ * @param {string} texto
+ * @returns {string}
+ */
+export function semChamadoDoSeuZe(texto) {
+  const t = String(texto ?? '');
+  const resto = t.replace(/^\s*(?:(?:ô|oi|ei|ê|opa|fala)[\s,!]+)?seu\s+z[eéê](?![a-zà-ü])[\s,.:;!?-]*/i, '');
+  return resto.trim() ? resto : t;
+}
+
 export function entenderIntencao(texto, leituras = {}) {
   const t = textoSimples(texto);
   if (!t) return null;
