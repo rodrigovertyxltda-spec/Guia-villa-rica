@@ -1,14 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#F2B21B"/>
-  <g transform="translate(256 256) scale(0.94) translate(-256 -261)">
-    <g stroke="#2B2420" stroke-width="14" stroke-linejoin="round">
-      <rect x="96" y="132" width="320" height="70" rx="12" fill="#A9A398"/>
-      <rect x="112" y="222" width="138" height="70" rx="8" fill="#CB5A3C"/>
-      <rect x="262" y="222" width="138" height="70" rx="8" fill="#CB5A3C"/>
-      <rect x="112" y="304" width="63" height="70" rx="8" fill="#CB5A3C"/>
-      <rect x="187" y="304" width="138" height="70" rx="8" fill="#CB5A3C"/>
-      <rect x="337" y="304" width="63" height="70" rx="8" fill="#CB5A3C"/>
-    </g>
-    <path d="M104 390h304" stroke="#2B2420" stroke-width="14" stroke-linecap="round"/>
-  </g>
-</svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" rx="0" fill="#0F1426"/><path fill="#F2B21B" d="M249.71 555.32 L195.81 498.58 L512.00 198.20 L828.19 498.58 L774.29 555.32 L512.00 306.15 Z M616.35 213.04 L688.09 213.04 L688.09 369.57 L616.35 369.57 Z"/><g transform="translate(430 800) rotate(-45)"><rect x="0" y="-170" width="84" height="170" fill="#F7F3EE"/><rect x="0" y="-84" width="360" height="84" fill="#F7F3EE"/></g></svg>
