@@ -393,7 +393,7 @@ function focarCalculadoraQuandoAbrir(sobre = '') {
 
 /** Quem responde: o Seu Zé, com a linha que diz que ele é a IA do app (não é uma pessoa). */
 function apresentacao() {
-  return html`<p class="assist-quem" data-quem-responde><span class="assist-quem-icone" aria-hidden="true">${icone('seuZe')}</span><span><strong>${ASSISTENTE}</strong> · ${TEXTOS.quemE}</span></p>`;
+  return html`<div class="assist-quem" data-quem-responde><img class="assist-quem-foto" src="img/assistente/seu-ze.svg" width="64" height="64" alt="" decoding="async"><p><strong>${ASSISTENTE}</strong><span>${TEXTOS.quemE}</span></p></div>`;
 }
 
 function cabeca(assunto) {

@@ -1,5 +1,5 @@
 {
-  "versao": "981a91796d16",
+  "versao": "8d7680aef922",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -517,6 +517,7 @@
     "dados/referencias-de-medida.json",
     "dados/referencias.json",
     "dados/tijolos.json",
+    "img/assistente/seu-ze.svg",
     "img/estilos/balines.svg",
     "img/estilos/brasileiro-contemporaneo.svg",
     "img/estilos/casa-de-fazenda.svg",
