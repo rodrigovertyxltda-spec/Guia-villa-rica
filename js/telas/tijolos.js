@@ -780,7 +780,7 @@ async function renderComprar(ctx) {
     plano ? `Com o ${plano.nome}, entram ${tijolos(plano.tijolosPorMes)} a cada ciclo de ${DIAS_DO_CICLO} dias${gratis ? ' no lugar deles' : ''}, e o dia a dia sai sem gastar, com uso justo.` : 'Com um plano, o dia a dia sai sem gastar, com uso justo.',
   ].filter(Boolean).join(' ');
   // Marco 5: o que as plantas da obra custam, com o texto da tabela (a primeira frase da descrição de cada uma:
-  // "Planta completa com PDF, DXF e PNG: 30 Tijolos do app por obra" e "Planta 3D: 50 Tijolos do app por obra").
+  // "Planta completa com PDF, DXF e PNG: 30 Tijolos do app por obra" e "Planta 3D: 20 Tijolos do app por obra").
   // A planta 3D só aparece com a chave planta3d ligada (fora do MVP, js/instalacao.js).
   const plantas = tabelaDeCustos(tabela).filter((c) => ACOES_DAS_PLANTAS.includes(c.acao) && c.descricao && !c.emBreve && naLoja(c.acao))
     .sort((a, b) => ACOES_DAS_PLANTAS.indexOf(a.acao) - ACOES_DAS_PLANTAS.indexOf(b.acao))

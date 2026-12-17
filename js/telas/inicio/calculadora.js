@@ -28,7 +28,7 @@ import {
   terrenoDaEntrada, planoDoLazer, custoDoLazer, faixaDoTotal, desenhoDoTerreno, itensParaEscolher, linhaDoItem, nomeDaConstrucao,
   lerLazerDaFrase, conferirLazerDaIA, entradaDoLazerLido, falaSoDoLazer, tijolosDasDuasObras, lazerParaORascunho, resumoComLazer, falaDaAreaDeLazer,
   entradaComMedidaDaFoto, falaDeSoUmaArea, entradaDeSoUmaArea, entradaDoCaminho, medidaDaLeituraParaArea, AREA_DE_LAZER_DO_CAMINHO, tipoDaAreaNaFrase, falaDaCasaQueExiste,
-  TEXTO_DO_CROQUI, TEXTO_SEM_LAZER,
+  TEXTO_DO_CROQUI, TEXTO_SEM_LAZER, LINHA_DA_ESTIMATIVA,
 } from '../../nucleo/calculadora.js';
 import { formatarQuantidade, formatarReais } from '../../nucleo/dinheiro.js';
 import {
@@ -38,6 +38,11 @@ import {
 import { html, botao, nota, dinheiro, tijolosComIcone, selo, icone, mes, aviso } from '../../ui.js';
 import { tomarValorParaCalculadora, valorSeparadoParaCalculadora } from '../fotos/medida-para-calculadora.js';
 import { blocoDoTipo } from '../../nucleo/detalhes.js';
+import { plantaSeAplica } from '../../nucleo/planta.js';
+import { temReceita } from '../../nucleo/obra-3d.js';
+import { parteLigada } from '../../instalacao.js';
+import { guardarDestinoDaEstimativa } from './pedido.js';
+import { comLinhaDeEstudo } from '../../nucleo/fase.js';
 import { botaoDuvida, linhaComDuvida } from '../duvida.js';
 import { mostrarParaCopiar } from '../../compartilhar.js';
 import { linkDosTermos } from '../termos.js';
@@ -63,6 +68,21 @@ const POSICAO_DO_SO_UMA_AREA = 1;
 const NOME_DA_AREA_DE_LAZER = 'Área de lazer';
 // Prédio acima dos andares que o app conta item por item (o alerta "soFaixa" do modelo): só a faixa.
 const TEXTO_SO_FAIXA = 'Esta obra pede projeto e cálculo de profissional: o app mostra só a faixa de custo, sem a lista de material.';
+
+// Estimativa primeiro (pedido do dono, 12/2026; js/nucleo/fase.js): com a novidade ligada (perfil.nasceComoEstimativa),
+// o resultado leva à estimativa completa, não à obra. A obra só começa depois, em "Iniciar a obra", na tela Estimativa.
+// O botão continua o mesmo (data-acao="calc-criar"); mudam os rótulos, e entra o bloco "Planta e 3D".
+const TEXTOS_DA_ESTIMATIVA = Object.freeze({
+  criar: 'Ver a estimativa completa',
+  casaELazer: 'Ver a estimativa da casa e do lazer',
+  soLazer: 'Ver a estimativa da área de lazer',
+  oQueTem: 'Com o custo por etapa, o prazo e a lista de material.',
+  custo: 'Montar a estimativa',
+  custoDaCasa: 'Montar a estimativa da casa',
+  custoDoLazer: 'Montar a estimativa da área de lazer',
+  marcaDoLazer: 'Montar também a estimativa da área de lazer, na mesma casa',
+  semSaldoParaAsDuas: 'Os Tijolos do app não bastam para as duas estimativas. Desmarque a área de lazer para ver só a da casa.',
+});
 
 /** O nome do evento que a barra de baixo manda para a calculadora. */
 export const EVENTO_DE_PREENCHER = 'goi-preencher-calculadora';
@@ -554,18 +574,23 @@ function htmlDoResto(plano, entrada, lazer) {
   </div>`;
 }
 
+/** O título da calculadora de quem faz orçamento para um cliente (estimativa primeiro): a obra não é "a sua". */
+export const TITULO_DA_CALCULADORA_DO_CLIENTE = 'Quanto custa a obra?';
+
 /**
  * A calculadora inteira (no alto da tela inicial: o cartão com a fita da trena em cima).
  * @param {object} entrada limparEntrada
  * @param {object[]} modelos
  * @param {object|null} [lazer] dados/lazer.json (sem ele, a calculadora segue só com a casa)
+ * @param {{paraCliente?: boolean}} [o] paraCliente: quem faz orçamento para um cliente (estimativa primeiro) não lê
+ *   "a sua obra": o título vira "Quanto custa a obra?"
  */
-export function htmlDaCalculadora(entrada, modelos, lazer = null) {
+export function htmlDaCalculadora(entrada, modelos, lazer = null, o = {}) {
   const modelo = modelos.find((m) => m.tipo === entrada.tipo) || null;
   const plano = planoNaTela(entrada, modelo, lazer);
   return html`<section class="calc" data-calculadora aria-labelledby="calc-titulo">
     <span class="calc-trena" aria-hidden="true"></span>
-    <div class="calc-titulo-linha"><h2 class="calc-titulo" id="calc-titulo">Quanto custa a sua obra?</h2>${duvida('titulo')}</div>
+    <div class="calc-titulo-linha"><h2 class="calc-titulo" id="calc-titulo">${o && o.paraCliente === true ? TITULO_DA_CALCULADORA_DO_CLIENTE : 'Quanto custa a sua obra?'}</h2>${duvida('titulo')}</div>
     <p class="calc-sub">Ponha as medidas e veja na hora.</p>
     <form class="calc-form" data-calc-form data-acao="calc-enviar" novalidate>
       <div data-calc-miolo>${miolo(entrada, modelos, { lazer })}</div>
@@ -684,9 +709,13 @@ function htmlDoResultadoSoDoLazer(custo, sep, det, extra = {}) {
   // Modo servidor sem a conta da nuvem (extra.semConta: permissoes.linhaDosTijolosSemConta): a mesma linha do resultado
   // da casa, sem custo nem saldo deste aparelho, e o botão sem número.
   const semConta = typeof extra.semConta === 'string' && extra.semConta ? extra.semConta : null;
+  // Estimativa primeiro: o botão leva à estimativa da área de lazer (a obra só começa depois). Sem o bloco "Planta e
+  // 3D": a área de lazer não tem planta de cômodos.
+  const paraEstimativa = extra.paraEstimativa === true;
   const linhaDoCusto = semConta
     ? html`<p class="calc-custo" data-calc-custo data-calc-sem-conta>${semConta}</p>`
-    : comDuvida(html`<p class="calc-custo" data-calc-custo>Criar a obra da área de lazer: ${textoDoCusto(det)}</p>`, 'tijolos');
+    : comDuvida(html`<p class="calc-custo" data-calc-custo>${paraEstimativa ? TEXTOS_DA_ESTIMATIVA.custoDoLazer : 'Criar a obra da área de lazer'}: ${textoDoCusto(det)}</p>`, 'tijolos');
+  const rotuloDeCriar = paraEstimativa ? TEXTOS_DA_ESTIMATIVA.soLazer : 'Criar a obra da área de lazer';
   return html`<div class="calc-saida" data-calc-saida data-calc-so-da-area="lazer" data-calc-conta-total="${custo.total}">
     ${comDuvida(html`<p class="calc-faixa" data-calc-faixa><span class="calc-fica">Área de lazer: entre </span><strong class="v" data-calc-minimo="${custo.faixa.minimo}">${dinheiro(custo.faixa.minimo)}</strong> e <strong class="v" data-calc-maximo="${custo.faixa.maximo}">${dinheiro(custo.faixa.maximo)}</strong></p>`, 'resultado')}
     <p class="calc-linha forte" data-calc-texto-da-separacao>${TEXTO_FORA_DO_ORCAMENTO}</p>
@@ -702,7 +731,7 @@ function htmlDoResultadoSoDoLazer(custo, sep, det, extra = {}) {
     ${htmlDaOrigem(custo, extra.mesDaLoja)}
     ${linhaDoCusto}
     ${!det.ok && !semConta ? html`<p class="calc-custo-falta" data-calc-sem-saldo>${det.texto}</p>` : ''}
-    ${botoesDoResultado(`Criar a obra da área de lazer${semConta ? '' : tijolosDoBotao(custoDeUma)}`, extra.paraCliente === true)}
+    ${botoesDoResultado(`${rotuloDeCriar}${semConta ? '' : tijolosDoBotao(custoDeUma)}`, extra.paraCliente === true, false, { paraEstimativa })}
   </div>`;
 }
 
@@ -756,10 +785,33 @@ function tijolosDoBotao(n) {
 }
 
 /**
+ * O bloco "Planta e 3D" do resultado (estimativa primeiro): do preço à planta em dois toques ("Ver a planta e o 3D" e
+ * "Montar a estimativa", na conferência). Só para o tipo que tem planta ou 3D; o texto diz que é estudo.
+ * @param {{planta?: boolean, tresD?: boolean}|null} o planta: o tipo tem planta de cômodos; tresD: tem 3D (e o 3D
+ *   está ligado nesta instalação)
+ */
+function htmlDaPlantaE3d(o) {
+  const planta = Boolean(o && o.planta);
+  const tresD = Boolean(o && o.tresD);
+  if (!planta && !tresD) return '';
+  let titulo = 'Planta e 3D';
+  let rotulo = 'Ver a planta e o 3D';
+  if (!tresD) [titulo, rotulo] = ['Planta', 'Ver a planta'];
+  else if (!planta) [titulo, rotulo] = ['Obra em 3D', 'Ver em 3D'];
+  const linha = planta ? 'O app desenha a planta desta obra. É estudo, não é projeto.' : 'O app monta esta obra em 3D. É estudo, não é projeto.';
+  return html`<div class="calc-planta-e-3d" data-calc-planta-e-3d="${planta ? 'planta' : 'planta-3d'}">
+    <p class="calc-planta-titulo">${icone(planta ? 'compasso' : 'cubo')}<span>${titulo}</span></p>
+    <p class="calc-linha">${linha}</p>
+    ${botao({ rotulo, acao: 'calc-ver-planta', icone: 'avancar', tipo: 'secundario', largo: true })}
+  </div>`;
+}
+
+/**
  * @param {object} extra plano, custo e duas (a área de lazer); criar: o rótulo do botão de criar, com o nome da
  *   construção ("Criar a obra da casa", "Criar a obra da área gourmet"; nomeDaConstrucao); de: o nome no meio da
  *   frase ("da casa", "da área gourmet"), para "Essas medidas são da casa?"; comPerguntas: o tipo tem perguntas no
- *   banco do "Detalhar a obra" (o botão "Detalhar minha obra" aparece)
+ *   banco do "Detalhar a obra" (o botão "Detalhar minha obra" aparece); paraEstimativa: estimativa primeiro (o botão
+ *   de criar vira "Ver a estimativa completa"); plantaE3d: { planta, tresD } do tipo, para o bloco "Planta e 3D"
  */
 function htmlDoResultado(r, det, extra = {}) {
   if (!r.ok) {
@@ -775,7 +827,10 @@ function htmlDoResultado(r, det, extra = {}) {
     return html`<div data-calc-erro="${r.motivo}">${nota({ tipo: 'alerta', texto: r.texto })}${daCasa}</div>`;
   }
   const { plano, custo, duas } = extra;
-  extra = { ...extra, criar: extra.criar || 'Criar a obra e ver o orçamento' };
+  // Estimativa primeiro: o resultado leva à estimativa completa (a obra só começa depois, em "Iniciar a obra").
+  const paraEstimativa = extra.paraEstimativa === true;
+  const T = TEXTOS_DA_ESTIMATIVA;
+  extra = { ...extra, criar: paraEstimativa ? T.criar : (extra.criar || 'Criar a obra e ver o orçamento') };
   const comTerreno = Boolean(plano && plano.ok);
   const comLazer = Boolean(comTerreno && custo && custo.ok && plano.modo !== 'nao' && plano.itens.length);
   const respondidas = r.escolhas ? Object.keys(r.escolhas.respostas || {}).length : 0;
@@ -790,20 +845,33 @@ function htmlDoResultado(r, det, extra = {}) {
     const doLazer = criarLazer && semConta === textos.primeira ? ` ${textos.lazer}` : '';
     linhaDoCusto = html`<p class="calc-custo" data-calc-custo data-calc-sem-conta>${semConta}${doLazer}</p>`;
   } else if (comLazer && duas) {
-    linhaDoCusto = comDuvida(html`<p class="calc-custo" data-calc-custo>Criar a obra da casa: ${textoDeTijolos(duas.casa, det)}${criarLazer ? html`. A área de lazer, outra obra na mesma casa: ${duas.lazer > 0 ? html`mais ${tijolosComIcone(duas.lazer)}` : textoDeTijolos(0, det)}` : ''}</p>`, 'tijolos');
+    linhaDoCusto = comDuvida(html`<p class="calc-custo" data-calc-custo>${paraEstimativa ? T.custoDaCasa : 'Criar a obra da casa'}: ${textoDeTijolos(duas.casa, det)}${criarLazer ? html`. A área de lazer, outra ${paraEstimativa ? 'estimativa' : 'obra'} na mesma casa: ${duas.lazer > 0 ? html`mais ${tijolosComIcone(duas.lazer)}` : textoDeTijolos(0, det)}` : ''}</p>`, 'tijolos');
   } else {
-    linhaDoCusto = comDuvida(html`<p class="calc-custo" data-calc-custo>${extra.criar}: ${textoDoCusto(det)}</p>`, 'tijolos');
+    linhaDoCusto = comDuvida(html`<p class="calc-custo" data-calc-custo>${paraEstimativa ? T.custo : extra.criar}: ${textoDoCusto(det)}</p>`, 'tijolos');
   }
-  let semSaldo = !det.ok ? det.texto : (criarLazer && duas && !duas.cobre ? 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.' : '');
+  const semSaldoParaAsDuas = paraEstimativa ? T.semSaldoParaAsDuas : 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.';
+  let semSaldo = !det.ok ? det.texto : (criarLazer && duas && !duas.cobre ? semSaldoParaAsDuas : '');
   if (semConta) semSaldo = '';
   // O botão diz o que cria e quanto custa (conferência do Painel da obra): "Criar a obra da casa (20 Tijolos)" ou
   // "Criar casa e lazer (40 Tijolos)".
   const custoDeUma = det.usoDoPlano ? 0 : Math.max(0, Math.round(Number(det.custo) || 0));
   // Modo servidor sem a conta da nuvem: o botão também vai sem número (o custo deste aparelho não vale lá).
+  const criarAsDuas = paraEstimativa ? T.casaELazer : 'Criar casa e lazer';
   let rotuloDeCriar = criarLazer && duas
-    ? `Criar casa e lazer${tijolosDoBotao(duas.total)}`
+    ? `${criarAsDuas}${tijolosDoBotao(duas.total)}`
     : `${extra.criar}${tijolosDoBotao(custoDeUma)}`;
-  if (semConta) rotuloDeCriar = criarLazer && duas ? 'Criar casa e lazer' : extra.criar;
+  if (semConta) rotuloDeCriar = criarLazer && duas ? criarAsDuas : extra.criar;
+  // O bloco "Planta e 3D": logo depois do preço para quem faz a conta para si; para quem faz para um cliente, entre os
+  // botões, depois de "Mandar para o cliente" (botoesDoResultado). Fora da obra que mostra só a faixa (o prédio alto).
+  const plantaE3d = paraEstimativa && !r.soFaixa ? htmlDaPlantaE3d(extra.plantaE3d) : '';
+  const paraCliente = extra.paraCliente === true;
+  // Quanto custa montar a estimativa (e a marca da área de lazer): em cima dos botões, como sempre. Para o cliente na
+  // estimativa primeiro, "Mandar para o cliente" e o bloco "Planta e 3D" vêm antes: a linha desce para junto do botão
+  // de que ela fala (botoesDoResultado, antesDeCriar).
+  const doCusto = r.soFaixa ? '' : html`${linhaDoCusto}
+    ${semSaldo ? html`<p class="calc-custo-falta" data-calc-sem-saldo>${semSaldo}</p>` : ''}
+    ${comLazer ? html`<label class="campo campo-marca calc-criar-lazer"><input type="checkbox" data-calc-criar-lazer${criarLazer ? html` checked` : ''}><span>${paraEstimativa ? T.marcaDoLazer : 'Criar também a área de lazer como outra obra na mesma casa'}</span></label>` : ''}`;
+  const custoJuntoDoBotao = paraCliente && paraEstimativa && !r.soFaixa;
   // A pergunta foi da mão de obra ("quanto cobrar de mão de obra num banheiro de 4 m²"): a resposta em destaque é a
   // faixa da mão de obra; a obra toda, com o material, fica embaixo (reconferência do I-4: a faixa da obra inteira não
   // responde a pergunta de uma parte; achado da conferência da junção A2, 07/12/2026: nada de beco sem saída).
@@ -825,14 +893,14 @@ function htmlDoResultado(r, det, extra = {}) {
     <p class="calc-linha" data-calc-linha>${r.linha}</p>
     ${htmlDaOrigem(r, extra.mesDaLoja)}
     ${respondidas ? html`<p class="calc-linha" data-calc-com-escolhas>Com as suas respostas do "Detalhar a obra".</p>` : ''}
+    ${paraCliente ? '' : plantaE3d}
     ${extra.comPerguntas && !r.soFaixa ? html`<div class="calc-detalhar" data-calc-detalhar>
       <p class="calc-linha">Quer o preço mais certo? Responda umas perguntas.</p>
-      ${botao({ rotulo: 'Detalhar minha obra', href: '#detalhar', icone: 'balaoPergunta', tipo: 'secundario', largo: true })}
+      ${botao({ rotulo: paraEstimativa && paraCliente ? 'Detalhar a obra' : 'Detalhar minha obra', href: '#detalhar', icone: 'balaoPergunta', tipo: 'secundario', largo: true })}
     </div>` : ''}
-    ${r.soFaixa ? html`<p class="calc-linha forte" data-calc-so-faixa>${TEXTO_SO_FAIXA}</p>` : linhaDoCusto}
-    ${semSaldo && !r.soFaixa ? html`<p class="calc-custo-falta" data-calc-sem-saldo>${semSaldo}</p>` : ''}
-    ${comLazer && !r.soFaixa ? html`<label class="campo campo-marca calc-criar-lazer"><input type="checkbox" data-calc-criar-lazer${criarLazer ? html` checked` : ''}><span>Criar também a área de lazer como outra obra na mesma casa</span></label>` : ''}
-    ${botoesDoResultado(rotuloDeCriar, extra.paraCliente === true, r.soFaixa === true)}
+    ${r.soFaixa ? html`<p class="calc-linha forte" data-calc-so-faixa>${TEXTO_SO_FAIXA}</p>` : ''}
+    ${custoJuntoDoBotao ? '' : doCusto}
+    ${botoesDoResultado(rotuloDeCriar, paraCliente, r.soFaixa === true, { paraEstimativa, plantaE3d: paraCliente ? plantaE3d : '', antesDeCriar: custoJuntoDoBotao ? doCusto : '' })}
   </div>`;
 }
 
@@ -951,8 +1019,25 @@ export async function contaParaCliente() {
   }
 }
 
-/** Os botões do resultado: com a conta "Para um cliente", mandar vem primeiro e criar vira secundário. */
-function botoesDoResultado(rotuloDeCriar, paraCliente, soFaixa = false) {
+/**
+ * O que a estimativa deste tipo de obra abre além do preço: a planta de cômodos (casa, sobrado, chalé, ampliação,
+ * garagem, área gourmet, galpão) e o 3D (os tipos com modelo, com o 3D ligado nesta instalação).
+ * @param {object|null} modelo
+ * @returns {{planta: boolean, tresD: boolean}}
+ */
+export function plantaE3dDoTipo(modelo) {
+  const tipo = modelo && typeof modelo.tipo === 'string' ? modelo.tipo : '';
+  return { planta: plantaSeAplica(tipo).aplica === true, tresD: parteLigada('planta3d') && temReceita(tipo) };
+}
+
+/**
+ * Os botões do resultado: com a conta "Para um cliente", mandar vem primeiro, criar vira secundário e "Limpar" vira
+ * "Novo orçamento" (o prestador de serviço começa o orçamento do próximo cliente do zero; pedido do dono, 17/12/2026).
+ * Estimativa primeiro (o.paraEstimativa): embaixo do botão de criar ("Ver a estimativa completa"), a linha que diz o
+ * que ela traz; para o cliente, o bloco "Planta e 3D" (o.plantaE3d) entra depois de "Mandar para o cliente".
+ * @param {{paraEstimativa?: boolean, plantaE3d?: import('../../ui.js').Trecho|string}} [o]
+ */
+function botoesDoResultado(rotuloDeCriar, paraCliente, soFaixa = false, o = {}) {
   const mandar = botao({ rotulo: paraCliente ? 'Mandar para o cliente' : 'Mandar no WhatsApp', acao: 'calc-whatsapp', icone: 'enviar', tipo: paraCliente || soFaixa ? 'primario' : 'secundario', largo: true });
   // Obra que pede projeto e cálculo de profissional (o prédio alto): só a faixa, sem criar a obra com a lista do app.
   if (soFaixa) {
@@ -961,11 +1046,19 @@ function botoesDoResultado(rotuloDeCriar, paraCliente, soFaixa = false) {
       ${botao({ rotulo: 'Limpar', acao: 'calc-limpar', icone: 'lixeira', tipo: 'texto', largo: true })}
     </div>`;
   }
-  const criar = botao({ rotulo: rotuloDeCriar, acao: 'calc-criar', icone: 'pa', tipo: paraCliente ? 'secundario' : 'primario', largo: true });
-  return html`<div class="calc-botoes"${paraCliente ? html` data-calc-para-cliente` : ''}>
+  const paraEstimativa = o.paraEstimativa === true;
+  const botaoDeCriar = botao({ rotulo: rotuloDeCriar, acao: 'calc-criar', icone: paraEstimativa ? 'calculadora' : 'pa', tipo: paraCliente ? 'secundario' : 'primario', largo: true });
+  const criar = paraEstimativa
+    ? html`${botaoDeCriar}<p class="calc-linha calc-o-que-tem" data-calc-o-que-tem>${TEXTOS_DA_ESTIMATIVA.oQueTem}</p>`
+    : botaoDeCriar;
+  return html`<div class="calc-botoes"${paraCliente ? html` data-calc-para-cliente` : ''}${paraEstimativa ? html` data-calc-para-estimativa` : ''}>
       ${paraCliente ? mandar : criar}
+      ${paraCliente && paraEstimativa ? (o.plantaE3d || '') : ''}
+      ${paraCliente && paraEstimativa && o.antesDeCriar ? html`<div class="calc-antes-de-criar" data-calc-antes-de-criar>${o.antesDeCriar}</div>` : ''}
       ${paraCliente ? criar : mandar}
-      ${botao({ rotulo: 'Limpar', acao: 'calc-limpar', icone: 'lixeira', tipo: 'texto', largo: true })}
+      ${paraCliente
+    ? botao({ rotulo: 'Novo orçamento', acao: 'calc-limpar', icone: 'mais', tipo: 'texto', largo: true })
+    : botao({ rotulo: 'Limpar', acao: 'calc-limpar', icone: 'lixeira', tipo: 'texto', largo: true })}
     </div>`;
 }
 
@@ -986,8 +1079,20 @@ function lerDaTela(raiz, entrada) {
 /**
  * Manda o resumo: o compartilhar do aparelho quando tem (a pessoa escolhe o WhatsApp); senão, ou quando ele falha, o
  * texto para copiar (js/compartilhar.js). O link do WhatsApp com número fica só em js/whatsapp.js: aqui não há número.
+ * @param {string} textoDeQuemChama o texto da estimativa, uma frase por linha
+ * @param {{titulo?: string}} [o] titulo: o título da folha de copiar (o nome do botão tocado); sem ele, "Mandar no
+ *   WhatsApp", como antes
  */
-export async function mandarResumo(texto) {
+export async function mandarResumo(textoDeQuemChama, o = {}) {
+  // Estimativa primeiro: todo texto de estimativa que sai do app diz "para estudo" e "preço de exemplo", como a tela
+  // (achado da conferência: a linha de referência da calculadora não dizia). Com a novidade desligada, o texto de antes.
+  const texto = perfil.novidadeLigada('estimativaPrimeiro')
+    ? comLinhaDeEstudo(textoDeQuemChama, { linhaDeAntes: LINHA_DA_ESTIMATIVA, exemplo: true })
+    : textoDeQuemChama;
+  // O título da folha de copiar é o nome do botão que a pessoa tocou ("Mandar para o cliente").
+  const titulo = (o && typeof o.titulo === 'string' && o.titulo) || 'Mandar no WhatsApp';
+  // A folha mostra o texto inteiro, sem rolar dentro da caixa.
+  const linhasDaCaixa = o && o.titulo ? Math.min(12, Math.max(5, texto.split('\n').length + 3)) : undefined;
   const nav = globalThis.navigator;
   let podeCompartilhar = false;
   try {
@@ -1001,11 +1106,11 @@ export async function mandarResumo(texto) {
       return 'compartilhado';
     } catch (erro) {
       if (erro && erro.name === 'AbortError') return 'cancelado';
-      mostrarParaCopiar({ titulo: 'Mandar no WhatsApp', explica: 'Não deu para abrir o compartilhamento. Copie o texto e mande pelo WhatsApp.', texto });
+      mostrarParaCopiar({ titulo, explica: 'Não deu para abrir o compartilhamento. Copie o texto e mande pelo WhatsApp.', texto, linhas: linhasDaCaixa });
       return 'copiar';
     }
   }
-  mostrarParaCopiar({ titulo: 'Mandar no WhatsApp', explica: 'Este aparelho não abre o compartilhamento por aqui. Copie o texto e mande pelo WhatsApp.', texto });
+  mostrarParaCopiar({ titulo, explica: 'Este aparelho não abre o compartilhamento por aqui. Copie o texto e mande pelo WhatsApp.', texto, linhas: linhasDaCaixa });
   return 'copiar';
 }
 
@@ -1147,6 +1252,7 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
   let mesDaLoja = null; // o mês da tabela de preço de loja da última conta
   let comPerguntas = false; // o tipo da última conta tem perguntas no banco do "Detalhar a obra"
   let paraCliente = false; // a pessoa disse que a conta é "Para um cliente" (contaParaCliente)
+  let paraEstimativa = false; // estimativa primeiro: o resultado leva à estimativa, não à obra (perfil.nasceComoEstimativa)
   // A conta se refaz sozinha a cada toque no lazer: dois toques seguidos fazem duas contas, e só a última aparece.
   let vezDaConta = 0;
   function mostrarResultado(foraDaObra, manterFoco = false) {
@@ -1157,9 +1263,10 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
     const falouDeLazer = Boolean(lido && ((Array.isArray(lido.itens) && lido.itens.length) || lido.geral === true));
     const det = foraDaObra.detalhe('estimativa');
     const semConta = permissoes.linhaDosTijolosSemConta(foraDaObra);
+    const plantaE3d = paraEstimativa ? plantaE3dDoTipo(modeloAgora()) : null;
     saida().innerHTML = (separacao && separacao.onde === 'lazer'
-      ? htmlDoResultadoSoDoLazer(resultado, separacao, det, { mesDaLoja, semConta, paraCliente })
-      : htmlDoResultado(resultado, det, { plano, custo: doLazer && doLazer.custo, duas, criar, de, comPerguntas, maoDeObra: entrada.maoDeObra === true, falouDeLazer, mesDaLoja, separacao, semConta, paraCliente })).toString();
+      ? htmlDoResultadoSoDoLazer(resultado, separacao, det, { mesDaLoja, semConta, paraCliente, paraEstimativa })
+      : htmlDoResultado(resultado, det, { plano, custo: doLazer && doLazer.custo, duas, criar, de, comPerguntas, maoDeObra: entrada.maoDeObra === true, falouDeLazer, mesDaLoja, separacao, semConta, paraCliente, paraEstimativa, plantaE3d })).toString();
     if (manterFoco) {
       const marca = secao.querySelector('[data-calc-criar-lazer]');
       if (marca) marca.focus();
@@ -1182,8 +1289,10 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
     if (botaoDeCalcular) botaoDeCalcular.disabled = true;
     try {
       const [doPreco, foraDaObra] = await Promise.all([basesDaCalculadora(entrada, modelo), permissoes.contexto(null)]);
-      paraCliente = await contaParaCliente();
+      const [cliente, estimativa] = await Promise.all([contaParaCliente(), perfil.nasceComoEstimativa()]);
       if (vez !== vezDaConta) return;
+      paraCliente = cliente;
+      paraEstimativa = estimativa;
       const { daConta, mesDaTabela } = doPreco;
       const { composicoes, contexto, hoje, agora, referencia: refs } = daConta;
       mesDaLoja = contexto && typeof contexto.mes === 'string' ? contexto.mes : mesDaTabela;
@@ -1227,6 +1336,39 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
     } finally {
       if (botaoDeCalcular) botaoDeCalcular.disabled = false;
     }
+  }
+
+  /**
+   * Guarda a conta como rascunho e abre a conferência (nova-obra). Nada é gravado nas obras e nada é gasto aqui.
+   * @param {''|'planta'|'planta-3d'} destino para onde ir depois de montar a estimativa (estimativa primeiro): '' é a
+   *   tela dela; o destino vale só para este rascunho (js/telas/inicio/pedido.js)
+   */
+  function irParaAConferencia(destino) {
+    const modelo = modeloAgora();
+    if (!modelo || !resultado || !resultado.ok) return;
+    entrada = lerDaTela(secao, entrada);
+    guardar(entrada);
+    const soDoLazer = Boolean(separacao && separacao.onde === 'lazer');
+    const plano = doLazer && doLazer.plano ? { ...doLazer.plano, criar: soDoLazer || Boolean(entrada.lazer && entrada.lazer.criar === true) } : null;
+    const doLazerNoRascunho = plano && doLazer.custo ? lazerParaORascunho(doLazer.custo, plano) : null;
+    // O que já existe vai junto (obras.parametros.imovel): na área de lazer, só a obra dela nasce.
+    const imovel = separacao ? imovelParaAObra(separacao, entrada) : null;
+    const comLazer = { ...(doLazerNoRascunho ? { lazer: doLazerNoRascunho } : {}), ...(imovel ? { imovel } : {}) };
+    // A frase da barra sem mudança nas medidas da casa: a conferência lê a frase (ou o que a IA leu dela), como antes.
+    const semLazer = (e) => JSON.stringify({ ...limparEntrada(e), lazer: undefined });
+    const mesmaDaFrase = daFrase && semLazer(entrada) === semLazer(daFrase.entrada);
+    if (soDoLazer) {
+      // A casa já existe: a conferência mostra só a área de lazer (a frase diz isso, sem a casa).
+      const itens = doLazer.custo.itens.map((i) => linhaDoItem(i).toLocaleLowerCase('pt-BR')).join('; ');
+      obras.guardarRascunho({ frase: `Área de lazer na casa que já existe: ${itens}.`, ...comLazer });
+    } else if (mesmaDaFrase) {
+      obras.guardarRascunho({ frase: daFrase.frase, respostas: daFrase.respostas, ...(daFrase.entendido ? { origem: 'ia', entendido: daFrase.entendido } : {}), ...comLazer });
+    } else {
+      obras.guardarRascunho({ frase: fraseDaCalculadora(entrada, modelo), origem: 'calculadora', entendido: entendidoDaCalculadora(entrada, modelo), detalhes: entrada.detalhes, ...comLazer });
+    }
+    const guardado = obras.rascunho();
+    guardarDestinoDaEstimativa(destino, guardado ? guardado.frase : '');
+    ctx.ir('nova-obra');
   }
 
   const passo = (el, quanto) => {
@@ -1361,39 +1503,26 @@ export function ligarCalculadora(ctx, { modelos, entrada: inicial, lazer = null 
       preencher(leitura, duvida.reler, frase, daFrase ? daFrase.lazerLido : null, entrada.maoDeObra === true);
     },
     'calc-calcular': () => calcular(),
-    'calc-criar': () => {
-      const modelo = modeloAgora();
-      if (!modelo || !resultado || !resultado.ok) return;
-      entrada = lerDaTela(secao, entrada);
-      guardar(entrada);
-      const soDoLazer = Boolean(separacao && separacao.onde === 'lazer');
-      const plano = doLazer && doLazer.plano ? { ...doLazer.plano, criar: soDoLazer || Boolean(entrada.lazer && entrada.lazer.criar === true) } : null;
-      const doLazerNoRascunho = plano && doLazer.custo ? lazerParaORascunho(doLazer.custo, plano) : null;
-      // O que já existe vai junto (obras.parametros.imovel): na área de lazer, só a obra dela nasce.
-      const imovel = separacao ? imovelParaAObra(separacao, entrada) : null;
-      const comLazer = { ...(doLazerNoRascunho ? { lazer: doLazerNoRascunho } : {}), ...(imovel ? { imovel } : {}) };
-      // A frase da barra sem mudança nas medidas da casa: a conferência lê a frase (ou o que a IA leu dela), como antes.
-      const semLazer = (e) => JSON.stringify({ ...limparEntrada(e), lazer: undefined });
-      const mesmaDaFrase = daFrase && semLazer(entrada) === semLazer(daFrase.entrada);
-      if (soDoLazer) {
-        // A casa já existe: a conferência mostra só a área de lazer (a frase diz isso, sem a casa).
-        const itens = doLazer.custo.itens.map((i) => linhaDoItem(i).toLocaleLowerCase('pt-BR')).join('; ');
-        obras.guardarRascunho({ frase: `Área de lazer na casa que já existe: ${itens}.`, ...comLazer });
-      } else if (mesmaDaFrase) {
-        obras.guardarRascunho({ frase: daFrase.frase, respostas: daFrase.respostas, ...(daFrase.entendido ? { origem: 'ia', entendido: daFrase.entendido } : {}), ...comLazer });
-      } else {
-        obras.guardarRascunho({ frase: fraseDaCalculadora(entrada, modelo), origem: 'calculadora', entendido: entendidoDaCalculadora(entrada, modelo), detalhes: entrada.detalhes, ...comLazer });
-      }
-      ctx.ir('nova-obra');
+    // "Criar a obra" (ou "Ver a estimativa completa"): a conferência, e depois a obra (ou a tela Estimativa).
+    'calc-criar': () => irParaAConferencia(''),
+    // "Ver a planta e o 3D" (estimativa primeiro): o mesmo caminho, e, montada a estimativa, a planta (ou o 3D) dela.
+    'calc-ver-planta': () => {
+      const o = paraEstimativa ? plantaE3dDoTipo(modeloAgora()) : null;
+      let destino = '';
+      if (o && o.planta) destino = 'planta';
+      else if (o && o.tresD) destino = 'planta-3d';
+      irParaAConferencia(destino);
     },
     'calc-whatsapp': async () => {
       if (!resultado || !resultado.ok) return;
+      // Estimativa primeiro, "Pra um cliente": a folha de copiar leva o nome do botão ("Mandar para o cliente").
+      const daFolha = paraEstimativa && paraCliente ? { titulo: 'Mandar para o cliente' } : {};
       if (separacao) {
-        await mandarResumo(resumoDaSeparacao(resultado, separacao, NOME));
+        await mandarResumo(resumoDaSeparacao(resultado, separacao, NOME), daFolha);
         return;
       }
       const custo = doLazer && doLazer.plano && doLazer.plano.modo !== 'nao' ? doLazer.custo : null;
-      await mandarResumo(custo && custo.ok ? resumoComLazer(resultado, custo, NOME) : resumoParaMandar(resultado, NOME));
+      await mandarResumo(custo && custo.ok ? resumoComLazer(resultado, custo, NOME) : resumoParaMandar(resultado, NOME), daFolha);
     },
     'calc-limpar': () => {
       // "Só uma área": continua no caminho, na mesma área.

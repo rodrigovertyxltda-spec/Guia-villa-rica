@@ -76,8 +76,10 @@ const SINONIMOS = Object.freeze({
   medicoes: ['medicao', 'medicoes', 'confirmar medicao', 'aprovar medicao', 'medicao para confirmar', 'medicao do empreiteiro', 'medir o servico'],
   embutidos: ['canos e fios', 'embutidos', 'canos', 'cano', 'fiacao', 'encanamento', 'tubulacao', 'eletrica', 'hidraulica', 'conduite', 'foto dos canos', 'antes de fechar a parede'],
   // Projetos
-  projetos: ['projeto', 'projetos', 'pranchas', 'prancha', 'planta baixa', 'planta', 'plantas', 'desenho', 'desenhos', 'projeto arquitetonico', 'projeto estrutural', 'projeto eletrico', 'projeto hidraulico'],
-  planta: ['planta da casa', 'planta do app', 'planta da obra', 'desenhar a planta', 'desenho da casa', 'estudo da planta', 'opcoes de planta', 'planta completa', 'planta arquitetonica', 'divisao dos comodos', 'distribuicao dos comodos', 'como fica a divisao', 'planta em pdf', 'planta dxf', 'dxf', 'autocad', 'planta em png'],
+  // "planta" sozinha abre a Planta do app (pedido do dono, 12/2026: os caminhos da planta); "planta baixa", o desenho
+  // do profissional, continua em Projetos.
+  projetos: ['projeto', 'projetos', 'pranchas', 'prancha', 'planta baixa', 'desenho', 'desenhos', 'projeto arquitetonico', 'projeto estrutural', 'projeto eletrico', 'projeto hidraulico'],
+  planta: ['planta', 'plantas', 'planta da casa', 'planta do app', 'planta da obra', 'desenhar a planta', 'desenho da casa', 'estudo da planta', 'opcoes de planta', 'planta completa', 'planta arquitetonica', 'divisao dos comodos', 'distribuicao dos comodos', 'como fica a divisao', 'planta em pdf', 'planta dxf', 'dxf', 'autocad', 'planta em png'],
   // "fachada" sozinha continua nos Estilos de casa (inspiração); a fachada da obra, o corte e as esquadrias vêm para cá.
   desenhos: ['desenhos do estudo', 'desenhos da planta', 'corte', 'cortes', 'corte da casa', 'corte aa', 'corte bb', 'corte longitudinal', 'corte transversal',
     'fachada da obra', 'fachadas da obra', 'fachada lateral', 'fachada dos fundos', 'fachada da frente', 'fachadas e cortes', 'vista da fachada',

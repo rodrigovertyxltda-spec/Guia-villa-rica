@@ -7,7 +7,8 @@ import * as sessao from '../../sessao.js';
 import { obraAtualGuardada, guardarObraAtual } from '../../app.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
 import { RESUMO_DOS_TIPOS } from '../../nucleo/estimador.js';
-import { html, botao, lista, folha, selo, etiqueta } from '../../ui.js';
+import { emEstimativa } from '../../nucleo/fase.js';
+import { html, botao, lista, folha, selo, etiqueta, dataCurta } from '../../ui.js';
 
 /** A partir de quantas obras a busca pelo nome aparece (na lista de obras e na folha "Trocar"). */
 export const OBRAS_PARA_TER_BUSCA = 7;
@@ -43,18 +44,60 @@ export function emOrdem(obras) {
   return [...criadas, ...doPacote];
 }
 
-/** Linha de uma obra na lista (a da tela "Obras" e a da folha "Trocar"). */
+/** O tamanho da obra para a linha pequena: "80 m²" ('' sem área). O espaço não quebra a linha (o número fica com a unidade). */
+function areaDaObra(obra) {
+  return Number(obra.area) > 0 ? `${String(Number(Number(obra.area).toFixed(2))).replace('.', ',')}\u00a0m²` : '';
+}
+
+/**
+ * A linha pequena da estimativa (estimativa primeiro, js/nucleo/fase.js): o tipo, o tamanho e o dia em que foi feita
+ * ("Casa térrea · 80 m² · feita em 17/12"). Para o prestador, que faz uma por cliente, é o que separa uma da outra.
+ * Quando o nome da estimativa já é o nome do tipo (ficou sem nome próprio), o tipo não se repete: "80 m² · feita em 17/12".
+ * "feita em 17/12" não quebra no meio (espaços que não quebram): em tela estreita, desce inteiro para a linha de baixo.
+ */
+export function subDaEstimativa(obra) {
+  const feita = obra.criadoEm ? dataCurta(obra.criadoEm) : '';
+  const tipo = NOME_DO_TIPO[obra.tipo] || '';
+  const repete = tipo && simples(obra.nome || '') === simples(tipo);
+  return [repete ? '' : tipo, areaDaObra(obra), feita && feita !== '—' ? `feita\u00a0em\u00a0${feita}` : ''].filter(Boolean).join(' · ');
+}
+
+/**
+ * A linha pequena da obra que nasceu estimativa e já foi iniciada (tem `iniciadaEm`): o tipo, o tamanho e o dia em que
+ * a obra começou a ser acompanhada ("80 m² · obra iniciada em 17/12"). Ao lado de uma estimativa, cada linha diz o que
+ * é. O tipo não se repete quando o nome já é o tipo. '' para a obra sem a marca (as de antes não mudam).
+ */
+export function subDaObraIniciada(obra) {
+  if (!obra || !obra.iniciadaEm) return '';
+  const dia = dataCurta(obra.iniciadaEm);
+  const tipo = NOME_DO_TIPO[obra.tipo] || '';
+  const repete = tipo && simples(obra.nome || '') === simples(tipo);
+  return [repete ? '' : tipo, areaDaObra(obra), dia && dia !== '—' ? `obra\u00a0iniciada\u00a0em\u00a0${dia}` : ''].filter(Boolean).join(' · ');
+}
+
+/**
+ * Linha de uma obra na lista (a da tela "Obras" e a da folha "Trocar"). A obra que ainda é só estimativa leva a
+ * etiqueta "estimativa" (menos com `o.semEtiquetaDaFase`, no bloco "Estimativas", que já diz) e a linha da estimativa.
+ */
 export function linhaDaObra(obra, papel, o = {}) {
   const lugar = [obra.cidade, obra.uf].filter(Boolean).join('/');
+  const estimativa = emEstimativa(obra);
   // Obra do pacote de conteúdo: é obra de verdade (sem selo de exemplo) e traz a própria descrição.
-  const sub = obra.pacote && obra.descricao
-    ? obra.descricao
-    : [NOME_DO_TIPO[obra.tipo] || '', lugar, papel ? (ROTULOS.papel?.[papel] || papel) : ''].filter(Boolean).join(' · ');
+  let sub;
+  if (obra.pacote && obra.descricao) sub = obra.descricao;
+  else if (estimativa) sub = subDaEstimativa(obra);
+  else if (obra.iniciadaEm && obra.situacao !== 'fechada') sub = [subDaObraIniciada(obra), papel ? (ROTULOS.papel?.[papel] || papel) : ''].filter(Boolean).join(' · ');
+  else sub = [NOME_DO_TIPO[obra.tipo] || '', lugar, papel ? (ROTULOS.papel?.[papel] || papel) : ''].filter(Boolean).join(' · ');
   const base = {
-    titulo: obra.nome || 'Obra sem nome',
+    titulo: obra.nome || (estimativa ? 'Estimativa sem nome' : 'Obra sem nome'),
     sub,
-    selos: [obra.exemplo ? selo('exemplo', 'obra de exemplo') : '', obra.situacao === 'fechada' ? etiqueta('fechada') : '', o.atual ? etiqueta('atual', 'ok') : ''].filter(Boolean),
-    icone: 'obra',
+    selos: [
+      obra.exemplo ? selo('exemplo', 'obra de exemplo') : '',
+      obra.situacao === 'fechada' ? etiqueta('fechada') : '',
+      estimativa && !o.semEtiquetaDaFase ? etiqueta('estimativa') : '',
+      o.atual ? etiqueta('atual', 'ok') : '',
+    ].filter(Boolean),
+    icone: estimativa ? 'calculadora' : 'obra',
     // A busca é pelo nome (e pelo código da obra, quando ela tem um).
     dados: { obra: obra.id, busca: simples([obra.nome, obra.codigo].filter(Boolean).join(' ')) },
   };
@@ -111,7 +154,8 @@ function aplicarBusca(raiz, texto) {
  * Folha "Trocar de obra": a lista das obras (busca pelo nome quando passa de OBRAS_PARA_TER_BUSCA) e "Nova obra" no fim.
  * Escolher uma obra a faz obra atual.
  * @param {{titulo?: string, todas: {obra: object, papel: string|null}[], atualId?: string|null, novaObra?: boolean,
- *   texto?: string}} o
+ *   texto?: string, rotuloDaNova?: string}} o rotuloDaNova: o nome do botão do fim (estimativa primeiro: "Nova
+ *   estimativa" ou "Novo orçamento"); sem ele, "Nova obra"
  * @returns {Promise<string|null>} o id da obra escolhida, 'nova-obra' ou null
  */
 export function escolherObra(o) {
@@ -126,7 +170,7 @@ export function escolherObra(o) {
         <input class="entrada" id="busca-na-folha" name="busca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Digite parte do nome">
       </div><p class="mudo" data-busca-vazia hidden>Nenhuma obra com esse nome.</p>` : ''}
       ${todas.length ? lista(todas.map((t) => linhaDaObra(t.obra, t.papel, { acao: 'escolher-obra', atual: t.obra.id === o.atualId }))) : html`<p class="mudo">Nenhuma obra ainda.</p>`}
-      ${o.novaObra === false ? '' : html`<div class="acoes">${botao({ rotulo: 'Nova obra', acao: 'nova-obra', icone: 'mais', tipo: 'secundario', largo: true })}</div>`}
+      ${o.novaObra === false ? '' : html`<div class="acoes">${botao({ rotulo: o.rotuloDaNova || 'Nova obra', acao: 'nova-obra', icone: 'mais', tipo: 'secundario', largo: true })}</div>`}
     </div>`,
     acoes: {
       'escolher-obra': (el) => {

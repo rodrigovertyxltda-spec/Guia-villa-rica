@@ -2,6 +2,7 @@
 // Obra do pacote de conteúdo: as etapas não têm datas próprias; o previsto é a curva mês a mês do pacote.
 
 import * as tempo from '../../tempo.js';
+import * as obras from '../../obras.js';
 import { avancoDaObra, fimPrevistoDaObra, percentualDaEtapa, previsaoAjustada } from '../../nucleo/cronograma.js';
 import { avisosDeEntrega } from '../../nucleo/cotacao-anexada.js';
 import * as dados from '../../dados.js';
@@ -10,11 +11,20 @@ import { orcadoPorEtapa } from '../../nucleo/orcamento.js';
 import { previstoDaObra, comparativoDoMes } from '../../nucleo/conteudo.js';
 import { somarDias, noPeriodo, ehDia } from '../../nucleo/datas.js';
 import {
-  html, cartao, lista, secao, progresso, linhaValor, nota, vazio, data, dataCurta, mes, etiqueta, selo, botao, comoFunciona,
+  html, cartao, lista, secao, progresso, linhaValor, nota, vazio, data, dataCurta, mes, etiqueta, selo, botao, comoFunciona, aviso,
 } from '../../ui.js';
+import { perguntarOInicio } from './estimativa.js';
 import {
   lerDaObra, situacaoDaEtapa, rotaDaObra, gruposPorLocal, nomeCurtoDaEtapa,
 } from './comum.js';
+
+/** "Mudar a data de início" (estimativa primeiro): para a obra que nasceu estimativa e foi iniciada com o dia errado. */
+export const TEXTOS_DE_MUDAR_O_INICIO = Object.freeze({
+  botao: 'Mudar a data de início',
+  texto: 'As datas das etapas são refeitas a partir do dia novo. O andamento da obra não muda.',
+  mudar: 'Mudar a data',
+  feito: 'Data de início mudada.',
+});
 
 const SITUACAO_DO_PRAZO = { adiantada: 'adiantada', 'no-prazo': 'no prazo', atrasada: 'atrasada' };
 
@@ -98,6 +108,9 @@ export async function renderCronograma(ctx, obraId) {
   // A entrega da cotação do fornecedor: etapa que precisa do material e começa antes de ele chegar. Só aviso.
   const entregas = comDatas ? avisosDeEntrega(etapas, ativos, anexadas.filter(vale)) : [];
 
+  // A obra que nasceu estimativa e foi iniciada (obra.iniciadaEm): o titular corrige aqui o dia escolhido na folha.
+  const podeMudarOInicio = comDatas && Boolean(obra.iniciadaEm) && obra.situacao !== 'fechada' && ctx.papel === 'titular';
+
   const topo = cartao({
     destaque: true,
     titulo: 'Andamento da obra',
@@ -109,6 +122,7 @@ export async function renderCronograma(ctx, obraId) {
         <p><strong>${naoIniciadas.length}</strong> <span class="mudo">não iniciadas</span></p>
       </div>
       ${comDatas ? html`${linhaValor('Início previsto', inicio ? data(inicio) : 'a definir')}${linhaValor('Fim previsto', fim ? data(fim) : 'a definir')}` : ''}
+      ${podeMudarOInicio ? html`<div data-mudar-o-inicio>${botao({ rotulo: TEXTOS_DE_MUDAR_O_INICIO.botao, acao: 'mudar-o-inicio', tipo: 'texto', icone: 'data', largo: true })}</div>` : ''}
       ${ajustada ? html`<p class="cronograma-ajustado" data-previsao-ajustada="${ajustada.fimAjustado}">previsão ajustada: termina em ${dataCurta(ajustada.fimAjustado)}</p>
         <p class="mudo pequeno" data-ritmo>${textoDoRitmo(ajustada)}</p>` : ''}`,
     // O andamento muda pelas fotos (seção 5.7): quem pode mandar foto vai direto para "Fotos da obra".
@@ -151,5 +165,20 @@ export async function renderCronograma(ctx, obraId) {
   ctx.acoes({
     // A etapa abre a tela dela (situação, "Marcar como feita", foto e o material: js/telas/obra/etapa.js).
     'ver-etapa': (el) => ctx.ir(rotaDaObra(obraId, `etapa-${el.dataset.id}`)),
+    'mudar-o-inicio': async () => {
+      if (!podeMudarOInicio) return;
+      const dia = await perguntarOInicio({
+        titulo: TEXTOS_DE_MUDAR_O_INICIO.botao, texto: TEXTOS_DE_MUDAR_O_INICIO.texto, valor: inicio || undefined,
+        rotulo: TEXTOS_DE_MUDAR_O_INICIO.mudar, icone: 'data', dica: '',
+      });
+      if (!dia || dia === inicio) return;
+      const feito = await obras.mudarInicioDaObra(obraId, dia);
+      if (!feito.ok) {
+        aviso(feito.texto || 'Não deu para mudar a data.', { tipo: 'erro' });
+        return;
+      }
+      aviso(TEXTOS_DE_MUDAR_O_INICIO.feito, { tipo: 'ok' });
+      await ctx.atualizar();
+    },
   });
 }

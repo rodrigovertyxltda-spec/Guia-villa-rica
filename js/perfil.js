@@ -22,7 +22,48 @@ export { ufDoPerfil, completarPeloUso, perguntaDaVez } from './nucleo/perfil.js'
 
 import * as dados from './dados.js';
 import * as sessao from './sessao.js';
-import { ufDoPerfilAgora as ufAgora, lerPerfil as lerAgora, avisar as avisarAgora } from './telas/pergunta-rapida.js';
+import { ufDoPerfilAgora as ufAgora, lerPerfil as lerAgora, avisar as avisarAgora, novidadeLigada as novidade } from './telas/pergunta-rapida.js';
+
+/**
+ * A pessoa disse que quer "Organizar uma obra que já começou" (o objetivo do perfil)? Nunca segura a tela: erro ou
+ * perfil sem resposta é false.
+ * @returns {Promise<boolean>}
+ */
+export async function obraJaComecadaAgora() {
+  try {
+    const p = await lerAgora();
+    const o = p && p.campos && p.campos.objetivo;
+    return Boolean(o && o.valor === 'obra-comecada');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A obra que a calculadora e a conferência criam nasce como estimativa (estimativa primeiro, js/nucleo/fase.js)? Com a
+ * novidade 'estimativaPrimeiro' ligada e sem a pessoa ter dito que a obra dela já começou (essa continua nascendo
+ * iniciada, como antes). A calculadora (os rótulos do resultado) e a conferência (o pedido com fase: 'estimativa')
+ * perguntam aqui, para dizerem a mesma coisa.
+ * @returns {Promise<boolean>}
+ */
+export async function nasceComoEstimativa() {
+  if (!novidade('estimativaPrimeiro')) return false;
+  ultimaResposta = !(await obraJaComecadaAgora());
+  return ultimaResposta;
+}
+
+// A última resposta de nasceComoEstimativa nesta sessão do app (null: ainda não perguntada).
+let ultimaResposta = null;
+
+/**
+ * A última resposta de nasceComoEstimativa, sem esperar o banco (null quando ainda não foi perguntada). Serve ao título
+ * que a casca mostra antes de a tela desenhar: quem disse que a obra já começou não vê "Nova estimativa" piscar antes
+ * de "Criar obra".
+ * @returns {boolean|null}
+ */
+export function nasceComoEstimativaJaSabida() {
+  return novidade('estimativaPrimeiro') ? ultimaResposta : false;
+}
 
 /**
  * O estado e a cidade do perfil, para a obra nova (docs/inicio-do-app.md, seção 11: "UF e cidade já marcadas com o

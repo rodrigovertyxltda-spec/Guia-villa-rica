@@ -6,13 +6,15 @@ import * as dados from '../../dados.js';
 import * as permissoes from '../../permissoes.js';
 import * as sessao from '../../sessao.js';
 import * as tempo from '../../tempo.js';
+import { emEstimativa } from '../../nucleo/fase.js';
 import { html, botao, cartao, aviso, data as dataNaTela } from '../../ui.js';
 import { lembreteDeHoje, registroDoPasso } from './regras.js';
 import { ACAO_DOCUMENTOS, baseDaDocumentacao, rotaDosDocumentos } from './comum.js';
 
 /**
- * Os lembretes de hoje: [{ obra, doc, passo }]. Só de obra ativa (obra fechada é arquivo) e só para quem cuida da
- * documentação daquela obra (titular e consultor; para os outros papéis o lembrete seria só barulho).
+ * Os lembretes de hoje: [{ obra, doc, passo }]. Só de obra ativa e iniciada (obra fechada é arquivo; a estimativa ainda
+ * não começou) e só para quem cuida da documentação daquela obra (titular e consultor; para os outros papéis o
+ * lembrete seria só barulho).
  * @param {string|null} obraId uma obra só (Resumo) ou null para todas as obras da conta (tela inicial)
  */
 export async function lembretesDeHoje(obraId = null) {
@@ -25,7 +27,8 @@ export async function lembretesDeHoje(obraId = null) {
     const { minhas, trabalho } = await sessao.obrasDaConta();
     obras = [...minhas, ...trabalho.map((t) => t.obra)];
   }
-  obras = obras.filter((o) => o && o.situacao !== 'fechada');
+  // A estimativa fica de fora (js/nucleo/fase.js): a documentação é da obra iniciada.
+  obras = obras.filter((o) => o && o.situacao !== 'fechada' && !emEstimativa(o));
   if (!obras.length) return [];
   const base = await baseDaDocumentacao();
   const saida = [];

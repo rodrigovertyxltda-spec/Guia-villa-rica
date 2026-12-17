@@ -281,7 +281,11 @@ async function ligarNoResumo(tela, ainda, obraId) {
   if (!ainda() || !faixa.isConnected) return;
   garantirEstilo();
   const caixa = novaCaixa('obra-sem-estado');
-  faixa.after(caixa);
+  // Na tela Estimativa (js/telas/obra/estimativa.js) a pergunta tem lugar marcado, depois de "Iniciar a obra": dentro
+  // do cartão do preço, a lista de estados empurrava a planta, o 3D e o botão de iniciar para longe do preço.
+  const lugar = tela.querySelector('[data-lugar-da-pergunta-do-preco]');
+  if (lugar) lugar.append(caixa);
+  else faixa.after(caixa);
   const levarParaAObra = async () => {
     try {
       const lugar = await lugarDoPerfilAgora();

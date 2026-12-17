@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "observacao": "Banco de respostas do assistente de dúvidas (pedido do dono, 06/12/2026). Cada assunto tem uma chave estável, o título, a resposta curta do próprio app (funciona sem internet), as perguntas comuns com resposta curta e, quando houver, irPara: a chave de uma função de js/comandos.js ou de um destino abaixo. Regra do dono: o banco de dados e a métrica do app fazem as contas; o app e a IA explicam, não sugerem. Sem preço, sem número de custo, sem recomendar material, loja ou profissional.",
-  "campos": "assuntos[]: chave, titulo, resposta (2 a 4 frases), perguntas[] (3 a 5: pergunta, resposta, irPara?, depoisDaJuncao?), irPara?, lugares[] (onde fica o botão de dúvida: um lugar da calculadora 'calc-*' ou a chave de uma função de js/comandos.js), relacionados[] (outros assuntos), contexto[] (o que pode ir para a IA junto da dúvida: tipo, medidas, padrao, lazer), palavras[] (o jeito que a pessoa fala, sem acento), depoisDaJuncao? ({caminho, resposta?, perguntas?, irPara?}: o texto que vale quando o caminho novo estiver ligado), fases[]? (quando o assunto vira a \"Dica do dia\": comeco = obra em 0%, meio, fim). destinos: os lugares que não estão em js/comandos.js, cada um com o caminho que precisa estar ligado. caminhosLigados: os caminhos novos que já existem nesta cópia (a junção liga).",
+  "campos": "assuntos[]: chave, novidade? (o assunto só vale com esta novidade do app ligada: estimativaPrimeiro), titulo, resposta (2 a 4 frases), perguntas[] (3 a 5: pergunta, resposta, irPara?, depoisDaJuncao?), irPara?, lugares[] (onde fica o botão de dúvida: um lugar da calculadora 'calc-*' ou a chave de uma função de js/comandos.js), relacionados[] (outros assuntos), contexto[] (o que pode ir para a IA junto da dúvida: tipo, medidas, padrao, lazer), palavras[] (o jeito que a pessoa fala, sem acento), depoisDaJuncao? ({caminho, resposta?, perguntas?, irPara?}: o texto que vale quando o caminho novo estiver ligado), fases[]? (quando o assunto vira a \"Dica do dia\": comeco = obra em 0%, meio, fim). destinos: os lugares que não estão em js/comandos.js, cada um com o caminho que precisa estar ligado. caminhosLigados: os caminhos novos que já existem nesta cópia (a junção liga).",
   "caminhos": {
     "so-uma-area": "O caminho \"Só uma área\" da calculadora (ligado na junção do MVP, etapa B).",
     "medir": "A tela \"Medir pela foto\", rota medir (ligado na junção do MVP, etapa B)."
@@ -42,7 +42,7 @@
         },
         {
           "pergunta": "O app cria uma obra só da área de lazer?",
-          "resposta": "Cria. Depois de calcular, toque em \"Criar a obra e ver o orçamento\": a obra nasce só com o pedaço calculado. O app mostra antes se gasta Tijolos do app.",
+          "resposta": "Cria. Depois de calcular, toque no botão principal, embaixo do resultado: nasce só o pedaço calculado. O app mostra antes se gasta Tijolos do app.",
           "irPara": "calculadora"
         }
       ],
@@ -404,11 +404,11 @@
         },
         {
           "pergunta": "Posso mandar o resultado para alguém?",
-          "resposta": "Pode. Toque em \"Mandar no WhatsApp\": vai o resumo da conta, sem o seu nome nem o seu telefone."
+          "resposta": "Pode. Toque no botão de mandar, embaixo do resultado: vai o resumo da conta, sem o seu nome nem o seu telefone."
         },
         {
           "pergunta": "Calcular gasta Tijolos do app?",
-          "resposta": "Não. Calcular é de graça. Criar a obra com o orçamento completo pode gastar, e o app mostra antes."
+          "resposta": "Não. Calcular é de graça. Montar o orçamento completo pode gastar, e o app mostra antes."
         }
       ],
       "irPara": "calculadora",
@@ -746,7 +746,7 @@
     {
       "chave": "tijolos",
       "titulo": "Tijolos do app e plano",
-      "resposta": "Tijolos do app são os créditos do app. Algumas ações gastam Tijolos do app, como criar a obra com o orçamento completo, e o app mostra antes quanto vai usar. A conta nova ganha Tijolos do app grátis uma vez, no cadastro. O orçamento de obra nova sai sem gastar algumas vezes por ciclo; com plano, entram Tijolos do app a cada ciclo e mais ações não gastam.",
+      "resposta": "Tijolos do app são os créditos do app. Algumas ações gastam Tijolos do app, como montar o orçamento completo, e o app mostra antes quanto vai usar. A conta nova ganha Tijolos do app grátis uma vez, no cadastro. O orçamento de obra nova sai sem gastar algumas vezes por ciclo; com plano, entram Tijolos do app a cada ciclo e mais ações não gastam.",
       "perguntas": [
         {
           "pergunta": "Tijolo do app é o tijolo da obra?",
@@ -950,6 +950,127 @@
       "palavras": [
         "fechar a semana", "fechamento", "fechamento da semana", "fechar semana", "fechamento de sexta", "dia do fechamento",
         "relatorio da semana", "planilha da semana", "semana fechada", "o que falta"
+      ]
+    },
+    {
+      "chave": "planta-e-3d",
+      "novidade": "estimativaPrimeiro",
+      "titulo": "Planta e 3D",
+      "resposta": "A planta do app é um estudo e sai sem usar Tijolos do app. A casa em 3D usa Tijolos do app só na primeira vez em cada obra, e o botão mostra quantos antes de você tocar. Na Estimativa, toque em \"Ver a planta\" ou em \"Ver em 3D\".",
+      "perguntas": [
+        {
+          "pergunta": "Como eu faço a planta?",
+          "resposta": "Monte a estimativa da casa. Depois, na Estimativa, toque em \"Ver a planta\": o app desenha as opções e você escolhe uma.",
+          "irPara": "planta"
+        },
+        {
+          "pergunta": "Quanto custa ver em 3D?",
+          "resposta": "Usa Tijolos do app, só na primeira vez em cada obra. O botão mostra quantos, antes de você tocar. Abrir de novo não usa mais.",
+          "irPara": "planta-3d"
+        },
+        {
+          "pergunta": "A planta do app é projeto?",
+          "resposta": "Não. É um estudo, para ver como a casa pode ficar. O projeto é feito pelo profissional."
+        },
+        {
+          "pergunta": "Depois de iniciar a obra, onde fica a planta?",
+          "resposta": "No Resumo da obra, no cartão \"Planta e 3D\".",
+          "irPara": "planta"
+        }
+      ],
+      "irPara": "planta",
+      "lugares": [],
+      "relacionados": ["tijolos", "estimativa-e-iniciar"],
+      "contexto": [],
+      "palavras": [
+        "planta 3d", "3d", "ver em 3d", "planta", "plantas", "ver a planta", "fazer a planta", "como faco a planta", "quanto custa a planta", "quanto custa o 3d", "quanto custa a planta 3d", "casa em 3d", "planta da casa", "maquete"
+      ]
+    },
+    {
+      "chave": "estimativa-e-iniciar",
+      "novidade": "estimativaPrimeiro",
+      "titulo": "Estimativa e Iniciar a obra",
+      "resposta": "A estimativa mostra quanto a obra custa, a planta e a lista de material, tudo para estudo. Nela a obra ainda não começou: compras, equipe e fotos aparecem depois. Quando a obra começar, toque em \"Iniciar a obra\" e escolha o dia.",
+      "perguntas": [
+        {
+          "pergunta": "O que muda quando eu inicio a obra?",
+          "resposta": "A estimativa vira a obra em andamento. Aparecem as compras, a equipe, as fotos e os pagamentos. A planta e o orçamento continuam lá."
+        },
+        {
+          "pergunta": "Dá para mudar o dia do início depois?",
+          "resposta": "Dá. No Cronograma, toque em \"Mudar a data de início\". As datas das etapas são refeitas a partir do dia novo.",
+          "irPara": "cronograma"
+        },
+        {
+          "pergunta": "Iniciar a obra gasta Tijolos do app?",
+          "resposta": "Não. Iniciar a obra não gasta Tijolos do app."
+        },
+        {
+          "pergunta": "Como apago uma estimativa?",
+          "resposta": "Na Estimativa, toque no botão de apagar, no fim da tela. O app pergunta antes de apagar.",
+          "irPara": "resumo"
+        }
+      ],
+      "irPara": "resumo",
+      "lugares": [],
+      "relacionados": ["planta-e-3d", "mandar-para-o-cliente", "novo-orcamento"],
+      "contexto": [],
+      "palavras": [
+        "estimativa", "a estimativa", "iniciar a obra", "iniciar obra", "comecar a obra", "a obra comecou", "como inicio a obra", "apagar a estimativa", "apagar estimativa", "data de inicio", "mudar a data de inicio", "dia do inicio"
+      ]
+    },
+    {
+      "chave": "mandar-para-o-cliente",
+      "novidade": "estimativaPrimeiro",
+      "titulo": "Mandar para o cliente",
+      "resposta": "Na Estimativa, toque em \"Mandar para o cliente\" ou em \"Mandar a estimativa\". O app monta o texto com a obra, a área e a faixa da estimativa, e diz que é para estudo. Você escolhe por onde mandar ou copia o texto.",
+      "perguntas": [
+        {
+          "pergunta": "O texto leva o meu telefone?",
+          "resposta": "Não. Vai o resumo da estimativa, com o nome que você deu a ela."
+        },
+        {
+          "pergunta": "A pessoa precisa ter o app para ler?",
+          "resposta": "Não. Ela recebe um texto comum, por onde você mandar."
+        },
+        {
+          "pergunta": "O valor que vai é preço fechado?",
+          "resposta": "Não. É uma faixa, para estudo. O preço fechado é você quem combina."
+        }
+      ],
+      "irPara": "resumo",
+      "lugares": [],
+      "relacionados": ["estimativa-e-iniciar", "novo-orcamento"],
+      "contexto": [],
+      "palavras": [
+        "mandar para o cliente", "mandar pro cliente", "mando para o cliente", "mando pro cliente", "manda para o cliente", "mando a estimativa", "mando o orcamento", "mandar a estimativa", "mandar estimativa", "enviar para o cliente", "enviar a estimativa", "mandar o orcamento", "enviar o orcamento", "mandar orcamento", "compartilhar a estimativa"
+      ]
+    },
+    {
+      "chave": "novo-orcamento",
+      "novidade": "estimativaPrimeiro",
+      "titulo": "Novo orçamento",
+      "resposta": "Cada orçamento fica separado dos outros. No Início, toque em \"Novo orçamento\" ou em \"Fazer outra estimativa\": a calculadora abre limpa. Os que você já fez continuam guardados.",
+      "perguntas": [
+        {
+          "pergunta": "Onde ficam os orçamentos que já fiz?",
+          "resposta": "No Início, toque no botão de trocar, no cartão da estimativa. A lista mostra todos."
+        },
+        {
+          "pergunta": "Quantas estimativas eu posso fazer?",
+          "resposta": "Quantas quiser. Algumas saem sem gastar Tijolos do app; depois disso, o app mostra antes quanto vai usar."
+        },
+        {
+          "pergunta": "Posso dar um nome para cada orçamento?",
+          "resposta": "Pode. Na hora de montar, escreva o nome no campo do nome, como o nome do cliente."
+        }
+      ],
+      "irPara": "calculadora",
+      "lugares": [],
+      "relacionados": ["estimativa-e-iniciar", "mandar-para-o-cliente"],
+      "contexto": [],
+      "palavras": [
+        "novo orcamento", "outro orcamento", "outra estimativa", "nova estimativa", "fazer outra estimativa", "fazer outro orcamento", "orcamento para outro cliente", "meus orcamentos", "minhas estimativas"
       ]
     },
     {

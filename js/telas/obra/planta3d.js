@@ -48,12 +48,13 @@ import {
 import {
   html, cru, esc, botao, botaoIcone, cartao, nota, selo, linhaValor, vazio, tijolosComIcone, icone, data as dataNaTela,
 } from '../../ui.js';
-import { rotaDaObra } from './comum.js';
+import { rotaDaObra, rotuloDeVoltarParaAObra } from './comum.js';
 import { HORAS, NOMES_DAS_HORAS } from '../../nucleo/cena-webgl.js';
 import { lerEstilos } from '../../nucleo/estilos.js';
 import { criarMotor, motorDoAparelho } from '../../motor-3d.js';
 import { desenharTextura } from '../../texturas-3d.js';
 import * as obras from '../../obras.js';
+import { novidadeLigada } from '../../perfil.js';
 import { detalharCena } from '../../nucleo/detalhes-3d.js';
 import {
   CAMPO_PEDE, GRUPOS_DE_ACABAMENTO, NOMES_DOS_CAMPOS, OPCOES_DE_ACABAMENTO, acabamentosEfetivos, estiloComAcabamentos,
@@ -563,6 +564,30 @@ function pintarAmostras(raiz) {
   }
 }
 
+/**
+ * Estimativa primeiro (pedido do dono: "os caminhos têm que melhorar"): do 3D para a planta, sempre à vista. Sem opção
+ * escolhida, "Escolher a planta" (antes de pagar, "Escolher a planta primeiro"); com opção, "Trocar a planta". Só no
+ * tipo de obra em que o 3D usa a planta de cômodos.
+ */
+export const TEXTOS_DO_CAMINHO_DA_PLANTA = Object.freeze({
+  primeiro: 'Escolher a planta primeiro',
+  escolher: 'Escolher a planta',
+  trocar: 'Trocar a planta',
+  // Antes de pagar e sem planta escolhida (achado da conferência: a pessoa pagava e via uma caixa sem cômodos): o
+  // aviso à vista, "Escolher a planta primeiro" como botão principal e o 3D só das paredes como segunda opção.
+  semPlantaTitulo: 'Escolha a planta primeiro',
+  semPlanta: 'Sem a planta escolhida, o 3D mostra só as paredes de fora, sem os cômodos.',
+  verSemComodos: 'Ver sem os cômodos',
+  // Depois de pagar e sem planta escolhida: a frase sem link no meio (o botão "Escolher a planta" fica logo abaixo).
+  semPlantaNoVisor: 'Sem planta escolhida, a obra aparece como um retângulo pela área. Escolha a planta para ver os cômodos.',
+});
+
+function botaoParaAPlanta(obraId, qual, tipo = 'secundario') {
+  return html`<div class="planta3d-para-a-planta" data-obra3d-para-a-planta="${qual}">${botao({
+    rotulo: TEXTOS_DO_CAMINHO_DA_PLANTA[qual], href: `#${rotaDaObra(obraId, 'planta')}`, tipo, icone: 'compasso', largo: true,
+  })}</div>`;
+}
+
 function blocoDoVisor(e, entrada, obraId, motor = '2d') {
   const m = maqueteDo(e, entrada);
   const andares = nomesDosAndares(entrada, m);
@@ -573,11 +598,18 @@ function blocoDoVisor(e, entrada, obraId, motor = '2d') {
   const presentes = (m && m.camadasDaReceita) || [];
   const rotulo = m && m.rotuloDaCobertura;
   const comCobertura = camadas.includes('cobertura');
+  const paraAPlanta = novidadeLigada('estimativaPrimeiro') && usaPlanta(entrada.tipo) ? botaoParaAPlanta(obraId, opcao ? 'trocar' : 'escolher') : '';
   return cartao({
     titulo: opcao ? 'Planta 3D' : 'Obra em 3D',
     sub: nomeDoDesenho(entrada, m),
     conteudo: html`<div class="pilha-p">
-      ${!opcao && usaPlanta(entrada.tipo) ? html`<div data-obra3d-sem-planta>${nota({ tipo: 'info', texto: html`Sem planta escolhida, a obra aparece como um retângulo pela área. <a href="#${rotaDaObra(obraId, 'planta')}">Escolher uma opção de planta</a> mostra os cômodos.` })}</div>` : ''}
+      ${!opcao && usaPlanta(entrada.tipo) ? html`<div data-obra3d-sem-planta>${nota({
+    tipo: 'info',
+    texto: novidadeLigada('estimativaPrimeiro')
+      ? TEXTOS_DO_CAMINHO_DA_PLANTA.semPlantaNoVisor
+      : html`Sem planta escolhida, a obra aparece como um retângulo pela área. <a href="#${rotaDaObra(obraId, 'planta')}">Escolher uma opção de planta</a> mostra os cômodos.`,
+  })}</div>` : ''}
+      ${paraAPlanta}
       <div class="planta3d-palco" data-planta3d-palco data-motor-previsto="${motor}">
         <canvas class="planta3d-canvas" data-planta3d-canvas data-motor="2d" role="img" tabindex="0"
           aria-label="${textoDoCanvas(e, entrada, m)}"></canvas>
@@ -731,7 +763,7 @@ export async function renderPlanta3d(ctx, obraId) {
       icone: 'cubo',
       titulo: TEXTO_SEM_RECEITA,
       texto: 'O 3D sai do modelo do tipo de obra, e esta obra não tem um (foi montada serviço por serviço). Nada é cobrado.',
-      acoes: botao({ rotulo: 'Voltar para a obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'voltar' }),
+      acoes: botao({ rotulo: rotuloDeVoltarParaAObra(obra), href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'voltar' }),
     });
   } else if (!paga) {
     if (!gere) {
@@ -745,18 +777,29 @@ export async function renderPlanta3d(ctx, obraId) {
       corpo = cartao({ titulo: 'Planta 3D', conteudo: html`<p class="mudo">A obra está fechada: a planta 3D não é liberada agora.</p>` });
     } else {
       estado = 'a-pagar';
-      const rotulo = custo.custo > 0 ? `Ver em 3D · ${custo.custo} Tijolos do app` : 'Ver em 3D';
+      const doCusto = custo.custo > 0 ? ` · ${custo.custo} Tijolos do app` : '';
+      const rotulo = `Ver em 3D${doCusto}`;
+      const semPlanta = !escolhida && usaPlanta(tipo);
+      // Estimativa primeiro, sem planta escolhida: quem paga agora vê só as paredes de fora. O aviso fica à vista, o
+      // botão principal leva à planta e o 3D sem os cômodos vira a segunda opção (o mesmo data-acao, o mesmo custo).
+      const plantaAntes = semPlanta && novidadeLigada('estimativaPrimeiro');
+      let avisoSemPlanta = '';
+      if (plantaAntes) avisoSemPlanta = html`<div data-obra3d-sem-planta>${nota({ tipo: 'alerta', titulo: TEXTOS_DO_CAMINHO_DA_PLANTA.semPlantaTitulo, texto: TEXTOS_DO_CAMINHO_DA_PLANTA.semPlanta })}</div>`;
+      else if (semPlanta) avisoSemPlanta = html`<p class="mudo pequeno" data-obra3d-sem-planta>Sem planta escolhida, a obra aparece como um retângulo pela área. <a href="#${rotaDaObra(obraId, 'planta')}">Escolher uma opção de planta</a> mostra os cômodos.</p>`;
       corpo = cartao({
         titulo: 'Planta 3D',
         sub,
         conteudo: html`<div class="pilha-p">
           <p>A obra em maquete 3D: gire, aproxime, veja por cima, com e sem telhado, com a estrutura sugerida para estudo, e salve a imagem.</p>
-          ${!escolhida && usaPlanta(tipo) ? html`<p class="mudo pequeno" data-obra3d-sem-planta>Sem planta escolhida, a obra aparece como um retângulo pela área. <a href="#${rotaDaObra(obraId, 'planta')}">Escolher uma opção de planta</a> mostra os cômodos.</p>` : ''}
+          ${avisoSemPlanta}
           ${linhaValor('Custo', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
           ${custo.usoDoPlano ? linhaValor('No seu plano', custo.usoDoPlano.texto) : ''}
           <p class="mudo pequeno">Paga uma vez por obra: girar, trocar de opção, mudar as medidas e abrir de novo não cobram.</p>
           ${aguardandoTitular ? html`<div data-aguardando-titular>${nota({ tipo: 'alerta', texto: 'Aguardando o titular: a planta 3D abre quando ele tiver os Tijolos do app.' })}</div>` : ''}
-          ${botao({ rotulo, acao: 'ver-3d', icone: 'casa', largo: true })}
+          ${plantaAntes ? botaoParaAPlanta(obraId, 'primeiro', 'primario') : ''}
+          ${plantaAntes
+    ? botao({ rotulo: `${TEXTOS_DO_CAMINHO_DA_PLANTA.verSemComodos}${doCusto}`, acao: 'ver-3d', icone: 'casa', tipo: 'secundario', largo: true, dados: { 'sem-comodos': '' } })
+    : botao({ rotulo, acao: 'ver-3d', icone: 'casa', largo: true })}
         </div>`,
       });
     }

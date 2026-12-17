@@ -34,7 +34,8 @@ import * as dados from '../../dados.js';
 import * as sessao from '../../sessao.js';
 import { ROTULOS } from '../../nucleo/modelo.js';
 import { semChamadoDoSeuZe, entenderIntencao, atalhosDoTexto, falaDeVideo, perguntaDaMaoDeObra, pedeProfissional, pedeOQueOAppNaoFaz, TEXTO_DO_QUE_O_APP_NAO_FAZ, linhaQueEProfissao } from '../../nucleo/intencao.js';
-import { lerLazerDaFrase, falaDaAreaDeLazer } from '../../nucleo/calculadora.js';
+import { lerLazerDaFrase, falaDaAreaDeLazer, limparEntrada } from '../../nucleo/calculadora.js';
+import { emEstimativa, pedidoDaEstimativa, DEPOIS_DE_INICIAR } from '../../nucleo/fase.js';
 import { lerServicoDaFrase, servicoDaPerguntaDeCusto } from '../../nucleo/servico-da-frase.js';
 import { estiloPelaPalavra, rotaDoEstilo } from '../../nucleo/estilos.js';
 import { servicosDoModoLivre } from '../../nucleo/estimador.js';
@@ -53,7 +54,7 @@ import { parteLigada } from '../../instalacao.js';
 import { ligadaComOEspaco } from '../../servicos/comunidade/aparece.js';
 import { html, cru, botao, lista, nota, folha, aviso, escolherArquivo, icone, ligar, selo, etiqueta, ICONES } from '../../ui.js';
 import { botaoDoMicrofone, linhaDaVoz, botaoGrandeDoMicrofone, caminhoDaVoz, pararDeOuvir } from '../voz.js';
-import { novidadeLigada } from '../../perfil.js';
+import { novidadeLigada, nasceComoEstimativa } from '../../perfil.js';
 import { tremer } from '../../festa.js';
 import { pensandoEm, marcaLidoPelaIA, linhaDasRegras, linhaDePrivacidade, TEXTO_TENTAR } from '../ia-selo.js';
 import { lerPedidoEscrito, linhasDaIA } from '../compras/texto.js';
@@ -68,7 +69,7 @@ import { obraAtual, escolherObra } from './obra-atual.js';
 import { contextoDaObra, iconesDaObra } from './icones.js';
 import { guardarPendente } from './pendentes.js';
 import { temObraDeVerdade, pedirAoInicio, guardarIntencaoDeAnexar } from './pedido.js';
-import { EVENTO_DE_PREENCHER, abrirCalculadoraRecolhida } from './calculadora.js';
+import { EVENTO_DE_PREENCHER, abrirCalculadoraRecolhida, contaParaCliente, guardarEntrada } from './calculadora.js';
 import { contextoDosGrupos, destinoDaFuncao, gruposVisiveis } from '../grupo.js';
 import { rotaDoPapel } from '../../app.js';
 
@@ -112,6 +113,24 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   escrever: 'Escrever',
   anexar: 'Anexar foto ou arquivo',
   anexarTitulo: 'Anexar',
+  // Estimativa primeiro: os verbos da tela Estimativa pedidos na barra (as mesmas palavras dos botões da tela).
+  estimativa: 'Estimativa',
+  iniciar: 'Iniciar a obra',
+  subDeIniciar: 'O app pergunta o dia em que a obra começa.',
+  mandar: 'Mandar a estimativa',
+  mandarParaOCliente: 'Mandar para o cliente',
+  subDeMandar: 'Abre o texto pronto para mandar.',
+  apagar: 'Apagar esta estimativa',
+  apagarOrcamento: 'Apagar este orçamento',
+  subDeApagar: 'O app pergunta antes de apagar.',
+  novaEstimativa: 'Nova estimativa',
+  novoOrcamento: 'Novo orçamento',
+  subDaNova: 'A calculadora abre limpa.',
+  prazo: 'Prazo',
+  subDoPrazo: 'Em quanto tempo a obra fica pronta.',
+  soOTitular: 'Só quem fez a estimativa inicia ou apaga.',
+  perguntarAoSeuZe: 'Perguntar ao Seu Zé',
+  subDoSeuZe: 'O assistente do app tira a dúvida',
 });
 
 const ID_DO_CAMPO = 'barra-texto';
@@ -508,6 +527,16 @@ export async function entenderTexto(texto, o) {
       return;
     }
   }
+  // Estimativa primeiro (conferência, 12/2026): os verbos da tela Estimativa, com as mesmas palavras dos botões
+  // ("iniciar a obra", "mandar para o cliente", "apagar a estimativa", "novo orçamento") e o "prazo" da estimativa. Vem
+  // antes da leitura de obra, de pedido e do índice: sem isto, "iniciar a obra" virava "Nova obra".
+  if (o.barra && novidadeLigada('estimativaPrimeiro')) {
+    const daEstimativa = await respostaDaEstimativa(texto, c);
+    if (daEstimativa) {
+      mostrarBalao(o.barra, daEstimativa);
+      return;
+    }
+  }
   const itens = ctx ? (await lerDaObra(ctx.obraId, ['itens'])).itens : [];
   const hoje = tempo.diaLocal();
   const [catalogo, lazer] = await Promise.all([bases.materiaisOuNada(), bases.lazerOuNada()]);
@@ -676,6 +705,15 @@ export async function entenderTexto(texto, o) {
   // a frase pede, abre nele; sem assunto e sem obra nenhuma na conta, abre a lista de assuntos com a busca já feita.
   // "Escolha a obra antes" fica para o que grava numa obra.
   if (tipo === 'pergunta' && !ctx && await abrirOAssistente(texto, todas, o)) return;
+  // Estimativa primeiro: a obra ainda não começou. Pedido de material e compra feita são da obra iniciada (o recado do
+  // portão, sem oferecer o registro que depois é barrado); a pergunta vai para o assistente de dúvidas (a Consulta da
+  // obra também é da obra iniciada).
+  const naEstimativa = Boolean(ctx && ctx.obra && emEstimativa(ctx.obra));
+  if (naEstimativa && o.barra && (resultado.tipo === 'pedido' || resultado.tipo === 'compra')) {
+    mostrarBalao(o.barra, respostaDepoisDeIniciar(c));
+    return;
+  }
+  if (naEstimativa && tipo === 'pergunta' && await abrirOAssistente(texto, [], o)) return;
   // Na tela inicial, a obra nova vai para a calculadora (nada é gravado); sem calculadora, "Entendi assim".
   if (tipo === 'obra' && preencherCalculadora(resultado, o)) return;
   // Sem saber o que é: atalhos para as telas da obra de que o texto fala ("fechar a semana", "pagar o pedreiro"),
@@ -863,6 +901,75 @@ function obraSemPrevisto(comando, c) {
   return Boolean(def && rotaDoPapel(def, ctx.papel));
 }
 
+/** O mesmo contexto, com a obra atual como se já estivesse iniciada (para saber se a função é do papel da pessoa). */
+function comAObraIniciada(c) {
+  const d = c.daObra;
+  if (!d || !d.obra) return c;
+  return { ...c, daObra: { ...d, obra: { ...d.obra, fase: 'obra' } } };
+}
+
+/**
+ * Estimativa primeiro: o pedido é coisa de obra iniciada e a obra atual ainda é só estimativa. O mesmo recado do portão
+ * das rotas (js/app.js), com as duas saídas: ver a estimativa e, para o titular, o segundo passo ("Iniciar a obra", que
+ * abre a folha da data; nada é gravado sem o toque nela).
+ */
+function respostaDepoisDeIniciar(c, chave = '') {
+  const d = c && c.daObra;
+  const obra = d && d.obra ? d.obra : null;
+  const rota = obra ? `obra-${obra.id}` : null;
+  const opcoes = [];
+  if (rota) opcoes.push({ rotulo: DEPOIS_DE_INICIAR.verAEstimativa, rota, especial: null, passo: null });
+  if (rota && d.papel === 'titular' && !sessao.emVerComo()) opcoes.push({ rotulo: TEXTOS_DA_BARRA.iniciar, rota, especial: null, passo: { gerar: 'estimativa-iniciar' } });
+  return { tipo: 'depois-de-iniciar', chave, texto: DEPOIS_DE_INICIAR.titulo, sub: DEPOIS_DE_INICIAR.texto, obraNome: obra ? String(obra.nome || '') : '', selos: [], opcoes };
+}
+
+/**
+ * Os verbos da tela Estimativa pedidos na barra (js/nucleo/fase.js, pedidoDaEstimativa). A resposta é um balão com o
+ * botão que abre a tela Estimativa e toca o MESMO botão dela (a folha "Iniciar a obra", o texto de mandar, a pergunta
+ * de apagar): nada é gravado, mandado nem apagado sem o toque da pessoa na tela. "novo orçamento" abre a calculadora
+ * limpa. null quando o texto não é um desses pedidos, ou quando a obra atual não é estimativa.
+ */
+async function respostaDaEstimativa(texto, c) {
+  const pedido = pedidoDaEstimativa(texto);
+  if (!pedido) return null;
+  const paraCliente = await contaParaCliente();
+  if (pedido === 'nova') {
+    if (c.criaObra !== true || sessao.emVerComo()) return null;
+    return {
+      tipo: 'estimativa',
+      chave: 'estimativa-nova',
+      texto: `${TEXTOS_DA_BARRA.achei} ${paraCliente ? TEXTOS_DA_BARRA.novoOrcamento : TEXTOS_DA_BARRA.novaEstimativa}`,
+      sub: TEXTOS_DA_BARRA.subDaNova,
+      selos: [],
+      opcoes: [{ rotulo: 'Abrir a calculadora', rota: 'inicio', especial: 'calculadora-limpa', passo: null }],
+    };
+  }
+  const d = c.daObra;
+  const obra = d && d.obra ? d.obra : null;
+  if (!obra || !emEstimativa(obra)) return null;
+  const rota = `obra-${obra.id}`;
+  const obraNome = String(obra.nome || '');
+  const titular = d.papel === 'titular' && !sessao.emVerComo();
+  const resposta = (chave, nome, sub, opcoes) => ({ tipo: 'estimativa', chave, texto: `${TEXTOS_DA_BARRA.achei} ${nome}`, sub, obraNome, selos: [], opcoes });
+  const ver = { rotulo: DEPOIS_DE_INICIAR.verAEstimativa, rota, especial: null, passo: null };
+  if (pedido === 'prazo') {
+    const r = await resolverFuncao({ chave: 'equipe-prazo', acao: 'abrir' }, c);
+    if (!r || r.estado !== 'ok' || !r.rota) return null;
+    return resposta('estimativa-prazo', TEXTOS_DA_BARRA.prazo, TEXTOS_DA_BARRA.subDoPrazo, [{ rotulo: 'Abrir', rota: r.rota, especial: null, passo: null }]);
+  }
+  if (pedido === 'mandar') {
+    const nome = paraCliente ? TEXTOS_DA_BARRA.mandarParaOCliente : TEXTOS_DA_BARRA.mandar;
+    return resposta('estimativa-mandar', nome, TEXTOS_DA_BARRA.subDeMandar, [{ rotulo: 'Abrir', rota, especial: null, passo: { gerar: 'estimativa-mandar' } }]);
+  }
+  // Iniciar e apagar são do titular (os botões só aparecem para ele): os outros veem a estimativa.
+  if (!titular) return resposta(`estimativa-${pedido}`, TEXTOS_DA_BARRA.estimativa, TEXTOS_DA_BARRA.soOTitular, [ver]);
+  if (pedido === 'iniciar') {
+    return resposta('estimativa-iniciar', TEXTOS_DA_BARRA.iniciar, TEXTOS_DA_BARRA.subDeIniciar, [{ rotulo: TEXTOS_DA_BARRA.iniciar, rota, especial: null, passo: { gerar: 'estimativa-iniciar' } }]);
+  }
+  const nome = paraCliente ? TEXTOS_DA_BARRA.apagarOrcamento : TEXTOS_DA_BARRA.apagar;
+  return resposta('estimativa-apagar', nome, TEXTOS_DA_BARRA.subDeApagar, [{ rotulo: 'Abrir', rota, especial: null, passo: { gerar: 'estimativa-apagar' } }]);
+}
+
 function respostaNaoLiberada(chave) {
   return { tipo: 'nao-liberada', texto: NAO_LIBERADA, sub: '', selos: [], opcoes: [], chave };
 }
@@ -871,7 +978,8 @@ function respostaNaoLiberada(chave) {
  * Uma função achada (pelas regras ou pela IA) com o destino de agora: o que o botão faz e o rótulo dele.
  *   'sem-dados': a função é do papel, mas a obra não tem o que ela mostra (o previsto mês a mês); `opcao` leva ao
  *   cronograma.
- * @returns {Promise<{estado: 'ok'|'nao-liberada'|'sem-obra'|'sem-dados', chave: string, nome: string, rotulo?: string,
+ *   'depois-de-iniciar': a obra ainda é só estimativa e a função é da obra iniciada (js/nucleo/fase.js).
+ * @returns {Promise<{estado: 'ok'|'nao-liberada'|'sem-obra'|'sem-dados'|'depois-de-iniciar', chave: string, nome: string, rotulo?: string,
  *   rota?: string, especial?: string, passo?: object|null, obra?: object|null}|null>}
  */
 async function resolverFuncao(item, c) {
@@ -910,6 +1018,10 @@ async function resolverFuncao(item, c) {
       const opcao = cronograma && cronograma.destino.rota ? { rotulo: VER[cronograma.comando.chave] || `Abrir ${cronograma.comando.nome}`, rota: cronograma.destino.rota } : null;
       return { estado: 'sem-dados', chave: comando.chave, nome: comando.nome, obra, opcao };
     }
+    // Estimativa primeiro: a função é do papel, mas é da obra iniciada (o mesmo recado do portão das rotas).
+    if (!achado && usaObra && emEstimativa(obra) && destinoComAlternativa(comando.chave, comAObraIniciada(cc))) {
+      return { estado: 'depois-de-iniciar', chave: comando.chave, nome: comando.nome, obra };
+    }
     if (!achado) return { estado: 'nao-liberada', chave: comando.chave, nome: comando.nome };
     chave = achado.comando.chave;
     nome = achado.destino.nome || achado.comando.nome;
@@ -946,6 +1058,7 @@ async function respostaDeFuncoes(itens, c) {
   const botaoDe = (r, rotulo) => ({ rotulo, rota: r.rota || null, especial: r.especial || null, passo: r.passo || null });
   const extras = outras.map((r) => botaoDe(r, comandoDaChave(r.chave) && comandoDaChave(r.chave).tipo === 'grupo' ? `Grupo ${r.nome}` : r.nome));
   if (primeira.estado === 'sem-obra') return respostaSemObra(c);
+  if (primeira.estado === 'depois-de-iniciar') return respostaDepoisDeIniciar(await contextoComAObra(c, primeira.obra && primeira.obra.id), primeira.chave);
   if (primeira.estado === 'nao-liberada') return { ...respostaNaoLiberada(primeira.chave), opcoes: extras };
   if (primeira.estado === 'sem-dados') {
     return {
@@ -1029,6 +1142,8 @@ async function respostaDeNumero(chave, c, obraCitada = null) {
   const daObra = chave !== 'saldo';
   const cc = daObra ? await contextoComAObra(c, obraCitada && obraCitada.id) : c;
   if (daObra && !(cc.daObra && cc.daObra.obra)) return cc.atual ? respostaNaoLiberada(`numero:${chave}`) : respostaSemObra(c);
+  // Estimativa primeiro: gasto, andamento, presença e pedidos são da obra iniciada.
+  if (daObra && emEstimativa(cc.daObra.obra) && !numeroLiberado(chave, cc)) return respostaDepoisDeIniciar(cc, `numero:${chave}`);
   if (!numeroLiberado(chave, cc)) return respostaNaoLiberada(`numero:${chave}`);
   const obra = daObra ? cc.daObra.obra : null;
   const r = daObra
@@ -1162,7 +1277,13 @@ async function mostrarDicas(barra, rota = '') {
     // A tela inicial simples (sem obra de verdade; a de exemplo não conta): as dicas são as dela, que não pedem obra
     // (revisão 3, achado 8: as dicas combinam com a tela).
     if (rota === 'inicio' && c.criaObra && !temObraDeVerdade(c) && novidadeLigada('inicioSimples')) {
-      caixa.innerHTML = DICAS_SEM_OBRA.map((d) => html`<button class="chip zap-exemplo" type="button" data-acao="barra-dica-inicio" data-pedido="${d.pedido}">${d.texto}</button>`.toString()).join('');
+      // Com a estimativa primeiro, a dica de começar leva o nome do botão grande da tela ("Fazer a estimativa";
+      // para quem faz conta para cliente, "Novo orçamento").
+      const comEstimativa = novidadeLigada('estimativaPrimeiro') && await nasceComoEstimativa().catch(() => false);
+      const paraCliente = comEstimativa && await contaParaCliente().catch(() => false);
+      if (!caixa.isConnected) return;
+      const textoDaDica = (d) => (d.pedido === 'comecar' && comEstimativa ? (paraCliente ? 'Novo orçamento' : 'Fazer a estimativa') : d.texto);
+      caixa.innerHTML = DICAS_SEM_OBRA.map((d) => html`<button class="chip zap-exemplo" type="button" data-acao="barra-dica-inicio" data-pedido="${d.pedido}">${textoDaDica(d)}</button>`.toString()).join('');
       caixa.hidden = false;
       return;
     }
@@ -1373,6 +1494,14 @@ async function seguirOpcao(opcao, o) {
     else if (id) o.ir(location.hash.replace(/^#/, '') === 'inicio' ? 'inicio' : `obra-${id}`);
     return;
   }
+  // "novo orçamento" (estimativa primeiro): a calculadora limpa, na tela inicial, como o botão da tela Estimativa.
+  if (opcao.especial === 'calculadora-limpa') {
+    guardarEntrada(limparEntrada({}));
+    pedirAoInicio('quanto-custa');
+    depoisDeAbrir('inicio', () => focarCalculadora());
+    o.ir('inicio');
+    return;
+  }
   if (opcao.especial === 'calculadora') {
     if (location.hash.replace(/^#/, '') === 'inicio' && focarCalculadora()) return;
     depoisDeAbrir('inicio', () => focarCalculadora());
@@ -1434,7 +1563,10 @@ function notaDaLinha(l, ctx) {
 function abrirEntendi(resultado, { atual, todas, ctx, o, criaObra = true, funcoes = [] }) {
   const { tipo, texto } = resultado;
   const ir = o.ir;
-  const podePedir = Boolean(ctx && ctx.pode('pedirMaterial'));
+  // Estimativa primeiro: pedido de material e a Consulta da obra são da obra iniciada. Na estimativa, a folha não
+  // oferece o pedido e a pergunta vai para o assistente de dúvidas.
+  const naEstimativa = Boolean(ctx && ctx.obra && emEstimativa(ctx.obra));
+  const podePedir = Boolean(ctx && !naEstimativa && ctx.pode('pedirMaterial'));
   // A Consulta é de quem abre a obra inteira (o contador vê só a parte dele).
   const podePerguntar = Boolean(ctx && ctx.papel !== 'contador');
   const comIA = resultado.leitura === LEITURA.ia;
@@ -1503,7 +1635,9 @@ function abrirEntendi(resultado, { atual, todas, ctx, o, criaObra = true, funcoe
     ...funcoes.map((fn, i) => ({ titulo: fn.nome, sub: TEXTOS_DA_BARRA.talvez, icone: fn.icone, acao: 'escolha-funcao', dados: { funcao: String(i) } })),
     podePedir ? { titulo: 'Pedir material', sub: 'Vira um pedido para conferir', icone: 'carrinho', acao: 'escolha-pedir' } : null,
     criaObra ? { titulo: 'Criar obra', sub: 'O texto vira a frase da obra', icone: 'pa', acao: 'escolha-obra' } : null,
-    podePerguntar ? { titulo: 'Perguntar', sub: 'Procura na obra: projeto, guias e lista', icone: 'info', acao: 'escolha-perguntar' } : null,
+    podePerguntar ? (naEstimativa
+      ? { titulo: TEXTOS_DA_BARRA.perguntarAoSeuZe, sub: TEXTOS_DA_BARRA.subDoSeuZe, icone: 'seuZe', acao: 'escolha-perguntar' }
+      : { titulo: 'Perguntar', sub: 'Procura na obra: projeto, guias e lista', icone: 'info', acao: 'escolha-perguntar' }) : null,
     ...(resultado.atalhos || []).map((a) => ({ titulo: a.rotulo, sub: 'Abre a tela da obra', icone: a.icone, acao: 'ir-atalho', dados: { rota: a.rota } })),
   ].filter(Boolean))}
     </div>`;
@@ -1564,9 +1698,10 @@ function abrirEntendi(resultado, { atual, todas, ctx, o, criaObra = true, funcoe
         f.fechar(null);
         ir(rota);
       },
-      'ir-consulta': () => {
+      'ir-consulta': async () => {
         if (!ctx) return;
         f.fechar(null);
+        if (naEstimativa && await abrirOAssistente(texto, [], o)) return;
         perguntarNaConsulta(ctx.obraId, texto);
         ir(`obra-${ctx.obraId}-consulta`);
       },
@@ -1582,9 +1717,10 @@ function abrirEntendi(resultado, { atual, todas, ctx, o, criaObra = true, funcoe
         f.fechar(null);
         irParaObraNova({ ...resultado, entendidoDaIA: null }, ir);
       },
-      'escolha-perguntar': () => {
+      'escolha-perguntar': async () => {
         if (!ctx) return;
         f.fechar(null);
+        if (naEstimativa && await abrirOAssistente(texto, [], o)) return;
         perguntarNaConsulta(ctx.obraId, texto);
         ir(`obra-${ctx.obraId}-consulta`);
       },

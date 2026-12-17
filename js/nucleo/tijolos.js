@@ -827,7 +827,7 @@ export function confirmacaoDaFranquia(o) {
   const volta = ehDia(f.renovaEm) ? ` Volta em ${formatarDiaCurto(f.renovaEm)}.` : '';
   const uso = convidado ? `Esta ação usa ${tijolosDoApp(c)} do titular da obra. Quer continuar?` : `Esta ação vai usar ${c} dos seus ${tijolosDoApp(s)}.`;
   return {
-    titulo: 'Passou do uso justo deste ciclo',
+    titulo: tituloDasVezesSemCusto(vezes),
     texto: `${vezes === 1 ? 'A 1 vez' : `As ${vezes} vezes`} sem gastar de ${nome} deste ciclo já foram usadas.${volta} ${uso}`,
     sim: 'Usar',
     nao: 'Agora não',
@@ -1490,10 +1490,37 @@ export function textoDaRenovacao(renovaEm) {
  * "Os Tijolos do app do mês renovam em 05/01." (vazio sem o dia): na folha de falta, para quem ganha os grátis do mês
  * ou tem o plano que não acumula saber quando entram os próximos.
  */
-export function textoDaRenovacaoDoMes(dia, tabela = null) {
+export function textoDaRenovacaoDoMes(dia, tabela = null, o = {}) {
   if (!ehDia(dia)) return '';
-  // Modelo de 12/12/2026: só o plano dá Tijolos do app de novo (não há grátis todo mês).
-  return gratisSoNoCadastro(tabela) ? `Os próximos Tijolos do app do plano entram em ${formatarDiaCurto(dia)}.` : `Os Tijolos do app do mês renovam em ${formatarDiaCurto(dia)}.`;
+  // Modelo de 12/12/2026: só o plano dá Tijolos do app de novo (não há grátis todo mês). Quem não tem plano não lê
+  // promessa nenhuma: nada entra na conta dele nesse dia (o.semPlano).
+  if (gratisSoNoCadastro(tabela)) return o && o.semPlano ? '' : `Os próximos Tijolos do app do plano entram em ${formatarDiaCurto(dia)}.`;
+  return `Os Tijolos do app do mês renovam em ${formatarDiaCurto(dia)}.`;
+}
+
+/**
+ * A nota da conferência da estimativa para quem já usou as estimativas sem custo (a franquia da tabela) e agora paga em
+ * Tijolos do app: "Você já usou as 10 estimativas sem custo." e, no texto, quanto esta usa e o dia em que volta a ser
+ * sem custo. Não fala de plano nem de limite: vale para a conta sem plano.
+ * @param {{custo: number, semCusto?: {vezes: number, voltaEm: string|null}}} custo o que a porta respondeu (permissoes.js)
+ * @returns {{titulo: string, texto: string}}
+ */
+export function avisoDasEstimativasSemCusto(custo) {
+  const s = (custo && custo.semCusto) || {};
+  const vezes = inteiro(s.vezes);
+  const titulo = vezes > 1 ? `Você já usou as ${vezes} estimativas sem custo.` : 'Você já usou a estimativa sem custo.';
+  const volta = ehDia(s.voltaEm) ? ` Volta a ser sem custo em ${formatarDiaCurto(s.voltaEm)}.` : '';
+  return { titulo, texto: `Esta estimativa vai usar ${tijolosDoApp(custo && custo.custo)}.${volta} O app pergunta antes de usar.` };
+}
+
+/**
+ * "Você já usou as 10 vezes sem custo": o título de quem gastou as vezes sem custo da ação (a franquia da tabela) e
+ * agora paga em Tijolos do app. Palavras de quem usa o app, sem "uso justo" nem "ciclo".
+ */
+export function tituloDasVezesSemCusto(vezes) {
+  const n = inteiro(vezes);
+  if (n === 1) return 'Você já usou a vez sem custo';
+  return n > 1 ? `Você já usou as ${n} vezes sem custo` : 'Você já usou as vezes sem custo';
 }
 
 /**
@@ -1546,7 +1573,7 @@ export function folhaDeTrava(trava) {
     partes.push('Esta ação usa Tijolos do app do titular da obra e ficou guardada como "aguardando o titular".');
   } else if (limite && franquia) {
     // Passou do uso justo sem gastar (franquia da tabela) e o saldo não paga a ação.
-    titulo = 'Você passou do uso justo deste ciclo';
+    titulo = tituloDasVezesSemCusto(trava && trava.vezes);
     partes.push(ehDia(trava.renovaEm) ? `Volta em ${formatarDiaCurto(trava.renovaEm)}.` : '');
     partes.push(`Até lá, esta ação custa Tijolos do app. ${quantos}.`);
   } else if (limite) {
@@ -1557,7 +1584,7 @@ export function folhaDeTrava(trava) {
   } else {
     titulo = quantos;
     // Sem plano (ou no plano que não acumula): quando entram os próximos Tijolos do app do mês.
-    partes.push(textoDeFalta({ saldo: trava && trava.saldo }), textoDaRenovacaoDoMes(trava && trava.renovaDoMes, trava && trava.tabela));
+    partes.push(textoDeFalta({ saldo: trava && trava.saldo }), textoDaRenovacaoDoMes(trava && trava.renovaDoMes, trava && trava.tabela, { semPlano: !!(trava && trava.semPlano) }));
   }
   partes.push('O que já está registrado continua aberto para ver.');
   return {

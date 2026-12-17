@@ -26,7 +26,7 @@ import { entradaDoCaminho } from '../nucleo/calculadora.js';
 import { guardarObraAtual } from '../app.js';
 import { NOME } from '../marca.js';
 import { html, botao, selo, icone, logo, familiaDoIcone } from '../ui.js';
-import { carregarPerguntas, ligado, interruptor, avisar, garantirEstilo } from './pergunta-rapida.js';
+import { carregarPerguntas, ligado, interruptor, avisar, garantirEstilo, mudarPerfil } from './pergunta-rapida.js';
 
 /**
  * As chaves locais (sem o prefixo; dados.local grava 'goi-boas-vindas' e 'goi-boas-vindas-escolha'):
@@ -47,6 +47,20 @@ export const TEXTO_DOS_DADOS = 'Na primeira vez, o app baixa uns 10 MB para func
 const CHAVE_DA_CALCULADORA = 'calculadora';
 // A resposta "Só uma área" (dados/perguntas-iniciais.json): a calculadora abre no caminho dela.
 const ESCOLHA_SO_UMA_AREA = 'uma-area';
+
+// "A obra é pra quem?" (pedido do dono, 17/12/2026): a pergunta antes de "O que você quer fazer?", para o prestador
+// de serviço que faz orçamento para os outros não cair no caminho de quem vai construir. Não é obrigatória: quem não
+// responde segue como antes. A resposta vai para o perfil como a pergunta 'para-quem' (dados/perguntas-iniciais.json):
+// "Pra um cliente" deixa "Mandar para o cliente" e "Novo orçamento" na calculadora, e a pergunta "Quem é você na
+// obra?" aparece depois; "Pra mim" grava que a pessoa vai construir.
+export const PARA_QUEM = Object.freeze({
+  texto: 'A obra é pra quem?',
+  opcoes: Object.freeze([
+    Object.freeze({ id: 'minha-obra', rotulo: 'Pra mim', sub: 'Vou construir ou reformar', icone: 'tipoCasa' }),
+    Object.freeze({ id: 'cliente', rotulo: 'Pra um cliente', sub: 'Faço orçamento pra cliente', icone: 'enviar' }),
+  ]),
+  textoDoCliente: 'O que você vai orçar?',
+});
 
 const ID = /^[a-z0-9-]{1,40}$/;
 const idOuNada = (v) => (typeof v === 'string' && ID.test(v) ? v : null);
@@ -300,6 +314,23 @@ function destinoGuardado(rotaAtual) {
 // Esta aba já gravou a escolha (para a regra das duas abas: a primeira escolha gravada vale).
 let escolheuNestaAba = false;
 
+/** Grava a resposta de "A obra é pra quem?" no perfil da conta que entrou. Falhou: segue sem ela. */
+async function gravarParaQuem(paraQuem) {
+  if (!PARA_QUEM.opcoes.some((o) => o.id === paraQuem)) return;
+  try {
+    const perguntas = await carregarPerguntas();
+    if (!perguntas) return;
+    await mudarPerfil((p) => N.responder(p, 'para-quem', paraQuem, { agora: tempo.agora(), perguntas }).perfil);
+  } catch (erro) {
+    console.warn('A resposta de pra quem é a obra não foi gravada:', erro);
+  }
+}
+
+function opcaoParaQuem(op) {
+  return html`<button class="opcao bv-opcao bv-para-quem-opcao" type="button" data-acao="bv-para-quem" data-para-quem="${op.id}" aria-pressed="false">
+    ${azulejo(op.icone)}<span class="opcao-texto"><span>${op.rotulo}</span><small>${op.sub}</small></span></button>`;
+}
+
 let textosGuardados = null;
 
 /** dados/boas-vindas.json (as frases; o nome do app vem de js/marca.js). */
@@ -371,14 +402,19 @@ async function render(ctx) {
       ${linha ? html`<p class="bv-linha">${linha}</p>` : ''}
     </div>` : ''}
     ${entrada
-    ? html`<section class="bv-pergunta" aria-labelledby="bv-pergunta">
-      <h2 id="bv-pergunta">${entrada.texto}</h2>
+    ? html`<section class="bv-pergunta bv-para-quem" aria-labelledby="bv-para-quem" data-bv-para-quem>
+      <h2 id="bv-para-quem">${PARA_QUEM.texto}</h2>
+      <div class="bv-para-quem-opcoes">${PARA_QUEM.opcoes.map(opcaoParaQuem)}</div>
+    </section>
+    <section class="bv-pergunta" aria-labelledby="bv-pergunta">
+      <h2 id="bv-pergunta" data-bv-titulo>${entrada.texto}</h2>
       <ul class="bv-opcoes">${itens}</ul>
     </section>`
     : html`<section class="bv-pergunta">${botao({ rotulo: 'Começar', acao: 'bv-pular', tipo: 'primario', largo: true })}</section>`}
     <p class="mudo pequeno bv-dados" data-aviso-dos-dados>${TEXTO_DOS_DADOS}</p>
   </div>`);
 
+  let paraQuem = null;
   const escolher = async (escolha, detalhe) => {
     const agora = tempo.agora();
     if (!ctx.conta) {
@@ -407,16 +443,26 @@ async function render(ctx) {
         // Sem a conta agora (o banco recusou): segue como antes, pela tela de entrar, e a escolha continua guardada.
         console.warn('Não deu para criar a conta deste aparelho agora:', erro);
       }
+      if (paraQuem) await gravarParaQuem(paraQuem);
       ctx.ir('inicio');
       return;
     }
     // Com conta (a conta inicial, ou aberta de propósito por Meu perfil): vale na hora.
     gravarVista(agora);
+    if (paraQuem) await gravarParaQuem(paraQuem);
     const rota = await aplicarEscolha(ctx.conta, { escolha, detalhe });
     ctx.ir(rota);
   };
 
   ctx.acoes({
+    'bv-para-quem': (el) => {
+      paraQuem = el.dataset.paraQuem || null;
+      for (const b of ctx.raiz.querySelectorAll('[data-acao=bv-para-quem]')) b.setAttribute('aria-pressed', b === el ? 'true' : 'false');
+      const titulo = ctx.raiz.querySelector('[data-bv-titulo]');
+      if (titulo && entrada) titulo.textContent = paraQuem === 'cliente' ? PARA_QUEM.textoDoCliente : entrada.texto;
+      const lista = ctx.raiz.querySelector('#bv-pergunta');
+      if (lista && typeof lista.scrollIntoView === 'function') lista.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    },
     'bv-escolher': (el) => {
       for (const b of ctx.raiz.querySelectorAll('[data-acao=bv-escolher]')) b.setAttribute('aria-pressed', b === el ? 'true' : 'false');
       return escolher(el.dataset.escolha, el.dataset.detalhe || null);

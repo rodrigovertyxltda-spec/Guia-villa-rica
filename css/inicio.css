@@ -463,6 +463,32 @@
   line-height: 1.35;
 }
 .calc-botoes { display: flex; flex-direction: column; gap: var(--e2); }
+/* Estimativa primeiro: o bloco "Planta e 3D" do resultado (do preço à planta em dois toques) e a linha que diz o que a
+   estimativa completa traz, embaixo do botão dela. */
+.calc-planta-e-3d {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin-top: var(--e3);
+  padding-top: var(--e3);
+  border-top: 1px solid var(--linha);
+}
+.calc-planta-e-3d > p { margin: 0; }
+.calc-botoes > .calc-planta-e-3d { margin-top: var(--e1); padding-bottom: var(--e2); }
+.calc-planta-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texto);
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.calc-planta-titulo .ic { flex: none; width: 22px; height: 22px; }
+.calc-o-que-tem { margin: -4px 0 var(--e1); text-align: center; }
+/* Para o cliente: quanto custa montar a estimativa fica junto do botão dela (depois de mandar e da planta). */
+.calc-antes-de-criar { display: flex; flex-direction: column; gap: var(--e2); }
+.calc-antes-de-criar > p { margin: 0; }
 
 /* Casa e sobrado: a casa primeiro e o terreno embaixo (decisão do dono, 06/12/2026). O terreno começa fechado num
    link "Tenho as medidas do terreno" (conferência do Painel da obra: o Calcular e a grade cabem acima da barra). */
@@ -1814,6 +1840,8 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
 .painel-minimo .painel-nome { font-size: 19px; -webkit-line-clamp: 1; line-clamp: 1; }
 .painel-tipo { font-size: 13.5px; color: var(--texto-2); line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .painel-agora { font-size: 14px; font-weight: 650; color: var(--texto); line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* A linha da estimativa ("Estimativa pronta: preço, planta e prazo") quebra em vez de cortar: em 360 px, com o botão de trocar ao lado, ela não cabia. */
+.painel-agora[data-estimativa-pronta] { white-space: normal; }
 .painel-minimo .painel-selos { margin: 0 0 2px; }
 .painel-minimo .painel-fechada { padding: 0; font-size: 14px; }
 .painel-andamento { position: relative; flex: none; width: 64px; height: 64px; }

@@ -29,6 +29,9 @@ import * as permissoes from '../../permissoes.js';
 import * as sessao from '../../sessao.js';
 import * as ia from '../../servicos/ia.js';
 import { parteLigada } from '../../instalacao.js';
+import { novidadeLigada } from '../../perfil.js';
+import { temReceita } from '../../nucleo/obra-3d.js';
+import { emEstimativa } from '../../nucleo/fase.js';
 import { gastoJaFeito, acaoDaTabela, tijolosDoApp } from '../../nucleo/tijolos.js';
 import { projetoDaObra } from '../../nucleo/revisoes.js';
 import {
@@ -46,7 +49,7 @@ import {
 } from '../../ui.js';
 import { campoComVoz } from '../voz.js';
 import { marcaLidoPelaIA, linhaDePrivacidade, pensandoEm } from '../ia-selo.js';
-import { rotaDaObra } from './comum.js';
+import { rotaDaObra, rotuloDeVoltarParaAObra } from './comum.js';
 import { textoDoProjetoDaObra } from '../revisoes/projeto.js';
 import { nomesDasPessoasDaObra } from '../compras/pedidos.js';
 import { linkDosTermos } from '../termos.js';
@@ -76,6 +79,8 @@ export const TEXTOS_DA_PLANTA = Object.freeze({
   oQueTem: 'A planta completa tem paredes, portas com a abertura, janelas, cotas em metros, quadro de áreas e os arquivos em PDF, DXF e PNG.',
   aguardando: 'Aguardando o titular: a planta completa abre quando ele tiver os Tijolos do app.',
   nadaEntendido: 'Não achei no texto nada sobre a planta. Toque nas escolhas abaixo.',
+  // Estimativa primeiro: o caminho da opção escolhida para o 3D (o botão [data-planta-ver-3d] do cartão da opção).
+  verEm3d: 'Ver em 3D',
 });
 
 /** As preferências que viram botão (as chaves de gerarPlantas). */
@@ -825,6 +830,42 @@ function miniaturas(opcao, tema, fogos) {
   </figure>`)}</div>`;
 }
 
+/**
+ * A miniatura do estudo para a tela Estimativa (js/telas/obra/estimativa.js): o primeiro andar da opção escolhida (com
+ * os nomes de agora, como na tela da planta) ou, sem escolha, da primeira opção do estudo. Regra pura e de graça: nada
+ * é gravado nem gasto. Devolve null quando o tipo não tem planta, faltam as medidas ou o app não conseguiu desenhar
+ * (a tela mostra o cartão sem a miniatura); nunca lança.
+ * @param {object} obra
+ * @param {object|null} modelo o modelo do tipo (bases.modelo)
+ * @param {object[]} [locais]
+ * @param {'claro'|'escuro'} [tema] o tema do desenho (sem ele, o da tela)
+ * @returns {{opcao: object, escolhida: boolean, andares: number, desenho: import('../../ui.js').Trecho}|null}
+ */
+export function miniaturaDoEstudo(obra, modelo, locais, tema) {
+  try {
+    if (!obra || !plantaSeAplica(tipoDaObra(obra)).aplica) return null;
+    const entrada = entradaParaPlanta(obra, modelo, locais);
+    if (!temMedidas(entrada)) return null;
+    const guardada = obra.planta && obra.planta.opcao && Array.isArray(obra.planta.opcao.pavimentos) ? obra.planta : null;
+    const mudaram = Boolean(guardada && guardada.assinatura && guardada.assinatura !== assinaturaDaEntrada(entrada));
+    let opcao = null;
+    if (guardada && !mudaram) {
+      const deNovo = gerar(entrada, guardada.preferencias).opcoes.find((x) => x.id === guardada.opcao.id);
+      opcao = deNovo && assinaturaDaOpcao(deNovo) === guardada.opcao.assinatura ? deNovo : guardada.opcao;
+    }
+    const escolhida = Boolean(opcao);
+    if (!opcao) opcao = gerar(entrada, obra.planta && obra.planta.preferencias).opcoes[0] || null;
+    if (!opcao || !(opcao.pavimentos || []).length) return null;
+    const fogos = fogosDaObra(tipoDaObra(obra), obra.parametros);
+    const desenho = html`<figure class="planta-miniatura" data-miniatura-do-estudo="${opcao.id}">${cru(svgDaPlanta(opcao, {
+      nivel: 'estudo', pavimento: 0, tema: tema === 'claro' || tema === 'escuro' ? tema : temaDaTela(), fogos,
+    }))}</figure>`;
+    return { opcao, escolhida, andares: opcao.pavimentos.length, desenho };
+  } catch {
+    return null;
+  }
+}
+
 function cartaoDaOpcao(opcao, o) {
   const q = opcao.quadroDeAreas || {};
   const escolhida = o.escolhida === opcao.assinatura;
@@ -838,6 +879,7 @@ function cartaoDaOpcao(opcao, o) {
     <p class="pequeno" data-area-da-opcao>Área construída: <strong>${textoDaArea(q.areaConstruida)}</strong> · útil ${textoDaArea(q.areaUtil)}</p>
     ${(opcao.avisos || []).length ? html`<ul class="planta-avisos pequeno mudo" data-avisos-da-opcao>${opcao.avisos.map((a) => html`<li>${a}</li>`)}</ul>` : ''}
     ${o.podeEscolher && !escolhida ? botao({ rotulo: 'Usar esta', acao: 'planta-usar', tipo: 'secundario', icone: 'certo', largo: true, dados: { escolher: opcao.id } }) : ''}
+    ${escolhida && o.ver3d ? botao({ rotulo: TEXTOS_DA_PLANTA.verEm3d, href: `#${rotaDaObra(o.obraId, 'planta-3d')}`, tipo: 'secundario', icone: 'cubo', largo: true, dados: { 'planta-ver-3d': opcao.id } }) : ''}
   </article>`;
 }
 
@@ -1092,7 +1134,7 @@ function telaSemPlanta(ctx, obraId, texto) {
     icone: 'compasso',
     titulo: 'Planta',
     texto,
-    acoes: botao({ rotulo: 'Voltar para a obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'voltar' }),
+    acoes: botao({ rotulo: rotuloDeVoltarParaAObra(ctx.obra), href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'voltar' }),
   })}</div>`);
 }
 
@@ -1105,7 +1147,7 @@ function telaSemMedidas(ctx, obraId, podeMudar) {
       texto: TEXTOS_DA_PLANTA.semMedidas,
       acoes: podeMudar
         ? botao({ rotulo: 'Informar as medidas', acao: 'planta-medidas', icone: 'lapis' })
-        : botao({ rotulo: 'Voltar para a obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'voltar' }),
+        : botao({ rotulo: rotuloDeVoltarParaAObra(ctx.obra), href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'voltar' }),
     })}
     ${podeMudar ? html`<form class="cartao pilha-p planta-medidas" data-acao="planta-guardar-medidas" data-planta-form-medidas hidden>
       <p class="forte">Medidas da construção</p>
@@ -1183,7 +1225,10 @@ export async function renderPlanta(ctx, obraId) {
   if (escolhida && estado.andar >= escolhida.pavimentos.length) estado.andar = 0;
 
   const opcoesDeAgora = () => gerar(entrada, estado.preferencias);
-  const oDasOpcoes = () => ({ obraId, tema, fogos, podeEscolher: podeMudar, escolhida: guardada && !mudaram ? guardada.opcao.assinatura : null });
+  // Estimativa primeiro (pedido do dono: "os caminhos têm que melhorar"): a opção escolhida leva direto ao 3D, sem
+  // passar pela planta completa. Só com o 3D ligado nesta instalação e no tipo de obra que tem 3D.
+  const ver3d = novidadeLigada('estimativaPrimeiro') && parteLigada('planta3d') && temReceita(tipoDaObra(obra));
+  const oDasOpcoes = () => ({ obraId, tema, fogos, podeEscolher: podeMudar, escolhida: guardada && !mudaram ? guardada.opcao.assinatura : null, ver3d });
 
   const estudo = html`<div class="pilha-p" data-planta-estudo>
     ${mudaram ? html`<div data-medidas-mudaram>${nota({ tipo: 'alerta', texto: TEXTOS_DA_PLANTA.medidasMudaram })}</div>` : ''}
@@ -1319,7 +1364,7 @@ export async function renderPlanta(ctx, obraId) {
       }));
       await sessao.registrar(obraId, `escolheu a opção ${r.id} da planta (${r.nome})`, `obras/${obraId}`);
       estado.andar = 0;
-      aviso(`Opção ${r.id} guardada na obra.`, { tipo: 'ok' });
+      aviso(`Opção ${r.id} guardada na ${emEstimativa(obra) ? 'estimativa' : 'obra'}.`, { tipo: 'ok' });
     },
     'planta-liberar': async () => {
       if (!escolhida) return;

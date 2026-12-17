@@ -23,6 +23,7 @@ import { ajustarQuantidade, informarPreco } from './acoes.js';
 import { parteLigada } from '../../instalacao.js';
 import { cartaoDosDadosTecnicos } from './dados-tecnicos.js';
 import { figuraDoMaterial } from '../../figura-do-material.js';
+import { emEstimativa } from '../../nucleo/fase.js';
 
 /** Linhas desenhadas de cada vez (no grupo da etapa e no resultado de busca). */
 export const LINHAS_POR_VEZ = 40;
@@ -56,9 +57,12 @@ function linhaDoItem(item, ctxLinha) {
   return { figura: figuraDoMaterial(item), titulo: item.descricao || item.codigo || 'Item sem nome', sub: partes.filter(Boolean).join(' · '), lado, selos, href: destino ? `#${destino}` : undefined, dados: { item: item.id } };
 }
 
-/** Pedir material sai da lista e do item (área de compras): só para quem pode pedir, com a obra aberta. */
+/**
+ * Pedir material sai da lista e do item (área de compras): só para quem pode pedir, com a obra aberta.
+ * Na estimativa não aparece: pedir e comprar são da obra que já começou.
+ */
 function podePedir(ctx) {
-  return ctx.pode('pedirMaterial') && ctx.obra.situacao !== 'fechada';
+  return ctx.pode('pedirMaterial') && ctx.obra.situacao !== 'fechada' && !emEstimativa(ctx.obra);
 }
 
 /** Prancha que desenha o item: o código do detalhe da peça (ref) e os códigos de prancha citados na observação. */
@@ -202,7 +206,7 @@ export async function renderLista(ctx, obraId) {
       <p class="mudo" data-contagem-da-lista>${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${itens.length - confirmados} estimados · ${confirmados} confirmados</p>
       ${obra.pacote === true ? '' : html`<p class="mudo pequeno">Quantidades estimadas. ${seloReferencia()}</p>`}
     </header>
-    ${parteLigada('loja') ? botao({ rotulo: 'Comprar esta lista', href: `#loja-lista-${obraId}-lista`, icone: 'sacolaDeCompras', tipo: 'texto', dados: { 'comprar-esta-lista': 'lista' } }) : ''}
+    ${parteLigada('loja') && !emEstimativa(obra) ? botao({ rotulo: 'Comprar esta lista', href: `#loja-lista-${obraId}-lista`, icone: 'sacolaDeCompras', tipo: 'texto', dados: { 'comprar-esta-lista': 'lista' } }) : ''}
     <div data-area-dos-filtros>${filtros()}</div>
     <div class="pilha" data-resultado aria-live="polite" data-local="${f.local}" data-etapa="${f.etapa}" data-origem="${f.origem}" data-busca="${f.busca}">${resultado()}</div>
     ${podePedir(ctx) ? acaoPrincipal(botao({ rotulo: 'Pedir material', href: `#${rotaDaObra(obraId, 'pedir')}`, icone: 'carrinho', largo: true, dados: { 'pedir-material': 'lista' } })) : ''}`);

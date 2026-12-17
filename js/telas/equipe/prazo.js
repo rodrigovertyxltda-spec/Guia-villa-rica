@@ -13,6 +13,7 @@ import {
   trabalhoDaObra, prazoComEquipe, equipeParaPrazo, equipeTipica, equipeDaFolha, custoPelasDiarias, nomeDaFuncao,
   FUNCOES, DIAS_UTEIS_POR_MES, LIMITE_DE_PESSOAS, LIMITE_DE_MESES, DIAS_MINIMOS_POR_PESSOA,
 } from '../../nucleo/equipe-prazo.js';
+import { emEstimativa, prazoDaEstimativa } from '../../nucleo/fase.js';
 import { lerEquipe, rotaDaEquipe } from './comum.js';
 
 /** Rota da tela "Equipe e prazo" de uma obra. */
@@ -38,6 +39,10 @@ const dias = (n) => `${numero(n, 0)} ${n === 1 ? 'dia' : 'dias'}`;
 const diasDeServico = (n) => `${numero(n, n % 1 ? 1 : 0)} ${n === 1 ? 'dia' : 'dias'} de serviço`;
 const listaDePessoas = (pessoas) => Object.entries(pessoas).map(([f, n]) => nomeDaFuncao(f, n)).join(', ');
 
+// Enquanto a obra é só estimativa, ela não tem dia de começar (quem diz é "Iniciar a obra"): o mês a mês sai como
+// "Mês 1, Mês 2", sem o mês do calendário, que ficaria velho com a estimativa guardada.
+const inicioDaConta = (obra) => (emEstimativa(obra) ? undefined : obra.inicioPrevisto);
+
 /**
  * O resumo curto da obra com a equipe típica, para o cartão do Resumo: { meses, picoTotal } ou null (obra sem etapa
  * com composição). Não grava nada.
@@ -47,7 +52,7 @@ export async function resumoDaEquipeEPrazo(obra, etapas) {
   if (!composicoes) return null;
   const trabalho = trabalhoDaObra(etapas, composicoes);
   if (!trabalho.etapas.length) return null;
-  const r = prazoComEquipe(trabalho, {}, { inicio: obra.inicioPrevisto });
+  const r = prazoComEquipe(trabalho, {}, { inicio: inicioDaConta(obra) });
   return r.ok ? { meses: r.meses, totalDias: r.totalDias, picoTotal: r.picoTotal, funcoes: r.funcoes } : null;
 }
 
@@ -107,15 +112,20 @@ function formularioDoPrazo(trabalho, equipe, origem, escolha) {
   </form>`;
 }
 
-function formularioDaEquipe(sugestao, escolha) {
+function formularioDaEquipe(sugestao, escolha, naEstimativa = false) {
+  // Na estimativa o prazo sai em meses inteiros, como na tela Estimativa e no texto mandado ("cerca de 6 meses").
+  const tipico = naEstimativa ? (prazoDaEstimativa(sugestao) || `cerca de ${meses(sugestao)}`) : `cerca de ${meses(sugestao)}`;
+  const sugerido = naEstimativa ? Math.max(1, Math.round(sugestao)) : sugestao;
   return html`<form class="pilha" data-acao="calcular" data-form-equipe novalidate>
-    ${campo({ rotulo: 'Quero terminar em quantos meses', nome: 'meses', tipo: 'number', modo: 'decimal', valor: escolha.meses ?? sugestao, dica: `Com a equipe típica, a obra leva cerca de ${meses(sugestao)}.` })}
+    ${campo({ rotulo: 'Quero terminar em quantos meses', nome: 'meses', tipo: 'number', modo: 'decimal', valor: escolha.meses ?? sugerido, dica: `Com a equipe típica, a obra leva ${tipico}.` })}
     ${campo({ rotulo: 'Dias de trabalho no mês', nome: 'diasUteis', tipo: 'number', modo: 'numeric', valor: escolha.diasUteis, dica: 'Sem contar domingos e folgas. O comum é 22.' })}
     ${botao({ rotulo: 'Calcular a equipe', envia: true, icone: 'ampulheta', largo: true })}
   </form>`;
 }
 
-function cartaoDoResultado(r, escolha) {
+function cartaoDoResultado(r, escolha, naEstimativa = false) {
+  // Na estimativa: o mesmo número inteiro de meses da tela Estimativa e do texto mandado (nada de "5,6 meses").
+  const emMeses = (n) => (naEstimativa ? (prazoDaEstimativa(n).replace(/^cerca de /, '') || meses(n)) : meses(n));
   if (!r.ok && r.motivo === 'falta-gente') {
     return html`<div data-resultado="falta-gente">${nota({
       tipo: 'alerta',
@@ -128,7 +138,7 @@ function cartaoDoResultado(r, escolha) {
       destaque: true,
       titulo: 'A obra termina em',
       conteudo: html`
-        <p class="numero-grande" data-prazo>cerca de ${meses(r.meses)}</p>
+        <p class="numero-grande" data-prazo>cerca de ${emMeses(r.meses)}</p>
         <p class="mudo">${dias(r.totalDias)} de trabalho, contando ${r.diasUteisPorMes} por mês.</p>
         ${r.presumidas.length ? html`<p class="mudo pequeno" data-presumidas>Para ${r.presumidas.map((f) => nomeDaFuncao(f).toLocaleLowerCase('pt-BR')).join(', ')}, a conta usou a equipe típica de cada etapa.</p>` : ''}
         ${r.sobram.length ? html`<div data-sobram>${nota({ tipo: 'info', texto: `Gente a mais não encurta a obra: ${r.sobram.map((f) => nomeDaFuncao(f, 2).toLocaleLowerCase('pt-BR')).join(', ')} além do que a obra pede ficam sem serviço. Cada pessoa precisa de pelo menos ${DIAS_MINIMOS_POR_PESSOA} dias de serviço na etapa.` })}</div>` : ''}`,
@@ -139,10 +149,10 @@ function cartaoDoResultado(r, escolha) {
     destaque: true,
     titulo: curto ? `Em ${meses(r.mesesPedidos)} não dá` : `Para terminar em ${meses(r.mesesPedidos)}`,
     conteudo: html`
-      ${curto ? html`<p data-prazo-minimo>O mais rápido é cerca de <strong>${meses(r.minimoMeses)}</strong>: gente a mais não adianta, porque cada pessoa precisa de pelo menos ${DIAS_MINIMOS_POR_PESSOA} dias de serviço na etapa e uma etapa só começa quando a anterior acaba.</p>` : ''}
+      ${curto ? html`<p data-prazo-minimo>O mais rápido é cerca de <strong>${emMeses(r.minimoMeses)}</strong>: gente a mais não adianta, porque cada pessoa precisa de pelo menos ${DIAS_MINIMOS_POR_PESSOA} dias de serviço na etapa e uma etapa só começa quando a anterior acaba.</p>` : ''}
       <p class="mudo">${curto ? 'Com o máximo de gente que adianta' : 'Precisa de, no máximo ao mesmo tempo'}:</p>
       <ul class="equipe-prazo-pico" data-pico>${r.funcoes.filter((f) => f.pico > 0).map((f) => html`<li data-funcao="${f.funcao}" data-pessoas="${f.pico}"><strong>${f.pico}</strong> ${(f.pico === 1 ? FUNCOES[f.funcao]?.nome : FUNCOES[f.funcao]?.plural || f.funcao).toLocaleLowerCase('pt-BR')}</li>`)}</ul>
-      <p class="mudo pequeno">Fica pronta em ${dias(r.totalDias)} de trabalho (${meses(r.meses)}), contando ${r.diasUteisPorMes} por mês.</p>`,
+      <p class="mudo pequeno">Fica pronta em ${dias(r.totalDias)} de trabalho (${naEstimativa ? 'cerca de ' : ''}${emMeses(r.meses)}), contando ${r.diasUteisPorMes} por mês.</p>`,
   })}</div>`;
 }
 
@@ -208,7 +218,7 @@ async function renderEquipeEPrazo(ctx, obraId) {
       icone: 'ampulheta',
       titulo: trabalho.concluidas ? 'O que a conta usa já está pronto' : 'Ainda não dá para calcular a equipe',
       texto: trabalho.concluidas ? 'As etapas com serviço do app estão concluídas.' : 'A conta usa as etapas da obra com o serviço e a medida. Esta obra ainda não tem.',
-      acoes: botao({ rotulo: 'Voltar para a obra', href: `#obra-${obraId}`, tipo: 'secundario', icone: 'placaDeObra' }),
+      acoes: botao({ rotulo: emEstimativa(obra) ? 'Voltar para a estimativa' : 'Voltar para a obra', href: `#obra-${obraId}`, tipo: 'secundario', icone: 'placaDeObra' }),
     }));
     return;
   }
@@ -229,7 +239,9 @@ async function renderEquipeEPrazo(ctx, obraId) {
   let origem = 'Comece pela equipe típica da obra e troque pelo que você tem.';
   if (escolha.equipe) origem = 'A equipe que você informou. Troque e calcule de novo.';
   else if (temFolha) origem = 'Veio da equipe cadastrada na obra (o resto, da equipe típica). Troque e calcule de novo.';
-  const o = { diasUteisPorMes: escolha.diasUteis, inicio: obra.inicioPrevisto };
+  const o = { diasUteisPorMes: escolha.diasUteis, inicio: inicioDaConta(obra) };
+  // Na estimativa não há equipe cadastrada nem cronograma (são da obra iniciada): os dois caminhos só aparecem depois.
+  const naEstimativa = emEstimativa(obra);
   const sugestao = prazoComEquipe(trabalho, tipica, o);
   const mesesSugeridos = sugestao.ok ? sugestao.meses : 1;
   const r = escolha.modo === 'equipe'
@@ -237,28 +249,42 @@ async function renderEquipeEPrazo(ctx, obraId) {
     : prazoComEquipe(trabalho, equipe, o);
   const diarias = daFolha && ctx.pode('verFolha') && ctx.pode('verPrecos') ? daFolha.diarias : null;
   const temResultado = r.ok || r.motivo === 'prazo-curto';
+  const asAbas = abas({ itens: [{ id: 'prazo', rotulo: 'Tenho esta equipe' }, { id: 'equipe', rotulo: 'Quero terminar em' }], ativa: escolha.modo, acao: 'modo' });
+  const oFormulario = escolha.modo === 'equipe' ? formularioDaEquipe(mesesSugeridos, escolha, naEstimativa) : formularioDoPrazo(trabalho, equipe, origem, escolha);
+  // Na estimativa a tela é o "Prazo": a resposta (em quanto tempo a obra termina) vem primeiro, e a conta da equipe
+  // fica recolhida em "Mudar a equipe ou o prazo". Aberta quando a pessoa já mexeu nela, ou quando falta gente.
+  if (naEstimativa) ctx.titulo(TEXTOS_DO_PRAZO_DA_ESTIMATIVA.titulo);
+  const jaMexeu = Boolean(escolha.equipe) || escolha.meses !== null || escolha.modo !== 'prazo' || Boolean(escolha.daBarra) || escolha.diasUteis !== DIAS_UTEIS_POR_MES;
 
   ctx.mostrar(html`<div class="pilha equipe-prazo" data-equipe-prazo data-modo="${escolha.modo}">
-    ${explica('Quanta gente de cada função a obra pede e em quanto tempo ela termina.')}
+    ${naEstimativa ? '' : explica('Quanta gente de cada função a obra pede e em quanto tempo ela termina.')}
     ${escolha.daBarra ? html`<p class="mudo pequeno" data-da-barra>Da sua pergunta na barra.</p>` : ''}
-    ${abas({ itens: [{ id: 'prazo', rotulo: 'Tenho esta equipe' }, { id: 'equipe', rotulo: 'Quero terminar em' }], ativa: escolha.modo, acao: 'modo' })}
-    ${escolha.modo === 'equipe' ? formularioDaEquipe(mesesSugeridos, escolha) : formularioDoPrazo(trabalho, equipe, origem, escolha)}
-    ${cartaoDoResultado(r, escolha)}
+    ${naEstimativa
+    ? html`${cartaoDoResultado(r, escolha, true)}
+      <details class="recolhe" data-mudar-a-equipe${jaMexeu || !temResultado ? html` open` : ''}><summary>${TEXTOS_DO_PRAZO_DA_ESTIMATIVA.mudar}</summary><div class="recolhe-corpo pilha">
+        ${asAbas}
+        ${oFormulario}
+      </div></details>`
+    : html`${asAbas}
+    ${oFormulario}
+    ${cartaoDoResultado(r, escolha)}`}
     ${temResultado ? html`${secaoDasFuncoes(r)}${secaoDosMeses(r)}${secaoDasEtapas(r)}` : ''}
     ${temResultado && diarias ? cartaoDoCusto(r, diarias) : ''}
     ${trabalho.semConta.length ? html`<p class="mudo pequeno" data-sem-conta>Fora da conta (sem serviço do app): ${trabalho.semConta.slice(0, 6).join(', ')}${trabalho.semConta.length > 6 ? '…' : ''}.</p>` : ''}
     ${trabalho.concluidas ? html`<p class="mudo pequeno" data-concluidas>As etapas concluídas ficaram de fora; as em andamento entram pelo que falta.</p>` : ''}
-    <div class="acoes">
+    ${naEstimativa
+    ? html`<div class="acoes" data-volta-para-a-estimativa>${botao({ rotulo: 'Voltar para a estimativa', href: `#obra-${obraId}`, icone: 'calculadora', tipo: 'secundario', largo: true })}</div>`
+    : html`<div class="acoes">
       ${comEquipe ? botao({ rotulo: temFolha ? 'Abrir a equipe da obra' : 'Cadastrar a equipe da obra', href: `#${rotaDaEquipe(obraId)}`, icone: 'turma', tipo: 'secundario', largo: true, dados: { caminho: 'equipe' } }) : ''}
       ${botao({ rotulo: 'Ver o cronograma', href: `#obra-${obraId}-cronograma`, icone: 'gantt', tipo: 'texto', largo: true })}
-    </div>
+    </div>`}
     ${nota({ tipo: 'info', texto: 'Conta de referência, com o rendimento comum de cada serviço. Confira com quem vai tocar a obra: chuva, entrega de material e o jeito de cada equipe mudam o prazo.' })}
     ${comoFunciona(html`<ul class="como-funciona-lista">
       <li>A conta usa as etapas da obra (serviço e medida) e quantos dias de serviço cada função leva por unidade.</li>
       <li>A obra anda em etapas: a fundação vem antes das paredes, o reboco antes do piso. Dentro da etapa, as funções trabalham juntas.</li>
       <li>Gente a mais não encurta sem fim: cada pessoa precisa de pelo menos ${DIAS_MINIMOS_POR_PESSOA} dias de serviço na etapa.</li>
       <li>O mês tem ${escolha.diasUteis} dias de trabalho; você pode mudar.</li>
-      <li>Valor em reais só aparece com a diária que você informou na folha da obra.</li>
+      ${naEstimativa ? '' : html`<li>Valor em reais só aparece com a diária que você informou na folha da obra.</li>`}
     </ul>`)}
   </div>`);
 
@@ -297,6 +323,9 @@ async function renderEquipeEPrazo(ctx, obraId) {
     },
   });
 }
+
+/** Os textos da tela quando a obra ainda é estimativa (a tela se chama como o item que a abre: "Prazo"). */
+export const TEXTOS_DO_PRAZO_DA_ESTIMATIVA = Object.freeze({ titulo: 'Prazo', mudar: 'Mudar a equipe ou o prazo' });
 
 export const rotas = [
   {

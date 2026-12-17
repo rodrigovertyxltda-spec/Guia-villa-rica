@@ -16,6 +16,7 @@ import { numerosDoGrafico, blocoDoGrafico, ligarGrafico } from './conteudo/grafi
 import { renderPrevisto, desembolsoDaCasa, frentesDaCasa, listaDeFrentes, ROTULOS_DA_CASA, SITUACAO } from './conteudo/previsto.js';
 import { renderAtualizar } from './conteudo/atualizar.js';
 import { memoriaDaCasa } from './vida/memoria.js';
+import { emEstimativa } from '../nucleo/fase.js';
 
 function emOrdem(obras) {
   const ordem = (o) => (Number.isFinite(o.ordem) ? o.ordem : Number.MAX_SAFE_INTEGER);
@@ -49,6 +50,17 @@ async function renderCasa(ctx, casaId) {
     const c = temPrevisto ? comparativoDoMes(o, etapas, mesDeHoje) : null;
     const andamento = `realizado ${pct(realizadoDaObra(etapas))}`;
     const situacao = c && SITUACAO[c.situacao];
+    // Estimativa primeiro (js/nucleo/fase.js): a obra que ainda é só estimativa não tem andamento; leva a etiqueta.
+    if (emEstimativa(o)) {
+      return {
+        titulo: o.nome || 'Estimativa sem nome',
+        sub: 'A obra ainda não começou',
+        selos: [etiqueta('estimativa')],
+        icone: 'calculadora',
+        href: `#obra-${o.id}`,
+        dados: { obra: o.id, estimativa: '' },
+      };
+    }
     return {
       titulo: o.nome || 'Obra sem nome',
       sub: c ? `previsto até este mês ${pct(c.previsto)} · ${andamento}` : andamento,

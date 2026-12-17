@@ -321,6 +321,9 @@ export async function contexto(obraId = null) {
         ciclo: d.franquiaAcabou ? null : ciclo,
         renovaEm: d.franquiaAcabou && cicloDaFranquia ? cicloDaFranquia.renovaEm : undefined,
         renovaDoMes: renovaEm,
+        // Sem plano, nada entra na conta no dia da renovação: a folha não promete Tijolos do app "do plano".
+        semPlano: plano === 'nenhum',
+        vezes: d.franquiaAcabou ? regras.franquiaDaAcao(acaoTijolos, tabela) : undefined,
         tabela,
       });
       // Saldo zero: "acabaram". Saldo que não cobre: "não bastam". No limite: "Renova em DD/MM." (no último ciclo do
@@ -329,8 +332,8 @@ export async function contexto(obraId = null) {
       let texto = folha.texto;
       if (!convidado) {
         texto = d.limite
-          ? [d.franquiaAcabou ? 'Você passou do uso justo deste ciclo.' : 'Você chegou ao limite do plano.', d.franquiaAcabou ? (cicloDaFranquia && cicloDaFranquia.renovaEm ? `Volta em ${formatarDiaCurto(cicloDaFranquia.renovaEm)}.` : '') : regras.textoDoFimDoCiclo(ciclo), quantos].filter(Boolean).join(' ')
-          : [regras.textoDeFalta({ saldo }), quantos, regras.textoDaRenovacaoDoMes(renovaEm, tabela)].filter(Boolean).join(' ');
+          ? [d.franquiaAcabou ? `${regras.tituloDasVezesSemCusto(regras.franquiaDaAcao(acaoTijolos, tabela))}.` : 'Você chegou ao limite do plano.', d.franquiaAcabou ? (cicloDaFranquia && cicloDaFranquia.renovaEm ? `Volta em ${formatarDiaCurto(cicloDaFranquia.renovaEm)}.` : '') : regras.textoDoFimDoCiclo(ciclo), quantos].filter(Boolean).join(' ')
+          : [regras.textoDeFalta({ saldo }), quantos, regras.textoDaRenovacaoDoMes(renovaEm, tabela, { semPlano: plano === 'nenhum' })].filter(Boolean).join(' ');
       }
       return negar('tijolos', { texto, custo: d.custo, falta: d.falta, acaoTijolos, limite: d.limite, contaUso: d.contaUso, usoDoPlano, folha });
     }
@@ -341,6 +344,8 @@ export async function contexto(obraId = null) {
     return {
       ok: true, motivo: null, texto: '', custo: d.custo, falta: 0, saldo, acaoTijolos, limite: d.limite, contaUso: d.contaUso, usoDoPlano, confirmar: d.confirmar,
       franquia: d.franquia, franquiaAcabou: d.franquiaAcabou,
+      // As vezes sem custo desta ação acabaram: quantas eram e o dia em que voltam (a tela diz as duas coisas).
+      ...(d.franquiaAcabou ? { semCusto: { vezes: regras.franquiaDaAcao(acaoTijolos, tabela), voltaEm: cicloDaFranquia && cicloDaFranquia.renovaEm ? cicloDaFranquia.renovaEm : null } } : {}),
     };
   }
 

@@ -13,6 +13,7 @@ import { calcularFolha, ultimoDiaDeFechamento, periodoDaPessoa } from './folha.j
 import { cotacoesSemResposta, HORAS_SEM_RESPOSTA } from './pedidos.js';
 import { rotuloDaRevisao, impactoDaRevisao } from './revisoes.js';
 import { custoReal, gastoDoPeriodo, itensCompradosAcimaDoPreco, planilha as montarPlanilha } from './orcamento.js';
+import { emEstimativa } from './fase.js';
 
 /** @typedef {import('./modelo.js').Obra} Obra */
 /** @typedef {import('./modelo.js').Fechamento} Fechamento */
@@ -141,6 +142,8 @@ export function diaDoPrimeiroLancamento(lancamentos) {
 /**
  * Dia em que a obra começa a contar para o fechamento: semana de antes dele não é oferecida nem cobrada.
  * - Obra comum: o dia em que a obra foi criada (criadoEm).
+ * - Obra que nasceu como estimativa e foi iniciada depois (obra.iniciadaEm, js/nucleo/fase.js): o dia do toque em
+ *   "Iniciar a obra". O tempo em que ela foi só estimativa não fica devendo semana.
  * - Obra de exemplo (obra.exemplo): mostra uma obra que já está andando. Ela é carregada hoje, mas o início previsto
  *   e os lançamentos dela (compra, presença, pedido, foto) vêm com datas de antes do carregamento: vale o mais cedo
  *   desses dias, para a semana dela fechar no dia em que for carregada, como a de uma obra em andamento.
@@ -150,7 +153,7 @@ export function diaDoPrimeiroLancamento(lancamentos) {
  * @returns {string|null}
  */
 export function diaDoComecoDaObra(obra, lancamentos) {
-  const criada = diaDoInstante(obra?.criadoEm);
+  const criada = diaDoInstante(obra?.iniciadaEm) || diaDoInstante(obra?.criadoEm);
   if (obra?.exemplo !== true) return criada;
   const dias = [criada, ehDia(obra.inicioPrevisto) ? obra.inicioPrevisto : null];
   for (const doc of listaDeLancamentos(lancamentos)) {
@@ -210,6 +213,8 @@ export function diaMarcadoMaisRecente(obra, agora) {
  * presença ou foto): obra que veio pronta e ainda não foi usada não cobra fechamento de ninguém, e as
  * semanas de antes do primeiro lançamento não ficam devendo. A obra de exemplo conta do dia em que começou
  * (diaDoComecoDaObra), não do dia em que foi carregada.
+ * A obra que ainda é só estimativa (js/nucleo/fase.js) não avisa: a semana só existe depois de "Iniciar a obra", e
+ * conta do dia em que ela foi iniciada.
  * @param {Obra} obra
  * @param {Fechamento[]} fechamentos
  * @param {{hoje: string, hora: string}} agora dia e hora ('HH:MM') do aparelho
@@ -221,6 +226,7 @@ export function deveAvisarFechamento(obra, fechamentos, agora, lancamentos) {
   const diaMarcado = diaMarcadoMaisRecente(obra, agora);
   const resposta = { avisar: false, diaMarcado, atrasado: agora.hoje > diaMarcado };
   if (obra?.situacao === 'fechada') return resposta;
+  if (emEstimativa(obra)) return resposta;
   let criada = diaDoComecoDaObra(obra, lancamentos);
   if (obra?.pacote === true) {
     if (!temLancamento(lancamentos)) return resposta;

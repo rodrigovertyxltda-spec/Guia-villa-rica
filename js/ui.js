@@ -1091,7 +1091,8 @@ export function campo(o) {
   } else if (tipo === 'textarea') {
     entrada = html`<textarea class="entrada" rows="${o.linhas || 3}"${comuns}${o.maximo ? cru(` maxlength="${Number(o.maximo)}"`) : ''}${o.exemplo ? cru(` placeholder="${esc(o.exemplo)}"`) : ''}>${valor}</textarea>`;
   } else {
-    entrada = html`<input class="entrada" type="${tipo}" value="${valor}"${comuns}${o.modo ? cru(` inputmode="${esc(o.modo)}"`) : ''}${o.maximo ? cru(` maxlength="${Number(o.maximo)}"`) : ''}${o.exemplo ? cru(` placeholder="${esc(o.exemplo)}"`) : ''} autocomplete="${o.completar || 'off'}">`;
+    // o.min e o.max: os limites do campo de data ou de número (o navegador já não oferece o que está fora).
+    entrada = html`<input class="entrada" type="${tipo}" value="${valor}"${comuns}${o.min ? cru(` min="${esc(o.min)}"`) : ''}${o.max ? cru(` max="${esc(o.max)}"`) : ''}${o.modo ? cru(` inputmode="${esc(o.modo)}"`) : ''}${o.maximo ? cru(` maxlength="${Number(o.maximo)}"`) : ''}${o.exemplo ? cru(` placeholder="${esc(o.exemplo)}"`) : ''} autocomplete="${o.completar || 'off'}">`;
   }
   return html`<div class="campo"><label class="campo-rotulo" for="${id}">${o.rotulo}</label>${entrada}${o.erro ? html`<p class="campo-erro" id="${id}-dica">${o.erro}</p>` : (o.dica ? html`<p class="campo-dica" id="${id}-dica">${o.dica}</p>` : '')}</div>`;
 }

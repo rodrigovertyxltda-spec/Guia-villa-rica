@@ -71,7 +71,11 @@ function passosDaTela() {
   for (const p of PASSOS) {
     if (achados.length >= MAXIMO_DE_PASSOS) break;
     const el = document.querySelector(p.alvo);
-    if (visivel(el)) achados.push(p);
+    if (!visivel(el)) continue;
+    // Com a estimativa primeiro, o botão grande muda de nome ("Fazer a estimativa", "Novo orçamento"): o passo usa
+    // o nome que está escrito nele, para a pessoa achar o que o passeio aponta.
+    const nomeDoBotao = p.id === 'comecar' && novidadeLigada('estimativaPrimeiro') ? String(el.textContent || '').trim() : '';
+    achados.push(nomeDoBotao ? { ...p, titulo: nomeDoBotao } : p);
   }
   return [...achados, FIM];
 }

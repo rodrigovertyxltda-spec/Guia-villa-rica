@@ -33,22 +33,26 @@ import { html, cru, botao, cartao, lista, secao, icone, aviso, nota, data, temRa
 import { formularioDaFrase, aoEnviarFrase, cartoesParaFazer } from './obra.js';
 import { comecarPedido } from './tijolos.js';
 import {
-  OBRAS_PARA_TER_BUSCA, simples, linhaDaObra, emOrdem, obrasEmOrdem, escolherAtual, escolherObra, tipoETamanho, obraAtual,
+  OBRAS_PARA_TER_BUSCA, simples, linhaDaObra, emOrdem, obrasEmOrdem, escolherAtual, escolherObra, tipoETamanho, subDaEstimativa, subDaObraIniciada, obraAtual,
 } from './inicio/obra-atual.js';
 import { desenharBarra } from './inicio/barra.js';
-import { htmlDaCalculadora, ligarCalculadora, entradaGuardada, medidaChegando, EVENTO_DE_PREENCHER, EVENTO_DE_ABRIR } from './inicio/calculadora.js';
+import {
+  htmlDaCalculadora, ligarCalculadora, entradaGuardada, medidaChegando, EVENTO_DE_PREENCHER, EVENTO_DE_ABRIR, contaParaCliente, guardarEntrada,
+} from './inicio/calculadora.js';
 import { contextoDosGrupos, gruposVisiveis, gradeDosGrupos, destinoDaFuncao, rotas as rotasDosGrupos } from './grupo.js';
 import { parteLigada } from '../instalacao.js';
 import { marcarAvisos } from '../abas.js';
 import { agendarTour } from './inicio/tour.js';
-import { temObraDeVerdade, tirarPedidoDoInicio } from './inicio/pedido.js';
+import { temObraDeVerdade, tirarPedidoDoInicio, tirarEstimativaMontada } from './inicio/pedido.js';
 import { dicaDoDia, acoesDaDica, faseDaObra } from './inicio/dica.js';
 import { cartaoDosTermos, acoesDoCartao as acoesDosTermos } from './termos.js';
 import { htmlDasFerramentas, ligarFerramentas } from './inicio/ferramentas.js';
 import { plantaSeAplica } from '../nucleo/planta.js';
 import { GRUPOS } from '../grupos.js';
 import { vigiarEtapas, lembrarEtapasDaObra } from '../festa.js';
-import { novidadeLigada } from '../perfil.js';
+import { novidadeLigada, nasceComoEstimativa } from '../perfil.js';
+import { emEstimativa } from '../nucleo/fase.js';
+import { limparEntrada } from '../nucleo/calculadora.js';
 import * as backup from '../backup.js';
 import { saldoSeparadoDe } from '../permissoes.js';
 import * as servicoDaLoja from '../servicos/loja.js';
@@ -321,7 +325,8 @@ const destinoDe = (id, c) => (FUNCOES.has(id) ? destinoDaFuncao(FUNCOES.get(id),
 async function dadosDoPainel(c) {
   const ctxDaObra = c.daObra;
   const obra = c.atual.obra;
-  if (!ctxDaObra || obra.situacao === 'fechada') return { painel: painelDaObra({ obra, hoje: tempo.diaLocal() }), destinos: {} };
+  // A estimativa (js/nucleo/fase.js) não tem andamento: a obra ainda não começou.
+  if (!ctxDaObra || obra.situacao === 'fechada' || emEstimativa(obra)) return { painel: painelDaObra({ obra, hoje: tempo.diaLocal() }), destinos: {} };
   const destinos = { andamento: destinoDe('cronograma', c) || destinoDe('etapas', c) };
   const daObra = (colecao) => dados.listar(colecao, { obra: obra.id });
   const [etapas, locais, itens, contexto] = destinos.andamento
@@ -347,33 +352,46 @@ export function anelDoAndamento(percentual) {
   </span>`;
 }
 
+/** A linha do cartão da estimativa: o que ela já tem para ver (a planta só entra no tipo de obra que tem planta). */
+function textoDaEstimativaPronta(obra) {
+  const tipo = (obra && ((obra.parametros && obra.parametros.tipo) || obra.tipo)) || '';
+  return plantaSeAplica(tipo).aplica ? TEXTOS_DO_INICIO_NA_ESTIMATIVA.pronta : TEXTOS_DO_INICIO_NA_ESTIMATIVA.prontaSemPlanta;
+}
+
 /**
  * O cartão da obra atual, mínimo (pedido do dono, 12/12/2026: "uma informação pequena e o andamento"): o nome, a linha
  * pequena do tipo e do tamanho, "Agora: <etapa>" e, à direita, o anel do andamento com o percentual no meio. O cartão
  * inteiro é um toque só: abre a obra. O gasto fica em Dinheiro, os pedidos em Material e a equipe dentro da obra; a
  * foto da obra fica na tela de Fotos. "Trocar" (pequeno, só o ícone) só com duas obras ou mais, ou com a obra fechada.
+ * Estimativa primeiro (js/nucleo/fase.js): a obra que ainda é só estimativa mostra a etiqueta "estimativa" e a linha
+ * "Estimativa pronta: preço, planta e prazo"; sem "Agora:" e sem o anel (não há andamento antes de "Iniciar a obra").
  */
 function htmlDoPainel(c, { painel, destinos }) {
   const obra = c.atual.obra;
   const p = painel;
   const fechada = !p || p.obra.fechada;
-  const selos = [obra.exemplo ? selo('exemplo', 'obra de exemplo') : '', fechada ? etiqueta('fechada') : ''].filter(Boolean);
+  const estimativa = !fechada && emEstimativa(obra);
+  const selos = [obra.exemplo ? selo('exemplo', 'obra de exemplo') : '', fechada ? etiqueta('fechada') : '', estimativa ? html`<span data-etiqueta-da-estimativa>${etiqueta('estimativa')}</span>` : ''].filter(Boolean);
   const trocar = fechada || c.todas.length > 1
     ? html`<button class="botao-icone painel-trocar" type="button" data-acao="trocar-obra" aria-label="Trocar de obra" title="Trocar de obra">${icone('trocar')}</button>`
     : '';
-  const sub = tipoETamanho(obra);
-  const a = !fechada && destinos.andamento && p ? p.andamento : null;
+  // A estimativa diz o mesmo que a linha dela na lista: sem repetir o tipo quando o nome já é o tipo, e com o dia.
+  // A obra que nasceu estimativa e já foi iniciada diz o dia em que começou (ao lado de uma estimativa, cada uma diz o que é).
+  const sub = estimativa ? subDaEstimativa(obra) : ((!fechada && subDaObraIniciada(obra)) || tipoETamanho(obra));
+  const a = !fechada && !estimativa && destinos.andamento && p ? p.andamento : null;
   const comNumero = Boolean(a) && a.percentual !== null;
+  const pronta = estimativa ? textoDaEstimativaPronta(obra) : '';
   let agora = '';
   if (a) agora = comNumero ? (a.percentual >= 100 ? 'Obra concluída' : (a.etapa ? `Agora: ${a.etapa}` : '')) : a.texto;
-  const falado = [`Abrir a obra ${obra.nome || 'sem nome'}`, sub, a ? `Andamento: ${a.texto}` : ''].filter(Boolean).join('. ');
-  return html`<section class="painel painel-minimo${trocar ? ' painel-com-trocar' : ''}" data-obra-atual="${obra.id}" data-painel-da-obra${fechada ? cru(' data-fechada') : ''} aria-label="Sua obra agora">
+  const falado = [`Abrir a ${estimativa ? 'estimativa' : 'obra'} ${obra.nome || 'sem nome'}`, sub, a ? `Andamento: ${a.texto}` : '', pronta].filter(Boolean).join('. ');
+  return html`<section class="painel painel-minimo${trocar ? ' painel-com-trocar' : ''}" data-obra-atual="${obra.id}" data-painel-da-obra${fechada ? cru(' data-fechada') : ''}${estimativa ? cru(' data-em-estimativa') : ''} aria-label="${estimativa ? 'Sua estimativa' : 'Sua obra agora'}">
     <a class="painel-link" href="#obra-${obra.id}" data-abrir-obra aria-label="${falado}">
       <span class="painel-texto">
         ${selos.length ? html`<span class="selos painel-selos">${selos}</span>` : ''}
         <span class="painel-nome" data-nome-da-obra-atual>${obra.nome || 'Obra sem nome'}</span>
         ${sub ? html`<span class="painel-tipo" data-tipo-da-obra>${sub}</span>` : ''}
         ${agora ? html`<span class="painel-agora" data-etapa-de-agora>${agora}</span>` : ''}
+        ${pronta ? html`<span class="painel-agora" data-estimativa-pronta>${pronta}</span>` : ''}
         ${fechada ? html`<span class="painel-fechada" data-painel-fechada>Esta obra está fechada (no arquivo).</span>` : ''}
       </span>
       ${comNumero ? html`<span class="painel-andamento" data-indicador="andamento">${anelDoAndamento(a.percentual)}<span class="painel-valor" aria-hidden="true">${a.percentual}%</span></span>` : ''}
@@ -387,10 +405,12 @@ function htmlDoPainel(c, { painel, destinos }) {
  * Dinheiro, Projetos e Mais (todas as funções). O grupo que o papel não abre dá lugar ao melhor que ele abre (Equipe,
  * Fotos, Papéis), nunca a um buraco. Sem obra, os que pedem obra levam a "Começar minha obra" (com a etiqueta pequena
  * "precisa de obra" no nome falado), e Mais leva às funções de sempre.
+ * Estimativa primeiro: com a obra atual ainda em estimativa, o primeiro atalho chama "Estimativa" (abre a tela
+ * Estimativa); sem obra, os que pedem obra levam ao mesmo começo, com o nome dele (`comecar`: "Fazer a estimativa").
  * @param {{chave: string, nome: string, icone: string}[]} grupos os grupos que a pessoa abre agora (gruposVisiveis)
- * @param {{obraId?: string|null, semObra?: boolean}} o
+ * @param {{obraId?: string|null, semObra?: boolean, estimativa?: boolean, comecar?: string}} o
  */
-function atalhosDoInicio(grupos, { obraId = null, semObra = false } = {}) {
+function atalhosDoInicio(grupos, { obraId = null, semObra = false, estimativa = false, comecar = '' } = {}) {
   const visiveis = new Map(grupos.map((g) => [g.chave, g]));
   const reserva = ['equipe', 'fotos', 'papeis'].filter((k) => visiveis.has(k));
   const usados = new Set();
@@ -400,7 +420,7 @@ function atalhosDoInicio(grupos, { obraId = null, semObra = false } = {}) {
     return outra ? GRUPOS_POR_CHAVE.get(outra) : null;
   };
   const itens = [];
-  itens.push({ id: 'obra', nome: 'Obra', icone: 'placaDeObra', href: obraId ? `#obra-${obraId}` : null });
+  itens.push({ id: 'obra', nome: estimativa ? 'Estimativa' : 'Obra', icone: estimativa ? 'calculadora' : 'placaDeObra', href: obraId ? `#obra-${obraId}` : null });
   for (const chave of ['material', 'dinheiro', 'projetos']) {
     const g = grupoOuReserva(chave);
     if (!g || usados.has(g.chave)) continue;
@@ -412,7 +432,7 @@ function atalhosDoInicio(grupos, { obraId = null, semObra = false } = {}) {
     ${itens.map((i) => {
     const desenho = html`<span class="icone-da-grade-desenho azulejo g-${familiaDoIcone(i.icone)}">${icone(i.icone)}</span><span class="icone-da-grade-nome">${i.nome}</span>`;
     if (i.href) return html`<a class="icone-da-grade atalho-do-inicio" href="${i.href}" data-atalho="${i.id}">${desenho}</a>`;
-    return html`<button class="icone-da-grade atalho-do-inicio" type="button" data-acao="simples-comecar" data-atalho="${i.id}" data-precisa-de-obra aria-label="${i.nome}: precisa de obra. Começar minha obra">${desenho}</button>`;
+    return html`<button class="icone-da-grade atalho-do-inicio" type="button" data-acao="simples-comecar" data-atalho="${i.id}" data-precisa-de-obra aria-label="${comecar ? `${i.nome}: comece pela estimativa. ${comecar}` : `${i.nome}: precisa de obra. Começar minha obra`}">${desenho}</button>`;
   })}
   </nav>`;
 }
@@ -426,6 +446,8 @@ function atalhosDoInicio(grupos, { obraId = null, semObra = false } = {}) {
 async function linhasParaHoje(c) {
   const ctxDaObra = c.daObra;
   if (!ctxDaObra || !ctxDaObra.obra || ctxDaObra.obra.situacao === 'fechada') return [];
+  // A estimativa (js/nucleo/fase.js) não tem o que fazer hoje: ponto, semana, revisão e cotação são da obra iniciada.
+  if (emEstimativa(ctxDaObra.obra)) return [];
   const obra = ctxDaObra.obra;
   const daObra = (colecao) => dados.listar(colecao, { obra: obra.id });
   // Só o papel decide se o lembrete aparece (achado da conferência do Painel da obra): fechar a semana e mandar a
@@ -634,10 +656,10 @@ function ouvirPedidosDaBarra(ctx) {
 }
 
 /** O caminho "Começar minha obra": só o passo e a calculadora (a tela não mostra mais nada). */
-function renderModoCriar(ctx, { modelos, entrada, lazer, custo, rodapeDeTeste }) {
+function renderModoCriar(ctx, { modelos, entrada, lazer, custo, rodapeDeTeste, textos = TEXTOS_DE_COMECAR, paraCliente = false }) {
   ctx.mostrar(html`<div class="pilha inicio-banco inicio-criar" data-inicio data-com-calculadora data-inicio-criar>
-    ${htmlDoModoCriar(custo)}
-    ${htmlDaCalculadora(entrada, modelos, lazer)}
+    ${htmlDoModoCriar(custo, textos)}
+    ${htmlDaCalculadora(entrada, modelos, lazer, { paraCliente })}
     ${rodapeDeTeste}
   </div>`);
   ligarCalculadora(ctx, { modelos, entrada, lazer });
@@ -647,8 +669,8 @@ function renderModoCriar(ctx, { modelos, entrada, lazer, custo, rodapeDeTeste })
   // Com a conta na tela (o "Criar a obra" do resultado), o passo 2: conferir e criar.
   const marcarPasso = () => {
     const pronto = Boolean(resultado && resultado.querySelector('[data-acao=calc-criar]'));
-    if (passo) passo.textContent = pronto ? 'Passo 2 de 2 · Conferir e criar' : 'Passo 1 de 2 · O tipo e o tamanho';
-    if (texto) texto.textContent = pronto ? 'Confira o preço e toque em "Criar a obra".' : 'Escolha o tipo e as medidas e toque em Calcular. Depois, confira e crie.';
+    if (passo) passo.textContent = pronto ? textos.passo2 : textos.passo1;
+    if (texto) texto.textContent = pronto ? textos.texto2 : textos.texto1;
   };
   if (resultado && typeof MutationObserver === 'function') {
     const vigia = new MutationObserver(marcarPasso);
@@ -679,20 +701,88 @@ export { temObraDeVerdade };
  * Quanto custa criar a obra, pelas regras dos Tijolos do app (permissoes.contexto fora de obra, ação 'estimativa'): a
  * linha que aparece antes de começar ("Criar a obra usa 20 Tijolos — você tem 50"). '' quando não custa, quando a
  * pessoa não paga os Tijolos ou quando o saldo deste aparelho não vale (modo servidor sem a conta).
+ * Estimativa primeiro: com `o.paraEstimativa`, a linha fala da estimativa ("A estimativa usa 20 Tijolos — você tem 50");
+ * com `o.paraCliente` também, do orçamento. O custo é o mesmo de sempre (a ação 'estimativa').
+ * @param {object} foraDaObra
+ * @param {{paraEstimativa?: boolean, paraCliente?: boolean}} [o]
  */
-export function linhaDoCustoDeCriar(foraDaObra) {
+export function linhaDoCustoDeCriar(foraDaObra, o = {}) {
   if (!foraDaObra || !foraDaObra.pagaTijolos || foraDaObra.semContaNoServidor) return '';
   const d = typeof foraDaObra.detalhe === 'function' ? foraDaObra.detalhe('estimativa') : null;
   if (!d || (d.motivo && d.motivo !== 'tijolos')) return '';
-  if (d.usoDoPlano) return 'Criar a obra está incluído no seu plano';
+  const oQue = o && o.paraEstimativa ? (o.paraCliente ? 'O orçamento' : 'A estimativa') : '';
+  if (d.usoDoPlano) return oQue ? `${oQue} está no seu plano` : 'Criar a obra está incluído no seu plano';
   const custo = Math.max(0, Math.round(Number(d.custo) || 0));
   if (!custo) return '';
   const saldo = Math.max(0, Math.round(Number(d.saldo) || 0));
   const palavra = (n) => (n === 1 ? 'Tijolo' : 'Tijolos');
-  return `Criar a obra usa ${custo} ${palavra(custo)} — você tem ${saldo}`;
+  return `${oQue || 'Criar a obra'} usa ${custo} ${palavra(custo)} — você tem ${saldo}`;
 }
 
-function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null, ferramentas = '', atalhos = '', termos = '' } = {}) {
+/**
+ * Os textos do começo (a tela simples sem obra e o caminho de criar). Os de sempre: a obra nasce iniciada.
+ * `linhaSempre`: a linha fica mesmo quando a linha do custo aparece (na estimativa, ela diz o que a pessoa vai ver).
+ */
+const TEXTOS_DE_COMECAR = Object.freeze({
+  titulo: 'Sua obra começa aqui',
+  linha: 'O tipo e o tamanho, conferir e criar.',
+  linhaSempre: false,
+  botao: 'Começar minha obra',
+  icone: 'placaDeObra',
+  criar: 'Começar minha obra',
+  passo1: 'Passo 1 de 2 · O tipo e o tamanho',
+  passo2: 'Passo 2 de 2 · Conferir e criar',
+  texto1: 'Escolha o tipo e as medidas e toque em Calcular. Depois, confira e crie.',
+  texto2: 'Confira o preço e toque em "Criar a obra".',
+});
+
+/**
+ * Estimativa primeiro (pedido do dono, 12/2026; js/nucleo/fase.js): os textos da tela inicial quando o que nasce é uma
+ * estimativa (perfil.nasceComoEstimativa). `leigo`: "Pra mim"; `cliente`: "Pra um cliente" (o prestador faz o orçamento
+ * e manda). `pronta`: a linha do cartão da estimativa atual. `outra` e `novoOrcamento`: o botão abaixo do cartão.
+ */
+export const TEXTOS_DO_INICIO_NA_ESTIMATIVA = Object.freeze({
+  leigo: Object.freeze({
+    titulo: 'Quanto custa a sua obra?',
+    linha: 'Veja o preço, a planta e o prazo. A obra só começa quando você quiser.',
+    linhaSempre: true,
+    botao: 'Fazer a estimativa',
+    icone: 'calculadora',
+    criar: 'Fazer a estimativa',
+    passo1: 'Passo 1 de 2 · O tipo e o tamanho',
+    passo2: 'Passo 2 de 2 · Ver o preço',
+    texto1: 'Escolha o tipo e as medidas e toque em Calcular.',
+    texto2: 'Veja o preço. Depois abra a planta ou a estimativa completa.',
+  }),
+  cliente: Object.freeze({
+    titulo: 'Orçamento para o cliente',
+    linha: 'Faça a conta, veja a planta e mande.',
+    linhaSempre: true,
+    botao: 'Novo orçamento',
+    icone: 'mais',
+    criar: 'Novo orçamento',
+    passo1: 'Passo 1 de 2 · O tipo e o tamanho',
+    passo2: 'Passo 2 de 2 · Ver o preço',
+    texto1: 'Escolha o tipo e as medidas e toque em Calcular.',
+    texto2: 'Veja o preço. Depois mande para o cliente ou abra a planta.',
+  }),
+  pronta: 'Estimativa pronta: preço, planta e prazo',
+  prontaSemPlanta: 'Estimativa pronta: preço, prazo e lista',
+  outra: 'Fazer outra estimativa',
+  novoOrcamento: 'Novo orçamento',
+  estimativas: 'Estimativas',
+  nova: 'Nova estimativa',
+  minhasEstimativas: 'Minhas estimativas',
+  meusOrcamentos: 'Meus orçamentos',
+});
+
+/** Os textos do começo que valem agora: os da estimativa (leigo ou cliente) ou os de sempre. */
+function textosDeComecar({ paraEstimativa = false, paraCliente = false } = {}) {
+  if (!paraEstimativa) return TEXTOS_DE_COMECAR;
+  return paraCliente ? TEXTOS_DO_INICIO_NA_ESTIMATIVA.cliente : TEXTOS_DO_INICIO_NA_ESTIMATIVA.leigo;
+}
+
+function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null, ferramentas = '', atalhos = '', termos = '', textos = TEXTOS_DE_COMECAR } = {}) {
   // A tela inicial única (pedido do dono, 12/12/2026), sem obra: o cartão "Sua obra começa aqui" com "Começar minha
   // obra", as contas rápidas (o preço e a planta na hora) e os 5 atalhos, numa tela só. A obra de exemplo, quando
   // carregada, numa linha.
@@ -705,10 +795,11 @@ function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null, ferram
     ${termos}
     <section class="simples-heroi" data-simples-heroi aria-labelledby="simples-heroi-titulo">
       <div class="simples-heroi-texto">
-        <h2 id="simples-heroi-titulo">Sua obra começa aqui</h2>
-        ${custo ? html`<p class="simples-custo" data-custo-de-criar>${icone('tijolos')}<span>${custo}</span></p>` : html`<p>O tipo e o tamanho, conferir e criar.</p>`}
+        <h2 id="simples-heroi-titulo">${textos.titulo}</h2>
+        ${textos.linhaSempre ? html`<p data-simples-linha>${textos.linha}</p>` : ''}
+        ${custo ? html`<p class="simples-custo" data-custo-de-criar>${icone('tijolos')}<span>${custo}</span></p>` : (textos.linhaSempre ? '' : html`<p>${textos.linha}</p>`)}
       </div>
-      <button class="botao botao-primario simples-comecar" type="button" data-acao="simples-comecar" data-simples="comecar" data-principal>${icone('placaDeObra')}<span>Começar minha obra</span></button>
+      <button class="botao botao-primario simples-comecar" type="button" data-acao="simples-comecar" data-simples="comecar" data-principal>${icone(textos.icone)}<span>${textos.botao}</span></button>
     </section>
     ${cartaoDoExemplo}
     ${ferramentas}
@@ -721,11 +812,11 @@ function htmlDoInicioSimples(rodapeDeTeste, { custo = '', exemplo = null, ferram
  * O alto da calculadora no caminho "Começar minha obra": o passo (1 de 2: o tipo e o tamanho; 2 de 2: conferir e
  * criar), o custo em Tijolos do app antes de começar e "Voltar" para a tela simples.
  */
-function htmlDoModoCriar(custo) {
+function htmlDoModoCriar(custo, textos = TEXTOS_DE_COMECAR) {
   return html`<section class="criar-passos" data-modo-criar aria-labelledby="criar-titulo">
-    <p class="criar-passo" data-criar-passo>Passo 1 de 2 · O tipo e o tamanho</p>
-    <h2 class="criar-titulo" id="criar-titulo" tabindex="-1">Começar minha obra</h2>
-    <p class="criar-texto" data-criar-texto>Escolha o tipo e as medidas e toque em Calcular. Depois, confira e crie.</p>
+    <p class="criar-passo" data-criar-passo>${textos.passo1}</p>
+    <h2 class="criar-titulo" id="criar-titulo" tabindex="-1">${textos.criar}</h2>
+    <p class="criar-texto" data-criar-texto>${textos.texto1}</p>
     ${custo ? html`<p class="simples-custo" data-custo-de-criar>${icone('tijolos')}<span>${custo}</span></p>` : ''}
     ${botao({ rotulo: 'Voltar', acao: 'criar-voltar', tipo: 'texto', icone: 'voltar' })}
   </section>`;
@@ -763,7 +854,8 @@ async function renderAvisos(ctx) {
   // A "Dica do dia" (js/telas/inicio/dica.js) saiu da tela inicial (a tela única, sem rolar) e mora aqui, pela fase da
   // obra atual (0% é a primeira semana).
   let dica = '';
-  if (c.atual && novidadeLigada('dica')) {
+  // Na estimativa não há dica: as dicas são do dia a dia da obra, e a obra ainda não começou.
+  if (c.atual && novidadeLigada('dica') && !emEstimativa(c.atual.obra)) {
     const doPainel = await dadosDoPainel(c).catch(() => null);
     const andamento = doPainel && doPainel.painel && doPainel.painel.andamento ? doPainel.painel.andamento.percentual : null;
     dica = await dicaDoDia(faseDaObra(andamento));
@@ -787,12 +879,22 @@ async function render(ctx) {
   // "Para hoje" (seção 7.1): fechamento da semana, material do mês e lembretes de documentação, calculados ao abrir.
   ctx.observar(['obras', 'membros', 'controle', 'fechamentos', 'fiscal']);
   // Tudo lido em paralelo, antes de desenhar: a tela aparece de uma vez, sem pular.
-  const [c, cartaoDoPlano, modelos, lazer] = await Promise.all([
+  const [c, cartaoDoPlano, modelos, lazer, , , paraEstimativa] = await Promise.all([
     contextoDosGrupos(), avisoDoPlano(), bases.modelos().catch(() => []), bases.lazerOuNada(), Promise.resolve().then(() => ia.estado()).catch(() => null),
     auth.prepararServidor().catch(() => ''),
+    // Estimativa primeiro (js/nucleo/fase.js): o que nasce pela calculadora é uma estimativa; os textos do começo mudam.
+    nasceComoEstimativa().catch(() => false),
   ]);
+  const paraCliente = paraEstimativa && await contaParaCliente().catch(() => false);
+  const textos = textosDeComecar({ paraEstimativa, paraCliente });
   const { todas, minhas, trabalho, atual } = c;
   const comCalculadora = c.criaObra && modelos.length > 0;
+  // A conferência acabou de montar uma estimativa com a conta da calculadora: a calculadora volta recolhida e limpa
+  // (a conta antiga não fica aberta embaixo da estimativa pronta). Vem antes do pedido "Novo orçamento", que a reabre.
+  if (tirarEstimativaMontada()) {
+    calculadoraAbertaNaVisita = false;
+    if (comCalculadora) guardarEntrada(limparEntrada({}));
+  }
   const entrada = comCalculadora ? entradaGuardada(modelos) : null;
   const grupos = gruposVisiveis(c);
   const [cartoes, doPainel, linhas] = await Promise.all([
@@ -809,13 +911,13 @@ async function render(ctx) {
   const chegando = carregando && semObras;
   const painel = atual && doPainel ? htmlDoPainel(c, doPainel) : '';
   const comeco = semObras && !chegando ? html`<div data-nova-obra>${cartao({
-    titulo: 'Vamos começar a sua obra',
+    titulo: paraEstimativa ? (paraCliente ? 'Vamos fazer o orçamento' : 'Vamos fazer a sua estimativa') : 'Vamos começar a sua obra',
     sub: textoDeComeco(ctx),
     // Um botão principal por tela: com a calculadora no alto, é o "Calcular" dela (o começo da obra nova); sem ela,
     // "Criar obra" é o principal (não vira secundário por causa da barra de baixo).
     // Com a calculadora, o "Criar obra" daqui leva a conta feita (achado da conferência da junção A2, 07/12/2026):
     // com resultado na tela, é o mesmo "Criar a obra" da calculadora (a confirmação já preenchida); sem, a frase.
-    rodape: html`<div class="acoes">${botao({ rotulo: 'Criar obra', href: '#nova-obra', icone: 'pa', largo: true, ...(comCalculadora ? { tipo: 'secundario', acao: 'comeco-criar' } : { dados: { principal: '' } }) })}</div>${botaoDoExemplo(false)}`,
+    rodape: html`<div class="acoes">${botao({ rotulo: paraEstimativa ? textos.botao : 'Criar obra', href: '#nova-obra', icone: paraEstimativa ? textos.icone : 'pa', largo: true, ...(comCalculadora ? { tipo: 'secundario', acao: 'comeco-criar' } : { dados: { principal: '' } }) })}</div>${botaoDoExemplo(false)}`,
   })}</div>` : '';
   // A frase da antiga faixa de versão de teste (a etiqueta fica no cabeçalho, ao lado da data). Diz onde ficam as obras:
   // sem servidor, só neste aparelho; no modo servidor sem a conta, as obras estão só aqui; com a conta, nenhuma linha.
@@ -828,7 +930,7 @@ async function render(ctx) {
 
   // Sem obra de verdade: a primeira tela simples (a não ser que a pessoa tenha pedido "Ver tudo" nesta visita).
   const simples = !chegando && c.criaObra && !ctx.verComo && !temObraDeVerdade(c) && novidadeLigada('inicioSimples');
-  const custoDeCriar = simples ? linhaDoCustoDeCriar(c.foraDaObra) : '';
+  const custoDeCriar = simples ? linhaDoCustoDeCriar(c.foraDaObra, { paraEstimativa, paraCliente }) : '';
   // O pedido da barra (as dicas da tela simples: "Quanto custa?", "Começar minha obra") chega por aqui.
   const pedidoDaBarra = tirarPedidoDoInicio();
   if (pedidoDaBarra && simples) {
@@ -837,9 +939,13 @@ async function render(ctx) {
       verTudoNaVisita = true;
       focarCalculadoraDepois = true;
     }
+  } else if (pedidoDaBarra === 'quanto-custa' && comCalculadora) {
+    // Com obra (o "Novo orçamento" da tela Estimativa): a calculadora guardada embaixo abre, com o cursor nela.
+    calculadoraAbertaNaVisita = true;
+    focarCalculadoraDepois = true;
   }
   if (simples && modoCriarNaVisita && comCalculadora) {
-    renderModoCriar(ctx, { modelos, entrada, lazer, custo: custoDeCriar, rodapeDeTeste });
+    renderModoCriar(ctx, { modelos, entrada, lazer, custo: custoDeCriar, rodapeDeTeste, textos, paraCliente });
     marcarSino(cartoes.length + linhas.length);
     return;
   }
@@ -848,8 +954,9 @@ async function render(ctx) {
     ctx.mostrar(htmlDoInicioSimples(rodapeUnico, {
       custo: custoDeCriar, exemplo,
       ferramentas: comCalculadora ? htmlDasFerramentas({ comPlanta: true, modelos }) : '',
-      atalhos: atalhosDoInicio(grupos, { semObra: true }),
+      atalhos: atalhosDoInicio(grupos, { semObra: true, comecar: paraEstimativa ? textos.botao : '' }),
       termos: cartaoDosTermos(ctx),
+      textos,
     }));
     marcarSino(cartoes.length + linhas.length);
     porOProntoSemInternet(ctx);
@@ -896,17 +1003,28 @@ async function render(ctx) {
     lembrarEtapasDaObra(atual.obra.id);
   }
   const calcAberta = !obraPrimeiro || calculadoraAbertaNaVisita || medidaChegando();
-  const calculadora = comCalculadora ? htmlDaCalculadora(entrada, modelos, lazer) : '';
+  const calculadora = comCalculadora ? htmlDaCalculadora(entrada, modelos, lazer, { paraCliente }) : '';
   const calcRecolhida = obraPrimeiro && comCalculadora ? html`<section class="calc-outra" data-calc-outra${calcAberta ? cru(' data-aberta') : cru(' hidden')}>
     <div data-calc-outra-corpo>${calculadora}</div>
   </section>` : '';
   const destinoDaPlanta = atual ? destinoDe('planta', c) : null;
   const comPlanta = Boolean(destinoDaPlanta && atual && plantaSeAplica(atual.obra.tipo));
   const ferramentas = obraPrimeiro && comCalculadora ? htmlDasFerramentas({ comPlanta, modelos }) : '';
-  const atalhos = obraPrimeiro ? atalhosDoInicio(grupos, { obraId: atual.obra.id }) : '';
+  // Estimativa primeiro: a obra atual ainda em estimativa (o cartão diz "estimativa") ganha, logo abaixo, o caminho
+  // para a próxima: "Fazer outra estimativa" (o prestador, "Novo orçamento", com qualquer obra atual: ele faz vários).
+  const atualEmEstimativa = Boolean(atual) && emEstimativa(atual.obra);
+  // Com a obra atual já iniciada, o botão continua (conferência, 12/2026): a próxima estimativa fica a um toque.
+  const novaEstimativa = obraPrimeiro && comCalculadora && (atualEmEstimativa || paraEstimativa)
+    ? html`<div class="inicio-nova-estimativa">${botao({
+      rotulo: paraCliente ? TEXTOS_DO_INICIO_NA_ESTIMATIVA.novoOrcamento : TEXTOS_DO_INICIO_NA_ESTIMATIVA.outra,
+      acao: 'nova-estimativa', tipo: 'secundario', icone: 'mais', largo: true, dados: { 'nova-estimativa': '' },
+    })}</div>`
+    : '';
+  const atalhos = obraPrimeiro ? atalhosDoInicio(grupos, { obraId: atual.obra.id, estimativa: atualEmEstimativa }) : '';
   ctx.mostrar(html`<div class="pilha inicio-banco${obraPrimeiro ? ' inicio-unico' : ''}" data-inicio${comCalculadora ? cru(' data-com-calculadora') : ''}${obraPrimeiro ? cru(' data-obra-primeiro') : ''}>
     ${cartaoDosTermos(ctx)}
     ${obraPrimeiro ? painel : (comCalculadora ? calculadora : painel)}
+    ${novaEstimativa}
     ${ferramentas}
     ${atalhos}
     ${obraPrimeiro ? blocoParaHoje(cartoes, linhas, { naTela: 1 }) : ''}
@@ -983,8 +1101,18 @@ async function render(ctx) {
       },
       abrirPlanta: () => (destinoDaPlanta ? ctx.ir(destinoDaPlanta.rota) : null),
     }) : {}),
+    // "Fazer outra estimativa" / "Novo orçamento": a calculadora começa do zero, aberta e com o cursor nela.
+    'nova-estimativa': () => {
+      guardarEntrada(limparEntrada({}));
+      calculadoraAbertaNaVisita = true;
+      focarCalculadoraDepois = true;
+      ctx.atualizar();
+    },
     'trocar-obra': async () => {
-      const id = await escolherObra({ todas, atualId: atual ? atual.obra.id : null });
+      const id = await escolherObra({
+        todas, atualId: atual ? atual.obra.id : null,
+        ...(paraEstimativa ? { rotuloDaNova: paraCliente ? TEXTOS_DO_INICIO_NA_ESTIMATIVA.novoOrcamento : TEXTOS_DO_INICIO_NA_ESTIMATIVA.nova } : {}),
+      });
       if (id === 'nova-obra') ctx.ir('obras-nova');
       else if (id) ctx.atualizar();
     },
@@ -1054,6 +1182,9 @@ function blocoDeObras(titulo, linhas, rodape = '') {
   return html`<div data-lista-de-obras>${secao(titulo, html`${lista(linhas)}${rodape}`, html`<span class="mudo" data-quantas>${linhas.length}</span>`)}</div>`;
 }
 
+// O título da lista quando ela só tem estimativas ('' quando tem obra): lembrado para a casca não piscar "Minhas obras".
+let soEstimativasNaLista = '';
+
 async function renderObras(ctx, irParaNova = false) {
   ctx.observar(['obras', 'membros']);
   await Promise.resolve().then(() => ia.estado()).catch(() => null); // para a linha de privacidade do formulário da frase
@@ -1064,8 +1195,15 @@ async function renderObras(ctx, irParaNova = false) {
   const { todas, minhas, trabalho } = await obrasEmOrdem();
   const atual = escolherAtual(todas, obraAtualGuardada(ctx.conta.id));
   const atualId = atual ? atual.obra.id : null;
-  const ativas = emOrdem(minhas.filter((o) => o.situacao !== 'fechada'));
+  const abertas = emOrdem(minhas.filter((o) => o.situacao !== 'fechada'));
+  // Estimativa primeiro (js/nucleo/fase.js): as estimativas (a obra que ainda não começou) ficam num bloco só delas,
+  // antes de "Minhas obras". O prestador faz uma por cliente: é a lista dos orçamentos dele.
+  const estimativas = abertas.filter((o) => emEstimativa(o));
+  const ativas = abertas.filter((o) => !emEstimativa(o));
   const fechadas = emOrdem(minhas.filter((o) => o.situacao === 'fechada'));
+  const paraEstimativa = await nasceComoEstimativa().catch(() => false);
+  const paraCliente = paraEstimativa && await contaParaCliente().catch(() => false);
+  const nova = paraEstimativa ? (paraCliente ? TEXTOS_DO_INICIO_NA_ESTIMATIVA.novoOrcamento : TEXTOS_DO_INICIO_NA_ESTIMATIVA.nova) : 'Nova obra';
   const temExemplo = minhas.some((o) => o.exemplo);
   const quantas = minhas.length + trabalho.length;
   const semObras = !quantas;
@@ -1078,17 +1216,23 @@ async function renderObras(ctx, irParaNova = false) {
       <label class="campo-rotulo" for="busca-de-obra">Buscar obra pelo nome</label>
       <input class="entrada" id="busca-de-obra" name="busca" type="search" value="${busca}" autocomplete="off" enterkeyhint="search" placeholder="Digite parte do nome">
     </div>
-    <div class="acoes">${botao({ rotulo: 'Nova obra', acao: 'ir-para-nova-obra', tipo: 'secundario', icone: 'mais', largo: true })}</div>
+    <div class="acoes">${botao({ rotulo: nova, acao: 'ir-para-nova-obra', tipo: 'secundario', icone: 'mais', largo: true })}</div>
     <p class="mudo" data-busca-vazia hidden>Nenhuma obra com esse nome.</p>` : '';
   const linha = (o, papel) => linhaDaObra(o, papel, { atual: o.id === atualId });
+  // Só estimativas na lista (nenhuma obra iniciada, de trabalho ou no arquivo): o título da tela diz o que ela mostra.
+  soEstimativasNaLista = estimativas.length > 0 && !ativas.length && !trabalho.length && !fechadas.length
+    ? (paraCliente ? TEXTOS_DO_INICIO_NA_ESTIMATIVA.meusOrcamentos : TEXTOS_DO_INICIO_NA_ESTIMATIVA.minhasEstimativas)
+    : '';
+  if (soEstimativasNaLista) ctx.titulo(soEstimativasNaLista);
 
   ctx.mostrar(html`<div class="pilha" data-obras>${carregandoConteudo}${chamada}${conteudoNovo}${campoDaBusca}
+    ${estimativas.length ? html`<div data-estimativas="${estimativas.length}">${blocoDeObras(TEXTOS_DO_INICIO_NA_ESTIMATIVA.estimativas, estimativas.map((o) => linhaDaObra(o, null, { atual: o.id === atualId, semEtiquetaDaFase: true })))}</div>` : ''}
     ${blocoDeObras('Minhas obras', ativas.map((o) => linha(o)))}
     ${blocoDeObras('Obras em que trabalho', trabalho.map((t) => linha(t.obra, t.papel)),
     // A lista de todas as obras de outras pessoas, com o nome do cliente de cada uma (js/telas/pessoas/trabalho.js).
     botao({ rotulo: 'Ver com o cliente de cada obra', href: '#obras-em-que-trabalho', tipo: 'texto', largo: true, icone: 'martelo', dados: { caminho: 'obras-em-que-trabalho' } }))}
     ${blocoDeObras('Arquivo', fechadas.map((o) => linha(o)))}
-    <div data-nova-obra>${secao(semObras && !chegando ? 'Vamos começar a sua obra' : 'Nova obra', html`${formularioDaFrase(rascunho ? rascunho.frase : '')}${chegando ? '' : botaoDoExemplo(temExemplo)}`)}</div></div>`);
+    <div data-nova-obra>${secao(semObras && !chegando && !paraEstimativa ? 'Vamos começar a sua obra' : nova, html`${formularioDaFrase(rascunho ? rascunho.frase : '', { paraCliente, paraEstimativa })}${chegando ? '' : botaoDoExemplo(temExemplo)}`)}</div></div>`);
 
   if (comBusca) {
     aplicarBusca(ctx.raiz);
@@ -1132,7 +1276,7 @@ export const rotas = [
   ...rotasDosGrupos,
   // A aba "Avisos" da barra de baixo (js/abas.js): o "Para hoje" inteiro e os lembretes.
   { padrao: /^avisos$/, titulo: 'Avisos', simulado: false, exemplo: false, render: renderAvisos },
-  { padrao: /^obras$/, titulo: 'Minhas obras', simulado: false, exemplo: false, render: (ctx) => renderObras(ctx) },
+  { padrao: /^obras$/, titulo: 'Minhas obras', simulado: false, exemplo: false, render: (ctx) => renderObras(ctx), tituloAntes: () => soEstimativasNaLista },
   // "Nova obra" da folha "Trocar": a mesma lista, já no campo da frase.
   { padrao: /^obras-nova$/, titulo: 'Obras', simulado: false, exemplo: false, render: (ctx) => renderObras(ctx, true) },
 ];

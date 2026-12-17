@@ -13,8 +13,9 @@ import {
 } from './nucleo/estimador.js';
 import { orcamentoDaObra, orcadoPorEtapa, obraUsaExemplo } from './nucleo/orcamento.js';
 import { orcamentoComReferencia } from './nucleo/orcamento-referencia.js';
-import { avancoDaObra, fimPrevistoDaObra } from './nucleo/cronograma.js';
-import { DIA_DE_FECHAMENTO_PADRAO } from './nucleo/datas.js';
+import { avancoDaObra, fimPrevistoDaObra, datasDasEtapas } from './nucleo/cronograma.js';
+import { DIA_DE_FECHAMENTO_PADRAO, ehDia } from './nucleo/datas.js';
+import { emEstimativa, conferirInicio } from './nucleo/fase.js';
 import { UFS, PADROES } from './nucleo/modelo.js';
 import { formatarQuantidade, lerQuantidade } from './nucleo/dinheiro.js';
 import { imovelGuardavel } from './nucleo/imovel-e-area.js';
@@ -457,7 +458,9 @@ export async function camposDasEscolhas(modelo, parametros, detalhes) {
  * Cria a obra pela estimativa: gasta os Tijolos da ação "estimativa" e grava, em uma transação só,
  * a casa, a obra, o titular, os locais, as etapas, os itens e a R00 de cada disciplina.
  * Se a gravação falhar, os Tijolos voltam para a conta.
- * @param {{conta: object, frase?: string, nome?: string, cidade?: string, uf?: string, parametros: object, detalhes?: object, arquivo?: string}} pedido arquivo: o id da planta anexada (fica na R00)
+ * @param {{conta: object, frase?: string, nome?: string, cidade?: string, uf?: string, parametros: object, detalhes?: object, arquivo?: string, fase?: 'estimativa'}} pedido arquivo: o id da planta anexada (fica na R00)
+ *   fase: 'estimativa' faz a obra nascer só como estimativa (js/nucleo/fase.js); ela começa em iniciarObra. Vale também
+ *   em criarObraLivre, criarObraNaCasa e criarObraLivreNaCasa. Sem o campo, a obra nasce iniciada, como sempre.
  *   parametros: { tipo, …medidas, padrao, detalhes? } como saíram da tela de confirmação. detalhes: as escolhas do
  *   "Detalhar a obra" ({ versao, respostas }), em parametros.detalhes ou à parte em pedido.detalhes; ficam guardadas na
  *   obra e entram no preço pela mesma conta da calculadora (js/nucleo/detalhes.js).
@@ -671,6 +674,8 @@ async function gravarObraNova({ obraId, conta, estimativa, pedido, frase, tabela
     // O que já existe (calculadora, js/nucleo/imovel-e-area.js): só referência, fora do orçamento.
     parametros: { ...estimativa.parametros, frase, ...(imovelGuardavel(pedido.imovel) ? { imovel: imovelGuardavel(pedido.imovel) } : {}) },
     exemplo: false,
+    // Estimativa primeiro (js/nucleo/fase.js): só quando quem chama pede; sem o campo, a obra nasce iniciada.
+    ...(pedido.fase === 'estimativa' ? { fase: 'estimativa' } : {}),
   };
 
   // Criar a própria obra é ato da conta, não de quem ela estava "vendo como" em outra obra:
@@ -1127,15 +1132,113 @@ export async function lerPendenciasDoFim(obraId) {
 }
 
 /**
- * Porta de fechar, reabrir e excluir: podeFazer('fecharObra') (papel, obra e arquivo) e, na hora, quem age é o titular.
+ * Porta de fechar, reabrir e excluir (e de iniciar a obra): podeFazer('fecharObra') (papel, obra e arquivo) e, na
+ * hora, quem age é o titular.
+ * @param {string} obraId
+ * @param {string|null} [soOTitular] texto próprio para quem não é o titular ("Só o titular inicia a obra."): com ele,
+ *   a recusa pelo papel sai com este texto; sem ele, tudo como sempre
  * @returns {Promise<{ok: boolean, texto: string, motivo?: string, quem?: object}>}
  */
-async function portaDoTitular(obraId) {
+async function portaDoTitular(obraId, soOTitular = null) {
+  const padrao = soOTitular || 'Só o titular fecha, reabre e exclui a obra.';
   const d = await permissoes.podeFazer('fecharObra', { obra: obraId });
-  if (!d.ok) return { ok: false, motivo: d.motivo, texto: d.texto || 'Só o titular fecha, reabre e exclui a obra.' };
+  if (!d.ok) return { ok: false, motivo: d.motivo, texto: (soOTitular && d.motivo === 'papel' ? soOTitular : d.texto) || padrao };
   const quem = await sessao.atuante(obraId);
-  if (!quem || quem.titular !== true) return { ok: false, motivo: 'papel', texto: 'Só o titular fecha, reabre e exclui a obra.' };
+  if (!quem || quem.titular !== true) return { ok: false, motivo: 'papel', texto: padrao };
   return { ok: true, texto: '', quem };
+}
+
+/**
+ * Inicia a obra que nasceu como estimativa (a segunda etapa do "estimativa primeiro", js/nucleo/fase.js). Só o titular.
+ * Não gasta Tijolos do app. Em UMA transação, e só se a obra ainda for estimativa na hora de gravar (duas abas não
+ * iniciam duas vezes):
+ * - a obra fica com fase 'obra', iniciadaEm (o instante de agora) e inicioPrevisto (o dia escolhido);
+ * - as etapas ganham as datas contadas desse dia (cronograma.datasDasEtapas); só as que mudam de data são gravadas.
+ * O orçamento, a lista, a planta e o resto da estimativa continuam como estão. Fica no histórico: "iniciou a obra".
+ * @param {string} obraId
+ * @param {{inicio?: string}} [opcoes] inicio: o dia em que a obra começa ('AAAA-MM-DD'); sem ele, ou com um dia que
+ *   não vale, hoje
+ * @returns {Promise<{ok: true, texto: '', obra: object, inicio: string}
+ *   | {ok: false, motivo?: 'papel'|'nao-achou'|'fechada'|'ja-iniciada'|string, texto: string}>}
+ *   'ja-iniciada': a obra não é (ou não é mais) estimativa; nada muda.
+ */
+export async function iniciarObra(obraId, opcoes = {}) {
+  const porta = await portaDoTitular(obraId, 'Só o titular inicia a obra.');
+  if (!porta.ok) return porta;
+  const obra = await dados.ler('obras', obraId);
+  if (!obra || obra.removido) return { ok: false, motivo: 'nao-achou', texto: 'Obra não encontrada.' };
+  // A estimativa que foi para o arquivo é só leitura: reaberta, volta a ser estimativa e pode ser iniciada.
+  if (obra.situacao === 'fechada') return { ok: false, motivo: 'fechada', texto: 'Esta obra está fechada. Reabra a obra antes de iniciar.' };
+  const JA_INICIADA = { ok: false, motivo: 'ja-iniciada', texto: 'Esta obra já foi iniciada.' };
+  if (!emEstimativa(obra)) return JA_INICIADA;
+  const hoje = tempo.diaLocal();
+  const inicio = ehDia(opcoes?.inicio) ? opcoes.inicio : hoje;
+  // O dia fora dos limites (um ano digitado errado) não inicia a obra: a tela mostra o texto e a pessoa corrige.
+  const conferido = conferirInicio(inicio, hoje);
+  if (!conferido.ok) return { ok: false, motivo: 'data', texto: conferido.texto };
+  const agora = tempo.agora();
+  const etapas = await dados.listar('etapas', { obra: obraId });
+  const porIdDeAntes = new Map(etapas.map((e) => [e.id, e]));
+  const comDataNova = datasDasEtapas(etapas, inicio).filter((e) => {
+    const antes = porIdDeAntes.get(e.id);
+    return antes.inicioPrevisto !== e.inicioPrevisto || antes.fimPrevisto !== e.fimPrevisto;
+  });
+  // `mudar`: cada documento sai do que está no banco na hora (não do que foi lido antes), só com os campos daqui.
+  const feito = await dados.gravarSeConferir(
+    { colecao: 'obras', onde: (o) => o.id === obraId },
+    (lidas) => lidas.length === 1 && emEstimativa(lidas[0]),
+    [
+      { colecao: 'obras', doc: { id: obraId }, mudar: (atual) => ({ ...atual, fase: 'obra', iniciadaEm: agora, inicioPrevisto: inicio }) },
+      ...comDataNova.map((e) => ({
+        colecao: 'etapas',
+        doc: { id: e.id },
+        mudar: (atual) => (atual.removido ? null : { ...atual, inicioPrevisto: e.inicioPrevisto, fimPrevisto: e.fimPrevisto }),
+      })),
+    ],
+  );
+  if (!feito.gravou) return JA_INICIADA;
+  await sessao.registrar(obraId, 'iniciou a obra', `obras/${obraId}`);
+  return { ok: true, texto: '', obra: feito.docs[0], inicio };
+}
+
+/**
+ * Muda o dia de início da obra que nasceu estimativa e já foi iniciada (só o titular; obra aberta). Para quem escolheu
+ * o dia errado em "Iniciar a obra": as datas previstas das etapas são refeitas a partir do dia novo (as mesmas contas
+ * de iniciarObra). O andamento, as fotos e os gastos não mudam. Não gasta Tijolos do app.
+ * @param {string} obraId
+ * @param {string} inicio 'AAAA-MM-DD'
+ * @returns {Promise<{ok: true, texto: '', obra: object, inicio: string}|{ok: false, motivo?: string, texto: string}>}
+ */
+export async function mudarInicioDaObra(obraId, inicio) {
+  const porta = await portaDoTitular(obraId, 'Só o titular muda a data de início.');
+  if (!porta.ok) return porta;
+  const obra = await dados.ler('obras', obraId);
+  if (!obra || obra.removido) return { ok: false, motivo: 'nao-achou', texto: 'Obra não encontrada.' };
+  if (obra.situacao === 'fechada') return { ok: false, motivo: 'fechada', texto: 'Esta obra está fechada.' };
+  if (!obra.iniciadaEm) return { ok: false, motivo: 'nao-iniciada', texto: 'Esta obra ainda não foi iniciada.' };
+  const conferido = conferirInicio(inicio, tempo.diaLocal());
+  if (!conferido.ok) return { ok: false, motivo: 'data', texto: conferido.texto };
+  const etapas = await dados.listar('etapas', { obra: obraId });
+  const porIdDeAntes = new Map(etapas.map((e) => [e.id, e]));
+  const comDataNova = datasDasEtapas(etapas, inicio).filter((e) => {
+    const antes = porIdDeAntes.get(e.id);
+    return antes.inicioPrevisto !== e.inicioPrevisto || antes.fimPrevisto !== e.fimPrevisto;
+  });
+  const feito = await dados.gravarSeConferir(
+    { colecao: 'obras', onde: (o) => o.id === obraId },
+    (lidas) => lidas.length === 1 && Boolean(lidas[0].iniciadaEm) && lidas[0].situacao !== 'fechada',
+    [
+      { colecao: 'obras', doc: { id: obraId }, mudar: (atual) => ({ ...atual, inicioPrevisto: inicio }) },
+      ...comDataNova.map((e) => ({
+        colecao: 'etapas',
+        doc: { id: e.id },
+        mudar: (atual) => (atual.removido ? null : { ...atual, inicioPrevisto: e.inicioPrevisto, fimPrevisto: e.fimPrevisto }),
+      })),
+    ],
+  );
+  if (!feito.gravou) return { ok: false, motivo: 'mudou', texto: 'A obra mudou. Abra de novo e tente outra vez.' };
+  await sessao.registrar(obraId, 'mudou a data de início', `obras/${obraId}`);
+  return { ok: true, texto: '', obra: feito.docs[0], inicio };
 }
 
 /**
@@ -1360,6 +1463,7 @@ async function gravarObraNaCasa({ obraId, conta, alvo, estimativa, pedido, frase
     parametros: { ...estimativa.parametros, frase },
     exemplo: false,
     obraAnterior: anterior ? anterior.id : null,
+    ...(pedido.fase === 'estimativa' ? { fase: 'estimativa' } : {}),
   };
 
   sessao.sairDoVerComo();

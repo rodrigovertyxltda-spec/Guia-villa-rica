@@ -2,10 +2,11 @@
 
 import { percentualDaEtapa } from '../../nucleo/cronograma.js';
 import { AVISO_ESTRUTURAL } from '../../nucleo/estimador.js';
+import { emEstimativa } from '../../nucleo/fase.js';
 import { html, lista, nota, secao, abas, botao, etiqueta, selo, vazio, dataCurta, progresso } from '../../ui.js';
 import {
   lerDaObra, rotaDaObra, rotuloDoTipoDeLocal, situacaoDaEtapa, estadoDasEtapas,
-  definirEstadoDasEtapas,
+  definirEstadoDasEtapas, definirFiltrosDaLista, rotuloDeVoltarParaAObra,
 } from './comum.js';
 import { medidaDeTela } from './medidas.js';
 
@@ -26,17 +27,21 @@ export async function renderLocais(ctx, obraId) {
   ctx.observar(['locais', 'etapas', 'itens']);
   const { locais, etapas, ativos, mapaDeEtapas } = await lerDaObra(ctx.obra);
   if (!locais.length) {
-    ctx.mostrar(vazio({ icone: 'pino', titulo: 'Esta obra ainda não tem locais', texto: 'Os locais (cômodos, lados ou partes) aparecem aqui quando a obra tem a lista.', acoes: botao({ rotulo: 'Voltar para a obra', href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'placaDeObra' }) }));
+    ctx.mostrar(vazio({ icone: 'pino', titulo: 'Esta obra ainda não tem locais', texto: 'Os locais (cômodos, lados ou partes) aparecem aqui quando a obra tem a lista.', acoes: botao({ rotulo: rotuloDeVoltarParaAObra(ctx.obra), href: `#${rotaDaObra(obraId)}`, tipo: 'secundario', icone: 'placaDeObra' }) }));
     return;
   }
   const { etapasDoLocal, itensDoLocal } = contarPorLocal(etapas, ativos, mapaDeEtapas);
   const tipos = [...new Set(locais.map((l) => rotuloDoTipoDeLocal(l.tipo)).filter(Boolean))];
+  // Na estimativa (js/nucleo/fase.js) as etapas ainda não abrem: o toque no local leva à lista de material só desse
+  // local (nunca ao recado "Isso é para depois de iniciar a obra"), a linha não conta etapas e o caminho de baixo
+  // também leva à lista.
+  const naEstimativa = emEstimativa(ctx.obra);
 
   ctx.mostrar(html`
     <p class="mudo" data-contagem-de-locais>${plural(locais.length, 'local', 'locais')}${tipos.length ? ` · ${tipos.join(', ')}` : ''}</p>
     <div data-lista-de-locais>${lista(locais.map((local) => ({
       titulo: local.nome || 'Local sem nome',
-      sub: [rotuloDoTipoDeLocal(local.tipo), plural(etapasDoLocal.get(local.id) || 0, 'etapa', 'etapas'), plural(itensDoLocal.get(local.id) || 0, 'item', 'itens')].filter(Boolean).join(' · '),
+      sub: [rotuloDoTipoDeLocal(local.tipo), naEstimativa ? '' : plural(etapasDoLocal.get(local.id) || 0, 'etapa', 'etapas'), plural(itensDoLocal.get(local.id) || 0, 'item', 'itens')].filter(Boolean).join(' · '),
       // cômodo com a área que a estimativa deu a ele (obra antiga não tem: fica sem)
       lado: typeof local.area === 'number' && local.area > 0 ? `${medidaDeTela(local.area)} m²` : undefined,
       icone: 'pino',
@@ -44,10 +49,17 @@ export async function renderLocais(ctx, obraId) {
       dados: { id: local.id, tipo: local.tipo || '', area: typeof local.area === 'number' && local.area > 0 ? medidaDeTela(local.area) : undefined },
       selos: local.simulado ? selo('simulado') : '',
     })))}</div>
-    <div class="acoes">${botao({ rotulo: 'Ver todas as etapas', href: `#${rotaDaObra(obraId, 'etapas')}`, tipo: 'secundario', icone: 'degraus', largo: true })}</div>`);
+    <div class="acoes">${naEstimativa
+    ? botao({ rotulo: 'Ver a lista de material', href: `#${rotaDaObra(obraId, 'lista')}`, tipo: 'secundario', icone: 'caderneta', largo: true })
+    : botao({ rotulo: 'Ver todas as etapas', href: `#${rotaDaObra(obraId, 'etapas')}`, tipo: 'secundario', icone: 'degraus', largo: true })}</div>`);
 
   ctx.acoes({
     'ver-local': (el) => {
+      if (naEstimativa) {
+        definirFiltrosDaLista(obraId, { local: el.dataset.id }, { limpar: true });
+        ctx.ir(rotaDaObra(obraId, 'lista'));
+        return;
+      }
       definirEstadoDasEtapas(obraId, { modo: 'local', local: el.dataset.id });
       ctx.ir(rotaDaObra(obraId, 'etapas'));
     },

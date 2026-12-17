@@ -5,6 +5,7 @@
 // Com a obra fechada, a entrada pode trocar de nome (`menu.noArquivo: { rotulo, sub }`) ou sumir (`se`).
 
 import { rotas as todasAsRotas, rotaDoPapel } from '../app.js';
+import { emEstimativa, rotaNaFase } from '../nucleo/fase.js';
 import { html, lista, secao, cartao } from '../ui.js';
 import { fluxoExportar } from '../config.js';
 import { blocoDaIA, acoesDoOutroLink } from './link-ia.js';
@@ -19,6 +20,7 @@ function destino(def, obra) {
 
 async function render(ctx) {
   const itens = [];
+  const estimativa = emEstimativa(ctx.obra);
   for (const def of await todasAsRotas()) {
     if (!def.menu || typeof def.menu.rotulo !== 'string') continue;
     if (!rotaDoPapel(def, ctx.papel)) continue;
@@ -31,6 +33,9 @@ async function render(ctx) {
     }
     const rota = mostra ? destino(def, ctx.obra) : null;
     if (!rota || !/^[a-z0-9-]+$/.test(rota)) continue;
+    // Estimativa primeiro (js/nucleo/fase.js): na estimativa, só as telas da estimativa; o que é de fora da obra (a
+    // Memória da casa) também espera o "Iniciar a obra".
+    if (!rotaNaFase(rota, ctx.obra) || (estimativa && !rota.startsWith(`obra-${ctx.obra.id}-`))) continue;
     const noArquivo = ctx.obra && ctx.obra.situacao === 'fechada' && def.menu.noArquivo && typeof def.menu.noArquivo.rotulo === 'string' ? def.menu.noArquivo : null;
     itens.push({
       ordem: typeof def.menu.ordem === 'number' ? def.menu.ordem : 100,
@@ -46,7 +51,7 @@ async function render(ctx) {
   // inicial (grupos e cabeçalho), um caminho só por função.
   const daIA = await blocoDaIA();
   ctx.mostrar(html`
-    ${itens.length ? secao('Desta obra', lista(itens)) : ''}
+    ${itens.length ? secao(estimativa ? 'Desta estimativa' : 'Desta obra', lista(itens)) : ''}
     ${secao('IA', cartao({ conteudo: daIA }))}`);
   ctx.acoes(acoesDoOutroLink({ exportar: fluxoExportar }));
 }

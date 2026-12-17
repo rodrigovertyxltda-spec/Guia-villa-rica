@@ -181,11 +181,13 @@ export async function salvaArquivo() {
  */
 export function mostrarParaCopiar(o) {
   const texto = String(o.texto ?? '');
+  // A altura da caixa do texto, em linhas (5 sem pedido; quem tem texto mais comprido pede mais, de 3 a 12).
+  const linhas = Number.isInteger(o.linhas) && o.linhas >= 3 && o.linhas <= 12 ? o.linhas : 5;
   const f = folha({
     titulo: o.titulo || 'Copie o texto',
     conteudo: html`<div class="pilha-p" data-para-copiar>
       <p class="mudo">${o.explica || 'A janela nova não abriu por aqui. Copie o texto abaixo e cole onde precisar.'}</p>
-      <textarea class="entrada" rows="5" readonly data-texto-para-copiar aria-label="Texto para copiar">${texto}</textarea>
+      <textarea class="entrada" rows="${linhas}" readonly data-texto-para-copiar aria-label="Texto para copiar">${texto}</textarea>
       ${botao({ rotulo: 'Copiar', acao: 'copiar-texto', icone: 'copiar', largo: true })}
     </div>`,
     acoes: {

@@ -221,3 +221,7 @@
 .bv .bv-escolha[aria-pressed='true'] { border-color: var(--sel-borda); }
 .bv .bv-opcao .azulejo .ic,
 .bv .bv-grupo-topo .azulejo .ic { --ic-cheio: var(--cheio-obras); --ic-x: var(--x-obras); }
+
+/* "A obra é pra quem?" (pedido do dono, 17/12/2026): duas escolhas grandes lado a lado; na tela estreita, uma embaixo da outra. */
+.bv-para-quem-opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--e2); }
+.bv-para-quem-opcoes .bv-opcao { align-items: center; }

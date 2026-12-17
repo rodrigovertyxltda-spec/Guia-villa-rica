@@ -1,5 +1,5 @@
 {
-  "versao": "8d7680aef922",
+  "versao": "839e62cc81da",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -103,6 +103,7 @@
     "js/nucleo/estimador.js",
     "js/nucleo/estrutura-sugerida.js",
     "js/nucleo/fachadas.js",
+    "js/nucleo/fase.js",
     "js/nucleo/fechamento.js",
     "js/nucleo/financiamento.js",
     "js/nucleo/fiscal.js",
@@ -317,6 +318,7 @@
     "js/telas/obra/cronograma.js",
     "js/telas/obra/dados-tecnicos.js",
     "js/telas/obra/desenhos.js",
+    "js/telas/obra/estimativa.js",
     "js/telas/obra/etapa.js",
     "js/telas/obra/lista.js",
     "js/telas/obra/livre.js",

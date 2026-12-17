@@ -6,6 +6,7 @@
 import { rotas as todasAsRotas, rotaDoPapel } from '../../app.js';
 import { html, icone, familiaDoIcone } from '../../ui.js';
 import { todasAsFuncoes } from '../../grupos.js';
+import { emEstimativa, rotaNaFase } from '../../nucleo/fase.js';
 
 /** Máximo de ícones na grade (4 por linha, 3 linhas). */
 export const MAXIMO_DE_ICONES = 12;
@@ -76,9 +77,12 @@ export async function iconesDaObra(ctx) {
   const defDoSufixo = (sufixo) => defs.find((d) => d.padrao.test(`obra-${obraId}-${sufixo}`)) || null;
   const usados = new Set();
   const saida = [];
+  const estimativa = emEstimativa(ctx.obra);
   for (const p of PRINCIPAIS) {
     const def = defDoSufixo(p.sufixo);
     if (!def || !rotaDoPapel(def, ctx.papel)) continue;
+    // Estimativa primeiro (js/nucleo/fase.js): na estimativa, só o que é de estimativa.
+    if (!rotaNaFase(`obra-${obraId}-${p.sufixo}`, ctx.obra)) continue;
     let mostra;
     if (def.menu && typeof def.menu.se === 'function') mostra = rodar(def.menu.se, ctx, p.id);
     else if (p.pode) mostra = rodar(p.pode, ctx, p.id);
@@ -106,6 +110,8 @@ export async function iconesDaObra(ctx) {
       rota = m ? `obra-${obraId}-${m[1]}` : null;
     }
     if (!rota || !/^[a-z0-9-]+$/.test(rota)) continue;
+    // Na estimativa: só as telas da estimativa, e nada de fora da obra (a Memória da casa é da obra iniciada).
+    if (!rotaNaFase(rota, ctx.obra) || (estimativa && !rota.startsWith(`obra-${obraId}-`))) continue;
     const noArquivo = ctx.obra.situacao === 'fechada' && def.menu.noArquivo && typeof def.menu.noArquivo.rotulo === 'string' ? def.menu.noArquivo : null;
     const fn = funcaoDoSufixo(rota.replace(`obra-${obraId}-`, ''));
     saida.push({ id: rota.replace(`obra-${obraId}-`, ''), rotulo: noArquivo ? noArquivo.rotulo : (fn ? fn.nome : def.menu.rotulo), icone: fn ? fn.icone : (def.menu.icone || 'avancar'), rota });

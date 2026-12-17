@@ -165,9 +165,11 @@ export const CAMPOS_QUE_SAEM_MUDADOS = Object.freeze({ fechamentos: Object.freez
  * planta arquitetônica (obras.planta.arquitetonicaEm) foram pagas uma vez por obra. Se o registro que chega de fora
  * vem sem a marca (aparelho que ainda não sabia), fica a daqui; se os dois têm, fica a mais antiga (a primeira).
  * Cada item é o caminho do campo dentro do documento.
+ * obras.iniciadaEm (estimativa primeiro, js/nucleo/fase.js): a obra que saiu da estimativa em "Iniciar a obra" não
+ * volta a ser estimativa por causa de um aparelho atrasado; a regra da fase olha esta marca antes do campo `fase`.
  */
 export const MARCAS_QUE_FICAM = Object.freeze({
-  obras: Object.freeze([Object.freeze(['planta3dEm']), Object.freeze(['planta', 'arquitetonicaEm'])]),
+  obras: Object.freeze([Object.freeze(['planta3dEm']), Object.freeze(['planta', 'arquitetonicaEm']), Object.freeze(['iniciadaEm'])]),
 });
 
 function marcaDe(doc, caminho) {
@@ -179,6 +181,14 @@ function marcaDe(doc, caminho) {
   return typeof atual === 'string' && atual ? atual : '';
 }
 
+/**
+ * Os campos que ficam junto com a marca quando a marca daqui vence (por coleção e por marca): a obra iniciada aqui
+ * continua com a fase e com o dia de início escolhido aqui, para a obra e as etapas dela não discordarem.
+ */
+const CAMPOS_DA_MARCA = Object.freeze({
+  obras: Object.freeze({ iniciadaEm: Object.freeze(['fase', 'inicioPrevisto']) }),
+});
+
 /** O documento que chegou, com as marcas que já existiam aqui (função pura, testada no Node). */
 export function manterMarcas(colecao, chegou, daqui) {
   const caminhos = MARCAS_QUE_FICAM[colecao];
@@ -189,8 +199,12 @@ export function manterMarcas(colecao, chegou, daqui) {
     if (!aqui) continue;
     const fora = marcaDe(saida, caminho);
     if (fora && fora <= aqui) continue;
-    // Copia só o caminho da marca; o resto do que chegou fica como veio.
+    // Copia só o caminho da marca (e os campos que andam com ela); o resto do que chegou fica como veio.
     saida = { ...saida };
+    const junto = caminho.length === 1 && CAMPOS_DA_MARCA[colecao] ? CAMPOS_DA_MARCA[colecao][caminho[0]] : null;
+    for (const campo of junto || []) {
+      if (daqui[campo] !== undefined) saida[campo] = daqui[campo];
+    }
     let alvo = saida;
     let fonte = daqui;
     for (let i = 0; i < caminho.length - 1; i += 1) {

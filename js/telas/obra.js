@@ -7,6 +7,7 @@ import * as dados from '../dados.js';
 import * as tempo from '../tempo.js';
 import * as permissoes from '../permissoes.js';
 import * as perfil from '../perfil.js';
+import { avisoDasEstimativasSemCusto as avisoDasSemCusto } from '../nucleo/tijolos.js';
 import { parteLigada } from '../instalacao.js';
 import { ROTULOS, SELO_REFERENCIA, vale } from '../nucleo/modelo.js';
 import { medicoesParaConfirmar } from '../nucleo/medicoes.js';
@@ -31,6 +32,9 @@ import { renderNovaObraLivre, notaDosTijolosSemConta } from './obra/livre.js';
 import { renderPlanta3d, vePlanta3d } from './obra/planta3d.js';
 import { rotas as rotasDaPlanta, cartaoDaPlantaDoApp } from './obra/planta.js';
 import { rotas as rotasDosDesenhos } from './obra/desenhos.js';
+import { renderEstimativa, TEXTOS_DA_TELA_ESTIMATIVA, plantaE3dNoResumo } from './obra/estimativa.js';
+import { emEstimativa } from '../nucleo/fase.js';
+import { novidadeLigada } from './pergunta-rapida.js';
 import { cartaoDoProjetoDaObra } from './revisoes/projeto.js';
 import {
   numeroDeTela, medidaDeTela, campoDoModelo, camposDosBlocos, duvidaDeMedida, blocosDeMedidas, caixaDeAvisos, ligarMedidas, medidasDaObra,
@@ -45,7 +49,8 @@ import { cartoesDeLembrete } from './documentos/lembretes.js';
 import { gastoEOrcado } from '../nucleo/gasto-do-mes.js';
 import { iconesDaObra, iconesDaGrade, gradeDeIcones } from './inicio/icones.js';
 import { desenharBarra, continuarAnexo } from './inicio/barra.js';
-import { tirarIntencaoDeAnexar } from './inicio/pedido.js';
+import { tirarIntencaoDeAnexar, tirarDestinoDaEstimativa, anotarEstimativaMontada } from './inicio/pedido.js';
+import { contaParaCliente, plantaE3dDoTipo } from './inicio/calculadora.js';
 import { nomesDasPessoasDaConta } from './compras/pedidos.js';
 import * as ia from '../servicos/ia.js';
 import * as bases from '../bases.js';
@@ -83,18 +88,23 @@ function ligarExemplosDaFrase() {
   });
 }
 
+/** O rótulo do campo da frase para quem faz orçamento para um cliente (estimativa primeiro). */
+export const FRASE_PARA_O_CLIENTE = 'Conte em uma frase o que o cliente vai construir';
+
 /**
  * Campo da frase (com o microfone) e o botão de montar a estimativa. Usado na tela inicial e em "Criar obra".
  * Com a IA ligada, a linha de privacidade fica perto do botão (a frase vai para a IA).
  * o.duvida: o botão de dúvida na linha do rótulo (em "Criar obra"; a tela inicial é de outra frente).
  * o.comecada: a obra já começou (o objetivo do perfil é "Organizar uma obra que já começou"): o rótulo fala da obra que
  * a pessoa está fazendo, não de uma obra nova (docs/inicio-do-app.md, achado 11d).
+ * o.paraCliente: quem faz orçamento para um cliente (estimativa primeiro): "o que o cliente vai construir".
  */
 export function formularioDaFrase(valor = '', o = {}) {
   ligarExemplosDaFrase();
   const comIA = Boolean(ia.estadoAgora() && ia.estadoAgora().ligada);
   const campoDaFrase = campoComVoz({
-    rotulo: o.comecada ? 'Conte em uma frase a obra que está fazendo' : 'Conte em uma frase o que você vai construir',
+    // paraCliente (estimativa primeiro): quem faz orçamento para um cliente não é quem vai construir.
+    rotulo: o.comecada ? 'Conte em uma frase a obra que está fazendo' : (o.paraCliente ? FRASE_PARA_O_CLIENTE : 'Conte em uma frase o que você vai construir'),
     nome: 'frase',
     tipo: 'textarea',
     linhas: 3,
@@ -113,7 +123,7 @@ export function formularioDaFrase(valor = '', o = {}) {
     ${exemplos}
     <div data-ia-pensando-frase></div>
     ${comIA ? linhaDePrivacidade() : ''}
-    ${botao({ rotulo: 'Montar estimativa', envia: true, icone: 'avancar', largo: true })}
+    ${botao({ rotulo: o.paraEstimativa ? TEXTOS_DA_NOVA_ESTIMATIVA.montar : 'Montar estimativa', envia: true, icone: 'avancar', largo: true })}
   </form>`;
 }
 
@@ -183,13 +193,45 @@ export function aoEnviarFrase(ctx) {
 
 /** O objetivo do perfil é "Organizar uma obra que já começou"? Nunca segura a tela: erro ou perfil desligado é false. */
 async function obraJaComecada() {
-  try {
-    const p = await perfil.lerPerfil();
-    const o = p && p.campos && p.campos.objetivo;
-    return Boolean(o && o.valor === 'obra-comecada');
-  } catch {
-    return false;
-  }
+  return perfil.obraJaComecadaAgora();
+}
+
+/**
+ * Estimativa primeiro (js/nucleo/fase.js): os textos da conferência quando o que nasce é uma estimativa (a obra só
+ * começa no "Iniciar a obra"). Com a novidade desligada, ou para quem disse que a obra já começou, valem os de sempre.
+ */
+const TEXTOS_DA_NOVA_ESTIMATIVA = Object.freeze({
+  titulo: 'Nova estimativa',
+  semFrase: 'O app lê a frase e mostra tudo para você conferir antes de montar a estimativa.',
+  pronto: 'Pronto para montar a estimativa',
+  montar: 'Montar a estimativa',
+  feita: 'Estimativa pronta. A obra só começa quando você tocar em Iniciar a obra.',
+  feitasAsDuas: 'Estimativas prontas: a da casa e a da área de lazer. A obra só começa quando você tocar em Iniciar a obra.',
+  soACasa: 'A estimativa da casa ficou pronta. A da área de lazer não:',
+  feitaADoLazer: 'Estimativa da área de lazer pronta. A casa que já existe ficou fora do orçamento.',
+  daCalculadora: 'Veio da calculadora: confira cada campo antes de montar a estimativa.',
+  lidoPelaIa: 'Lido pela IA, confira cada campo antes de montar a estimativa.',
+  marcaDoLazer: 'Montar também a estimativa da área de lazer, na mesma casa',
+  outraNaCasa: 'Outra estimativa na mesma casa, com os serviços de cada item.',
+  semSaldoParaAsDuas: 'Os Tijolos do app não bastam para as duas estimativas. Desmarque a área de lazer para montar só a da casa.',
+  soOLazer: 'A casa que já existe fica fora do orçamento. Só a área de lazer entra na estimativa.',
+  nome: 'Nome da estimativa',
+  nomeDoOrcamento: 'Nome do orçamento',
+  exemploDoNome: 'Ex.: Casa da rua de cima',
+});
+
+/**
+ * Para onde a conferência leva depois de montar a estimativa: a tela Estimativa, ou a planta (ou o 3D) quando a pessoa
+ * veio pelo bloco "Planta e 3D" da calculadora e o tipo criado aceita. O destino só vale para a frase em que foi pedido.
+ */
+function rotaDepoisDeMontar(obra, frase) {
+  const destino = tirarDestinoDaEstimativa(frase);
+  const base = `obra-${obra.id}`;
+  if (!destino) return base;
+  const tem = plantaE3dDoTipo({ tipo: (obra.parametros && obra.parametros.tipo) || obra.tipo });
+  if (destino === 'planta' && tem.planta) return `${base}-planta`;
+  if (destino === 'planta-3d' && tem.tresD) return `${base}-planta-3d`;
+  return base;
 }
 
 /**
@@ -227,17 +269,24 @@ export function resumoCurtoDaObra(leitura) {
 async function renderNovaObra(ctx) {
   await iaLigada(); // o estado da IA já calculado: o formulário sabe se mostra a linha de privacidade
   const rascunho = obras.rascunho();
+  // Estimativa primeiro: o que nasce aqui é uma estimativa (fase: 'estimativa'); a obra começa no "Iniciar a obra".
+  const paraEstimativa = await perfil.nasceComoEstimativa();
+  const T = TEXTOS_DA_NOVA_ESTIMATIVA;
+  if (paraEstimativa) ctx.titulo(T.titulo);
+  else if (novidadeLigada('estimativaPrimeiro')) ctx.titulo('Criar obra'); // a obra que já começou nasce iniciada
+  // "Pra um cliente": o nome é o do orçamento (o prestador faz vários) e fica à vista na confirmação curta.
+  const paraCliente = paraEstimativa && await contaParaCliente();
   if (!rascunho) {
     const comecada = await obraJaComecada();
     ctx.mostrar(html`
-      <p class="mudo">O app lê a frase, monta a estimativa e mostra tudo para você conferir antes de criar a obra.</p>
-      ${formularioDaFrase('', { duvida: true, comecada })}`);
+      <p class="mudo">${paraEstimativa ? T.semFrase : 'O app lê a frase, monta a estimativa e mostra tudo para você conferir antes de criar a obra.'}</p>
+      ${formularioDaFrase('', { duvida: true, comecada, paraCliente, paraEstimativa })}`);
     ctx.acoes({ frase: aoEnviarFrase(ctx) });
     return;
   }
   // A casa que já existe (calculadora, js/nucleo/imovel-e-area.js): a casa fica fora; só a obra da área de lazer nasce.
   if (rascunho.imovel && rascunho.imovel.onde === 'lazer' && rascunho.lazer) {
-    renderSoDaAreaDeLazer(ctx, rascunho);
+    renderSoDaAreaDeLazer(ctx, rascunho, { paraEstimativa, paraCliente });
     return;
   }
 
@@ -276,12 +325,12 @@ async function renderNovaObra(ctx) {
   const lazerSemConta = semConta === permissoes.TEXTOS_SEM_CONTA_NO_SERVIDOR.primeira ? permissoes.TEXTOS_SEM_CONTA_NO_SERVIDOR.lazer : '';
   const blocoDoLazer = lazer && leitura.modelo ? html`<section class="cartao pilha-p" data-lazer-da-calculadora>
       ${linhaComDuvida(html`<h3>Área de lazer</h3>`, 'calc-lazer', { rotulo: 'a área de lazer' })}
-      <p class="mudo">Outra obra na mesma casa, com os serviços de cada item.</p>
+      <p class="mudo">${paraEstimativa ? T.outraNaCasa : 'Outra obra na mesma casa, com os serviços de cada item.'}</p>
       <ul class="entendi-lista" data-lazer-itens>${lazer.itens.map((i) => html`<li>${i.nome}${i.tamanho ? ` ${i.tamanho}` : ''}</li>`)}</ul>
       <p data-lazer-faixa>Fica entre ${dinheiro(lazer.faixa.minimo)} e ${dinheiro(lazer.faixa.maximo)} ${origemDaFaixaDoLazer(lazer)}</p>
-      <label class="campo campo-marca"><input type="checkbox" name="criarLazer" data-criar-lazer${lazer.criar ? html` checked` : ''}><span>Criar também a área de lazer como outra obra na mesma casa</span></label>
+      <label class="campo campo-marca"><input type="checkbox" name="criarLazer" data-criar-lazer${lazer.criar ? html` checked` : ''}><span>${paraEstimativa ? T.marcaDoLazer : 'Criar também a área de lazer como outra obra na mesma casa'}</span></label>
       ${duas ? linhaValor('Montar a estimativa da área de lazer', duas.lazer > 0 ? tijolosComIcone(duas.lazer) : (custo.usoDoPlano ? 'incluído no plano' : 'sem custo')) : ''}
-      ${duas && !duas.cobre ? html`<div data-lazer-sem-saldo>${nota({ tipo: 'alerta', texto: 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.' })}</div>` : ''}
+      ${duas && !duas.cobre ? html`<div data-lazer-sem-saldo>${nota({ tipo: 'alerta', texto: paraEstimativa ? T.semSaldoParaAsDuas : 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.' })}</div>` : ''}
       ${lazerSemConta ? html`<p class="mudo" data-lazer-sem-conta>${lazerSemConta}</p>` : ''}
     </section>` : '';
 
@@ -321,20 +370,32 @@ async function renderNovaObra(ctx) {
   // pergunta da leitura ou o limite do plano: o formulário inteiro, para a pessoa conferir.
   const curta = Boolean(leitura.modelo && leitura.tipo) && !(leitura.faltou || []).length && !(leitura.duvidas || []).length
     && !(leitura.ajustado || []).length && !Object.keys(leitura.medidasPresumidas || {}).length && !leitura.lido?.perguntas?.length && !Object.keys(leitura.doDetalhar || {}).length && leitura.lido?.origem !== 'ia'
-    && !sobrou.length && !lazer && !semConta && custo.ok && !custo.limite && !terrenoFora && detalhesAbertos !== rascunho.frase;
+    && !sobrou.length && !lazer && !semConta && custo.ok && (!custo.limite || Boolean(paraEstimativa && custo.semCusto)) && !terrenoFora && detalhesAbertos !== rascunho.frase;
+  // O campo do nome é um só (name="nome"). Na confirmação curta do prestador ele fica à vista, em cima do resumo, e não
+  // é exigido: vazio, vale o nome do tipo. "Mudar detalhes" leva o mesmo campo para o lugar dele no formulário inteiro.
+  const nomeSugerido = leitura.modelo
+    ? (leitura.lido.tipo === leitura.tipo && leitura.lido.nomeSugerido ? leitura.lido.nomeSugerido : leitura.modelo.nome) : '';
+  const nomeAVista = curta && paraCliente;
+  const campoDoNome = !leitura.modelo ? ''
+    : nomeAVista ? campo({ rotulo: T.nomeDoOrcamento, nome: 'nome', valor: '', exemplo: T.exemploDoNome, maximo: 80 })
+      : campo({
+        rotulo: paraCliente ? T.nomeDoOrcamento : (paraEstimativa ? T.nome : 'Nome da obra'), nome: 'nome', valor: nomeSugerido,
+        ...(paraCliente ? { exemplo: T.exemploDoNome } : {}), obrigatorio: true, maximo: 80,
+      });
   const resumoCurto = curta ? html`<section class="cartao pilha-p obra-curta" data-confirmacao-curta>
       <p class="obra-curta-tipo">${leitura.modelo.nome}</p>
       <p class="obra-curta-linha" data-resumo-curto>${resumoCurtoDaObra(leitura).join(' · ')}</p>
       ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : (custo.usoDoPlano ? 'incluído no plano' : 'sem custo'))}
       ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}
+      ${custo.semCusto ? html`<p class="pequeno" data-sem-custo-usadas>${avisoDasSemCusto(custo).titulo} ${avisoDasSemCusto(custo).texto}</p>` : ''}
       <p class="mudo pequeno">Estimativa, não projeto. Dá para mudar tudo depois. ${seloReferencia()}</p>
     </section>` : '';
 
   const corpo = leitura.modelo ? html`
-      ${daCalculadora ? html`<div data-da-calculadora>${nota({ tipo: 'info', texto: 'Veio da calculadora: confira cada campo antes de criar a obra.' })}</div>` : ''}
+      ${daCalculadora ? html`<div data-da-calculadora>${nota({ tipo: 'info', texto: paraEstimativa ? T.daCalculadora : 'Veio da calculadora: confira cada campo antes de criar a obra.' })}</div>` : ''}
       ${rascunho.detalhes ? html`<p class="mudo pequeno" data-com-escolhas>Vai com as escolhas do "Detalhar a obra". Trocar o tipo de obra deixa as escolhas de fora.${Object.keys(doDetalhar).length ? ' Os campos que vieram das suas respostas estão marcados: se mudar um deles aqui, vale o número daqui e a resposta sai das escolhas.' : ''}</p>` : ''}
       ${!daCalculadora && leitura.lido.origem === 'ia'
-    ? html`<div data-lido-pela-ia>${nota({ tipo: 'info', texto: 'Lido pela IA, confira cada campo antes de criar a obra.' })}</div>`
+    ? html`<div data-lido-pela-ia>${nota({ tipo: 'info', texto: paraEstimativa ? T.lidoPelaIa : 'Lido pela IA, confira cada campo antes de criar a obra.' })}</div>`
     : ''}
       ${!daCalculadora && leitura.lido.origem !== 'ia' ? linhaDasRegras(avisoDaFrase && avisoDaFrase.frase === rascunho.frase ? avisoDaFrase.aviso : '') : ''}
       ${terrenoFora}
@@ -343,19 +404,19 @@ async function renderNovaObra(ctx) {
       ${leitura.campos.filter((def) => !nosBlocos.has(def.campo)).map((def) => campoDoModelo(def, leitura))}
       ${caixaDeAvisos(leitura)}
       ${caixaDoAvisoDoCusto()}
-      ${campo({ rotulo: 'Nome da obra', nome: 'nome', valor: leitura.lido.tipo === leitura.tipo && leitura.lido.nomeSugerido ? leitura.lido.nomeSugerido : leitura.modelo.nome, obrigatorio: true, maximo: 80 })}
+      <div data-lugar-do-nome>${nomeAVista ? '' : campoDoNome}</div>
       ${semConta ? notaDosTijolosSemConta(semConta) : html`${cartao({
         conteudo: html`
           ${linhaComDuvida(linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo'), 'tijolos', { rotulo: 'os Tijolos do app' })}
           ${custo.usoDoPlano ? html`<div data-uso-do-plano-na-estimativa>${linhaValor('No seu plano', custo.usoDoPlano.texto)}</div>` : ''}
           ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}`,
       })}
-      ${custo.ok && custo.limite ? html`<div data-limite-do-plano>${nota({ tipo: 'alerta', titulo: 'Você chegou ao limite do plano.', texto: `Esta estimativa vai usar ${tijolosDoApp(custo.custo)}. O app pergunta antes de usar.` })}</div>` : ''}
+      ${custo.ok && custo.limite ? html`<div data-limite-do-plano>${nota({ tipo: 'alerta', titulo: custo.semCusto ? avisoDasSemCusto(custo).titulo : 'Você chegou ao limite do plano.', texto: custo.semCusto ? avisoDasSemCusto(custo).texto : `Esta estimativa vai usar ${tijolosDoApp(custo.custo)}. O app pergunta antes de usar.` })}</div>` : ''}
       ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}`}
       ${blocoDoLazer}
       ${linhaComDuvida(nota({ tipo: 'info', texto: html`Estimativa não é projeto: tudo nasce "estimado" e dá para mudar depois. ${seloReferencia()}` }), 'orcamento-previo', { rotulo: 'o orçamento prévio' })}` : '';
   const botoesDeCriar = leitura.modelo ? html`<div class="pilha-p" data-botoes-de-criar>
-      ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true, dados: { principal: '' } })}
+      ${botao({ rotulo: paraEstimativa ? T.montar : 'Criar obra', envia: true, icone: 'certo', largo: true, dados: { principal: '' } })}
       ${curta ? botao({ rotulo: 'Mudar detalhes', acao: 'mudar-detalhes', tipo: 'secundario', icone: 'lapis', largo: true }) : ''}
     </div>` : '';
 
@@ -367,7 +428,8 @@ async function renderNovaObra(ctx) {
     </section>
     ${recadoDoTipo}
     <form class="pilha" data-acao="criar" data-confirmacao${curta ? cru(' data-curta') : ''}>
-      <h2>${curta ? 'Pronto para criar a obra' : (leitura.tipo ? 'Confira o que o app entendeu' : 'Escolha o tipo de obra')}</h2>
+      <h2>${curta ? (paraEstimativa ? T.pronto : 'Pronto para criar a obra') : (leitura.tipo ? 'Confira o que o app entendeu' : 'Escolha o tipo de obra')}</h2>
+      ${nomeAVista ? html`<div data-nome-a-vista>${campoDoNome}</div>` : ''}
       ${resumoCurto}
       <div class="pilha" data-detalhes-da-obra${curta ? cru(' hidden') : ''}>
         ${recadoDaSobra}
@@ -392,6 +454,13 @@ async function renderNovaObra(ctx) {
     if (detalhes) detalhes.hidden = false;
     const curto = formulario.querySelector('[data-confirmacao-curta]');
     if (curto) curto.hidden = true;
+    // O nome que estava à vista (prestador) vai para o lugar dele no formulário inteiro: o mesmo campo, com o que já foi escrito.
+    const aVista = formulario.querySelector('[data-nome-a-vista]');
+    const lugarDoNome = formulario.querySelector('[data-lugar-do-nome]');
+    if (aVista && lugarDoNome) {
+      lugarDoNome.append(...aVista.childNodes);
+      aVista.remove();
+    }
     formulario.removeAttribute('data-curta');
     const titulo = formulario.querySelector('h2');
     if (titulo) titulo.textContent = 'Confira o que o app entendeu';
@@ -443,7 +512,7 @@ async function renderNovaObra(ctx) {
         // No modo servidor sem a conta, o saldo deste aparelho não vale: a área de lazer pede para entrar ao ser criada.
         const agora = tijolosDasDuasObras(await permissoes.contexto(null));
         if (agora && !agora.cobre) {
-          aviso('Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.', { tipo: 'erro' });
+          aviso(paraEstimativa ? T.semSaldoParaAsDuas : 'Os Tijolos do app não bastam para as duas obras. Desmarque a área de lazer para criar só a casa.', { tipo: 'erro' });
           return;
         }
       }
@@ -462,7 +531,9 @@ async function renderNovaObra(ctx) {
         // do "Detalhar a obra" (da calculadora) vão junto: a obra nasce com elas, pela mesma conta da conversa.
         const lugar = await perfil.lugarDoPerfilAgora();
         feito = await obras.criarObra({
-          conta: ctx.conta, frase: rascunho.frase, nome: valores.nome, parametros, ...lugar,
+          // Nome em branco (o do orçamento do prestador não é exigido): vale o nome do tipo.
+          conta: ctx.conta, frase: rascunho.frase, nome: String(valores.nome || '').trim() || nomeSugerido, parametros, ...lugar,
+          ...(paraEstimativa ? { fase: 'estimativa' } : {}),
           ...(rascunho.detalhes ? { detalhes: rascunho.detalhes } : {}),
           // O que já existe (calculadora, "Só uma área"): só referência, fora do orçamento (obras.parametros.imovel).
           ...(rascunho.imovel ? { imovel: rascunho.imovel } : {}),
@@ -492,13 +563,19 @@ async function renderNovaObra(ctx) {
         const segunda = await obras.criarObraLivreNaCasa({
           conta: ctx.conta, casa: feito.obra.casa, origem: feito.obra.id, frase: rascunho.frase, nome: NOME_DA_OBRA_DE_LAZER,
           padrao: lazer.padrao, linhas: lazer.linhas, lazer: true,
+          ...(paraEstimativa ? { fase: 'estimativa' } : {}),
         });
-        if (segunda.ok) aviso(`Criadas a obra da casa e a da área de lazer, na mesma casa.${daConferencia}`, { tipo: 'ok' });
-        else if (!segunda.avisado) aviso(`A obra da casa foi criada. A área de lazer não: ${segunda.texto}`, { tipo: 'erro' });
+        if (segunda.ok) aviso(`${paraEstimativa ? T.feitasAsDuas : 'Criadas a obra da casa e a da área de lazer, na mesma casa.'}${daConferencia}`, { tipo: 'ok' });
+        else if (!segunda.avisado) aviso(`${paraEstimativa ? T.soACasa : 'A obra da casa foi criada. A área de lazer não:'} ${segunda.texto}`, { tipo: 'erro' });
       } else {
-        aviso(`Obra criada com a estimativa do app.${daConferencia}`, { tipo: 'ok' });
+        aviso(`${paraEstimativa ? T.feita : 'Obra criada com a estimativa do app.'}${daConferencia}`, { tipo: 'ok' });
       }
-      ctx.ir(`obra-${feito.obra.id}`);
+      // A conta da calculadora virou a estimativa: a tela inicial recolhe a calculadora, limpa (inicio/pedido.js).
+      if (paraEstimativa) anotarEstimativaMontada();
+      // Estimativa primeiro: a estimativa toma o lugar da conferência no histórico (o Voltar cai no Início, e não na
+      // tela "Nova estimativa" em branco).
+      if (paraEstimativa) ctx.irNoLugar(rotaDepoisDeMontar(feito.obra, rascunho.frase));
+      else ctx.ir(`obra-${feito.obra.id}`);
     },
   });
 }
@@ -508,9 +585,12 @@ async function renderNovaObra(ctx) {
  * custo. "Criar obra" cria só a obra da área de lazer (obras.criarObraLivre com lazer: true), com o que já existe
  * guardado como referência (parametros.imovel).
  */
-function renderSoDaAreaDeLazer(ctx, rascunho) {
+function renderSoDaAreaDeLazer(ctx, rascunho, o = {}) {
   const lazer = rascunho.lazer;
   const custo = ctx.permissao('estimativa');
+  const paraEstimativa = o.paraEstimativa === true;
+  const paraCliente = o.paraCliente === true;
+  const T = TEXTOS_DA_NOVA_ESTIMATIVA;
   ctx.mostrar(html`
     <section class="cartao frase-lida">
       <p class="rotulo">Da calculadora</p>
@@ -519,12 +599,15 @@ function renderSoDaAreaDeLazer(ctx, rascunho) {
     </section>
     <form class="pilha" data-acao="criar-so-do-lazer" data-confirmacao data-so-da-area-de-lazer>
       <h2>Área de lazer da casa que já existe</h2>
-      ${nota({ tipo: 'info', texto: 'A casa que já existe fica fora do orçamento. Só a área de lazer vira obra.' })}
+      ${nota({ tipo: 'info', texto: paraEstimativa ? T.soOLazer : 'A casa que já existe fica fora do orçamento. Só a área de lazer vira obra.' })}
       <section class="cartao pilha-p" data-lazer-da-calculadora>
         <ul class="entendi-lista" data-lazer-itens>${lazer.itens.map((i) => html`<li>${i.nome}${i.tamanho ? ` ${i.tamanho}` : ''}</li>`)}</ul>
         <p data-lazer-faixa>Fica entre ${dinheiro(lazer.faixa.minimo)} e ${dinheiro(lazer.faixa.maximo)} ${origemDaFaixaDoLazer(lazer)}</p>
       </section>
-      ${campo({ rotulo: 'Nome da obra', nome: 'nome', valor: NOME_DA_OBRA_DE_LAZER, obrigatorio: true, maximo: 80 })}
+      ${campo({
+        rotulo: paraCliente ? T.nomeDoOrcamento : (paraEstimativa ? T.nome : 'Nome da obra'), nome: 'nome', valor: NOME_DA_OBRA_DE_LAZER,
+        ...(paraCliente ? { exemplo: T.exemploDoNome } : {}), obrigatorio: true, maximo: 80,
+      })}
       ${cartao({
         conteudo: html`
           ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
@@ -532,7 +615,7 @@ function renderSoDaAreaDeLazer(ctx, rascunho) {
       })}
       ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}
       ${nota({ tipo: 'info', texto: html`Estimativa não é projeto: tudo nasce "estimado" e dá para mudar depois. ${seloReferencia()}` })}
-      ${botao({ rotulo: 'Criar obra', envia: true, icone: 'certo', largo: true })}
+      ${botao({ rotulo: paraEstimativa ? T.montar : 'Criar obra', envia: true, icone: 'certo', largo: true })}
     </form>`);
   ctx.acoes({
     trocar: () => {
@@ -550,6 +633,7 @@ function renderSoDaAreaDeLazer(ctx, rascunho) {
         feito = await obras.criarObraLivre({
           conta: ctx.conta, frase: rascunho.frase, nome: valores.nome, ...lugar,
           padrao: lazer.padrao, linhas: lazer.linhas, lazer: true, imovel: rascunho.imovel,
+          ...(paraEstimativa ? { fase: 'estimativa' } : {}),
         });
       } finally {
         if (enviar && (!feito || !feito.ok)) enviar.disabled = false;
@@ -560,8 +644,13 @@ function renderSoDaAreaDeLazer(ctx, rascunho) {
       }
       obras.esquecerRascunho();
       perfil.avisarObraCriada(feito.obra);
-      aviso('Obra da área de lazer criada. A casa que já existe ficou fora do orçamento.', { tipo: 'ok' });
-      ctx.ir(`obra-${feito.obra.id}`);
+      aviso(paraEstimativa ? T.feitaADoLazer : 'Obra da área de lazer criada. A casa que já existe ficou fora do orçamento.', { tipo: 'ok' });
+      // O destino guardado (Planta e 3D) não vale para a área de lazer sozinha: sai da memória e a tela é a Estimativa.
+      tirarDestinoDaEstimativa(rascunho.frase);
+      if (paraEstimativa) {
+        anotarEstimativaMontada();
+        ctx.irNoLugar(`obra-${feito.obra.id}`);
+      } else ctx.ir(`obra-${feito.obra.id}`);
     },
   });
 }
@@ -644,7 +733,8 @@ export async function cartoesParaFazer(ctx, obras, { lembretes = true, rede = tr
     console.error(`Não deu para montar o cartão de ${qual}:`, erro);
     return '';
   };
-  const abertas = (obras || []).filter((o) => o && !o.removido && o.situacao !== 'fechada');
+  // A estimativa fica de fora (js/nucleo/fase.js): fechar a semana e o material do mês são da obra iniciada.
+  const abertas = (obras || []).filter((o) => o && !o.removido && o.situacao !== 'fechada' && !emEstimativa(o));
   const porObra = await Promise.all(abertas.map((o) => Promise.all([
     cartaoDoFechamento(ctx, o).catch(semCartao('fechamento')),
     cartaoDoMaterialDoMes(ctx, o).catch(semCartao('material do mês')),
@@ -817,8 +907,11 @@ async function renderResumo(ctx) {
   // dos lembretes ouve sozinho).
   ctx.observar(['obras', 'itens', 'etapas', 'locais', 'revisoes', 'historico', 'tijolos', 'medicoes', 'equipe', 'combinados', 'presencas', 'vales', 'pagamentos', 'fechamentos', 'fiscal', 'compras']);
   const { obra } = ctx;
-  const [r, aguardando, icones] = await Promise.all([obras.resumoDaObra(obra), blocoAguardando(ctx), iconesDaObra(ctx)]);
-  const avisos = await avisosDoResumo(ctx, r);
+  // Estimativa primeiro (js/nucleo/fase.js): enquanto a obra é só estimativa, este endereço mostra a tela Estimativa
+  // (js/telas/obra/estimativa.js), com o mesmo orçamento daqui. Avisos, atalhos e gasto são da obra iniciada: nem são lidos.
+  const estimativa = emEstimativa(obra);
+  const [r, aguardando, icones] = await Promise.all([obras.resumoDaObra(obra), estimativa ? '' : blocoAguardando(ctx), estimativa ? [] : iconesDaObra(ctx)]);
+  const avisos = estimativa ? '' : await avisosDoResumo(ctx, r);
   // Equipe e prazo (pedido do dono, 12/12/2026): com a equipe típica, em quanto tempo a obra termina. Só quantidades.
   const equipeEPrazo = obra.pacote === true ? null : await resumoDaEquipeEPrazo(obra, r.etapas).catch(() => null);
   // O mesmo orçamento da aba Orçamento, com os dois preços (docs/precos-oficiais.md, "Como ligar no orçamento").
@@ -881,6 +974,14 @@ async function renderResumo(ctx) {
       ${saibaMaisDoResumo}`,
   });
 
+  if (estimativa) {
+    await renderEstimativa(ctx, {
+      r, orcamento, saibaMaisNoAlto, equipeEPrazo, vePrecos, semItens,
+      parametros: [parametrosDaObra(obra), lugar].filter(Boolean).join(' · '),
+    });
+    return;
+  }
+
   // Estimado × confirmado (seção 5.3), o mesmo cartão da tela de revisões: quem vê preço vê o percentual pelo valor;
   // quem não vê, só a contagem de itens. Quem aprova revisão vê o aviso em "Para fazer"; os outros, no cartão.
   // O "Estimado" é o do total grande e o da aba Orçamento (o orçamento com a referência do estado), não o preço de loja.
@@ -900,7 +1001,11 @@ async function renderResumo(ctx) {
   // app" (estudo de graça; vira "estudo do app (antes do projeto)" quando há projeto do profissional). Os dois cartões
   // somem sozinhos quando não se aplicam (sem projeto aprovado; tipo de obra sem planta).
   const revisoesQueValem = r.revisoes.filter(vale);
-  const cartoesDasPlantas = String(html`${cartaoDoProjetoDaObra({ obra, revisoes: revisoesQueValem, comLink: ctx.papel !== 'contador' })}${cartaoDaPlantaDoApp(obra, { revisoes: revisoesQueValem })}`);
+  // Conferência, rodada 1: na obra que nasceu como estimativa e já começou, a planta e o 3D continuam no alto, num
+  // cartão só, logo abaixo das etapas. Sem projeto do profissional, o cartão "Planta do app" de baixo não repete.
+  const cartaoDoProjeto = String(cartaoDoProjetoDaObra({ obra, revisoes: revisoesQueValem, comLink: ctx.papel !== 'contador' }));
+  const plantaNoAlto = novidadeLigada('estimativaPrimeiro') && obra.iniciadaEm && !obra.exemplo ? await plantaE3dNoResumo(obra, r.locais) : '';
+  const cartoesDasPlantas = String(html`${cru(cartaoDoProjeto)}${plantaNoAlto && !cartaoDoProjeto ? '' : cartaoDaPlantaDoApp(obra, { revisoes: revisoesQueValem })}`);
   const plantasDaObra = cartoesDasPlantas ? html`<div class="pilha-p" data-plantas-da-obra>${cru(cartoesDasPlantas)}</div>` : '';
 
   // Os números do que foi montado e as datas previstas num cartão só (o avanço já está no alto da tela).
@@ -976,6 +1081,7 @@ async function renderResumo(ctx) {
       ${rastreioDasEtapas(r.etapas, obra.id)}
       ${saibaMaisNoAlto}
     </header>
+    ${plantaNoAlto}
     ${continuarOAnexo}
     ${grade}
     ${avisos}
@@ -1017,11 +1123,22 @@ const podeVerPrecos = (ctx) => ctx.pode('verPrecos');
 // exemplo: 'obra' → a marca "preço de exemplo" depende da obra aberta (obraUsaExemplo): quantidades, datas e
 // valores da estimativa vêm de índices e preços de exemplo; a obra do pacote sem tabela não leva a marca.
 export const rotas = [
-  { padrao: /^nova-obra$/, titulo: 'Criar obra', simulado: false, exemplo: false, render: renderNovaObra },
+  // tituloAntes: o título que a casca mostra antes de a tela desenhar (js/app.js), para não piscar o de sempre.
+  {
+    padrao: /^nova-obra$/, titulo: 'Criar obra', simulado: false, exemplo: false, render: renderNovaObra,
+    // Quem disse que a obra já começou cria a obra iniciada: o título dela é "Criar obra" desde o começo (a resposta
+    // do perfil já lida nesta sessão; sem ela, vale o da maioria).
+    tituloAntes: () => {
+      if (!novidadeLigada('estimativaPrimeiro')) return '';
+      return perfil.nasceComoEstimativaJaSabida() === false ? 'Criar obra' : TEXTOS_DA_NOVA_ESTIMATIVA.titulo;
+    },
+  },
   // Modo livre: tipo sem modelo pronto, montado pelos serviços escolhidos (js/telas/obra/livre.js).
   { padrao: /^nova-obra-livre$/, titulo: 'Por serviços', simulado: false, exemplo: false, render: renderNovaObraLivre },
   {
     padrao: /^obra-([a-z0-9]+)$/, titulo: 'Resumo', simulado: false, exemplo: 'obra', render: renderResumo, barraDeBaixo: desenharBarra,
+    // Enquanto a obra é só estimativa, este endereço é a tela Estimativa (js/telas/obra/estimativa.js).
+    tituloAntes: ({ obra }) => (emEstimativa(obra) ? TEXTOS_DA_TELA_ESTIMATIVA.titulo : ''),
   },
   {
     padrao: /^obra-([a-z0-9]+)-lista$/, titulo: 'Lista de material', simulado: false, exemplo: 'obra', render: renderLista,

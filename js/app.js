@@ -13,6 +13,7 @@ import * as aparelho from './aparelho.js';
 import { entrarSoComNome, modoServidor, entrouNoServidor, aoMudarServidor } from './servicos/auth.js';
 import { nomeDoPapel } from './nucleo/papeis.js';
 import { obraUsaExemplo } from './nucleo/orcamento.js';
+import { emEstimativa, rotaNaFase, DEPOIS_DE_INICIAR } from './nucleo/fase.js';
 import * as tempo from './tempo.js';
 import './compartilhar.js'; // o texto para copiar quando o WhatsApp não abre dentro do Claude
 import * as marca from './marca.js';
@@ -108,10 +109,25 @@ export function guardarObraAtual(contaId, obraId) {
   if (obraAtualGuardada(contaId) !== obraId) dados.local.gravar(chaveDaObraAtual(contaId), obraId);
 }
 
-/** Abas da barra de baixo para o papel (o contador tem as dele). */
-export function abasDoPapel(papel) {
+/**
+ * Abas da obra enquanto ela é só estimativa (estimativa primeiro, js/nucleo/fase.js): a própria Estimativa e o "Mais".
+ * Compras, Fotos e Equipe são da obra iniciada. A planta, o 3D, o custo por etapa e a lista são da área 'obra'; o
+ * prazo (área 'equipe') e o detalhar (área 'detalhar') também acendem "Estimativa", que é de onde a pessoa chegou.
+ */
+export const ABAS_DA_ESTIMATIVA = Object.freeze([
+  Object.freeze({ id: 'resumo', rotulo: 'Estimativa', icone: 'calculadora', sufixo: '', areas: Object.freeze(['obra', 'equipe', 'detalhar']) }),
+  ABAS_DA_OBRA.find((a) => a.id === 'mais'),
+]);
+
+/**
+ * Abas da barra de baixo para o papel (o contador tem as dele) e para a fase da obra (a estimativa tem as dela).
+ * @param {string|null} papel
+ * @param {object|null} [obra] o documento da obra; sem ele, as abas de sempre
+ */
+export function abasDoPapel(papel, obra = null) {
   const parte = papel ? PARTE_DO_PAPEL[papel] : null;
-  return parte ? parte.abas : ABAS_DA_OBRA;
+  if (parte) return parte.abas;
+  return emEstimativa(obra) ? ABAS_DA_ESTIMATIVA : ABAS_DA_OBRA;
 }
 
 const FORMATO_ROTA = /^[a-z0-9-]*$/;
@@ -415,6 +431,23 @@ function substituir(rota) {
   navegar();
 }
 
+/**
+ * Abre a rota NO LUGAR da tela de agora: a tela de agora sai do histórico e o Voltar não cai nela de novo. Para a
+ * conferência que acabou de montar a estimativa (estimativa primeiro): depois de montada, voltar não deve abrir a
+ * tela "Nova estimativa" em branco.
+ */
+export function irNoLugar(rota) {
+  const alvo = String(rota || 'inicio').replace(/^#/, '');
+  if (!FORMATO_ROTA.test(alvo)) return;
+  if (location.hash === `#${alvo}`) {
+    navegar();
+    return;
+  }
+  vez += 1;
+  if (pilha.length && atual && pilha[pilha.length - 1] === atual.rota) pilha.pop();
+  substituir(alvo);
+}
+
 function rotaPai(rota) {
   const m = ROTA_DE_OBRA.exec(rota);
   if (m && rota !== `obra-${m[1]}`) return `obra-${m[1]}`;
@@ -452,9 +485,17 @@ function telaDeRecado(o) {
     icone: o.icone || 'info',
     titulo: o.titulo,
     texto: o.texto,
-    acoes: ui.botao({ rotulo: o.rotulo || 'Ir para o início', href: `#${o.rota || 'inicio'}`, tipo: 'secundario' }),
+    acoes: ui.botao({ rotulo: o.rotulo || 'Ir para o início', href: `#${o.rota || 'inicio'}`, tipo: o.tipo || 'secundario', icone: o.iconeDoBotao }),
+    ...(o.dados ? { dados: o.dados } : {}),
   });
 }
+
+/** O recado da tela que é da obra iniciada, aberta enquanto a obra ainda é só estimativa (js/nucleo/fase.js). */
+export const TEXTOS_DE_DEPOIS_DE_INICIAR = Object.freeze({
+  titulo: DEPOIS_DE_INICIAR.titulo,
+  texto: DEPOIS_DE_INICIAR.texto,
+  voltar: DEPOIS_DE_INICIAR.voltar,
+});
 
 // Última conferência dos ciclos do plano: "<conta>|<dia>".
 let ciclosConferidos = '';
@@ -651,6 +692,15 @@ async function navegar(opcoes = {}) {
   const def = achada ? achada.def : null;
   const raiz = novaRaiz();
   atual = { rota, def, obraId, perm, observa: new Set(), aoSair: [], tituloProprio: null, seloDeExemplo: null };
+  // tituloAntes (opcional, na rota): o título que vale antes de a tela desenhar ("Estimativa" no lugar de "Resumo"
+  // enquanto a obra é só estimativa), para o cabeçalho não piscar o título de sempre.
+  if (def && typeof def.tituloAntes === 'function') {
+    try {
+      atual.tituloProprio = def.tituloAntes({ obra: perm ? perm.obra : null }) || null;
+    } catch {
+      atual.tituloProprio = null;
+    }
+  }
 
   const ctx = montarContexto({ rota, def, grupos: achada ? achada.grupos : [], raiz, perm, obraId, minhaVez, rolagem });
   await desenharCasca();
@@ -670,6 +720,18 @@ async function navegar(opcoes = {}) {
       saida = registro.foraDaFuncao
         ? registro.foraDaFuncao(ctx, perm.obra)
         : telaDeRecado({ icone: 'cadeado', titulo: 'Esta parte não é da sua função', texto: 'Ela fica com outras pessoas da obra.', rotulo: 'Voltar para a obra', rota: `obra-${obraId}` });
+    } else if (obraId && !rotaNaFase(rota, perm.obra)) {
+      // Estimativa primeiro: compras, equipe, fotos, etapas… são da obra iniciada. A tela nem é desenhada (o cabeçalho
+      // fica com o nome da tela pedida, para a pessoa saber o que é "isso").
+      saida = telaDeRecado({
+        icone: 'placaDeObra',
+        titulo: TEXTOS_DE_DEPOIS_DE_INICIAR.titulo,
+        texto: TEXTOS_DE_DEPOIS_DE_INICIAR.texto,
+        rotulo: TEXTOS_DE_DEPOIS_DE_INICIAR.voltar,
+        rota: `obra-${obraId}`,
+        tipo: 'primario',
+        dados: { 'depois-de-iniciar': rota },
+      });
     } else {
       saida = await def.render(ctx, ...achada.grupos);
     }
@@ -967,6 +1029,7 @@ function montarContexto({ rota, def, grupos, raiz, perm, obraId, minhaVez, rolag
       ui.ligar(raiz, mapa);
     },
     ir,
+    irNoLugar,
     voltar,
     atualizar,
     /** redesenha a tela sozinha quando algum documento dessas coleções muda */
@@ -1192,7 +1255,7 @@ async function desenharCasca() {
     barra.dispatchEvent(new CustomEvent('barra-saiu'));
   }
   if (naObra && !semCasca) {
-    const abas = abasDoPapel(perm.papel);
+    const abas = abasDoPapel(perm.papel, perm.obra);
     const ativa = abaAtiva(def, rota, obraId, abas);
     barra.innerHTML = html`<div class="barra-dentro">${abas.map((a) => html`<a class="barra-item" href="#obra-${obraId}${a.sufixo}" data-aba="${a.id}"${a.id === ativa ? ui.cru(' aria-current="page"') : ''}>${ui.icone(a.icone)}<span>${a.rotulo}</span></a>`)}</div>`.toString();
     barra.hidden = false;

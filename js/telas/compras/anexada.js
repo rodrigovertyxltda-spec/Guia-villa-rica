@@ -14,6 +14,7 @@ import {
   numero, data as dataNaTela, dataCurta, linhaValor, vazio,
 } from '../../ui.js';
 import { vale, itemAtivo } from '../../nucleo/modelo.js';
+import { emEstimativa } from '../../nucleo/fase.js';
 import { lerQuantidade, formatarValor } from '../../nucleo/dinheiro.js';
 import {
   lerTextoDaCotacao, lerArquivoDaCotacao, materiaisDaObra, sugerirMaterial, unidadeBate, precosPelasCotacoes,
@@ -29,7 +30,9 @@ const SEM_ACESSO = 'Quem anexa a cotação do fornecedor é quem compra ou cuida
 
 /** A pessoa pode anexar cotação nesta obra (obra aberta)? */
 export function podeAnexarCotacao(ctx) {
-  return Boolean(ctx && ctx.obra && ctx.obra.situacao !== 'fechada' && ACOES_DE_ANEXAR.some((a) => ctx.pode(a)));
+  // Na estimativa (js/nucleo/fase.js) a cotação do fornecedor ainda não entra: a tela de anexar é da obra iniciada, e
+  // o botão cairia no recado "Isso é para depois de iniciar a obra".
+  return Boolean(ctx && ctx.obra && ctx.obra.situacao !== 'fechada' && !emEstimativa(ctx.obra) && ACOES_DE_ANEXAR.some((a) => ctx.pode(a)));
 }
 
 /** Rota da tela (sem "#"). */

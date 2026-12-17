@@ -12,6 +12,7 @@ import { mesDaTabelaDaObra } from '../../nucleo/orcamento.js';
 import { html, botao, vazio, nota, secao, lista, campo, aviso, perguntar, confirmar, numero, acaoPrincipal, cartao, icone, escolherArquivo, reduzirImagem } from '../../ui.js';
 import { somarDias, formatarDiaCurto, ehDia } from '../../nucleo/datas.js';
 import { obraAtual } from '../inicio/obra-atual.js';
+import { emEstimativa, DEPOIS_DE_INICIAR } from '../../nucleo/fase.js';
 import { figuraDoMaterial } from '../../figura-do-material.js';
 import { marcarPedidoVisto } from '../inicio/lembretes.js';
 import {
@@ -329,6 +330,14 @@ export async function renderLista(ctx, obraId, fonte) {
   const perm = await permissoes.contexto(obraId).catch(() => null);
   if (!perm || !perm.obra || !perm.atuante) return vazio({ icone: 'caderneta', titulo: 'Obra não encontrada', texto: 'Abra a obra e tente de novo.' });
   const obra = perm.obra;
+  // Estimativa primeiro (js/nucleo/fase.js): comprar a lista é da obra iniciada (o mesmo recado do portão das rotas).
+  if (emEstimativa(obra)) {
+    return vazio({
+      icone: 'placaDeObra', titulo: DEPOIS_DE_INICIAR.titulo, texto: DEPOIS_DE_INICIAR.texto,
+      acoes: botao({ rotulo: DEPOIS_DE_INICIAR.voltar, href: `#obra-${obra.id}`, icone: 'placaDeObra' }),
+      dados: { 'depois-de-iniciar': `loja-lista-${obra.id}-${fonte}` },
+    });
+  }
   const { config, valor } = await base();
   const [linhas, lojas] = await Promise.all([linhasDaFonte(obraId, fonte), servico.lojas({ cidade: obra.cidade, uf: obra.uf })]);
   ctx.titulo(`Comprar: ${FONTES[fonte]}`);

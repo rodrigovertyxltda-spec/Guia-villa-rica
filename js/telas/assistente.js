@@ -21,6 +21,8 @@ import * as ajuda from '../nucleo/ajuda.js';
 import * as assistente from '../servicos/assistente.js';
 import * as bases from '../bases.js';
 import { rotaDoPapel } from '../app.js';
+import { rotaNaFase } from '../nucleo/fase.js';
+import { novidadeLigada } from '../perfil.js';
 import { COMANDOS, comandoDaChave } from '../comandos.js';
 import { html, botao, nota, icone, lista, aviso } from '../ui.js';
 import { campoComVoz } from './voz.js';
@@ -96,6 +98,15 @@ export function garantirEstilo() {
 const ARQUIVO_DO_BANCO = new URL('../../dados/ajuda.json', import.meta.url).href;
 let bancoGuardado = null; // a leitura de dados/ajuda.json, uma vez por visita (o service worker guarda para sem internet)
 
+/**
+ * O banco sem os assuntos de uma novidade desligada (campo `novidade` do assunto: hoje, "estimativaPrimeiro"). Com a
+ * novidade desligada o Seu Zé não fala de tela que este app não tem.
+ */
+function soOQueEsteAppTem(json) {
+  if (!json || typeof json !== 'object' || !Array.isArray(json.assuntos)) return json;
+  return { ...json, assuntos: json.assuntos.filter((a) => !a || typeof a.novidade !== 'string' || novidadeLigada(a.novidade)) };
+}
+
 /** O banco de respostas já conferido (prepararBanco). Se não deu para ler, tenta de novo na próxima vez. */
 function lerBanco() {
   if (!bancoGuardado) {
@@ -104,7 +115,7 @@ function lerBanco() {
         if (!resposta.ok) throw new Error('não deu para ler dados/ajuda.json');
         return resposta.json();
       })
-      .then((json) => ajuda.prepararBanco(json))
+      .then((json) => ajuda.prepararBanco(soOQueEsteAppTem(json)))
       .catch((erro) => {
         bancoGuardado = null;
         throw erro;
@@ -315,7 +326,8 @@ function destinoSemOAssistente(chave, c, banco) {
   if (!ROTA.test(rota) || rota.startsWith('assistente')) return null;
   const def = c.defs.find((d) => d.padrao.test(rota));
   if (!def) return null;
-  if (/^obra-/.test(rota) && !(c.daObra && rota.startsWith(`obra-${c.daObra.obra.id}`) && rotaDoPapel(def, c.daObra.papel))) return null;
+  // Estimativa primeiro (js/nucleo/fase.js): na estimativa, a resposta não leva às telas da obra em andamento.
+  if (/^obra-/.test(rota) && !(c.daObra && rota.startsWith(`obra-${c.daObra.obra.id}`) && rotaDoPapel(def, c.daObra.papel) && rotaNaFase(rota, c.daObra.obra))) return null;
   return { rota, nome: destino.nome || def.titulo || '' };
 }
 

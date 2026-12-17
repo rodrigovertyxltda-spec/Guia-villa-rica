@@ -19,6 +19,11 @@ import { prumoNoApp, autorizacoesNaConta, emDemonstracao as prumoEmDemonstracao 
 import * as auth from '../servicos/auth.js';
 import { mostraCalculadora } from '../nucleo/painel.js';
 import { parteLigada } from '../instalacao.js';
+import { emEstimativa, rotaNaFase } from '../nucleo/fase.js';
+import { novidadeLigada, nasceComoEstimativaJaSabida } from '../perfil.js';
+
+/** O nome da função "Nova obra" no fluxo da estimativa primeiro (o mesmo título da tela que ela abre). */
+export const NOVA_ESTIMATIVA = Object.freeze({ nome: 'Nova estimativa', sub: 'Escreva a obra numa frase e veja o preço' });
 import { html, botao, icone, vazio, aviso, ICONES, familiaDoIcone } from '../ui.js';
 import { obraAtual } from './inicio/obra-atual.js';
 import { contextoDaObra } from './inicio/icones.js';
@@ -120,7 +125,13 @@ export function destinoDaFuncao(fn, c) {
     if (fn.credito && c.credito !== true) return null;
     if (fn.autorizacoes && c.autorizacoes !== true) return null;
     if (fn.nuvem && c.nuvem !== true) return null;
-    return c.defs.some((d) => d.padrao.test(fn.rota)) ? { href: `#${fn.rota}`, rota: fn.rota } : null;
+    if (!c.defs.some((d) => d.padrao.test(fn.rota))) return null;
+    // Estimativa primeiro: o que nasce em "nova-obra" é uma estimativa; a função leva o nome da tela que abre (menos
+    // para quem disse que a obra já começou: essa continua "Nova obra").
+    if (fn.id === 'nova-obra' && novidadeLigada('estimativaPrimeiro') && nasceComoEstimativaJaSabida() !== false) {
+      return { href: `#${fn.rota}`, rota: fn.rota, ...NOVA_ESTIMATIVA };
+    }
+    return { href: `#${fn.rota}`, rota: fn.rota };
   }
   if (fn.acao === 'exemplo') {
     if (!c.criaObra || c.minhas.some((o) => o.exemplo)) return null;
@@ -133,6 +144,8 @@ export function destinoDaFuncao(fn, c) {
   if (fn.titular && !(ctx.atuante && ctx.atuante.titular === true)) return null;
   let def;
   let rota;
+  // Estimativa primeiro (js/nucleo/fase.js): a Memória da casa (garantias, notas, fotos) é da obra iniciada.
+  if (fn.casa && emEstimativa(ctx.obra)) return null;
   if (fn.casa) {
     def = c.defs.find((d) => d.menu && typeof d.menu.rota === 'function' && /^\^casa-/.test(d.padrao.source));
     if (!def) return null;
@@ -146,6 +159,9 @@ export function destinoDaFuncao(fn, c) {
     def = c.defs.find((d) => d.padrao.test(rota));
   }
   if (!def || !rota || !/^[a-z0-9-]+$/.test(rota) || !rotaDoPapel(def, ctx.papel)) return null;
+  // Na estimativa só abre o que é de estimativa (planta, 3D, custo por etapa, prazo, lista): compras, equipe, fotos e
+  // o resto da obra em andamento ficam para depois do "Iniciar a obra".
+  if (!rotaNaFase(rota, ctx.obra)) return null;
   if (def.menu && typeof def.menu.se === 'function') {
     if (!rodar(def.menu.se, ctx, fn.id)) return null;
   } else if (fn.pode && !fn.pode.some((a) => ctx.pode(a))) return null;

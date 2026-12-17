@@ -54,7 +54,7 @@ export const FORMATO_DO_ALVO = /^[A-Za-z0-9][A-Za-z0-9/_:.-]{0,199}$/;
  * Quantos Tijolos do app do titular cada convidado (quem não é o titular) pode gastar por dia, somando as obras dele.
  * Passou: o servidor recusa ('teto-do-convidado') e avisa o titular no extrato. Cabe uma cotação pelo app (30), um
  * fechamento da semana (5) e um pouco mais; o titular faz o que passar disso. A primeira ação do dia sempre cabe, mesmo
- * a que sozinha custa mais que o teto (a planta 3D do consultor): o teto segura a repetição, não a ação.
+ * a que sozinha custa mais que o teto (o vídeo por IA do consultor): o teto segura a repetição, não a ação.
  */
 export const TETO_DO_CONVIDADO_POR_DIA = 40;
 

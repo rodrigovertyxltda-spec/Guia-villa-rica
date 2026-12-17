@@ -22,6 +22,7 @@ import { ladoComDuvida } from '../duvida.js';
 import { parteLigada } from '../../instalacao.js';
 import { blocoDoOrcamento, cotacoesAnexadas, ajusteLigado, ligarAjuste } from '../compras/anexada.js';
 import { linkDosTermos } from '../termos.js';
+import { emEstimativa } from '../../nucleo/fase.js';
 
 const abaPorObra = new Map();
 
@@ -160,6 +161,9 @@ export function origemDoTotal(ref, { mesDaLoja, seloExemplo }) {
   };
 }
 
+/** Os textos da tela quando a obra ainda é estimativa (a tela se chama como o item que a abre). */
+export const TEXTOS_DO_CUSTO_POR_ETAPA = Object.freeze({ titulo: 'Custo por etapa' });
+
 export async function renderOrcamento(ctx, obraId) {
   if (!ctx.pode('verPrecos')) {
     ctx.mostrar(semPermissaoDeValores(obraId));
@@ -188,7 +192,13 @@ export async function renderOrcamento(ctx, obraId) {
   const semNenhumPreco = o.total === 0 && o.semPreco > 0;
   const valor = (centavos) => (semNenhumPreco ? 'sem preço de referência' : dinheiro(centavos));
   const doPacote = obra.pacote === true;
-  const aba = abaPorObra.get(obraId) || 'etapa';
+  // Na estimativa a obra ainda não começou (js/nucleo/fase.js): a tela é o "Custo por etapa" da estimativa. A lista
+  // por etapa vem primeiro (é o que o nome promete), sem o "confirmado" (nada foi comprado nem medido ainda) e sem a
+  // aba das revisões; comprar e o orçado × realizado (planilha) ficam para depois.
+  const estimativa = emEstimativa(obra);
+  if (estimativa) ctx.titulo(TEXTOS_DO_CUSTO_POR_ETAPA.titulo);
+  const abaGuardada = abaPorObra.get(obraId) || 'etapa';
+  const aba = estimativa && abaGuardada === 'revisoes' ? 'etapa' : abaGuardada;
 
   const doTotal = origemDoTotal(ref, { mesDaLoja: o.mes, seloExemplo });
   // Com a referência do estado no total (reconferência da etapa B, achados 10 e 18): um total só (o mesmo do Resumo),
@@ -212,11 +222,11 @@ export async function renderOrcamento(ctx, obraId) {
       ${linkDosTermos()}
       ${linhaDaComparacaoDaLoja(ref, { exemplo: Boolean(seloExemplo) })}
       ${semNenhumPreco ? '' : html`<p class="mudo pequeno" data-folga-do-orcamento>${TEXTO_DA_FOLGA}</p>`}
-      ${progresso({ valor: o.percentualConfirmado, rotulo: 'Estimado × confirmado', detalhe: `${o.percentualConfirmado}% confirmado` })}
+      ${estimativa ? '' : html`${progresso({ valor: o.percentualConfirmado, rotulo: 'Estimado × confirmado', detalhe: `${o.percentualConfirmado}% confirmado` })}
       <div class="par-de-valores" data-estimado-confirmado>
         <div data-parte-confirmada>${icone('certo', 'par-icone')}<p class="mudo">Confirmado</p><p class="forte dinheiro">${valor(o.confirmado)}</p>${selo('confirmado')}</div>
         <div data-parte-estimada>${icone('calculadora', 'par-icone')}<p class="mudo">Estimado</p><p class="forte dinheiro">${valor(o.estimado)}</p>${selo('estimado')}</div>
-      </div>
+      </div>`}
       ${noTotal ? '' : html`<div class="par-de-valores" data-material-e-mao-de-obra>
         <div data-material>${icone('sacoDeCimento', 'par-icone')}<p class="mudo">Material</p><p class="forte dinheiro">${valor(o.material)}</p></div>
         <div data-mao-de-obra>${icone('colher', 'par-icone')}<p class="mudo">Mão de obra</p><p class="forte dinheiro">${valor(o.maoDeObra)}</p></div>
@@ -258,9 +268,11 @@ export async function renderOrcamento(ctx, obraId) {
     const parte = orcamentoDaObra(itensDaParte.filter((i) => !daReferencia.includes(i.etapa)), contexto);
     const semPreco = !daReferencia.length && parte.total === 0 && parte.semPreco > 0;
     const valorDaParte = parte.total + somar(daReferencia.map((id) => daEtapaNaParte(id, itensDaParte)));
+    // Na estimativa, a linha diz quantos itens a parte tem (o "% confirmado" é da obra andando).
+    const comeco = estimativa ? `${itensDaParte.length} ${itensDaParte.length === 1 ? 'item' : 'itens'}` : partes(orcamentoDaObra(itensDaParte, contexto));
     return {
       titulo,
-      sub: `${partes(orcamentoDaObra(itensDaParte, contexto))}${parte.semPreco ? ` · ${parte.semPreco} sem preço` : ''}${daReferencia.length ? ' · referência do seu estado' : ''}`,
+      sub: `${comeco}${parte.semPreco ? ` · ${parte.semPreco} sem preço` : ''}${daReferencia.length ? ' · referência do seu estado' : ''}`,
       lado: semPreco ? 'sem preço' : dinheiro(valorDaParte),
       ...extra,
     };
@@ -297,14 +309,21 @@ export async function renderOrcamento(ctx, obraId) {
   // A cotação do fornecedor anexada (13/12/2026): à parte do total, com a chave que desliga o ajuste.
   const daCotacao = blocoDoOrcamento(ctx, { itens, contexto, cotacoes: anexadas });
 
+  const asAbas = abas({
+    itens: [{ id: 'etapa', rotulo: 'Por etapa' }, { id: 'local', rotulo: 'Por local' }, ...(estimativa ? [] : [{ id: 'revisoes', rotulo: 'Revisões' }])],
+    ativa: aba,
+    acao: 'aba',
+  });
+  const asPartes = secao(aba === 'local' ? 'Por local' : (aba === 'revisoes' ? 'R00 e revisões aprovadas' : 'Por etapa'), corpo, ladoComDuvida(seloDasPartes, 'orcamento-previo', { rotulo: 'o orçamento' }));
+
   ctx.mostrar(html`
-    ${total}
+    ${estimativa ? html`<div data-custo-por-etapa-da-estimativa>${asAbas}${asPartes}</div>${total}` : html`${total}
     ${daCotacao}
-    ${abas({ itens: [{ id: 'etapa', rotulo: 'Por etapa' }, { id: 'local', rotulo: 'Por local' }, { id: 'revisoes', rotulo: 'Revisões' }], ativa: aba, acao: 'aba' })}
-    ${secao(aba === 'local' ? 'Por local' : (aba === 'revisoes' ? 'R00 e revisões aprovadas' : 'Por etapa'), corpo, ladoComDuvida(seloDasPartes, 'orcamento-previo', { rotulo: 'o orçamento' }))}
-    ${ctx.pode('pedirMaterial') || ctx.pode('registrarCompra') ? html`<div data-proximo-passo="compras">${botao({ rotulo: 'Ver compras', href: `#${rotaDaObra(obraId, 'compras')}`, icone: 'caminhao', largo: true })}</div>` : ''}
-    ${botao({ rotulo: 'Ver planilha', href: `#${rotaDaObra(obraId, 'planilha')}`, icone: 'tabela', tipo: 'secundario', largo: true })}
-    ${parteLigada('loja') ? botao({ rotulo: 'Comprar esta lista', href: `#loja-lista-${obraId}-orcamento`, icone: 'sacolaDeCompras', tipo: 'secundario', largo: true, dados: { 'comprar-esta-lista': 'orcamento' } }) : ''}
+    ${asAbas}
+    ${asPartes}`}
+    ${!estimativa && (ctx.pode('pedirMaterial') || ctx.pode('registrarCompra')) ? html`<div data-proximo-passo="compras">${botao({ rotulo: 'Ver compras', href: `#${rotaDaObra(obraId, 'compras')}`, icone: 'caminhao', largo: true })}</div>` : ''}
+    ${estimativa ? '' : botao({ rotulo: 'Ver planilha', href: `#${rotaDaObra(obraId, 'planilha')}`, icone: 'tabela', tipo: 'secundario', largo: true })}
+    ${parteLigada('loja') && !estimativa ? botao({ rotulo: 'Comprar esta lista', href: `#loja-lista-${obraId}-orcamento`, icone: 'sacolaDeCompras', tipo: 'secundario', largo: true, dados: { 'comprar-esta-lista': 'orcamento' } }) : ''}
     ${podeDetalhar ? botao({ rotulo: 'Detalhar a obra', href: `#${rotaDaObra(obraId, 'detalhar')}`, icone: 'balaoPergunta', tipo: 'secundario', largo: true, dados: { 'entrada-detalhar': '' } }) : ''}
     ${comoFunciona(html`<ul class="como-funciona-lista">
       <li>A faixa de custo varia só na parte estimada: de 85% a 120% dela.</li>

@@ -7,6 +7,7 @@ import { obraUsaExemplo } from '../../nucleo/orcamento.js';
 import { ordenarEtapas, rotuloDaEtapa } from '../../nucleo/cronograma.js';
 import { itemAtivo, porId, normalizar, rotulo } from '../../nucleo/modelo.js';
 import { html, selo, etiqueta, vazio, botao } from '../../ui.js';
+import { emEstimativa } from '../../nucleo/fase.js';
 
 /** Nome de tela do tipo de local. Tipo desconhecido aparece como veio (texto de fora, sempre escapado). */
 const TIPOS_DE_LOCAL = Object.freeze({
@@ -191,4 +192,14 @@ export function definirEstadoDasEtapas(obraId, mudanca) {
 /** Nota curta de "texto vazio" para listas filtradas. */
 export function nadaAchado(texto = 'Nenhum item com estes filtros.') {
   return html`<p class="mudo obra-nada" data-nada-achado>${texto}</p>`;
+}
+
+/**
+ * O rótulo do botão que volta para a tela da obra: enquanto ela é só estimativa (js/nucleo/fase.js), a tela se chama
+ * Estimativa, e o botão diz isso.
+ * @param {object|null|undefined} obra
+ * @returns {string}
+ */
+export function rotuloDeVoltarParaAObra(obra) {
+  return emEstimativa(obra) ? 'Voltar para a estimativa' : 'Voltar para a obra';
 }
