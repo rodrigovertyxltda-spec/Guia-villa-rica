@@ -1778,6 +1778,12 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
   background: inherit;
   transform: rotate(45deg);
 }
+/* Estimativa primeiro: com a linha do saldo à vista, a data e o selo "versão de teste" descem 12 px. A linha fica
+   no vão ao lado da saudação e não cobre mais o selo (em 390 e em 360 px). Só na visita em que a linha aparece. */
+.banco[data-lugar-da-dica] .cab-data { margin-top: 12px; }
+/* O cabeçalho devolve embaixo o que a linha da data desceu: a primeira tela continua cabendo sem rolar (390 × 844 e
+   360 × 740). */
+.banco[data-lugar-da-dica] { padding-bottom: 0; }
 
 /* Tela baixa (até 700 px de altura, como 360 × 640; revisão 3, achado 24): a parte de baixo (a barra da frase e as
    abas) fica mais baixa, e o cabeçalho da tela inicial mais justo, para o "Calcular" ficar acima dela. */

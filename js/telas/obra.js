@@ -266,6 +266,19 @@ export function resumoCurtoDaObra(leitura) {
   return partes;
 }
 
+/**
+ * A nota do saldo que não cobre a estimativa, no formulário inteiro da conferência. Com a novidade desligada, a de
+ * sempre (a frase com o link "Comprar Tijolos do app"). Estimativa primeiro: a frase e, embaixo, o botão de 44 px
+ * "Comprar Tijolos do app", só quando a compra está ligada nesta versão (sem ela, o botão levaria a uma tela onde não
+ * dá para comprar; a folha de trava de "Montar a estimativa" diz isso).
+ */
+async function notaDoSaldoQueNaoCobre(custo) {
+  if (!novidadeLigada('estimativaPrimeiro')) return nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` });
+  const comprar = custo.motivo === 'tijolos' && await permissoes.compraLigada();
+  return html`<div class="pilha-p" data-sem-saldo-no-formulario>${nota({ tipo: 'alerta', texto: custo.texto })}
+    ${comprar ? botao({ rotulo: 'Comprar Tijolos do app', href: '#tijolos-comprar', tipo: 'texto', icone: 'tijolos', largo: true, dados: { 'comprar-na-conferencia': '' } }) : ''}</div>`;
+}
+
 async function renderNovaObra(ctx) {
   await iaLigada(); // o estado da IA já calculado: o formulário sabe se mostra a linha de privacidade
   const rascunho = obras.rascunho();
@@ -286,7 +299,7 @@ async function renderNovaObra(ctx) {
   }
   // A casa que já existe (calculadora, js/nucleo/imovel-e-area.js): a casa fica fora; só a obra da área de lazer nasce.
   if (rascunho.imovel && rascunho.imovel.onde === 'lazer' && rascunho.lazer) {
-    renderSoDaAreaDeLazer(ctx, rascunho, { paraEstimativa, paraCliente });
+    await renderSoDaAreaDeLazer(ctx, rascunho, { paraEstimativa, paraCliente });
     return;
   }
 
@@ -368,9 +381,14 @@ async function renderNovaObra(ctx) {
   // uma confirmação curta ("Casa térrea · 80 m² · Quartos: 2…", o custo e "Criar obra"); "Mudar detalhes" abre o
   // formulário inteiro, que continua na página (é ele que vai no "Criar obra"). Número fora da faixa, medida presumida
   // pergunta da leitura ou o limite do plano: o formulário inteiro, para a pessoa conferir.
+  // Estimativa primeiro (acabamentos, 12/2026): o saldo que não paga a estimativa também fica na confirmação curta (antes
+  // vinha o formulário inteiro, com o nome no fim da página). A tela curta diz que o saldo não cobre, e "Montar a
+  // estimativa" abre a folha de trava da porta (js/permissoes.js), como sempre: nada nasce sem os Tijolos do app.
+  const semSaldo = !custo.ok && custo.motivo === 'tijolos';
+  const custoNaCurta = custo.ok ? (!custo.limite || Boolean(paraEstimativa && custo.semCusto)) : (paraEstimativa && semSaldo);
   const curta = Boolean(leitura.modelo && leitura.tipo) && !(leitura.faltou || []).length && !(leitura.duvidas || []).length
     && !(leitura.ajustado || []).length && !Object.keys(leitura.medidasPresumidas || {}).length && !leitura.lido?.perguntas?.length && !Object.keys(leitura.doDetalhar || {}).length && leitura.lido?.origem !== 'ia'
-    && !sobrou.length && !lazer && !semConta && custo.ok && (!custo.limite || Boolean(paraEstimativa && custo.semCusto)) && !terrenoFora && detalhesAbertos !== rascunho.frase;
+    && !sobrou.length && !lazer && !semConta && custoNaCurta && !terrenoFora && detalhesAbertos !== rascunho.frase;
   // O campo do nome é um só (name="nome"). Na confirmação curta do prestador ele fica à vista, em cima do resumo, e não
   // é exigido: vazio, vale o nome do tipo. "Mudar detalhes" leva o mesmo campo para o lugar dele no formulário inteiro.
   const nomeSugerido = leitura.modelo
@@ -388,8 +406,12 @@ async function renderNovaObra(ctx) {
       ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : (custo.usoDoPlano ? 'incluído no plano' : 'sem custo'))}
       ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}
       ${custo.semCusto ? html`<p class="pequeno" data-sem-custo-usadas>${avisoDasSemCusto(custo).titulo} ${avisoDasSemCusto(custo).texto}</p>` : ''}
+      ${semSaldo ? html`<div data-sem-saldo-na-curta>${nota({ tipo: 'alerta', texto: custo.texto })}</div>` : ''}
       <p class="mudo pequeno">Estimativa, não projeto. Dá para mudar tudo depois. ${seloReferencia()}</p>
     </section>` : '';
+  // O saldo que não cobre, no formulário inteiro. Estimativa primeiro: o caminho de comprar é um botão de 44 px (o link
+  // dentro da frase tinha 37 px) e só aparece quando dá para comprar nesta versão; sem a compra, a folha de trava diz.
+  const semSaldoNoFormulario = custo.ok ? '' : await notaDoSaldoQueNaoCobre(custo);
 
   const corpo = leitura.modelo ? html`
       ${daCalculadora ? html`<div data-da-calculadora>${nota({ tipo: 'info', texto: paraEstimativa ? T.daCalculadora : 'Veio da calculadora: confira cada campo antes de criar a obra.' })}</div>` : ''}
@@ -412,7 +434,7 @@ async function renderNovaObra(ctx) {
           ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}`,
       })}
       ${custo.ok && custo.limite ? html`<div data-limite-do-plano>${nota({ tipo: 'alerta', titulo: custo.semCusto ? avisoDasSemCusto(custo).titulo : 'Você chegou ao limite do plano.', texto: custo.semCusto ? avisoDasSemCusto(custo).texto : `Esta estimativa vai usar ${tijolosDoApp(custo.custo)}. O app pergunta antes de usar.` })}</div>` : ''}
-      ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}`}
+      ${semSaldoNoFormulario}`}
       ${blocoDoLazer}
       ${linhaComDuvida(nota({ tipo: 'info', texto: html`Estimativa não é projeto: tudo nasce "estimado" e dá para mudar depois. ${seloReferencia()}` }), 'orcamento-previo', { rotulo: 'o orçamento prévio' })}` : '';
   const botoesDeCriar = leitura.modelo ? html`<div class="pilha-p" data-botoes-de-criar>
@@ -585,12 +607,13 @@ async function renderNovaObra(ctx) {
  * custo. "Criar obra" cria só a obra da área de lazer (obras.criarObraLivre com lazer: true), com o que já existe
  * guardado como referência (parametros.imovel).
  */
-function renderSoDaAreaDeLazer(ctx, rascunho, o = {}) {
+async function renderSoDaAreaDeLazer(ctx, rascunho, o = {}) {
   const lazer = rascunho.lazer;
   const custo = ctx.permissao('estimativa');
   const paraEstimativa = o.paraEstimativa === true;
   const paraCliente = o.paraCliente === true;
   const T = TEXTOS_DA_NOVA_ESTIMATIVA;
+  const semSaldoNoFormulario = custo.ok ? '' : await notaDoSaldoQueNaoCobre(custo);
   ctx.mostrar(html`
     <section class="cartao frase-lida">
       <p class="rotulo">Da calculadora</p>
@@ -613,7 +636,7 @@ function renderSoDaAreaDeLazer(ctx, rascunho, o = {}) {
           ${linhaValor('Montar a estimativa', custo.custo > 0 ? tijolosComIcone(custo.custo) : 'sem custo')}
           ${linhaValor('Seu saldo', tijolosComIcone(custo.saldo))}`,
       })}
-      ${custo.ok ? '' : nota({ tipo: 'alerta', texto: html`${custo.texto} <a href="#tijolos-comprar">Comprar Tijolos do app</a>` })}
+      ${semSaldoNoFormulario}
       ${nota({ tipo: 'info', texto: html`Estimativa não é projeto: tudo nasce "estimado" e dá para mudar depois. ${seloReferencia()}` })}
       ${botao({ rotulo: paraEstimativa ? T.montar : 'Criar obra', envia: true, icone: 'certo', largo: true })}
     </form>`);
@@ -1092,7 +1115,7 @@ async function renderResumo(ctx) {
       ${estimadoConfirmado}
       ${plantasDaObra}
       ${daObra}
-      ${cartaoDaEquipeEPrazo(obra.id, equipeEPrazo)}
+      ${cartaoDaEquipeEPrazo(obra.id, equipeEPrazo, { mesesInteiros: novidadeLigada('estimativaPrimeiro') })}
       ${doPacote ? cartaoSobreAObra(obra) : ''}
       ${numeros}`}`);
   // Imagem da obra que não veio (sem internet e nunca vista): fica o quadro vazio, sem pedido e sem erro no console.

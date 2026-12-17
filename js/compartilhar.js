@@ -177,7 +177,8 @@ export async function salvaArquivo() {
 /**
  * Mostra o texto para copiar quando a janela nova não abriu (dentro do Claude ela pode ser barrada).
  * Texto de fora entra como texto (critério 22).
- * @param {{titulo?: string, explica?: string, texto: string}} o
+ * @param {{titulo?: string, explica?: string, texto: string, linhas?: number, inteiro?: boolean}} o
+ *   inteiro: a caixa cresce até mostrar o texto todo (até 16 linhas), sem rolar dentro dela
  */
 export function mostrarParaCopiar(o) {
   const texto = String(o.texto ?? '');
@@ -197,7 +198,16 @@ export function mostrarParaCopiar(o) {
       },
     },
   });
+  if (o.inteiro === true) caberOTexto(f.raiz.querySelector('[data-texto-para-copiar]'));
   return f;
+}
+
+// A caixa do texto para copiar cresce, linha a linha, até o texto caber: a frase comprida quebra em mais linhas do que
+// o texto tem, e contar as linhas do texto não basta (no celular, o fim ficava escondido).
+const MAXIMO_DE_LINHAS_DA_CAIXA = 16;
+function caberOTexto(caixa) {
+  if (!caixa) return;
+  while (caixa.rows < MAXIMO_DE_LINHAS_DA_CAIXA && caixa.scrollHeight > caixa.clientHeight + 1) caixa.rows += 1;
 }
 
 /**

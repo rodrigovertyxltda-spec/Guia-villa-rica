@@ -812,10 +812,24 @@ export function confirmacaoDoLimite(o) {
 }
 
 /**
+ * A frase curta de quem já usou as vezes sem custo do ciclo, com as palavras da tela ("Você já fez as 10 estimativas
+ * sem custo deste ciclo."). Para as outras ações, "Você já usou as N vezes sem custo deste ciclo."
+ * @param {string} acao a ação da tabela ('estimativa'...)
+ * @param {number} vezes quantas vezes sem custo a tabela dá por ciclo
+ */
+export function fraseDasVezesSemCusto(acao, vezes) {
+  const n = inteiro(vezes);
+  if (acao === 'estimativa') return n === 1 ? 'Você já fez a estimativa sem custo deste ciclo.' : `Você já fez as ${n} estimativas sem custo deste ciclo.`;
+  return n === 1 ? 'Você já usou a vez sem custo deste ciclo.' : `Você já usou as ${n} vezes sem custo deste ciclo.`;
+}
+
+/**
  * Pergunta de quando a franquia do ciclo acabou (ex.: os 10 orçamentos de obra nova sem gastar): a ação passa a custar
  * o normal e a pessoa decide antes. O convidado não vê o saldo do titular.
  * @param {{custo: number, saldo: number, convidado?: boolean, franquia: {acao: string, vezes: number, renovaEm?: string|null},
- *   tabela?: object}} o
+ *   tabela?: object, simples?: boolean}} o simples (estimativa primeiro): a primeira frase com as palavras da tela
+ *   (fraseDasVezesSemCusto), no lugar de "As 10 vezes sem gastar de orçamento de obra nova (estimativa) deste ciclo já
+ *   foram usadas."
  */
 export function confirmacaoDaFranquia(o) {
   const c = Math.round(Number(o && o.custo) || 0);
@@ -826,9 +840,12 @@ export function confirmacaoDaFranquia(o) {
   const vezes = inteiro(f.vezes);
   const volta = ehDia(f.renovaEm) ? ` Volta em ${formatarDiaCurto(f.renovaEm)}.` : '';
   const uso = convidado ? `Esta ação usa ${tijolosDoApp(c)} do titular da obra. Quer continuar?` : `Esta ação vai usar ${c} dos seus ${tijolosDoApp(s)}.`;
+  const jaUsou = o && o.simples === true
+    ? fraseDasVezesSemCusto(f.acao, vezes)
+    : `${vezes === 1 ? 'A 1 vez' : `As ${vezes} vezes`} sem gastar de ${nome} deste ciclo já foram usadas.`;
   return {
     titulo: tituloDasVezesSemCusto(vezes),
-    texto: `${vezes === 1 ? 'A 1 vez' : `As ${vezes} vezes`} sem gastar de ${nome} deste ciclo já foram usadas.${volta} ${uso}`,
+    texto: `${jaUsou}${volta} ${uso}`,
     sim: 'Usar',
     nao: 'Agora não',
   };
@@ -1586,13 +1603,36 @@ export function folhaDeTrava(trava) {
     // Sem plano (ou no plano que não acumula): quando entram os próximos Tijolos do app do mês.
     partes.push(textoDeFalta({ saldo: trava && trava.saldo }), textoDaRenovacaoDoMes(trava && trava.renovaDoMes, trava && trava.tabela, { semPlano: !!(trava && trava.semPlano) }));
   }
-  partes.push('O que já está registrado continua aberto para ver.');
+  partes.push(FIM_DA_FOLHA_DE_TRAVA);
   return {
     titulo,
     texto: partes.filter(Boolean).join(' '),
     botoes: convidado ? [] : BOTOES_DA_TRAVA.map((b) => ({ ...b })),
     aguardando: convidado,
   };
+}
+
+/** A frase da folha de trava enquanto a compra de Tijolos do app não está ligada (a versão de teste, sem pagamento). */
+export const TEXTO_SEM_COMPRA = 'A compra de Tijolos do app ainda não está disponível nesta versão de teste.';
+
+const FIM_DA_FOLHA_DE_TRAVA = 'O que já está registrado continua aberto para ver.';
+
+/**
+ * A folha de trava enquanto a compra de Tijolos do app não está ligada nesta versão: a mesma folha, com a frase que diz
+ * isso (TEXTO_SEM_COMPRA) e sem os botões "Comprar Tijolos do app" e "Ver planos", que levariam a uma tela onde não dá
+ * para comprar (a folha fica só com "Entendi"). O dia em que as vezes sem custo voltam, quando a folha diz, continua
+ * no texto. A folha do convidado ("aguardando o titular", que já não tem botão) fica como está. Puro.
+ * @param {{titulo: string, texto: string, botoes: object[], aguardando: boolean}} folha a de folhaDeTrava ou de
+ *   folhaDaPrimeiraCompra
+ * @returns {object} a folha para mostrar
+ */
+export function folhaSemCompra(folha) {
+  if (!folha || folha.aguardando || !Array.isArray(folha.botoes) || !folha.botoes.length) return folha;
+  const texto = String(folha.texto || '').trim();
+  const comAFrase = texto.endsWith(FIM_DA_FOLHA_DE_TRAVA)
+    ? `${texto.slice(0, -FIM_DA_FOLHA_DE_TRAVA.length)}${TEXTO_SEM_COMPRA} ${FIM_DA_FOLHA_DE_TRAVA}`
+    : [texto, TEXTO_SEM_COMPRA].filter(Boolean).join(' ');
+  return { ...folha, texto: comAFrase, botoes: [] };
 }
 
 /** Título da folha das ações que só ficam disponíveis depois da primeira compra. */

@@ -49,6 +49,43 @@ async function pagamentosDoServidor() {
   return (await pagamentos.modoServidor()) ? pagamentos : null;
 }
 
+/**
+ * A compra de Tijolos do app está ligada nesta instalação? Com o servidor do app (o pagamento é lá) ou com a senha de
+ * liberação conferida neste aparelho. Sem nenhum dos dois (a versão de teste), não dá para comprar pelo app.
+ * @returns {Promise<boolean>} sem conseguir saber, true (as telas ficam como sempre foram)
+ */
+export async function compraLigada() {
+  try {
+    const pagamentos = await import('./servicos/pagamentos.js');
+    return (await pagamentos.modoServidor()) || (await pagamentos.liberacaoDisponivel());
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Estimativa primeiro ligada? O interruptor mora em js/telas/pergunta-rapida.js, que chega a esta porta pelos serviços
+ * que importa: por isso ele vem aqui só na hora (import dinâmico), e só no navegador (fora dele, desligado).
+ */
+async function estimativaPrimeiroLigada() {
+  if (typeof document === 'undefined') return false;
+  try {
+    return (await import('./telas/pergunta-rapida.js')).novidadeLigada('estimativaPrimeiro') === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A folha de trava que vai para a tela. Estimativa primeiro, com a compra de Tijolos do app ainda desligada: a folha
+ * diz isso numa frase e não oferece "Comprar Tijolos do app" nem "Ver planos" (regras.folhaSemCompra). No resto, a
+ * mesma folha de sempre.
+ */
+async function folhaParaATela(folha) {
+  if (!folha || !(await estimativaPrimeiroLigada()) || (await compraLigada())) return folha;
+  return regras.folhaSemCompra(folha);
+}
+
 /** true no modo servidor antes de entrar com o número (os Tijolos do app são da conta da nuvem: aqui não há nenhum). */
 async function semContaNoServidor() {
   try {
@@ -597,7 +634,9 @@ export async function perguntarAntesDeGastar(acao, onde = {}, opcoes = {}) {
     acao: d.acaoTijolos, vezes: regras.franquiaDaAcao(d.acaoTijolos, previa.tabela), renovaEm: previa.cicloDaFranquia ? previa.cicloDaFranquia.renovaEm : null,
   } : null;
   const texto = d.limite
-    ? regras.confirmacaoDoLimite({ custo: d.custo, saldo: d.saldo, convidado, ciclo: previa.ciclo, franquia, tabela: previa.tabela })
+    // Estimativa primeiro: a frase das vezes sem custo com as palavras da tela ("Você já fez as 10 estimativas sem custo
+    // deste ciclo."); com a novidade desligada, a de antes.
+    ? regras.confirmacaoDoLimite({ custo: d.custo, saldo: d.saldo, convidado, ciclo: previa.ciclo, franquia, tabela: previa.tabela, simples: franquia ? await estimativaPrimeiroLigada() : false })
     : regras.confirmacaoDeGasto({ custo: d.custo, saldo: d.saldo, convidado });
   const pergunta = { ...texto, custo: d.custo, saldo: convidado ? null : d.saldo, limite: d.limite };
   if (!(await perguntar(pergunta))) return { ...nada, cancelado: true };
@@ -673,7 +712,7 @@ export async function fazerComCusto(acao, onde = {}, fazer = null, opcoes = {}) 
     // Convidado sem os Tijolos do app do titular: a ação fica guardada como "aguardando o titular" (seção 5.11).
     if (comFolha && gasto.folha.aguardando && onde.obra && !NAO_AGUARDAM.includes(gasto.acaoTijolos)) await guardarAguardando(acao, onde, gasto);
     if (mostrar) {
-      if (comFolha) abrirFolhaDeTrava(gasto.folha);
+      if (comFolha) abrirFolhaDeTrava(await folhaParaATela(gasto.folha));
       else aviso(gasto.texto || 'Não é possível agora.', { tipo: 'erro' });
     }
     return { ...gasto, feito: false, resultado: undefined, avisado: mostrar, confirmou };
@@ -722,7 +761,7 @@ export async function lerComIA(onde = {}, ler, opcoes = {}) {
   if (antes.cancelado) return { ok: false, motivo: 'cancelado', texto: TEXTOS.cancelado, resposta: null, gasto: null, avisado: false };
   if (!d.ok) {
     if (mostrar) {
-      if (d.folha) abrirFolhaDeTrava(d.folha);
+      if (d.folha) abrirFolhaDeTrava(await folhaParaATela(d.folha));
       else aviso(d.texto || 'Não é possível agora.', { tipo: 'erro' });
     }
     return { ok: false, motivo: d.motivo, texto: d.texto, resposta: null, gasto: null, avisado: mostrar };
@@ -1377,7 +1416,7 @@ export async function reservarComCusto(pedido = {}, fazer = null, opcoes = {}) {
   const reserva = await reservar(pedido, { junto: opcoes.junto });
   if (!reserva.ok) {
     if (mostrar) {
-      if (reserva.folha) abrirFolhaDeTrava(reserva.folha);
+      if (reserva.folha) abrirFolhaDeTrava(await folhaParaATela(reserva.folha));
       else aviso(reserva.texto || 'Não é possível agora.', { tipo: 'erro' });
     }
     return { ...reserva, feito: false, resultado: undefined, avisado: mostrar, confirmou };

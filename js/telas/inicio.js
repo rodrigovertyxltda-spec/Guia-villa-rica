@@ -159,13 +159,18 @@ async function cabecalho({ perm }) {
   // Modo servidor sem a conta da nuvem: o saldo deste aparelho não vale lá; o botão leva a Tijolos do app sem número.
   const semContaNoServidor = linhaDosTijolosSemConta(perm);
   let saldoPequeno = '';
+  // Estimativa primeiro: com a linha "Tijolos: créditos do app" à vista (a primeira visita), a data e o selo "versão
+  // de teste" descem um pouco, para a linha não ficar por cima do selo (css/inicio.css, [data-lugar-da-dica]).
+  let lugarDaDica = false;
   if (perm.pagaTijolos && semContaNoServidor) {
     saldoPequeno = html`<a class="saldo-botao" href="#tijolos" data-saldo-sem-conta aria-label="Tijolos do app: entrar" title="${semContaNoServidor}">${icone('tijolos')}<span>Entrar</span></a>`;
   } else if (perm.pagaTijolos) {
-    saldoPequeno = html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo)}" title="Tijolos: créditos do app">${icone('tijolos')}<span data-saldo>${String(saldo)}</span>${saldo === 0 ? html`<span class="saldo-alerta" data-saldo-zerado aria-hidden="true">!</span>` : ''}${explicarOSaldo() ? html`<span class="saldo-dica" data-saldo-dica aria-hidden="true">Tijolos: créditos do app</span>` : ''}</a>`;
+    const comDica = explicarOSaldo();
+    lugarDaDica = comDica && novidadeLigada('estimativaPrimeiro');
+    saldoPequeno = html`<a class="saldo-botao${saldo === 0 ? ' saldo-zerado' : ''}" href="#tijolos" data-saldo-do-inicio="${saldo}" aria-label="${rotuloDoSaldo(saldo)}" title="Tijolos: créditos do app">${icone('tijolos')}<span data-saldo>${String(saldo)}</span>${saldo === 0 ? html`<span class="saldo-alerta" data-saldo-zerado aria-hidden="true">!</span>` : ''}${comDica ? html`<span class="saldo-dica" data-saldo-dica aria-hidden="true">Tijolos: créditos do app</span>` : ''}</a>`;
   }
   return {
-    html: html`<div class="banco cab" data-banco${comObra ? cru(' data-com-obra') : ''}>
+    html: html`<div class="banco cab" data-banco${comObra ? cru(' data-com-obra') : ''}${lugarDaDica ? cru(' data-lugar-da-dica') : ''}>
       ${comObra ? '' : cru(DESENHO_DO_CABECALHO)}
       <div class="banco-linha">
         <div class="topo-marca banco-marca">${logo()}<span class="cab-nome">${NOME}</span></div>
@@ -951,9 +956,13 @@ async function render(ctx) {
   }
   if (simples && !verTudoNaVisita) {
     const exemplo = minhas.find((o) => o && o.exemplo && o.situacao !== 'fechada') || null;
+    // Estimativa primeiro: sem obra nem estimativa, o cartão grande já é a calculadora ("Fazer a estimativa"). As
+    // contas rápidas ao lado eram a mesma conta outra vez (duas calculadoras na primeira tela); com a novidade ligada
+    // ficam de fora daqui. "Anexar planta" continua no clipe da barra e em Projetos; com obra ou estimativa, voltam.
+    const comContasRapidas = comCalculadora && !novidadeLigada('estimativaPrimeiro');
     ctx.mostrar(htmlDoInicioSimples(rodapeUnico, {
       custo: custoDeCriar, exemplo,
-      ferramentas: comCalculadora ? htmlDasFerramentas({ comPlanta: true, modelos }) : '',
+      ferramentas: comContasRapidas ? htmlDasFerramentas({ comPlanta: true, modelos }) : '',
       atalhos: atalhosDoInicio(grupos, { semObra: true, comecar: paraEstimativa ? textos.botao : '' }),
       termos: cartaoDosTermos(ctx),
       textos,
@@ -974,7 +983,7 @@ async function render(ctx) {
       ctx.atualizar();
     };
     ctx.acoes({
-      ...(comCalculadora ? ligarFerramentas(ctx, { modelos, abrirDetalhado: () => verTudo(true), abrirPlanta: comecar }) : {}),
+      ...(comContasRapidas ? ligarFerramentas(ctx, { modelos, abrirDetalhado: () => verTudo(true), abrirPlanta: comecar }) : {}),
       ...acoesDosTermos(ctx),
       'sem-internet-visto': () => fecharSemInternet(ctx),
       // "Começar minha obra": o caminho de criar (o passo na tela e o custo em Tijolos do app antes de começar); o tipo

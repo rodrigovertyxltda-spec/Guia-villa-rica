@@ -56,16 +56,23 @@ export async function resumoDaEquipeEPrazo(obra, etapas) {
   return r.ok ? { meses: r.meses, totalDias: r.totalDias, picoTotal: r.picoTotal, funcoes: r.funcoes } : null;
 }
 
-/** O cartão "Equipe e prazo" do Resumo da obra (só quando há conta para mostrar). */
-export function cartaoDaEquipeEPrazo(obraId, resumo) {
+/**
+ * O cartão "Equipe e prazo" do Resumo da obra (só quando há conta para mostrar).
+ * @param {string} obraId
+ * @param {object|null} resumo o de resumoDaEquipeEPrazo
+ * @param {{mesesInteiros?: boolean}} [o] mesesInteiros (estimativa primeiro): o prazo sai como na tela Estimativa,
+ *   em meses inteiros ("cerca de 6 meses"); a obra que acabou de ser iniciada não troca de número
+ */
+export function cartaoDaEquipeEPrazo(obraId, resumo, o = {}) {
   if (!resumo) return '';
   const pico = resumo.funcoes.filter((f) => f.pico > 0).slice(0, 3).map((f) => nomeDaFuncao(f.funcao, f.pico));
+  const prazo = (o && o.mesesInteiros === true && prazoDaEstimativa(resumo.meses)) || `cerca de ${meses(resumo.meses)}`;
   return html`<div data-cartao-equipe-prazo>${cartao({
     titulo: 'Equipe e prazo',
     icone: 'ampulheta',
     sub: 'Quanta gente a obra pede e em quanto tempo termina',
     conteudo: html`
-      ${linhaValor('Com a equipe típica', `cerca de ${meses(resumo.meses)}`)}
+      ${linhaValor('Com a equipe típica', prazo)}
       ${linhaValor('Mais gente ao mesmo tempo', `${resumo.picoTotal} ${resumo.picoTotal === 1 ? 'pessoa' : 'pessoas'}`)}
       ${pico.length ? html`<p class="mudo pequeno">${pico.join(', ')}…</p>` : ''}`,
     rodape: botao({ rotulo: 'Calcular equipe e prazo', href: `#${rotaDaEquipeEPrazo(obraId)}`, icone: 'ampulheta', tipo: 'secundario', largo: true, dados: { caminho: 'equipe-prazo' } }),

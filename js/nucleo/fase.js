@@ -214,25 +214,49 @@ export function textoDeApagarAEstimativa(obra, o = {}) {
  * "apagar a estimativa" e "novo orçamento" (e "fazer outra estimativa"). Puro: só lê o texto.
  * "nova obra", "outra obra" e "começar uma obra" não são "iniciar": pedem uma obra a mais. "qual o prazo" é o prazo
  * da estimativa (a tela "Prazo"); "cronograma" não (é da obra iniciada).
+ * Acabamentos (12/2026): a pergunta de quem nunca construiu também vale. "como inicio a obra?", "como começo a obra"
+ * e o verbo sozinho ("quero iniciar", "começar") são "iniciar"; "quando termina a obra" é o prazo; "custo por etapa"
+ * e "quanto custa cada etapa" são o custo por etapa da estimativa ('custo'). "início" sozinho continua a tela inicial.
  * @param {string} texto
- * @returns {'iniciar'|'mandar'|'apagar'|'nova'|'prazo'|null}
+ * @returns {'iniciar'|'mandar'|'apagar'|'nova'|'prazo'|'custo'|null}
  */
 export function pedidoDaEstimativa(texto) {
   const t = semAcento(texto).replace(/\s+/g, ' ').trim();
   if (!t || t.length > 80) return null;
+  // A frase sem a pontuação do fim ("como inicio a obra?"), para as regras que olham a frase inteira.
+  const frase = t.replace(/[\s?!.,;:]+$/, '');
   const coisa = '(?:estimativa|orcamento)';
   if (new RegExp(`\\b(?:nov[oa]|outr[oa]|mais um|mais uma)\\s+${coisa}\\b`).test(t)) return 'nova';
   if (new RegExp(`\\b(?:apagar?|excluir?|deletar?|remover?|jogar? fora)\\b.*\\b${coisa}\\b`).test(t)) return 'apagar';
   if (new RegExp(`\\b(?:mandar?|enviar?|envie|mande|compartilhar?|passar?)\\b.*\\b(?:${coisa}|cliente)\\b`).test(t)
     && !/\b(?:planta|3d|lista|planilha|foto|nota|pdf|recibo|pedido|cotacao)\b/.test(t)) return 'mandar';
   const umaAMais = /\b(?:uma|outra|nova|mais uma)\s+obra\b/.test(t);
+  // Quem pergunta ou avisa: "quero", "vou", "posso", "como", "como faço para".
+  const querer = '(?:(?:eu\\s+)?quero\\s+|vou\\s+|vamos\\s+|(?:ja\\s+)?posso\\s+|como\\s+(?:eu\\s+)?(?:faco\\s+(?:para|pra)\\s+)?)?';
+  const agora = '(?:\\s+(?:agora|ja|logo|hoje))?';
   if (!umaAMais && (
-    /\b(?:iniciar?|inicie|comecar?|comece|comecei|iniciei|tocar)\s+(?:logo\s+|ja\s+)?(?:a|essa|esta|minha|nossa)\s+obra\b/.test(t)
+    /\b(?:iniciar?|inicie|inicio|comecar?|comece|comeco|comecei|iniciei|tocar)\s+(?:logo\s+|ja\s+)?(?:a\s+minha|a\s+nossa|a|essa|esta|minha|nossa)\s+obra\b/.test(t)
     || /^(?:quero\s+|vou\s+|vamos\s+)?(?:iniciar|comecar)\s+obra$/.test(t)
+    // O verbo sozinho: "iniciar", "quero iniciar", "como começar", "posso começar agora".
+    || new RegExp(`^${querer}(?:iniciar|comecar)${agora}$`).test(frase)
+    // "como inicio", "como começo": só com o "como" na frente ("início" sozinho é a tela inicial).
+    || new RegExp(`^como\\s+(?:eu\\s+)?(?:inicio|comeco)${agora}$`).test(frase)
     || /\b(?:a|minha)\s+obra\s+(?:ja\s+)?(?:comecou|vai comecar|comeca)\b/.test(t)
     || /\bo cliente fechou\b/.test(t)
   )) return 'iniciar';
-  if (/\b(?:prazo|quanto tempo|quantos meses)\b/.test(t) && !/\b(?:cronograma|entrega|pagar|pagamento|boleto|garantia|validade|pedido)\b/.test(t)) return 'prazo';
+  // "custo por etapa", "quanto custa cada etapa", "preço de cada parte da obra": o botão "Custo por etapa" da tela.
+  if (/\b(?:custos?|precos?|valor(?:es)?|quanto\s+(?:custa|fica|sai|e|vai custar))\b.*\b(?:etapas?|cada parte|partes? da obra)\b/.test(t)
+    && !/\b(?:lancar|lancamento|pagar|pagamento|paguei|gastei|gasto|medicao|cronograma)\b/.test(t)) return 'custo';
+  const semPrazo = /\b(?:cronograma|entrega|pagar|pagamento|boleto|garantia|validade|pedido)\b/.test(t);
+  if (/\b(?:prazo|quanto tempo|quantos meses)\b/.test(t) && !semPrazo) return 'prazo';
+  // "quando termina a obra", "quando a obra fica pronta", "a obra acaba quando": a frase inteira fala do fim da obra
+  // ("quando acaba o cimento" não é isto).
+  const aObra = '(?:(?:a|essa|esta|minha|nossa)\\s+(?:obra|casa|construcao|reforma))';
+  const termina = '(?:vai\\s+)?(?:termina|terminar|acaba|acabar|fica\\s+pronta|ficar\\s+pronta)';
+  if (!semPrazo && (
+    new RegExp(`\\bquando\\s+(?:e\\s+que\\s+)?(?:${aObra}\\s+)?${termina}(?:\\s+${aObra})?$`).test(frase)
+    || new RegExp(`\\b${aObra}\\s+${termina}\\s+quando$`).test(frase)
+  )) return 'prazo';
   return null;
 }
 

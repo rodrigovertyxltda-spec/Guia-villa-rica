@@ -128,6 +128,8 @@ export const TEXTOS_DA_BARRA = Object.freeze({
   subDaNova: 'A calculadora abre limpa.',
   prazo: 'Prazo',
   subDoPrazo: 'Em quanto tempo a obra fica pronta.',
+  custoPorEtapa: 'Custo por etapa',
+  subDoCusto: 'Quanto custa cada parte da obra.',
   soOTitular: 'Só quem fez a estimativa inicia ou apaga.',
   perguntarAoSeuZe: 'Perguntar ao Seu Zé',
   subDoSeuZe: 'O assistente do app tira a dúvida',
@@ -956,6 +958,13 @@ async function respostaDaEstimativa(texto, c) {
     const r = await resolverFuncao({ chave: 'equipe-prazo', acao: 'abrir' }, c);
     if (!r || r.estado !== 'ok' || !r.rota) return null;
     return resposta('estimativa-prazo', TEXTOS_DA_BARRA.prazo, TEXTOS_DA_BARRA.subDoPrazo, [{ rotulo: 'Abrir', rota: r.rota, especial: null, passo: null }]);
+  }
+  // "custo por etapa", "quanto custa cada etapa": o botão "Custo por etapa" da tela Estimativa (a tela do orçamento da
+  // estimativa). Sem isto, a palavra "etapa" levava ao recado "depois de iniciar a obra" (as Etapas são da obra iniciada).
+  if (pedido === 'custo') {
+    const r = await resolverFuncao({ chave: 'orcamento', acao: 'abrir' }, c);
+    if (!r || r.estado !== 'ok' || !r.rota) return null;
+    return resposta('estimativa-custo', TEXTOS_DA_BARRA.custoPorEtapa, TEXTOS_DA_BARRA.subDoCusto, [{ rotulo: 'Abrir', rota: r.rota, especial: null, passo: null }]);
   }
   if (pedido === 'mandar') {
     const nome = paraCliente ? TEXTOS_DA_BARRA.mandarParaOCliente : TEXTOS_DA_BARRA.mandar;

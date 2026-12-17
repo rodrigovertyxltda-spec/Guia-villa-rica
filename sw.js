@@ -19,7 +19,7 @@
 // - Não guarda dado do usuário no cache: só os arquivos do app listados em precache.json e o conteúdo estático.
 // A linha VERSAO e o arquivo precache.json são gerados por ferramentas/gerar-precache.mjs.
 
-const VERSAO = '839e62cc81da';
+const VERSAO = '8f692f0940f2';
 const PREFIXO = 'goi-app-';
 const CACHE = PREFIXO + VERSAO;
 const CACHE_DO_CONTEUDO = 'goi-conteudo';

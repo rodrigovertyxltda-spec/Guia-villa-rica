@@ -1093,6 +1093,9 @@ export async function mandarResumo(textoDeQuemChama, o = {}) {
   const titulo = (o && typeof o.titulo === 'string' && o.titulo) || 'Mandar no WhatsApp';
   // A folha mostra o texto inteiro, sem rolar dentro da caixa.
   const linhasDaCaixa = o && o.titulo ? Math.min(12, Math.max(5, texto.split('\n').length + 3)) : undefined;
+  // Estimativa primeiro: a caixa cresce até caber o texto todo, com qualquer título (a folha "Mandar no WhatsApp" de
+  // quem faz a própria obra cortava a última linha).
+  const inteiro = perfil.novidadeLigada('estimativaPrimeiro');
   const nav = globalThis.navigator;
   let podeCompartilhar = false;
   try {
@@ -1106,11 +1109,11 @@ export async function mandarResumo(textoDeQuemChama, o = {}) {
       return 'compartilhado';
     } catch (erro) {
       if (erro && erro.name === 'AbortError') return 'cancelado';
-      mostrarParaCopiar({ titulo, explica: 'Não deu para abrir o compartilhamento. Copie o texto e mande pelo WhatsApp.', texto, linhas: linhasDaCaixa });
+      mostrarParaCopiar({ titulo, explica: 'Não deu para abrir o compartilhamento. Copie o texto e mande pelo WhatsApp.', texto, linhas: linhasDaCaixa, inteiro });
       return 'copiar';
     }
   }
-  mostrarParaCopiar({ titulo, explica: 'Este aparelho não abre o compartilhamento por aqui. Copie o texto e mande pelo WhatsApp.', texto, linhas: linhasDaCaixa });
+  mostrarParaCopiar({ titulo, explica: 'Este aparelho não abre o compartilhamento por aqui. Copie o texto e mande pelo WhatsApp.', texto, linhas: linhasDaCaixa, inteiro });
   return 'copiar';
 }
 

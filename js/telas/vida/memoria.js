@@ -15,6 +15,7 @@ import { tipoDoArquivo } from '../revisoes/acoes.js';
 import { rotaDaRevisao, nomeDaDisciplina } from '../revisoes/comum.js';
 import { nomeDaRevisao } from '../../nucleo/revisoes.js';
 import { rotaDoEnxoval } from './enxoval.js';
+import { emEstimativa } from '../../nucleo/fase.js';
 
 const COMPRA_SEM_NOTA = ['sem-nota', 'nota-outro-nome'];
 const PROJETOS_ABERTOS = 12;
@@ -122,7 +123,8 @@ export async function memoriaDaCasa(ctx, casa, obrasVistas) {
   const contaId = ctx.conta ? ctx.conta.id : null;
   const podeNova = !sessao.emVerComo() && obrasVistas.some((o) => o.titular === contaId);
   // O enxoval da casa nova: só para o titular (fora do "ver como"), pela obra dele mais nova nesta casa.
-  const obraDoEnxoval = sessao.emVerComo() ? null : [...obrasVistas].reverse().find((o) => o.titular === contaId) || null;
+  // Estimativa primeiro: a obra que ainda é só estimativa não oferece o enxoval (a casa nem começou a ser feita).
+  const obraDoEnxoval = sessao.emVerComo() ? null : [...obrasVistas].reverse().find((o) => o.titular === contaId && !emEstimativa(o)) || null;
 
   ctx.acoes({
     'anexar-garantia-casa': () => abrirFolhaDeGarantia({ obras: paraGarantia, casaId: casa.id, aoGuardar: () => ctx.atualizar() }),
