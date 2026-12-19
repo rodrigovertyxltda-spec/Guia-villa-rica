@@ -1,0 +1,452 @@
+// Estimativa de custo das 9 opções de obra e do serviço avulso.
+// Não lê arquivos: recebe os dados prontos (funciona no navegador e no Node).
+// Valores em centavos (inteiros). Toda linha vem de uma composição oficial do SINAPI.
+//
+//   const est = criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura });
+//   est.estimar({ opcao: 'casa', uf: 'GO', entradas: { area: 70 }, respostas: { padrao: 'medio' } });
+
+// ---------- conta segura (sem eval) ----------
+const FUNCOES = { sqrt: Math.sqrt, max: Math.max, min: Math.min, ceil: Math.ceil, floor: Math.floor, round: Math.round };
+
+export function avaliar(expr, vars) {
+  const s = String(expr);
+  let i = 0;
+  const pula = () => { while (s[i] === ' ') i++; };
+  const erro = (m) => { throw new Error(`conta "${s}": ${m}`); };
+  function soma() {
+    let v = produto();
+    for (;;) {
+      pula();
+      if (s[i] === '+') { i++; v += produto(); } else if (s[i] === '-') { i++; v -= produto(); } else return v;
+    }
+  }
+  function produto() {
+    let v = fator();
+    for (;;) {
+      pula();
+      if (s[i] === '*') { i++; v *= fator(); } else if (s[i] === '/') { i++; v /= fator(); } else return v;
+    }
+  }
+  function fator() {
+    pula();
+    if (s[i] === '-') { i++; return -fator(); }
+    if (s[i] === '(') { i++; const v = soma(); pula(); if (s[i] !== ')') erro('falta )'); i++; return v; }
+    const num = /^\d+(\.\d+)?/.exec(s.slice(i));
+    if (num) { i += num[0].length; return Number(num[0]); }
+    const nome = /^[a-zA-Z_]\w*/.exec(s.slice(i));
+    if (!nome) erro(`não entendi na posição ${i}`);
+    i += nome[0].length;
+    pula();
+    if (s[i] === '(') {
+      const f = FUNCOES[nome[0]];
+      if (!f) erro(`função desconhecida ${nome[0]}`);
+      i++;
+      const args = [soma()];
+      pula();
+      while (s[i] === ',') { i++; args.push(soma()); pula(); }
+      if (s[i] !== ')') erro('falta )');
+      i++;
+      return f(...args);
+    }
+    if (!(nome[0] in vars)) erro(`não sei quanto vale ${nome[0]}`);
+    return Number(vars[nome[0]]);
+  }
+  const v = soma();
+  pula();
+  if (i < s.length) erro(`sobrou "${s.slice(i)}"`);
+  if (!Number.isFinite(v)) erro('resultado não é número');
+  return v;
+}
+
+const quadratura = (lista) => Math.sqrt(lista.reduce((a, x) => a + x * x, 0));
+const mediana = (l) => { const o = [...l].sort((a, b) => a - b); const m = o.length >> 1; return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
+const NIVEIS = [[90, 'alta', 'Estimativa afinada'], [60, 'media', 'Estimativa boa'], [0, 'baixa', 'Estimativa inicial']];
+
+export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura }) {
+  const UFS = sinapi.ufs;
+  const comp = sinapi.composicoes;
+  const BDI = { prov: obras.bdi.mediana / 100, min: obras.bdi.min / 100, max: obras.bdi.max / 100, n: obras.bdi.n };
+  const ADM = casa.administracaoLocal.percentual / 100;
+  const opcaoPorId = Object.fromEntries(opcoes.opcoes.map((o) => [o.id, o]));
+
+  // ---------- preços ----------
+  function preco(cod, uf) {
+    const c = comp[cod];
+    if (!c) throw new Error(`código ${cod} fora da tabela`);
+    const v = c.c[UFS.indexOf(uf)];
+    if (v != null) return { v, faltou: false };
+    return { v: Math.round(mediana(c.c.filter((x) => x != null))), faltou: true };
+  }
+  function valorLinha(l, uf) {
+    if (l.precoCentavosMG != null) {
+      return { unit: Math.round(l.precoCentavosMG * sinapi.fatorEstadoPlanilha.valor[uf]), faltou: false, planilha: true };
+    }
+    const p = preco(l.cod, uf);
+    return { unit: p.v, faltou: p.faltou, planilha: false };
+  }
+  function linhaNova(cod, qtd, etapa, extra = {}) {
+    const c = comp[cod];
+    if (!c) throw new Error(`código ${cod} fora da tabela`);
+    return { cod, qtd, etapa, un: c.un, desc: c.desc, origem: 'sinapi', ...extra };
+  }
+
+  // ---------- perguntas ----------
+  function perguntasDe(op) {
+    return op.perguntas.map((p) => {
+      if (!p.ref) return p;
+      const [o, id] = p.ref.split('.');
+      const achada = opcaoPorId[o].perguntas.find((x) => x.id === id);
+      if (!achada) throw new Error(`pergunta ${p.ref} não existe`);
+      return achada;
+    });
+  }
+  function ativa(p, escolha) {
+    if (!p.so) return true;
+    return Object.entries(p.so).every(([q, ids]) => escolha[q] && ids.includes(escolha[q].id));
+  }
+
+  // ---------- montar a lista de serviços ----------
+  function montar(op, ent, escolha) {
+    const ctx = { ...(op.variaveis || {}), ...ent };
+    const avisos = [];
+    const ativas = perguntasDe(op).filter((p) => escolha[p.id]);
+    for (const p of ativas) for (const ef of escolha[p.id].efeitos) if (ef.tipo === 'variavel') ctx[ef.nome] = ef.valor;
+    for (const [k, expr] of Object.entries(op.contas || {})) ctx[k] = avaliar(expr, ctx);
+
+    let linhas = [];
+    const b = op.base;
+    if (b.tipo === 'casa-referencia') {
+      for (const l of casa.linhas) {
+        if (b.regras && !b.regras.includes(l.regra)) continue;
+        if ((b.etapas || b.cods) && !((b.etapas || []).includes(l.etapa) || (b.cods || []).includes(l.cod))) continue;
+        const mult = l.regra === 'm2' ? ctx.area : l.regra === 'banheiro' ? (ctx.banheiros ?? 1) : 1;
+        linhas.push({ ...l, qtd: l.qtd * mult });
+      }
+    } else if (b.tipo === 'galpao') {
+      if (!cobertura) throw new Error('galpão precisa do motor de cobertura');
+      const t = escolha.telha;
+      const r = cobertura({ largura: ctx.largura, comprimento: ctx.comprimento, alturaPilar: ctx.alturaPilar ?? 5, telha: t.id });
+      const kgTesoura = sinapi.acoKgPorTesoura['92620'];
+      linhas.push(linhaNova('92620', r.totais.kg_aco_estrutura / kgTesoura, 'estrutura', {
+        nota: `${r.totais.kg_aco_estrutura} kg de aço da estrutura, a preço de kg da tesoura de aço oficial (${kgTesoura} kg por tesoura)`,
+        kgAco: r.totais.kg_aco_estrutura }));
+      linhas.push(linhaNova(t.codTelha, r.totais.area_telha_m2, 'cobertura'));
+      linhas.push(linhaNova('96556', r.fundacao.concreto_m3, 'fundacao'));
+      linhas.push(linhaNova('96546', r.fundacao.aco_ca50_kg, 'fundacao'));
+      linhas.push(linhaNova('96521', r.fundacao.concreto_m3 * 1.5, 'fundacao', { nota: 'escavação = 1,5 x volume das sapatas (conta de geometria, conferir)', revisar: true }));
+      for (const a of r.avisos) if (!avisos.includes(a)) avisos.push(a);
+    }
+    for (const l of op.linhas || []) linhas.push(linhaNova(l.cod, avaliar(l.qtd, ctx), l.etapa, l.grupo ? { grupo: l.grupo } : {}));
+
+    const fossa = { material: 'premoldado', filtro: false };
+    for (const p of ativas) {
+      for (const ef of escolha[p.id].efeitos) {
+        switch (ef.tipo) {
+          case 'variavel': break;
+          case 'trocar':
+            linhas = linhas.map((l) => (ef.de.includes(l.cod)
+              ? { ...linhaNova(ef.para, l.qtd * (ef.fator ?? 1), l.etapa), regra: l.regra, grupo: l.grupo, trocadoDe: l.cod }
+              : l));
+            break;
+          case 'remover':
+            linhas = linhas.filter((l) => !((ef.cods || []).includes(l.cod) || (ef.etapas || []).includes(l.etapa) || (l.grupo && (ef.grupos || []).includes(l.grupo))));
+            break;
+          case 'multiplicar':
+            linhas = linhas.map((l) => (((ef.cods || []).includes(l.cod) || (ef.etapas || []).includes(l.etapa)) ? { ...l, qtd: l.qtd * ef.fator } : l));
+            break;
+          case 'somar':
+            for (const n of ef.linhas) linhas.push(linhaNova(n.cod, avaliar(n.qtd, ctx), n.etapa, n.grupo ? { grupo: n.grupo } : {}));
+            break;
+          case 'incluirRegra': {
+            const vezes = avaliar(ef.vezes, ctx);
+            for (const l of casa.linhas) if (l.regra === ef.regra) linhas.push({ ...l, qtd: l.qtd * vezes });
+            break;
+          }
+          case 'fossa': fossa.material = ef.material; break;
+          case 'fossaFiltro': fossa.filtro = true; break;
+          default: throw new Error(`efeito desconhecido ${ef.tipo}`);
+        }
+      }
+    }
+    if (op.porContribuintes) {
+      const tabela = op.porContribuintes[fossa.material];
+      const partes = fossa.filtro ? ['tanque', 'filtro', 'sumidouro'] : ['tanque', 'sumidouro'];
+      for (const parte of partes) {
+        const cods = tabela[parte];
+        const cabe = cods.find((c) => comp[c].contribuintes >= ctx.pessoas);
+        const cod = cabe || cods[cods.length - 1];
+        const n = cabe ? 1 : Math.ceil(ctx.pessoas / comp[cod].contribuintes);
+        if (!cabe) avisos.push(`Mais de ${comp[cod].contribuintes} pessoas: a conta usa ${n} unidades de ${parte}. Peça projeto ao engenheiro.`);
+        linhas.push(linhaNova(cod, n, 'hidraulica', { nota: `atende até ${comp[cod].contribuintes} pessoas (texto da própria composição oficial)` }));
+      }
+    }
+    linhas = linhas.filter((l) => l.qtd > 1e-9);
+    return { linhas, avisos, ctx };
+  }
+
+  function direto(linhas, uf) {
+    let total = 0;
+    for (const l of linhas) total += l.qtd * valorLinha(l, uf).unit;
+    return total;
+  }
+
+  // ---------- escolhas: respondidas ou supostas ----------
+  function resolver(op, ent, respostas, uf) {
+    const escolha = {};
+    for (const p of perguntasDe(op)) {
+      if (!ativa(p, escolha)) continue;
+      const r = respostas[p.id];
+      if (r != null) {
+        const o = p.opcoes.find((x) => x.id === String(r));
+        if (!o) throw new Error(`resposta "${r}" não existe na pergunta ${p.id}`);
+        escolha[p.id] = o;
+      } else if (p.padrao != null) {
+        escolha[p.id] = p.opcoes.find((x) => x.id === p.padrao);
+      } else {
+        // sem resposta e sem padrão: fica com a opção do meio (pelo custo)
+        const tot = p.opcoes.map((o) => ({ o, t: direto(montar(op, ent, { ...escolha, [p.id]: o }).linhas, uf) }));
+        tot.sort((a, b) => a.t - b.t);
+        escolha[p.id] = tot[(tot.length - 1) >> 1].o;
+      }
+    }
+    // perguntas condicionais que viraram ativas depois de uma suposição
+    for (const p of perguntasDe(op)) {
+      if (escolha[p.id] || !ativa(p, escolha)) continue;
+      const r = respostas[p.id];
+      escolha[p.id] = p.opcoes.find((x) => x.id === String(r ?? p.padrao)) || p.opcoes[0];
+    }
+    return escolha;
+  }
+
+  function conferirEntradas(op, entradas) {
+    const ent = {};
+    const presumidas = [];
+    for (const e of op.entradas) {
+      let v = entradas[e.id];
+      if (v == null || v === '') {
+        if (e.obrigatoria) throw new Error(`falta ${e.id}: ${e.texto}`);
+        v = e.padrao;
+        presumidas.push({ id: e.id, texto: e.texto, valor: v, unidade: e.unidade });
+      }
+      v = Number(v);
+      if (!Number.isFinite(v)) throw new Error(`${e.id} precisa ser número`);
+      if (v < e.min || v > e.max) throw new Error(`${e.id} fora do limite (${e.min} a ${e.max} ${e.unidade})`);
+      ent[e.id] = v;
+    }
+    return { ent, presumidas };
+  }
+
+  function incertezaBase(op) {
+    if (op.incerteza === 'backtest-casas') return obras.conferencia;
+    return op.incerteza;
+  }
+
+  function pesosDasPerguntas(op, ent, uf) {
+    const fatorAdm = op.administracaoLocal ? 1 + ADM : 1;
+    const base = resolver(op, ent, {}, uf);
+    const T = direto(montar(op, ent, base).linhas, uf) * fatorAdm;
+    const pesos = {};
+    for (const p of perguntasDe(op)) {
+      const esc = base[p.id] ? base : { ...base, [p.id]: p.opcoes.find((o) => o.id === p.padrao) || p.opcoes[0] };
+      const ts = p.opcoes.map((o) => direto(montar(op, ent, { ...esc, [p.id]: o }).linhas, uf) * fatorAdm);
+      pesos[p.id] = (Math.max(...ts) - Math.min(...ts)) / T || 0.01;
+    }
+    return pesos;
+  }
+
+  // ---------- a estimativa ----------
+  function estimar({ opcao, uf, entradas = {}, respostas = {} }) {
+    const op = opcaoPorId[opcao];
+    if (!op) throw new Error(`opção ${opcao} não existe`);
+    if (!UFS.includes(uf)) throw new Error(`estado ${uf} não existe`);
+    const { ent, presumidas } = conferirEntradas(op, entradas);
+    const fatorAdm = op.administracaoLocal ? 1 + ADM : 1;
+    const total = (esc) => direto(montar(op, ent, esc).linhas, uf) * fatorAdm;
+
+    const escolha = resolver(op, ent, respostas, uf);
+    const { linhas, avisos } = montar(op, ent, escolha);
+    const T = direto(linhas, uf) * fatorAdm;
+
+    // quanto cada pergunta sem resposta ainda pode mexer no preço
+    const faltam = [];
+    for (const p of perguntasDe(op)) {
+      if (!escolha[p.id] || respostas[p.id] != null) continue;
+      const ts = p.opcoes.map((o) => total({ ...escolha, [p.id]: o }));
+      const baixo = Math.max(0, T - Math.min(...ts));
+      const alto = Math.max(0, Math.max(...ts) - T);
+      faltam.push({ id: p.id, texto: p.texto, supostoComo: escolha[p.id].texto, baixo, alto, impacto: baixo + alto });
+    }
+    faltam.sort((a, b) => b.impacto - a.impacto || a.id.localeCompare(b.id));
+
+    // margens que ficam mesmo com tudo respondido
+    const inc = incertezaBase(op);
+    const fixasAbaixo = [inc.abaixo, (BDI.prov - BDI.min) / (1 + BDI.prov)];
+    const fixasAcima = [inc.acima, (BDI.max - BDI.prov) / (1 + BDI.prov)];
+    const revisar = new Set();
+    const avisosFinais = [...(op.avisos || [])];
+    for (const [id, o] of Object.entries(escolha)) {
+      if (o.incertezaExtra) { fixasAbaixo.push(o.incertezaExtra.abaixo); fixasAcima.push(o.incertezaExtra.acima); }
+      if (o.revisarEngenheiro) revisar.add(`${id}: ${o.texto}`);
+      if (o.aviso && respostas[id] != null) avisosFinais.push(o.aviso);
+    }
+    if (op.revisarEngenheiro) revisar.add(op.titulo);
+    if (op.faixaMedida && (ent.area < op.faixaMedida.areaMin || ent.area > op.faixaMedida.areaMax)) {
+      const f = ent.area < op.faixaMedida.areaMin ? op.faixaMedida.menor : op.faixaMedida.maior;
+      fixasAbaixo.push(f.abaixo);
+      fixasAcima.push(f.acima);
+      avisosFinais.push(`As obras reais conferidas têm perto de 54 m². Para ${ent.area} m² a margem fica maior: ${f.explica}`);
+      revisar.add('casa fora da faixa de área medida');
+    }
+    for (const a of avisos) avisosFinais.push(a);
+    for (const e of presumidas) avisosFinais.push(`Usamos ${e.texto.toLowerCase()} = ${e.valor} ${e.unidade}. Diga a medida certa para acertar a conta.`);
+
+    const k = 1 + BDI.prov;
+    const prov = T * k;
+    const fixoAbaixo = quadratura(fixasAbaixo) * prov;
+    const fixoAcima = quadratura(fixasAcima) * prov;
+    const abaixo = quadratura([fixoAbaixo, ...faltam.map((f) => f.baixo * k)]);
+    const acima = quadratura([fixoAcima, ...faltam.map((f) => f.alto * k)]);
+    const centavos = (x) => Math.round(x);
+    const referencia = { min: centavos(prov - abaixo), provavel: centavos(prov), max: centavos(prov + acima) };
+
+    // termômetro: quanto do peso das perguntas já foi respondido. O peso de cada pergunta é
+    // o quanto ela mexe no preço com todas as outras no padrão (fixo: não muda com as respostas).
+    const pesos = pesosDasPerguntas(op, ent, uf);
+    let pesoTotal = 0;
+    let pesoRespondido = 0;
+    for (const p of perguntasDe(op)) {
+      if (!escolha[p.id]) continue;
+      const w = pesos[p.id] ?? 0;
+      pesoTotal += w;
+      if (respostas[p.id] != null) pesoRespondido += w;
+    }
+    // as medidas obrigatórias já valem 25%; as perguntas enchem os outros 75%, pelo peso
+    const pct = pesoTotal > 0 ? 25 + Math.round((75 * pesoRespondido) / pesoTotal) : 100;
+    const [, nivel, rotulo] = NIVEIS.find(([m]) => pct >= m);
+
+    // etapas
+    const porEtapa = {};
+    let faltouPreco = false;
+    let usouPlanilha = false;
+    const saida = linhas.map((l) => {
+      const v = valorLinha(l, uf);
+      faltouPreco ||= v.faltou;
+      usouPlanilha ||= v.planilha;
+      const valor = l.qtd * v.unit;
+      porEtapa[l.etapa] = (porEtapa[l.etapa] || 0) + valor;
+      return { cod: l.cod, desc: l.desc, un: l.un, etapa: l.etapa, qtd: Math.round(l.qtd * 1000) / 1000, unitario: v.unit, valor: centavos(valor),
+        fonte: v.planilha ? 'planilha da obra de referência, corrigida para o estado' : `SINAPI ${sinapi.mes} ${uf}${v.faltou ? ' (sem preço no estado: mediana do país)' : ''}`,
+        ...(l.nota ? { nota: l.nota } : {}) };
+    });
+    if (op.administracaoLocal) porEtapa.administracao = T - T / fatorAdm;
+    const etapas = Object.entries(porEtapa).map(([id, v]) => ({ id, nome: opcoes.etapas[id] || id, valor: centavos(v * k), pct: Math.round((1000 * v) / T) / 10 }))
+      .sort((a, b) => b.valor - a.valor);
+    if (faltouPreco) avisosFinais.push('Algum serviço não tem preço oficial neste estado; usamos a mediana do país.');
+
+    const merc = opcoes.mercados[op.mercado];
+    let mercado = { texto: merc.texto };
+    if (op.mercado === 'licitacoes-casas') {
+      const m = obras.mercado;
+      mercado = {
+        min: centavos(referencia.min * m.min), provavel: centavos(prov * m.mediana), max: centavos(referencia.max * m.max),
+        texto: merc.texto.replace('{min}', Math.round(m.min * 100)).replace('{max}', Math.round(m.max * 100)).replace('{med}', Math.round(m.mediana * 100)).replace('{n}', m.n),
+      };
+    }
+
+    const fontes = [
+      { texto: `SINAPI (Caixa), ${sinapi.mes}, ${uf}, sem desoneração`, link: 'https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx' },
+      { texto: `BDI de ${(BDI.prov * 100).toFixed(2).replace('.', ',')}%: mediana de ${BDI.n} licitações reais de casas no PNCP`, link: 'https://pncp.gov.br' },
+    ];
+    if (op.base.tipo === 'casa-referencia') fontes.push({ texto: `Quantidades da obra real: ${casa.fonte.obra}`, link: casa.fonte.pncp });
+    if (usouPlanilha) fontes.push({ texto: 'Poucos itens sem código oficial usam o preço da própria planilha da obra, corrigido para o estado', link: casa.fonte.pncp });
+
+    return {
+      opcao: op.id, titulo: op.titulo, uf, mes: sinapi.mes,
+      referencia,
+      ...(ent.area ? { porM2: { min: centavos(referencia.min / ent.area), provavel: centavos(prov / ent.area), max: centavos(referencia.max / ent.area) } } : {}),
+      mercado,
+      composicao: { direto: centavos(T / fatorAdm), administracaoLocal: centavos(T - T / fatorAdm), bdiPct: Math.round(BDI.prov * 10000) / 100 },
+      precisao: {
+        pct, nivel, rotulo,
+        faixaPct: { abaixo: Math.round((100 * abaixo) / prov), acima: Math.round((100 * acima) / prov) },
+        proxima: faltam[0] ? { id: faltam[0].id, texto: faltam[0].texto } : null,
+        faltam: faltam.map((f) => ({ id: f.id, texto: f.texto, supostoComo: f.supostoComo, impacto: centavos(f.impacto * k) })),
+        entradasPresumidas: presumidas.map((e) => e.id),
+      },
+      etapas,
+      linhas: saida,
+      avisos: [...new Set(avisosFinais)],
+      revisarEngenheiro: [...revisar],
+      fontes,
+    };
+  }
+
+  // ---------- perguntas para a tela ----------
+  function formulario(opcao, respostas = {}) {
+    const op = opcaoPorId[opcao];
+    if (!op) throw new Error(`opção ${opcao} não existe`);
+    const escolha = {};
+    const perguntas = [];
+    for (const p of perguntasDe(op)) {
+      if (!ativa(p, escolha)) continue;
+      const id = respostas[p.id] ?? p.padrao ?? p.opcoes[0].id;
+      escolha[p.id] = p.opcoes.find((x) => x.id === String(id)) || p.opcoes[0];
+      perguntas.push({ id: p.id, texto: p.texto, ajuda: p.ajuda, obrigatoria: !!p.obrigatoria, padrao: p.padrao ?? null,
+        opcoes: p.opcoes.map((o) => ({ id: o.id, texto: o.texto })) });
+    }
+    return { id: op.id, titulo: op.titulo, absorve: op.absorve, entradas: op.entradas, perguntas };
+  }
+
+  // ---------- serviço avulso ----------
+  const servicos = avulsos.grupos.flatMap((g) => g.servicos.map((s) => ({ ...s, grupo: g.id, grupoTitulo: g.titulo })));
+  const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  function buscarServicos(texto) {
+    const palavras = semAcento(texto).split(/\s+/).filter((w) => w.length > 1);
+    if (!palavras.length) return { servicos: [], semReferencia: [] };
+    const bate = (t) => palavras.every((w) => semAcento(t).includes(w));
+    return {
+      servicos: servicos.filter((s) => bate(`${s.titulo} ${s.grupoTitulo}`)).map((s) => ({ id: s.id, titulo: s.titulo, grupo: s.grupo })),
+      semReferencia: avulsos.semReferenciaOficial.filter(bate).map((t) => ({ titulo: t, texto: avulsos.textoSemReferencia })),
+    };
+  }
+  function maisPedidos() {
+    return avulsos.grupos.map((g) => ({ id: g.id, titulo: g.titulo,
+      servicos: g.maisPedidos.slice(0, 6).map((id) => { const s = g.servicos.find((x) => x.id === id); return { id, titulo: s.titulo, pergunta: s.pergunta, un: s.un, opcoes: s.opcoes?.map((o) => ({ id: o.id, texto: o.texto })) }; }) }));
+  }
+  function estimarAvulso({ servico, uf, q = 1, opcao }) {
+    const s = servicos.find((x) => x.id === servico);
+    if (!s) throw new Error(`serviço ${servico} não existe`);
+    if (!UFS.includes(uf)) throw new Error(`estado ${uf} não existe`);
+    q = Number(q);
+    if (!(q > 0 && q <= 10000)) throw new Error('quantidade fora do limite');
+    let kit = s.kit;
+    if (s.opcoes) {
+      const o = s.opcoes.find((x) => x.id === opcao) || s.opcoes[0];
+      kit = o.kit;
+    }
+    const linhas = kit.map((k) => linhaNova(k.cod, avaliar(k.qtd, { q }), s.grupo));
+    const T = direto(linhas, uf);
+    const k = 1 + BDI.prov;
+    const prov = T * k;
+    const inc = avulsos.incerteza;
+    const abaixo = quadratura([inc.abaixo, (BDI.prov - BDI.min) / k]) * prov;
+    const acima = quadratura([inc.acima, (BDI.max - BDI.prov) / k]) * prov;
+    return {
+      servico: s.id, titulo: s.titulo, uf, mes: sinapi.mes, q,
+      referencia: { min: Math.round(prov - abaixo), provavel: Math.round(prov), max: Math.round(prov + acima) },
+      mercado: { texto: opcoes.mercados['servico-pequeno'].texto },
+      linhas: linhas.map((l) => { const v = valorLinha(l, uf); return { cod: l.cod, desc: l.desc, un: l.un, qtd: Math.round(l.qtd * 1000) / 1000, unitario: v.unit, valor: Math.round(l.qtd * v.unit) }; }),
+      avisos: [s.aviso, s.nota].filter(Boolean),
+      revisarEngenheiro: s.revisarEngenheiro ? [s.titulo] : [],
+      fontes: [{ texto: `SINAPI (Caixa), ${sinapi.mes}, ${uf}, sem desoneração`, link: 'https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx' }],
+    };
+  }
+
+  return {
+    ufs: UFS, mes: sinapi.mes,
+    listarOpcoes: () => opcoes.opcoes.map((o) => ({ id: o.id, titulo: o.titulo, absorve: o.absorve })),
+    formulario, estimar, estimarAvulso, buscarServicos, maisPedidos,
+    _interno: { montar: (opcao, ent, respostas, uf) => { const op = opcaoPorId[opcao]; return montar(op, ent, resolver(op, ent, respostas, uf)); } },
+  };
+}

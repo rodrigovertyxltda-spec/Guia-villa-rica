@@ -1,0 +1,423 @@
+{
+ "versao": "2026-12-19",
+ "explica": "Licitações reais de casas populares (projeto federal de 53,86 m², 1 banheiro) publicadas no Portal Nacional de Contratações Públicas (PNCP). Valores lidos pela API pública de consulta do PNCP em 2026-12-19; quantidades lidas das planilhas anexas aos editais.",
+ "api": "https://pncp.gov.br/api/consulta/v1/orgaos/{cnpj}/compras/{ano}/{sequencial}",
+ "obras": [
+  {
+   "id": "03347127000170-1-000074_2026",
+   "municipio": "Guiratinga",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/03347127000170/2026/74",
+   "unidades": 10,
+   "areaConstruidaM2": 42.71,
+   "bdiPct": 22.23,
+   "valorEstimado": 1601542.42,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "publicadoEm": "2026-07-28",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital",
+   "foraDaConferencia": "outro projeto (casa de 42,71 m², 10 casas): fica fora da margem geral e serve de medida para casa pequena (ver faixaMedida em opcoes.json)"
+  },
+  {
+   "id": "04217786000154-1-000017_2026",
+   "municipio": "Governador Lindenberg",
+   "uf": "ES",
+   "pncp": "https://pncp.gov.br/app/editais/04217786000154/2026/17",
+   "unidades": 20,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": 22.47,
+   "valorEstimado": 3240976.08,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "publicadoEm": "2026-02-09",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+  },
+  {
+   "id": "07673114000141-1-000018_2026",
+   "municipio": "Varjota",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07673114000141/2026/18",
+   "unidades": 20,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": 25.45,
+   "valorEstimado": 2539770.42,
+   "valorHomologado": 2488735.94,
+   "situacao": "Divulgada no PNCP",
+   "publicadoEm": "2026-05-29",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+  },
+  {
+   "id": "18431155000148-1-000055_2026",
+   "municipio": "Monte Alegre de Minas",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18431155000148/2026/55",
+   "unidades": 20,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": null,
+   "valorEstimado": 3014248.21,
+   "valorHomologado": 2923821.7,
+   "situacao": "Divulgada no PNCP",
+   "publicadoEm": "2026-05-08",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+  },
+  {
+   "id": "46476131000140-1-000027_2026",
+   "municipio": "Presidente Venceslau",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46476131000140/2026/27",
+   "unidades": 40,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": null,
+   "valorEstimado": 5993111.5,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "publicadoEm": "2026-02-06",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+  },
+  {
+   "id": "46476131000140-1-000699_2025",
+   "municipio": "Presidente Venceslau",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46476131000140/2025/699",
+   "unidades": 20,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": null,
+   "valorEstimado": 2971564.16,
+   "valorHomologado": 2667800,
+   "situacao": "Suspensa",
+   "publicadoEm": "2025-12-08",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+  },
+  {
+   "id": "87613170000120-1-000058_2026",
+   "municipio": "Braga",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87613170000120/2026/58",
+   "unidades": 20,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": null,
+   "valorEstimado": 2799996.24,
+   "valorHomologado": 2559193.69,
+   "situacao": "Divulgada no PNCP",
+   "publicadoEm": "2026-06-15",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+  },
+  {
+   "id": "92454826000149-1-000014_2026",
+   "municipio": "Pouso Novo",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/92454826000149/2026/14",
+   "unidades": 20,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": 20.34,
+   "valorEstimado": 2834715.71,
+   "valorHomologado": 2190000,
+   "situacao": "Divulgada no PNCP",
+   "publicadoEm": "2026-01-20",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+  },
+  {
+   "id": "94577632000166-1-000102_2026",
+   "municipio": "Sinimbu",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/94577632000166/2026/102",
+   "unidades": 20,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": null,
+   "valorEstimado": 3485795.4,
+   "valorHomologado": 2996917.1,
+   "situacao": "Divulgada no PNCP",
+   "publicadoEm": "2026-06-18",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+  },
+  {
+   "id": "07673114000141-1-000006_2026",
+   "municipio": "Varjota",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07673114000141/2026/6",
+   "unidades": 25,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": null,
+   "valorEstimado": 3262810.05,
+   "valorHomologado": 2479735.45,
+   "situacao": "Divulgada no PNCP",
+   "publicadoEm": "2026-02-24",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital",
+   "foraDaConferencia": "a leitura da planilha conta itens em dobro (R$ 184 mil por casa); fica só na razão de mercado, que vem do PNCP"
+  },
+  {
+   "id": "13752415000163-1-000004_2026",
+   "municipio": "Firmino Alves",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13752415000163/2026/4",
+   "unidades": 25,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": null,
+   "valorEstimado": null,
+   "valorHomologado": null,
+   "situacao": "Revogada",
+   "publicadoEm": "2026-02-26",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital",
+   "foraDaConferencia": "licitação revogada: sem valor estimado no PNCP"
+  },
+  {
+   "id": "63762041000135-1-000025_2026",
+   "municipio": "Corumbiara",
+   "uf": "RO",
+   "pncp": "https://pncp.gov.br/app/editais/63762041000135/2026/25",
+   "unidades": 21,
+   "areaConstruidaM2": 53.86,
+   "bdiPct": 20.5,
+   "valorEstimado": null,
+   "valorHomologado": null,
+   "situacao": "Anulada",
+   "publicadoEm": "2026-05-22",
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital",
+   "foraDaConferencia": "licitação anulada: sem valor estimado no PNCP"
+  }
+ ],
+ "bdi": {
+  "explica": "BDI (lucro, impostos e despesas indiretas da construtora) lido no quadro de BDI de cada planilha",
+  "obras": [
+   {
+    "id": "03347127000170-1-000074_2026",
+    "municipio": "Guiratinga",
+    "uf": "MT",
+    "pncp": "https://pncp.gov.br/app/editais/03347127000170/2026/74",
+    "bdiPct": 22.23
+   },
+   {
+    "id": "04217786000154-1-000017_2026",
+    "municipio": "Governador Lindenberg",
+    "uf": "ES",
+    "pncp": "https://pncp.gov.br/app/editais/04217786000154/2026/17",
+    "bdiPct": 22.47
+   },
+   {
+    "id": "07673114000141-1-000018_2026",
+    "municipio": "Varjota",
+    "uf": "CE",
+    "pncp": "https://pncp.gov.br/app/editais/07673114000141/2026/18",
+    "bdiPct": 25.45
+   },
+   {
+    "id": "14946265000191-1-000004_2026",
+    "municipio": "Venda Nova do Imigrante",
+    "uf": "ES",
+    "pncp": "https://pncp.gov.br/app/editais/14946265000191/2026/4",
+    "bdiPct": 21.6
+   },
+   {
+    "id": "16418766000120-1-000021_2026",
+    "municipio": "Caraíbas",
+    "uf": "BA",
+    "pncp": "https://pncp.gov.br/app/editais/16418766000120/2026/21",
+    "bdiPct": 21.5
+   },
+   {
+    "id": "18240119000105-1-000232_2026",
+    "municipio": "Varginha",
+    "uf": "MG",
+    "pncp": "https://pncp.gov.br/app/editais/18240119000105/2026/232",
+    "bdiPct": 22.47
+   },
+   {
+    "id": "18404889000138-1-000084_2026",
+    "municipio": "Novo Cruzeiro",
+    "uf": "MG",
+    "pncp": "https://pncp.gov.br/app/editais/18404889000138/2026/84",
+    "bdiPct": 22.12
+   },
+   {
+    "id": "63762041000135-1-000025_2026",
+    "municipio": "Corumbiara",
+    "uf": "RO",
+    "pncp": "https://pncp.gov.br/app/editais/63762041000135/2026/25",
+    "bdiPct": 20.5
+   },
+   {
+    "id": "92454776000108-1-000022_2025",
+    "municipio": "Imigrante",
+    "uf": "RS",
+    "pncp": "https://pncp.gov.br/app/editais/92454776000108/2025/22",
+    "bdiPct": 23.7
+   },
+   {
+    "id": "92454826000149-1-000014_2026",
+    "municipio": "Pouso Novo",
+    "uf": "RS",
+    "pncp": "https://pncp.gov.br/app/editais/92454826000149/2026/14",
+    "bdiPct": 20.34
+   },
+   {
+    "id": "18401059000157-1-000169_2025",
+    "municipio": "João Monlevade",
+    "uf": "MG",
+    "pncp": "https://pncp.gov.br/app/editais/18401059000157/2025/169",
+    "bdiPct": 24.23
+   }
+  ],
+  "mediana": 22.23,
+  "min": 20.34,
+  "max": 25.45,
+  "n": 11
+ },
+ "mercado": {
+  "explica": "valor homologado (preço fechado com a construtora vencedora) / valor estimado pela prefeitura",
+  "obras": [
+   {
+    "id": "07673114000141-1-000018_2026",
+    "municipio": "Varjota",
+    "uf": "CE",
+    "razao": 0.98,
+    "situacao": "Divulgada no PNCP"
+   },
+   {
+    "id": "18431155000148-1-000055_2026",
+    "municipio": "Monte Alegre de Minas",
+    "uf": "MG",
+    "razao": 0.97,
+    "situacao": "Divulgada no PNCP"
+   },
+   {
+    "id": "46476131000140-1-000699_2025",
+    "municipio": "Presidente Venceslau",
+    "uf": "SP",
+    "razao": 0.898,
+    "situacao": "Suspensa"
+   },
+   {
+    "id": "87613170000120-1-000058_2026",
+    "municipio": "Braga",
+    "uf": "RS",
+    "razao": 0.914,
+    "situacao": "Divulgada no PNCP"
+   },
+   {
+    "id": "92454826000149-1-000014_2026",
+    "municipio": "Pouso Novo",
+    "uf": "RS",
+    "razao": 0.773,
+    "situacao": "Divulgada no PNCP"
+   },
+   {
+    "id": "94577632000166-1-000102_2026",
+    "municipio": "Sinimbu",
+    "uf": "RS",
+    "razao": 0.86,
+    "situacao": "Divulgada no PNCP"
+   },
+   {
+    "id": "07673114000141-1-000006_2026",
+    "municipio": "Varjota",
+    "uf": "CE",
+    "razao": 0.76,
+    "situacao": "Divulgada no PNCP"
+   }
+  ],
+  "mediana": 0.898,
+  "min": 0.76,
+  "max": 0.98,
+  "n": 7,
+  "nota": "Presidente Venceslau 699/2025 está suspensa, mas o valor foi homologado antes; Varjota 006 entra aqui porque os dois valores vêm do PNCP, não da planilha."
+ },
+ "conferencia": {
+  "explica": "Para cada licitação: valor estimado no PNCP por casa / conta do motor (mesmo estado, mesma área, padrão popular, BDI da própria licitação). A mediana fica abaixo de 1 porque as licitações usaram tabelas SINAPI de meses anteriores (de 2025-09 a 2026-03); o motor usa 2026-11. Em volta da mediana, a casa mais barata e a mais cara dão a margem que sobra com tudo respondido.",
+  "medianaRazao": 0.876,
+  "abaixo": 0.08,
+  "acima": 0.216,
+  "n": 8,
+  "obras": [
+   {
+    "id": "03347127000170-1-000074_2026",
+    "municipio": "Guiratinga",
+    "uf": "MT",
+    "porCasaPNCP": 160154,
+    "porCasaMotor": 136112,
+    "razao": 1.177,
+    "fora": "outro projeto (casa de 42,71 m², 10 casas): fica fora da margem geral e serve de medida para casa pequena (ver faixaMedida em opcoes.json)"
+   },
+   {
+    "id": "04217786000154-1-000017_2026",
+    "municipio": "Governador Lindenberg",
+    "uf": "ES",
+    "porCasaPNCP": 162049,
+    "porCasaMotor": 165533,
+    "razao": 0.979,
+    "fora": null
+   },
+   {
+    "id": "07673114000141-1-000018_2026",
+    "municipio": "Varjota",
+    "uf": "CE",
+    "porCasaPNCP": 126989,
+    "porCasaMotor": 157592,
+    "razao": 0.806,
+    "fora": null
+   },
+   {
+    "id": "18431155000148-1-000055_2026",
+    "municipio": "Monte Alegre de Minas",
+    "uf": "MG",
+    "porCasaPNCP": 150712,
+    "porCasaMotor": 167418,
+    "razao": 0.9,
+    "fora": null
+   },
+   {
+    "id": "46476131000140-1-000027_2026",
+    "municipio": "Presidente Venceslau",
+    "uf": "SP",
+    "porCasaPNCP": 149828,
+    "porCasaMotor": 171806,
+    "razao": 0.872,
+    "fora": null
+   },
+   {
+    "id": "46476131000140-1-000699_2025",
+    "municipio": "Presidente Venceslau",
+    "uf": "SP",
+    "porCasaPNCP": 148578,
+    "porCasaMotor": 171806,
+    "razao": 0.865,
+    "fora": null
+   },
+   {
+    "id": "87613170000120-1-000058_2026",
+    "municipio": "Braga",
+    "uf": "RS",
+    "porCasaPNCP": 140000,
+    "porCasaMotor": 163668,
+    "razao": 0.855,
+    "fora": null
+   },
+   {
+    "id": "92454826000149-1-000014_2026",
+    "municipio": "Pouso Novo",
+    "uf": "RS",
+    "porCasaPNCP": 141736,
+    "porCasaMotor": 161137,
+    "razao": 0.88,
+    "fora": null
+   },
+   {
+    "id": "94577632000166-1-000102_2026",
+    "municipio": "Sinimbu",
+    "uf": "RS",
+    "porCasaPNCP": 174290,
+    "porCasaMotor": 163668,
+    "razao": 1.065,
+    "fora": null
+   },
+   {
+    "id": "07673114000141-1-000006_2026",
+    "municipio": "Varjota",
+    "uf": "CE",
+    "porCasaPNCP": 130512,
+    "porCasaMotor": 153547,
+    "razao": 0.85,
+    "fora": "a leitura da planilha conta itens em dobro (R$ 184 mil por casa); fica só na razão de mercado, que vem do PNCP"
+   }
+  ]
+ }
+}

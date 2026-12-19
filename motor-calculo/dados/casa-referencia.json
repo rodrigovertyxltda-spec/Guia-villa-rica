@@ -1,0 +1,1641 @@
+{
+ "fonte": {
+  "obra": "Provisão habitacional, Monte Alegre de Minas (MG): 20 casas do projeto federal de 53,86 m² (47,46 m² úteis)",
+  "pncp": "https://pncp.gov.br/app/editais/18431155000148/2026/55",
+  "orgaoCnpj": "18431155000148",
+  "ano": 2026,
+  "sequencial": 55,
+  "unidades": 20,
+  "areaConstruidaM2": 53.86,
+  "uf": "MG",
+  "arquivo": "Planilha orçamentária anexa ao edital (PDF), lida em 2026-12-19",
+  "porQue": "das 10 obras do mesmo projeto com planilha legível, é a de custo por m² mais perto da mediana e a de menor distância somada etapa a etapa"
+ },
+ "razaoAtualizacao": {
+  "valor": 1.1359,
+  "explica": "mediana de (custo SINAPI 11/2026 em MG / preço unitário da planilha) nas linhas de código atual; usada só nos itens sem preço oficial"
+ },
+ "administracaoLocal": {
+  "percentual": 5.61,
+  "explica": "administração local da obra / custo direto, na própria planilha"
+ },
+ "regras": {
+  "m2": "quantidade por m² de área construída",
+  "casa": "quantidade por casa",
+  "banheiro": "quantidade por banheiro"
+ },
+ "linhas": [
+  {
+   "cod": "103689",
+   "origem": "sinapi",
+   "etapa": "preliminares",
+   "regra": "casa",
+   "qtd": 0.324,
+   "un": "M2",
+   "desc": "FORNECIMENTO E INSTALAÇÃO DE PLACA DE OBRA COM CHAPA GALVANIZADA E ESTRUTURA DE MADEIRA. AF_03/2022_PS"
+  },
+  {
+   "cod": "101509",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "casa",
+   "qtd": 0.05,
+   "un": "UN",
+   "desc": "ENTRADA DE ENERGIA ELÉTRICA, AÉREA, TRIFÁSICA, COM CAIXA DE EMBUTIR, CABO DE 10 MM2 E DISJUNTOR DIN 50A (NÃO INCLUSO O POSTE DE CONCRETO). A"
+  },
+  {
+   "cod": "10776",
+   "origem": "planilha",
+   "etapa": "preliminares",
+   "regra": "m2",
+   "qtd": 0.008355,
+   "un": "MES",
+   "desc": "LOCAÇÃO DE CONTÊINER PARA CANTEIRO (insumo SINAPI)",
+   "precoCentavosMG": 91404
+  },
+  {
+   "cod": "96521",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.162273,
+   "un": "M3",
+   "desc": "ESCAVAÇÃO MECANIZADA PARA BLOCO DE COROAMENTO OU SAPATA COM RETROESCAVADEIRA (INCLUINDO ESCAVAÇÃO PARA COLOCAÇÃO DE FÔRMAS). AF_01/2024"
+  },
+  {
+   "cod": "101616",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.086892,
+   "un": "M2",
+   "desc": "PREPARO DE FUNDO DE VALA COM LARGURA MENOR QUE 1,5 M (ACERTO DO SOLO NATURAL), EM LOCAL COM NÍVEL BAIXO DE INTERFERÊNCIA. AF_01/2026"
+  },
+  {
+   "cod": "96619",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.086892,
+   "un": "M2",
+   "desc": "LASTRO DE CONCRETO MAGRO, APLICADO EM BLOCOS DE COROAMENTO OU SAPATAS, ESPESSURA DE 5 CM. AF_01/2024"
+  },
+  {
+   "cod": "96541",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.27033,
+   "un": "M2",
+   "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA SAPATA, EM CHAPA DE MADEIRA COMPENSADA RESINADA, E=17 MM, 4 UTILIZAÇÕES. AF_01/2024"
+  },
+  {
+   "cod": "104919",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.941329,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 10 MM - MONTAGEM. AF_01/2024"
+  },
+  {
+   "cod": "104917",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.49573,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 6,3 MM - MONTAGEM. AF_01/2024"
+  },
+  {
+   "cod": "104916",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.237653,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-60 DE 5 MM - MONTAGEM. AF_01/2024"
+  },
+  {
+   "cod": "96556",
+   "origem": "sinapi-adaptada",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.026179,
+   "un": "M3",
+   "desc": "CONCRETAGEM DE SAPATA, FCK 30 MPA, COM USO DE JERICA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_01/2024"
+  },
+  {
+   "cod": "93382",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.131638,
+   "un": "M3",
+   "desc": "REATERRO MANUAL DE VALAS, COM COMPACTADOR DE SOLOS DE PERCUSSÃO. AF_08/2023"
+  },
+  {
+   "cod": "96527",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.101374,
+   "un": "M3",
+   "desc": "ESCAVAÇÃO MANUAL PARA VIGA BALDRAME OU SAPATA CORRIDA (INCLUINDO ESCAVAÇÃO PARA COLOCAÇÃO DE FÔRMAS). AF_01/2024"
+  },
+  {
+   "cod": "96619",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.12681,
+   "un": "M2",
+   "desc": "LASTRO DE CONCRETO MAGRO, APLICADO EM BLOCOS DE COROAMENTO OU SAPATAS, ESPESSURA DE 5 CM. AF_01/2024"
+  },
+  {
+   "cod": "96536",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.530635,
+   "un": "M2",
+   "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA VIGA BALDRAME, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/2024"
+  },
+  {
+   "cod": "104918",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 1.492759,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 8 MM - MONTAGEM. AF_01/2024"
+  },
+  {
+   "cod": "104917",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.142963,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 6,3 MM - MONTAGEM. AF_01/2024"
+  },
+  {
+   "cod": "104916",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.7241,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-60 DE 5 MM - MONTAGEM. AF_01/2024"
+  },
+  {
+   "cod": "96555",
+   "origem": "sinapi-adaptada",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.035462,
+   "un": "M3",
+   "desc": "CONCRETAGEM DE BLOCO DE COROAMENTO OU VIGA BALDRAME, FCK 30 MPA, COM USO DE JERICA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_01/2024"
+  },
+  {
+   "cod": "93382",
+   "origem": "sinapi",
+   "etapa": "fundacao",
+   "regra": "m2",
+   "qtd": 0.059599,
+   "un": "M3",
+   "desc": "REATERRO MANUAL DE VALAS, COM COMPACTADOR DE SOLOS DE PERCUSSÃO. AF_08/2023"
+  },
+  {
+   "cod": "87878",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.630338,
+   "un": "M2",
+   "desc": "CHAPISCO APLICADO EM ALVENARIAS E ESTRUTURAS DE CONCRETO INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO MANUAL. AF_10/202"
+  },
+  {
+   "cod": "98562",
+   "origem": "sinapi",
+   "etapa": "impermeabilizacao",
+   "regra": "m2",
+   "qtd": 0.630338,
+   "un": "M2",
+   "desc": "IMPERMEABILIZAÇÃO DE SUPERFÍCIE COM ARGAMASSA DE CIMENTO E AREIA, COM ADITIVO IMPERMEABILIZANTE, E = 1,5CM. AF_09/2023"
+  },
+  {
+   "cod": "98557",
+   "origem": "sinapi",
+   "etapa": "impermeabilizacao",
+   "regra": "m2",
+   "qtd": 0.630338,
+   "un": "M2",
+   "desc": "IMPERMEABILIZAÇÃO DE SUPERFÍCIE COM EMULSÃO ASFÁLTICA, 2 DEMÃOS. AF_09/2023"
+  },
+  {
+   "cod": "92427",
+   "origem": "sinapi",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 0.267174,
+   "un": "M2",
+   "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA COMPENSADA RESINADA,"
+  },
+  {
+   "cod": "92463",
+   "origem": "sinapi-adaptada",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 0.381359,
+   "un": "M2",
+   "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO COM GARFO DE MADEIRA, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA RESINADA, 8 UTILIZAÇÕES. "
+  },
+  {
+   "cod": "92463",
+   "origem": "sinapi",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 0.07668,
+   "un": "M2",
+   "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO COM GARFO DE MADEIRA, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA RESINADA, 8 UTILIZAÇÕES. "
+  },
+  {
+   "cod": "92759",
+   "origem": "sinapi",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 1.307092,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-60 DE 5,0 MM - MONTAGEM. AF_06/2022"
+  },
+  {
+   "cod": "92760",
+   "origem": "sinapi",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 0.2785,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-50 DE 6,3 MM - MONTAGEM. AF_06/2022"
+  },
+  {
+   "cod": "92761",
+   "origem": "sinapi",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 1.212403,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-50 DE 8,0 MM - MONTAGEM. AF_06/2022"
+  },
+  {
+   "cod": "92762",
+   "origem": "sinapi",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 1.589306,
+   "un": "KG",
+   "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-50 DE 10,0 MM - MONTAGEM. AF_06/2022"
+  },
+  {
+   "cod": "101963",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.10713,
+   "un": "M2",
+   "desc": "LAJE PRÉ-MOLDADA UNIDIRECIONAL, BIAPOIADA, PARA PISO, ENCHIMENTO EM CERÂMICA, VIGOTA CONVENCIONAL, ALTURA TOTAL DA LAJE \"LT\" = 12 CM (ENCHIM"
+  },
+  {
+   "cod": "103669",
+   "origem": "sinapi-adaptada",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 0.023765,
+   "un": "M3",
+   "desc": "CONCRETAGEM DE PILARES, FCK = 25 MPA, COM USO DE BALDES - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_02/2022"
+  },
+  {
+   "cod": "103682",
+   "origem": "sinapi-adaptada",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 0.033049,
+   "un": "M3",
+   "desc": "CONCRETAGEM DE VIGAS E LAJES, FCK=25 MPA, PARA QUALQUER TIPO DE LAJE COM BALDES EM EDIFICAÇÃO TÉRREA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO."
+  },
+  {
+   "cod": "103328",
+   "origem": "sinapi",
+   "etapa": "alvenaria",
+   "regra": "m2",
+   "qtd": 1.606016,
+   "un": "M2",
+   "desc": "ALVENARIA DE VEDAÇÃO DE BLOCOS CERÂMICOS FURADOS NA HORIZONTAL DE 9X19X19 CM (ESPESSURA 9 CM) E ARGAMASSA DE ASSENTAMENTO COM PREPARO EM BET"
+  },
+  {
+   "cod": "105022",
+   "origem": "sinapi",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 0.30078,
+   "un": "M",
+   "desc": "VERGA PRÉ-MOLDADA COM ATÉ 1,5 M DE VÃO, ESPESSURA DE *10* CM. AF_03/2024"
+  },
+  {
+   "cod": "105028",
+   "origem": "sinapi",
+   "etapa": "estrutura",
+   "regra": "m2",
+   "qtd": 0.170813,
+   "un": "M",
+   "desc": "CONTRAVERGA PRÉ-MOLDADA, ESPESSURA DE *10* CM. AF_03/2024"
+  },
+  {
+   "cod": "91341",
+   "origem": "sinapi-substituta",
+   "etapa": "esquadrias",
+   "regra": "m2",
+   "qtd": 0.062384,
+   "un": "M2",
+   "desc": "PORTA EM ALUMÍNIO DE ABRIR TIPO VENEZIANA COM GUARNIÇÃO, FIXAÇÃO COM PARAFUSOS - FORNECIMENTO E INSTALAÇÃO. AF_10/2025",
+   "nota": "porta de alumínio de abrir com guarnição, em m²: código antigo substituído"
+  },
+  {
+   "cod": "94570",
+   "origem": "sinapi",
+   "etapa": "esquadrias",
+   "regra": "m2",
+   "qtd": 0.048273,
+   "un": "M2",
+   "desc": "JANELA DE ALUMÍNIO DE CORRER COM 2 FOLHAS PARA VIDROS (VIDROS INCLUSOS), BATENTE/ REQUADRO 6 A 14 CM, ACABAMENTO COM ACETATO OU BRILHANTE, F"
+  },
+  {
+   "cod": "94572",
+   "origem": "sinapi",
+   "etapa": "esquadrias",
+   "regra": "m2",
+   "qtd": 0.051987,
+   "un": "M2",
+   "desc": "JANELA DE ALUMÍNIO DE CORRER COM 3 FOLHAS (2 VENEZIANAS E 1 FOLHA PARA VIDRO,VIDRO INCLUSO), BATENTE/ REQUADRO 6 A 14 CM, SEM ACABAMENTO, FI"
+  },
+  {
+   "cod": "94569",
+   "origem": "sinapi",
+   "etapa": "esquadrias",
+   "regra": "m2",
+   "qtd": 0.008912,
+   "un": "M2",
+   "desc": "JANELA DE ALUMÍNIO TIPO MAXIM-AR, BATENTE/ REQUADRO 3 A 14 CM, VIDRO INCLUSO, FIXAÇÃO COM PARAFUSO, SEM GUARNIÇÃO/ ALIZAR, DIMENSÕES 60X80 ("
+  },
+  {
+   "cod": "94589",
+   "origem": "sinapi",
+   "etapa": "esquadrias",
+   "regra": "m2",
+   "qtd": 0.40104,
+   "un": "M",
+   "desc": "CONTRAMARCO DE ALUMÍNIO, FIXAÇÃO COM ARGAMASSA - FORNECIMENTO E INSTALAÇÃO. AF_11/2024"
+  },
+  {
+   "cod": "105812",
+   "origem": "sinapi",
+   "etapa": "esquadrias",
+   "regra": "m2",
+   "qtd": 0.802079,
+   "un": "M",
+   "desc": "GUARNIÇÃO DE ALUMÍNIO. AF_11/2024"
+  },
+  {
+   "cod": "91314",
+   "origem": "sinapi",
+   "etapa": "esquadrias",
+   "regra": "m2",
+   "qtd": 0.0557,
+   "un": "UN",
+   "desc": "KIT DE PORTA DE MADEIRA PARA PINTURA, SEMI-OCA (LEVE OU MÉDIA), PADRÃO POPULAR, 80X210CM, ESPESSURA DE 3,5CM, ITENS INCLUSOS: DOBRADIÇAS, MO"
+  },
+  {
+   "cod": "92539",
+   "origem": "sinapi-substituta",
+   "etapa": "cobertura",
+   "regra": "m2",
+   "qtd": 1.364463,
+   "un": "M2",
+   "desc": "TRAMA DE MADEIRA COMPOSTA POR RIPAS, CAIBROS E TERÇAS PARA TELHADOS DE ATÉ 2 ÁGUAS PARA TELHA CERÂMICA OU DE CONCRETO, INCLUSO TRANSPORTE VE",
+   "nota": "trama de madeira (ripas, caibros e terças) para telhado de até 2 águas: código de 2019 substituído"
+  },
+  {
+   "cod": "94447",
+   "origem": "sinapi",
+   "etapa": "cobertura",
+   "regra": "m2",
+   "qtd": 1.364463,
+   "un": "M2",
+   "desc": "TELHAMENTO COM TELHA CERÂMICA CAPA-CANAL, TIPO PAULISTA, COM ATÉ 2 ÁGUAS, INCLUSO TRANSPORTE VERTICAL. AF_06/2026"
+  },
+  {
+   "cod": "102233",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 1.927219,
+   "un": "M2",
+   "desc": "PINTURA IMUNIZANTE PARA MADEIRA, 1 DEMÃO. AF_01/2021"
+  },
+  {
+   "cod": "94232",
+   "origem": "sinapi",
+   "etapa": "cobertura",
+   "regra": "m2",
+   "qtd": 9.76606,
+   "un": "UN",
+   "desc": "AMARRAÇÃO DE TELHAS CERÂMICAS OU DE CONCRETO. AF_06/2026"
+  },
+  {
+   "cod": "94221",
+   "origem": "sinapi",
+   "etapa": "cobertura",
+   "regra": "m2",
+   "qtd": 0.197735,
+   "un": "M",
+   "desc": "CUMEEIRA PARA TELHA CERÂMICA EMBOÇADA COM ARGAMASSA TRAÇO 1:2:9 (CIMENTO, CAL E AREIA) PARA TELHADOS COM ATÉ 2 ÁGUAS, INCLUSO TRANSPORTE VER"
+  },
+  {
+   "cod": "92548",
+   "origem": "sinapi",
+   "etapa": "cobertura",
+   "regra": "m2",
+   "qtd": 0.074267,
+   "un": "UN",
+   "desc": "FABRICAÇÃO E INSTALAÇÃO DE TESOURA INTEIRA EM MADEIRA NÃO APARELHADA, VÃO DE 6 M, PARA TELHA CERÂMICA OU DE CONCRETO, INCLUSO IÇAMENTO. AF_1"
+  },
+  {
+   "cod": "87879",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 2.535834,
+   "un": "M2",
+   "desc": "CHAPISCO APLICADO EM ALVENARIAS E ESTRUTURAS DE CONCRETO INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO EM BETONEIRA 400L"
+  },
+  {
+   "cod": "87882",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.082436,
+   "un": "M2",
+   "desc": "CHAPISCO APLICADO NO TETO OU EM ALVENARIA E ESTRUTURA, COM ROLO PARA TEXTURA ACRÍLICA. ARGAMASSA TRAÇO 1:4 E EMULSÃO POLIMÉRICA (ADESIVO) CO"
+  },
+  {
+   "cod": "87545",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.445043,
+   "un": "M2",
+   "desc": "EMBOÇO, EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO, APLICADO MANUALMENTE EM PAREDES INTERNAS, PARA AMBIENTES COM ÁREA MENOR QUE 5M², E = 10M"
+  },
+  {
+   "cod": "87547",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 1.486261,
+   "un": "M2",
+   "desc": "MASSA ÚNICA, EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO, APLICADA MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM ÁREA ENTRE 5M² E 10M², E "
+  },
+  {
+   "cod": "104958",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.60453,
+   "un": "M2",
+   "desc": "MASSA ÚNICA, EM ARGAMASSA TRAÇO 1:2:8 PREPARO MECÂNICO, APLICADA MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM ÁREA MAIOR QUE 10M², E = 1"
+  },
+  {
+   "cod": "90408",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.082436,
+   "un": "M2",
+   "desc": "MASSA ÚNICA, EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO, APLICADA MANUALMENTE EM TETO, E = 10MM, COM TALISCAS. AF_03/2024"
+  },
+  {
+   "cod": "87267",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.364835,
+   "un": "M2",
+   "desc": "REVESTIMENTO CERÂMICO PARA PAREDES INTERNAS COM PLACAS TIPO ESMALTADA DE DIMENSÕES 20X20 CM APLICADAS A MEIA ALTURA DAS PAREDES. AF_02/2023_"
+  },
+  {
+   "cod": "87265",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.080208,
+   "un": "M2",
+   "desc": "REVESTIMENTO CERÂMICO PARA PAREDES INTERNAS COM PLACAS TIPO ESMALTADA DE DIMENSÕES 20X20 CM APLICADAS NA ALTURA INTEIRA DAS PAREDES. AF_02/2"
+  },
+  {
+   "cod": "87905",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.563498,
+   "un": "M2",
+   "desc": "CHAPISCO APLICADO EM ALVENARIA (COM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM P"
+  },
+  {
+   "cod": "87894",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.565355,
+   "un": "M2",
+   "desc": "CHAPISCO APLICADO EM ALVENARIA (SEM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM P"
+  },
+  {
+   "cod": "87792",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.565355,
+   "un": "M2",
+   "desc": "EMBOÇO OU MASSA ÚNICA EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADA MANUALMENTE EM PANOS CEGOS DE FACHADA (SEM PR"
+  },
+  {
+   "cod": "87775",
+   "origem": "sinapi",
+   "etapa": "revestimento",
+   "regra": "m2",
+   "qtd": 0.563498,
+   "un": "M2",
+   "desc": "EMBOÇO OU MASSA ÚNICA EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADA MANUALMENTE EM PANOS DE FACHADA COM PRESENÇA "
+  },
+  {
+   "cod": "96111",
+   "origem": "sinapi",
+   "etapa": "forro",
+   "regra": "m2",
+   "qtd": 0.666543,
+   "un": "M2",
+   "desc": "FORRO EM RÉGUAS DE PVC, FRISADO, PARA AMBIENTES RESIDENCIAIS, INCLUSIVE ESTRUTURA UNIDIRECIONAL DE FIXAÇÃO. AF_08/2023_PS"
+  },
+  {
+   "cod": "88485",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 2.090791,
+   "un": "M2",
+   "desc": "FUNDO SELADOR ACRÍLICO, APLICAÇÃO MANUAL EM PAREDE, UMA DEMÃO. AF_04/2023"
+  },
+  {
+   "cod": "88484",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 0.082436,
+   "un": "M2",
+   "desc": "FUNDO SELADOR ACRÍLICO, APLICAÇÃO MANUAL EM TETO, UMA DEMÃO. AF_04/2023"
+  },
+  {
+   "cod": "104640",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 0.082436,
+   "un": "M2",
+   "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM TETO, DUAS DEMÃOS. AF_04/2023"
+  },
+  {
+   "cod": "104642",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 2.090791,
+   "un": "M2",
+   "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023"
+  },
+  {
+   "cod": "88415",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 1.128853,
+   "un": "M2",
+   "desc": "APLICAÇÃO MANUAL DE FUNDO SELADOR ACRÍLICO EM PAREDES EXTERNAS DE CASAS. AF_03/2024"
+  },
+  {
+   "cod": "104642",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 1.128853,
+   "un": "M2",
+   "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023"
+  },
+  {
+   "cod": "102193",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 0.277757,
+   "un": "M2",
+   "desc": "LIXAMENTO DE MADEIRA PARA APLICAÇÃO DE FUNDO OU PINTURA. AF_01/2021"
+  },
+  {
+   "cod": "102197",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 0.277757,
+   "un": "M2",
+   "desc": "PINTURA FUNDO NIVELADOR ALQUÍDICO BRANCO EM MADEIRA. AF_01/2021"
+  },
+  {
+   "cod": "102219",
+   "origem": "sinapi",
+   "etapa": "pintura",
+   "regra": "m2",
+   "qtd": 0.277757,
+   "un": "M2",
+   "desc": "PINTURA TINTA DE ACABAMENTO (PIGMENTADA) ESMALTE SINTÉTICO ACETINADO EM MADEIRA, 2 DEMÃOS. AF_01/2021"
+  },
+  {
+   "cod": "97084",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 1.000186,
+   "un": "M2",
+   "desc": "COMPACTAÇÃO MECÂNICA DE SOLO PARA EXECUÇÃO DE RADIER, PISO DE CONCRETO OU LAJE SOBRE SOLO, COM COMPACTADOR DE SOLOS TIPO PLACA VIBRATÓRIA. A"
+  },
+  {
+   "cod": "100322",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.100074,
+   "un": "M3",
+   "desc": "LASTRO COM MATERIAL GRANULAR (PEDRA BRITADA N.3), APLICADO EM PISOS OU LAJES SOBRE SOLO, ESPESSURA DE *10 CM*. AF_01/2024"
+  },
+  {
+   "cod": "97087",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 1.000186,
+   "un": "M2",
+   "desc": "CAMADA SEPARADORA PARA EXECUÇÃO DE RADIER, PISO DE CONCRETO OU LAJE SOBRE SOLO, EM LONA PLÁSTICA. AF_07/2026"
+  },
+  {
+   "cod": "95241",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 1.000186,
+   "un": "M2",
+   "desc": "LASTRO DE CONCRETO MAGRO, APLICADO EM PISOS, LAJES SOBRE SOLO OU RADIERS, ESPESSURA DE 5 CM. AF_01/2024"
+  },
+  {
+   "cod": "87745",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.280913,
+   "un": "M2",
+   "desc": "CONTRAPISO EM ARGAMASSA TRAÇO 1:4 (CIMENTO E AREIA), PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS MOLHADAS SOBRE LAJE, ADERIDO, A"
+  },
+  {
+   "cod": "87630",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.600446,
+   "un": "M2",
+   "desc": "CONTRAPISO EM ARGAMASSA TRAÇO 1:4 (CIMENTO E AREIA), PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS SECAS SOBRE LAJE, ADERIDO, ACAB"
+  },
+  {
+   "cod": "87247",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.31192,
+   "un": "M2",
+   "desc": "REVESTIMENTO CERÂMICO PARA PISO COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35 CM APLICADA EM AMBIENTES DE ÁREA ENTRE 5 M2 E 10 M2. AF_02/2023"
+  },
+  {
+   "cod": "87248",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.354623,
+   "un": "M2",
+   "desc": "REVESTIMENTO CERÂMICO PARA PISO COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35 CM APLICADA EM AMBIENTES DE ÁREA MAIOR QUE 10 M2. AF_02/2023_PE"
+  },
+  {
+   "cod": "87246",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.214631,
+   "un": "M2",
+   "desc": "REVESTIMENTO CERÂMICO PARA PISO COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35 CM APLICADA EM AMBIENTES DE ÁREA MENOR QUE 5 M2. AF_02/2023_PE"
+  },
+  {
+   "cod": "97084",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.299851,
+   "un": "M2",
+   "desc": "COMPACTAÇÃO MECÂNICA DE SOLO PARA EXECUÇÃO DE RADIER, PISO DE CONCRETO OU LAJE SOBRE SOLO, COM COMPACTADOR DE SOLOS TIPO PLACA VIBRATÓRIA. A"
+  },
+  {
+   "cod": "94990",
+   "origem": "sinapi",
+   "etapa": "externos",
+   "regra": "m2",
+   "qtd": 0.02098,
+   "un": "M3",
+   "desc": "EXECUÇÃO DE PASSEIO (CALÇADA) OU PISO DE CONCRETO COM CONCRETO MOLDADO IN LOCO, C20, FEITO EM OBRA, ACABAMENTO CONVENCIONAL (DESEMPENADO), N"
+  },
+  {
+   "cod": "98695",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.046788,
+   "un": "M",
+   "desc": "SOLEIRA EM MÁRMORE, LARGURA 15 CM, ESPESSURA 2,0 CM. AF_02/2026"
+  },
+  {
+   "cod": "88648",
+   "origem": "sinapi",
+   "etapa": "piso",
+   "regra": "m2",
+   "qtd": 0.691608,
+   "un": "M",
+   "desc": "RODAPÉ CERÂMICO DE 7CM DE ALTURA COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35CM. AF_02/2023"
+  },
+  {
+   "cod": "101965",
+   "origem": "sinapi",
+   "etapa": "esquadrias",
+   "regra": "m2",
+   "qtd": 0.120683,
+   "un": "M",
+   "desc": "PEITORIL EM GRANITO OU MÁRMORE, L = 15CM, ASSENTADO COM ARGAMASSA COLANTE. AF_10/2026"
+  },
+  {
+   "cod": "93653",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "DISJUNTOR MONOPOLAR TIPO DIN, CORRENTE NOMINAL DE 10A - FORNECIMENTO E INSTALAÇÃO. AF_07/2025"
+  },
+  {
+   "cod": "93654",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "DISJUNTOR MONOPOLAR TIPO DIN, CORRENTE NOMINAL DE 16A - FORNECIMENTO E INSTALAÇÃO. AF_07/2025"
+  },
+  {
+   "cod": "93656",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "DISJUNTOR MONOPOLAR TIPO DIN, CORRENTE NOMINAL DE 25A - FORNECIMENTO E INSTALAÇÃO. AF_07/2025"
+  },
+  {
+   "cod": "93659",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "DISJUNTOR MONOPOLAR TIPO DIN, CORRENTE NOMINAL DE 50A - FORNECIMENTO E INSTALAÇÃO. AF_07/2025"
+  },
+  {
+   "cod": "93674",
+   "origem": "sinapi-adaptada",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "DISJUNTOR BIPOLAR TIPO DR, CORRENTE NOMINAL DE 25A - FORNECIMENTO E INSTALAÇÃO. AF_07/2025"
+  },
+  {
+   "cod": "101493",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "casa",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "ENTRADA DE ENERGIA ELÉTRICA, AÉREA, MONOFÁSICA, COM CAIXA DE EMBUTIR, CABO DE 10 MM2 E DISJUNTOR DIN 50A (NÃO INCLUSO O POSTE DE CONCRETO). "
+  },
+  {
+   "cod": "101873",
+   "origem": "planilha",
+   "etapa": "eletrica",
+   "regra": "casa",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "QUADRO DE DISTRIBUIÇÃO DE LUZ EM PVC PARA 12 DISJUNTORES - FORNECIMENTO E INSTALAÇÃO. AF_07/2025",
+   "precoCentavosMG": 28242,
+   "nota": "composição oficial sem preço em nenhum estado em 11/2026"
+  },
+  {
+   "cod": "103782",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.129967,
+   "un": "UN",
+   "desc": "LUMINÁRIA TIPO PLAFON CIRCULAR, DE SOBREPOR, COM LED DE 12/13 W - FORNECIMENTO E INSTALAÇÃO. AF_09/2024"
+  },
+  {
+   "cod": "91953",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.092833,
+   "un": "UN",
+   "desc": "INTERRUPTOR SIMPLES (1 MÓDULO), 10A/250V, INCLUINDO SUPORTE E PLACA - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91959",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "INTERRUPTOR SIMPLES (2 MÓDULOS), 10A/250V, INCLUINDO SUPORTE E PLACA - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "92000",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.185667,
+   "un": "UN",
+   "desc": "TOMADA BAIXA DE EMBUTIR (1 MÓDULO), 2P+T 10 A, INCLUINDO SUPORTE E PLACA - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91996",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.1114,
+   "un": "UN",
+   "desc": "TOMADA MÉDIA DE EMBUTIR (1 MÓDULO), 2P+T 10 A, INCLUINDO SUPORTE E PLACA - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91993",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "TOMADA ALTA DE EMBUTIR (1 MÓDULO), 2P+T 20 A, INCLUINDO SUPORTE E PLACA - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91985",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "INTERRUPTOR PULSADOR CAMPAINHA (1 MÓDULO), 10A/250V, INCLUINDO SUPORTE E PLACA - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91987",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "CAMPAINHA CIGARRA (1 MÓDULO), 10A/250V, INCLUINDO SUPORTE E PLACA - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91947",
+   "origem": "sinapi-adaptada",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "SUPORTE PARAFUSADO COM PLACA DE ENCAIXE 4\" X 2\" BAIXO (0,30 M DO PISO) PARA PONTO ELÉTRICO - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91941",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.2228,
+   "un": "UN",
+   "desc": "CAIXA RETANGULAR 4\" X 2\" BAIXA (0,30 M DO PISO), PVC, INSTALADA EM PAREDE - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91940",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.241367,
+   "un": "UN",
+   "desc": "CAIXA RETANGULAR 4\" X 2\" MÉDIA (1,30 M DO PISO), PVC, INSTALADA EM PAREDE - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91939",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "CAIXA RETANGULAR 4\" X 2\" ALTA (2,00 M DO PISO), PVC, INSTALADA EM PAREDE - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91937",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.129967,
+   "un": "UN",
+   "desc": "CAIXA OCTOGONAL 3\" X 3\", PVC, INSTALADA EM LAJE - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91924",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 1.817675,
+   "un": "M",
+   "desc": "CABO DE COBRE FLEXÍVEL ISOLADO, 1,5 MM², ANTI-CHAMA 450/750 V, PARA CIRCUITOS TERMINAIS - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91926",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 4.80505,
+   "un": "M",
+   "desc": "CABO DE COBRE FLEXÍVEL ISOLADO, 2,5 MM², ANTI-CHAMA 450/750 V, PARA CIRCUITOS TERMINAIS - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91928",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.460453,
+   "un": "M",
+   "desc": "CABO DE COBRE FLEXÍVEL ISOLADO, 4 MM², ANTI-CHAMA 450/750 V, PARA CIRCUITOS TERMINAIS - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "101884",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.480876,
+   "un": "M",
+   "desc": "CABO DE COBRE ISOLADO, 10 MM², ANTI-CHAMA 450/750 V, INSTALADO EM ELETROCALHA OU PERFILADO - FORNECIMENTO E INSTALAÇÃO. AF_07/2025"
+  },
+  {
+   "cod": "101560",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.154103,
+   "un": "M",
+   "desc": "CABO DE COBRE FLEXÍVEL ISOLADO, 10 MM², 0,6/1,0 KV, PARA REDE AÉREA DE DISTRIBUIÇÃO DE ENERGIA ELÉTRICA DE BAIXA TENSÃO - FORNECIMENTO E INS"
+  },
+  {
+   "cod": "91834",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.829929,
+   "un": "M",
+   "desc": "ELETRODUTO FLEXÍVEL CORRUGADO, PVC, DN 25 MM (3/4\"), PARA CIRCUITOS TERMINAIS, INSTALADO EM FORRO - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91854",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 1.082436,
+   "un": "M",
+   "desc": "ELETRODUTO FLEXÍVEL CORRUGADO, PVC, DN 25 MM (3/4\"), PARA CIRCUITOS TERMINAIS, INSTALADO EM PAREDE - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+  },
+  {
+   "cod": "91845",
+   "origem": "sinapi",
+   "etapa": "eletrica",
+   "regra": "m2",
+   "qtd": 0.40958,
+   "un": "M",
+   "desc": "ELETRODUTO FLEXÍVEL CORRUGADO REFORÇADO, PVC, DN 25 MM (3/4\"), PARA CIRCUITOS TERMINAIS, INSTALADO EM LAJE - FORNECIMENTO E INSTALAÇÃO. AF_0"
+  },
+  {
+   "cod": "90447",
+   "origem": "sinapi",
+   "etapa": "alvenaria",
+   "regra": "m2",
+   "qtd": 1.082436,
+   "un": "M",
+   "desc": "RASGO LINEAR MANUAL EM ALVENARIA, PARA ELETRODUTOS, DIÂMETROS MENORES OU IGUAIS A 40 MM. AF_09/2023"
+  },
+  {
+   "cod": "90373",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.129967,
+   "un": "UN",
+   "desc": "JOELHO 90 GRAUS COM BUCHA DE LATÃO, PVC, SOLDÁVEL, DN 25MM, X 1/2 INSTALADO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09"
+  },
+  {
+   "cod": "89408",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.148533,
+   "un": "UN",
+   "desc": "JOELHO 90 GRAUS, PVC, SOLDÁVEL, DN 25MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89395",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.074267,
+   "un": "UN",
+   "desc": "TE, PVC, SOLDÁVEL, DN 25MM, INSTALADO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89383",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.148533,
+   "un": "UN",
+   "desc": "ADAPTADOR CURTO COM BOLSA E ROSCA PARA REGISTRO, PVC, SOLDÁVEL, DN 25MM X 3/4\", INSTALADO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E INS"
+  },
+  {
+   "cod": "89446",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.09469,
+   "un": "M",
+   "desc": "TUBO, PVC, SOLDÁVEL, DE 25MM, INSTALADO EM PRUMADA DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89356",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.16153,
+   "un": "M",
+   "desc": "TUBO, PVC, SOLDÁVEL, DE 25MM, INSTALADO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "CPU-01",
+   "origem": "planilha",
+   "etapa": "loucas",
+   "regra": "banheiro",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "PRESSURIZADOR ACOPLADO AO CHUVEIRO (composição própria da prefeitura)",
+   "precoCentavosMG": 33352
+  },
+  {
+   "cod": "89985",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "banheiro",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "REGISTRO DE PRESSÃO BRUTO, LATÃO, ROSCÁVEL, 3/4\", COM ACABAMENTO E CANOPLA CROMADOS - FORNECIMENTO E INSTALAÇÃO. AF_08/2021"
+  },
+  {
+   "cod": "89987",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.0557,
+   "un": "UN",
+   "desc": "REGISTRO DE GAVETA BRUTO, LATÃO, ROSCÁVEL, 3/4\", COM ACABAMENTO E CANOPLA CROMADOS - FORNECIMENTO E INSTALAÇÃO. AF_08/2021"
+  },
+  {
+   "cod": "94490",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "REGISTRO DE ESFERA, PVC, SOLDÁVEL, COM VOLANTE, DN 32 MM - FORNECIMENTO E INSTALAÇÃO. AF_08/2021"
+  },
+  {
+   "cod": "86885",
+   "origem": "sinapi",
+   "etapa": "loucas",
+   "regra": "m2",
+   "qtd": 0.074267,
+   "un": "UN",
+   "desc": "ENGATE FLEXÍVEL EM PLÁSTICO BRANCO, 1/2\" X 40CM - FORNECIMENTO E INSTALAÇÃO. AF_02/2026"
+  },
+  {
+   "cod": "97741",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "casa",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "KIT CAVALETE PARA MEDIÇÃO DE ÁGUA - ENTRADA INDIVIDUALIZADA, EM PVC 25 MM (3/4\"), PARA 1 MEDIDOR - FORNECIMENTO E INSTALAÇÃO (EXCLUSIVE HIDR"
+  },
+  {
+   "cod": "104994",
+   "origem": "planilha",
+   "etapa": "hidraulica",
+   "regra": "casa",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "CAIXA DE EMBUTIR EM POLICARBONATO PARA ABRIGO DE HIDRÔMETRO - FORNECIMENTO E INSTALAÇÃO (EXCLUSIVE HIDRÔMETRO). AF_03/2024",
+   "precoCentavosMG": 17496,
+   "nota": "composição oficial sem preço em nenhum estado em 11/2026"
+  },
+  {
+   "cod": "89353",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "REGISTRO DE GAVETA BRUTO, LATÃO, ROSCÁVEL, 3/4\" - FORNECIMENTO E INSTALAÇÃO. AF_08/2021"
+  },
+  {
+   "cod": "89402",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.125325,
+   "un": "M",
+   "desc": "TUBO, PVC, SOLDÁVEL, DE 25MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89446",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.0557,
+   "un": "M",
+   "desc": "TUBO, PVC, SOLDÁVEL, DE 25MM, INSTALADO EM PRUMADA DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89408",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "JOELHO 90 GRAUS, PVC, SOLDÁVEL, DN 25MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89440",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "TE, PVC, SOLDÁVEL, DN 25MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "102605",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "casa",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "CAIXA D´ÁGUA EM POLIETILENO, 500 LITROS - FORNECIMENTO E INSTALAÇÃO. AF_06/2021"
+  },
+  {
+   "cod": "102591",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "casa",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "FURO EM CAIXA D'ÁGUA COM ESPESSURA DE 2 ATÉ 5 MM E DIÂMETRO DE 25 MM. AF_06/2021"
+  },
+  {
+   "cod": "102593",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "casa",
+   "qtd": 2.0,
+   "un": "UN",
+   "desc": "FURO EM CAIXA D'ÁGUA COM ESPESSURA DE 2 ATÉ 5 MM E DIÂMETRO DE 32 MM. AF_06/2021"
+  },
+  {
+   "cod": "94703",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "casa",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "ADAPTADOR COM FLANGE E ANEL DE VEDAÇÃO, PVC, SOLDÁVEL, DN 25 MM X 3/4\", INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO."
+  },
+  {
+   "cod": "94704",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "casa",
+   "qtd": 2.0,
+   "un": "UN",
+   "desc": "ADAPTADOR COM FLANGE E ANEL DE VEDAÇÃO, PVC, SOLDÁVEL, DN 32 MM X 1\", INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. A"
+  },
+  {
+   "cod": "94796",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "casa",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "TORNEIRA DE BOIA PARA CAIXA D'ÁGUA, ROSCÁVEL, 3/4\" - FORNECIMENTO E INSTALAÇÃO. AF_08/2021"
+  },
+  {
+   "cod": "89408",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.148533,
+   "un": "UN",
+   "desc": "JOELHO 90 GRAUS, PVC, SOLDÁVEL, DN 25MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89413",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.074267,
+   "un": "UN",
+   "desc": "JOELHO 90 GRAUS, PVC, SOLDÁVEL, DN 32MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89414",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "JOELHO 45 GRAUS, PVC, SOLDÁVEL, DN 32MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "103953",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "BUCHA DE REDUÇÃO, CURTA, PVC, SOLDÁVEL, DN 32 X 25 MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89443",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.0557,
+   "un": "UN",
+   "desc": "TE, PVC, SOLDÁVEL, DN 32MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89445",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "TÊ DE REDUÇÃO, PVC, SOLDÁVEL, DN 32MM X 25MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89402",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.081693,
+   "un": "M",
+   "desc": "TUBO, PVC, SOLDÁVEL, DE 25MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89403",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.195878,
+   "un": "M",
+   "desc": "TUBO, PVC, SOLDÁVEL, DE 32MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026"
+  },
+  {
+   "cod": "89726",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.0557,
+   "un": "UN",
+   "desc": "JOELHO 45 GRAUS, PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 40 MM, JUNTA SOLDÁVEL, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO "
+  },
+  {
+   "cod": "89732",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "JOELHO 45 GRAUS, PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 50 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO "
+  },
+  {
+   "cod": "89724",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "JOELHO 90 GRAUS, PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 40 MM, JUNTA SOLDÁVEL, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO "
+  },
+  {
+   "cod": "89731",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.1671,
+   "un": "UN",
+   "desc": "JOELHO 90 GRAUS, PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 50 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO "
+  },
+  {
+   "cod": "89744",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "JOELHO 90 GRAUS, PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 100 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO"
+  },
+  {
+   "cod": "89784",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "TE, PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 50 X 50 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRI"
+  },
+  {
+   "cod": "104345",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "JUNÇÃO DE REDUÇÃO INVERTIDA, PVC, SÉRIE NORMAL, ESGOTO PREDIAL, DN 100 X 50 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA O"
+  },
+  {
+   "cod": "104348",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "TERMINAL DE VENTILAÇÃO, PVC, SÉRIE NORMAL, ESGOTO PREDIAL, DN 50 MM, JUNTA SOLDÁVEL, FORNECIDO E INSTALADO EM PRUMADA DE ESGOTO SANITÁRIO OU"
+  },
+  {
+   "cod": "89711",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.062198,
+   "un": "M",
+   "desc": "TUBO PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 40 MM, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO. AF_08/2022"
+  },
+  {
+   "cod": "89712",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.189566,
+   "un": "M",
+   "desc": "TUBO PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 50 MM, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO. AF_08/2022"
+  },
+  {
+   "cod": "89798",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.074267,
+   "un": "M",
+   "desc": "TUBO PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 50 MM, FORNECIDO E INSTALADO EM PRUMADA DE ESGOTO SANITÁRIO OU VENTILAÇÃO. AF_08/2022"
+  },
+  {
+   "cod": "89714",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.627553,
+   "un": "M",
+   "desc": "TUBO PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 100 MM, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO. AF_08/2022"
+  },
+  {
+   "cod": "97902",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.092833,
+   "un": "UN",
+   "desc": "CAIXA HIDRÁULICA QUADRADA ENTERRADA, EM ALVENARIA DE TIJOLOS CERÂMICOS MACIÇOS, COM TAMPA E FUNDO, DIMENSÕES INTERNAS: 0,60 X 0,60 X0,60 M P"
+  },
+  {
+   "cod": "89707",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "banheiro",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "CAIXA SIFONADA, PVC, DN 100 X 100 X 50 MM, JUNTA ELÁSTICA, FORNECIDA E INSTALADA EM RAMAL DE DESCARGA OU EM RAMAL DE ESGOTO SANITÁRIO. AF_08"
+  },
+  {
+   "cod": "104327",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "banheiro",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "RALO SIFONADO REDONDO, PVC, DN 100 X 40 MM, JUNTA SOLDÁVEL, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU EM RAMAL DE ESGOTO SANITÁRIO. AF_0"
+  },
+  {
+   "cod": "104326",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "RALO SECO CÔNICO, PVC, DN 100 X 40 MM, JUNTA SOLDÁVEL, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU EM RAMAL DE ESGOTO SANITÁRIO. AF_08/202"
+  },
+  {
+   "cod": "98104",
+   "origem": "sinapi",
+   "etapa": "hidraulica",
+   "regra": "casa",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "CAIXA DE GORDURA SIMPLES (CAPACIDADE: 36L), RETANGULAR, EM ALVENARIA DE TIJOLOS CERÂMICOS MACIÇOS, DIMENSÕES INTERNAS = 0,20 X 0,40 M, ALTUR"
+  },
+  {
+   "cod": "86931",
+   "origem": "sinapi",
+   "etapa": "loucas",
+   "regra": "banheiro",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "BACIA SANITÁRIA COM CAIXA ACOPLADA LOUÇA BRANCA, INCLUSO ENGATE FLEXÍVEL EM PLÁSTICO BRANCO, 1/2\" X 40 CM - FORNECIMENTO E INSTALAÇÃO. AF_02"
+  },
+  {
+   "cod": "86943",
+   "origem": "sinapi",
+   "etapa": "loucas",
+   "regra": "banheiro",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "LAVATÓRIO LOUÇA BRANCA SUSPENSO, *40 X 30* CM OU EQUIVALENTE, PADRÃO POPULAR, INCLUSO SIFÃO FLEXÍVEL EM PVC, VÁLVULA E ENGATE FLEXÍVEL 30 CM"
+  },
+  {
+   "cod": "86934",
+   "origem": "sinapi",
+   "etapa": "loucas",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "BANCADA DE MÁRMORE SINTÉTICO 120 X 60CM, COM CUBA INTEGRADA, INCLUSO SIFÃO TIPO FLEXÍVEL EM PVC, VÁLVULA EM PLÁSTICO CROMADO TIPO AMERICANA "
+  },
+  {
+   "cod": "86925",
+   "origem": "sinapi",
+   "etapa": "loucas",
+   "regra": "m2",
+   "qtd": 0.018567,
+   "un": "UN",
+   "desc": "TANQUE DE MÁRMORE SINTÉTICO COM COLUNA, 22L OU EQUIVALENTE, INCLUSO SIFÃO FLEXÍVEL EM PVC, VÁLVULA PLÁSTICA E TORNEIRA DE METAL CROMADO PADR"
+  },
+  {
+   "cod": "100860",
+   "origem": "sinapi",
+   "etapa": "loucas",
+   "regra": "banheiro",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "CHUVEIRO ELÉTRICO COMUM CORPO PLÁSTICO, TIPO DUCHA - FORNECIMENTO E INSTALAÇÃO. AF_02/2026"
+  },
+  {
+   "cod": "95546",
+   "origem": "sinapi",
+   "etapa": "loucas",
+   "regra": "banheiro",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "KIT DE ACESSÓRIOS PARA BANHEIRO EM METAL CROMADO, 5 PEÇAS, INCLUSO FIXAÇÃO. AF_02/2026"
+  },
+  {
+   "cod": "99818",
+   "origem": "sinapi",
+   "etapa": "preliminares",
+   "regra": "banheiro",
+   "qtd": 1.0,
+   "un": "UN",
+   "desc": "LIMPEZA DE BACIA SANITÁRIA, BIDÊ OU MICTÓRIO EM LOUÇA, INCLUSIVE METAIS CORRESPONDENTES. AF_10/2025_PS"
+  },
+  {
+   "cod": "99819",
+   "origem": "sinapi",
+   "etapa": "preliminares",
+   "regra": "m2",
+   "qtd": 0.013368,
+   "un": "M2",
+   "desc": "LIMPEZA DE BANCADA COM PLACA DE ROCHA (MÁRMORE OU GRANITO). AF_10/2025_PS"
+  },
+  {
+   "cod": "99811",
+   "origem": "sinapi",
+   "etapa": "preliminares",
+   "regra": "m2",
+   "qtd": 0.299851,
+   "un": "M2",
+   "desc": "LIMPEZA DE CONTRAPISO COM VASSOURA A SECO. AF_10/2025"
+  },
+  {
+   "cod": "99826",
+   "origem": "sinapi",
+   "etapa": "preliminares",
+   "regra": "m2",
+   "qtd": 0.666543,
+   "un": "M2",
+   "desc": "LIMPEZA DE FORRO REMOVÍVEL COM PANO ÚMIDO. AF_10/2025_PS"
+  },
+  {
+   "cod": "99821",
+   "origem": "sinapi",
+   "etapa": "preliminares",
+   "regra": "m2",
+   "qtd": 0.218344,
+   "un": "M2",
+   "desc": "LIMPEZA DE JANELA DE VIDRO COM CAIXILHO EM AÇO/ALUMÍNIO/PVC. AF_10/2025_PS"
+  },
+  {
+   "cod": "99810",
+   "origem": "sinapi-substituta",
+   "etapa": "preliminares",
+   "regra": "m2",
+   "qtd": 0.881173,
+   "un": "M2",
+   "desc": "LIMPEZA DE PISO CERÂMICO/ PORCELANATO/ MÁRMORE/ GRANITO UTILIZANDO DETERGENTE NEUTRO E ESCOVAÇÃO MANUAL. AF_10/2025_PS",
+   "nota": "limpeza de piso cerâmico com detergente neutro: código antigo substituído"
+  },
+  {
+   "cod": "99822",
+   "origem": "sinapi",
+   "etapa": "preliminares",
+   "regra": "m2",
+   "qtd": 0.187152,
+   "un": "M2",
+   "desc": "LIMPEZA DE PORTA DE MADEIRA. AF_10/2025_PS"
+  },
+  {
+   "cod": "99813",
+   "origem": "sinapi-substituta",
+   "etapa": "preliminares",
+   "regra": "m2",
+   "qtd": 0.445043,
+   "un": "M2",
+   "desc": "LIMPEZA DE REVESTIMENTO CERÂMICO/ MÁRMORE/ GRANITO EM PAREDE UTILIZANDO DETERGENTE NEUTRO E ESCOVAÇÃO MANUAL. AF_10/2025_PS",
+   "nota": "limpeza de revestimento cerâmico em parede com detergente neutro: código antigo substituído"
+  },
+  {
+   "cod": "99816",
+   "origem": "sinapi",
+   "etapa": "preliminares",
+   "regra": "m2",
+   "qtd": 0.037133,
+   "un": "UN",
+   "desc": "LIMPEZA DE TANQUE OU LAVATÓRIO DE LOUÇA ISOLADO, INCLUSIVE METAIS CORRESPONDENTES. AF_10/2025_PS"
+  }
+ ]
+}

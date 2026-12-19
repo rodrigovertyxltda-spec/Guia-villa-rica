@@ -1,0 +1,160 @@
+{
+ "id": "casa",
+ "titulo": "Casa",
+ "absorve": [
+  "casa térrea",
+  "sobrado",
+  "chalé",
+  "casa popular",
+  "casa de alto padrão"
+ ],
+ "entradas": [
+  {
+   "id": "area",
+   "texto": "Qual o tamanho da casa?",
+   "unidade": "m²",
+   "obrigatoria": true,
+   "min": 20,
+   "max": 600
+  }
+ ],
+ "perguntas": [
+  {
+   "id": "padrao",
+   "texto": "Qual o padrão de acabamento?",
+   "ajuda": "Popular: piso cerâmico simples, louça básica. Médio: piso 60x60, louça e porta melhores. Alto: porcelanato, louça e porta de alto padrão, pintura premium.",
+   "obrigatoria": false,
+   "padrao": "popular",
+   "opcoes": [
+    {
+     "id": "popular",
+     "texto": "Popular"
+    },
+    {
+     "id": "medio",
+     "texto": "Médio"
+    },
+    {
+     "id": "alto",
+     "texto": "Alto"
+    }
+   ]
+  },
+  {
+   "id": "banheiros",
+   "texto": "Quantos banheiros?",
+   "obrigatoria": false,
+   "padrao": "1",
+   "opcoes": [
+    {
+     "id": "1",
+     "texto": "1"
+    },
+    {
+     "id": "2",
+     "texto": "2"
+    },
+    {
+     "id": "3",
+     "texto": "3"
+    },
+    {
+     "id": "4",
+     "texto": "4 ou mais"
+    }
+   ]
+  },
+  {
+   "id": "forro",
+   "texto": "Que forro vai ter?",
+   "obrigatoria": false,
+   "padrao": "pvc",
+   "opcoes": [
+    {
+     "id": "pvc",
+     "texto": "PVC"
+    },
+    {
+     "id": "gesso",
+     "texto": "Gesso"
+    },
+    {
+     "id": "madeira",
+     "texto": "Madeira"
+    },
+    {
+     "id": "laje",
+     "texto": "Laje"
+    },
+    {
+     "id": "sem",
+     "texto": "Sem forro"
+    }
+   ]
+  },
+  {
+   "id": "telhado",
+   "texto": "Que telhado?",
+   "obrigatoria": false,
+   "padrao": "ceramica",
+   "opcoes": [
+    {
+     "id": "ceramica",
+     "texto": "Telha cerâmica"
+    },
+    {
+     "id": "concreto",
+     "texto": "Telha de concreto"
+    },
+    {
+     "id": "fibrocimento",
+     "texto": "Telha de fibrocimento"
+    },
+    {
+     "id": "termoacustica",
+     "texto": "Telha termoacústica"
+    },
+    {
+     "id": "laje",
+     "texto": "Laje impermeabilizada (sem telhado)"
+    }
+   ]
+  },
+  {
+   "id": "andares",
+   "texto": "Térrea ou sobrado?",
+   "obrigatoria": false,
+   "padrao": "terrea",
+   "opcoes": [
+    {
+     "id": "terrea",
+     "texto": "Térrea"
+    },
+    {
+     "id": "sobrado",
+     "texto": "Sobrado (2 andares)"
+    }
+   ]
+  },
+  {
+   "id": "esgoto",
+   "texto": "Tem rede de esgoto na rua?",
+   "obrigatoria": false,
+   "padrao": "rede",
+   "opcoes": [
+    {
+     "id": "rede",
+     "texto": "Sim, rede pública"
+    },
+    {
+     "id": "fossa",
+     "texto": "Não, fossa e sumidouro"
+    },
+    {
+     "id": "fossa-filtro",
+     "texto": "Não, fossa com filtro e sumidouro"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "servico": "tomada",
+ "titulo": "Tomada nova (com fio e conduíte)",
+ "uf": "GO",
+ "mes": "2026-11",
+ "q": 4,
+ "referencia": {
+  "min": 73785,
+  "provavel": 82092,
+  "max": 110905
+ },
+ "mercado": {
+  "texto": "Serviço pequeno costuma sair acima da tabela: tem visita, deslocamento e compra pequena de material."
+ },
+ "linhas": [
+  {
+   "cod": "92000",
+   "desc": "TOMADA BAIXA DE EMBUTIR (1 MÓDULO), 2P+T 10 A, INCLUINDO SUPORTE E PLACA - FORNECIMENTO E INSTALAÇÃO. AF_03/2023",
+   "un": "un",
+   "qtd": 4,
+   "unitario": 3290,
+   "valor": 13160
+  },
+  {
+   "cod": "91941",
+   "desc": "CAIXA RETANGULAR 4\" X 2\" BAIXA (0,30 M DO PISO), PVC, INSTALADA EM PAREDE - FORNECIMENTO E INSTALAÇÃO. AF_03/2023",
+   "un": "un",
+   "qtd": 4,
+   "unitario": 1202,
+   "valor": 4808
+  },
+  {
+   "cod": "91854",
+   "desc": "ELETRODUTO FLEXÍVEL CORRUGADO, PVC, DN 25 MM (3/4\"), PARA CIRCUITOS TERMINAIS, INSTALADO EM PAREDE - FORNECIMENTO E INSTALAÇÃO. AF_03/2023",
+   "un": "m",
+   "qtd": 16,
+   "unitario": 996,
+   "valor": 15936
+  },
+  {
+   "cod": "91926",
+   "desc": "CABO DE COBRE FLEXÍVEL ISOLADO, 2,5 MM², ANTI-CHAMA 450/750 V, PARA CIRCUITOS TERMINAIS - FORNECIMENTO E INSTALAÇÃO. AF_03/2023",
+   "un": "m",
+   "qtd": 60.8,
+   "unitario": 547,
+   "valor": 33258
+  }
+ ],
+ "avisos": [],
+ "revisarEngenheiro": [],
+ "fontes": [
+  {
+   "texto": "SINAPI (Caixa), 2026-11, GO, sem desoneração",
+   "link": "https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx"
+  }
+ ]
+}

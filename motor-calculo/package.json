@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pré-dimensionamento de cobertura e galpão em aço (orçamento). Sem dependências.",
+  "description": "Estimativa de custo de obra (9 opções + serviço avulso) com preço oficial SINAPI por estado, e pré-dimensionamento de cobertura e galpão em aço. Sem dependências.",
   "main": "src/motor.js",
-  "scripts": { "test": "node --test teste/*.test.js" }
+  "scripts": { "test": "node --test teste/*.test.js",
+    "conferir": "node ferramentas/conferir-casas.mjs" }
 }

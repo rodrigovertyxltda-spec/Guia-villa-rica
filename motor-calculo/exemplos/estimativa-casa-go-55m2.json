@@ -1,0 +1,248 @@
+{
+ "opcao": "casa",
+ "titulo": "Casa",
+ "uf": "GO",
+ "mes": "2026-11",
+ "referencia": {
+  "min": 14537852,
+  "provavel": 16409264,
+  "max": 20562836
+ },
+ "porM2": {
+  "min": 264325,
+  "provavel": 298350,
+  "max": 373870
+ },
+ "mercado": {
+  "min": 11048768,
+  "provavel": 14735519,
+  "max": 20151579,
+  "texto": "Em licitações reais de casas, o preço fechado ficou entre 76% e 98% da referência oficial (mediana 90%, 7 licitações)."
+ },
+ "composicao": {
+  "direto": 12711777,
+  "administracaoLocal": 713131,
+  "bdiPct": 22.23
+ },
+ "precisao": {
+  "pct": 38,
+  "nivel": "baixa",
+  "rotulo": "Estimativa inicial",
+  "faixaPct": {
+   "abaixo": 11,
+   "acima": 25
+  },
+  "proxima": {
+   "id": "telhado",
+   "texto": "Que telhado?"
+  },
+  "faltam": [
+   {
+    "id": "telhado",
+    "texto": "Que telhado?",
+    "supostoComo": "Telha cerâmica",
+    "impacto": 1580112
+   },
+   {
+    "id": "esgoto",
+    "texto": "Tem rede de esgoto na rua?",
+    "supostoComo": "Sim, rede pública",
+    "impacto": 869924
+   },
+   {
+    "id": "forro",
+    "texto": "Que forro vai ter?",
+    "supostoComo": "PVC",
+    "impacto": 867575
+   },
+   {
+    "id": "banheiros",
+    "texto": "Quantos banheiros?",
+    "supostoComo": "1",
+    "impacto": 713657
+   },
+   {
+    "id": "andares",
+    "texto": "Térrea ou sobrado?",
+    "supostoComo": "Térrea",
+    "impacto": 616525
+   }
+  ],
+  "entradasPresumidas": []
+ },
+ "etapas": [
+  {
+   "id": "cobertura",
+   "nome": "Telhado",
+   "valor": 2547107,
+   "pct": 15.5
+  },
+  {
+   "id": "fundacao",
+   "nome": "Fundação",
+   "valor": 1634008,
+   "pct": 10
+  },
+  {
+   "id": "esquadrias",
+   "nome": "Portas e janelas",
+   "valor": 1508621,
+   "pct": 9.2
+  },
+  {
+   "id": "piso",
+   "nome": "Piso",
+   "valor": 1418285,
+   "pct": 8.6
+  },
+  {
+   "id": "alvenaria",
+   "nome": "Paredes",
+   "valor": 1412714,
+   "pct": 8.6
+  },
+  {
+   "id": "estrutura",
+   "nome": "Estrutura",
+   "valor": 1405509,
+   "pct": 8.6
+  },
+  {
+   "id": "revestimento",
+   "nome": "Reboco e revestimento",
+   "valor": 1378450,
+   "pct": 8.4
+  },
+  {
+   "id": "hidraulica",
+   "nome": "Água e esgoto",
+   "valor": 1158629,
+   "pct": 7.1
+  },
+  {
+   "id": "eletrica",
+   "nome": "Elétrica",
+   "valor": 1011610,
+   "pct": 6.2
+  },
+  {
+   "id": "administracao",
+   "nome": "Administração da obra",
+   "valor": 871660,
+   "pct": 5.3
+  },
+  {
+   "id": "pintura",
+   "nome": "Pintura",
+   "valor": 622602,
+   "pct": 3.8
+  },
+  {
+   "id": "loucas",
+   "nome": "Louças e metais",
+   "valor": 480190,
+   "pct": 2.9
+  },
+  {
+   "id": "impermeabilizacao",
+   "nome": "Impermeabilização",
+   "valor": 407524,
+   "pct": 2.5
+  },
+  {
+   "id": "forro",
+   "nome": "Forro",
+   "valor": 270469,
+   "pct": 1.6
+  },
+  {
+   "id": "externos",
+   "nome": "Calçada e área externa",
+   "valor": 142192,
+   "pct": 0.9
+  },
+  {
+   "id": "preliminares",
+   "nome": "Serviços iniciais e limpeza",
+   "valor": 139695,
+   "pct": 0.9
+  }
+ ],
+ "linhas": [
+  {
+   "cod": "103689",
+   "desc": "FORNECIMENTO E INSTALAÇÃO DE PLACA DE OBRA COM CHAPA GALVANIZADA E ESTRUTURA DE MADEIRA. AF_03/2022_PS",
+   "un": "M2",
+   "etapa": "preliminares",
+   "qtd": 0.324,
+   "unitario": 49824,
+   "valor": 16143,
+   "fonte": "SINAPI 2026-11 GO"
+  },
+  {
+   "cod": "101509",
+   "desc": "ENTRADA DE ENERGIA ELÉTRICA, AÉREA, TRIFÁSICA, COM CAIXA DE EMBUTIR, CABO DE 10 MM2 E DISJUNTOR DIN 50A (NÃO INCLUSO O POSTE DE CONCRETO). A",
+   "un": "UN",
+   "etapa": "eletrica",
+   "qtd": 0.05,
+   "unitario": 218135,
+   "valor": 10907,
+   "fonte": "SINAPI 2026-11 GO"
+  },
+  {
+   "cod": "10776",
+   "desc": "LOCAÇÃO DE CONTÊINER PARA CANTEIRO (insumo SINAPI)",
+   "un": "MES",
+   "etapa": "preliminares",
+   "qtd": 0.46,
+   "unitario": 86130,
+   "valor": 39579,
+   "fonte": "planilha da obra de referência, corrigida para o estado"
+  },
+  {
+   "cod": "96521",
+   "desc": "ESCAVAÇÃO MECANIZADA PARA BLOCO DE COROAMENTO OU SAPATA COM RETROESCAVADEIRA (INCLUINDO ESCAVAÇÃO PARA COLOCAÇÃO DE FÔRMAS). AF_01/2024",
+   "un": "M3",
+   "etapa": "fundacao",
+   "qtd": 8.925,
+   "unitario": 4151,
+   "valor": 37048,
+   "fonte": "SINAPI 2026-11 GO"
+  },
+  {
+   "cod": "101616",
+   "desc": "PREPARO DE FUNDO DE VALA COM LARGURA MENOR QUE 1,5 M (ACERTO DO SOLO NATURAL), EM LOCAL COM NÍVEL BAIXO DE INTERFERÊNCIA. AF_01/2026",
+   "un": "M2",
+   "etapa": "fundacao",
+   "qtd": 4.779,
+   "unitario": 844,
+   "valor": 4034,
+   "fonte": "SINAPI 2026-11 GO"
+  },
+  {
+   "nota": "... 173 linhas a mais no resultado real"
+  }
+ ],
+ "avisos": [],
+ "revisarEngenheiro": [
+  "padrao: Médio"
+ ],
+ "fontes": [
+  {
+   "texto": "SINAPI (Caixa), 2026-11, GO, sem desoneração",
+   "link": "https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx"
+  },
+  {
+   "texto": "BDI de 22,23%: mediana de 11 licitações reais de casas no PNCP",
+   "link": "https://pncp.gov.br"
+  },
+  {
+   "texto": "Quantidades da obra real: Provisão habitacional, Monte Alegre de Minas (MG): 20 casas do projeto federal de 53,86 m² (47,46 m² úteis)",
+   "link": "https://pncp.gov.br/app/editais/18431155000148/2026/55"
+  },
+  {
+   "texto": "Poucos itens sem código oficial usam o preço da própria planilha da obra, corrigido para o estado",
+   "link": "https://pncp.gov.br/app/editais/18431155000148/2026/55"
+  }
+ ]
+}

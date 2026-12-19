@@ -1,4 +1,16 @@
-# Motor de cálculo — cobertura e galpão em aço
+# Motor de cálculo — estimativa de obra e cobertura em aço
+
+Duas partes:
+
+1. **Estimativa de custo** (`src/estimar.js`): 9 opções de obra (casa, ampliação, reforma, telhado, galpão, muro, piscina, calçada, fossa) e serviço avulso. Preço oficial SINAPI do estado, faixa que fecha a cada resposta e termômetro de precisão. Tudo em `docs/ESTIMATIVA.md`.
+2. **Cobertura e galpão em aço** (`src/motor.js`): pré-dimensionamento (abaixo).
+
+```js
+import { estimador } from './src/estimar-node.js';
+estimador.estimar({ opcao: 'casa', uf: 'GO', entradas: { area: 55 }, respostas: { padrao: 'medio' } });
+```
+
+---
 
 Pacote separado do app. Não depende de nada (só Node 18+ ou navegador com módulos ES).
 
@@ -38,7 +50,7 @@ r.desenho3d; // pórticos, pilares, terças, telha
 
 ## Testes
 
-`npm test` roda 19 testes:
+`npm test` roda 31 testes: 12 da estimativa (9 opções nos 27 estados, termômetro, conta segura, fossa, galpão, serviço avulso, conferência com licitações reais) e 19 do motor de cobertura:
 - uma grade de mais de 900 combinações (5 a 300 m, todos os sistemas e telhas);
 - a conferência contra 14 obras públicas reais.
 
@@ -50,6 +62,10 @@ r.desenho3d; // pórticos, pilares, terças, telha
 - `dados/perfis-w.json` — 99 perfis W, com fonte.
 - `dados/obras-reais-pncp.json` — 14 obras do PNCP, com link e a linha da planilha de cada número.
 - `dados/constantes.json` — cada valor de partida, com a origem e a marca `conferir`.
+- `src/estimar.js` e `src/estimar-node.js` — estimativa de custo.
+- `dados/opcoes.json`, `dados/servicos-avulsos.json`, `dados/sinapi-2026-11.json`, `dados/casa-referencia.json`, `dados/obras-reais-casas.json` — dados da estimativa, cada número com fonte.
+- `ferramentas/` — scripts que geram os dados (ver `docs/ESTIMATIVA.md`, seção 6).
+- `docs/ESTIMATIVA.md` — estimativa: como ligar, termômetro, proposta de tela.
 - `docs/INTEGRACAO.md` — para o Luiz encaixar no app.
 - `docs/RELATORIO-ENGENHEIRO.md` — para o engenheiro revisar o método.
 - `exemplos/` — saídas de exemplo.

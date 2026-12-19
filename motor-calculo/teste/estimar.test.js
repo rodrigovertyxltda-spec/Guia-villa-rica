@@ -1,0 +1,150 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { estimador as e, dados } from '../src/estimar-node.js';
+import { avaliar } from '../src/estimar.js';
+import { conferir } from '../ferramentas/conferir-casas.mjs';
+
+const ENTRADAS = {
+  casa: { area: 60 }, ampliacao: { area: 15 }, reforma: { area: 8 }, telhado: { area: 70 },
+  galpao: { largura: 12, comprimento: 24 }, muro: { comprimento: 25 }, piscina: { comprimento: 6, largura: 3 },
+  calcada: { area: 30 }, fossa: { pessoas: 5 },
+};
+
+test('as 9 opções dão preço nos 27 estados, com mínimo <= provável <= máximo', () => {
+  assert.equal(e.listarOpcoes().length, 9);
+  for (const { id } of e.listarOpcoes()) {
+    for (const uf of e.ufs) {
+      const r = e.estimar({ opcao: id, uf, entradas: ENTRADAS[id] });
+      const { min, provavel, max } = r.referencia;
+      assert.ok(min > 0 && min <= provavel && provavel <= max, `${id} ${uf}`);
+      assert.ok(r.mercado.texto !== undefined);
+      assert.ok(r.fontes.length >= 2);
+    }
+  }
+});
+
+test('cada resposta enche o termômetro até 100% e a faixa nunca abre', () => {
+  for (const { id } of e.listarOpcoes()) {
+    const respostas = {};
+    let r = e.estimar({ opcao: id, uf: 'GO', entradas: ENTRADAS[id], respostas });
+    let pct = r.precisao.pct;
+    let largura = r.precisao.faixaPct.abaixo + r.precisao.faixaPct.acima;
+    for (let i = 0; r.precisao.proxima && i < 20; i++) {
+      const p = e.formulario(id, respostas).perguntas.find((x) => x.id === r.precisao.proxima.id);
+      respostas[p.id] = p.padrao ?? p.opcoes[0].id;
+      r = e.estimar({ opcao: id, uf: 'GO', entradas: ENTRADAS[id], respostas });
+      assert.ok(r.precisao.pct >= pct, `${id}: termômetro desceu`);
+      const l = r.precisao.faixaPct.abaixo + r.precisao.faixaPct.acima;
+      // responder com a opção padrão não pode abrir a faixa (tolerância de 1 ponto do arredondamento)
+      if (p.padrao) assert.ok(l <= largura + 1, `${id}: faixa abriu ao responder ${p.id}`);
+      pct = r.precisao.pct;
+      largura = l;
+    }
+    assert.equal(r.precisao.pct, 100, id);
+    assert.equal(r.precisao.proxima, null, id);
+  }
+});
+
+test('casa: a pergunta que mais mexe no preço vem primeiro', () => {
+  const r = e.estimar({ opcao: 'casa', uf: 'SP', entradas: { area: 54 } });
+  const imp = r.precisao.faltam.map((f) => f.impacto);
+  assert.deepEqual(imp, [...imp].sort((a, b) => b - a));
+  assert.equal(r.precisao.proxima.id, r.precisao.faltam[0].id);
+  assert.equal(r.precisao.pct, 25);
+});
+
+test('mesma pergunta, mesma resposta (determinístico)', () => {
+  const p = { opcao: 'casa', uf: 'BA', entradas: { area: 54 }, respostas: { padrao: 'medio', banheiros: '2' } };
+  assert.deepEqual(e.estimar(p), e.estimar(p));
+});
+
+test('padrão mais alto custa mais; sobrado e mais banheiros também', () => {
+  const t = (respostas) => e.estimar({ opcao: 'casa', uf: 'MG', entradas: { area: 54 }, respostas }).referencia.provavel;
+  assert.ok(t({ padrao: 'popular' }) < t({ padrao: 'medio' }));
+  assert.ok(t({ padrao: 'medio' }) < t({ padrao: 'alto' }));
+  assert.ok(t({ banheiros: '1' }) < t({ banheiros: '2' }));
+  assert.ok(t({ esgoto: 'rede' }) < t({ esgoto: 'fossa' }));
+});
+
+test('toda linha tem código oficial e fonte', () => {
+  for (const { id } of e.listarOpcoes()) {
+    const r = e.estimar({ opcao: id, uf: 'PA', entradas: ENTRADAS[id] });
+    for (const l of r.linhas) {
+      assert.ok(l.fonte, `${id} ${l.cod}`);
+      assert.ok(l.unitario > 0, `${id} ${l.cod} sem preço`);
+      if (!l.fonte.startsWith('planilha')) assert.ok(dados.sinapi.composicoes[l.cod], `${l.cod} fora do SINAPI`);
+    }
+  }
+  for (const l of dados.casa.linhas) {
+    assert.ok(['sinapi', 'sinapi-adaptada', 'sinapi-substituta', 'planilha'].includes(l.origem), l.cod);
+    if (l.origem === 'planilha') assert.ok(l.precoCentavosMG > 0, l.cod);
+  }
+  assert.match(dados.casa.fonte.pncp, /^https:\/\/pncp\.gov\.br\/app\/editais\//);
+});
+
+test('fossa: tamanho pelo número de pessoas que a composição oficial informa', () => {
+  const cods = (pessoas, respostas = {}) => e.estimar({ opcao: 'fossa', uf: 'GO', entradas: { pessoas }, respostas }).linhas.map((l) => l.cod);
+  assert.ok(cods(5).includes('98052') && cods(5).includes('98062'));
+  assert.ok(cods(6).includes('98053') && cods(6).includes('98063'));
+  assert.ok(cods(10, { material: 'alvenaria', filtro: 'sim' }).includes('98083'));
+  assert.ok(cods(10, { material: 'alvenaria', filtro: 'sim' }).includes('98089'));
+  const muitos = e.estimar({ opcao: 'fossa', uf: 'GO', entradas: { pessoas: 30 } });
+  assert.ok(muitos.avisos.some((a) => a.includes('Mais de')));
+});
+
+test('galpão usa o aço do motor de cobertura a preço de kg da tesoura oficial', () => {
+  const r = e.estimar({ opcao: 'galpao', uf: 'GO', entradas: { largura: 12, comprimento: 20, alturaPilar: 5 } });
+  const aco = r.linhas.find((l) => l.cod === '92620');
+  const kg = dados.cobertura({ largura: 12, comprimento: 20, alturaPilar: 5, telha: 'aco_trapezoidal' }).totais.kg_aco_estrutura;
+  assert.ok(aco.nota.startsWith(`${kg} kg`));
+  assert.ok(r.avisos[0].includes('ART'));
+});
+
+test('pedidos errados dão erro claro', () => {
+  assert.throws(() => e.estimar({ opcao: 'casa', uf: 'XX', entradas: { area: 50 } }), /estado/);
+  assert.throws(() => e.estimar({ opcao: 'casa', uf: 'GO', entradas: {} }), /falta area/);
+  assert.throws(() => e.estimar({ opcao: 'casa', uf: 'GO', entradas: { area: 5000 } }), /fora do limite/);
+  assert.throws(() => e.estimar({ opcao: 'casa', uf: 'GO', entradas: { area: 50 }, respostas: { padrao: 'luxo' } }), /não existe/);
+  assert.throws(() => e.estimar({ opcao: 'castelo', uf: 'GO', entradas: {} }), /não existe/);
+});
+
+test('a conta é segura: só números, variáveis conhecidas e funções da lista', () => {
+  assert.equal(avaliar('2*(area+1)-sqrt(16)', { area: 3 }), 4);
+  assert.equal(avaliar('max(1,ceil(d/15))', { d: 31 }), 3);
+  assert.throws(() => avaliar('process.exit()', {}));
+  assert.throws(() => avaliar('constructor', {}));
+  assert.throws(() => avaliar('area', {}));
+  assert.throws(() => avaliar('1/0', {}));
+});
+
+test('serviço avulso: todos dão preço nos 27 estados; até 6 mais pedidos por grupo; busca', () => {
+  for (const g of dados.avulsos.grupos) {
+    for (const s of g.servicos) {
+      for (const uf of e.ufs) {
+        const r = e.estimarAvulso({ servico: s.id, uf, q: 2, opcao: s.opcoes?.[0].id });
+        assert.ok(r.referencia.min > 0 && r.referencia.min <= r.referencia.provavel && r.referencia.provavel <= r.referencia.max, `${s.id} ${uf}`);
+      }
+    }
+  }
+  for (const g of e.maisPedidos()) assert.ok(g.servicos.length >= 1 && g.servicos.length <= 6, g.id);
+  assert.ok(e.buscarServicos('tomada').servicos.some((s) => s.id === 'tomada'));
+  assert.ok(e.buscarServicos('box').semReferencia.length === 1);
+  const uma = e.estimarAvulso({ servico: 'porta-madeira', uf: 'GO', q: 1 }).referencia.provavel;
+  assert.ok(Math.abs(e.estimarAvulso({ servico: 'porta-madeira', uf: 'GO', q: 3 }).referencia.provavel - uma * 3) <= 2);
+});
+
+test('obras reais: BDI, mercado e conferência batem com o que está gravado', () => {
+  const o = dados.obras;
+  assert.equal(o.bdi.mediana, 22.23);
+  assert.equal(o.bdi.n, 11);
+  assert.equal(o.mercado.n, 7);
+  for (const x of o.obras) assert.match(x.pncp, /^https:\/\/pncp\.gov\.br\/app\/editais\/\d{14}\/\d{4}\/\d+$/);
+  const agora = conferir();
+  assert.equal(agora.abaixo, o.conferencia.abaixo);
+  assert.equal(agora.acima, o.conferencia.acima);
+  assert.ok(agora.n >= 8);
+  // toda licitação conferida cai dentro da margem em volta da mediana
+  for (const l of agora.obras.filter((x) => !x.fora)) {
+    assert.ok(l.razao >= agora.medianaRazao * (1 - agora.abaixo) - 0.001 && l.razao <= agora.medianaRazao * (1 + agora.acima) + 0.001, l.municipio);
+  }
+});

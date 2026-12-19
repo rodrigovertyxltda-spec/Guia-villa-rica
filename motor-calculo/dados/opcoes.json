@@ -1,0 +1,348 @@
+{
+ "versao": "2026-12-19",
+ "explica": "As 9 opções de obra e o serviço avulso. Cada opção diz o que perguntar (entradas e perguntas) e como cada resposta muda a lista de serviços (efeitos). Toda quantidade vira serviço com código do SINAPI, preço oficial do estado no mês. Quem não responde uma pergunta recebe a faixa entre a opção mais barata e a mais cara dela; cada resposta fecha a faixa (termômetro de precisão).",
+ "efeitos": {
+  "trocar": "troca os códigos de (de) pelo código (para), mesma quantidade x fator",
+  "remover": "tira linhas por código (cods) ou por etapa (etapas)",
+  "somar": "acrescenta linhas; qtd é uma conta com as entradas (area, banheiros, comprimento...)",
+  "multiplicar": "multiplica a quantidade das linhas por código ou etapa",
+  "variavel": "muda uma variável da conta (por exemplo banheiros = 2)",
+  "incluirRegra": "acrescenta as linhas da casa de referência de uma regra (por banheiro) vezes n"
+ },
+ "etapas": {
+  "preliminares": "Serviços iniciais e limpeza", "fundacao": "Fundação", "estrutura": "Estrutura", "alvenaria": "Paredes",
+  "cobertura": "Telhado", "impermeabilizacao": "Impermeabilização", "eletrica": "Elétrica", "hidraulica": "Água e esgoto",
+  "loucas": "Louças e metais", "revestimento": "Reboco e revestimento", "piso": "Piso", "esquadrias": "Portas e janelas",
+  "forro": "Forro", "pintura": "Pintura", "externos": "Calçada e área externa", "administracao": "Administração da obra",
+  "demolicao": "Demolição e retirada", "equipamentos": "Equipamentos"
+ },
+ "opcoes": [
+  {
+   "id": "casa",
+   "titulo": "Casa",
+   "absorve": ["casa térrea", "sobrado", "chalé", "casa popular", "casa de alto padrão"],
+   "base": { "tipo": "casa-referencia" },
+   "administracaoLocal": true,
+   "mercado": "licitacoes-casas",
+   "incerteza": "backtest-casas",
+   "faixaMedida": { "areaMin": 48, "areaMax": 60,
+     "menor": { "abaixo": 0.05, "acima": 0.34, "explica": "Guiratinga (MT), casa real de 42,71 m², ficou 34% acima da mediana por m² das casas de 53,86 m²: casa pequena custa mais por m²." },
+     "maior": { "abaixo": 0.10, "acima": 0.05, "explica": "Casa maior tende a custar menos por m² (cozinha e banheiro não crescem junto); sem obra medida acima de 53,86 m²: regra de cautela, conferir com o engenheiro." },
+     "explica": "As quantidades vêm de casas reais de 53,86 m². Fora de 48 a 60 m² a conta estica as quantidades por m² e a margem cresce." },
+   "entradas": [
+    { "id": "area", "texto": "Qual o tamanho da casa?", "unidade": "m²", "obrigatoria": true, "min": 20, "max": 600 }
+   ],
+   "variaveis": { "banheiros": 1 },
+   "perguntas": [
+    { "id": "padrao", "texto": "Qual o padrão de acabamento?", "ajuda": "Popular: piso cerâmico simples, louça básica. Médio: piso 60x60, louça e porta melhores. Alto: porcelanato, louça e porta de alto padrão, pintura premium.",
+      "padrao": "popular",
+      "opcoes": [
+       { "id": "popular", "texto": "Popular", "efeitos": [] },
+       { "id": "medio", "texto": "Médio", "efeitos": [
+         { "tipo": "trocar", "de": ["87246"], "para": "87255" }, { "tipo": "trocar", "de": ["87247"], "para": "87256" }, { "tipo": "trocar", "de": ["87248"], "para": "87257" },
+         { "tipo": "trocar", "de": ["87267", "87265"], "para": "87273" },
+         { "tipo": "trocar", "de": ["86931"], "para": "86932" }, { "tipo": "trocar", "de": ["86943"], "para": "86939" },
+         { "tipo": "trocar", "de": ["86934"], "para": "93441" }, { "tipo": "trocar", "de": ["91314"], "para": "90843" } ],
+         "incertezaExtra": { "abaixo": 0, "acima": 0.10, "explica": "regra de cautela, não medida: acabamento médio costuma trazer itens fora da tabela (gesso, iluminação, metais melhores)" }, "revisarEngenheiro": true },
+       { "id": "alto", "texto": "Alto", "efeitos": [
+         { "tipo": "trocar", "de": ["87246"], "para": "87261" }, { "tipo": "trocar", "de": ["87247"], "para": "87262" }, { "tipo": "trocar", "de": ["87248"], "para": "87263" },
+         { "tipo": "trocar", "de": ["87267", "87265"], "para": "87273" },
+         { "tipo": "trocar", "de": ["86931"], "para": "100878" }, { "tipo": "trocar", "de": ["86943"], "para": "86940" },
+         { "tipo": "trocar", "de": ["86934"], "para": "93441" }, { "tipo": "trocar", "de": ["91314"], "para": "90845" },
+         { "tipo": "trocar", "de": ["104642"], "para": "88489" } ],
+         "incertezaExtra": { "abaixo": 0, "acima": 0.30, "explica": "regra de cautela, não medida: a tabela oficial só troca materiais; projeto, automação, esquadria grande e marcas especiais ficam fora" }, "revisarEngenheiro": true,
+         "aviso": "Alto padrão: a tabela oficial cobre os materiais; projeto de arquiteto, automação, vidros grandes e marcas especiais ficam fora e sobem o preço." }
+      ] },
+    { "id": "banheiros", "texto": "Quantos banheiros?", "padrao": "1",
+      "opcoes": [
+       { "id": "1", "texto": "1", "efeitos": [ { "tipo": "variavel", "nome": "banheiros", "valor": 1 } ] },
+       { "id": "2", "texto": "2", "efeitos": [ { "tipo": "variavel", "nome": "banheiros", "valor": 2 } ] },
+       { "id": "3", "texto": "3", "efeitos": [ { "tipo": "variavel", "nome": "banheiros", "valor": 3 } ] },
+       { "id": "4", "texto": "4 ou mais", "efeitos": [ { "tipo": "variavel", "nome": "banheiros", "valor": 4 } ] }
+      ] },
+    { "id": "forro", "texto": "Que forro vai ter?", "padrao": "pvc",
+      "opcoes": [
+       { "id": "pvc", "texto": "PVC", "efeitos": [] },
+       { "id": "gesso", "texto": "Gesso", "efeitos": [ { "tipo": "trocar", "de": ["96111"], "para": "96109" } ] },
+       { "id": "madeira", "texto": "Madeira", "efeitos": [ { "tipo": "trocar", "de": ["96111"], "para": "96112" } ] },
+       { "id": "laje", "texto": "Laje", "efeitos": [ { "tipo": "trocar", "de": ["96111"], "para": "101964" }, { "tipo": "remover", "cods": ["99826"] } ] },
+       { "id": "sem", "texto": "Sem forro", "efeitos": [ { "tipo": "remover", "cods": ["96111", "99826"] } ] }
+      ] },
+    { "id": "telhado", "texto": "Que telhado?", "padrao": "ceramica",
+      "opcoes": [
+       { "id": "ceramica", "texto": "Telha cerâmica", "efeitos": [] },
+       { "id": "concreto", "texto": "Telha de concreto", "efeitos": [ { "tipo": "trocar", "de": ["94447"], "para": "94189" } ] },
+       { "id": "fibrocimento", "texto": "Telha de fibrocimento", "efeitos": [
+         { "tipo": "trocar", "de": ["94447"], "para": "94207" }, { "tipo": "trocar", "de": ["92539"], "para": "92543" }, { "tipo": "remover", "cods": ["94232", "94221"] } ] },
+       { "id": "termoacustica", "texto": "Telha termoacústica", "efeitos": [
+         { "tipo": "trocar", "de": ["94447"], "para": "94216" }, { "tipo": "trocar", "de": ["92539"], "para": "92543" }, { "tipo": "remover", "cods": ["94232", "94221"] } ] },
+       { "id": "laje", "texto": "Laje impermeabilizada (sem telhado)", "efeitos": [
+         { "tipo": "remover", "etapas": ["cobertura", "forro"] }, { "tipo": "remover", "cods": ["102233", "99826"] },
+         { "tipo": "somar", "linhas": [ { "cod": "101963", "qtd": "area", "etapa": "estrutura" }, { "cod": "98546", "qtd": "area*1.05", "etapa": "impermeabilizacao" }, { "cod": "98562", "qtd": "area", "etapa": "impermeabilizacao" } ] } ],
+         "revisarEngenheiro": true }
+      ] },
+    { "id": "andares", "texto": "Térrea ou sobrado?", "padrao": "terrea",
+      "opcoes": [
+       { "id": "terrea", "texto": "Térrea", "efeitos": [] },
+       { "id": "sobrado", "texto": "Sobrado (2 andares)", "efeitos": [
+         { "tipo": "multiplicar", "etapas": ["cobertura", "forro"], "fator": 0.5 },
+         { "tipo": "multiplicar", "cods": ["95241", "97084", "97087", "100322", "102233"], "fator": 0.5 },
+         { "tipo": "somar", "linhas": [ { "cod": "101963", "qtd": "area*0.5", "etapa": "estrutura" }, { "cod": "102073", "qtd": "0.9", "etapa": "estrutura" } ] } ],
+         "incertezaExtra": { "abaixo": 0.03, "acima": 0.15 },
+         "revisarEngenheiro": true,
+         "aviso": "Sobrado: telhado e piso térreo ficam com metade da área; entram laje entre andares e escada. Viga e pilar a mais do segundo andar ficam dentro da margem de cima até o projeto estrutural." }
+      ] },
+    { "id": "esgoto", "texto": "Tem rede de esgoto na rua?", "padrao": "rede",
+      "opcoes": [
+       { "id": "rede", "texto": "Sim, rede pública", "efeitos": [] },
+       { "id": "fossa", "texto": "Não, fossa e sumidouro", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "98052", "qtd": "1", "etapa": "hidraulica" }, { "cod": "98062", "qtd": "1", "etapa": "hidraulica" } ] } ] },
+       { "id": "fossa-filtro", "texto": "Não, fossa com filtro e sumidouro", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "98052", "qtd": "1", "etapa": "hidraulica" }, { "cod": "98058", "qtd": "1", "etapa": "hidraulica" }, { "cod": "98062", "qtd": "1", "etapa": "hidraulica" } ] } ] }
+      ] }
+   ]
+  },
+  {
+   "id": "ampliacao",
+   "titulo": "Ampliação",
+   "absorve": ["quarto", "garagem", "edícula", "área gourmet", "varanda", "aumentar a casa"],
+   "base": { "tipo": "casa-referencia", "regras": ["m2"] },
+   "administracaoLocal": false,
+   "mercado": "licitacoes-casas",
+   "incerteza": { "abaixo": 0.12, "acima": 0.15, "explica": "Quantidades por m² da casa de referência; sem obra real de ampliação medida." },
+   "entradas": [ { "id": "area", "texto": "Quantos m² vai aumentar?", "unidade": "m²", "obrigatoria": true, "min": 4, "max": 300 } ],
+   "perguntas": [
+    { "id": "tipo", "texto": "O que vai construir?", "obrigatoria": true,
+      "opcoes": [
+       { "id": "comodo", "texto": "Quarto ou sala", "efeitos": [ { "tipo": "remover", "etapas": ["hidraulica", "loucas", "externos"] } ] },
+       { "id": "banheiro", "texto": "Banheiro", "efeitos": [ { "tipo": "remover", "etapas": ["externos"] }, { "tipo": "incluirRegra", "regra": "banheiro", "vezes": "1" } ] },
+       { "id": "coberta", "texto": "Garagem ou varanda (coberta, aberta)", "efeitos": [
+         { "tipo": "remover", "etapas": ["alvenaria", "revestimento", "esquadrias", "forro", "loucas", "hidraulica", "pintura", "externos"] },
+         { "tipo": "multiplicar", "etapas": ["eletrica"], "fator": 0.3 } ], "revisarEngenheiro": true },
+       { "id": "gourmet", "texto": "Área gourmet (coberta, com pia)", "efeitos": [
+         { "tipo": "remover", "etapas": ["alvenaria", "revestimento", "esquadrias", "forro", "loucas", "hidraulica", "pintura", "externos"] },
+         { "tipo": "multiplicar", "etapas": ["eletrica"], "fator": 0.3 },
+         { "tipo": "somar", "linhas": [ { "cod": "93441", "qtd": "1", "etapa": "loucas" }, { "cod": "89356", "qtd": "6", "etapa": "hidraulica" }, { "cod": "89712", "qtd": "5", "etapa": "hidraulica" }, { "cod": "89987", "qtd": "1", "etapa": "hidraulica" }, { "cod": "92000", "qtd": "3", "etapa": "eletrica" } ] } ], "revisarEngenheiro": true }
+      ] },
+    { "ref": "casa.padrao" },
+    { "ref": "casa.forro" },
+    { "ref": "casa.telhado" }
+   ]
+  },
+  {
+   "id": "reforma",
+   "titulo": "Reforma",
+   "absorve": ["reforma de banheiro", "reforma de cozinha", "reforma de apartamento", "troca de piso", "pintura da casa", "acabamento"],
+   "base": { "tipo": "vazia" },
+   "administracaoLocal": false,
+   "mercado": "servico-pequeno",
+   "incerteza": { "abaixo": 0.15, "acima": 0.2, "explica": "Quantidades por regra de geometria do cômodo; reforma sempre esconde surpresa." },
+   "entradas": [ { "id": "area", "texto": "Qual a área do cômodo (ou da casa, se for a casa toda)?", "unidade": "m²", "obrigatoria": true, "min": 2, "max": 400 } ],
+   "variaveis": { "pedireito": 2.6 },
+   "contas": { "parede": "4*sqrt(area)*pedireito-1.7" },
+   "perguntas": [
+    { "id": "tipo", "texto": "O que vai reformar?", "obrigatoria": true,
+      "opcoes": [
+       { "id": "banheiro", "texto": "Banheiro", "efeitos": [ { "tipo": "somar", "linhas": [
+          { "cod": "97633", "qtd": "area+parede", "etapa": "demolicao" }, { "cod": "97663", "qtd": "3", "etapa": "demolicao" },
+          { "cod": "87246", "qtd": "area", "etapa": "piso" }, { "cod": "87273", "qtd": "parede", "etapa": "revestimento" },
+          { "cod": "86931", "qtd": "1", "etapa": "loucas" }, { "cod": "86943", "qtd": "1", "etapa": "loucas" }, { "cod": "100860", "qtd": "1", "etapa": "loucas" }, { "cod": "95546", "qtd": "1", "etapa": "loucas" },
+          { "cod": "89707", "qtd": "1", "etapa": "hidraulica" }, { "cod": "89985", "qtd": "1", "etapa": "hidraulica" }, { "cod": "89987", "qtd": "1", "etapa": "hidraulica" },
+          { "cod": "89356", "qtd": "13", "etapa": "hidraulica", "grupo": "encanamento" }, { "cod": "89712", "qtd": "3", "etapa": "hidraulica", "grupo": "encanamento" }, { "cod": "89714", "qtd": "2", "etapa": "hidraulica", "grupo": "encanamento" },
+          { "cod": "88484", "qtd": "area", "etapa": "pintura" }, { "cod": "104640", "qtd": "area", "etapa": "pintura" } ] } ] },
+       { "id": "cozinha", "texto": "Cozinha", "efeitos": [ { "tipo": "somar", "linhas": [
+          { "cod": "97633", "qtd": "area+parede*0.4", "etapa": "demolicao" },
+          { "cod": "87248", "qtd": "area", "etapa": "piso" }, { "cod": "87273", "qtd": "parede*0.4", "etapa": "revestimento" },
+          { "cod": "86934", "qtd": "1", "etapa": "loucas" },
+          { "cod": "89356", "qtd": "4", "etapa": "hidraulica", "grupo": "encanamento" }, { "cod": "89712", "qtd": "3", "etapa": "hidraulica", "grupo": "encanamento" },
+          { "cod": "92000", "qtd": "3", "etapa": "eletrica" },
+          { "cod": "88485", "qtd": "parede*0.6", "etapa": "pintura" }, { "cod": "104642", "qtd": "parede*0.6", "etapa": "pintura" },
+          { "cod": "88484", "qtd": "area", "etapa": "pintura" }, { "cod": "104640", "qtd": "area", "etapa": "pintura" } ] } ] },
+       { "id": "piso", "texto": "Trocar o piso", "efeitos": [ { "tipo": "somar", "linhas": [
+          { "cod": "97633", "qtd": "area", "etapa": "demolicao" }, { "cod": "87248", "qtd": "area", "etapa": "piso" }, { "cod": "88648", "qtd": "4*sqrt(area)", "etapa": "piso" } ] } ] },
+       { "id": "pintura", "texto": "Pintar (paredes e teto)", "efeitos": [ { "tipo": "somar", "linhas": [
+          { "cod": "88485", "qtd": "area*2.09", "etapa": "pintura" }, { "cod": "104642", "qtd": "area*2.09", "etapa": "pintura" },
+          { "cod": "88484", "qtd": "area", "etapa": "pintura" }, { "cod": "104640", "qtd": "area", "etapa": "pintura" } ] } ],
+         "nota": "2,09 m² de parede pintada por m² de piso: medido na casa de referência (112,61 m² de parede interna em 53,86 m²)." },
+       { "id": "completa", "texto": "Reforma completa (piso, pintura, banheiro e cozinha)", "efeitos": [ { "tipo": "somar", "linhas": [
+          { "cod": "97633", "qtd": "area*0.881", "etapa": "demolicao" }, { "cod": "87248", "qtd": "area*0.881", "etapa": "piso" }, { "cod": "88648", "qtd": "area*0.692", "etapa": "piso" },
+          { "cod": "88485", "qtd": "area*2.09", "etapa": "pintura" }, { "cod": "104642", "qtd": "area*2.09", "etapa": "pintura" },
+          { "cod": "86931", "qtd": "1", "etapa": "loucas" }, { "cod": "86943", "qtd": "1", "etapa": "loucas" }, { "cod": "86934", "qtd": "1", "etapa": "loucas" },
+          { "cod": "87273", "qtd": "area*0.445", "etapa": "revestimento" } ] } ],
+         "nota": "Razões por m² medidas na casa de referência: piso 0,881 m²/m², rodapé 0,692 m/m², parede pintada 2,09 m²/m², revestimento de parede 0,445 m²/m²." }
+      ] },
+    { "id": "encanamento", "texto": "Vai trocar o encanamento?", "padrao": "sim", "so": { "tipo": ["banheiro", "cozinha"] },
+      "opcoes": [ { "id": "sim", "texto": "Sim", "efeitos": [] }, { "id": "nao", "texto": "Não, só acabamento", "efeitos": [ { "tipo": "remover", "grupos": ["encanamento"] } ] } ] },
+    { "ref": "casa.padrao" }
+   ]
+  },
+  {
+   "id": "telhado",
+   "titulo": "Telhado e cobertura",
+   "absorve": ["telhado", "troca de telhado", "laje", "cobertura de garagem"],
+   "base": { "tipo": "casa-referencia", "etapas": ["cobertura"], "cods": ["102233"] },
+   "administracaoLocal": false,
+   "mercado": "servico-pequeno",
+   "incerteza": { "abaixo": 0.1, "acima": 0.15, "explica": "Quantidades por m² de casa medidas na casa de referência (1,36 m² de telha por m² de casa, com beiral e caimento)." },
+   "entradas": [ { "id": "area", "texto": "Qual a área da casa que o telhado cobre?", "unidade": "m²", "obrigatoria": true, "min": 6, "max": 1000 } ],
+   "perguntas": [
+    { "ref": "casa.telhado" },
+    { "id": "estrutura", "texto": "A madeira do telhado é nova?", "padrao": "nova",
+      "opcoes": [ { "id": "nova", "texto": "Sim, madeira nova", "efeitos": [] },
+                  { "id": "aproveita", "texto": "Não, só trocar as telhas", "efeitos": [ { "tipo": "remover", "cods": ["92539", "92543", "92548", "102233"] } ] } ] },
+    { "id": "forro", "texto": "Vai fazer forro junto?", "padrao": "nao",
+      "opcoes": [ { "id": "nao", "texto": "Não", "efeitos": [] },
+                  { "id": "pvc", "texto": "Forro de PVC", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "96111", "qtd": "area*0.6665", "etapa": "forro" } ] } ] },
+                  { "id": "gesso", "texto": "Forro de gesso", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "96109", "qtd": "area*0.6665", "etapa": "forro" } ] } ] } ] }
+   ],
+   "avisos": ["Retirada do telhado velho e calha não entram nesta conta: veja Serviço avulso."]
+  },
+  {
+   "id": "galpao",
+   "titulo": "Galpão",
+   "absorve": ["galpão", "barracão", "curral coberto", "quadra coberta", "cobertura metálica"],
+   "base": { "tipo": "galpao" },
+   "administracaoLocal": false,
+   "mercado": "nenhum",
+   "incerteza": { "abaixo": 0.15, "acima": 0.2, "explica": "Aço pelo pré-dimensionamento do motor de cobertura; preço por kg tirado da tesoura de aço do SINAPI (92620)." },
+   "entradas": [
+    { "id": "largura", "texto": "Largura (vão)", "unidade": "m", "obrigatoria": true, "min": 4, "max": 60 },
+    { "id": "comprimento", "texto": "Comprimento", "unidade": "m", "obrigatoria": true, "min": 4, "max": 300 },
+    { "id": "alturaPilar", "texto": "Altura do pilar", "unidade": "m", "obrigatoria": false, "padrao": 5, "min": 2.5, "max": 15 }
+   ],
+   "perguntas": [
+    { "id": "telha", "texto": "Que telha?", "padrao": "aco_trapezoidal",
+      "opcoes": [ { "id": "aco_trapezoidal", "texto": "Telha de aço", "codTelha": "94213", "efeitos": [] }, { "id": "termoacustica", "texto": "Termoacústica", "codTelha": "94216", "efeitos": [] }, { "id": "fibrocimento", "texto": "Fibrocimento", "codTelha": "94207", "efeitos": [] } ] },
+    { "id": "piso", "texto": "Vai ter piso de concreto?", "padrao": "nao",
+      "opcoes": [ { "id": "nao", "texto": "Não (chão batido)", "efeitos": [] }, { "id": "concreto", "texto": "Sim, concreto 10 cm", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "94990", "qtd": "largura*comprimento*0.10", "etapa": "piso" } ] } ] } ] }
+   ],
+   "avisos": ["Pré-dimensionamento para orçamento. Antes de comprar ou montar, um engenheiro faz o projeto e assina a ART.", "Pintura da estrutura e fechamento lateral não entram nesta conta."]
+  },
+  {
+   "id": "muro",
+   "titulo": "Muro e cerca",
+   "absorve": ["muro", "alambrado", "cerca", "grade"],
+   "base": { "tipo": "vazia" },
+   "administracaoLocal": false,
+   "mercado": "servico-pequeno",
+   "incerteza": { "abaixo": 0.12, "acima": 0.18, "explica": "Fundação corrida 30x40 cm e pilarete a cada 3 m por regra de geometria; sem obra real medida." },
+   "entradas": [
+    { "id": "comprimento", "texto": "Comprimento", "unidade": "m", "obrigatoria": true, "min": 1, "max": 2000 },
+    { "id": "altura", "texto": "Altura", "unidade": "m", "obrigatoria": false, "padrao": 2.0, "min": 0.5, "max": 4 }
+   ],
+   "perguntas": [
+    { "id": "tipo", "texto": "Muro, alambrado ou cerca?", "obrigatoria": true,
+      "opcoes": [
+       { "id": "muro-bloco-concreto", "texto": "Muro de bloco de concreto", "efeitos": [ { "tipo": "somar", "linhas": [
+          { "cod": "96527", "qtd": "comprimento*0.12", "etapa": "fundacao" }, { "cod": "96536", "qtd": "comprimento*0.6", "etapa": "fundacao" },
+          { "cod": "104918", "qtd": "comprimento*1.6", "etapa": "fundacao" }, { "cod": "104916", "qtd": "comprimento*0.6", "etapa": "fundacao" },
+          { "cod": "96555", "qtd": "comprimento*0.045", "etapa": "fundacao" }, { "cod": "93382", "qtd": "comprimento*0.06", "etapa": "fundacao" },
+          { "cod": "103669", "qtd": "(comprimento/3+1)*0.0225*altura", "etapa": "estrutura" }, { "cod": "92427", "qtd": "(comprimento/3+1)*0.6*altura", "etapa": "estrutura" },
+          { "cod": "92760", "qtd": "(comprimento/3+1)*1.6*altura", "etapa": "estrutura" },
+          { "cod": "103318", "qtd": "comprimento*altura", "etapa": "alvenaria" } ] } ], "revisarEngenheiro": true },
+       { "id": "muro-tijolo", "texto": "Muro de tijolo (bloco cerâmico)", "efeitos": [ { "tipo": "somar", "linhas": [
+          { "cod": "96527", "qtd": "comprimento*0.12", "etapa": "fundacao" }, { "cod": "96536", "qtd": "comprimento*0.6", "etapa": "fundacao" },
+          { "cod": "104918", "qtd": "comprimento*1.6", "etapa": "fundacao" }, { "cod": "104916", "qtd": "comprimento*0.6", "etapa": "fundacao" },
+          { "cod": "96555", "qtd": "comprimento*0.045", "etapa": "fundacao" }, { "cod": "93382", "qtd": "comprimento*0.06", "etapa": "fundacao" },
+          { "cod": "103669", "qtd": "(comprimento/3+1)*0.0225*altura", "etapa": "estrutura" }, { "cod": "92427", "qtd": "(comprimento/3+1)*0.6*altura", "etapa": "estrutura" },
+          { "cod": "92760", "qtd": "(comprimento/3+1)*1.6*altura", "etapa": "estrutura" },
+          { "cod": "103328", "qtd": "comprimento*altura", "etapa": "alvenaria" } ] } ], "revisarEngenheiro": true },
+       { "id": "alambrado", "texto": "Alambrado (tela com mourão de concreto)", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "98522", "qtd": "comprimento", "etapa": "alvenaria" } ] } ] },
+       { "id": "cerca", "texto": "Cerca de arame com mourão de concreto", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "101193", "qtd": "comprimento", "etapa": "alvenaria" } ] } ] }
+      ] },
+    { "id": "acabamento", "texto": "Acabamento do muro?", "padrao": "reboco-1", "so": { "tipo": ["muro-bloco-concreto", "muro-tijolo"] },
+      "opcoes": [
+       { "id": "sem", "texto": "Sem reboco", "efeitos": [] },
+       { "id": "reboco-1", "texto": "Rebocado de um lado", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "87894", "qtd": "comprimento*altura", "etapa": "revestimento" }, { "cod": "87792", "qtd": "comprimento*altura", "etapa": "revestimento" } ] } ] },
+       { "id": "reboco-2", "texto": "Rebocado dos dois lados", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "87894", "qtd": "comprimento*altura*2", "etapa": "revestimento" }, { "cod": "87792", "qtd": "comprimento*altura*2", "etapa": "revestimento" } ] } ] },
+       { "id": "pintado-2", "texto": "Rebocado e pintado dos dois lados", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "87894", "qtd": "comprimento*altura*2", "etapa": "revestimento" }, { "cod": "87792", "qtd": "comprimento*altura*2", "etapa": "revestimento" }, { "cod": "88415", "qtd": "comprimento*altura*2", "etapa": "pintura" }, { "cod": "104642", "qtd": "comprimento*altura*2", "etapa": "pintura" } ] } ] }
+      ] }
+   ],
+   "avisos": ["Portão não tem referência oficial: peça orçamento ao serralheiro."]
+  },
+  {
+   "id": "piscina",
+   "titulo": "Piscina",
+   "absorve": ["piscina de alvenaria", "piscina de concreto"],
+   "base": { "tipo": "vazia" },
+   "administracaoLocal": false,
+   "mercado": "nenhum",
+   "incerteza": { "abaixo": 0.15, "acima": 0.3, "explica": "Não existe composição oficial de piscina: a conta junta escavação, alvenaria estrutural, fundo de concreto, impermeabilização, revestimento e bomba, todos do SINAPI. Filtro e casa de máquinas ficam fora." },
+   "entradas": [
+    { "id": "comprimento", "texto": "Comprimento", "unidade": "m", "obrigatoria": true, "min": 1.5, "max": 25 },
+    { "id": "largura", "texto": "Largura", "unidade": "m", "obrigatoria": true, "min": 1.5, "max": 12 },
+    { "id": "profundidade", "texto": "Profundidade média", "unidade": "m", "obrigatoria": false, "padrao": 1.4, "min": 0.5, "max": 2.5 }
+   ],
+   "contas": { "fundo": "comprimento*largura", "paredes": "2*(comprimento+largura)*profundidade" },
+   "linhas": [
+    { "cod": "96521", "qtd": "fundo*(profundidade+0.2)*1.2", "etapa": "fundacao" },
+    { "cod": "95241", "qtd": "fundo", "etapa": "fundacao" },
+    { "cod": "103682", "qtd": "fundo*0.12", "etapa": "estrutura" },
+    { "cod": "92771", "qtd": "fundo*6", "etapa": "estrutura" },
+    { "cod": "89282", "qtd": "paredes", "etapa": "alvenaria" },
+    { "cod": "98546", "qtd": "(fundo+paredes)*1.1", "etapa": "impermeabilizacao" },
+    { "cod": "98562", "qtd": "fundo+paredes", "etapa": "impermeabilizacao" },
+    { "cod": "87273", "qtd": "fundo+paredes", "etapa": "revestimento" },
+    { "cod": "102111", "qtd": "1", "etapa": "equipamentos" }
+   ],
+   "perguntas": [],
+   "revisarEngenheiro": true,
+   "semReferencia": ["filtro", "casa de máquinas", "iluminação da piscina", "aquecimento"],
+   "avisos": ["Filtro, casa de máquinas, luz e aquecimento não têm referência oficial: peça orçamento ao fornecedor."]
+  },
+  {
+   "id": "calcada",
+   "titulo": "Calçada e piso externo",
+   "absorve": ["calçada", "passeio", "piso externo", "pátio", "entrada de garagem"],
+   "base": { "tipo": "vazia" },
+   "administracaoLocal": false,
+   "mercado": "servico-pequeno",
+   "incerteza": { "abaixo": 0.1, "acima": 0.12, "explica": "Composições oficiais por m²; a variação vem do preparo do chão." },
+   "entradas": [
+    { "id": "area", "texto": "Qual a área?", "unidade": "m²", "obrigatoria": true, "min": 1, "max": 5000 },
+    { "id": "meiofio", "texto": "Metros de meio-fio (0 se não tiver)", "unidade": "m", "obrigatoria": false, "padrao": 0, "min": 0, "max": 2000 }
+   ],
+   "linhas": [ { "cod": "94275", "qtd": "meiofio", "etapa": "externos" } ],
+   "perguntas": [
+    { "id": "tipo", "texto": "Que tipo de piso?", "padrao": "concreto",
+      "opcoes": [
+       { "id": "concreto", "texto": "Concreto desempenado (7 cm)", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "94990", "qtd": "area*0.07", "etapa": "externos" } ] } ] },
+       { "id": "intertravado", "texto": "Bloquete intertravado", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "92397", "qtd": "area", "etapa": "externos" } ] } ] },
+       { "id": "concreto-garagem", "texto": "Concreto para carro (10 cm)", "efeitos": [ { "tipo": "somar", "linhas": [ { "cod": "94990", "qtd": "area*0.10", "etapa": "externos" } ] } ] }
+      ] }
+   ]
+  },
+  {
+   "id": "fossa",
+   "titulo": "Fossa e esgoto",
+   "absorve": ["fossa", "fossa séptica", "sumidouro", "caixa de gordura", "rede de esgoto"],
+   "base": { "tipo": "vazia" },
+   "administracaoLocal": false,
+   "mercado": "servico-pequeno",
+   "incerteza": { "abaixo": 0.08, "acima": 0.15, "explica": "Tanque, filtro e sumidouro escolhidos pelo número de pessoas que a própria composição oficial informa." },
+   "entradas": [
+    { "id": "pessoas", "texto": "Quantas pessoas moram na casa?", "unidade": "pessoas", "obrigatoria": true, "min": 1, "max": 30 },
+    { "id": "distancia", "texto": "Metros de cano da casa até a fossa", "unidade": "m", "obrigatoria": false, "padrao": 10, "min": 1, "max": 200 }
+   ],
+   "linhas": [
+    { "cod": "89714", "qtd": "distancia", "etapa": "hidraulica" },
+    { "cod": "97902", "qtd": "max(1,ceil(distancia/15))", "etapa": "hidraulica" },
+    { "cod": "98102", "qtd": "1", "etapa": "hidraulica" }
+   ],
+   "porContribuintes": {
+    "premoldado": { "tanque": ["98052", "98053", "98054", "98055"], "filtro": ["98058", "98059", "98060", "98061"], "sumidouro": ["98062", "98063", "98064", "98065"] },
+    "alvenaria": { "tanque": ["98082", "98083", "98084", "98085"], "filtro": ["98088", "98089", "98090", "98091"], "sumidouro": ["98094", "98099", "98100", "98101"] }
+   },
+   "perguntas": [
+    { "id": "material", "texto": "Fossa pronta (pré-moldada) ou de bloco?", "padrao": "premoldado",
+      "opcoes": [ { "id": "premoldado", "texto": "Pré-moldada de concreto", "efeitos": [ { "tipo": "fossa", "material": "premoldado" } ] },
+                  { "id": "alvenaria", "texto": "De bloco de concreto", "efeitos": [ { "tipo": "fossa", "material": "alvenaria" } ] } ] },
+    { "id": "filtro", "texto": "Vai ter filtro anaeróbio?", "padrao": "nao", "ajuda": "Muitas prefeituras pedem o filtro entre a fossa e o sumidouro.",
+      "opcoes": [ { "id": "nao", "texto": "Não", "efeitos": [] }, { "id": "sim", "texto": "Sim", "efeitos": [ { "tipo": "fossaFiltro" } ] } ] }
+   ]
+  }
+ ],
+ "mercados": {
+  "licitacoes-casas": { "fonte": "obras-reais-casas.json", "texto": "Em licitações reais de casas, o preço fechado ficou entre {min}% e {max}% da referência oficial (mediana {med}%, {n} licitações)." },
+  "servico-pequeno": { "texto": "Serviço pequeno costuma sair acima da tabela: tem visita, deslocamento e compra pequena de material." },
+  "nenhum": { "texto": "" }
+ }
+}

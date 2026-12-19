@@ -1,5 +1,7 @@
 # Encaixe no app — para o Luiz
 
+> **Estimativa de custo das 9 opções e do serviço avulso:** ver `docs/ESTIMATIVA.md` (funções, termômetro e proposta de tela). Este arquivo trata do cálculo de cobertura e galpão em aço.
+
 O motor é um pacote à parte. Você copia a pasta `motor-calculo/` e liga em três pontos. Nada no app precisa ser apagado.
 
 ## 1. Os três problemas que o Rodrigo viu, e onde estão
@@ -31,4 +33,4 @@ const { resultado, desenho } = calcularParaOApp('galpao', completos, { V0: vento
 - O motor lê `dados/*.json` com `fs` (Node). No navegador, troque as duas linhas de `ler()` em `src/secoes.js` por `import ... with { type: 'json' }` ou por `fetch`. O resto não muda.
 - Não mostrar marca de fabricante. O catálogo W só fornece medidas.
 - Vento (`V0`): enquanto não houver a tabela por cidade, o motor usa 40 m/s e avisa. Quando o engenheiro passar a tabela, é só mandar o `V0` certo.
-- `npm test` dentro de `motor-calculo/` precisa continuar com 19 testes passando.
+- `npm test` dentro de `motor-calculo/` precisa continuar com 31 testes passando.

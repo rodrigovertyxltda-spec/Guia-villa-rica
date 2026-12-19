@@ -39,3 +39,23 @@ Todos os valores estão em `dados/constantes.json`. Os que precisam de confirma�
 3. Terças contínuas (M = pL²/10), que deixam a estrutura mais leve.
 4. Verificação de flexo-compressão nos pilares e banzos.
 5. Distância máxima entre terças por telha, que deve vir da tabela do fabricante.
+
+## Estimativa de custo (9 opções): pontos para o engenheiro
+
+Método: quantidades de obra real × preço SINAPI 11/2026 do estado + administração local (casa) + BDI. Detalhes em `docs/ESTIMATIVA.md`.
+
+**Casa.** Quantidades da planilha da licitação de 20 casas (53,86 m²) de Monte Alegre de Minas (MG), PNCP 18431155000148/2026/55. Conferida contra 8 licitações do mesmo projeto: a conta do motor fica dentro de -8% / +22% em volta da mediana (`dados/obras-reais-casas.json`, `conferencia`). A mediana é 0,876 porque as licitações usaram tabelas de meses anteriores; a atualização de preço medida em 4 delas foi de 1,06 a 1,19.
+
+Pontos que **não são medidos** (marcados `revisarEngenheiro` na saída):
+
+1. **Sobrado**: telhado e piso térreo pela metade; laje entre andares (101963, metade da área) e escada (102073, 0,9 m³). Viga e pilar a mais ficam só na margem de cima (+15%). Precisa de regra melhor.
+2. **Padrão médio e alto**: troca de piso, revestimento, louça, porta e pintura por composições SINAPI. O que a tabela não tem (projeto, automação, esquadria grande) entra só como margem de cima: +10% (médio) e +30% (alto). Regra de cautela.
+3. **Casa fora de 48 a 60 m²**: menor usa a margem medida em Guiratinga (42,71 m², +34% por m²); maior usa -10% / +5% (cautela).
+4. **Administração local 5,61%**: medida em uma obra só (Monte Alegre).
+5. **Ampliação "garagem/varanda" e "gourmet"**: elétrica a 30% da casa; pontos de água e esgoto da gourmet por contagem.
+6. **Reforma**: parede do cômodo = 4 × √área × 2,6 m − 1,7 m² de porta. Reforma completa usa as razões da casa de referência (piso 0,881 m²/m², rodapé 0,692 m/m², parede pintada 2,09 m²/m², azulejo 0,445 m²/m²).
+7. **Muro**: baldrame 30 × 40 cm (0,045 m³/m de concreto), pilarete 15 × 15 cm a cada 3 m, aço 1,6 kg/m e 0,6 kg/m de estribo. Conferir.
+8. **Piscina**: não existe composição de piscina; a conta junta escavação, lastro, laje de fundo 12 cm (6 kg/m² de aço), alvenaria estrutural, manta, argamassa impermeável, azulejo e bomba. Filtro e casa de máquinas ficam fora. Margem +30%.
+9. **Galpão**: aço pelo motor de cobertura; preço do kg = custo da tesoura de aço 92620 (12 m) ÷ 189,5 kg de aço da própria composição. Escavação = 1,5 × volume das sapatas.
+10. **Escada avulsa**: 0,9 m³ de concreto por escada de 1 lance.
+11. **Fossa**: tanque, filtro e sumidouro escolhidos pelo "PARA N CONTRIBUINTES" da descrição de cada composição. O sumidouro depende do solo (teste de infiltração): conferir.
