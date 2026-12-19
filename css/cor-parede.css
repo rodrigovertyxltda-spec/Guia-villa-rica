@@ -1,0 +1,206 @@
+/* Cor da parede pela foto (js/telas/cor-parede.js): a foto com a parede pintada, o dedo (tocar, pincel, borracha), a
+   paleta e o "ver antes". Celular primeiro (360 px): nada aqui tem largura fixa maior que a tela. Cores só pelas
+   variáveis de css/base.css (temas claro e escuro); a cor das amostras entra pelo estilo do elemento, no JS. */
+
+.corp { min-width: 0; }
+.corp .nota { min-width: 0; }
+
+/* ───────── começo: como fazer e de onde vem a foto ───────── */
+.corp-como {
+  display: flex;
+  gap: var(--e3);
+  align-items: flex-start;
+  padding: var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.corp-como > .icone { flex: none; width: 40px; height: 40px; }
+.corp-passos { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--e2); }
+.corp-origens { display: flex; flex-direction: column; gap: var(--e2); }
+.corp-privado, .corp-aviso { margin: 0; }
+
+/* ───────── a dica de agora ───────── */
+.corp-dica {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* ───────── a foto ───────── */
+.corp-palco {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--raio-m);
+  border: 1px solid var(--linha);
+  background: var(--painel-2);
+  /* Sem zoom e tocando na parede, o dedo que arrasta para cima e para baixo rola a tela; o resto é da foto. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.corp-palco[data-dedo='pincel'],
+.corp-palco[data-dedo='borracha'],
+.corp-palco[data-zoom='sim'] { touch-action: none; }
+.corp-palco[data-dedo='pincel'],
+.corp-palco[data-dedo='borracha'] { cursor: crosshair; }
+.corp-palco[data-dedo='balde'] { cursor: pointer; }
+.corp-camada {
+  position: relative;
+  transform-origin: 0 0;
+}
+.corp-tela {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.corp-traco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.corp-inteira {
+  position: absolute;
+  right: var(--e2);
+  top: var(--e2);
+  min-height: 44px;
+  padding: 0 var(--e3);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+}
+.corp-inteira[hidden] { display: none; }
+.corp-palco[data-antes='sim']::after {
+  content: 'Antes';
+  position: absolute;
+  left: var(--e2);
+  top: var(--e2);
+  padding: var(--e1) var(--e3);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* ───────── linhas de botões ───────── */
+.corp-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  min-width: 0;
+}
+.corp-linha[hidden] { display: none; }
+.corp-linha > .botao { flex: 1 1 140px; min-height: 48px; min-width: 0; }
+.corp-antes { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.corp-antes[aria-pressed='true'] {
+  border-color: var(--sel-borda);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+}
+
+.corp-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+  padding: var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.corp-titulo { margin: 0; font-size: 1.1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.corp-cor-agora { font-weight: 600; font-size: var(--letra-p); }
+.corp-nivel { margin: 0; }
+
+/* O dedo: tocar, pincel, borracha (um ligado por vez). */
+.corp-modos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+}
+.corp-modo {
+  min-height: 56px;
+  min-width: 0;
+  padding: var(--e1) var(--e2);
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--letra-p);
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+.corp-modo[aria-pressed='true'] {
+  border-color: var(--sel-borda);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+  box-shadow: inset 0 0 0 1px var(--sel-borda);
+}
+
+/* ───────── a paleta ───────── */
+.corp-paleta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: var(--e2);
+}
+.corp-amostra {
+  width: 100%;
+  min-height: 72px;
+  padding: var(--e1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e1);
+  border: 2px solid var(--linha);
+  border-radius: var(--raio-p);
+  background: var(--campo-fundo);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  cursor: pointer;
+}
+.corp-amostra[aria-pressed='true'] {
+  border-color: var(--sel-borda);
+  box-shadow: inset 0 0 0 2px var(--sel-borda);
+}
+.corp-tinta {
+  display: block;
+  width: 100%;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--borda-leve);
+}
+.corp-nome {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.corp-livre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  min-height: 48px;
+  font-weight: 600;
+}
+.corp-livre input[type='color'] {
+  width: 72px;
+  min-height: 48px;
+  padding: 2px;
+  border: 2px solid var(--borda);
+  border-radius: var(--raio-p);
+  background: var(--campo-fundo);
+  cursor: pointer;
+}

@@ -1,0 +1,130 @@
+/* Nível do terreno (js/telas/nivel.js): os desenhos do passo a passo, a bolha que anda com o sensor, as opções do lote
+   e o resultado. Celular primeiro (360 px): nada com largura fixa maior que a tela. Cores só pelas variáveis de
+   css/base.css (valem nos dois temas). */
+
+.nivel { min-width: 0; }
+.nivel .nota,
+.nivel .secao,
+.nivel .cartao { min-width: 0; }
+
+.nivel-campos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+}
+.nivel-form .entrada { width: 100%; min-width: 0; }
+
+/* ───────── os desenhos ───────── */
+.nivel-desenho {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+}
+.nivel-terra { fill: var(--barra-fundo); }
+.nivel-chao { fill: none; stroke: var(--borda); stroke-width: 2.5; }
+.nivel-tabua { fill: var(--trena); stroke: var(--trena-marca); stroke-width: 1; }
+.nivel-celular { fill: var(--texto); }
+.nivel-estaca { fill: var(--borda); }
+.nivel-mangueira { fill: none; stroke: var(--barra-andamento); stroke-width: 3; stroke-linecap: round; opacity: 0.7; }
+.nivel-agua { fill: none; stroke: var(--barra-andamento); stroke-width: 2; stroke-dasharray: 6 5; }
+.nivel-medida { fill: none; stroke: var(--acao-texto); stroke-width: 2; }
+.nivel-rotulo {
+  fill: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nivel-passos li { overflow-wrap: anywhere; }
+
+/* ───────── o sensor ao vivo ───────── */
+.nivel-agora { display: flex; flex-direction: column; gap: var(--e2); padding: var(--e4); }
+.nivel-agora-linha { margin: 0; font-size: var(--letra); }
+.nivel-agora-linha strong { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+
+.nivel-tubo {
+  position: relative;
+  height: 34px;
+  border: 2px solid var(--borda);
+  border-radius: 999px;
+  background: var(--painel-suave);
+  overflow: hidden;
+}
+/* As duas marcas do meio: a bolha entre elas é o "reto". */
+.nivel-marca {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 22px);
+  width: 44px;
+  border-left: 2px solid var(--borda);
+  border-right: 2px solid var(--borda);
+}
+.nivel-bolha {
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--cheio-fotos);
+  border: 2px solid var(--texto);
+  transform: translateX(calc(var(--nivel-lado, 0) * (50cqw - 24px)));
+  transition: transform 0.15s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nivel-bolha { transition: none; }
+}
+/* A bolha anda até a borda do tubo: --nivel-lado (de -1 a 1, posto pela tela) vezes meia largura do tubo. */
+.nivel-tubo { container-type: inline-size; }
+
+.nivel-firme { margin: 0; font-weight: 700; color: var(--ok); }
+.nivel-firme[data-tremendo='sim'] { color: var(--alerta); }
+
+.nivel-contagem { margin: 0; font-weight: 700; }
+
+.nivel-medidas .lista-item { min-height: var(--alvo); }
+
+.nivel-calibrar summary { min-height: var(--alvo); }
+
+/* ───────── o desnível do celular ───────── */
+.nivel-desnivel { padding: var(--e4); }
+.nivel-desnivel p { margin: 0 0 var(--e1); }
+.nivel-grande { font-size: 1.1rem; }
+.nivel-grande strong { font-size: 1.35rem; white-space: nowrap; }
+.nivel-resumo-desnivel { padding: var(--e3) var(--e4); }
+.nivel-resumo-desnivel p { margin: 0; overflow-wrap: anywhere; }
+
+/* ───────── as opções do lote ───────── */
+.nivel-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.nivel-opcao {
+  flex: 1 1 140px;
+  min-height: var(--alvo);
+  min-width: 44px;
+  padding: var(--e2) var(--e3);
+  border: 2px solid var(--borda);
+  border-radius: var(--raio-botao);
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-size: var(--letra);
+  font-weight: 700;
+  cursor: pointer;
+}
+.nivel-opcao[aria-pressed='true'] {
+  border-color: var(--sel-borda);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+}
+.nivel-opcao:focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+.nivel-pergunta { margin: var(--e3) 0 var(--e2); font-weight: 700; }
+
+/* ───────── o resultado ───────── */
+.nivel-numeros .numero-valor { white-space: nowrap; }

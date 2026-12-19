@@ -122,6 +122,12 @@ export const GRUPOS = Object.freeze([
       // Medir pela foto (pedido do dono, 06/12/2026): abre sem obra (a foto da câmera ou da galeria; o valor pode ir
       // para a calculadora). Guardar na obra e "Fotos da obra" seguem a regra das fotos, na tela (js/telas/fotos/medir.js).
       f({ id: 'medir', nome: 'Medir pela foto', sub: 'Com régua, folha ou azulejo na foto', icone: 'fotoComMedida', rota: 'medir', principal: true, palavras: ['medir pela foto', 'medir parede', 'medir com a regua', 'quanto mede', 'tirar medida pela foto', 'mandar foto com medida'] }),
+      // Nível do terreno (pedido do dono, 19/12/2026): o desnível do lote (digitado, pelo sensor do celular ou com a
+      // mangueira de nível) e a terra que corta e aterra. Abre sem obra (js/telas/nivel.js; contas em js/nucleo/nivel.js).
+      f({ id: 'nivel', nome: 'Nível do terreno', sub: 'O desnível do lote e a terra que corta e aterra', icone: 'nivelDeBolha', rota: 'nivel', palavras: ['nivel do terreno', 'medir desnivel', 'medir o desnivel', 'desnivel do terreno', 'desnivel do lote', 'terraplenagem', 'terraplanagem'] }),
+      // Cor da parede pela foto (pedido do dono, 19/12/2026): toca na parede da foto e vê com outra cor, com a luz e a
+      // sombra da foto. Abre sem obra; a foto não sai do aparelho (js/telas/cor-parede.js; contas em js/nucleo/cor-parede.js).
+      f({ id: 'cor-parede', nome: 'Cor da parede pela foto', sub: 'Toque na parede e veja com outra cor', icone: 'roloNaFoto', rota: 'cor-parede', palavras: ['cor da parede', 'pintar parede', 'pintar a parede', 'simular cor', 'simular pintura', 'que cor fica'] }),
       f({ id: 'medicoes', nome: 'Medições para confirmar', sub: 'O que ficou pronto, para pagar certo', icone: 'esquadro', sufixo: 'medicoes', soBarra: 'Fotos da obra: "Medições para confirmar"', palavras: ['medicao', 'medicoes', 'confirmar medicao'] }),
       f({ id: 'embutidos', nome: 'Canos e fios', sub: 'Fotos antes de fechar a parede', icone: 'tomada', sufixo: 'embutidos', principal: true, palavras: ['canos e fios', 'embutidos', 'canos', 'fiacao', 'encanamento'] }),
     ]),

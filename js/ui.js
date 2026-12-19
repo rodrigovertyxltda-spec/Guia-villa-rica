@@ -573,12 +573,25 @@ const DESENHOS = Object.freeze({
     d: '<circle cx="12" cy="12" r="6.2"/>',
     k: '<circle cx="9.5" cy="10.8" r="1.25"/><circle cx="14.5" cy="10.8" r="1.25"/><circle cx="12" cy="15" r="1.25"/>',
   }),
+  roloNaFoto: s('fotos', 'funcao', { // Cor da parede pela foto: a foto com metade pintada e o rolo de pintura embaixo
+    fs: '<rect x="2.6" y="2.6" width="18.8" height="13.8" rx="1.6"/>',
+    d: '<path d="M4.8 4.8h7.2v9.4H4.8z"/>',
+    xs: '<rect x="9.4" y="16.8" width="12" height="4.6" rx="1.4"/>',
+    s: '<path d="M9.4 19.1H6.6v-3.4"/>',
+  }),
   fotoComMedida: s('fotos', 'funcao', { // Medir pela foto: a foto com os dois pontos marcados e a régua embaixo
     fs: '<rect x="2.6" y="2.6" width="18.8" height="13.8" rx="1.6"/>',
     d: '<rect x="4.8" y="4.8" width="14.4" height="9.4" rx=".4"/>',
     xs: '<rect x="2.6" y="18.4" width="18.8" height="3.4" rx=".8"/>',
     sl: '<path d="M8 11.6l8-4.4M6.8 18.4v1.6M10.4 18.4v1.6M14 18.4v1.6M17.6 18.4v1.6"/>',
     k: '<circle cx="8" cy="11.6" r="1.4"/><circle cx="16" cy="7.2" r="1.4"/>',
+  }),
+  nivelDeBolha: s('fotos', 'funcao', { // Nível do terreno: o nível de bolha em cima do chão em declive
+    fs: '<rect x="2.6" y="4.6" width="18.8" height="7" rx="1.4"/>',
+    d: '<rect x="8.2" y="6.4" width="7.6" height="3.4" rx="1.7"/>',
+    xs: '<circle cx="12" cy="8.1" r="1.1"/>',
+    s: '<path d="M2.4 21.2l19.2-5.4"/>',
+    sl: '<path d="M6.4 19.4v-4.2M17.6 16.3v-1.6"/>',
   }),
 
   // Projetos.
