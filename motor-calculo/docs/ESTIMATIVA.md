@@ -1,4 +1,4 @@
-# Estimativa de custo: 9 opções + serviço avulso (para o Luiz)
+# Estimativa de custo: 10 opções + serviço avulso (para o Luiz)
 
 O estimador fica em `src/estimar.js`. Ele não lê arquivos: recebe os JSON de `dados/` e devolve o preço. Funciona no navegador e no Node. Valores sempre em **centavos** (inteiro).
 
@@ -26,7 +26,7 @@ const estimador = criarEstimador({
 
 | Função | O que devolve |
 |---|---|
-| `listarOpcoes()` | as 9 opções: `id`, `titulo`, `absorve` (palavras que caem nela, para a busca) |
+| `listarOpcoes()` | as 10 opções: `id`, `titulo`, `absorve` (palavras que caem nela, para a busca) |
 | `formulario(opcao, respostas)` | `entradas` (medidas) e `perguntas` com as opções. Perguntas que dependem de outra (ex.: "trocar encanamento?" só na reforma de banheiro e cozinha) aparecem quando valem |
 | `estimar({ opcao, uf, entradas, respostas })` | a estimativa completa (abaixo) |
 | `maisPedidos()` | os grupos do serviço avulso com até 6 serviços mais pedidos cada |
@@ -78,7 +78,7 @@ A margem que sobra no fim é medida (-8% / +18%, mais a variação do BDI entre 
 
 ## 4. Proposta de tela (sugestão; a tela é sua)
 
-1. **O que você vai fazer?** 9 cartões grandes (Casa nova, Ampliação, Reforma, Telhado, Galpão, Muro e cerca, Piscina, Calçada e piso, Fossa e esgoto) + um 10º: **Serviço avulso**. Vêm aí 3 cartões novos: Poço artesiano, Caixa d'água metálica e Energia solar.
+1. **O que você vai fazer?** 10 cartões grandes (Casa nova, Ampliação, Reforma, Telhado, Galpão, Muro e cerca, Piscina, Calçada e piso, Fossa e esgoto, Terraplenagem) + um 11º: **Serviço avulso**. Vêm aí 3 cartões novos: Poço artesiano, Caixa d'água metálica e Energia solar.
 2. **Medidas**: os campos de `entradas`. Estado vem do perfil.
 3. **Resultado na hora**, já com a primeira faixa:
    - número grande: `referencia.provavel`;
@@ -101,7 +101,7 @@ A margem que sobra no fim é medida (-8% / +18%, mais a variação do BDI entre 
 | `dados/sinapi-2026-11.json` | 250 composições usadas, preço nos 27 estados | SINAPI, Caixa, 11/2026, sem desoneração |
 | `dados/casa-referencia.json` | 178 serviços com quantidade por m², por casa ou por banheiro | planilha da licitação de 20 casas de Monte Alegre de Minas (MG), PNCP |
 | `dados/obras-reais-casas.json` | 12 licitações de casas, BDI de 11, preço fechado de 7, conferência do motor | PNCP (API de consulta e planilhas dos editais) |
-| `dados/opcoes.json` | as 9 opções: perguntas, opções e o que cada resposta troca na lista | códigos SINAPI; regras de geometria marcadas `revisarEngenheiro` |
+| `dados/opcoes.json` | as 10 opções: perguntas, opções e o que cada resposta troca na lista | códigos SINAPI; regras de geometria marcadas `revisarEngenheiro` |
 | `dados/servicos-avulsos.json` | kits do serviço avulso | códigos SINAPI; metros de fio e cano por ponto medidos na casa de referência |
 
 ## 6. Atualizar quando sair SINAPI novo

@@ -7,11 +7,11 @@ import { conferir } from '../ferramentas/conferir-casas.mjs';
 const ENTRADAS = {
   casa: { area: 60 }, ampliacao: { area: 15 }, reforma: { area: 8 }, telhado: { area: 70 },
   galpao: { largura: 12, comprimento: 24 }, muro: { comprimento: 25 }, piscina: { comprimento: 6, largura: 3 },
-  calcada: { area: 30 }, fossa: { pessoas: 5 },
+  calcada: { area: 30 }, fossa: { pessoas: 5 }, terraplenagem: { area: 300, desnivel: 1 },
 };
 
-test('as 9 opções dão preço nos 27 estados, com mínimo <= provável <= máximo', () => {
-  assert.equal(e.listarOpcoes().length, 9);
+test('as 10 opções dão preço nos 27 estados, com mínimo <= provável <= máximo', () => {
+  assert.equal(e.listarOpcoes().length, 10);
   for (const { id } of e.listarOpcoes()) {
     for (const uf of e.ufs) {
       const r = e.estimar({ opcao: id, uf, entradas: ENTRADAS[id] });
@@ -319,4 +319,26 @@ test('ampliação: coberta sem piso e sem parede; banheiro com azulejo na parede
   assert.ok(az > 6 * 3 && !ban.some((l) => l.cod === '93441' || l.cod === '86925'));
   const coz = x({ tipo: 'cozinha' }, 12).linhas;
   assert.ok(coz.some((l) => l.cod === '87273' && Math.abs(l.qtd - 18) < 0.01) && coz.some((l) => l.cod === '93441'));
+});
+
+test('terraplenagem: volumes iguais aos da ferramenta de nível; sobra e falta de terra; pedra e desnível alto', () => {
+  const x = (r, ent = { area: 300, desnivel: 1 }) => e.estimar({ opcao: 'terraplenagem', uf: 'GO', entradas: ent, respostas: r });
+  const q = (r, cod) => r.linhas.filter((l) => l.cod === cod).reduce((a, l) => a + l.qtd, 0);
+  const meio = x({ como: 'meio' });
+  assert.equal(q(meio, '101114'), 75); // área x desnível / 4, como no Nível do terreno
+  assert.equal(q(meio, '96385'), 75);
+  const baixa = x({ como: 'baixar' }, { area: 300, desnivel: 1, dmt: 5 });
+  assert.equal(q(baixa, '101134'), 150); // área x desnível / 2
+  assert.ok(Math.abs(q(baixa, '95875') - 150 * 1.25 * 5) < 0.01);
+  const sobe = x({ como: 'subir' });
+  assert.equal(q(sobe, '104738'), 150);
+  assert.ok(sobe.referencia.provavel > baixa.referencia.provavel && baixa.referencia.provavel > meio.referencia.provavel);
+  const pedra = x({ como: 'meio', solo: 'pedra' });
+  assert.ok(q(pedra, '101119') === 75 && q(pedra, '101114') === 0 && pedra.revisarEngenheiro.length > 0);
+  assert.ok(x({ limpeza: 'arvores' }).avisos.some((a) => a.includes('autorização')));
+  const alto = x({ como: 'meio' }, { area: 300, desnivel: 2 });
+  assert.ok(alto.avisos.some((a) => a.includes('arrimo')) && alto.revisarEngenheiro.length > 0);
+  assert.ok(!meio.avisos.some((a) => a.includes('arrimo')));
+  const plano = x({ como: 'meio', limpeza: 'limpo' }, { area: 300, desnivel: 0 });
+  assert.deepEqual([...new Set(plano.linhas.map((l) => l.cod))], ['100576']);
 });

@@ -1,6 +1,6 @@
 # Encaixe no app — para o Luiz
 
-> **Estimativa de custo das 9 opções e do serviço avulso:** ver `docs/ESTIMATIVA.md` (funções, termômetro e proposta de tela). Este arquivo trata do cálculo de cobertura e galpão em aço.
+> **Estimativa de custo das 10 opções e do serviço avulso:** ver `docs/ESTIMATIVA.md` (funções, termômetro e proposta de tela). Este arquivo trata do cálculo de cobertura e galpão em aço.
 
 O motor é um pacote à parte. Você copia a pasta `motor-calculo/` e liga em três pontos. Nada no app precisa ser apagado.
 

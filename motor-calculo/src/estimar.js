@@ -1,4 +1,4 @@
-// Estimativa de custo das 9 opções de obra e do serviço avulso.
+// Estimativa de custo das 10 opções de obra e do serviço avulso.
 // Não lê arquivos: recebe os dados prontos (funciona no navegador e no Node).
 // Valores em centavos (inteiros). Toda linha vem de uma composição oficial do SINAPI.
 //
@@ -342,6 +342,13 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       fixasAcima.push(f.acima);
       avisosFinais.push(`As obras reais conferidas têm perto de 54 m². Para ${ent.area} m² a margem fica maior: ${f.explica}`);
       revisar.add('casa fora da faixa de área medida');
+    }
+    // alerta por medida (ex.: desnível acima de 2 m pede muro de arrimo e engenheiro)
+    for (const a of op.alertas || []) {
+      if (!(ent[a.entrada] > a.maiorQue)) continue;
+      avisosFinais.push(a.texto);
+      if (a.revisarEngenheiro) revisar.add(a.texto);
+      if (a.incerteza) { fixasAbaixo.push(a.incerteza.abaixo); fixasAcima.push(a.incerteza.acima); }
     }
     for (const a of avisos) avisosFinais.push(a);
     for (const e of presumidas.filter((x) => ativa(op.entradas.find((y) => y.id === x.id), escolha))) avisosFinais.push(`Usamos ${e.texto.toLowerCase()} = ${e.valor} ${e.unidade}. Diga a medida certa para acertar a conta.`);

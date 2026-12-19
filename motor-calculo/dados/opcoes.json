@@ -27,7 +27,8 @@
   "externos": "Calçada e área externa",
   "administracao": "Administração da obra",
   "demolicao": "Demolição e retirada",
-  "equipamentos": "Equipamentos"
+  "equipamentos": "Equipamentos",
+  "terraplenagem": "Terraplenagem (corte e aterro)"
  },
  "opcoes": [
   {
@@ -1089,8 +1090,6 @@
     }
    },
    "avisos": [
-    "Cozinha fechada e área gourmet ainda não têm licitações reais suficientes para conferir (só 1 de cada).",
-    "Cozinha fechada e área gourmet ainda não têm licitações reais suficientes para conferir (só 1 de cada).",
     "Cozinha fechada e área gourmet ainda não têm licitações reais suficientes para conferir (só 1 de cada)."
    ]
   },
@@ -3127,6 +3126,244 @@
      "explica": "Em 3 licitações reais de fossa e sumidouro de alvenaria (PE, MG), o conjunto saiu a cerca de 0,5 da composição oficial de bloco de concreto, no mesmo preço do pré-moldado."
     }
    }
+  },
+  {
+   "id": "terraplenagem",
+   "titulo": "Terraplenagem",
+   "absorve": [
+    "terraplenagem",
+    "terraplanagem",
+    "nivelar terreno",
+    "acertar terreno",
+    "platô",
+    "plato",
+    "corte e aterro",
+    "aterro",
+    "bota-fora",
+    "limpeza de terreno"
+   ],
+   "base": {
+    "tipo": "vazia"
+   },
+   "administracaoLocal": false,
+   "mercado": "servico-pequeno",
+   "incerteza": {
+    "abaixo": 0.25,
+    "acima": 0.5,
+    "explica": "Ainda sem conferência em licitações reais de terraplenagem de lote (em coleta no PNCP). Margem provisória larga: em terreno pequeno o frete da máquina pesa muito e a tabela oficial não traz esse valor."
+   },
+   "entradas": [
+    {
+     "id": "area",
+     "texto": "Qual a área do terreno a acertar?",
+     "unidade": "m²",
+     "obrigatoria": true,
+     "min": 10,
+     "max": 20000,
+     "ajuda": "Frente vezes fundo. Ex.: 10 x 30 = 300 m²."
+    },
+    {
+     "id": "desnivel",
+     "texto": "Qual o desnível do terreno (diferença entre a parte mais alta e a mais baixa)?",
+     "unidade": "m",
+     "obrigatoria": true,
+     "min": 0,
+     "max": 10,
+     "ajuda": "A ferramenta Nível do terreno, no app, ajuda a medir com mangueira de nível."
+    },
+    {
+     "id": "dmt",
+     "texto": "Distância até onde a terra vai (ou de onde vem)",
+     "unidade": "km",
+     "obrigatoria": false,
+     "padrao": 10,
+     "min": 1,
+     "max": 30,
+     "ajuda": "Só conta quando sobra ou falta terra. Se não souber, usamos 10 km."
+    }
+   ],
+   "linhas": [
+    {
+     "cod": "100576",
+     "qtd": "area",
+     "etapa": "terraplenagem"
+    }
+   ],
+   "perguntas": [
+    {
+     "id": "como",
+     "texto": "Como vai ficar o terreno?",
+     "padrao": "meio",
+     "ajuda": "Cortar a parte alta e jogar na baixa é o mais barato: a terra não sai do lote.",
+     "opcoes": [
+      {
+       "id": "meio",
+       "texto": "Plano no meio: corta a parte alta e aterra a parte baixa",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "101114",
+           "qtd": "area*desnivel/4",
+           "etapa": "terraplenagem"
+          },
+          {
+           "cod": "96385",
+           "qtd": "area*desnivel/4",
+           "etapa": "terraplenagem"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "baixar",
+       "texto": "Baixar tudo até a rua (sobra terra para tirar)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "101134",
+           "qtd": "area*desnivel/2",
+           "etapa": "terraplenagem"
+          },
+          {
+           "cod": "95875",
+           "qtd": "area*desnivel/2*1.25*dmt",
+           "etapa": "terraplenagem"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "subir",
+       "texto": "Subir tudo até a rua (falta terra, precisa comprar)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "104738",
+           "qtd": "area*desnivel/2",
+           "etapa": "terraplenagem"
+          },
+          {
+           "cod": "95875",
+           "qtd": "area*desnivel/2*1.39*dmt",
+           "etapa": "terraplenagem"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "limpeza",
+     "texto": "Tem mato no terreno?",
+     "padrao": "mato",
+     "opcoes": [
+      {
+       "id": "limpo",
+       "texto": "Não, está limpo",
+       "efeitos": []
+      },
+      {
+       "id": "mato",
+       "texto": "Sim, mato e arbusto",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "98525",
+           "qtd": "area",
+           "etapa": "preliminares"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "arvores",
+       "texto": "Sim, com árvores",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "98525",
+           "qtd": "area",
+           "etapa": "preliminares"
+          }
+         ]
+        }
+       ],
+       "incertezaExtra": {
+        "abaixo": 0,
+        "acima": 0.15
+       },
+       "aviso": "Antes de cortar árvore, confirme na prefeitura ou no órgão ambiental: muitas vezes precisa de autorização, e algumas espécies são protegidas. Árvore de tronco grosso (mais de 20 cm) tem custo à parte."
+      }
+     ]
+    },
+    {
+     "id": "solo",
+     "texto": "Como é o chão quando cava?",
+     "padrao": "terra",
+     "opcoes": [
+      {
+       "id": "terra",
+       "texto": "Terra comum (a enxada entra)",
+       "efeitos": []
+      },
+      {
+       "id": "pedra",
+       "texto": "Terra dura, cascalho ou piçarra",
+       "efeitos": [
+        {
+         "tipo": "trocar",
+         "de": [
+          "101114"
+         ],
+         "para": "101119"
+        },
+        {
+         "tipo": "trocar",
+         "de": [
+          "101134"
+         ],
+         "para": "101139"
+        }
+       ],
+       "incertezaExtra": {
+        "abaixo": 0.05,
+        "acima": 0.4
+       },
+       "revisarEngenheiro": true,
+       "aviso": "Se aparecer rocha (pedra que nem a máquina raspa), precisa de rompedor ou fogo: chame um profissional para avaliar. Esse caso não está nesta conta."
+      }
+     ]
+    }
+   ],
+   "alertas": [
+    {
+     "entrada": "desnivel",
+     "maiorQue": 1.5,
+     "revisarEngenheiro": true,
+     "incerteza": {
+      "abaixo": 0,
+      "acima": 0.2
+     },
+     "texto": "Desnível acima de 1,5 m costuma pedir muro de arrimo ou talude (barranco inclinado) para a terra não descer. Isso não está nesta conta: peça a um engenheiro."
+    }
+   ],
+   "avisos": [
+    "Em terreno pequeno, o frete e a diária mínima da máquina podem pesar mais que o próprio serviço. Peça o preço fechado com a máquina posta no lote."
+   ]
   }
  ],
  "mercados": {
