@@ -4,7 +4,7 @@ Todo número tem fonte e data. Nada vem de memória. Obra de Villa Rica não ent
 
 | Arquivo | O que é | Fonte | Data |
 |---|---|---|---|
-| `sinapi-2026-11.json` | 250 composições SINAPI usadas pelo motor, preço por UF, sem desoneração | Caixa, relatório de composições | 11/2026 |
+| `sinapi-2026-11.json` | 287 composições SINAPI usadas pelo motor, preço por UF, sem desoneração | Caixa, relatório de composições | 11/2026 |
 | `ibge-custo-m2.json` | Custo médio do m² por UF (total, material, mão de obra, variação em 12 meses), mensal | IBGE, SIDRA tabela 2296 | 01/2016 – 11/2026 |
 | `casa-referencia.json` | Quantidades da casa de referência (53,86 m²) | Planilha da licitação de Monte Alegre de Minas (MG), PNCP 18431155000148/2026/55 | 2026 |
 | `obras-reais-casas.json` | Licitações de casa popular: área, unidades, valor estimado e homologado. `conferencia` = motor × real na mesma data | PNCP (link em cada obra) | baixado em 12/2026 |

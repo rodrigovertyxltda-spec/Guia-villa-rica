@@ -101,7 +101,7 @@ A margem que sobra no fim é medida (-8% / +18%, mais a variação do BDI entre 
 
 | Arquivo | O que tem | Fonte |
 |---|---|---|
-| `dados/sinapi-2026-11.json` | 250 composições usadas, preço nos 27 estados | SINAPI, Caixa, 11/2026, sem desoneração |
+| `dados/sinapi-2026-11.json` | 287 composições usadas, preço nos 27 estados | SINAPI, Caixa, 11/2026, sem desoneração |
 | `dados/casa-referencia.json` | 178 serviços com quantidade por m², por casa ou por banheiro | planilha da licitação de 20 casas de Monte Alegre de Minas (MG), PNCP |
 | `dados/obras-reais-casas.json` | 12 licitações de casas, BDI de 11, preço fechado de 7, conferência do motor | PNCP (API de consulta e planilhas dos editais) |
 | `dados/opcoes.json` | as 14 opções: perguntas, opções e o que cada resposta troca na lista | códigos SINAPI; regras de geometria marcadas `revisarEngenheiro` |
