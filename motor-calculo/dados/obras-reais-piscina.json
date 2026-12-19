@@ -1,0 +1,1832 @@
+{
+ "versao": "2026-12-19",
+ "explica": "Licitações reais de piscina (PNCP, 2024-2026). razao = serviço real (com BDI) levado a 11/2026 pelo IBGE ÷ conta do motor (SINAPI 11/2026, mesma UF) com o mesmo BDI. Rodado depois das correções de 19/12/2026. Cada número tem o link do edital, o arquivo e o trecho em \"arquivo\".",
+ "conferencia": {
+  "n": 5,
+  "nFora": 0,
+  "mediana": 1.258,
+  "q1": 1.188,
+  "q3": 1.403,
+  "min": 0.962,
+  "max": 1.62,
+  "fora": {},
+  "razoesTodas": {
+   "Goiandira": 1.62,
+   "Teixeira": 1.403,
+   "Boa Vista do Ramos": 1.258,
+   "Vianópolis": 1.188,
+   "Monte Alegre de Minas": 0.962
+  },
+  "incerteza": {
+   "abaixo": 0.1,
+   "acima": 0.62
+  }
+ },
+ "obras": [
+  {
+   "id": "14801752000166-1-000083_2026",
+   "municipio": "Goiandira",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/14801752000166/2026/83",
+   "arquivo": {
+    "titulo": "PO - Piscina CRAS (2)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/14801752000166/compras/2026/83/arquivos/3",
+    "dentro": "PO - Piscina CRAS (planilha orçamentária); desenho em arq5"
+   },
+   "publicadoEm": "2026-12-10",
+   "mesSinapi": "SINAPI-GO 04/2026 + GOINFRA 06/2026",
+   "objeto": "SOLICITAÇÃO DE CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NA ÁREA DE ENGENHARIA, PARA EXECUÇÃO DE OBRA DE CONSTRUÇÃO DE PISCINA NO CENTRO DE REFERÊNCIA DE ASSISTÊNCIA SOCIAL (CRAS), COM FORNECIMENTO INTEGRAL DE MATERIAIS, EQUIPAMENTOS E MÃO DE OBRA, CONFORME CONDIÇÕES, QUANTIDADES E EXIGÊNCIAS ESTABELECIDAS NESTE INSTRUMENTO E NOS PROJETOS ANEXOS, PARA MANUTENÇÃO DAS ATIVIDADES DO CRAS.",
+   "medida": {
+    "comprimento": 8,
+    "largura": 4,
+    "profundidade": 1.325,
+    "espelho_m2": 32
+   },
+   "medidaComo": "planta/cortes: 8 x 4 m, profundidade 1,25 a 1,40 (média 1,325)",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "comprimento": 8,
+      "largura": 4,
+      "profundidade": 1.325
+     },
+     "respostas": {},
+     "vezes": 1,
+     "linhasMotor": [
+      {
+       "cod": "96521",
+       "qtd": 58.56,
+       "reais": 2430.83
+      },
+      {
+       "cod": "95241",
+       "qtd": 32,
+       "reais": 1400.64
+      },
+      {
+       "cod": "103682",
+       "qtd": 3.84,
+       "reais": 4480.7
+      },
+      {
+       "cod": "92771",
+       "qtd": 192,
+       "reais": 1799.04
+      },
+      {
+       "cod": "89282",
+       "qtd": 31.8,
+       "reais": 3587.04
+      },
+      {
+       "cod": "98546",
+       "qtd": 70.18,
+       "reais": 7971.75
+      },
+      {
+       "cod": "98562",
+       "qtd": 63.8,
+       "reais": 3715.71
+      },
+      {
+       "cod": "87273",
+       "qtd": 63.8,
+       "reais": 4152.1
+      },
+      {
+       "cod": "102111",
+       "qtd": 1,
+       "reais": 1015.3
+      }
+     ]
+    }
+   ],
+   "bdiPct": 22.47,
+   "bdiSuposto": false,
+   "valorEstimado": 130216.07,
+   "valorHomologado": 127303.46,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 95489.39,
+   "valorDoServicoComo": "estrutura 52.666,81 + revestimento 32.019,50 + equipamentos 10.803,08 (com BDI); fora: preliminares, entorno",
+   "razao": 1.62,
+   "linhas": [
+    {
+     "cod": null,
+     "desc": "escavação",
+     "un": "m3",
+     "qtd": 42,
+     "porM2": 1.31
+    },
+    {
+     "cod": null,
+     "desc": "concreto armado (fundo+paredes)",
+     "un": "m3",
+     "qtd": 7.8,
+     "porM2": 0.244
+    },
+    {
+     "cod": null,
+     "desc": "aço CA-25/CA-60",
+     "un": "kg",
+     "qtd": 1887,
+     "porM2": 59
+    },
+    {
+     "cod": null,
+     "desc": "forma",
+     "un": "m2",
+     "qtd": 56.86,
+     "porM2": 1.78
+    },
+    {
+     "cod": null,
+     "desc": "pastilha 2,5x2,5",
+     "un": "m2",
+     "qtd": 62.48,
+     "porM2": 1.95
+    },
+    {
+     "cod": null,
+     "desc": "filtro de areia 600 mm",
+     "un": "un",
+     "qtd": 1,
+     "porM2": null,
+     "reais": 2841.3
+    },
+    {
+     "cod": null,
+     "desc": "motobomba 3/4 CV",
+     "un": "un",
+     "qtd": 1,
+     "porM2": null,
+     "reais": 3247.9
+    }
+   ],
+   "fora": null,
+   "notas": "concreto armado; sem impermeabilização em item separado",
+   "razaoAntesDaCorrecao": 2.552,
+   "mesBase": "2026-04",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.058,
+   "motorNovo": {
+    "op": "piscina",
+    "direto": 50915,
+    "usadas": [
+     {
+      "entradas": {
+       "comprimento": 8,
+       "largura": 4,
+       "profundidade": 1.325
+      },
+      "respostas": {
+       "estrutura": "concreto"
+      },
+      "vezes": 1,
+      "direto": 50915
+     }
+    ]
+   }
+  },
+  {
+   "id": "08883951000168-1-000081_2024",
+   "municipio": "Teixeira",
+   "uf": "PB",
+   "pncp": "https://pncp.gov.br/app/editais/08883951000168/2024/81",
+   "arquivo": {
+    "titulo": "Projeto Piscina.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/08883951000168/compras/2024/81/arquivos/1",
+    "dentro": "Projeto Piscina.pdf (planilha + memória de cálculo)"
+   },
+   "publicadoEm": "2024-09-24",
+   "mesSinapi": "SINAPI-PB 07/2024 não desonerado + ORSE",
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa para construção de piscina na E.M.E.I.E.F Maria Das Dores Ramalho Leite no Município de Teixeira - PB.",
+   "medida": {
+    "comprimento": 11.6,
+    "largura": 5.0,
+    "profundidade": 0.9,
+    "espelho_m2": 58
+   },
+   "medidaComo": "memória de escavação 11,60 x 5,00 x 0,92 + 5,00 x 3,10 x 1,12 = 85,34 m3; pastilha de piso 58 m2",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "comprimento": 11.6,
+      "largura": 5.0,
+      "profundidade": 0.9
+     },
+     "respostas": {},
+     "vezes": 1,
+     "linhasMotor": [
+      {
+       "cod": "96521",
+       "qtd": 76.56,
+       "reais": 3377.06
+      },
+      {
+       "cod": "95241",
+       "qtd": 58,
+       "reais": 2162.82
+      },
+      {
+       "cod": "103682",
+       "qtd": 6.96,
+       "reais": 7603.94
+      },
+      {
+       "cod": "92771",
+       "qtd": 348,
+       "reais": 3469.56
+      },
+      {
+       "cod": "89282",
+       "qtd": 29.88,
+       "reais": 2620.18
+      },
+      {
+       "cod": "98546",
+       "qtd": 96.668,
+       "reais": 13469.72
+      },
+      {
+       "cod": "98562",
+       "qtd": 87.88,
+       "reais": 4897.55
+      },
+      {
+       "cod": "87273",
+       "qtd": 87.88,
+       "reais": 6533.0
+      },
+      {
+       "cod": "102111",
+       "qtd": 1,
+       "reais": 1039.89
+      }
+     ]
+    }
+   ],
+   "bdiPct": 22.88,
+   "bdiSuposto": false,
+   "valorEstimado": 90252.0,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 81047.88,
+   "valorDoServicoComo": "total 90.252,44 menos corrimãos 9.204,56 (com BDI)",
+   "razao": 1.403,
+   "linhas": [
+    {
+     "cod": null,
+     "desc": "escavação",
+     "un": "m3",
+     "qtd": 85.34,
+     "porM2": 1.47
+    },
+    {
+     "cod": null,
+     "desc": "pedra argamassada (base)",
+     "un": "m3",
+     "qtd": 13.4,
+     "porM2": 0.23
+    },
+    {
+     "cod": null,
+     "desc": "alvenaria tijolo 19 cm",
+     "un": "m2",
+     "qtd": 37.18,
+     "porM2": 0.64
+    },
+    {
+     "cod": "ORSE 13532",
+     "desc": "impermeabilização Sika Top 107",
+     "un": "m2",
+     "qtd": 89.3,
+     "porM2": 1.54,
+     "reais": 8762.12
+    },
+    {
+     "cod": null,
+     "desc": "pastilha 5x5 (piso 58 + parede 31,3)",
+     "un": "m2",
+     "qtd": 89.3,
+     "porM2": 1.54
+    },
+    {
+     "cod": null,
+     "desc": "concreto pilares/vigas",
+     "un": "m3",
+     "qtd": 2.2,
+     "porM2": 0.038
+    },
+    {
+     "cod": null,
+     "desc": "aço",
+     "un": "kg",
+     "qtd": 219,
+     "porM2": 3.8
+    }
+   ],
+   "fora": null,
+   "notas": "sem filtro e sem bomba na planilha; profundidade suposta 0,9 m pela memória",
+   "razaoAntesDaCorrecao": 1.46,
+   "mesBase": "2024-07",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1393,
+   "motorNovo": {
+    "op": "piscina",
+    "direto": 53553,
+    "usadas": [
+     {
+      "entradas": {
+       "comprimento": 11.6,
+       "largura": 5,
+       "profundidade": 0.9
+      },
+      "respostas": {
+       "estrutura": "alvenaria"
+      },
+      "vezes": 1,
+      "direto": 53553
+     }
+    ]
+   }
+  },
+  {
+   "id": "04629283000196-1-000039_2025",
+   "municipio": "Boa Vista do Ramos",
+   "uf": "AM",
+   "pncp": "https://pncp.gov.br/app/editais/04629283000196/2025/39",
+   "arquivo": {
+    "titulo": "PROJETO REV.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/04629283000196/compras/2025/39/arquivos/1",
+    "dentro": "2.CONSTRUÇÃO DA PISCINA DO CENTR - PLANILHA.xlsx (dentro do zip)"
+   },
+   "publicadoEm": "2025-08-29",
+   "mesSinapi": "SINAPI-AM 10/2024 desonerado + ORSE + SBC",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA DE ENGENHARIA PARA EXECUÇÃO DE SERVIÇOS DE CONSTRUÇÃO DE PISCINA PARA O CENTRO DE FISIOTERAPIA.",
+   "medida": {
+    "comprimento": 4.9,
+    "largura": 4.1,
+    "profundidade": 1.3,
+    "espelho_m2": 20.1
+   },
+   "medidaComo": "estimada: laje L1 508 x 427 cm e paredes 3,59 m3 / 0,15 m; incerta",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "comprimento": 4.9,
+      "largura": 4.1,
+      "profundidade": 1.3
+     },
+     "respostas": {},
+     "vezes": 1,
+     "linhasMotor": [
+      {
+       "cod": "96521",
+       "qtd": 36.162,
+       "reais": 1834.5
+      },
+      {
+       "cod": "95241",
+       "qtd": 20.09,
+       "reais": 935.39
+      },
+      {
+       "cod": "103682",
+       "qtd": 2.411,
+       "reais": 3794.58
+      },
+      {
+       "cod": "92771",
+       "qtd": 120.54,
+       "reais": 1538.09
+      },
+      {
+       "cod": "89282",
+       "qtd": 23.4,
+       "reais": 2084.0
+      },
+      {
+       "cod": "98546",
+       "qtd": 47.839,
+       "reais": 6660.62
+      },
+      {
+       "cod": "98562",
+       "qtd": 43.49,
+       "reais": 2657.67
+      },
+      {
+       "cod": "87273",
+       "qtd": 43.49,
+       "reais": 3512.69
+      },
+      {
+       "cod": "102111",
+       "qtd": 1,
+       "reais": 1159.58
+      }
+     ]
+    }
+   ],
+   "bdiPct": 28.0,
+   "bdiSuposto": false,
+   "valorEstimado": 315039.57,
+   "valorHomologado": 300000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 63167.91,
+   "valorDoServicoComo": "item 4 PISCINA 81.709,84 menos aquecedor 18.541,93 (com BDI)",
+   "razao": 1.258,
+   "linhas": [
+    {
+     "cod": null,
+     "desc": "escavação",
+     "un": "m3",
+     "qtd": 33.6,
+     "porM2": 1.67
+    },
+    {
+     "cod": null,
+     "desc": "concreto (laje 2,89 + vigas 1,63 + paredes 3,59)",
+     "un": "m3",
+     "qtd": 8.11,
+     "porM2": 0.4
+    },
+    {
+     "cod": null,
+     "desc": "aço (118 + 86,6 + 437,8)",
+     "un": "kg",
+     "qtd": 642.4,
+     "porM2": 32
+    },
+    {
+     "cod": "SBC 160191",
+     "desc": "impermeabilização",
+     "un": "m2",
+     "qtd": 71.3,
+     "porM2": 3.5,
+     "reais": 11828.67
+    },
+    {
+     "cod": "ORSE 9118",
+     "desc": "revestimento",
+     "un": "m2",
+     "qtd": 71.3,
+     "porM2": 3.5,
+     "reais": 13217.59
+    },
+    {
+     "cod": "102111",
+     "desc": "bomba",
+     "un": "un",
+     "qtd": 1,
+     "porM2": null,
+     "reais": 1380.58
+    },
+    {
+     "cod": "ORSE 13758",
+     "desc": "conjunto filtro",
+     "un": "un",
+     "qtd": 1,
+     "porM2": null,
+     "reais": 2088.11
+    }
+   ],
+   "fora": null,
+   "notas": "medida incerta (deduzida do projeto estrutural)",
+   "razaoAntesDaCorrecao": 2.041,
+   "mesBase": "2024-10",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1002,
+   "motorNovo": {
+    "op": "piscina",
+    "direto": 43167,
+    "usadas": [
+     {
+      "entradas": {
+       "comprimento": 4.9,
+       "largura": 4.1,
+       "profundidade": 1.3
+      },
+      "respostas": {
+       "estrutura": "concreto"
+      },
+      "vezes": 1,
+      "direto": 43167
+     }
+    ]
+   }
+  },
+  {
+   "id": "01299692000183-1-000358_2026",
+   "municipio": "Vianópolis",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01299692000183/2026/358",
+   "arquivo": {
+    "titulo": "210164_editais_1796326329.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01299692000183/compras/2026/358/arquivos/13",
+    "dentro": "ORÇ.PISCINA.VIANÓPOLIS.R2.2026.08.18.xlsx (abas ORÇ e MEM. CÁLCULO); cotação hidráulica: Orçamento ...Piscina16x890 (arq13)"
+   },
+   "publicadoEm": "2026-12-03",
+   "mesSinapi": "SINAPI-GO 06/2026 + GOINFRA 04/2026 (não desonerado)",
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA DO RAMO DE ENGENHARIA PARA EXECUÇÃO DA OBRA DE CONSTRUÇÃO DE UMA PISCINA, INTEGRANTE DO PROJETO DE IMPLANTAÇÃO DO CENTRO MUNICIPAL DE ATIVIDADES AQUÁTICAS PARA A  PESSOA IDOSA, LOCALIZADA NA AVENIDA THALES POMPEU DE PINA, NO MUNICÍPIO DE VIANÓPOLIS-GO,",
+   "medida": {
+    "comprimento": 16,
+    "largura": 8.9,
+    "profundidade": 1.49,
+    "espelho_m2": 142.4
+   },
+   "medidaComo": "cotação \"Piscina 16x8.90\"; \"PISCINA DE 144m²\"; profundidade = parede 74,15 m2 / perímetro 49,8 m",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "comprimento": 16,
+      "largura": 8.9,
+      "profundidade": 1.49
+     },
+     "respostas": {},
+     "vezes": 1,
+     "linhasMotor": [
+      {
+       "cod": "96521",
+       "qtd": 288.787,
+       "reais": 11987.56
+      },
+      {
+       "cod": "95241",
+       "qtd": 142.4,
+       "reais": 6232.85
+      },
+      {
+       "cod": "103682",
+       "qtd": 17.088,
+       "reais": 19939.13
+      },
+      {
+       "cod": "92771",
+       "qtd": 854.4,
+       "reais": 8005.73
+      },
+      {
+       "cod": "89282",
+       "qtd": 74.202,
+       "reais": 8369.99
+      },
+      {
+       "cod": "98546",
+       "qtd": 238.262,
+       "reais": 27064.2
+      },
+      {
+       "cod": "98562",
+       "qtd": 216.602,
+       "reais": 12614.9
+      },
+      {
+       "cod": "87273",
+       "qtd": 216.602,
+       "reais": 14096.46
+      },
+      {
+       "cod": "102111",
+       "qtd": 1,
+       "reais": 1015.3
+      }
+     ]
+    }
+   ],
+   "bdiPct": 22.32,
+   "bdiSuposto": false,
+   "valorEstimado": 399589.4,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 167941.5,
+   "valorDoServicoComo": "mov. terra 2.341,31 + fundação 25.206,28 + estrutura 16.257,92 + impermeabilização 10.613,38 + alvenaria 17.750,41 + revestimentos 24.136,56 + piso PCA 35.572,01 + porcelanato 16.834,93 + da cotação hidráulica só filtro, areia, 4 bombas, mão de obra e acabamentos (15.720 x 1,2232). Fora: cobertura metálica 63.494,73, aquecimento 57.800, LED/quadro, capa térmica, passeio, pinturas, corrimão, administração",
+   "razao": 1.188,
+   "linhas": [
+    {
+     "cod": "GOINFRA 50304",
+     "desc": "estaca broca 30 cm",
+     "un": "m",
+     "qtd": 90,
+     "porM2": 0.63
+    },
+    {
+     "cod": null,
+     "desc": "concreto fck 25 (fundação+estrutura+canaleta)",
+     "un": "m3",
+     "qtd": 18.05,
+     "porM2": 0.127
+    },
+    {
+     "cod": "97111",
+     "desc": "pavimento concreto armado (fundo)",
+     "un": "m2",
+     "qtd": 132.9,
+     "porM2": 0.93
+    },
+    {
+     "cod": null,
+     "desc": "aço CA-50/CA-60",
+     "un": "kg",
+     "qtd": 981.36,
+     "porM2": 6.9
+    },
+    {
+     "cod": "GOINFRA 110106",
+     "desc": "cortina canaleta concreto cheia",
+     "un": "m2",
+     "qtd": 74.15,
+     "porM2": 0.52
+    },
+    {
+     "cod": "GOINFRA 120208",
+     "desc": "impermeabilização argamassa sintética semiflexível",
+     "un": "m2",
+     "qtd": 207.05,
+     "porM2": 1.45
+    },
+    {
+     "cod": "GOINFRA 201003",
+     "desc": "pastilha porcelana (paredes)",
+     "un": "m2",
+     "qtd": 74.15,
+     "porM2": 0.52
+    },
+    {
+     "cod": "87263",
+     "desc": "porcelanato (piso)",
+     "un": "m2",
+     "qtd": 130.95,
+     "porM2": 0.92
+    },
+    {
+     "cod": "cotação",
+     "desc": "filtro DRF 30 + areia",
+     "un": "un",
+     "qtd": 1,
+     "porM2": null,
+     "reais": 2600
+    },
+    {
+     "cod": "cotação",
+     "desc": "bombas 2x3 CV + 2x1/2 CV",
+     "un": "un",
+     "qtd": 4,
+     "porM2": null,
+     "reais": 7280
+    }
+   ],
+   "fora": null,
+   "notas": "piscina elevada sobre estacas (quase sem escavação); parte da piscina separada à mão do total, que inclui cobertura e aquecimento",
+   "razaoAntesDaCorrecao": 1.256,
+   "mesBase": "2026-06",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0348,
+   "motorNovo": {
+    "op": "piscina",
+    "direto": 119596,
+    "usadas": [
+     {
+      "entradas": {
+       "comprimento": 16,
+       "largura": 8.9,
+       "profundidade": 1.49
+      },
+      "respostas": {
+       "estrutura": "alvenaria"
+      },
+      "vezes": 1,
+      "direto": 119596
+     }
+    ]
+   }
+  },
+  {
+   "id": "18431155000148-1-000067_2024",
+   "municipio": "Monte Alegre de Minas",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18431155000148/2024/67",
+   "arquivo": {
+    "titulo": "Edital Dispensa Eletronica 0222024",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18431155000148/compras/2024/67/arquivos/1",
+    "dentro": "Planilha Orçamentária, Cronograma e BDI.pdf e 11 - Memória de calculo quantitativos.pdf (dentro do zip)"
+   },
+   "publicadoEm": "2024-06-05",
+   "mesSinapi": "SINAPI-MG 02/2024 não desonerado + SUDECAP 10/2023 + SBC 03/2024",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA CONSTRUÇÃO DE PISCINA PARA A ACADEMIA DA SAÚDE DO MUNICÍPIO.",
+   "medida": {
+    "comprimento": 10,
+    "largura": 3.5,
+    "profundidade": 1.4,
+    "espelho_m2": 35
+   },
+   "medidaComo": "memória: revestimento (10+3,5+10) x 1,4; escavação 8,8 x 4,3 x 1,4 + escada; limpeza 35 m2",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "comprimento": 10,
+      "largura": 3.5,
+      "profundidade": 1.4
+     },
+     "respostas": {},
+     "vezes": 1,
+     "linhasMotor": [
+      {
+       "cod": "96521",
+       "qtd": 67.2,
+       "reais": 3086.5
+      },
+      {
+       "cod": "95241",
+       "qtd": 35,
+       "reais": 1388.8
+      },
+      {
+       "cod": "103682",
+       "qtd": 4.2,
+       "reais": 4181.9
+      },
+      {
+       "cod": "92771",
+       "qtd": 210,
+       "reais": 2001.3
+      },
+      {
+       "cod": "89282",
+       "qtd": 37.8,
+       "reais": 3776.22
+      },
+      {
+       "cod": "98546",
+       "qtd": 80.08,
+       "reais": 9745.74
+      },
+      {
+       "cod": "98562",
+       "qtd": 72.8,
+       "reais": 4242.06
+      },
+      {
+       "cod": "87273",
+       "qtd": 72.8,
+       "reais": 5433.06
+      },
+      {
+       "cod": "102111",
+       "qtd": 1,
+       "reais": 1339.84
+      }
+     ]
+    }
+   ],
+   "bdiPct": 26.45,
+   "bdiSuposto": false,
+   "valorEstimado": 94657.32,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 64981.48,
+   "valorDoServicoComo": "total 94.657,32 menos trocador de calor 26.888,10, serviços iniciais 2.621,14 e limpeza 166,60 (com BDI)",
+   "razao": 0.962,
+   "linhas": [
+    {
+     "cod": "90082+93358",
+     "desc": "escavação",
+     "un": "m3",
+     "qtd": 64.85,
+     "porM2": 1.85
+    },
+    {
+     "cod": "101175",
+     "desc": "estaca broca 30 cm",
+     "un": "m",
+     "qtd": 51,
+     "porM2": 1.46
+    },
+    {
+     "cod": null,
+     "desc": "concreto fck 25 (blocos, baldrame, laje fundo, pilares, vigas, escada)",
+     "un": "m3",
+     "qtd": 14.29,
+     "porM2": 0.41
+    },
+    {
+     "cod": null,
+     "desc": "aço CA-50/CA-60",
+     "un": "kg",
+     "qtd": 650.9,
+     "porM2": 18.6
+    },
+    {
+     "cod": "89470",
+     "desc": "alvenaria bloco concreto estrutural 14 cm",
+     "un": "m2",
+     "qtd": 76.84,
+     "porM2": 2.2
+    },
+    {
+     "cod": "98555",
+     "desc": "impermeabilização argamassa polimérica",
+     "un": "m2",
+     "qtd": 32.9,
+     "porM2": 0.94
+    },
+    {
+     "cod": "104617",
+     "desc": "pastilha 5x5 (paredes)",
+     "un": "m2",
+     "qtd": 32.9,
+     "porM2": 0.94
+    },
+    {
+     "cod": "102113",
+     "desc": "bomba centrífuga 1 CV",
+     "un": "un",
+     "qtd": 1,
+     "porM2": null,
+     "reais": 2406.45
+    }
+   ],
+   "fora": null,
+   "notas": "sem filtro; revestimento de piso citado no memorial mas sem item na planilha; memória traz cabeçalho \"Canápolis\" (copiado)",
+   "razaoAntesDaCorrecao": 1.46,
+   "mesBase": "2024-02",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1555,
+   "motorNovo": {
+    "op": "piscina",
+    "direto": 61699,
+    "usadas": [
+     {
+      "entradas": {
+       "comprimento": 10,
+       "largura": 3.5,
+       "profundidade": 1.4
+      },
+      "respostas": {
+       "estrutura": "concreto"
+      },
+      "vezes": 1,
+      "direto": 61699
+     }
+    ]
+   }
+  },
+  {
+   "id": "94442282000120-1-000049_2024",
+   "municipio": "Derrubadas",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/94442282000120/2024/49",
+   "arquivo": {
+    "titulo": "Edital_e_anexos.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/94442282000120/compras/2024/49/arquivos/1",
+    "dentro": null
+   },
+   "publicadoEm": "2024-07-31",
+   "mesSinapi": null,
+   "objeto": "Construção de piscina em concreto armado e conclusão de vestiário no Centro de Recuperação Física Municipal",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 141336.72,
+   "valorHomologado": 137795.71,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "só parte do serviço: sem escavação e sem filtro/bomba (16,5 x 10,5 m; aço ~14 kg/m2, concreto ~0,21 m3/m2; piscina 115.567,57 c/ BDI 20,34%)",
+   "notas": null
+  },
+  {
+   "id": "11111771000172-1-000077_2024",
+   "municipio": "Ceres",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/11111771000172/2024/77",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-06-11",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE PESSOA JURÍDICA PARA EXECUÇÃO POR MEIO DE EMPREITA GLOBAL DA REALIZAÇÃO DA CONSTRUÇÃO DE UMA PISCINA NO PRÉDIO DO CER E REFORMA DO MURO EXTERNO E PARTE DA CALÇADA DE ENTRADA, PARA ATENDER ÀS NECESSIDADES DA SECRETARIA DE SAÚDE.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 119099.79,
+   "valorHomologado": 119024.75,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "planilha GOINFRA sem quantidades; aquecimento solar misturado com filtro",
+   "notas": null
+  },
+  {
+   "id": "01068055000104-1-000054_2024",
+   "municipio": "Taquaral de Goiás",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01068055000104/2024/54",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-07-15",
+   "mesSinapi": null,
+   "objeto": "SOLICITAÇÃO De CONTRATAÇÃO DE UMA EMPRESA ESPECIALIZADA PARA CONSTRUÇÃO DE UMA PISCINA AQUECIDA NA ÁREA\nDA PRAÇA DA COTEC. SERÁ PAGA MEDIANTE EMENDA PARLAMENTAR IMPOSITIVA DO DEPUTADO DELEGADO HUMBERTO\nTEÓFILO, PROCESSO N° 202200042000784",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 99803.75,
+   "valorHomologado": 94800.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "só memória (12 x 6 x 1,4 m, vinil + aquecimento), sem preços",
+   "notas": null
+  },
+  {
+   "id": "10902590000100-1-000004_2025",
+   "municipio": "Jaú do Tocantins",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/10902590000100/2025/4",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-12-02",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para Construção de piscina e pátio no Centro Público de Convivência do município de Jaú do Tocantins, conforme Contrato\r\nde Repasse Nº 923820/2021/MCIDADANIA/CAIXA,",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 114003.44,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "piscina pronta por cotação com hidromassagem e aquecimento (62.436,61)",
+   "notas": null
+  },
+  {
+   "id": "01409580000138-1-002573_2024",
+   "municipio": "Anápolis",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01409580000138/2024/2573",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-12-04",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa de engenharia para demolição da piscina existente e construção da nova piscina, semiolímpica e acessível, do Câmpus Sudoeste - Sede: Quirinópolis.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 1535488.05,
+   "valorHomologado": 1151616.04,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "01611538000103-1-001488_2024",
+   "municipio": "Ubiretama",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/01611538000103/2024/1488",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-08-12",
+   "mesSinapi": null,
+   "objeto": "CONSTRUCAO PISCINA CENTRO DE SAUDE PREVENTIVA",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 159512.26,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "03239019000183-1-000091_2026",
+   "municipio": "Guarantã do Norte",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/03239019000183/2026/91",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-11-24",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA HABILITADA EM PRESTAÇÃO DE OBRAS E ENGENHARIA PARA “CONSTRUÇÃO DE UMA PISCINA SEMIOLÍMPICA COM VESTIÁRIO PARA A ESCOLA MUNICIPAL PROFESSORA SUELI OLMIRA PEREIRA NO MUNICÍPIO DE GUARANTÃ DO NORTE-MT”.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 2121235.03,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "03389126000198-1-000182_2025",
+   "municipio": null,
+   "uf": null,
+   "pncp": "https://pncp.gov.br/app/editais/03389126000198/2025/182",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "",
+   "mesSinapi": null,
+   "objeto": "",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": null,
+   "valorHomologado": null,
+   "situacao": null,
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "consulta da compra no PNCP sem dados (município/valor nulos); não analisada",
+   "notas": null
+  },
+  {
+   "id": "03389126000198-1-000192_2025",
+   "municipio": "Governador Valadares",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/03389126000198/2025/192",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-11-28",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NA ÁREA DE ENGENHARIA E/OU ARQUITETURA PARA A EXECUÇÃO DA CONSTRUÇÃO DE UMA PISCINA PARA O PELOTÃO BM DE ITAOBIM.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 785136.34,
+   "valorHomologado": 756994.01,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "04279238000159-1-000232_2026",
+   "municipio": "Jaru",
+   "uf": "RO",
+   "pncp": "https://pncp.gov.br/app/editais/04279238000159/2026/232",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-08-20",
+   "mesSinapi": null,
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM ENGENHARIA CIVIL DESTINADA À EXECUÇÃO DO OBJETO CONSTRUÇÃO DE PISCINA PÚBLICA NO MUNICÍPIO DE JARU/RO.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 572598.77,
+   "valorHomologado": 446897.73,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "04513362000137-1-000061_2025",
+   "municipio": "Sena Madureira",
+   "uf": "AC",
+   "pncp": "https://pncp.gov.br/app/editais/04513362000137/2025/61",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-11-17",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa de engenharia para a construção de piscina no Complexo Esportivo Marreirão, referente ao Instrumento n° 916031/2021, firmado entre o Ministério da Defesa, através do Programa Calha Norte - PCN, e a Prefeitura Municipal de Sena Madureira",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 538300.0,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "06376974000150-1-000038_2026",
+   "municipio": "Joselândia",
+   "uf": "MA",
+   "pncp": "https://pncp.gov.br/app/editais/06376974000150/2026/38",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-05-08",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa para a prestação de serviços de construção de piscina pública no Povoado Barragem, zona rural do Município",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 375685.73,
+   "valorHomologado": 318999.57,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "08153462000150-1-000153_2026",
+   "municipio": "Martins",
+   "uf": "RN",
+   "pncp": "https://pncp.gov.br/app/editais/08153462000150/2026/153",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-08-31",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada em construção e revestimento de piscinas, para execução dos serviços de implantação de piscina, com fornecimento de materiais, mão de obra, equipamentos e ferramentas, conforme termo de referência anexos, no município de Martins/RN.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 816690.73,
+   "valorHomologado": 787106.55,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "09125444000128-1-000028_2026",
+   "municipio": "João Pessoa",
+   "uf": "PB",
+   "pncp": "https://pncp.gov.br/app/editais/09125444000128/2026/28",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-04-24",
+   "mesSinapi": null,
+   "objeto": "CONSTRUÇÃO DA PISCINA DE TREINAMENTO DO 2º BATALHÃO DO CORPO DE BOMBEIROS NO MUNICÍPIO DE CAMPINA GRANDE - PB",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 3307500.68,
+   "valorHomologado": 2617459.92,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "11435485000162-1-000039_2024",
+   "municipio": "Cromínia",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/11435485000162/2024/39",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-08-19",
+   "mesSinapi": null,
+   "objeto": "SOLICITAÇÃO REFERENTE A CONTRATAÇÃO DE EMPRESA PARA CONSTRUÇÃO DE PISCINA DE HIDROGINÁSTICA NO DISTRITO DE RONELANDIA DO MUNICÍPIO DE CROMÍNIA, PROCESSO Nº202300042000330, PARA ATENDER AS NECESSIDADES DO FUNDO MUNICIPAL DE SAÚDE, CONFORME PROJETO E TERMO DE REFERENCIA EM ANEXO, DO EDITAL.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 85000.0,
+   "valorHomologado": 78300.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "11598317000198-1-000004_2026",
+   "municipio": "Inhumas",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/11598317000198/2026/4",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-01-30",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA DE ENGENHARIA PARA CONSTRUÇÃO DE PISCINA NO COLEGIO BELARMINO ESSADO, COM A CONSTRUÇÃO GERAL DA PISCINA COM A CASA DE MAQUINAS E CONSTRUÇÃO DE UM VESTIÁRIO. AV. PAU BRASIL - ST. SALEIRO LAT. 16.382235, LONG. - 49.484730",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 291447.88,
+   "valorHomologado": 188000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "12200275000158-1-000025_2026",
+   "municipio": "Marechal Deodoro",
+   "uf": "AL",
+   "pncp": "https://pncp.gov.br/app/editais/12200275000158/2026/25",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-02-24",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para construção de uma piscina na Escola Tuquanduba, no município de Marechal Deodoro, Estado de Alagoas.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 1726342.26,
+   "valorHomologado": 1450000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "12892930000186-1-000005_2024",
+   "municipio": "Marianópolis do Tocantins",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/12892930000186/2024/5",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-10-14",
+   "mesSinapi": null,
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA DO RAMO DE ENGENHARIA PARA CONSTRUÇÃO DE UMA PISCINA NO CENTRO PÚBLICO DE CONVIVÊNCIA.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 114056.45,
+   "valorHomologado": 100090.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "14193993000170-1-000001_2026",
+   "municipio": "Miranorte",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/14193993000170/2026/1",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-02-24",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM OBRA CIVIL PARA A EXECUÇÃO DOS SERVIÇOS DE CONSTRUÇÃO DA PISCINA DO CENTRO DE CONVIVÊNCIA E FORTALECIMENTO DE VÍNCULOS, CONFORME ESPECIFICAÇÕES TÉCNICAS, MEMORIAL DESCRITIVO E PROJETOS ARQUITETÔNICOS CONSTANTES EM ANEXO, JUNTO AO FUNDO MUNICIPAL DE ASSISTÊNCIA SOCIAL, NESTA MUNICIPALIDADE",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 223901.91,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "14795093000100-1-000007_2024",
+   "municipio": "Alcinópolis",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/14795093000100/2024/7",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-07-22",
+   "mesSinapi": null,
+   "objeto": "CONSTRUÇÃO DE PISCINA SEMIOLÍMPICA DE ITEM PROVENIENTE DE FRACASSO, PARA ATENDER AS CRIANÇAS E OS ADOLESCENTES",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 820709.96,
+   "valorHomologado": 820000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "16418766000120-1-000003_2024",
+   "municipio": "Caraíbas",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/16418766000120/2024/3",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-05-21",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para realizar obra de construção de Piscina Pública na Orla da Barragem do Município de caraíbas Ba, conforme condições, quantidades e exigências estabelecidas neste Termo de Referência.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 594917.73,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "18457267000178-1-000029_2024",
+   "municipio": "Cachoeira Dourada",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18457267000178/2024/29",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-11-26",
+   "mesSinapi": null,
+   "objeto": "[LICITANET] - CONTRAÇÃO DE EMPRESA PARA EXECUÇÃO DE OBRA DE CONSTRUÇÃO DE PISCINA E VESTIÁRIO ANEXOS AO CENTRO DE FISIOTERAPIA NO MUNICÍPIO DE CACHOEIRA DOURADA-MG.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 425818.79,
+   "valorHomologado": 345000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "19770288000101-1-000076_2026",
+   "municipio": "Alvarenga",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/19770288000101/2026/76",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-11-13",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DOS SERVIÇOS DE ENGENHARIA CONSISTENTES NA CONSTRUÇÃO DE UM EQUIPAMENTO PÚBLICO PISCINA EM ALVENARIA NA ÁREA DO ESTÁDIO MUNICIPAL PARA USO DA POPULAÇÃO ASSISTIDA NOS PROJETOS SOCIAIS, ESPORTIVOS, CULTURAIS, DESPORTIVOS E DE SAÚDE DO MUNICÍPIO",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 163332.92,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "29993840000184-1-000034_2026",
+   "municipio": "Carnaíba",
+   "uf": "PE",
+   "pncp": "https://pncp.gov.br/app/editais/29993840000184/2026/34",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-09-14",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA DE ENGENHARIA PARA CONSTRUÇÃO DE PISCINA SEMI-OLIMPICA NA ESCOLA CÔNEGO LUIZ VIEIRA DE MELO, NO MUNICIPIO DE CARNAÍBA/PE.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 524937.86,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "36862621000121-1-000181_2025",
+   "municipio": "Cidade Ocidental",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/36862621000121/2025/181",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-09-26",
+   "mesSinapi": null,
+   "objeto": "Execução da obra especial de engenharia para construção de piscina para hidroginástica com vestiários no Centro de Convivência do Idoso no município de Cidade Ocidental/GO",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 472473.12,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "43939047000128-1-000030_2026",
+   "municipio": null,
+   "uf": null,
+   "pncp": "https://pncp.gov.br/app/editais/43939047000128/2026/30",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "",
+   "mesSinapi": null,
+   "objeto": "",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": null,
+   "valorHomologado": null,
+   "situacao": null,
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "consulta da compra no PNCP sem dados (município/valor nulos); não analisada",
+   "notas": null
+  },
+  {
+   "id": "45093663000136-1-000023_2024",
+   "municipio": "Cedral",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45093663000136/2024/23",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-04-10",
+   "mesSinapi": null,
+   "objeto": "CONSTRUÇÃO DE PISCINA AQUECIDA JUNTO AO PRÉDIO DO CCI – CENTRO DE CONVIVÊNCIA DO IDOSO",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 304934.75,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "45318466000178-1-000127_2026",
+   "municipio": "Pedregulho",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45318466000178/2026/127",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-05-12",
+   "mesSinapi": null,
+   "objeto": "Execução de Obra Civil de Construção de Piscina na Rua Capitão Elias Moreira, S/N, Centro na cidade de Pedregulho/SP de acordo com Contrato de Repasse nº 980944/2025, firmado pelo Município De Pedregulho - SP, junto à União Federal por intermédio do Ministério Do Esporte, representada pela Caixa Econômica Federal, conforme Edital e seus anexos.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 1030496.82,
+   "valorHomologado": 1020000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "45358249000101-1-000536_2026",
+   "municipio": "São Carlos",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45358249000101/2026/536",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-06-08",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA DE ENGENHARIA PARA A CONSTRUÇÃO DE UMA PISCINA PÚBLICA, COM AQUECIMENTO, UMA CASA DE MÁQUINAS E UM MURO DE CONTENÇÃO NA APANASC (ASSOCIAÇÃO DOS PAIS E AMIGOS DA NATAÇÃO DE SÃO CARLOS) LOCALIZADA NA RUA ANTÔNIO BOTELHO, 921-995, VILA BOA VISTA, SANTA FELÍCIA, SÃO CARLOS/SP (OBRA COMUM DE ENGENHARIA) - LICITAÇÃO DESTINADA À AMPLA PARTICIPAÇÃO \u0013 COM TRATAMENTO DIFERENCIADO PARA ME/EPP.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 398087.33,
+   "valorHomologado": 395000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "notas": null
+  },
+  {
+   "id": "45732377000173-1-000135_2024",
+   "municipio": "Santa Gertrudes",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45732377000173/2024/135",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-07-05",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO, POR EMPREITADA E PREÇO GLOBAL DE OBRAS E SERVIÇOS DE CONSTRUÇÃO DE UMA PISCINA MUNICIPAL, COM FORNECIMENTO DE MATERIAIS, MÃO DE OBRA E EQUIPAMENTOS NECESSÁRIOS",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 2520567.94,
+   "valorHomologado": 1790000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "45780103000150-1-001487_2024",
+   "municipio": "Jundiaí",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45780103000150/2024/1487",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-11-06",
+   "mesSinapi": null,
+   "objeto": "EXECUÇÃO DE OBRA DE CONSTRUÇÃO DE PISCINA DE APRENDIZADO ADAPTADA - UGEL",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 2932508.06,
+   "valorHomologado": 2451000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "76958966000106-1-000139_2024",
+   "municipio": "Arapongas",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/76958966000106/2024/139",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-04-04",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para construção de uma piscina semiolímpica no conjunto interlagos (convênio 916054/2021 em atendimento a Secretaria Municipal de Esporte.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 685057.0,
+   "valorHomologado": 685000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  },
+  {
+   "id": "83021808000182-1-000394_2025",
+   "municipio": "Chapecó",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/83021808000182/2025/394",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-07-23",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA CONSTRUÇÃO DE PISCINA SEMIOLÍMPICA NA ESCOLA PARQUE CIDADÃ LEONEL DE MOURA BRIZOLA",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 7571933.29,
+   "valorHomologado": 7395000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
+   "notas": null
+  }
+ ]
+}

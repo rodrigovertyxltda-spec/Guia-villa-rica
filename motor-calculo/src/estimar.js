@@ -201,9 +201,17 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
         const cods = tabela[parte];
         const cabe = cods.find((c) => comp[c].contribuintes >= ctx.pessoas);
         const cod = cabe || cods[cods.length - 1];
-        const n = cabe ? 1 : Math.ceil(ctx.pessoas / comp[cod].contribuintes);
-        if (!cabe) avisos.push(`Mais de ${comp[cod].contribuintes} pessoas: a conta usa ${n} unidades de ${parte}. Peça projeto ao engenheiro.`);
-        linhas.push(linhaNova(cod, n, 'hidraulica', { nota: `atende até ${comp[cod].contribuintes} pessoas (texto da própria composição oficial)` }));
+        // Sumidouro maior que o maior código: as licitações reais usam um só, maior (área de infiltração pelo solo), não vários.
+        const n = cabe || parte === 'sumidouro' ? 1 : Math.ceil(ctx.pessoas / comp[cod].contribuintes);
+        if (!cabe) {
+          avisos.push(parte === 'sumidouro'
+            ? `Mais de ${comp[cod].contribuintes} pessoas: a conta usa o maior sumidouro oficial. O tamanho certo depende do solo: peça projeto ao engenheiro.`
+            : `Mais de ${comp[cod].contribuintes} pessoas: a conta usa ${n} unidades de ${parte}. Peça projeto ao engenheiro.`);
+        }
+        const fmF = (op.medido || {})[fossa.material];
+        const extraF = fmF ? { fatorMedido: { fator: fmF.fator, n: fmF.n, explica: fmF.explica } } : {};
+        const notaF = `atende até ${comp[cod].contribuintes} pessoas (texto da própria composição oficial)` + (fmF ? `; vezes ${fmF.fator} (medido em ${fmF.n} licitações reais)` : '');
+        linhas.push(linhaNova(cod, n, 'hidraulica', { nota: notaF, ...extraF }));
       }
     }
     linhas = linhas.filter((l) => l.qtd > 1e-9);

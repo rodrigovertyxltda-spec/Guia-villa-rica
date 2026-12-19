@@ -2015,9 +2015,9 @@
    "administracaoLocal": false,
    "mercado": "nenhum",
    "incerteza": {
-    "abaixo": 0.15,
-    "acima": 0.3,
-    "explica": "Não existe composição oficial de piscina: a conta junta escavação, alvenaria estrutural, fundo de concreto, impermeabilização, revestimento e bomba, todos do SINAPI. Filtro e casa de máquinas ficam fora."
+    "abaixo": 0.1,
+    "acima": 0.62,
+    "explica": "Conferido em 5 licitações reais de piscina (GO, PB, AM, MG) levadas a 11/2026 pelo IBGE (dados/obras-reais-piscina.json): o real ficou entre 0,96 e 1,62 vez a conta (mediana 1,26). A conta fica abaixo porque filtro, casa de máquinas e estacas não têm preço oficial."
    },
    "entradas": [
     {
@@ -2077,36 +2077,91 @@
      "etapa": "alvenaria"
     },
     {
-     "cod": "98546",
-     "qtd": "(fundo+paredes)*1.1",
-     "etapa": "impermeabilizacao"
-    },
-    {
-     "cod": "98562",
+     "cod": "98555",
      "qtd": "fundo+paredes",
      "etapa": "impermeabilizacao"
     },
     {
-     "cod": "87273",
+     "cod": "104617",
      "qtd": "fundo+paredes",
      "etapa": "revestimento"
     },
     {
      "cod": "102111",
-     "qtd": "1",
+     "qtd": "1-min(1,max(0,ceil(fundo-30)))",
+     "etapa": "equipamentos"
+    },
+    {
+     "cod": "102113",
+     "qtd": "min(1,max(0,ceil(fundo-30)))",
      "etapa": "equipamentos"
     }
    ],
-   "perguntas": [],
+   "perguntas": [
+    {
+     "id": "estrutura",
+     "texto": "A piscina é de bloco ou de concreto armado?",
+     "padrao": "alvenaria",
+     "ajuda": "Nas licitações reais, as piscinas pequenas de concreto armado custaram mais por m² que as de bloco.",
+     "opcoes": [
+      {
+       "id": "alvenaria",
+       "texto": "Bloco (alvenaria estrutural)",
+       "efeitos": []
+      },
+      {
+       "id": "concreto",
+       "texto": "Concreto armado",
+       "efeitos": [
+        {
+         "tipo": "remover",
+         "cods": [
+          "89282"
+         ]
+        },
+        {
+         "tipo": "multiplicar",
+         "cods": [
+          "92771"
+         ],
+         "fator": 1.6
+        },
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "103682",
+           "qtd": "paredes*0.15",
+           "etapa": "estrutura"
+          },
+          {
+           "cod": "92771",
+           "qtd": "paredes*0.15*80",
+           "etapa": "estrutura"
+          },
+          {
+           "cod": "92415",
+           "qtd": "paredes*2",
+           "etapa": "estrutura"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "revisarEngenheiro": true,
    "semReferencia": [
     "filtro",
     "casa de máquinas",
     "iluminação da piscina",
-    "aquecimento"
+    "aquecimento",
+    "estacas"
    ],
    "avisos": [
-    "Filtro, casa de máquinas, luz e aquecimento não têm referência oficial: peça orçamento ao fornecedor."
+    "Filtro, casa de máquinas, luz e aquecimento não têm composição oficial. Em 3 licitações reais o filtro de areia custou de R$ 2,1 a 2,8 mil e o aquecimento de R$ 18 a 58 mil: peça orçamento ao fornecedor.",
+    "Piscina elevada ou em terreno fraco pode precisar de estacas: peça projeto ao engenheiro."
    ]
   },
   {
@@ -2229,9 +2284,9 @@
    "administracaoLocal": false,
    "mercado": "servico-pequeno",
    "incerteza": {
-    "abaixo": 0.08,
-    "acima": 0.15,
-    "explica": "Tanque, filtro e sumidouro escolhidos pelo número de pessoas que a própria composição oficial informa."
+    "abaixo": 0.27,
+    "acima": 0.19,
+    "explica": "Conferido em 6 licitações reais de fossa e sumidouro (PE, PI, MG, PR, SC) levadas a 11/2026 pelo IBGE (dados/obras-reais-fossa.json): o real ficou entre 0,73 e 1,19 vez a conta (mediana 1,04). A de alvenaria usa o fator medido nessas mesmas obras."
    },
    "entradas": [
     {
@@ -2329,7 +2384,7 @@
       },
       {
        "id": "alvenaria",
-       "texto": "De bloco de concreto",
+       "texto": "De bloco (alvenaria)",
        "efeitos": [
         {
          "tipo": "fossa",
@@ -2361,7 +2416,15 @@
       }
      ]
     }
-   ]
+   ],
+   "medido": {
+    "fonte": "dados/obras-reais-fossa.json",
+    "alvenaria": {
+     "fator": 0.55,
+     "n": 3,
+     "explica": "Em 3 licitações reais de fossa e sumidouro de alvenaria (PE, MG), o conjunto saiu a cerca de 0,5 da composição oficial de bloco de concreto, no mesmo preço do pré-moldado."
+    }
+   }
   }
  ],
  "mercados": {

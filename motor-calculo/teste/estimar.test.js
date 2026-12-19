@@ -215,3 +215,35 @@ test('telhado: as licitações reais na conta caem dentro da faixa medida em vol
   assert.equal(dentro.length, b.conferencia.n);
   for (const o of dentro) assert.ok(o.razao >= med * (1 - inc.abaixo) - 0.005 && o.razao <= med * (1 + inc.acima) + 0.005, o.municipio);
 });
+
+test('piscina e fossa: todas as licitações reais (até as fora da conta) caem na faixa do motor', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const op of ['piscina', 'fossa']) {
+    const b = JSON.parse(readFileSync(new URL(`../dados/obras-reais-${op}.json`, import.meta.url), 'utf8'));
+    const inc = dados.opcoes.opcoes.find((o) => o.id === op).incerteza;
+    const com = b.obras.filter((o) => o.razao != null && !o.fora);
+    assert.ok(com.length >= 5, op);
+    for (const o of com) assert.ok(o.razao >= 1 - inc.abaixo - 0.005 && o.razao <= 1 + inc.acima + 0.005, `${op} ${o.municipio} ${o.razao}`);
+  }
+});
+
+test('piscina: pastilha, uma impermeabilização só, bomba de 1 CV acima de 30 m² e concreto armado sem bloco', () => {
+  const p = (c, l, r = {}) => e.estimar({ opcao: 'piscina', uf: 'GO', entradas: { comprimento: c, largura: l }, respostas: r }).linhas.map((x) => x.cod);
+  const pequena = p(6, 3);
+  assert.ok(pequena.includes('104617') && pequena.includes('98555') && pequena.includes('102111'));
+  assert.ok(!pequena.includes('87273') && !pequena.includes('98546') && !pequena.includes('98562') && !pequena.includes('102113'));
+  const grande = p(8, 4);
+  assert.ok(grande.includes('102113') && !grande.includes('102111'));
+  const concreto = p(8, 4, { estrutura: 'concreto' });
+  assert.ok(!concreto.includes('89282') && concreto.includes('92415'));
+});
+
+test('fossa: acima do maior sumidouro usa um só (não multiplica) e a de alvenaria leva o fator medido', () => {
+  const r = e.estimar({ opcao: 'fossa', uf: 'SC', entradas: { pessoas: 13 } });
+  const sum = r.linhas.filter((l) => l.cod === '98065');
+  assert.equal(sum.length, 1);
+  assert.equal(sum[0].qtd, 1);
+  assert.ok(r.avisos.some((a) => a.includes('maior sumidouro')));
+  const a = e.estimar({ opcao: 'fossa', uf: 'MG', entradas: { pessoas: 5 }, respostas: { material: 'alvenaria' } });
+  assert.ok(a.linhas.find((l) => l.cod === '98082').fonte.includes('× 0.55'));
+});

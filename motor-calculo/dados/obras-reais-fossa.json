@@ -1,0 +1,1524 @@
+{
+ "versao": "2026-12-19",
+ "explica": "Licitações reais de fossa (PNCP, 2024-2026). razao = serviço real (com BDI) levado a 11/2026 pelo IBGE ÷ conta do motor (SINAPI 11/2026, mesma UF) com o mesmo BDI. Rodado depois das correções de 19/12/2026. Cada número tem o link do edital, o arquivo e o trecho em \"arquivo\".",
+ "conferencia": {
+  "n": 4,
+  "nFora": 2,
+  "mediana": 1.041,
+  "q1": 1.0265,
+  "q3": 1.0557,
+  "min": 1.004,
+  "max": 1.079,
+  "fora": {
+   "Domingos Mourão": "razão 0.734 abaixo de 0.9219 (Q1 − 1,5×IQR)",
+   "Porto Amazonas": "razão 1.192 acima de 1.161 (Q3 + 1,5×IQR)"
+  },
+  "razoesTodas": {
+   "Bom Jardim": 1.048,
+   "Domingos Mourão": 0.734,
+   "Fruta de Leite": 1.004,
+   "Coração de Jesus": 1.034,
+   "Porto Amazonas": 1.192,
+   "Canoinhas": 1.079
+  },
+  "incerteza": {
+   "abaixo": 0.27,
+   "acima": 0.19
+  }
+ },
+ "obras": [
+  {
+   "id": "10293074000117-1-000028_2026",
+   "municipio": "Bom Jardim",
+   "uf": "PE",
+   "pncp": "https://pncp.gov.br/app/editais/10293074000117/2026/28",
+   "arquivo": {
+    "titulo": "EDITAL_E_PROJETO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/10293074000117/compras/2026/28/arquivos/1",
+    "dentro": "rar: ORÇAMENTO ANALÍTICO 969709 E CURVA.xlsx e PO_E_CFF_MSD_FUNASA_969709-2024.xlsx; memorial N = 2Q+2"
+   },
+   "publicadoEm": "2026-03-09",
+   "mesSinapi": "SINAPI-PE 03/2025",
+   "objeto": "IMPLANTAÇÃO DE MELHORIAS SANITÁRIAS DOMICILIARES – MSD, PARA ATENDER COMUNIDADES DA ZONA RURAL DO MUNICÍPIO DE BOM JARDIM – PE, NOS SÍTIOS ALTOS, BARRA NOVA, CAMPESTRE, COVOCOS, FEIJÃO, FEIJÃO I, FEIJÃO II, RIBEIRO SECO, LAGOA DO ONÇA, JUREMA, MONTE ALEGRE E TORTO, CONFORME CONVÊNIO FUNASA Nº 02687/2024 - CONVÊNIO SICONV Nº 969709/2024.",
+   "medida": {
+    "conjuntos": 33,
+    "contribuintes": {
+     "4": 24,
+     "6": 5,
+     "8": 3,
+     "10": 1
+    }
+   },
+   "medidaComo": "33 melhorias sanitárias, 4 tipos (N contribuintes)",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "pessoas": 4
+     },
+     "respostas": {
+      "material": "alvenaria",
+      "filtro": "nao"
+     },
+     "vezes": 24,
+     "linhasMotor": [
+      {
+       "cod": "98082",
+       "qtd": 1,
+       "reais": 4040.37
+      },
+      {
+       "cod": "98094",
+       "qtd": 1,
+       "reais": 2929.74
+      }
+     ]
+    },
+    {
+     "entradas": {
+      "pessoas": 6
+     },
+     "respostas": {
+      "material": "alvenaria",
+      "filtro": "nao"
+     },
+     "vezes": 5,
+     "linhasMotor": [
+      {
+       "cod": "98083",
+       "qtd": 1,
+       "reais": 5326.17
+      },
+      {
+       "cod": "98099",
+       "qtd": 1,
+       "reais": 4985.89
+      }
+     ]
+    },
+    {
+     "entradas": {
+      "pessoas": 8
+     },
+     "respostas": {
+      "material": "alvenaria",
+      "filtro": "nao"
+     },
+     "vezes": 3,
+     "linhasMotor": [
+      {
+       "cod": "98083",
+       "qtd": 1,
+       "reais": 5326.17
+      },
+      {
+       "cod": "98099",
+       "qtd": 1,
+       "reais": 4985.89
+      }
+     ]
+    },
+    {
+     "entradas": {
+      "pessoas": 10
+     },
+     "respostas": {
+      "material": "alvenaria",
+      "filtro": "nao"
+     },
+     "vezes": 1,
+     "linhasMotor": [
+      {
+       "cod": "98083",
+       "qtd": 1,
+       "reais": 5326.17
+      },
+      {
+       "cod": "98099",
+       "qtd": 1,
+       "reais": 4985.89
+      }
+     ]
+    }
+   ],
+   "bdiPct": 23.54,
+   "bdiSuposto": false,
+   "valorEstimado": 703570.02,
+   "valorHomologado": 703570.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 166133.43,
+   "valorDoServicoComo": "soma de (fossa + sumidouro) com BDI por tipo x unidades",
+   "razao": 1.048,
+   "linhas": [
+    {
+     "cod": null,
+     "desc": "tanque séptico alvenaria bloco cerâmico 19 cm, laje pré-moldada 0,9x1,8x1,2 (1,94 m3) tipo 1-1",
+     "un": "un",
+     "qtd": 33,
+     "porConjunto": 1,
+     "reaisComBdi": 2692.49
+    },
+    {
+     "cod": null,
+     "desc": "sumidouro 2x1x1,2 m tipo 1-1",
+     "un": "un",
+     "qtd": 33,
+     "porConjunto": 1,
+     "reaisComBdi": 2103.91
+    }
+   ],
+   "fora": null,
+   "notas": "sem filtro; material real alvenaria cerâmica (motor: bloco de concreto)",
+   "razaoAntesDaCorrecao": 0.517,
+   "mesBase": "2025-03",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1149,
+   "motorNovo": {
+    "op": "fossa",
+    "direto": 143050,
+    "usadas": [
+     {
+      "entradas": {
+       "pessoas": 4,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "alvenaria",
+       "filtro": "nao"
+      },
+      "vezes": 24,
+      "direto": 3834
+     },
+     {
+      "entradas": {
+       "pessoas": 6,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "alvenaria",
+       "filtro": "nao"
+      },
+      "vezes": 5,
+      "direto": 5672
+     },
+     {
+      "entradas": {
+       "pessoas": 8,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "alvenaria",
+       "filtro": "nao"
+      },
+      "vezes": 3,
+      "direto": 5672
+     },
+     {
+      "entradas": {
+       "pessoas": 10,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "alvenaria",
+       "filtro": "nao"
+      },
+      "vezes": 1,
+      "direto": 5672
+     }
+    ]
+   }
+  },
+  {
+   "id": "06553911000122-1-000026_2025",
+   "municipio": "Domingos Mourão",
+   "uf": "PI",
+   "pncp": "https://pncp.gov.br/app/editais/06553911000122/2025/26",
+   "arquivo": {
+    "titulo": "PROJETO COMPLETO MSD DOMINGOS MOURAO ZONA URBANA CV N 969673-2024.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/06553911000122/compras/2025/26/arquivos/2",
+    "dentro": "planilha orçamentária do projeto (PDF)"
+   },
+   "publicadoEm": "2025-09-11",
+   "mesSinapi": "SINAPI-PI 12/2024 + ORSE",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA PARA IMPLANTAÇÃO DE 65 MELHORIAS SANITÁRIAS DOMICILIARES NA ZONA URBANA NO MUNICÍPIO DE DOMINGOS MOURÃO – PI DE ACORDO COM O CONVÊNIO SICONV Nº 969673/2024",
+   "medida": {
+    "conjuntos": 65,
+    "contribuintes": 5
+   },
+   "medidaComo": "65 melhorias sanitárias; pessoas supostas 5 (padrão Funasa)",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "pessoas": 5
+     },
+     "respostas": {
+      "material": "premoldado",
+      "filtro": "nao"
+     },
+     "vezes": 65,
+     "linhasMotor": [
+      {
+       "cod": "98052",
+       "qtd": 1,
+       "reais": 2255.0
+      },
+      {
+       "cod": "98062",
+       "qtd": 1,
+       "reais": 3383.62
+      }
+     ]
+    }
+   ],
+   "bdiPct": 25.91,
+   "bdiSuposto": false,
+   "valorEstimado": 1500000.0,
+   "valorHomologado": 1390444.95,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 305240.0,
+   "valorDoServicoComo": "(tanque 2.184,56 + sumidouro 2.511,44) com BDI x 65",
+   "razao": 0.734,
+   "linhas": [
+    {
+     "cod": null,
+     "desc": "tanque séptico 5 anéis Ø1,10 x 0,30 m",
+     "un": "un",
+     "qtd": 65,
+     "porConjunto": 1,
+     "reaisSemBdi": 1735.02
+    },
+    {
+     "cod": null,
+     "desc": "sumidouro Ø1,10, 5 anéis",
+     "un": "un",
+     "qtd": 65,
+     "porConjunto": 1,
+     "reaisSemBdi": 1994.63
+    }
+   ],
+   "fora": null,
+   "notas": "pré-moldado, sem filtro",
+   "razaoAntesDaCorrecao": 0.661,
+   "mesBase": "2024-12",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1091,
+   "motorNovo": {
+    "op": "fossa",
+    "direto": 366510,
+    "usadas": [
+     {
+      "entradas": {
+       "pessoas": 5,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "premoldado",
+       "filtro": "nao"
+      },
+      "vezes": 65,
+      "direto": 5639
+     }
+    ]
+   },
+   "foraDaConferencia": "razão 0.734 abaixo de 0.9219 (Q1 − 1,5×IQR): anéis pré-moldados de Ø1,10 m, menores e mais baratos que o tanque oficial 98052"
+  },
+  {
+   "id": "01612483000148-1-000048_2025",
+   "municipio": "Fruta de Leite",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/01612483000148/2025/48",
+   "arquivo": {
+    "titulo": "PLANILHA_UNIFICADA.xlsx",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01612483000148/compras/2025/48/arquivos/3",
+    "dentro": "aba \"OK 21 MÓDULOS\""
+   },
+   "publicadoEm": "2025-08-22",
+   "mesSinapi": "SINAPI-MG 01/2025 desonerado + SETOP 10/2024",
+   "objeto": "CONTRATACAO DE EMPRESA ESPECIALIZADA PARA IMPLANTACAO DE MELHORIAS SANITARIAS DOMICILIARES EM AREAS RURAIS DO MUNICIPIO DE FRUTA DE LEITE-MG, CONFORME CONVENIO 969741FUNASA E PROJETO EM ANEXO",
+   "medida": {
+    "conjuntos": 21,
+    "contribuintes": 5
+   },
+   "medidaComo": "21 módulos sanitários; pessoas supostas 5",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "pessoas": 5
+     },
+     "respostas": {
+      "material": "alvenaria",
+      "filtro": "nao"
+     },
+     "vezes": 21,
+     "linhasMotor": [
+      {
+       "cod": "98082",
+       "qtd": 1,
+       "reais": 4161.28
+      },
+      {
+       "cod": "98094",
+       "qtd": 1,
+       "reais": 3040.15
+      }
+     ]
+    }
+   ],
+   "bdiPct": 22.1,
+   "bdiSuposto": false,
+   "valorEstimado": 403321.65,
+   "valorHomologado": null,
+   "situacao": "Revogada",
+   "valorDoServico": 93431.31,
+   "valorDoServicoComo": "tanque 55.054,44 + sumidouro 38.376,87 (com BDI)",
+   "razao": 1.004,
+   "linhas": [
+    {
+     "cod": null,
+     "desc": "tanque alvenaria bloco cerâmico (escavação 4,07 m3/un)",
+     "un": "un",
+     "qtd": 21,
+     "porConjunto": 1
+    },
+    {
+     "cod": null,
+     "desc": "sumidouro (escavação 5,88 m3/un)",
+     "un": "un",
+     "qtd": 21,
+     "porConjunto": 1
+    },
+    {
+     "cod": null,
+     "desc": "caixa de gordura PVC (fora da comparação)",
+     "un": "un",
+     "qtd": 42,
+     "porConjunto": 2
+    }
+   ],
+   "fora": null,
+   "notas": "sem filtro",
+   "razaoAntesDaCorrecao": 0.506,
+   "mesBase": "2025-01",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0915,
+   "motorNovo": {
+    "op": "fossa",
+    "direto": 83176,
+    "usadas": [
+     {
+      "entradas": {
+       "pessoas": 5,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "alvenaria",
+       "filtro": "nao"
+      },
+      "vezes": 21,
+      "direto": 3961
+     }
+    ]
+   }
+  },
+  {
+   "id": "22680672000128-1-000015_2024",
+   "municipio": "Coração de Jesus",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/22680672000128/2024/15",
+   "arquivo": {
+    "titulo": "3026a221-45d4-4e48-8398-15cf011592b2.xls",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/22680672000128/compras/2024/15/arquivos/14",
+    "dentro": "aba \"Banh. fossas\""
+   },
+   "publicadoEm": "2024-06-24",
+   "mesSinapi": "SINAPI-MG 12/2023 + SETOP 08/2023",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM OBRA E ENGENHARIA PARA A IMPLANTAÇÃO DE MELHORIAS SANITÁRIAS  DOMICILIARES NO  MUNICÍPIO DE CORAÇÃO DE JESUS.",
+   "medida": {
+    "conjuntos": 9,
+    "contribuintes": 5
+   },
+   "medidaComo": "9 conjuntos com filtro; pessoas supostas 5",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "pessoas": 5
+     },
+     "respostas": {
+      "material": "alvenaria",
+      "filtro": "sim"
+     },
+     "vezes": 9,
+     "linhasMotor": [
+      {
+       "cod": "98082",
+       "qtd": 1,
+       "reais": 4161.28
+      },
+      {
+       "cod": "98088",
+       "qtd": 1,
+       "reais": 3610.07
+      },
+      {
+       "cod": "98094",
+       "qtd": 1,
+       "reais": 3040.15
+      }
+     ]
+    }
+   ],
+   "bdiPct": 28.82,
+   "bdiSuposto": false,
+   "valorEstimado": 219815.58,
+   "valorHomologado": 213000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 61505.82,
+   "valorDoServicoComo": "(tanque 2.164,03 + filtro 2.792,15 + sumidouro 1.877,80) com BDI x 9",
+   "razao": 1.034,
+   "linhas": [
+    {
+     "cod": null,
+     "desc": "tanque alvenaria 9 cm (escavação 5 m3)",
+     "un": "un",
+     "qtd": 9,
+     "porConjunto": 1,
+     "reaisSemBdi": 1679.89
+    },
+    {
+     "cod": null,
+     "desc": "filtro anaeróbio alvenaria",
+     "un": "un",
+     "qtd": 9,
+     "porConjunto": 1,
+     "reaisSemBdi": 2167.48
+    },
+    {
+     "cod": null,
+     "desc": "sumidouro alvenaria",
+     "un": "un",
+     "qtd": 9,
+     "porConjunto": 1,
+     "reaisSemBdi": 1457.7
+    }
+   ],
+   "fora": null,
+   "notas": "com filtro",
+   "razaoAntesDaCorrecao": 0.491,
+   "mesBase": "2023-12",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1593,
+   "motorNovo": {
+    "op": "fossa",
+    "direto": 53517,
+    "usadas": [
+     {
+      "entradas": {
+       "pessoas": 5,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "alvenaria",
+       "filtro": "sim"
+      },
+      "vezes": 9,
+      "direto": 5946
+     }
+    ]
+   }
+  },
+  {
+   "id": "76179837000101-1-000096_2025",
+   "municipio": "Porto Amazonas",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/76179837000101/2025/96",
+   "arquivo": {
+    "titulo": "ANEXO_X_DO_EDITAL_DE_CONCORRNCIA_N0102025_PLANILHA_ORAMENTRIA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/76179837000101/compras/2025/96/arquivos/5",
+    "dentro": "planilha orçamentária (Anexo X)"
+   },
+   "publicadoEm": "2025-12-08",
+   "mesSinapi": "cotação de mercado (sem SINAPI no item)",
+   "objeto": "Contratação de empresa especializada para o fornecimento de material e execução de sistema individual de tratamento de esgoto sanitário, dimensionado para residência com 5 (cinco) pessoas, incluindo instalação de caixa de gordura, fossa séptica, filtro anaeróbio e sumidouro, todos subterrâneos, com fornecimento de materiais (anéis de concreto, tubos, britas, conexões) e mão de obra qualificada, conforme os itens, quantidades, condições e especificações descritos nos anexos do edital.",
+   "medida": {
+    "conjuntos": 12,
+    "contribuintes": 5
+   },
+   "medidaComo": "12 sistemas para 5 habitantes, manilhas Ø1,20 m",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "pessoas": 5
+     },
+     "respostas": {
+      "material": "premoldado",
+      "filtro": "sim"
+     },
+     "vezes": 12,
+     "linhasMotor": [
+      {
+       "cod": "98052",
+       "qtd": 1,
+       "reais": 2057.1
+      },
+      {
+       "cod": "98058",
+       "qtd": 1,
+       "reais": 1802.49
+      },
+      {
+       "cod": "98062",
+       "qtd": 1,
+       "reais": 2992.75
+      }
+     ]
+    }
+   ],
+   "bdiPct": 0,
+   "bdiSuposto": false,
+   "valorEstimado": 111060.0,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 91566.67,
+   "valorDoServicoComo": "fossa + filtro (com brita) + sumidouro, preço de cotação sem BDI no item; BDI tomado como 0",
+   "razao": 1.192,
+   "linhas": [
+    {
+     "cod": null,
+     "desc": "fossa manilha Ø1,20",
+     "un": "un",
+     "qtd": 12,
+     "porConjunto": 1
+    },
+    {
+     "cod": null,
+     "desc": "filtro anaeróbio manilha Ø1,20 + brita",
+     "un": "un",
+     "qtd": 12,
+     "porConjunto": 1
+    },
+    {
+     "cod": null,
+     "desc": "sumidouro manilha Ø1,20",
+     "un": "un",
+     "qtd": 12,
+     "porConjunto": 1
+    }
+   ],
+   "fora": null,
+   "notas": "valor por conjunto 7.630,56; planilha sem BDI aparente",
+   "razaoAntesDaCorrecao": 1.114,
+   "mesBase": "2025-09",
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "fatorIbge": 1.0704,
+   "motorNovo": {
+    "op": "fossa",
+    "direto": 82228,
+    "usadas": [
+     {
+      "entradas": {
+       "pessoas": 5,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "premoldado",
+       "filtro": "sim"
+      },
+      "vezes": 12,
+      "direto": 6852
+     }
+    ]
+   },
+   "foraDaConferencia": "razão 1.192 acima de 1.161 (Q3 + 1,5×IQR): preço de cotação de mercado, sem BDI e sem composição oficial"
+  },
+  {
+   "id": "83102384000180-1-000292_2024",
+   "municipio": "Canoinhas",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/83102384000180/2024/292",
+   "arquivo": {
+    "titulo": "edital_307_2024_115_documento.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/83102384000180/compras/2024/292/arquivos/1",
+    "dentro": "edital (TR) + API PNCP /itens (valorUnitarioEstimado), gravado em itens.json"
+   },
+   "publicadoEm": "2024-08-12",
+   "mesSinapi": "não informado (textos = composições SINAPI)",
+   "objeto": "REGISTRO DE PREÇO PARA FORNECIMENTO E INSTALAÇÃO DE FORMA PARCELADA DE TANQUE SÉPTICO, FILTRO ANAERÓBIO, SUMIDOURO E CAIXA DE GORDURA, DESTINADOS AS DIVERSAS SECRETARIAS, FUNDOS E FUNDAÇÕES MUNICIPAIS, CORPO DE BOMBEIROS, POLÍCIA MILITAR E CIVIL.",
+   "medida": {
+    "conjuntos": 90,
+    "contribuintes": {
+     "5": 60,
+     "13": 30
+    }
+   },
+   "medidaComo": "registro de preços: 60 conjuntos de 5 e 30 de 13 contribuintes",
+   "respostasMotor": [
+    {
+     "entradas": {
+      "pessoas": 5
+     },
+     "respostas": {
+      "material": "premoldado",
+      "filtro": "sim"
+     },
+     "vezes": 60,
+     "linhasMotor": [
+      {
+       "cod": "98052",
+       "qtd": 1,
+       "reais": 2050.76
+      },
+      {
+       "cod": "98058",
+       "qtd": 1,
+       "reais": 1839.67
+      },
+      {
+       "cod": "98062",
+       "qtd": 1,
+       "reais": 3006.2
+      }
+     ]
+    },
+    {
+     "entradas": {
+      "pessoas": 13
+     },
+     "respostas": {
+      "material": "premoldado",
+      "filtro": "sim"
+     },
+     "vezes": 30,
+     "linhasMotor": [
+      {
+       "cod": "98053",
+       "qtd": 1,
+       "reais": 2818.19
+      },
+      {
+       "cod": "98059",
+       "qtd": 1,
+       "reais": 3899.91
+      },
+      {
+       "cod": "98065",
+       "qtd": 2,
+       "reais": 14630.22
+      }
+     ]
+    }
+   ],
+   "bdiPct": 24.73,
+   "bdiSuposto": true,
+   "valorEstimado": 1205722.6,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 984365.4,
+   "valorDoServicoComo": "preços máximos dos itens 1-6 x quantidades (BDI não informado; suposto = mediana das outras obras)",
+   "razao": 1.079,
+   "linhas": [
+    {
+     "cod": "98052",
+     "un": "un",
+     "qtd": 60,
+     "porConjunto": 1,
+     "reais": 2621.63
+    },
+    {
+     "cod": "98053",
+     "un": "un",
+     "qtd": 30,
+     "porConjunto": 1,
+     "reais": 3609.91
+    },
+    {
+     "cod": "98058",
+     "un": "un",
+     "qtd": 60,
+     "porConjunto": 1,
+     "reais": 2242.37
+    },
+    {
+     "cod": "98059",
+     "un": "un",
+     "qtd": 30,
+     "porConjunto": 1,
+     "reais": 4835.03
+    },
+    {
+     "cod": "98062",
+     "un": "un",
+     "qtd": 60,
+     "porConjunto": 1,
+     "reais": 3883.77
+    },
+    {
+     "cod": "98064",
+     "un": "un",
+     "qtd": 30,
+     "porConjunto": 1,
+     "reais": 6871.7
+    }
+   ],
+   "fora": null,
+   "notas": "para 13 contribuintes o edital usa 1 sumidouro 98064 (10 contrib.); o motor põe 2 x 98065",
+   "razaoAntesDaCorrecao": 0.749,
+   "mesBase": "2024-05",
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "fatorIbge": 1.1409,
+   "motorNovo": {
+    "op": "fossa",
+    "direto": 834794,
+    "usadas": [
+     {
+      "entradas": {
+       "pessoas": 5,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "premoldado",
+       "filtro": "sim"
+      },
+      "vezes": 60,
+      "direto": 6897
+     },
+     {
+      "entradas": {
+       "pessoas": 13,
+       "distancia": 1
+      },
+      "respostas": {
+       "material": "premoldado",
+       "filtro": "sim"
+      },
+      "vezes": 30,
+      "direto": 14033
+     }
+    ]
+   }
+  },
+  {
+   "id": "87612883000179-1-000004_2026",
+   "municipio": "Vicente Dutra",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87612883000179/2026/4",
+   "arquivo": {
+    "titulo": "TA2771202654.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87612883000179/compras/2026/4/arquivos/2",
+    "dentro": null
+   },
+   "publicadoEm": "2026-01-26",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para execução de serviços de engenharia, consistentes na implantação/construção de Módulos Sanitários Domiciliares, destinados ao atendimento de famílias residentes no Município de Vicente Dutra/RS que não dispõem de instalações sanitárias adequadas, contemplando a execução de unidade sanitária individual e sistema de tratamento e disposição final de esgoto sanitário, conforme Convênio TRANSFEREGOV.BR Nº 989695/2025 - FUNASA",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 759877.23,
+   "valorHomologado": 759843.05,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "só preço adjudicado (Termo de Adjudicação), sem planilha estimada; BDI e mês SINAPI desconhecidos. Ref.: tanque 2.888,21 + sumidouro 1.682,70 por unidade (34 un)",
+   "notas": null
+  },
+  {
+   "id": "01612527000130-1-000090_2024",
+   "municipio": "Barra Bonita",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/01612527000130/2024/90",
+   "arquivo": {
+    "titulo": "edital_108_2024_550_documento.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01612527000130/compras/2024/90/arquivos/1",
+    "dentro": null
+   },
+   "publicadoEm": "2024-06-24",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO DE SISTEMA INDIVIDUAL DE TRATAMENTO DE ESGOTO SANITÁRIO, COMPOSTO POR TANQUE SÉPTICO, FILTRO ANAERÓBIO, SUMIDOURO, CAIXA DE GORDURA E INSPEÇÃO, DE ACORDO COM PROJETOS FORNECIDOS PELA MUNICIPALIDADE.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 408404.2,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "registro de preço por peça, sem conjunto definido; preços ≈ SINAPI-SC 11/2026 x 1,00-1,05 (ex.: 98052 2.148,37; 98062 5 contrib. 3.182,44)",
+   "notas": null
+  },
+  {
+   "id": "75132860000188-1-000064_2024",
+   "municipio": "Alvorada do Sul",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75132860000188/2024/64",
+   "arquivo": {
+    "titulo": "Contratação de pessoa jurídica para prestação de serviço de implantação de fossa",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/75132860000188/compras/2024/64/arquivos/1",
+    "dentro": null
+   },
+   "publicadoEm": "2024-06-03",
+   "mesSinapi": null,
+   "objeto": "Contratacao de pessoa juridica para prestacao de servico de implantacao de fossa septica e sumidouro que ira atender a Prefeitura Municipal e Autarquia Municipal de Educacao e os demais centros regidos pelo municipio.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 21190.54,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "registro de preço por peça (tanque PEAD 1.100 L 3.011,18; sumidouro 98094 3.927,11 = 1,21 x SINAPI-PR 11/2026)",
+   "notas": null
+  },
+  {
+   "id": "12342968000185-1-000002_2025",
+   "municipio": "Lagoa da Confusão",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/12342968000185/2025/2",
+   "arquivo": {
+    "titulo": "135276_editais_1746735830.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/12342968000185/compras/2025/2/arquivos/1",
+    "dentro": null
+   },
+   "publicadoEm": "2025-05-08",
+   "mesSinapi": null,
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA PARA A EXECUÇÃO DE SERVIÇOS DE IMPLANTAÇÃO DE MELHORIAS SANITÁRIAS (CONSTRUÇÃO DE MÓDULOS SANITÁRIOS) NO MUNICIPIO DE LAGOA DA CONFUSÃO -TO",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 0.0,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "data-base SINAPI 04/2021 e valor estimado 0 no PNCP",
+   "notas": null
+  },
+  {
+   "id": "01612888000186-1-000069_2024",
+   "municipio": "Bela Vista do Toldo",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/01612888000186/2024/69",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-10-29",
+   "mesSinapi": null,
+   "objeto": "2º PUBLICAÇÃO - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NA CONSTRUÇÃO DE FOSSA SÉPTICA E FILTRO ANAERÓBIO PARA A ESCOLA MUNICIPAL TEREZINHA CORRÊA AGOSTINHO E NÚCLEO ESCOLAR MUNICIPAL JOÃO PEDRO ALBERTI.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 191470.15,
+   "valorHomologado": 149000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "escola (> 30 contribuintes)",
+   "notas": null
+  },
+  {
+   "id": "01988914000175-1-000004_2026",
+   "municipio": "Coronel Sapucaia",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/01988914000175/2026/4",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-02-04",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para execução de obras para \"implantação de melhorias sanitárias domiciliares no município de Coronel Sapucaia/MS\", conforme objeto do convênio TRANSFEREGOV.BR Nº 969671/2024, para implementar melhorias sanitárias domiciliares em imóveis em situação de vulnerabilidade social sem instalações apropriadas de saneamento básico, em atendimento à solicitação da Secretaria Municipal de Infraestrutura do Município de Coronel Sapucaia (MS), conforme especificações detalhadas no Memorial Descritivo, Planilha Orçamentária, Cronograma Físico-Financeiro, Projeto de Engenharia e demais anexos que fazem parte do Edital.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 1533212.35,
+   "valorHomologado": 1499967.26,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "02204196000161-1-000750_2024",
+   "municipio": "Itumbiara",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/02204196000161/2024/750",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-12-05",
+   "mesSinapi": null,
+   "objeto": "CONSTRUÇÃO DE SISTEMA DE ESGOTAMENTO SANITÁRIO, CONTEMPLANDO TANQUE SÉPTICO, FILTRO ANAERÓBIO E SUMIDOURO",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 112538.57,
+   "valorHomologado": 90000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "planilha em imagem (ilegível)",
+   "notas": null
+  },
+  {
+   "id": "04628608000116-1-000016_2025",
+   "municipio": "Tonantins",
+   "uf": "AM",
+   "pncp": "https://pncp.gov.br/app/editais/04628608000116/2025/16",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-07-25",
+   "mesSinapi": null,
+   "objeto": "Execução de melhorias sanitárias domiciliares para prevenção e controle de doenças e agravos em localidades urbanas no Município de Tonantins/AM – Transferegov – Contrato de Repasse nº 950578/2023/MCIDADES/Caixa.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 390000.0,
+   "valorHomologado": 384175.84,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "05149158000141-1-000016_2025",
+   "municipio": "Peixe-Boi",
+   "uf": "PA",
+   "pncp": "https://pncp.gov.br/app/editais/05149158000141/2025/16",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-07-30",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada na implantação de melhorias sanitárias domiciliares (msd) no município de peixe-boi/pa",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 1520525.15,
+   "valorHomologado": 1479800.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "06748297000154-1-000022_2024",
+   "municipio": "Arneiroz",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/06748297000154/2024/22",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-12-31",
+   "mesSinapi": null,
+   "objeto": "CONSTRUÇÃO DE MELHORIAS SANITARIAS DOMICILIARES NO MUNICIPIO DE ARNEIROZ - CE",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 1999579.53,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "07954480000179-1-006762_2026",
+   "municipio": "Juazeiro do Norte",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07954480000179/2026/6762",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-03-26",
+   "mesSinapi": null,
+   "objeto": "SERVICOS ESPECIALIZADOS DE ENGENHARIA - CONSTRUCAO DE FOSSA SEPTICA COM SUMIDOURO E FILTRO ANAERÓBICO EM FAVOR DA EEMTI TIRADENTES",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 84062.55,
+   "valorHomologado": 84060.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "fossa de escola (contribuintes > 30, limite do motor)",
+   "notas": null
+  },
+  {
+   "id": "07954480000179-1-012500_2025",
+   "municipio": "Santana do Cariri",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07954480000179/2025/12500",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-08-07",
+   "mesSinapi": null,
+   "objeto": "CONSTRUÇÃO DE FOSSA, SUMIDOURO E FILTRO ANAERÓBICO.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 64699.28,
+   "valorHomologado": 48524.46,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "fossa de escola (> 30 contribuintes)",
+   "notas": null
+  },
+  {
+   "id": "07954480000179-1-021674_2025",
+   "municipio": "Caridade",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07954480000179/2025/21674",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-10-13",
+   "mesSinapi": null,
+   "objeto": "CONSTRUÇÃO DE TANQUE SÉPTICO, FILTRO E SUMIDOURO DA EEMTI CASEMIRO BEZERRA DE ARAÚJO.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 51850.56,
+   "valorHomologado": 37800.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "fossa de escola (> 30 contribuintes)",
+   "notas": null
+  },
+  {
+   "id": "08924078000104-1-000021_2026",
+   "municipio": "Uiraúna",
+   "uf": "PB",
+   "pncp": "https://pncp.gov.br/app/editais/08924078000104/2026/21",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-02-10",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa para execução de obra de engenharia destinada à implantação de melhorias sanitárias domiciliares no Município de Uiraúna/PB, conforme projetos e especificações técnicas, em atendimento à Proposta nº 027816/2024, celebrada junto à Fundação Nacional de Saúde - FUNASA",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 1499935.31,
+   "valorHomologado": 1170550.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "11358165000156-1-000074_2025",
+   "municipio": "Custódia",
+   "uf": "PE",
+   "pncp": "https://pncp.gov.br/app/editais/11358165000156/2025/74",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-12-01",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa especializada para construção de uma fossa séptica para a Unidade Mista Elizabeth Barboza, do Município de Custódia/PE",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 115785.08,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "12225546000120-1-000008_2025",
+   "municipio": "Piranhas",
+   "uf": "AL",
+   "pncp": "https://pncp.gov.br/app/editais/12225546000120/2025/8",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-03-14",
+   "mesSinapi": null,
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA CONSTRUÇÃO DE\nMELHORIAS SANITÁRIAS DOMICILIARES NO MUNICÍPIO DE PIRANHAS/AL,\nREFERENTE AO CONVÊNIO 950563/2023",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 4628222.34,
+   "valorHomologado": 3471166.75,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "13795380000140-1-000004_2024",
+   "municipio": "Mundo Novo",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13795380000140/2024/4",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-07-09",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa de engenharia para execução do serviço de IMPLANTAÇÃO DE MELHORIAS SANITÁRIAS DOMICILIARES NO MUNICÍPIO DE MUNDO NOVO, conforme convênio firmado com o MINISTERIO DA SAÚDE, através da FUNASA, número 937735/2022.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 0.0,
+   "valorHomologado": 982036.04,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "planilha sem preços",
+   "notas": null
+  },
+  {
+   "id": "36388445000138-1-000005_2026",
+   "municipio": "Santa Maria de Jetibá",
+   "uf": "ES",
+   "pncp": "https://pncp.gov.br/app/editais/36388445000138/2026/5",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-01-21",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - OBRA: Implantação de melhorias Sanitárias Domiciliares em Santa Luzia e São Luis",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 649965.53,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "biodigestor (outro objeto)",
+   "notas": null
+  },
+  {
+   "id": "46634085000160-1-000027_2026",
+   "municipio": "Iperó",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46634085000160/2026/27",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2026-03-12",
+   "mesSinapi": null,
+   "objeto": "CONSTRUÇÃO DE FOSSA SÉPTICA NO COMPLEXO ELISA",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 44223.3,
+   "valorHomologado": 35379.19,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "75424507000171-1-000046_2025",
+   "municipio": "Uraí",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75424507000171/2025/46",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-10-07",
+   "mesSinapi": null,
+   "objeto": "Contratacao de empresa especializada para construcao de tanque septico composto por fossa filtro e sumidouro.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 83497.35,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "75666131000101-1-000052_2025",
+   "municipio": "Barracão",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75666131000101/2025/52",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-09-29",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA PRESTAÇÃO DE SERVIÇOS CONSTRUÇÃO DE\r\nFOSSA SÉPTICA COM SUMIDOURO CONFORME CRONOGRAMA, NA ESCOLA JUDITH\r\nGUARIENTE, LOCALIZADA NA AVENIDA PARANÁ – CENTRO, NAS QUANTIDADES\r\nESTIMADAS E CONDIÇÕES PREVIAMENTE DISPOSTAS NO TERMO DE REFERÊNCIA E\r\nNO EDITAL E SEUS ANEXOS",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 42472.33,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "escola, filtro para 75 contribuintes",
+   "notas": null
+  },
+  {
+   "id": "82765488000102-1-000209_2024",
+   "municipio": "Taió",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/82765488000102/2024/209",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-12-04",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM FORNECIMENTO DE MATERIAL E INSTALAÇÃO DE FOSSA SÉPTICA E FILTRO ANAERÓBIO NAS DEPENDÊNCIAS DO CENTRO DE ENSINO INFANTIL DONA MARIOTA, ATRAVÉS DA SECRETARIA DE EDUCAÇÃO, CULTURA E ESPORTES DO MUNICÍPIO, CONFORME CONDIÇÕES E QUANTIDADES ESTABELECIDAS NO EDITAL E SEUS ANEXOS.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 43075.24,
+   "valorHomologado": 33800.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "escola, 100 crianças",
+   "notas": null
+  },
+  {
+   "id": "84306737000127-1-000006_2025",
+   "municipio": "Acrelândia",
+   "uf": "AC",
+   "pncp": "https://pncp.gov.br/app/editais/84306737000127/2025/6",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-05-29",
+   "mesSinapi": null,
+   "objeto": "Contratação de uma empresa para serviços de construção de melhorias sanitárias domiciliares, referente ao convênio nº 00409/2019 – Siconv 864276, firmado entre esta municipalidade e a funasa.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 238312.3,
+   "valorHomologado": 227678.81,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "notas": null
+  },
+  {
+   "id": "87189106000163-1-000034_2025",
+   "municipio": "Novo Hamburgo",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87189106000163/2025/34",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2025-06-20",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa para construção de fossa séptica.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 9700.0,
+   "valorHomologado": 9700.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "cotação única para evento (2 x 5.000 L)",
+   "notas": null
+  },
+  {
+   "id": "88138292000174-1-000086_2024",
+   "municipio": "Rosário do Sul",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88138292000174/2024/86",
+   "arquivo": {
+    "titulo": null,
+    "url": null,
+    "dentro": null
+   },
+   "publicadoEm": "2024-10-11",
+   "mesSinapi": null,
+   "objeto": "Construção de uma fossa séptica e um sumidouro na EMEF Alice Pando.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "bdiSuposto": false,
+   "valorEstimado": 60216.3,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "motorDireto": null,
+   "razao": null,
+   "linhas": [],
+   "fora": "escola (> 30 contribuintes)",
+   "notas": null
+  }
+ ]
+}
