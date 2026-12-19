@@ -1,0 +1,1140 @@
+{
+ "versao": "2026-12-19",
+ "explica": "Licitações reais de galpão (PNCP, 2024-2026). valorDoServico = só o que o motor cobre (fundação, pilares, estrutura de aço, telha, piso), com o BDI da licitação. fatorIbge leva o valor ao mês do motor (11/2026) pelo custo do m² do estado (IBGE). Comparação com o motor por parte: razão = real atualizado ÷ motor com o BDI da obra.",
+ "medido": {
+  "estrutura": {
+   "fator": 1.58,
+   "n": 12,
+   "min": 0.629,
+   "max": 3.532,
+   "explica": "Estrutura de aço real ÷ motor (kg do pré-dimensionamento a preço de kg da tesoura SINAPI 92620). O SINAPI não tem estrutura de galpão fabricada por kg; as licitações usam tabelas estaduais (GOINFRA 150204/150206, CDHU, SETOP) que pagam mais pelo kg (preço do kg real ÷ motor: mediana 2.20 em 7 obras)."
+  },
+  "fundacao": {
+   "fator": 4.68,
+   "n": 11,
+   "min": 1.514,
+   "max": 13.653,
+   "explica": "Fundação real ÷ motor. O motor conta só sapata (concreto, aço, escavação); as obras têm também fôrma, viga baldrame, bloco, estaca ou broca, lastro, reaterro e arranque de pilar."
+  },
+  "telha": {
+   "mediana": 1.111,
+   "n": 12,
+   "explica": "perto de 1: sem ajuste"
+  },
+  "piso": {
+   "mediana": 1.098,
+   "n": 8,
+   "explica": "perto de 1: sem ajuste"
+  }
+ },
+ "conferencia": {
+  "explica": "Com os dois fatores acima, razão real atualizado ÷ motor por obra (o ajuste foi medido nas mesmas obras: é calibração, não prova independente).",
+  "obras": [
+   {
+    "municipio": "Cavalcante",
+    "razao": 1.085
+   },
+   {
+    "municipio": "Aparecida do Rio Doce",
+    "razao": 0.794
+   },
+   {
+    "municipio": "Faina",
+    "razao": 0.784
+   },
+   {
+    "municipio": "Professor Jamil",
+    "razao": 1.411
+   },
+   {
+    "municipio": "Montezuma",
+    "razao": 0.779
+   },
+   {
+    "municipio": "Itapuca",
+    "razao": 1.0
+   },
+   {
+    "municipio": "Erechim",
+    "razao": 0.8
+   },
+   {
+    "municipio": "Porto Alegre",
+    "razao": 1.601
+   },
+   {
+    "municipio": "Breves",
+    "razao": 1.11
+   },
+   {
+    "municipio": "Unaí",
+    "razao": 1.372
+   },
+   {
+    "municipio": "Itatiba",
+    "razao": 1.328
+   },
+   {
+    "municipio": "Pedra Azul",
+    "razao": 1.295
+   }
+  ],
+  "n": 12,
+  "mediana": 1.0975,
+  "q1": 0.7985,
+  "q3": 1.339,
+  "min": 0.779,
+  "max": 1.601
+ },
+ "homologadoSobreEstimado": {
+  "n": 9,
+  "nFora": 0,
+  "mediana": 0.7994,
+  "q1": 0.78,
+  "q3": 0.8348,
+  "min": 0.7274,
+  "max": 0.85,
+  "fora": {}
+ },
+ "obras": [
+  {
+   "id": "01738772000198-1-000025_2025",
+   "municipio": "Cavalcante",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01738772000198/2025/25",
+   "arquivo": {
+    "titulo": "Orçamento - Galpão Vão de Almas",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01738772000198/compras/2025/25/arquivos/5"
+   },
+   "publicadoEm": "2025-07-29",
+   "mesSinapi": "GOINFRA (orçamento jun/2025)",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA CONSTRUÇÃO DE UM GALPÃO COMUNITÁRIO MULTIFUNCIONAL NA COMUNIDADE QUILOMBOLA VÃO DE ALMAS, LOCALIZADA NA ZONA RURAL DO MUNICÍPIO DE CAVALCANTE.",
+   "medida": {
+    "largura_m": 11,
+    "comprimento_m": 18,
+    "alturaPilar_m": 4,
+    "area_m2": 198
+   },
+   "medidaComo": "memorial de cálculo item 1.1: '11,00 x 18,00 (dimensão da obra)', 198 m²; altura: cota 4,00 na prancha de estrutura metálica/fundação (arquivo 5 da compra 2025/21, mesmo projeto) — conferir",
+   "respostasMotor": {
+    "telha": "fibrocimento",
+    "piso": "concreto"
+   },
+   "bdiPct": 25.0,
+   "valorEstimado": 198451.67,
+   "valorHomologado": 150000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 130007.76,
+   "valorDoServicoPartes": {
+    "fundacao": 25617.78,
+    "estrutura": 68934.68,
+    "telha": 14657.04,
+    "piso": 20798.26
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": null,
+   "reaisPorM2": {
+    "servico": 656.6,
+    "partes": {
+     "fundacao": 129.38,
+     "estrutura": 348.15,
+     "telha": 74.03,
+     "piso": 105.04
+    },
+    "licitacaoInteira": 1002.28
+   },
+   "aco": {
+    "kgReal": 3181.11,
+    "kgRealComo": "itens 4.10 (796,79 kg, pilares) + 7.1 (2.384,32 kg, cobertura) GOINFRA 150204",
+    "kgRealPorM2": 16.07,
+    "kgMotor": 2905,
+    "kgMotorPorM2": 14.67,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 1137,
+     "principal": 930,
+     "pilares": 416,
+     "contraventamento": 158,
+     "ligacoes": 264
+    },
+    "razaoKg": 1.095
+   },
+   "obs": "galpão comunitário com cozinha e banheiros (alvenaria, elétrica, hidráulica fora do serviço)",
+   "fora": null,
+   "mesBase": "2025-06",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1081
+  },
+  {
+   "id": "24859316000100-1-000259_2025",
+   "municipio": "Aparecida do Rio Doce",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/24859316000100/2025/259",
+   "arquivo": {
+    "titulo": "ORCAMENTO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/24859316000100/compras/2025/259/arquivos/17"
+   },
+   "publicadoEm": "2025-10-13",
+   "mesSinapi": "SINAPI 02/2025 GO não desonerado",
+   "objeto": "CONSTRUÇÃO DE GALPÃO PARA TRIAGEM E ARMAZENAMENTO DE MATERIAIS RECICLAVEIS ATENDENDO AS NECESSIDADES DA SECRETARIA MUNICIPAL DE MEIO AMBIENTE E SANEAMENTO.",
+   "medida": {
+    "largura_m": 14.95,
+    "comprimento_m": 33.45,
+    "alturaPilar_m": 5.5,
+    "area_m2": 500.08
+   },
+   "medidaComo": "prancha ARQ_GALPAO (arquivo 8): cotas 14,95 e 33,45 (piso 499,97 m² na planilha = 14,95 x 33,45); altura 5,50 m lida na prancha — conferir",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "concreto"
+   },
+   "bdiPct": 24.69,
+   "valorEstimado": 299962.12,
+   "valorHomologado": 237038.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 234376.92,
+   "valorDoServicoPartes": {
+    "fundacao": 21766.47,
+    "estrutura": 109561.41,
+    "telha": 45247.18,
+    "piso": 57801.86
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": {
+    "fechamento lateral telha": 18182.41,
+    "pintura estrutura": 13064.6
+   },
+   "reaisPorM2": {
+    "servico": 468.68,
+    "partes": {
+     "fundacao": 43.53,
+     "estrutura": 219.09,
+     "telha": 90.48,
+     "piso": 115.59
+    },
+    "licitacaoInteira": 599.83
+   },
+   "aco": {
+    "kgReal": 7119.0,
+    "kgRealComo": "item 1.3.3.2 GOINFRA 150204, 7.119 kg",
+    "kgRealPorM2": 14.24,
+    "kgMotor": 7783,
+    "kgMotorPorM2": 15.56,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 2583,
+     "principal": 3091,
+     "pilares": 1001,
+     "contraventamento": 400,
+     "ligacoes": 708
+    },
+    "razaoKg": 0.915
+   },
+   "obs": "galpão de triagem de recicláveis; estaca hélice + blocos",
+   "fora": null,
+   "mesBase": "2025-02",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1395
+  },
+  {
+   "id": "25141318000113-1-000010_2025",
+   "municipio": "Faina",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/25141318000113/2025/10",
+   "arquivo": {
+    "titulo": "ORCAMENTO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/25141318000113/compras/2025/10/arquivos/6"
+   },
+   "publicadoEm": "2025-10-02",
+   "mesSinapi": "SINAPI 06/2025 GO desonerado",
+   "objeto": "CONTRATAÇÃO DE EMPRESA DE ENGENHARIA PARA A EXECUÇÃO DA OBRA DE CONSTRUÇÃO DE UM GALPÃO COM COBERTURA EM ESTRUTURA METÁLICA C/ TELHA DE AÇO GALVANIZADO, PARA SERVIR DE GARAGEM DO DEPARTAMENTO DE OBRAS DO MUNICÍPIO DE FAINA /GO",
+   "medida": {
+    "largura_m": 22.5,
+    "comprimento_m": 54.22,
+    "alturaPilar_m": 6,
+    "area_m2": 1219.95
+   },
+   "medidaComo": "memorial (arquivo 11): área coberta 1.220 m², frente 22,50 m (perímetro 22,50+66,00+53,50 m, planta irregular); comprimento = 1220/22,5; altura não informada (usado 6 m, garagem de máquinas)",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "nao"
+   },
+   "bdiPct": 27.34,
+   "valorEstimado": 561695.84,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 480813.62,
+   "valorDoServicoPartes": {
+    "fundacao": 100794.36,
+    "estrutura": 271585.66,
+    "telha": 108433.6,
+    "piso": 0
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": {
+    "telha lateral 284 m2": 25241.92,
+    "calha": 12093.9,
+    "pintura": 17650.96
+   },
+   "reaisPorM2": {
+    "servico": 394.13,
+    "partes": {
+     "fundacao": 82.62,
+     "estrutura": 222.62,
+     "telha": 88.88,
+     "piso": 0.0
+    },
+    "licitacaoInteira": 460.43
+   },
+   "aco": {
+    "kgReal": 9272.3,
+    "kgRealComo": "item 1.4.1 GOINFRA 150206, 9.272,30 kg",
+    "kgRealPorM2": 7.6,
+    "kgMotor": 20812,
+    "kgMotorPorM2": 17.06,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 5709,
+     "principal": 10519,
+     "pilares": 1716,
+     "contraventamento": 976,
+     "ligacoes": 1892
+    },
+    "razaoKg": 0.446
+   },
+   "obs": "telha 94213: 1.504 m² = 1.220 cobertura + 284 fechamento lateral; aqui só os 1.220 (x R$ 88,88)",
+   "fora": null,
+   "mesBase": "2025-06",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1081
+  },
+  {
+   "id": "37388295000125-1-000014_2025",
+   "municipio": "Professor Jamil",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/37388295000125/2025/14",
+   "arquivo": {
+    "titulo": "1 - ORÇAMENTO CONSTRUÇÃO DO LAVAJATO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/37388295000125/compras/2025/14/arquivos/9"
+   },
+   "publicadoEm": "2025-10-28",
+   "mesSinapi": "SINAPI 06/2025 + GOINFRA 04/2025 desonerado",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A CONSTRUÇÃO DE GALPÃO COM RAMPA AUTOMOTIVA E SALA COM BANHEIROS, PARA INSTALAÇÃO DE LAVAJATO",
+   "medida": {
+    "largura_m": 12,
+    "comprimento_m": 17,
+    "alturaPilar_m": 5,
+    "area_m2": 204
+   },
+   "medidaComo": "5 tesouras SINAPI 92620 (vão 12 m) e 206,19 m² de telha: 12 x 17 m; altura não informada (usado 5 m)",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "concreto"
+   },
+   "bdiPct": 28.82,
+   "valorEstimado": 240192.31,
+   "valorHomologado": 191999.95,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 192163.37,
+   "valorDoServicoPartes": {
+    "fundacao": 77084.08,
+    "estrutura": 87836.62,
+    "telha": 14666.85,
+    "piso": 12575.82
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": null,
+   "reaisPorM2": {
+    "servico": 941.98,
+    "partes": {
+     "fundacao": 377.86,
+     "estrutura": 430.57,
+     "telha": 71.9,
+     "piso": 61.65
+    },
+    "licitacaoInteira": 1177.41
+   },
+   "aco": {
+    "kgReal": 5719.6,
+    "kgRealComo": "pilar UDC 2.098,3 + viga UDC 1.432,1 + terças 104314 1.240,8 + 5 tesouras 92620 x 189,5 kg (aço da composição)",
+    "kgRealPorM2": 28.04,
+    "kgMotor": 3212,
+    "kgMotorPorM2": 15.75,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 1074,
+     "principal": 1163,
+     "pilares": 520,
+     "contraventamento": 163,
+     "ligacoes": 292
+    },
+    "razaoKg": 1.781
+   },
+   "obs": "lavajato com rampa automotiva e sala: fundação inclui baldrame e pilares da alvenaria; piso só 125 m²",
+   "fora": null,
+   "mesBase": "2025-06",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1081
+  },
+  {
+   "id": "25223983000156-1-000021_2025",
+   "municipio": "Montezuma",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/25223983000156/2025/21",
+   "arquivo": {
+    "titulo": "PLANILHA__UNIDADE_DE_TRIAGEM_1_1.xls",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/25223983000156/compras/2025/21/arquivos/3"
+   },
+   "publicadoEm": "2025-08-28",
+   "mesSinapi": "SETOP Norte 04/2025",
+   "objeto": "CONTRATACAO DE EMPRESA ESPECIALIZADA PARA CONSTRUCAO DE GALPAO METALICO PARA UTC USINA DE TRIAGEM E COMPOSTAGEM DO MUNICIPIO DE MONTEZUMA-MG.",
+   "medida": {
+    "largura_m": 10,
+    "comprimento_m": 20,
+    "alturaPilar_m": 6,
+    "area_m2": 200
+   },
+   "medidaComo": "memorial de cálculo: 200 m² de projeção; calha 40 m (2 x 20) e 10 pilares => 10 x 20 m; condutores 24 m nos 4 pilares de canto => altura 6 m",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "concreto"
+   },
+   "bdiPct": 26.38,
+   "valorEstimado": 125195.8,
+   "valorHomologado": 97652.72,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 106247.8,
+   "valorDoServicoPartes": {
+    "fundacao": 0,
+    "estrutura": 61681.02,
+    "telha": 23213.48,
+    "piso": 21353.3
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": null,
+   "reaisPorM2": {
+    "servico": 531.24,
+    "partes": {
+     "fundacao": 0.0,
+     "estrutura": 308.41,
+     "telha": 116.07,
+     "piso": 106.77
+    },
+    "licitacaoInteira": 625.98
+   },
+   "aco": {
+    "kgReal": null,
+    "kgRealComo": "SETOP ED-20573 cobrado por m² (estrutura em arco com pilar metálico)",
+    "kgRealPorM2": null,
+    "kgMotor": 2990,
+    "kgMotorPorM2": 14.95,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 872,
+     "principal": 906,
+     "pilares": 780,
+     "contraventamento": 160,
+     "ligacoes": 272
+    },
+    "razaoKg": null
+   },
+   "obs": "estrutura em ARCO (ED-20573, por m², inclui pilar e pintura); não há fundação separada na planilha",
+   "fora": null,
+   "mesBase": "2025-04",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0838
+  },
+  {
+   "id": "93856862000100-1-000048_2025",
+   "municipio": "Itapuca",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/93856862000100/2025/48",
+   "arquivo": {
+    "titulo": "zip de anexos: PLANILHA ORÇAMENTÁRIA.pdf e MEMÓRIA DE CÁLCULO.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/93856862000100/compras/2025/48/arquivos/2"
+   },
+   "publicadoEm": "2025-09-03",
+   "mesSinapi": "SINAPI 07/2025 RS não desonerado",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA DE ENGENHARIA CIVIL PARA OBRA DE CONSTRUÇÃO DE PAVILHÃO/GALPÃO PARA PARQUE DE MÁQUINAS EM ESTRUTURA METÁLICA, CONFORME TERMO DE REFERÊNCIA, DOCUMENTOS DE ENGENHARIA, EDITAL E ANEXOS.",
+   "medida": {
+    "largura_m": 15.7,
+    "comprimento_m": 51.2,
+    "alturaPilar_m": 6,
+    "area_m2": 803.84
+   },
+   "medidaComo": "memória de cálculo do telhamento: 15,70 x 51,20 x 1,10 = 884,22 m² (ETP: 803,84 m²); altura não informada (usado 6 m)",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "nao"
+   },
+   "bdiPct": 20.73,
+   "valorEstimado": 568976.28,
+   "valorHomologado": 460000.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 396284.37,
+   "valorDoServicoPartes": {
+    "fundacao": 70206.77,
+    "estrutura": 257241.07,
+    "telha": 68836.53,
+    "piso": 0
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": {
+    "escoamento pluvial": 28329.26,
+    "PPCI e reservatórios": 96793.18
+   },
+   "reaisPorM2": {
+    "servico": 492.99,
+    "partes": {
+     "fundacao": 87.34,
+     "estrutura": 320.02,
+     "telha": 85.63,
+     "piso": 0.0
+    },
+    "licitacaoInteira": 707.82
+   },
+   "aco": {
+    "kgReal": null,
+    "kgRealComo": "composições próprias por peça (7 tesouras, 14 pilares, vigas, contraventos)",
+    "kgRealPorM2": null,
+    "kgMotor": 12711,
+    "kgMotorPorM2": 15.81,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 4393,
+     "principal": 4959,
+     "pilares": 1560,
+     "contraventamento": 643,
+     "ligacoes": 1156
+    },
+    "razaoKg": null
+   },
+   "obs": "pavilhão de máquinas; 7 pórticos (vão entre tesouras ~8,5 m)",
+   "fora": null,
+   "mesBase": "2025-07",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0932
+  },
+  {
+   "id": "87613477000120-1-000382_2024",
+   "municipio": "Erechim",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87613477000120/2024/382",
+   "arquivo": {
+    "titulo": "Orçamento-base (zip, Planilha Orçamentária.pdf)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87613477000120/compras/2024/382/arquivos/16"
+   },
+   "publicadoEm": "2024-05-28",
+   "mesSinapi": "SINAPI 03/2024 RS não desonerado",
+   "objeto": "Contratação de empresa especializada com fornecimento de material e mão de obra para  construção de um pavilhão novo e instalação de novo portão metálico  na Central de Britagem do Município, através da Secretaria Municipal de Obras Públicas, Habitação, Segurança e Proteção Social, com Recursos não ",
+   "medida": {
+    "largura_m": 22,
+    "comprimento_m": 25,
+    "alturaPilar_m": 6,
+    "area_m2": 550
+   },
+   "medidaComo": "6 tesouras de 20-22 m (itens 2.5.1 e 2.5.5) e 588,07 m² de telha: 22 x 25 m; altura não informada (usado 6 m)",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "nao"
+   },
+   "bdiPct": 24.0,
+   "valorEstimado": 293923.35,
+   "valorHomologado": 245363.39,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 223873.9,
+   "valorDoServicoPartes": {
+    "fundacao": 41611.94,
+    "pilar": 57478.0,
+    "estrutura": 80825.73,
+    "telha": 43958.23,
+    "piso": 0
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": {
+    "tesouras pequenas 5-9 m (anexo)": 17860.11,
+    "pintura": 18258.94,
+    "tirantes": 2248.0
+   },
+   "reaisPorM2": {
+    "servico": 407.04,
+    "partes": {
+     "fundacao": 75.66,
+     "pilar": 104.51,
+     "estrutura": 146.96,
+     "telha": 79.92,
+     "piso": 0.0
+    },
+    "licitacaoInteira": 534.41
+   },
+   "aco": {
+    "kgReal": null,
+    "kgRealComo": "tesouras por unidade (cópia SINAPI 92618/92616)",
+    "kgRealPorM2": null,
+    "kgMotor": 9641,
+    "kgMotorPorM2": 17.53,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 2336,
+     "principal": 5052,
+     "pilares": 936,
+     "contraventamento": 440,
+     "ligacoes": 876
+    },
+    "razaoKg": null
+   },
+   "obs": "pavilhão da britagem; pilares de concreto moldado",
+   "fora": null,
+   "mesBase": "2024-03",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.1492
+  },
+  {
+   "id": "08838143000189-1-000033_2025",
+   "municipio": "Porto Alegre",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/08838143000189/2025/33",
+   "arquivo": {
+    "titulo": "ORCAMENTO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/08838143000189/compras/2025/33/arquivos/3"
+   },
+   "publicadoEm": "2025-07-17",
+   "mesSinapi": "SINAPI/SBC/EMBASA, data-base não informada (edital 07/2025)",
+   "objeto": "CONSTRUÇÃO DE GALPÃO TELHEIRO METÁLICO COM TELHA ALUZINCO, COM ESTRUTURA METÁLICA e\r\nRESERVATÓRIO DE ÁGUA PARA SCI - AEROPORTO DE PASSO FUNDO.",
+   "medida": {
+    "largura_m": 10,
+    "comprimento_m": 22.5,
+    "alturaPilar_m": 6,
+    "area_m2": 225.0
+   },
+   "medidaComo": "termo de referência: '10 metros de largura por 22,5 metros de comprimento e altura de 6,00 m', 6 pilares; telha 294 m² com beiral de 1 m",
+   "respostasMotor": {
+    "telha": "termoacustica",
+    "piso": "nao"
+   },
+   "bdiPct": 26.86,
+   "valorEstimado": 379211.14,
+   "valorHomologado": 322329.47,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 261823.58,
+   "valorDoServicoPartes": {
+    "fundacao": 19136.12,
+    "estrutura": 175389.04,
+    "telha": 67298.42,
+    "piso": 0
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": null,
+   "reaisPorM2": {
+    "servico": 1163.66,
+    "partes": {
+     "fundacao": 85.05,
+     "estrutura": 779.51,
+     "telha": 299.1,
+     "piso": 0.0
+    },
+    "licitacaoInteira": 1685.38
+   },
+   "aco": {
+    "kgReal": 4257.9,
+    "kgRealComo": "item 3.002 estrutura metálica 4.257,90 kg",
+    "kgRealPorM2": 18.92,
+    "kgMotor": 3465,
+    "kgMotorPorM2": 15.4,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 1229,
+     "principal": 962,
+     "pilares": 780,
+     "contraventamento": 180,
+     "ligacoes": 315
+    },
+    "razaoKg": 1.229
+   },
+   "obs": "galpão telheiro do SCI do aeroporto de Passo Fundo (órgão estadual em Porto Alegre); hidráulica/reservatório e elétrica fora",
+   "fora": null,
+   "mesBase": "2025-07",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0932
+  },
+  {
+   "id": "04876389000194-1-000017_2026",
+   "municipio": "Breves",
+   "uf": "PA",
+   "pncp": "https://pncp.gov.br/app/editais/04876389000194/2026/17",
+   "arquivo": {
+    "titulo": "planilha xlsx (Orçamento Sintético e Memória de Cálculo)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/04876389000194/compras/2026/17/arquivos/2"
+   },
+   "publicadoEm": "2026-04-23",
+   "mesSinapi": "SINAPI 01/2026 + SEDOP 10/2025 + ORSE 11/2025, não desonerado",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A EXECUÇÃO DA CONSTRUÇÃO DO GALPÃO DE COLETA SELETIVA, EM ATENDIMENTO AS DEMANDAS DA SECRETARIA MUNICIPAL DE MEIO AMBIENTE DO MUNICÍPIO DE BREVES.",
+   "medida": {
+    "largura_m": 11.28,
+    "comprimento_m": 30.6,
+    "alturaPilar_m": 5,
+    "area_m2": 345.17
+   },
+   "medidaComo": "memória de cálculo item 5.1/5.2: '11,28m x 30,60m' = 345,17 m²; altura não informada (usado 5 m)",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "concreto"
+   },
+   "bdiPct": 22.47,
+   "valorEstimado": 789816.12,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 256544.26,
+   "valorDoServicoPartes": {
+    "fundacao": 51600.05,
+    "pilar": 11750.12,
+    "estrutura": 112325.22,
+    "telha": 28673.27,
+    "piso": 52195.6
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": {
+    "fechamento lateral": 40659.62,
+    "pintura": 13792.99,
+    "calha": 2385.27,
+    "intertravado externo": 84932.8
+   },
+   "reaisPorM2": {
+    "servico": 743.24,
+    "partes": {
+     "fundacao": 149.49,
+     "pilar": 34.04,
+     "estrutura": 325.42,
+     "telha": 83.07,
+     "piso": 151.22
+    },
+    "licitacaoInteira": 2288.21
+   },
+   "aco": {
+    "kgReal": null,
+    "kgRealComo": "SEDOP 071361 por m²",
+    "kgRealPorM2": null,
+    "kgMotor": 4725,
+    "kgMotorPorM2": 13.69,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 1465,
+     "principal": 1644,
+     "pilares": 910,
+     "contraventamento": 276,
+     "ligacoes": 430
+    },
+    "razaoKg": null
+   },
+   "obs": "galpão de coleta seletiva com anexo em alvenaria; superestrutura sem a laje do anexo",
+   "fora": null,
+   "mesBase": "2026-01",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0605
+  },
+  {
+   "id": "25838855000117-1-000016_2026",
+   "municipio": "Unaí",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/25838855000117/2026/16",
+   "arquivo": {
+    "titulo": "planilha xlsx 'PLANILHA de preço'",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/25838855000117/compras/2026/16/arquivos/4"
+   },
+   "publicadoEm": "2026-03-31",
+   "mesSinapi": "SINAPI 09/2025 + SEINFRA 07/2025",
+   "objeto": "\nCONTRATACAO DE EMPRESA ESPECIALIZADA PARA O FORNECIMENTO DE MATERIAIS, FERRAMENTAS E MAO DE OBRA PARA DEMOLICAO DE RESERVATORIO E CONSTRUÇÃO DE GALPAO COM MURO, PISO E COBERTURA METÁLICA PARA DEPOSITO DE MATERIAIS EM LOTE EM FRENTE À SEDE DO SAAE UNAÍ-MG.",
+   "medida": {
+    "largura_m": 10,
+    "comprimento_m": 31.22,
+    "alturaPilar_m": 5.5,
+    "area_m2": 312.2
+   },
+   "medidaComo": "memória na própria planilha: cobertura 31,22 x 10; alvenaria 3 m + fechamento lateral 2,5 m => altura 5,5 m",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "concreto"
+   },
+   "bdiPct": 29.65,
+   "valorEstimado": 576921.54,
+   "valorHomologado": 489673.47,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 291612.87,
+   "valorDoServicoPartes": {
+    "fundacao": 55424.68,
+    "estrutura": 149100.48,
+    "telha": 25491.71,
+    "piso": 61596.0
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": {
+    "fechamento lateral telha+trama": 36159.27,
+    "calha/rufo/descida": 17147.05,
+    "alvenaria": 41981.72
+   },
+   "reaisPorM2": {
+    "servico": 934.06,
+    "partes": {
+     "fundacao": 177.53,
+     "estrutura": 477.58,
+     "telha": 81.65,
+     "piso": 197.3
+    },
+    "licitacaoInteira": 1847.92
+   },
+   "aco": {
+    "kgReal": null,
+    "kgRealComo": "SEINFRA ED-20577 por m²",
+    "kgRealPorM2": null,
+    "kgMotor": 4509,
+    "kgMotorPorM2": 14.44,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 1534,
+     "principal": 1314,
+     "pilares": 1001,
+     "contraventamento": 250,
+     "ligacoes": 410
+    },
+    "razaoKg": null
+   },
+   "obs": "galpão após demolição de reservatório; demolição e prateleiras fora",
+   "fora": null,
+   "mesBase": "2025-09",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0686
+  },
+  {
+   "id": "50122571000177-1-000526_2025",
+   "municipio": "Itatiba",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/50122571000177/2025/526",
+   "arquivo": {
+    "titulo": "planilha xls 'Orçamento'",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/50122571000177/compras/2025/526/arquivos/2"
+   },
+   "publicadoEm": "2025-12-01",
+   "mesSinapi": "SINAPI 09/2025 + CDHU + PMSP 01/2025",
+   "objeto": "Contratação de empresa para CONSTRUÇÃO DE GALPÃO NO CENTRO CULTURAL ROGER MUNIZ – JARDIM NAÇÕES",
+   "medida": {
+    "largura_m": 11.35,
+    "comprimento_m": 16.5,
+    "alturaPilar_m": 5,
+    "area_m2": 187.28
+   },
+   "medidaComo": "planilha item 5.1: 'cobertura (11,35m x 16,50m)'; piso 187,28 m²; altura não informada (usado 5 m)",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "concreto"
+   },
+   "bdiPct": 24.23,
+   "valorEstimado": 237150.39,
+   "valorHomologado": 172500.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 170726.82,
+   "valorDoServicoPartes": {
+    "fundacao": 8360.61,
+    "estrutura": 79711.73,
+    "telha": 37341.55,
+    "piso": 45312.93
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": {
+    "caixilho": 10904.92,
+    "portão": 8708.16,
+    "pintura": 7774.8,
+    "calha": 2938.73
+   },
+   "reaisPorM2": {
+    "servico": 911.64,
+    "partes": {
+     "fundacao": 44.64,
+     "estrutura": 425.64,
+     "telha": 199.39,
+     "piso": 241.96
+    },
+    "licitacaoInteira": 1266.32
+   },
+   "aco": {
+    "kgReal": 2247.3,
+    "kgRealComo": "item 5.1 CDHU, 2.247,3 kg (a planilha diz: estimado 10 kg/m² com perdas)",
+    "kgRealPorM2": 12.0,
+    "kgMotor": 2870,
+    "kgMotorPorM2": 15.33,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 925,
+     "principal": 1015,
+     "pilares": 520,
+     "contraventamento": 150,
+     "ligacoes": 261
+    },
+    "razaoKg": 0.783
+   },
+   "obs": "galpão no centro cultural; telha 349,64 m² inclui fechamentos",
+   "fora": null,
+   "mesBase": "2025-09",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0642
+  },
+  {
+   "id": "18414565000180-1-000035_2024",
+   "municipio": "Pedra Azul",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18414565000180/2024/35",
+   "arquivo": {
+    "titulo": "planilha xlsx 'planilha orçamentária'",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18414565000180/compras/2024/35/arquivos/3"
+   },
+   "publicadoEm": "2024-06-04",
+   "mesSinapi": "SINAPI MG 03/2024 + SEINFRA 01/2024 desonerado",
+   "objeto": "CONTRATACAO DE EMPRESA ESPECIALIZADA PARA EXECUCAO DE OBRA DE CONSTRUCAO DE GALPAO PARA INSTALACAO DE USINA DE TRIAGEM E COMPOSTAGEM  UTC",
+   "medida": {
+    "largura_m": 12,
+    "comprimento_m": 20,
+    "alturaPilar_m": 5,
+    "area_m2": 240
+   },
+   "medidaComo": "memória da telha: '12*20 + ...' = 283,985 m²; piso 240 m²; altura não informada (usado 5 m)",
+   "respostasMotor": {
+    "telha": "aco_trapezoidal",
+    "piso": "concreto"
+   },
+   "bdiPct": 28.84,
+   "valorEstimado": 460600.81,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 189965.01,
+   "valorDoServicoPartes": {
+    "fundacao": 11334.93,
+    "pilar": 31334.94,
+    "estrutura": 67375.47,
+    "telha": 35572.59,
+    "piso": 44347.08
+   },
+   "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
+   "foraDoMotor": {
+    "calha e drenagem": 14693.21,
+    "muro (grupo 9)": 177808.06
+   },
+   "reaisPorM2": {
+    "servico": 791.52,
+    "partes": {
+     "fundacao": 47.23,
+     "pilar": 130.56,
+     "estrutura": 280.73,
+     "telha": 148.22,
+     "piso": 184.78
+    },
+    "licitacaoInteira": 1919.17
+   },
+   "aco": {
+    "kgReal": 2044.36,
+    "kgRealComo": "item 2.3.1 ED-49665, 2.044,36 kg",
+    "kgRealPorM2": 8.52,
+    "kgMotor": 3408,
+    "kgMotorPorM2": 14.2,
+    "sistemaMotor": "trelica",
+    "kgMotorPorGrupo": {
+     "tercas": 958,
+     "principal": 1299,
+     "pilares": 650,
+     "contraventamento": 192,
+     "ligacoes": 310
+    },
+    "razaoKg": 0.6
+   },
+   "obs": "galpão de usina de triagem; pilares de concreto; muro grande fora",
+   "fora": null,
+   "mesBase": "2024-03",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.154
+  },
+  {
+   "id": "08294670000170-1-000002_2026",
+   "municipio": "Carnaubais",
+   "uf": "RN",
+   "pncp": "https://pncp.gov.br/app/editais/08294670000170/2026/2",
+   "arquivo": {
+    "titulo": "edital com planilha (arquivo 1)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/08294670000170/compras/2026/2/arquivos/1"
+   },
+   "publicadoEm": "2026-01-08",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA PARA CONSTRUÇÃO DE UM GALPÃO INDUSTRIAL NO MUNICÍPIO DE CARNAUBAIS/RN",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 347474.84,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoPartes": null,
+   "valorDoServicoComo": null,
+   "foraDoMotor": null,
+   "reaisPorM2": null,
+   "aco": null,
+   "obs": null,
+   "fora": "estrutura pré-moldada de concreto em cotação única (COT001, R$ 177.265,50 com BDI, inclui cobertura); o motor só faz aço",
+   "mesBase": null,
+   "mesBaseComo": null,
+   "fatorIbge": null
+  },
+  {
+   "id": "04876389000194-1-000039_2026",
+   "municipio": "Breves",
+   "uf": "PA",
+   "pncp": "https://pncp.gov.br/app/editais/04876389000194/2026/39",
+   "arquivo": {
+    "titulo": "planilha xlsx",
+    "url": "https://www.pncp.gov.br/app/editais/04876389000194/2026/39"
+   },
+   "publicadoEm": "2026-08-07",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DA OBRA DE CONSTRUÇÃO DE GALPÃO DESTINADO À TRIAGEM, SEGREGAÇÃO E DESTINAÇÃO AMBIENTALMENTE ADEQUADA DE RESÍDUOS SÓLIDOS URBANOS NO MUNICÍPIO DE BREVES/PA.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 799962.95,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoPartes": null,
+   "valorDoServicoComo": null,
+   "foraDoMotor": null,
+   "reaisPorM2": null,
+   "aco": null,
+   "obs": null,
+   "fora": "mesmo projeto de Breves (2026/17) republicado com SINAPI 05/2026; não conta duas vezes",
+   "mesBase": null,
+   "mesBaseComo": null,
+   "fatorIbge": null
+  },
+  {
+   "id": "23489834000108-1-000015_2024",
+   "municipio": "Tejuçuoca",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/23489834000108/2024/15",
+   "arquivo": {
+    "titulo": "orçamento (arquivo 2)",
+    "url": "https://pncp.gov.br/app/editais/23489834000108/2024/15"
+   },
+   "publicadoEm": "2024-05-16",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NA ÁREA DE ENGENHARIA CIVIL, DESTINADOS A CONSTRUÇÃO DE 01 (UM) GALPÃO INDUSTRIAL, NO MUNICÍPIO DE TEJUÇUOCA/CE, JUNTO A SECRETARIA DE INFRAESTRUTURA.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 2554929.11,
+   "valorHomologado": 2171689.74,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoPartes": null,
+   "valorDoServicoComo": null,
+   "foraDoMotor": null,
+   "reaisPorM2": null,
+   "aco": null,
+   "obs": null,
+   "fora": "galpão industrial em estrutura de concreto (SEINFRA-CE), com pavimentação, revestimento e instalações: outro objeto",
+   "mesBase": null,
+   "mesBaseComo": null,
+   "fatorIbge": null
+  },
+  {
+   "id": "18279059000126-1-000184_2025",
+   "municipio": "Várzea da Palma",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18279059000126/2025/184",
+   "arquivo": {
+    "titulo": "Orçamento Sintético (xlsx)",
+    "url": "https://pncp.gov.br/app/editais/18279059000126/2025/184"
+   },
+   "publicadoEm": "2025-07-24",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa para a construção de galpão para armazenamento de pneus inservíveis, a ser implantado na Unidade de triagem e compostagem (UTC), no Município de Várzea da Palma, conforme solicitação da Vigilância em Saúde.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 110118.88,
+   "valorHomologado": 82258.81,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoPartes": null,
+   "valorDoServicoComo": null,
+   "foraDoMotor": null,
+   "reaisPorM2": null,
+   "aco": null,
+   "obs": null,
+   "fora": "galpão de 100 m² sem largura nem comprimento na planilha; estrutura SETOP ED-20574 é de telhado sobre laje (outro sistema)",
+   "mesBase": null,
+   "mesBaseComo": null,
+   "fatorIbge": null
+  },
+  {
+   "id": "01612489000115-1-000116_2026",
+   "municipio": "Chapada Gaúcha",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/01612489000115/2026/116",
+   "arquivo": {
+    "titulo": "planilha (arquivo 5)",
+    "url": "https://pncp.gov.br/app/editais/01612489000115/2026/116"
+   },
+   "publicadoEm": "2026-12-10",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NO RAMO DA CONSTRUÇÃO CIVIL PARA EXECUÇÃO DA OBRA DE CONSTRUÇÃO DO GALPÃO DO PRODUTOR RURAL DE CHAPADA GAÚCHA - MG.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 1152111.83,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoPartes": null,
+   "valorDoServicoComo": null,
+   "foraDoMotor": null,
+   "reaisPorM2": null,
+   "aco": null,
+   "obs": null,
+   "fora": "galpão do produtor com 17,8% de alvenaria, revestimento e louças; cobertura em arco SETOP sem medida de vão na planilha — só parte do serviço é galpão",
+   "mesBase": null,
+   "mesBaseComo": null,
+   "fatorIbge": null
+  },
+  {
+   "id": "76235761000194-1-000099_2024",
+   "municipio": "Andirá",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/76235761000194/2024/99",
+   "arquivo": {
+    "titulo": "planilha (arquivo 10)",
+    "url": "https://pncp.gov.br/app/editais/76235761000194/2024/99"
+   },
+   "publicadoEm": "2024-08-02",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA CONSTRUÇÃO DE GALPÃO PARA RECICLAGEM NO MUNICIPIO DE ANDIRÁ, ATENDENDO À SECRETARIA MUNICIPAL DE AGRICULTURA E MEIO AMBIENTE .",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 213075.24,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": null,
+   "valorDoServicoPartes": null,
+   "valorDoServicoComo": null,
+   "foraDoMotor": null,
+   "reaisPorM2": null,
+   "aco": null,
+   "obs": null,
+   "fora": "galpão de reciclagem com pilares pré-moldados de concreto (motor só faz aço)",
+   "mesBase": null,
+   "mesBaseComo": null,
+   "fatorIbge": null
+  }
+ ]
+}

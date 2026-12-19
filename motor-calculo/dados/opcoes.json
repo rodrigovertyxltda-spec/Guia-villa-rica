@@ -1428,9 +1428,9 @@
    "administracaoLocal": false,
    "mercado": "nenhum",
    "incerteza": {
-    "abaixo": 0.15,
-    "acima": 0.2,
-    "explica": "Aço pelo pré-dimensionamento do motor de cobertura; preço por kg tirado da tesoura de aço do SINAPI (92620)."
+    "abaixo": 0.22,
+    "acima": 0.6,
+    "explica": "Conferido em 12 licitações reais de galpão levadas a 11/2026 pelo IBGE: com o aço e a fundação ajustados pelo medido, o real ficou entre 0,78 e 1,60 vezes a conta do motor (mediana 1,10). Galpão varia muito: pilar de concreto, estaca, telha termoacústica e órgão estadual puxam para cima."
    },
    "entradas": [
     {
@@ -1512,17 +1512,102 @@
        ]
       }
      ]
+    },
+    {
+     "id": "fechamento",
+     "texto": "Vai fechar as laterais com telha?",
+     "padrao": "nao",
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não, aberto",
+       "efeitos": []
+      },
+      {
+       "id": "metade",
+       "texto": "Até a metade da altura",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "94213",
+           "qtd": "2*(largura+comprimento)*alturaPilar*0.5",
+           "etapa": "cobertura"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "inteiro",
+       "texto": "Fechado até em cima",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "94213",
+           "qtd": "2*(largura+comprimento)*alturaPilar",
+           "etapa": "cobertura"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "calha",
+     "texto": "Vai ter calha?",
+     "padrao": "nao",
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não",
+       "efeitos": []
+      },
+      {
+       "id": "sim",
+       "texto": "Sim, nos dois lados",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "94228",
+           "qtd": "2*comprimento",
+           "etapa": "cobertura"
+          }
+         ]
+        }
+       ]
+      }
+     ]
     }
    ],
    "avisos": [
     "Pré-dimensionamento para orçamento. Antes de comprar ou montar, um engenheiro faz o projeto e assina a ART.",
-    "Pintura da estrutura e fechamento lateral não entram nesta conta.",
-    "As telhas oficiais são para telhado de até 2 águas: a conta usa pórtico ou treliça (o mais leve), nunca arco."
+    "As telhas oficiais são para telhado de até 2 águas: a conta usa pórtico ou treliça (o mais leve), nunca arco.",
+    "Pintura da estrutura não entra nesta conta. Nas licitações reais ela custou de R$ 13 mil a R$ 18 mil em galpões de 345 a 1.220 m² (dados/obras-reais-galpao.json)."
    ],
    "sistemas": [
     "portico",
     "trelica"
-   ]
+   ],
+   "medido": {
+    "fonte": "dados/obras-reais-galpao.json",
+    "estrutura": {
+     "fator": 1.58,
+     "n": 12,
+     "explica": "Estrutura de aço real ÷ motor (kg do pré-dimensionamento a preço de kg da tesoura SINAPI 92620). O SINAPI não tem estrutura de galpão fabricada por kg; as licitações usam tabelas estaduais (GOINFRA 150204/150206, CDHU, SETOP) que pagam mais pelo kg (preço do kg real ÷ motor: mediana 2.20 em 7 obras)."
+    },
+    "fundacao": {
+     "fator": 4.68,
+     "n": 11,
+     "explica": "Fundação real ÷ motor. O motor conta só sapata (concreto, aço, escavação); as obras têm também fôrma, viga baldrame, bloco, estaca ou broca, lastro, reaterro e arranque de pilar."
+    }
+   }
   },
   {
    "id": "muro",

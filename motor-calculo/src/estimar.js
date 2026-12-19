@@ -82,7 +82,9 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       return { unit: Math.round(l.precoCentavosMG * sinapi.fatorEstadoPlanilha.valor[uf]), faltou: false, planilha: true };
     }
     const p = preco(l.cod, uf);
-    return { unit: p.v, faltou: p.faltou, planilha: false };
+    // fator medido em licitações reais (ex.: kg de estrutura de galpão), sempre com a explicação na linha
+    const f = l.fatorMedido ? l.fatorMedido.fator : 1;
+    return { unit: p.v == null ? p.v : Math.round(p.v * f), faltou: p.faltou, planilha: false };
   }
   function linhaNova(cod, qtd, etapa, extra = {}) {
     const c = comp[cod];
@@ -147,13 +149,17 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       }
       if (!r) throw new Error('galpão: nenhum sistema (pórtico ou treliça) fecha com essas medidas');
       const kgTesoura = sinapi.acoKgPorTesoura['92620'];
+      const med = op.medido || {};
+      const fm = (k) => (med[k] ? { fatorMedido: { fator: med[k].fator, n: med[k].n, explica: med[k].explica } } : {});
       linhas.push(linhaNova('92620', r.totais.kg_aco_estrutura / kgTesoura, 'estrutura', {
-        nota: `${r.totais.kg_aco_estrutura} kg de aço da estrutura, a preço de kg da tesoura de aço oficial (${kgTesoura} kg por tesoura)`,
-        kgAco: r.totais.kg_aco_estrutura }));
+        nota: `${r.totais.kg_aco_estrutura} kg de aço da estrutura, a preço de kg da tesoura de aço oficial (${kgTesoura} kg por tesoura)`
+          + (med.estrutura ? `, vezes ${med.estrutura.fator} (medido em ${med.estrutura.n} licitações reais de galpão)` : ''),
+        kgAco: r.totais.kg_aco_estrutura, ...fm('estrutura') }));
       linhas.push(linhaNova(t.codTelha, r.totais.area_telha_m2, 'cobertura'));
-      linhas.push(linhaNova('96556', r.fundacao.concreto_m3, 'fundacao'));
-      linhas.push(linhaNova('104918', r.fundacao.aco_ca50_kg, 'fundacao'));
-      linhas.push(linhaNova('96521', r.fundacao.concreto_m3 * 1.5, 'fundacao', { nota: 'escavação = 1,5 x volume das sapatas (conta de geometria, conferir)', revisar: true }));
+      const notaFund = med.fundacao ? { nota: `sapata vezes ${med.fundacao.fator}: baldrame, fôrma, bloco e estaca medidos em ${med.fundacao.n} licitações reais` } : {};
+      linhas.push(linhaNova('96556', r.fundacao.concreto_m3, 'fundacao', { ...fm('fundacao'), ...notaFund }));
+      linhas.push(linhaNova('104918', r.fundacao.aco_ca50_kg, 'fundacao', { ...fm('fundacao'), ...notaFund }));
+      linhas.push(linhaNova('96521', r.fundacao.concreto_m3 * 1.5, 'fundacao', { nota: 'escavação = 1,5 x volume das sapatas (conta de geometria, conferir)', revisar: true, ...fm('fundacao') }));
       for (const a of r.avisos) if (!avisos.includes(a)) avisos.push(a);
     }
     for (const l of op.linhas || []) linhas.push(linhaNova(l.cod, avaliar(l.qtd, ctx), l.etapa, l.grupo ? { grupo: l.grupo } : {}));
@@ -358,7 +364,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       const valor = l.qtd * v.unit;
       porEtapa[l.etapa] = (porEtapa[l.etapa] || 0) + valor;
       return { cod: l.cod, desc: l.desc, un: l.un, etapa: l.etapa, qtd: Math.round(l.qtd * 1000) / 1000, unitario: v.unit, valor: centavos(valor),
-        fonte: v.planilha ? 'planilha da obra de referência, corrigida para o estado' : `SINAPI ${sinapi.mes} ${uf}${v.faltou ? ' (sem preço no estado: mediana do país)' : ''}`,
+        fonte: v.planilha ? 'planilha da obra de referência, corrigida para o estado' : `SINAPI ${sinapi.mes} ${uf}${v.faltou ? ' (sem preço no estado: mediana do país)' : ''}${l.fatorMedido ? ` × ${l.fatorMedido.fator} medido em ${l.fatorMedido.n} licitações reais` : ''}`,
         ...(l.nota ? { nota: l.nota } : {}) };
     });
     if (op.administracaoLocal) porEtapa.administracao = T - T / fatorAdm;

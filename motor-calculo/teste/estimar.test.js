@@ -197,3 +197,11 @@ test('telhado "só trocar as telhas" não cobra madeira nova em nenhuma telha', 
     assert.deepEqual(sobrou, [], telhado);
   }
 });
+
+test('galpão: as licitações reais (atualizadas pelo IBGE) caem dentro da faixa do motor', async () => {
+  const { readFileSync } = await import('node:fs');
+  const b = JSON.parse(readFileSync(new URL('../dados/obras-reais-galpao.json', import.meta.url), 'utf8'));
+  const inc = dados.opcoes.opcoes.find((o) => o.id === 'galpao').incerteza;
+  for (const c of b.conferencia.obras) assert.ok(c.razao >= 1 - inc.abaixo - 0.005 && c.razao <= 1 + inc.acima + 0.005, c.municipio);
+  assert.ok(b.conferencia.n >= 10);
+});
