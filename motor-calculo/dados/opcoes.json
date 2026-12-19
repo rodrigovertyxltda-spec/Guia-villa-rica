@@ -28,7 +28,8 @@
   "administracao": "Administração da obra",
   "demolicao": "Demolição e retirada",
   "equipamentos": "Equipamentos",
-  "terraplenagem": "Terraplenagem (corte e aterro)"
+  "terraplenagem": "Terraplenagem (corte e aterro)",
+  "perfuracao": "Perfuração do poço"
  },
  "opcoes": [
   {
@@ -3179,7 +3180,8 @@
      "padrao": 10,
      "min": 1,
      "max": 30,
-     "ajuda": "Só conta quando sobra ou falta terra. Se não souber, usamos 10 km."
+     "ajuda": "Só conta quando sobra ou falta terra. Se não souber, usamos 10 km.",
+     "nome": "distância até o bota-fora ou a jazida"
     }
    ],
    "linhas": [
@@ -3415,7 +3417,8 @@
      "obrigatoria": false,
      "padrao": 1,
      "min": 1,
-     "max": 4
+     "max": 4,
+     "nome": "número de andares"
     },
     {
      "id": "grade",
@@ -3755,6 +3758,577 @@
     }
    ],
    "avisos": []
+  },
+  {
+   "id": "poco",
+   "titulo": "Poço artesiano",
+   "absorve": [
+    "poço",
+    "poco",
+    "poço artesiano",
+    "poço tubular",
+    "poço semiartesiano",
+    "perfurar poço",
+    "furar poço",
+    "cisterna funda"
+   ],
+   "base": {
+    "tipo": "vazia"
+   },
+   "administracaoLocal": false,
+   "mercado": "licitacoes-poco",
+   "incerteza": {
+    "abaixo": 0.63,
+    "acima": 1.19,
+    "explica": "Conferido em 12 poços reais licitados no PNCP em 2026 (dados/obras-reais-poco.json). A fórmula foi ajustada à mediana; em volta dela o mais barato ficou 63% abaixo e o mais caro 119% acima: o preço do poço varia muito com a rocha e a região. 2 ficaram fora, com o motivo."
+   },
+   "entradas": [
+    {
+     "id": "profundidade",
+     "texto": "Qual a profundidade prevista do poço?",
+     "unidade": "m",
+     "obrigatoria": false,
+     "padrao": 100,
+     "min": 20,
+     "max": 200,
+     "ajuda": "Pergunte a quem já furou poço perto de você ou a uma empresa de perfuração. Mais de 200 m, ou poço para indústria: procure um geólogo.",
+     "nome": "profundidade do poço"
+    }
+   ],
+   "linhas": [
+    {
+     "cod": "R:poco-fixo",
+     "qtd": "1",
+     "etapa": "perfuracao"
+    },
+    {
+     "cod": "R:poco-metro",
+     "qtd": "profundidade",
+     "etapa": "perfuracao"
+    }
+   ],
+   "perguntas": [
+    {
+     "id": "bomba",
+     "texto": "Já entrega com a bomba instalada?",
+     "padrao": "sim",
+     "opcoes": [
+      {
+       "id": "sim",
+       "texto": "Sim, com bomba, cabo e quadro",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "R:poco-bomba-fixo",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          },
+          {
+           "cod": "R:poco-bomba-metro",
+           "qtd": "profundidade",
+           "etapa": "equipamentos"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "nao",
+       "texto": "Não, só o poço furado e testado",
+       "efeitos": []
+      }
+     ]
+    }
+   ],
+   "avisos": [
+    "Poço precisa de autorização do órgão de águas do estado (outorga ou cadastro). Confirme antes de furar: a conta já inclui a taxa e o teste de vazão.",
+    "Preço medido em licitações do país inteiro: não muda por estado."
+   ]
+  },
+  {
+   "id": "caixa-dagua",
+   "titulo": "Caixa d'água metálica",
+   "absorve": [
+    "caixa d'água",
+    "caixa dagua",
+    "reservatório",
+    "reservatorio",
+    "taça",
+    "caixa taça",
+    "tubular",
+    "castelo d'água"
+   ],
+   "base": {
+    "tipo": "vazia"
+   },
+   "administracaoLocal": false,
+   "mercado": "licitacoes-reservatorio",
+   "variaveis": {
+    "litros": 10000
+   },
+   "incerteza": {
+    "abaixo": 0.32,
+    "acima": 0.98,
+    "explica": "Conferido em 17 licitações reais de reservatório metálico com instalação (PNCP 2026, dados/obras-reais-reservatorio.json). Em volta da mediana, a mais barata ficou 32% abaixo e a mais cara 98% acima (Rondônia sai cara)."
+   },
+   "entradas": [],
+   "linhas": [],
+   "perguntas": [
+    {
+     "id": "capacidade",
+     "texto": "De quantos litros?",
+     "padrao": "10000",
+     "ajuda": "Uma casa gasta uns 150 litros por pessoa por dia. Acima de 50 mil litros: procure um engenheiro.",
+     "opcoes": [
+      {
+       "id": "5000",
+       "texto": "5 mil litros",
+       "efeitos": [
+        {
+         "tipo": "variavel",
+         "nome": "litros",
+         "valor": 5000
+        },
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "R:caixa-5000",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "10000",
+       "texto": "10 mil litros",
+       "efeitos": [
+        {
+         "tipo": "variavel",
+         "nome": "litros",
+         "valor": 10000
+        },
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "R:caixa-10000",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "15000",
+       "texto": "15 mil litros",
+       "efeitos": [
+        {
+         "tipo": "variavel",
+         "nome": "litros",
+         "valor": 15000
+        },
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "R:caixa-15000",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "20000",
+       "texto": "20 mil litros",
+       "efeitos": [
+        {
+         "tipo": "variavel",
+         "nome": "litros",
+         "valor": 20000
+        },
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "R:caixa-20000",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "30000",
+       "texto": "30 mil litros",
+       "efeitos": [
+        {
+         "tipo": "variavel",
+         "nome": "litros",
+         "valor": 30000
+        },
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "R:caixa-30000",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "50000",
+       "texto": "50 mil litros",
+       "efeitos": [
+        {
+         "tipo": "variavel",
+         "nome": "litros",
+         "valor": 50000
+        },
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "R:caixa-50000",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tipo",
+     "texto": "Que modelo?",
+     "padrao": "taca",
+     "opcoes": [
+      {
+       "id": "taca",
+       "texto": "Taça (a caixa em cima de uma coluna)",
+       "efeitos": []
+      },
+      {
+       "id": "tubular",
+       "texto": "Tubular (um cilindro em pé, até o chão)",
+       "efeitos": [
+        {
+         "tipo": "multiplicar",
+         "etapas": [
+          "equipamentos"
+         ],
+         "fator": 0.85
+        }
+       ],
+       "aviso": "O tubular saiu uns 15% mais barato, mas só 5 unidades tubulares foram conferidas."
+      }
+     ]
+    },
+    {
+     "id": "base",
+     "texto": "Precisa fazer a base (fundação) da caixa?",
+     "padrao": "sim",
+     "opcoes": [
+      {
+       "id": "sim",
+       "texto": "Sim",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "R:caixa-base-fixo",
+           "qtd": "1",
+           "etapa": "fundacao"
+          },
+          {
+           "cod": "R:caixa-base-mil-litros",
+           "qtd": "litros/1000",
+           "etapa": "fundacao"
+          }
+         ]
+        }
+       ],
+       "revisarEngenheiro": true,
+       "incertezaExtra": {
+        "abaixo": 0.2,
+        "acima": 0.3
+       },
+       "aviso": "Base de caixa d'água alta precisa de projeto de fundação e de para-raios: chame um engenheiro. A conta da base vem de só 2 obras com planilha."
+      },
+      {
+       "id": "nao",
+       "texto": "Não, a base já está pronta",
+       "efeitos": []
+      }
+     ]
+    }
+   ],
+   "avisos": [
+    "Preço medido em licitações do país inteiro: não muda por estado."
+   ]
+  },
+  {
+   "id": "energia-solar",
+   "titulo": "Energia solar",
+   "absorve": [
+    "energia solar",
+    "placa solar",
+    "painel solar",
+    "fotovoltaica",
+    "fotovoltaico",
+    "aquecedor solar",
+    "boiler",
+    "kit solar"
+   ],
+   "base": {
+    "tipo": "vazia"
+   },
+   "administracaoLocal": false,
+   "mercado": "licitacoes-solar",
+   "incerteza": {
+    "abaixo": 0.36,
+    "acima": 0.53,
+    "explica": "Conferido em 15 licitações reais de energia solar (PNCP 2026, dados/obras-reais-solar.json). Em volta da mediana, a mais barata ficou 36% abaixo e a mais cara 53% acima. Sistemas pequenos de casa ficaram mais perto da parte de baixo."
+   },
+   "contas": {
+    "kwp": "consumo/120"
+   },
+   "entradas": [
+    {
+     "id": "consumo",
+     "texto": "Quanto gasta de luz por mês?",
+     "unidade": "kWh",
+     "obrigatoria": false,
+     "padrao": 300,
+     "min": 50,
+     "max": 9000,
+     "so": {
+      "tipo": [
+       "fotovoltaica"
+      ]
+     },
+     "ajuda": "Está na conta de luz, em kWh (a média dos últimos 12 meses). Acima de 9.000 kWh por mês: procure um projetista.",
+     "nome": "consumo de luz"
+    }
+   ],
+   "linhas": [],
+   "perguntas": [
+    {
+     "id": "tipo",
+     "texto": "O que você quer?",
+     "padrao": "fotovoltaica",
+     "opcoes": [
+      {
+       "id": "fotovoltaica",
+       "texto": "Placas que geram luz (fotovoltaica)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "R:solar-fixo",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          },
+          {
+           "cod": "R:solar-kwp",
+           "qtd": "kwp",
+           "etapa": "equipamentos"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "aquecedor",
+       "texto": "Aquecedor solar de água (para o chuveiro)",
+       "efeitos": [],
+       "incertezaExtra": {
+        "abaixo": 0.1,
+        "acima": 0.6
+       },
+       "aviso": "O aquecedor usa a tabela oficial mais a tubulação de água quente de uma licitação real (Curitiba); compras com instalação difícil chegaram ao dobro."
+      }
+     ]
+    },
+    {
+     "id": "onde",
+     "texto": "Onde vão as placas?",
+     "padrao": "metalico",
+     "so": {
+      "tipo": [
+       "fotovoltaica"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "metalico",
+       "texto": "Telhado de telha de aço ou fibrocimento",
+       "efeitos": []
+      },
+      {
+       "id": "ceramico",
+       "texto": "Telhado de telha de barro",
+       "efeitos": [
+        {
+         "tipo": "multiplicar",
+         "etapas": [
+          "equipamentos"
+         ],
+         "fator": 1.05
+        }
+       ]
+      },
+      {
+       "id": "solo",
+       "texto": "No chão, com estrutura própria",
+       "efeitos": [
+        {
+         "tipo": "multiplicar",
+         "etapas": [
+          "equipamentos"
+         ],
+         "fator": 1.15
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pessoas",
+     "texto": "Quantas pessoas tomam banho na casa?",
+     "padrao": "3a4",
+     "so": {
+      "tipo": [
+       "aquecedor"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "ate2",
+       "texto": "1 ou 2",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "103517",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          },
+          {
+           "cod": "R:aquecedor-instalacao",
+           "qtd": "1",
+           "etapa": "hidraulica"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "3a4",
+       "texto": "3 ou 4 (boiler de 400 litros)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "103520",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          },
+          {
+           "cod": "R:aquecedor-instalacao",
+           "qtd": "1",
+           "etapa": "hidraulica"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "5a6",
+       "texto": "5 ou 6 (600 litros)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "103521",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          },
+          {
+           "cod": "R:aquecedor-instalacao",
+           "qtd": "1",
+           "etapa": "hidraulica"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "7a8",
+       "texto": "7 ou 8 (800 litros)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "103522",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          },
+          {
+           "cod": "R:aquecedor-instalacao",
+           "qtd": "1",
+           "etapa": "hidraulica"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "mais",
+       "texto": "Mais de 8 (1.000 litros)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "103523",
+           "qtd": "1",
+           "etapa": "equipamentos"
+          },
+          {
+           "cod": "R:aquecedor-instalacao",
+           "qtd": "1",
+           "etapa": "hidraulica"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "avisos": [
+    "A conta usa 120 kWh por mês para cada kWp de placa (os editais vão de 110 a 135); no Norte e Nordeste rende mais, no Sul menos.",
+    "Se a distribuidora pedir troca do padrão de entrada, isso fica à parte."
+   ]
   }
  ],
  "mercados": {
@@ -3767,6 +4341,33 @@
   },
   "nenhum": {
    "texto": ""
+  },
+  "licitacoes-poco": {
+   "texto": "Nas licitações, o preço fechado ficou entre {min}% e {max}% do estimado (mediana {med}%, {n} casos).",
+   "fatores": {
+    "min": 0.541,
+    "mediana": 0.685,
+    "max": 0.951,
+    "n": 4
+   }
+  },
+  "licitacoes-reservatorio": {
+   "texto": "Nas licitações, o preço fechado ficou entre {min}% e {max}% do estimado (mediana {med}%, {n} casos).",
+   "fatores": {
+    "min": 0.648,
+    "mediana": 0.984,
+    "max": 1.0,
+    "n": 20
+   }
+  },
+  "licitacoes-solar": {
+   "texto": "Nas licitações, o preço fechado ficou entre {min}% e {max}% do estimado (mediana {med}%, {n} casos).",
+   "fatores": {
+    "min": 0.854,
+    "mediana": 0.936,
+    "max": 1.0,
+    "n": 8
+   }
   }
  }
 }

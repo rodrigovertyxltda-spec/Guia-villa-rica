@@ -1,0 +1,926 @@
+{
+ "explica": "Sistemas fotovoltaicos on-grid licitados no PNCP (2026), fornecimento e instalação. Uma razão por licitação. Razão = preço ÷ (8.000 + 2.600×kWp) × 1,05 telhado cerâmico ou × 1,15 solo (fatores medidos em Berizal-MG, uma licitação com os três tipos).",
+ "conferencia": {
+  "n": 15,
+  "mediana": 1.0018,
+  "q1": 0.8155,
+  "q3": 1.1182,
+  "min": 0.6415,
+  "max": 1.5267,
+  "fatorAplicado": 1.0018,
+  "incerteza": {
+   "abaixo": 0.36,
+   "acima": 0.53
+  },
+  "fora": {
+   "Acopiara CE": "razão 2.047 acima de 1.694 (Q3 + 1,5×IQR)",
+   "Ananás TO": "razão 2.192 acima de 1.694 (Q3 + 1,5×IQR)"
+  }
+ },
+ "homologadoSobreEstimado": [
+  0.854,
+  0.863,
+  0.88,
+  0.932,
+  0.94,
+  0.95,
+  0.994,
+  1.0
+ ],
+ "obras": [
+  {
+   "municipio": "Berizal",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/01614602000100/2026/55",
+   "publicadoEm": "2026-09-25",
+   "objeto": "Registro de preços para eventual e futura contratação de empresa especializada no fornecimento e instalação de sistemas de microgeração de energia solar fotovoltaica.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/01614602000100/compras/2026/55/itens",
+    "trecho": "USINA FOTOVOLTAICA DE 7 KWP INSTALADA EM TELHADO GAVANIZADO 41.000,00; 7 KWP TELHADO COLONIAL 42.000,00; 7 KWP ESTRUTURA DE SOLO 46.000,00; 10 KWP GALV 51.000,00; 10 KWP COLONIAL 54.000,00; 10 KWP SOLO 59.000,00; 20 KWP GALV 96.000,00; 20 KWP COLONIAL 98.000,00"
+   },
+   "valorEstimado": 1282000.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Berizal MG",
+   "sistemas": [
+    {
+     "kWp": 7,
+     "valor": 41000,
+     "telhado": "metálico",
+     "formula": 26200,
+     "razao": 1.5649
+    },
+    {
+     "kWp": 7,
+     "valor": 42000,
+     "telhado": "cerâmico",
+     "formula": 27510,
+     "razao": 1.5267
+    },
+    {
+     "kWp": 7,
+     "valor": 46000,
+     "telhado": "solo",
+     "formula": 30130,
+     "razao": 1.5267
+    },
+    {
+     "kWp": 10,
+     "valor": 51000,
+     "telhado": "metálico",
+     "formula": 34000,
+     "razao": 1.5
+    },
+    {
+     "kWp": 10,
+     "valor": 54000,
+     "telhado": "cerâmico",
+     "formula": 35700,
+     "razao": 1.5126
+    },
+    {
+     "kWp": 10,
+     "valor": 59000,
+     "telhado": "solo",
+     "formula": 39100,
+     "razao": 1.509
+    },
+    {
+     "kWp": 20,
+     "valor": 96000,
+     "telhado": "metálico",
+     "formula": 60000,
+     "razao": 1.6
+    },
+    {
+     "kWp": 20,
+     "valor": 98000,
+     "telhado": "cerâmico",
+     "formula": 63000,
+     "razao": 1.5556
+    }
+   ],
+   "razao": 1.5267,
+   "razaoDepoisDoAjuste": 1.524
+  },
+  {
+   "municipio": "Boa Esperança",
+   "uf": "ES",
+   "pncp": "https://pncp.gov.br/app/editais/27167436000126/2026/89",
+   "publicadoEm": "2026-08-27",
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa especializada em fornecimento e instalação de sistemas de geração de energia fotovoltaica, incluindo todos os serviços e materiais necessários para entrega do sistema em pleno funcioname",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/27167436000126/compras/2026/89/itens",
+    "trecho": "Kit completo ... potencia minima de 3,66 kWp ... inversor solar 2,5kW a 3kW ... estrutura de fixacao em solo, incluindo instalacao, testes, homologacao: 11 Kit x 13.830,00"
+   },
+   "valorEstimado": 152130.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Boa Esperança ES",
+   "sistemas": [
+    {
+     "kWp": 3.66,
+     "valor": 13830,
+     "telhado": "solo",
+     "formula": 20143,
+     "razao": 0.6866
+    }
+   ],
+   "razao": 0.6866,
+   "razaoDepoisDoAjuste": 0.685
+  },
+  {
+   "municipio": "Igrejinha",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88379763000136/2026/142",
+   "publicadoEm": "2026-10-05",
+   "objeto": "[Portal de Compras Públicas] - Aquisição e instalação de sistema de geração de energia elétrica fotovoltaica no prédio da ASPUMI.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/88379763000136/compras/2026/142/itens",
+    "trecho": "Usina fotovoltaica (com material e instalacao) ... 800 KWh/mes, com potencia total dos modulos de 7,44 kWp e 3 inversores: 19.372,35"
+   },
+   "valorEstimado": 19372.35,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Igrejinha RS",
+   "sistemas": [
+    {
+     "kWp": 7.44,
+     "valor": 19372.35,
+     "formula": 27344,
+     "razao": 0.7085
+    }
+   ],
+   "razao": 0.7085,
+   "razaoDepoisDoAjuste": 0.707
+  },
+  {
+   "municipio": "Glorinha",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/91338558000137/2026/109",
+   "publicadoEm": "2026-09-29",
+   "objeto": "[Portal de Compras Públicas] - Instalação de sistema de geração fotovoltaica",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/91338558000137/compras/2026/109/itens",
+    "trecho": "40,96 kWp ON-GRID no CRAS 111.711,37; 23.40 kWp 59.583,69; Usina ON-GRID de 5,26 kWp 15.439,99; 20,48 kWp 52.141,21; 20,48 KW tipo CARPORT 67.410,96"
+   },
+   "valorEstimado": 306287.22,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Glorinha RS",
+   "sistemas": [
+    {
+     "kWp": 40.96,
+     "valor": 111711.37,
+     "formula": 114496,
+     "razao": 0.9757
+    },
+    {
+     "kWp": 23.4,
+     "valor": 59583.69,
+     "formula": 68840,
+     "razao": 0.8655
+    },
+    {
+     "kWp": 5.26,
+     "valor": 15439.99,
+     "formula": 21676,
+     "razao": 0.7123
+    },
+    {
+     "kWp": 20.48,
+     "valor": 52141.21,
+     "formula": 61248,
+     "razao": 0.8513
+    }
+   ],
+   "razao": 0.8584,
+   "razaoDepoisDoAjuste": 0.857
+  },
+  {
+   "municipio": "Capão Bonito",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46634259000195/2026/231",
+   "publicadoEm": "2026-10-19",
+   "objeto": "Contratação de empresa especializada para fornecimento e instalação de sistemas de energia solar fotovoltaica nas Unidades Básicas de Saúde Ana Benta e Pinhalzinho, conforme Emenda Impositiva n°209/2025 do vereador Valdemir Daniel de Queiro",
+   "arquivo": {
+    "titulo": "1b567a79e615485783f159fa31cff2ebPE n  062 2026  Rerrat. I Inst. Placa solar.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46634259000195/compras/2026/231/arquivos/1",
+    "trecho": "duas usinas solar fotovoltaica cada uma com potência pico de 7,44kWP, com 12 módulos ... 620W ... inversor de 7,5Kw ... Readequação do padrão ... BDI 22,47% ... VALOR MÁXIMO GLOBAL: R$ 65.224,81"
+   },
+   "valorEstimado": 65224.81,
+   "valorHomologado": null,
+   "bdiPct": 22.47,
+   "rotulo": "Capão Bonito SP",
+   "sistemas": [
+    {
+     "kWp": 7.44,
+     "valor": 32612.41,
+     "obs": "65.224,81 ÷ 2 usinas iguais (inclui readequação de padrão)",
+     "formula": 27344,
+     "razao": 1.1927
+    }
+   ],
+   "razao": 1.1927,
+   "razaoDepoisDoAjuste": 1.191
+  },
+  {
+   "municipio": "Soledade",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/08017662000186/2026/4",
+   "publicadoEm": "2026-10-14",
+   "objeto": "Contratação de empresa especializada para fornecimento e instalação de sistema de energia solar fotovoltaica On-Grid, com potência de geração de 17,36 kWp, composto por 28 módulos de 620 Wp e inversor de 7,5 kW, incluindo materiais, serviço",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/08017662000186/compras/2026/4/itens",
+    "trecho": "sistema de energia solar fotovoltaica On-Grid, com potência de geração de 17,36 kWp, composto por 28 módulos de 620 Wp e inversor de 7,5 kW, incluindo materiais, serviços elétricos, testes, ART e homologação: 34.089,00 (hom 34.089,00)"
+   },
+   "valorEstimado": 34089.0,
+   "valorHomologado": 34089.0,
+   "bdiPct": null,
+   "rotulo": "Soledade RS",
+   "sistemas": [
+    {
+     "kWp": 17.36,
+     "valor": 34089.0,
+     "formula": 53136,
+     "razao": 0.6415
+    }
+   ],
+   "razao": 0.6415,
+   "razaoDepoisDoAjuste": 0.64
+  },
+  {
+   "municipio": "Peixe",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/01447812000142/2026/22",
+   "publicadoEm": "2026-11-12",
+   "objeto": "Contratação de empresa especializada para fornecimento de materiais e equipamentos, elaboração de projeto executivo, instalação, montagem, testes, comissionamento, homologação e entrega em pleno funcionamento de sistema de geração de energi",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/01447812000142/compras/2026/22/itens",
+    "trecho": "48 MODULOS 620WP 958,00 (hom 826,74); 2 INVERSOR 20 KW 10.700,00; 48 ESTRUTURA 150,00; 400 m CABO SOLAR 6MM 6,50; 20 MC4 12,00; 2 STRING BOX 1.200,00; 2 MATERIAIS COMPLEMENTARES 800,00; 2 PROJETO, HOMOLOGAÇÃO E ART 2.500,00; 200 m CABO AC 15,00; FRETE 1.900,00"
+   },
+   "valorEstimado": 91324.0,
+   "valorHomologado": 78811.37,
+   "bdiPct": null,
+   "rotulo": "Peixe TO",
+   "sistemas": [
+    {
+     "kWp": 29.76,
+     "valor": 91324.0,
+     "hom": 78811.37,
+     "obs": "2 sistemas de 14,88 kWp",
+     "formula": 85376,
+     "razao": 1.0697
+    }
+   ],
+   "razao": 1.0697,
+   "razaoDepoisDoAjuste": 1.068
+  },
+  {
+   "municipio": "Dom Aquino",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/01975051000100/2026/6",
+   "publicadoEm": "2026-11-25",
+   "objeto": "Aquisição e instalação de sistema de geração de energia solar fotovoltaica conectado à rede (on-grid), na modalidade de microgeração distribuída, com geração média estimada de 3.000 kWh/mês (36.000 kWh/ano), compreendendo o fornecimento dos",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/01975051000100/compras/2026/6/itens",
+    "trecho": "ON-GRID COM MICROINVERSORES, GERACAO MEDIA MINIMA DE 3.000 KWH/MES (APROX. 25 KWP), COM FORNECIMENTO, PROJETO COM ART, INSTALACAO EM TELHADO METALICO, HOMOLOGACAO: 74.399,69 (hom 69.900,00)"
+   },
+   "valorEstimado": 74399.69,
+   "valorHomologado": 69900.0,
+   "bdiPct": null,
+   "rotulo": "Dom Aquino MT",
+   "sistemas": [
+    {
+     "kWp": 25,
+     "valor": 74399.69,
+     "hom": 69900.0,
+     "obs": "microinversores; kWp 'aprox.' do edital",
+     "formula": 73000,
+     "razao": 1.0192
+    }
+   ],
+   "razao": 1.0192,
+   "razaoDepoisDoAjuste": 1.017
+  },
+  {
+   "municipio": "Rafael Godeiro",
+   "uf": "RN",
+   "pncp": "https://pncp.gov.br/app/editais/08349037000131/2026/43",
+   "publicadoEm": "2026-12-01",
+   "objeto": "Contratação de empresa especializada na instalação de dois sistemas de geração de energia solar fotovoltaica conectado à rede de distribuição (On-grid), com potências de 12,4 e 49,6 kWp, com o no fornecimento de materiais inclusos para  a E",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/08349037000131/compras/2026/43/itens",
+    "trecho": "Sistema fotovoltaico de 12,4 kWp ... 102.500,00 (hom 25.500,00); Sistema fotovoltaico de 49,6 kWp ... 28.200,00 (hom 98.600,00)"
+   },
+   "valorEstimado": 130700.0,
+   "valorHomologado": 124100.0,
+   "bdiPct": null,
+   "rotulo": "Rafael Godeiro RN",
+   "sistemas": [
+    {
+     "kWp": 62.0,
+     "valor": 130700.0,
+     "hom": 124100.0,
+     "obs": "estimados dos 2 itens aparecem trocados no PNCP; usado o total (12,4 + 49,6 kWp)",
+     "formula": 169200,
+     "razao": 0.7725
+    }
+   ],
+   "razao": 0.7725,
+   "razaoDepoisDoAjuste": 0.771
+  },
+  {
+   "municipio": "Betânia do Piauí",
+   "uf": "PI",
+   "pncp": "https://pncp.gov.br/app/editais/01612622000133/2026/111",
+   "publicadoEm": "2026-11-19",
+   "objeto": "\u001cAQUISIÇÃO, COM SERVIÇOS DE INSTALAÇÃO, DE SISTEMAS DE GERAÇÃO DE ENERGIA SOLAR FOTOVOLTAICA CONECTADOS À REDE (ON-GRID) NAS ESCOLAS DA REDE MUNICIPAL DE ENSINO DO MUNICÍPIO DE BETÂNIA DO PIAUÍ \u0013 PI, PARA ATENDER AS NECESSIDADES DA SECRETAR",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/01612622000133/compras/2026/111/itens",
+    "trecho": "ON-GRID CRECHE MÃE ÂNGELA potência mínima de 69,12 kWp 160.890; CRECHE NOVA 64,00 kWp 160.890; EMPAREDADA 31,36 kWp 81.900; LAMBEDOR GRANDE 46,72 kWp 123.900; VILA DO MEL 40,00 kWp 97.450; MULUNGU 35,84 kWp 97.450; MARIA NATIVIDADE 69,12 kWp 160.890"
+   },
+   "valorEstimado": 883370.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Betânia do Piauí PI",
+   "sistemas": [
+    {
+     "kWp": 69.12,
+     "valor": 160890,
+     "formula": 187712,
+     "razao": 0.8571
+    },
+    {
+     "kWp": 64.0,
+     "valor": 160890,
+     "formula": 174400,
+     "razao": 0.9225
+    },
+    {
+     "kWp": 31.36,
+     "valor": 81900,
+     "formula": 89536,
+     "razao": 0.9147
+    },
+    {
+     "kWp": 46.72,
+     "valor": 123900,
+     "formula": 129472,
+     "razao": 0.957
+    },
+    {
+     "kWp": 40.0,
+     "valor": 97450,
+     "formula": 112000,
+     "razao": 0.8701
+    },
+    {
+     "kWp": 35.84,
+     "valor": 97450,
+     "formula": 101184,
+     "razao": 0.9631
+    },
+    {
+     "kWp": 69.12,
+     "valor": 160890,
+     "formula": 187712,
+     "razao": 0.8571
+    }
+   ],
+   "razao": 0.9147,
+   "razaoDepoisDoAjuste": 0.913
+  },
+  {
+   "municipio": "Sorocaba",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/48031918000124/2026/2090",
+   "publicadoEm": "2026-08-21",
+   "objeto": "FORNECIMENTO, INSTALAÇÃO, COMISSIONAMENTO E HOMOLOGAÇÃO DE CENTRAL DE MICROGERAÇÃO FOTOVOLTAICA COM POTÊNCIA MÍNIMA DE 50 KWP DE POTÊNCIA, ENTREGUE INSTALADA, FUNCIONANDO E INTERLIGADA À REDE DA CPFL (SOROCABA)",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/48031918000124/compras/2026/2090/itens",
+    "trecho": "CENTRAL DE MICROGERAÇÃO FOTOVOLTAICA COM POTÊNCIA MÍNIMA DE 50 KWP: item 1 80 x 744,59; item 2 (microinversores) 20 x 1.677,94; item 3 vistoria/homologação 45.126,24 (hom 25.000,00)"
+   },
+   "valorEstimado": 138252.24,
+   "valorHomologado": 118126.0,
+   "bdiPct": null,
+   "rotulo": "Sorocaba SP",
+   "sistemas": [
+    {
+     "kWp": 50,
+     "valor": 138252.24,
+     "hom": 118126.0,
+     "formula": 138000,
+     "razao": 1.0018
+    }
+   ],
+   "razao": 1.0018,
+   "razaoDepoisDoAjuste": 1.0
+  },
+  {
+   "municipio": "Olinda",
+   "uf": "PE",
+   "pncp": "https://pncp.gov.br/app/editais/00394502000144/2026/10773",
+   "publicadoEm": "2026-08-28",
+   "objeto": "Contratação de obras de implantação de um sistema de microgeração de energia solar fotovoltaica On-Grid na Escola de Aprendizes - Marinheiros de Pernambuco, em solo, com capacidade mínima de 70\nkWp, com geração mínima de 8.600kWh mensais, c",
+   "arquivo": {
+    "titulo": "3.0 Edital.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/00394502000144/compras/2026/10773/arquivos/1",
+    "trecho": "sistema de microgeração ... em solo, com capacidade mínima de 70 kWp, com geração mínima de 8.600kWh mensais ... inversor(es) com potência nominal total de 100 kW: 254.923,07 (hom 224.332,30)"
+   },
+   "valorEstimado": 254923.07,
+   "valorHomologado": 224332.3,
+   "bdiPct": null,
+   "rotulo": "Olinda PE",
+   "sistemas": [
+    {
+     "kWp": 70,
+     "valor": 254923.07,
+     "hom": 224332.3,
+     "telhado": "solo",
+     "formula": 218500,
+     "razao": 1.1667
+    }
+   ],
+   "razao": 1.1667,
+   "razaoDepoisDoAjuste": 1.165
+  },
+  {
+   "municipio": "Ivaiporã",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75741330000137/2026/357",
+   "publicadoEm": "2026-10-15",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA INSTALAÇÃO DE SISTEMA DE ENERGIA SOLAR DE POTÊNCIA MÍNIMA DE 37,44 KWP MICRO GERAÇÃO (SISTEMA FOTOVOLTAICO CONECTADO Á REDE ONGRID - GERAÇÃO EM TELHADO), EQUIPAMENTOS A SER INSTALADO EM ÁREA INSTITU",
+   "arquivo": {
+    "titulo": "CONCORRENCIA 26-2026 - EDITAL e DOCUMENTOS COMPLEMENTARES - 1 ADIAMENTO.rar",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/75741330000137/compras/2026/357/arquivos/2",
+    "trecho": "(rar) SISTEMA FOTOVOLTÁICO MÍNIMO DE 37,44 kWp ... BDI Projetos 30,67% BDI convencional 20,94% BDI Diferenciado 15,28% Referência SINAPI - JUNHO DE 2026 ... VALOR TOTAL R$ 130.060,88"
+   },
+   "valorEstimado": 130060.88,
+   "valorHomologado": null,
+   "bdiPct": {
+    "convencional": 20.94,
+    "equipamentos": 15.28,
+    "projetos": 30.67
+   },
+   "rotulo": "Ivaiporã PR",
+   "sistemas": [
+    {
+     "kWp": 37.44,
+     "valor": 130060.88,
+     "formula": 105344,
+     "razao": 1.2346
+    }
+   ],
+   "razao": 1.2346,
+   "razaoDepoisDoAjuste": 1.232
+  },
+  {
+   "municipio": "Capitólio",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/38520680000147/2026/21",
+   "publicadoEm": "2026-09-17",
+   "objeto": "Contratação de empresa especializada para elaboração do projeto executivo, inclusive homologação junto à CEMIG e execução contemplando o fornecimento dos materiais e a mão de obra, de Sistema Fotovoltaico na Câmara Municipal de Capitólio-MG",
+   "arquivo": {
+    "titulo": "PRC_021_2026_AVISO_DE_CONTRATACAO.pdf.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/38520680000147/compras/2026/21/arquivos/1",
+    "trecho": "projeto executivo, inclusive homologação junto à CEMIG ... instalada de 25 kWp em corrente contínua (CC): 64.159,74 (hom 59.800,00)"
+   },
+   "valorEstimado": 64159.74,
+   "valorHomologado": 59800.0,
+   "bdiPct": null,
+   "rotulo": "Capitólio MG",
+   "sistemas": [
+    {
+     "kWp": 25,
+     "valor": 64159.74,
+     "hom": 59800.0,
+     "formula": 73000,
+     "razao": 0.8789
+    }
+   ],
+   "razao": 0.8789,
+   "razaoDepoisDoAjuste": 0.877
+  },
+  {
+   "municipio": "Panorama",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/44918712000160/2026/40",
+   "publicadoEm": "2026-10-07",
+   "objeto": "AQUISIÇÃO, FORNECIMENTO E INSTALAÇÃO DE SISTEMA DE GERAÇÃO DE ENERGIA SOLAR",
+   "arquivo": {
+    "titulo": "8_-_Pregao_Presencial.pdf.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/44918712000160/compras/2026/40/arquivos/1",
+    "trecho": "01 kWp 13,42 37.083,33 (Centro de Saúde); 02 kWp 30,50 90.370,05; 03 kWp 30,50 90.370,05 ... O valor estimado ... R$ 217.823,43"
+   },
+   "valorEstimado": 217823.43,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Panorama SP",
+   "sistemas": [
+    {
+     "kWp": 13.42,
+     "valor": 37083.33,
+     "formula": 42892,
+     "razao": 0.8646
+    },
+    {
+     "kWp": 30.5,
+     "valor": 90370.05,
+     "formula": 87300,
+     "razao": 1.0352
+    },
+    {
+     "kWp": 30.5,
+     "valor": 90370.05,
+     "formula": 87300,
+     "razao": 1.0352
+    }
+   ],
+   "razao": 1.0352,
+   "razaoDepoisDoAjuste": 1.033
+  },
+  {
+   "municipio": "Acopiara",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/06748321000155/2026/21",
+   "publicadoEm": "2026-12-11",
+   "objeto": "Contratação de empresa especializada para fornecimento e instalação de sistema de microgeração de energia solar fotovoltaica, destinado a atender à demanda de energia elétrica do prédio público da Câmara Municipal de Acopiara–CE",
+   "arquivo": {
+    "titulo": "Projeto básico",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/06748321000155/compras/2026/21/arquivos/2",
+    "trecho": "Potência CC prevista 19,20 a 20,16 kWp ... 32 × 600 Wp; valor 118.541,61 (hom 117.870,00)"
+   },
+   "valorEstimado": 118541.61,
+   "valorHomologado": 117870.0,
+   "bdiPct": null,
+   "rotulo": "Acopiara CE",
+   "sistemas": [
+    {
+     "kWp": 19.2,
+     "valor": 118541.61,
+     "hom": 117870.0,
+     "formula": 57920,
+     "razao": 2.0466
+    }
+   ],
+   "razao": 2.0466,
+   "razaoDepoisDoAjuste": 2.043,
+   "foraDaConferencia": "razão 2.047 acima de 1.694 (Q3 + 1,5×IQR)"
+  },
+  {
+   "municipio": "Ananás",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/00237362000109/2026/21",
+   "publicadoEm": "2026-11-10",
+   "objeto": "Contratação de empresa especializada para fornecimento e instalação de sistema de geração de energia solar fotovoltaica (central energética de consumo remoto), conectado à rede elétrica (on-grid), incluindo infraestrutura, homologação, supo",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/00237362000109/compras/2026/21/itens",
+    "trecho": "ESCOLA LEONTINO PEREIRA – 109,8 KWP 749.435,10; MANOEL MOURIÇO – 15,86 KWP 108.251,74; FARMÁCIA BÁSICA – 15,25 KWP 104.088,21; ... (todos ≈ R$ 6.825/kWp)"
+   },
+   "valorEstimado": 13084965.26,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Ananás TO",
+   "sistemas": [
+    {
+     "kWp": 15.86,
+     "valor": 108251.74,
+     "formula": 49236,
+     "razao": 2.1986
+    },
+    {
+     "kWp": 15.25,
+     "valor": 104088.21,
+     "formula": 47650,
+     "razao": 2.1844
+    }
+   ],
+   "razao": 2.1915,
+   "razaoDepoisDoAjuste": 2.188,
+   "foraDaConferencia": "razão 2.192 acima de 1.694 (Q3 + 1,5×IQR)"
+  }
+ ],
+ "foraDaConta": [
+  {
+   "municipio": "Irituia",
+   "uf": "PA",
+   "pncp": "https://pncp.gov.br/app/editais/05193123000100/2026/72",
+   "publicadoEm": "2026-10-21",
+   "objeto": "CONTRATAÇÃO DE OBRAS E SERVIÇOS PARA INSTALAÇÃO DE\nSISTEMA DE GERAÇÃO DE ENERGIA POR FONTE SOLAR FOTOVOLTAICA PARA O HOSPITAL\nMUNICIPAL, OBJETIVANDO ATENDER AS NECESSIDADES DA SECRETARIA DE SAÚDE DO\nMUNICÍPIO DE IRITUIA/PA.",
+   "arquivo": {
+    "titulo": "Edital - placas solares 2026.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/05193123000100/compras/2026/72/arquivos/2",
+    "trecho": "16,25 kWp CC (x5) ... POTÊNCIA INSTALADA DE PAINÉIS 81,25 kWp; valor 373.696,78"
+   },
+   "valorEstimado": 373696.78,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "sem sistema até 75 kWp com potência informada"
+  },
+  {
+   "municipio": "Ipupiara",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13798384000181/2026/40",
+   "publicadoEm": "2026-11-24",
+   "objeto": "[LICITANET] - Contratação de empresa especializada em engenharia para o fornecimento e instalação de 08 (oito) sistemas de microgeração de energia solar fotovoltaica ON-GRID, com potência total instalada de 554,30 kWp, em edificações públic",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/13798384000181/compras/2026/40/itens",
+    "trecho": "08 (oito) sistemas de microgeração ... com potência total instalada de 554,30 kWp: 3.007.953,07"
+   },
+   "valorEstimado": 3007953.07,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "sem sistema até 75 kWp com potência informada"
+  },
+  {
+   "municipio": "Macapá",
+   "uf": "AP",
+   "pncp": "https://pncp.gov.br/app/editais/14846532000159/2026/12",
+   "publicadoEm": "2026-12-03",
+   "objeto": "Contratação de empresa especializada na implementação de usina geradora de energia solar fotovoltaica na sede do CAU/AP, tudo em conformidade com as condições do Aviso e seus Anexos.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/14846532000159/compras/2026/12/itens",
+    "trecho": "Sistema de geração fotovoltaica para geração anual de no mínimo 24.000 kWh: 46.941,80 (hom 36.900,00)"
+   },
+   "valorEstimado": 46941.8,
+   "valorHomologado": 36900.0,
+   "bdiPct": null,
+   "motivo": "potência (kWp) não informada, só geração anual"
+  },
+  {
+   "municipio": "Santa Rosa",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88546890000182/2026/199",
+   "publicadoEm": "2026-12-09",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO DE INSTALAÇÃO E AMPLIAÇÃO DE SISTEMAS DE MICROGERAÇÃO SOLAR FOTOVOLTAICA EM EDIFICAÇÕES DA PREFEITURA MUNICIPAL DE SANTA ROSA, PARQUE DE EXPOSIÇÕES, PALACIO 14 DE JULHO, SECRETARIA DE OBRAS, EMEF MARQUES",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/88546890000182/compras/2026/199/itens",
+    "trecho": "INSTALAÇÃO E COMISSIONAMENTO ... PARQUE DE EXPOSIÇÕES 119.199,65; AMPLIAÇÃO ... ; INSTALAÇÃO DE CONTROLE DE EXPORTAÇÃO ..."
+   },
+   "valorEstimado": 222689.09,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "mistura instalação nova, ampliações e controle de exportação (SINAPI 08/2026-RS, BDI 25%) — não separável por kWp sem planilha detalhada"
+  },
+  {
+   "municipio": "Reserva do Iguaçu",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/01612911000132/2026/110",
+   "publicadoEm": "2026-09-01",
+   "objeto": "Fornecimento e instalação de Sistema de Geração de Energia Solar Fotovoltaica conectado à rede da concessionária COPEL, contemplando todos os equipamentos, materiais, serviços técnicos, projetos, documentação, instalação, comissionamento, h",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/01612911000132/compras/2026/110/itens",
+    "trecho": "Instalação / manutenção - energia solar fotovotaica: 832.931,35 (hom 624.698,51)"
+   },
+   "valorEstimado": 832931.35,
+   "valorHomologado": 624698.51,
+   "bdiPct": null,
+   "motivo": "kWp não obtido (arquivos não baixados a tempo); hom/est = 0,75"
+  },
+  {
+   "municipio": "Paramoti",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07711963000142/2026/16",
+   "publicadoEm": "2026-08-21",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA PRESTAÇÃO DE SERVIÇO DE INSTALAÇÃO DE USINA/SISTEMA DE GERAÇÃO DE ENERGIA SOLAR FOTOVOLTAICA ONGRID (SISTEMA CONECTADO À REDE), COMPREENDENDO ELABORAÇÃO DO PROJETO, A APROVAÇÃO DESTE JUNTO À CONCESSIONÁRIA DE ENE",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/07711963000142/compras/2026/16/itens",
+    "trecho": "USINA/SISTEMA DE GERAÇÃO DE ENERGIA SOLAR FOTOVOLTAICA ONGRID: 1.804.784,60 (hom 1.656.971,97)"
+   },
+   "valorEstimado": 1804784.6,
+   "valorHomologado": 1656971.97,
+   "bdiPct": null,
+   "motivo": "usina grande, kWp não obtido; hom/est = 0,92"
+  },
+  {
+   "municipio": "Rio Branco",
+   "uf": "AC",
+   "pncp": "https://pncp.gov.br/app/editais/04034872000121/2026/141",
+   "publicadoEm": "2026-10-01",
+   "objeto": "Fornecimento e a instalação de sistemas de geração de energia solar fotovoltaica conectados à rede (on grid) destinados às unidades do Poder Judiciário do Estado do Acre, compreendendo a elaboração de projeto executivo, aprovação na concess",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/04034872000121/compras/2026/141/itens",
+    "trecho": "3750 UNIDADE x 4.500,00"
+   },
+   "valorEstimado": 16875000.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "suspensa; unidade de medida não confirmada (provável kWp → 4.500/kWp)"
+  },
+  {
+   "municipio": "Araraquara",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/10882594000165/2026/548",
+   "publicadoEm": "2026-09-23",
+   "objeto": "Contratação de empresa especializada para implantação de sistema fotovoltaico de geração de energia elétrica, a ser instalado em telhado, com potência de 136,4 kWp, sistema on-grid, compreendendo o fornecimento de todos os materiais, equipa",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/10882594000165/compras/2026/548/itens",
+    "trecho": "implantação de sistema fotovoltaico ... telhado: 319.135,67"
+   },
+   "valorEstimado": 319135.67,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "suspensa; kWp não obtido"
+  },
+  {
+   "municipio": "Caetité",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13811476000154/2026/297",
+   "publicadoEm": "2026-09-14",
+   "objeto": "Contratação de empresa especializada nos serviços de instalação de sistema de geração de energia solar fotovoltaica conectados à rede, compreendendo a elaboração do projeto executivo, a aprovação deste junto à concessionária de energia, o f",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/13811476000154/compras/2026/297/itens",
+    "trecho": "Instalação / manutenção - energia solar fotovotaica: 236.948,13"
+   },
+   "valorEstimado": 236948.13,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "suspensa; kWp não obtido"
+  },
+  {
+   "municipio": "Vitória",
+   "uf": "ES",
+   "pncp": "https://pncp.gov.br/app/editais/27080555000147/2026/90",
+   "publicadoEm": "2026-10-21",
+   "objeto": "Registro de Preços para aquisição com instalação de Sistema de Microgeração de Energia Elétrica a partir da fonte primária solar – ON GRID. Considerando as análises técnicas e econômicas realizadas, a recomendação é pela central geradora de",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/27080555000147/compras/2026/90/itens",
+    "trecho": "450 Unidade x 4.456,81 kit gerador solar"
+   },
+   "valorEstimado": 2005564.5,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "registro de preços por 'unidade' sem kWp no item"
+  },
+  {
+   "municipio": "Jandaíra",
+   "uf": "RN",
+   "pncp": "https://pncp.gov.br/app/editais/08470916000117/2026/14",
+   "publicadoEm": "2026-09-24",
+   "objeto": "Contratação de empresa especializada para fornecimento, instalação, comissionamento e entrega em pleno funcionamento de sistema de geração de energia solar fotovoltaica conectado à rede (on-grid), destinado ao atendimento da Câmara Municipa",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/08470916000117/compras/2026/14/itens",
+    "trecho": "potência instalada nominal mínima de 21,70 kWp ... 0,0"
+   },
+   "valorEstimado": 0.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "valor sigiloso (0)"
+  },
+  {
+   "municipio": "Olho d'Água do Casado",
+   "uf": "AL",
+   "pncp": "https://pncp.gov.br/app/editais/12350146000146/2026/34",
+   "publicadoEm": "2026-11-03",
+   "objeto": "Registro de Preços para contratação de empresa especializada para fornecimento e instalação de sistema de energia solar fotovoltaica completo para atender as necessidades do Município de Olho d´Água do Casado/AL",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/12350146000146/compras/2026/34/itens",
+    "trecho": "Geração Total de 33.200 kwh/mês: 0"
+   },
+   "valorEstimado": 0.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "valor sigiloso (0)"
+  },
+  {
+   "municipio": "Campo Grande",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/00394452000103/2025/22635",
+   "publicadoEm": "2025-11-11",
+   "objeto": "( ATENTAR-SE AO TR )Serviço de substituição integral do sistema de\naquecimento solar atualmente instalado por\num novo conjunto de alta eficiência,\nabrangendo apenas os equipamentos\nlocalizados na parte externa do imóvel, acima\ndo telhado, c",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/00394452000103/compras/2025/22635/itens",
+    "trecho": "substituição integral do sistema de aquecimento solar ... boiler e os coletores solares: 21.140,45"
+   },
+   "valorEstimado": 21140.45,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "capacidade do boiler/nº de coletores não informados no item",
+   "aquecedor": null
+  },
+  {
+   "municipio": "Poços de Caldas",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18715615000160/2024/797",
+   "publicadoEm": "2024-04-03",
+   "objeto": "Contratação de empresa prestadora de serviços de implantação do sistema de AQUECIMENTO SOLAR, conforme especificações, quantidades e condições estabelecidas no edital PE 011/2024 da DMED (Comprasnet n. 90011/2024) e seus anexos.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/18715615000160/compras/2024/797/itens",
+    "trecho": "implantação do sistema de AQUECIMENTO SOLAR: 351.808,09 (hom 269.999,98)"
+   },
+   "valorEstimado": 351808.09,
+   "valorHomologado": 269999.98,
+   "bdiPct": null,
+   "motivo": "sistema coletivo grande (prédio público), fora do porte residencial",
+   "aquecedor": null
+  },
+  {
+   "municipio": "São Vicente",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46177523000109/2026/231",
+   "publicadoEm": "2026-08-19",
+   "objeto": "Refere-se à aquisição de 02 (dois) reservatórios térmicos solares de alta pressão - 2500 litros, aço 304 – BOILERS com entrega e instalação dos equipamentos na área técnica do Novo Complexo Materno Infantil, da Diretoria de Atenção Hospital",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/46177523000109/compras/2026/231/itens",
+    "trecho": "02 reservatórios térmicos solares de alta pressão - 2500 litros: 122.917,79 cada"
+   },
+   "valorEstimado": 245835.58,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "boilers de 2.500 L de alta pressão (porte industrial)",
+   "aquecedor": null
+  }
+ ],
+ "aquecedorSolar": [
+  {
+   "municipio": "Curitiba",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/00394452000103/2025/24468",
+   "publicadoEm": "2025-12-12",
+   "objeto": "Contratação do serviço para adequação do sistema de aquecimento solar com boiler, do Pavilhão Garagem da Comissão Regional de Obras 5.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/00394452000103/compras/2025/24468/itens",
+    "trecho": "Aquecimento De Agua capacidade do boiler: 300, material do boiler: aço inox, ... quantidade de placas: 2, tipo: kit aquecedor solar com boiler 17.690,00 (hom 17.690,00); Instalação / Manutenção Hidrossanitárias 3.190,00"
+   },
+   "valorEstimado": 20880.0,
+   "valorHomologado": 20880.0,
+   "bdiPct": null,
+   "motivo": null,
+   "aquecedor": {
+    "boilerL": 300,
+    "placas": 2,
+    "valor": 20880.0
+   }
+  },
+  {
+   "municipio": "Niterói",
+   "uf": "RJ",
+   "pncp": "https://pncp.gov.br/app/editais/00394502000144/2026/15078",
+   "publicadoEm": "2026-11-03",
+   "objeto": "Sistema Energia Solar - Aquecimento De Agua tipo: kit aquecedor solar com boiler, quantidade de placas: 2, material serpentina: cobre, material do boiler: aço inox, capacidade do boiler: 300 - Esta Dispensa refere-se à Dispensa Eletrônica 7",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/00394502000144/compras/2026/15078/itens",
+    "trecho": "kit aquecedor solar com boiler, quantidade de placas: 2, material serpentina: cobre, material do boiler: aço inox, capacidade do boiler: 300: 28.030,00 (hom 28.030,00)"
+   },
+   "valorEstimado": 28030.0,
+   "valorHomologado": 28030.0,
+   "bdiPct": null,
+   "motivo": null,
+   "aquecedor": {
+    "boilerL": 300,
+    "placas": 2,
+    "valor": 28030.0
+   }
+  },
+  {
+   "municipio": "Torrinha",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46364220000103/2024/45",
+   "publicadoEm": "2024-06-06",
+   "objeto": "Aquisição de boiler com todos seus complementes e mão de obra necessária para o fornecimento e instalação do sistema de aquecimento solar, dos dispositivos que servem aos usuários da Creche Olga Cassola Abiati, neste município.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/46364220000103/compras/2024/45/itens",
+    "trecho": "BOILER COM MÃO DE OBRA - RESERVATÓRIO TÉRMICO/BOILER SOLAR EM AÇO INOX 800 L COM 4 PLACAS COLETORAS ... AF_12/2021 02 UNIDADES + tubos e conexões CPVC: 21.414,63"
+   },
+   "valorEstimado": 21414.63,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": null,
+   "aquecedor": {
+    "boilerL": 800,
+    "placas": 4,
+    "valor": 10707.32,
+    "obs": "21.414,63 ÷ 2 conjuntos (inclui tubulação CPVC)"
+   }
+  }
+ ]
+}

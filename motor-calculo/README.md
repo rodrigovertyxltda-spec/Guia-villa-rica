@@ -2,7 +2,7 @@
 
 Duas partes:
 
-1. **Estimativa de custo** (`src/estimar.js`): 11 opções de obra (casa, ampliação, reforma, telhado, galpão, muro, piscina, calçada, fossa, terraplenagem, pintura) e serviço avulso. Preço oficial SINAPI do estado, faixa que fecha a cada resposta e termômetro de precisão. Tudo em `docs/ESTIMATIVA.md`.
+1. **Estimativa de custo** (`src/estimar.js`): 14 opções de obra (casa, ampliação, reforma, telhado, galpão, muro, piscina, calçada, fossa, terraplenagem, pintura, poço artesiano, caixa d'água metálica, energia solar) e serviço avulso. Preço oficial SINAPI do estado, faixa que fecha a cada resposta e termômetro de precisão. Tudo em `docs/ESTIMATIVA.md`.
 2. **Cobertura e galpão em aço** (`src/motor.js`): pré-dimensionamento (abaixo).
 
 ```js
@@ -50,7 +50,7 @@ r.desenho3d; // pórticos, pilares, terças, telha
 
 ## Testes
 
-`npm test` roda os testes da estimativa (11 opções nos 27 estados, termômetro, conta segura, fossa, galpão, serviço avulso, conferência com licitações reais, coerência entre opções) e 19 do motor de cobertura:
+`npm test` roda os testes da estimativa (14 opções nos 27 estados, termômetro, conta segura, fossa, galpão, serviço avulso, conferência com licitações reais, coerência entre opções) e 19 do motor de cobertura:
 - uma grade de mais de 900 combinações (5 a 300 m, todos os sistemas e telhas);
 - a conferência contra 14 obras públicas reais.
 

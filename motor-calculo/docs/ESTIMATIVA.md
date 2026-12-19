@@ -1,4 +1,4 @@
-# Estimativa de custo: 11 opções + serviço avulso (para o Luiz)
+# Estimativa de custo: 14 opções + serviço avulso (para o Luiz)
 
 O estimador fica em `src/estimar.js`. Ele não lê arquivos: recebe os JSON de `dados/` e devolve o preço. Funciona no navegador e no Node. Valores sempre em **centavos** (inteiro).
 
@@ -8,7 +8,7 @@ O estimador fica em `src/estimar.js`. Ele não lê arquivos: recebe os JSON de `
 // Node
 import { estimador } from './motor-calculo/src/estimar-node.js';
 
-// Navegador: carregue os mesmos 5 arquivos e chame criarEstimador
+// Navegador: carregue os mesmos 6 arquivos e chame criarEstimador
 import { criarEstimador } from './motor-calculo/src/estimar.js';
 import { calcularCobertura } from './motor-calculo/src/motor.js'; // só o galpão usa (ver nota em INTEGRACAO.md sobre o fs)
 const ler = (n) => fetch(`/motor-calculo/dados/${n}`).then((r) => r.json());
@@ -18,6 +18,7 @@ const estimador = criarEstimador({
   sinapi: await ler('sinapi-2026-11.json'),
   casa: await ler('casa-referencia.json'),
   obras: await ler('obras-reais-casas.json'),
+  reais: await ler('precos-reais.json'), // poço, caixa d'água metálica e solar: preço medido em licitações
   cobertura: calcularCobertura,
 });
 ```
@@ -26,7 +27,7 @@ const estimador = criarEstimador({
 
 | Função | O que devolve |
 |---|---|
-| `listarOpcoes()` | as 11 opções: `id`, `titulo`, `absorve` (palavras que caem nela, para a busca) |
+| `listarOpcoes()` | as 14 opções: `id`, `titulo`, `absorve` (palavras que caem nela, para a busca) |
 | `formulario(opcao, respostas)` | `entradas` (medidas) e `perguntas` com as opções. Perguntas que dependem de outra (ex.: "trocar encanamento?" só na reforma de banheiro e cozinha) aparecem quando valem |
 | `estimar({ opcao, uf, entradas, respostas })` | a estimativa completa (abaixo) |
 | `maisPedidos()` | os grupos do serviço avulso com até 6 serviços mais pedidos cada |
@@ -35,7 +36,9 @@ const estimador = criarEstimador({
 
 Resposta que não existe, opção avulsa que não existe ou opção que não cabe na medida dá erro com texto claro (ex.: reforma completa pede casa de 30 m² ou mais: a opção traz `areaMin` no `formulario`, para a tela esconder ou avisar).
 
-Ids das opções: `casa`, `ampliacao`, `reforma`, `telhado`, `galpao`, `muro`, `piscina`, `calcada`, `fossa`.
+Ids das opções: `casa`, `ampliacao`, `reforma`, `telhado`, `galpao`, `muro`, `piscina`, `calcada`, `fossa`, `terraplenagem`, `pintura`, `poco`, `caixa-dagua`, `energia-solar`.
+
+Medida que depende de uma resposta (ex.: "consumo de luz" só na energia solar fotovoltaica) só vem em `entradas` quando a resposta pede. Mande para `formulario` as respostas que a pessoa já deu.
 
 Erros (estado errado, medida fora do limite, resposta que não existe) saem como `Error` com texto em português.
 
@@ -47,7 +50,7 @@ Exemplo completo em `exemplos/estimativa-casa-go-55m2.json`.
 |---|---|
 | `referencia.{min,provavel,max}` | **Referência oficial**: o preço pela tabela da Caixa do estado (SINAPI), com BDI de construtora. Não é teto: é o preço de obra pública. |
 | `porM2` | R$/m² (casa, ampliação, reforma, telhado, calçada) |
-| `mercado` | **Faixa de mercado**: na casa, quanto as construtoras fecharam de verdade em licitação (76% a 98% da referência). Nas outras opções vem só `texto`. |
+| `mercado` | **Faixa de mercado**: na casa, quanto as construtoras fecharam de verdade em licitação (76% a 98% da referência). No poço, na caixa d'água e no solar, vem a faixa medida (preço fechado ÷ estimado nas licitações). Nas outras opções vem só `texto`. |
 | `precisao.pct` | **Termômetro** de 25 a 100 |
 | `precisao.rotulo` | "Estimativa inicial" / "Estimativa boa" / "Estimativa afinada" |
 | `precisao.faixaPct` | quanto a faixa vai para baixo e para cima, em % |
@@ -78,7 +81,7 @@ A margem que sobra no fim é medida (-8% / +18%, mais a variação do BDI entre 
 
 ## 4. Proposta de tela (sugestão; a tela é sua)
 
-1. **O que você vai fazer?** 11 cartões grandes (Casa nova, Ampliação, Reforma, Telhado, Galpão, Muro e cerca, Piscina, Calçada e piso, Fossa e esgoto, Terraplenagem, Pintura) + um 12º: **Serviço avulso**. Vêm aí 3 cartões novos: Poço artesiano, Caixa d'água metálica e Energia solar.
+1. **O que você vai fazer?** 14 cartões grandes (Casa nova, Ampliação, Reforma, Telhado, Galpão, Muro e cerca, Piscina, Calçada e piso, Fossa e esgoto, Terraplenagem, Pintura, Poço artesiano, Caixa d'água metálica, Energia solar) + um 15º: **Serviço avulso**.
 2. **Medidas**: os campos de `entradas`. Estado vem do perfil.
 3. **Resultado na hora**, já com a primeira faixa:
    - número grande: `referencia.provavel`;
@@ -88,7 +91,7 @@ A margem que sobra no fim é medida (-8% / +18%, mais a variação do BDI entre 
 4. A cada resposta, chamar `estimar` de novo e animar o termômetro e a faixa.
 5. Abaixo, duas caixas lado a lado:
    - **Referência oficial** (Caixa/SINAPI do estado, mês);
-   - **Faixa de mercado** (o que construtoras fecharam em licitação), só na casa e na ampliação.
+   - **Faixa de mercado** (o que construtoras fecharam em licitação), na casa, no poço, na caixa d'água e no solar.
 6. "Ver de onde vem" abre `etapas` (barras) e `linhas`.
 7. Rodapé: `fontes` e `avisos`.
 
@@ -101,7 +104,8 @@ A margem que sobra no fim é medida (-8% / +18%, mais a variação do BDI entre 
 | `dados/sinapi-2026-11.json` | 250 composições usadas, preço nos 27 estados | SINAPI, Caixa, 11/2026, sem desoneração |
 | `dados/casa-referencia.json` | 178 serviços com quantidade por m², por casa ou por banheiro | planilha da licitação de 20 casas de Monte Alegre de Minas (MG), PNCP |
 | `dados/obras-reais-casas.json` | 12 licitações de casas, BDI de 11, preço fechado de 7, conferência do motor | PNCP (API de consulta e planilhas dos editais) |
-| `dados/opcoes.json` | as 11 opções: perguntas, opções e o que cada resposta troca na lista | códigos SINAPI; regras de geometria marcadas `revisarEngenheiro` |
+| `dados/opcoes.json` | as 14 opções: perguntas, opções e o que cada resposta troca na lista | códigos SINAPI; regras de geometria marcadas `revisarEngenheiro` |
+| `dados/precos-reais.json` | preço medido em licitações para o que o SINAPI não tem (poço, caixa d'água metálica, solar). Código `R:<id>` nas linhas; valor nacional com BDI; o motor tira o BDI e põe de novo, então o número final é o medido | PNCP (`n`, `como` e `obras` em cada item) |
 | `dados/servicos-avulsos.json` | kits do serviço avulso | códigos SINAPI; metros de fio e cano por ponto medidos na casa de referência |
 
 ## 6. Atualizar quando sair SINAPI novo

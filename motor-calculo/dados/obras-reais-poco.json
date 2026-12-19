@@ -1,0 +1,562 @@
+{
+ "explica": "Poços tubulares profundos licitados no PNCP (2026). Razão = valor da licitação (com BDI) ÷ fórmula 18.000 + 340×m (+ 5.000 + 200×m com bomba). O motor usa a fórmula vezes a mediana das razões. Valores de 2026, sem correção pelo IBGE (equipamento e perfuração não seguem o custo do m² de casa).",
+ "conferencia": {
+  "n": 12,
+  "mediana": 0.8381,
+  "q1": 0.7105,
+  "q3": 1.028,
+  "min": 0.3177,
+  "max": 1.8337,
+  "fatorAplicado": 0.8381,
+  "incerteza": {
+   "abaixo": 0.63,
+   "acima": 1.19
+  },
+  "fora": {
+   "Pouso Alegre MG 150 m": "razão 2.29 acima de 1.923 (Q3 + 1,5×IQR)",
+   "Mogi das Cruzes SP 80 m": "razão 1.959 acima de 1.923 (Q3 + 1,5×IQR)"
+  }
+ },
+ "homologadoSobreEstimado": [
+  0.541,
+  0.594,
+  0.777,
+  0.951
+ ],
+ "obras": [
+  {
+   "municipio": "Redentora",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87613113000140/2026/89",
+   "publicadoEm": "2026-08-11",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA PRESTAÇÃO DE SERVIÇO DE PERFURAÇÃO, CONSTRUÇÃO E INSTALAÇÃO HIDRÁULICA DE (01) UM POÇO TUBULAR PROFUNDO PARA ABASTECIMENTO DE ÁGUA NA LOCALIDADE DE LINHA MÂNICA – TERMO DE CONVÊNIO FPE N° 2580/2025 – PROCESSO PRO",
+   "arquivo": {
+    "titulo": "3982_Planilha Orcamentaria.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87613113000140/compras/2026/89/arquivos/4",
+    "trecho": "ORÇAMENTO SINAPI MARÇO 2026 ... PERFURAÇÃO ROTOPNEUMÁTICA (12\") 20,00 M R$ 250,00 / (6\") 160,00 M R$ 200,00 ... TUBO PVC GEOMECANICO DN 150 20,00 M R$ 375,00 ... TOTAL COM BDI R$ 85.165,27"
+   },
+   "valorEstimado": 85165.27,
+   "valorHomologado": null,
+   "bdiPct": {
+    "maoDeObra": 29.7,
+    "material": 23.61
+   },
+   "rotulo": "Redentora RS 180 m",
+   "profundidadeM": 180,
+   "comBomba": false,
+   "diametro": "12\" (0-20 m) / 6\" (20-180 m), rocha",
+   "valor": 85165.27,
+   "formula": 79200,
+   "razao": 1.0753,
+   "decomposicao": {
+    "mobilizacaoLicencaPlaca": 12767.73,
+    "perfuracaoRevestimento": 61552.88,
+    "perfuracaoPorM": 341.96,
+    "protecaoCercado": 4475.12,
+    "testeVazaoAnaliseDesinfeccao": 5350.75,
+    "tamponamento": 1018.8,
+    "licencaOutorga": 4539.5
+   },
+   "razaoDepoisDoAjuste": 1.283
+  },
+  {
+   "municipio": "Piau",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18338236000106/2026/107",
+   "publicadoEm": "2026-12-14",
+   "objeto": "Contratação de empresa especializada para execução de obra de perfuração, construção, instalação e regularização de poço tubular profundo, no Parque de Exposições do Município de Piau/MG, incluindo o fornecimento de materiais, equipamentos ",
+   "arquivo": {
+    "titulo": "Anexo I - Planilha Orcamentaria",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18338236000106/compras/2026/107/arquivos/2",
+    "trecho": "SINAPI-MG – 10/2026, COPASA 7/26 ... BDI 25,00% ... POÇO TUBULAR PROFUNDO – 160 m R$ 110.746,52; 2 PERFURAÇÃO E CONSTRUÇÃO R$ 53.718,20; 3 INSTALAÇÃO HIDRÁULICA E BOMBA R$ 33.172,94; 4 CABO R$ 6.156,00; 6 ENSAIOS, ANÁLISE E REGULARIZAÇÃO (IGAM) R$ 11.393,52"
+   },
+   "valorEstimado": 110746.52,
+   "valorHomologado": null,
+   "bdiPct": 25.0,
+   "rotulo": "Piau MG 160 m",
+   "profundidadeM": 160,
+   "comBomba": true,
+   "diametro": "12\" (0-38 m) / 6 1/8\" (38-160 m)",
+   "valor": 110746.52,
+   "formula": 109400,
+   "razao": 1.0123,
+   "decomposicao": {
+    "mobilizacaoPlaca": 5666.9,
+    "perfuracaoRevestimento": 53718.2,
+    "perfuracaoPorM": 335.74,
+    "bombaHidraulicaCabo": 39328.94,
+    "bombaSo": 9516.29,
+    "lajeSanitaria": 638.96,
+    "testeVazao24h": 10318.32,
+    "analises": 790.36,
+    "autorizacaoPerfuracao": 284.84
+   },
+   "razaoDepoisDoAjuste": 1.208
+  },
+  {
+   "municipio": "Virginópolis",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18307512000160/2026/95",
+   "publicadoEm": "2026-11-19",
+   "objeto": "Contratação de empresa especializada para execução de serviços de perfuração, construção, desenvolvimento e instalação de poço tubular profundo (poço artesiano), incluindo o fornecimento de materiais, equipamentos, bomba submersa, quadro de",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/18307512000160/compras/2026/95/itens",
+    "trecho": "item 1 Perfuração ... até 100,00 m: 100 METROS x R$ 335,00 (hom. 260,40); item 2 revestimento PVC geomecânico 6\": 20 m x 294,07; item 3 bomba submersa 18.680,00; item 4 quadro 2.099,98; item 5 boia 2.928,75; item 6 limpeza/teste 5.735,80"
+   },
+   "valorEstimado": 68825.93,
+   "valorHomologado": 53500.0,
+   "bdiPct": null,
+   "rotulo": "Virginópolis MG 100 m",
+   "profundidadeM": 100,
+   "comBomba": true,
+   "diametro": "6\"",
+   "valor": 68825.93,
+   "formula": 77000,
+   "razao": 0.8938,
+   "decomposicao": {
+    "perfuracaoPorM": 335.0,
+    "revestimentoPorM": 294.07,
+    "revestimentoM": 20,
+    "perfuracaoRevestimento": 39381.4,
+    "bombaQuadroBoia": 23708.73,
+    "testeVazao": 5735.8
+   },
+   "razaoDepoisDoAjuste": 1.066
+  },
+  {
+   "municipio": "Campos Novos",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/82939232000174/2026/365",
+   "publicadoEm": "2026-09-30",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO DE OBRA DE PERFURAÇÃO DE POÇO TUBULAR PROFUNDO NAS COMUNIDADES DE FUNDOS DO ARANHA E ASSENTAMENTO 30 DE OUTUBRO, CONFORME PROJETO BÁSICO.",
+   "arquivo": {
+    "titulo": "Orcamento Geral Poco Fundo do Aranha",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/82939232000174/compras/2026/365/arquivos/10",
+    "trecho": "Data: fevereiro, 2026 BDI - SERVIÇOS: 24,82% BDI - MATERIAIS: 15,41% ... PERFURAÇÃO 10\" 15 m 303,73; 06\" 85 m 205,95; 06\" 100 m 210,11; TUBO GEOMECANICO 6\" 15 un 457,67; TESTE DE BOMBEAMENTO 6.657,07; ANÁLISE ... OUTORGA 2.912,47; TOTAL GERAL 72.763,82"
+   },
+   "valorEstimado": 72763.82,
+   "valorHomologado": 39388.75,
+   "bdiPct": {
+    "servicos": 24.82,
+    "materiais": 15.41
+   },
+   "rotulo": "Campos Novos SC 200 m",
+   "profundidadeM": 200,
+   "comBomba": false,
+   "diametro": "10\" (0-15 m) / 6\" (15-200 m), basalto",
+   "valor": 72763.82,
+   "formula": 86000,
+   "razao": 0.8461,
+   "decomposicao": {
+    "placa": 3037.29,
+    "perfuracao": 43073.31,
+    "perfuracaoPorM": 215.37,
+    "revestimentoCimentacao": 8221.48,
+    "transporteMontagem": 6740.28,
+    "testeBombeamento": 6657.07,
+    "analiseOutorgaRelatorio": 4722.36,
+    "tampa": 312.05
+   },
+   "razaoDepoisDoAjuste": 1.01
+  },
+  {
+   "municipio": "Canela",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88585518000185/2026/756",
+   "publicadoEm": "2026-12-11",
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa especializada para a perfuração de poço tubular profundo, incluindo fornecimento de materiais,\nequipamentos, mão de obra, testes de vazão e qualidade da água, bem como para a implantação",
+   "arquivo": {
+    "titulo": "Anexo_VI_-_Planilha_Or_ament_ria_1.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/88585518000185/compras/2026/756/arquivos/7",
+    "trecho": "Data: 29/10/26 ... BDI 24,84% ... 1 Serviços Preliminares R$ 14.644,67; 2 Perfuração e instalação R$ 76.879,07 (perfuração 25 m 168,49 + 75 m 130,53 + 80 m 141,41; bomba/quadro/abrigo/poste); 3 Testes R$ 8.260,49; TOTAL R$ 99.784,24"
+   },
+   "valorEstimado": 99784.24,
+   "valorHomologado": null,
+   "bdiPct": 24.84,
+   "rotulo": "Canela RS 180 m",
+   "profundidadeM": 180,
+   "comBomba": true,
+   "diametro": "revestimento DN 200 (26 m)",
+   "valor": 99784.24,
+   "formula": 120200,
+   "razao": 0.8302,
+   "decomposicao": {
+    "preliminaresMobilizacaoAdmLocal": 14644.67,
+    "perfuracaoSo": 25315.39,
+    "perfuracaoPorM": 140.64,
+    "revestimento": 6439.2,
+    "bombaQuadroAbrigoPosteHidraulica": 45124.48,
+    "testesAnalise": 8260.49
+   },
+   "razaoDepoisDoAjuste": 0.991
+  },
+  {
+   "municipio": "Ararendá",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/23718356000160/2026/75",
+   "publicadoEm": "2026-11-17",
+   "objeto": "CONSTRUÇÃO DE POÇOS PROFUNDOS EM DIVERSAS UNIDADES ESCOLARES DO MUNICÍPIO DE ARARENDÁ-CE",
+   "arquivo": {
+    "titulo": "PROJETO EXECULTIVO COMPLETO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/23718356000160/compras/2026/75/arquivos/4",
+    "trecho": "SEINFRA 028.1 ... BDI : 25,14% ... 2.3 C4764 POÇO TUBULAR C/ TUBO GEOMECÂNICO DE 6, PROFUNDIDADE 100M, COMPLETAMENTE EXECUTADO UN 12,00 R$ 46.644,80; 2.4 C4866 TESTES DE VAZÃO R$ 7.872,72; 2.5 C0445 BOMBA CENTRÍFUGA DE 2 CV R$ 2.317,28; VALOR TOTAL R$ 684.645,54"
+   },
+   "valorEstimado": 684645.54,
+   "valorHomologado": null,
+   "bdiPct": 25.14,
+   "rotulo": "Ararendá CE 100 m",
+   "profundidadeM": 100,
+   "comBomba": "centrífuga 2 CV (não submersa)",
+   "diametro": "6\"",
+   "valor": 56933.98,
+   "formula": 77000,
+   "razao": 0.7394,
+   "decomposicao": {
+    "perfuracaoRevestimento": 46644.8,
+    "perfuracaoPorM": 466.45,
+    "testeVazao": 7872.72,
+    "bomba": 2317.28,
+    "mobilizacaoPorPoco": 98.25
+   },
+   "razaoDepoisDoAjuste": 0.882
+  },
+  {
+   "municipio": "Fortaleza dos Nogueiras",
+   "uf": "MA",
+   "pncp": "https://pncp.gov.br/app/editais/06080394000111/2026/46",
+   "publicadoEm": "2026-09-22",
+   "objeto": "Contratação de empresa especializada para perfuração de 01 (um) poço tubular na CRECHE MUNICIPAL DONA GRAÇA BRITO conforme projeto básico e seus anexos.",
+   "arquivo": {
+    "titulo": "EDITAL",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/06080394000111/compras/2026/46/arquivos/1",
+    "trecho": "PERFURAÇÃO DE 200 M DE POÇO TUBULAR ... SINAPI 2026/08 ... BDI : 21,00% ... PERFURAÇÃO DE POÇO EM ROCHA SEDIMENTAR, 06\" M 200 R$ 770,00 R$ 931,70; TUBO REVESTIMENTO GEOMECANICO 6\" UN 30 R$ 654,69; BOMBA DE 2 CV ... R$ 4.500,00 ... VALOR TOTAL R$ 240.219,78"
+   },
+   "valorEstimado": 240219.63,
+   "valorHomologado": null,
+   "bdiPct": 21.0,
+   "rotulo": "Fortaleza dos Nogueiras MA 200 m",
+   "profundidadeM": 200,
+   "comBomba": true,
+   "diametro": "6\", rocha sedimentar",
+   "valor": 240219.78,
+   "formula": 131000,
+   "razao": 1.8337,
+   "decomposicao": {
+    "perfuracaoSo": 186340.0,
+    "perfuracaoPorM": 931.7,
+    "revestimentoFiltroPrefiltro": 35432.0,
+    "bombaCabo": 9982.5,
+    "deslocamento": 2178.0
+   },
+   "razaoDepoisDoAjuste": 2.188
+  },
+  {
+   "municipio": "União",
+   "uf": "PI",
+   "pncp": "https://pncp.gov.br/app/editais/06553606000130/2026/147",
+   "publicadoEm": "2026-10-02",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA DE ENGENHARIA PARA PERFURAÇÃO DE 01 (UM) POÇO TUBULAR PROFUNDO NA LOCALIDADE TABULEIRO, ZONA RURAL DO MUNICÍPIO DE UNIÃO-PI, VISANDO ATENDIMENTO DAS NECESSIDADES DA SECRETARIA MUNICIPAL ",
+   "arquivo": {
+    "titulo": "EDITAL_DISPENSA_25-26_PO_O_TUBULAR_COMPLETO.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/06553606000130/compras/2026/147/arquivos/1",
+    "trecho": "Profundidade 52 m; revestimento tubo geomecânico DN 06\" em 44 metros e filtro em 8 m ... Autorização e outorga preventiva 2.000,00; Transporte 600,00; Perfuração ... m 52 130,00; Revestimento m 44 175,00; Filtro m 8 200,00 ... TOTAL 23.480,00"
+   },
+   "valorEstimado": 23480.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "União PI 52 m",
+   "profundidadeM": 52,
+   "comBomba": false,
+   "diametro": "10\" perfuração / 6\" revestimento, sedimentar",
+   "valor": 23480.0,
+   "formula": 35680,
+   "razao": 0.6581,
+   "decomposicao": {
+    "outorga": 2000,
+    "transporte": 600,
+    "perfuracaoRevestimentoFiltro": 16060,
+    "perfuracaoPorM": 308.85,
+    "desenvolvimentoTesteDesinf": 2080,
+    "analise": 400
+   },
+   "razaoDepoisDoAjuste": 0.785
+  },
+  {
+   "municipio": "Aragoiânia",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01215474000113/2026/170",
+   "publicadoEm": "2026-11-17",
+   "objeto": "Contratação de empresa especializada e legalmente habilitada para execução de Serviços de PERFURAÇÃO E IMPLANTAÇÃO DE POÇO TUBULAR PROFUNDO ( POÇO ARTESIANO)",
+   "arquivo": {
+    "titulo": "Dispensa nº 8986_2026 - Termo de Referência",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01215474000113/compras/2026/170/arquivos/3",
+    "trecho": "profundidade estimada de até 60 (sessenta) metros ... PERFURAÇÃO EM 10\" SOLO SEDIMENTAR 60 M; REVESTIMENTO PVC 20 M; TESTE DE VAZÃO 03 H; BOMBA SUBMERSA 1,0 CV MONOFÁSICA"
+   },
+   "valorEstimado": 17602.32,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Aragoiânia GO 60 m",
+   "profundidadeM": 60,
+   "comBomba": true,
+   "diametro": "10\" em solo, revestimento 75 mm",
+   "valor": 17602.32,
+   "formula": 55400,
+   "razao": 0.3177,
+   "decomposicao": null,
+   "razaoDepoisDoAjuste": 0.379
+  },
+  {
+   "municipio": "Aripuanã",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/03507498000171/2026/122",
+   "publicadoEm": "2026-09-30",
+   "objeto": "Contratação de empresa especializada para execução dos serviços de perfuração, montagem e instalação de poço tubular profundo, denominado “poço artesiano/semiartesiano” no Plano de Trabalho da Emenda Parlamentar Municipal nº 021/2026, com p",
+   "arquivo": {
+    "titulo": "07 - EDITAL DE ABERTURA OU CONVITE E RESPECTIVOS ANEXOS, QUANDO FOR O CASO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/03507498000171/compras/2026/122/arquivos/4",
+    "trecho": "PERFURAÇÃO DE POÇO SEMI ARTESIANO TUBULAR PROFUNDO EM SOLO, ATÉ 100 METROS, INCLUINDO MOBILIZAÇÃO ... R$ 49.861,41 ... bomba submersa, sistema de bombeamento, quadro de comando"
+   },
+   "valorEstimado": 49861.41,
+   "valorHomologado": 47411.41,
+   "bdiPct": null,
+   "rotulo": "Aripuanã MT 100 m",
+   "profundidadeM": 100,
+   "comBomba": true,
+   "diametro": null,
+   "valor": 49861.41,
+   "formula": 77000,
+   "razao": 0.6476,
+   "decomposicao": null,
+   "razaoDepoisDoAjuste": 0.773
+  },
+  {
+   "municipio": "Vilhena",
+   "uf": "RO",
+   "pncp": "https://pncp.gov.br/app/editais/01933030000113/2026/33",
+   "publicadoEm": "2026-08-24",
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM SERVIÇOS DE ENGENHARIA PARA EXECUÇÃO DA OBRA DE PERFURAÇÃO DE UM POÇO TUBULAR PROFUNDO SEMIARTESIANO, INCLUINDO O FORNECIMENTO DE MATERIAIS E MÃO DE OBRA, COM PROFUNDIDADE DE 100M, COM A",
+   "arquivo": {
+    "titulo": "198848_editais_1787572915.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01933030000113/compras/2026/33/arquivos/3",
+    "trecho": "(zip) DISPENSA 003-SAAE-2026 ... profundidade de 100m, com abertura de 14\" e revestimento geomecânico final em 6\" ... Bomba Submersa 1 HP ... VALOR ESTIMADO: R$ 56.055,10"
+   },
+   "valorEstimado": 56055.1,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Vilhena RO 100 m",
+   "profundidadeM": 100,
+   "comBomba": true,
+   "diametro": "14\" / 6\"",
+   "valor": 56055.1,
+   "formula": 77000,
+   "razao": 0.728,
+   "decomposicao": null,
+   "razaoDepoisDoAjuste": 0.869
+  },
+  {
+   "municipio": "Coronel Pacheco",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18338152000164/2026/138",
+   "publicadoEm": "2026-11-13",
+   "objeto": "Contratação de empresa especializada para prestação de serviços de perfuração, construção e instalação completa de poço tubular profundo (poço artesiano), incluindo fornecimento de materiais, equipamentos, mão de obra especializada, revesti",
+   "arquivo": {
+    "titulo": "compras_18338152000164_113_2026",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18338152000164/compras/2026/138/arquivos/1",
+    "trecho": "profundidade de até 150 metros e diâmetro de 6\" ... revestimento, instalação de conjunto motobomba submersível ... 01 Contratação de empresa Serviço 1 R$ 130.174,25"
+   },
+   "valorEstimado": 130174.25,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Coronel Pacheco MG 150 m",
+   "profundidadeM": 150,
+   "comBomba": true,
+   "diametro": "6\"",
+   "valor": 130174.25,
+   "formula": 104000,
+   "razao": 1.2517,
+   "decomposicao": null,
+   "razaoDepoisDoAjuste": 1.493
+  },
+  {
+   "municipio": "Pouso Alegre",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/10648539000105/2026/261",
+   "publicadoEm": "2026-11-05",
+   "objeto": "Contratação de serviços de engenharia comum não contínuos para a perfuração e instalação de poço artesiano tubular profundo incluindo os materiais, equipamentos, ensaios laboratoriais, testes hidráulicos e documentações necessárias.",
+   "arquivo": {
+    "titulo": "Edital PE TRA 90412.2026 (atualizado).zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/10648539000105/compras/2026/261/arquivos/5",
+    "trecho": "(zip, ETP) profundidade contratada de até 150 metros ... Diâmetro Mínimo: 6 polegadas ... profundidade linear 150 1.053,33 157.999,50 ... Aquisição e instalação de eletrobomba submersa ... definidos [depois]"
+   },
+   "valorEstimado": 157999.5,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Pouso Alegre MG 150 m",
+   "profundidadeM": 150,
+   "comBomba": false,
+   "diametro": "6\"",
+   "valor": 157999.5,
+   "formula": 69000,
+   "razao": 2.2898,
+   "decomposicao": null,
+   "razaoDepoisDoAjuste": 2.732,
+   "foraDaConferencia": "razão 2.29 acima de 1.923 (Q3 + 1,5×IQR)"
+  },
+  {
+   "municipio": "Mogi das Cruzes",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/52561214000130/2026/220",
+   "publicadoEm": "2026-10-29",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM PERFURAÇÃO DE POÇO TUBULAR PROFUNDO",
+   "arquivo": {
+    "titulo": "Anexo_II_TR_BROJETO_BASICO_CHECK_LIST",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/52561214000130/compras/2026/220/arquivos/2",
+    "trecho": "Serviço especializado para perfuração de poço tubular profundo de 80 m de profundidade e diâmetro de 8'' ... em R$ 129.693,73 ... autorização perante o SP Águas ... Teste de vazão"
+   },
+   "valorEstimado": 129693.73,
+   "valorHomologado": 76999.99,
+   "bdiPct": null,
+   "rotulo": "Mogi das Cruzes SP 80 m",
+   "profundidadeM": 80,
+   "comBomba": "não informado",
+   "diametro": "8\"",
+   "valor": 129693.73,
+   "formula": 66200,
+   "razao": 1.9591,
+   "decomposicao": null,
+   "razaoDepoisDoAjuste": 2.338,
+   "foraDaConferencia": "razão 1.959 acima de 1.923 (Q3 + 1,5×IQR)"
+  }
+ ],
+ "foraDaConta": [
+  {
+   "municipio": "Porto Velho",
+   "uf": "RO",
+   "pncp": "https://pncp.gov.br/app/editais/04696490000163/2026/189",
+   "publicadoEm": "2026-12-10",
+   "objeto": "Construção de poço tubular semiartesiano, com profundidade estimada de 80 (oitenta) metros, incluindo a elaboração dos estudos técnicos, projetos e documentos necessários à regularização ambiental e de recursos hídricos, obtenção das licenç",
+   "arquivo": {
+    "titulo": "Edital CE 116.2026 com portaria.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/04696490000163/compras/2026/189/arquivos/1",
+    "trecho": "Construção de poço tubular semiartesiano, com profundidade estimada de 80 (oitenta) metros, incluindo a elaboração dos estudos técnicos, projetos ... PERFURAÇÃO DE POÇO SEMIARTESIANO COM BOMBA DE 1/2 CV OU SUPERIOR"
+   },
+   "valorEstimado": 154684.91,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "extremo: R$ 1.934/m fica acima da cerca IQR (Q3+1,5·IQR = R$ 1.674/m); preço inclui estudos técnicos, projetos e documentos de outorga num poço de só 80 m"
+  },
+  {
+   "municipio": "Itaituba",
+   "uf": "PA",
+   "pncp": "https://pncp.gov.br/app/editais/05138730000177/2026/118",
+   "publicadoEm": "2026-10-02",
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa especializada para perfuração de 120 metros de poço semiartesiano em solo e rochas sedimentares, área de proteção, reservatório elevado e distribuição local de água fria, para atender a ",
+   "arquivo": {
+    "titulo": "EDITAL_015-2026-CE_PERFURA__O_DE_PO_OS_ARTESIANO-ASS.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/05138730000177/compras/2026/118/arquivos/1",
+    "trecho": "LOTE I - PERFURAÇÃO DE 120,00 METROS DE POÇO SEMIARTESIANO EM SOLO E ROCHA SEDIMENTARES, ÁREA DE PROTEÇÃO, RESERVATÓRIO ELEVADO E distribuição local"
+   },
+   "valorEstimado": 1377172.38,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "lote inclui reservatório elevado e rede de distribuição local (escopo maior que o poço)"
+  },
+  {
+   "municipio": "Ituverava",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46710422000151/2026/1030",
+   "publicadoEm": "2026-08-10",
+   "objeto": "OBJETO: CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM PERFURAÇÃO DE POÇO TUBULAR PROFUNDO NO DISTRITO INDUSTRIAL DO MUNICÍPIO DE ITUVERAVA/SP – CONFORME ANEXO I DO EDITAL.",
+   "arquivo": {
+    "titulo": "EDITAL_CONSOLIDADO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46710422000151/compras/2026/1030/arquivos/1",
+    "trecho": "DE 020 A 300 METROS ⌀ 8'' EM BASALTO ... INSTALADA EM 240 METROS, PAINEL DE COMANDO COMPLETO"
+   },
+   "valorEstimado": 657845.36,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "poço industrial de 300 m em 8\" com bomba a 240 m — fora do porte residencial (app manda procurar profissional)"
+  },
+  {
+   "municipio": "Tapurah",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/24772253000141/2026/131",
+   "publicadoEm": "2026-08-20",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO COMPLETA DE POÇO ARTESIANO (POÇO TUBULAR PROFUNDO), CONTEMPLANDO ELABORAÇÃO DE PROJETO TÉCNICO, ESTUDO HIDROGEOLÓGICO, PERFURAÇÃO, FORNECIMENTO DE MATERIAIS, MÃO DE OBRA ESPECIALIZADA, INST",
+   "arquivo": {
+    "titulo": "Edital",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/24772253000141/compras/2026/131/arquivos/1",
+    "trecho": "execução completa de poço artesiano ... vazão mínima de 20.000 litros por hora ... R$ 33.000,00"
+   },
+   "valorEstimado": 33000.0,
+   "valorHomologado": 33000.0,
+   "bdiPct": null,
+   "motivo": "edital não informa profundidade nem diâmetro (só vazão) — não dá R$/m"
+  },
+  {
+   "municipio": "Carolina",
+   "uf": "MA",
+   "pncp": "https://pncp.gov.br/app/editais/12081691000184/2026/38",
+   "publicadoEm": "2026-11-10",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM SERVIÇOS DE ENGENHARIA PARA PERFURAÇÃO DE POÇO ARTESIANO (POÇO TUBULAR PROFUNDO), COM FORNECIMENTO E INSTALAÇÃO DE EQUIPAMENTOS DE BOMBEAMENTO E ACESSÓRIOS, NO ESTÁDIO MUNICIPAL ALTO DA COLINA (CAMPO ",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/12081691000184/compras/2026/38/itens",
+    "trecho": "PERFURAÇÃO DE POÇO ARTESIANO (POÇO TUBULAR PROFUNDO) 1 serviço 92.772,47 (hom. 92.600,53)"
+   },
+   "valorEstimado": 92772.47,
+   "valorHomologado": 92600.53,
+   "bdiPct": null,
+   "motivo": "sem arquivo publicado; profundidade desconhecida"
+  },
+  {
+   "municipio": "Barra de São Francisco",
+   "uf": "ES",
+   "pncp": "https://pncp.gov.br/app/editais/27165745000167/2026/146",
+   "publicadoEm": "2026-09-03",
+   "objeto": "Contratação de empresa especializada para a execução de serviço de perfuração e implantação de poço tubular profundo, incluindo o fornecimento de materiais, equipamentos eletromecânicos e mão de obra, na localidade de Vargem Alegre.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/27165745000167/compras/2026/146/itens",
+    "trecho": "SERVICO DE PERFURACAO DE POCO TUBULAR 61.000,00"
+   },
+   "valorEstimado": 61000.0,
+   "valorHomologado": 61000.0,
+   "bdiPct": null,
+   "motivo": "sem arquivo publicado; profundidade desconhecida"
+  },
+  {
+   "municipio": "Canto do Buriti",
+   "uf": "PI",
+   "pncp": "https://pncp.gov.br/app/editais/06554042000150/2026/38",
+   "publicadoEm": "2026-08-31",
+   "objeto": "Execução de perfuração de poço tubular na Localidade Pajeú 2",
+   "arquivo": {
+    "titulo": "EDITAL",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/06554042000150/compras/2026/38/arquivos/1",
+    "trecho": "Extrato ... Valor global previsto: R$ 69.614,51"
+   },
+   "valorEstimado": 69614.51,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "só extrato do contrato; profundidade desconhecida"
+  },
+  {
+   "municipio": "Presidente Figueiredo",
+   "uf": "AM",
+   "pncp": "https://pncp.gov.br/app/editais/04628681000198/2026/85",
+   "publicadoEm": "2026-10-29",
+   "objeto": "[LICITANET] - CONTRATAÇÃO EMERGENCIAL DE EMPRESA PARA CONSTRUÇÃO DE 01 (UM) POÇO TUBULAR DE 150 M NO RESIDENCIAL VALE DAS NASCENTES NO MUNICIPIO DE PRESIDENTE FIGUEIREDO/AM",
+   "arquivo": {
+    "titulo": "206502_editais_1793283224.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/04628681000198/compras/2026/85/arquivos/1",
+    "trecho": "CONSTRUÇÃO DE 01 (UM) POÇO TUBULAR DE 150 M"
+   },
+   "valorEstimado": 0.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "valor estimado sigiloso (0 no PNCP)"
+  }
+ ]
+}

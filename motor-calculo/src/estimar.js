@@ -1,4 +1,4 @@
-// Estimativa de custo das 11 opções de obra e do serviço avulso.
+// Estimativa de custo das 14 opções de obra e do serviço avulso.
 // Não lê arquivos: recebe os dados prontos (funciona no navegador e no Node).
 // Valores em centavos (inteiros). Toda linha vem de uma composição oficial do SINAPI.
 //
@@ -62,7 +62,7 @@ const quadratura = (lista) => Math.sqrt(lista.reduce((a, x) => a + x * x, 0));
 const mediana = (l) => { const o = [...l].sort((a, b) => a - b); const m = o.length >> 1; return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
 const NIVEIS = [[90, 'alta', 'Estimativa afinada'], [60, 'media', 'Estimativa boa'], [0, 'baixa', 'Estimativa inicial']];
 
-export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura }) {
+export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura, reais = { itens: {} } }) {
   const UFS = sinapi.ufs;
   const comp = sinapi.composicoes;
   const BDI = { prov: obras.bdi.mediana / 100, min: obras.bdi.min / 100, max: obras.bdi.max / 100, n: obras.bdi.n };
@@ -70,7 +70,16 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
   const opcaoPorId = Object.fromEntries(opcoes.opcoes.map((o) => [o.id, o]));
 
   // ---------- preços ----------
+  // Código "R:nome": item sem preço no SINAPI (poço, caixa d'água metálica, energia solar), com o preço
+  // medido em licitações reais (dados/precos-reais.json). O valor guardado já tem BDI; aqui ele vira
+  // custo direto para o BDI do motor voltar ao mesmo valor. Preço nacional: não muda por estado.
+  const real = (cod) => {
+    const it = reais.itens[cod.slice(2)];
+    if (!it) throw new Error(`item ${cod} fora de precos-reais.json`);
+    return it;
+  };
   function preco(cod, uf) {
+    if (cod.startsWith('R:')) return { v: real(cod).valor / (1 + BDI.prov), faltou: false };
     const c = comp[cod];
     if (!c) throw new Error(`código ${cod} fora da tabela`);
     const v = c.c[UFS.indexOf(uf)];
@@ -87,6 +96,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     return { unit: p.v == null ? p.v : Math.round(p.v * f), faltou: p.faltou, planilha: false };
   }
   function linhaNova(cod, qtd, etapa, extra = {}) {
+    if (cod.startsWith('R:')) { const it = real(cod); return { cod, qtd, etapa, un: it.un, desc: it.desc, origem: 'real', ...extra }; }
     const c = comp[cod];
     if (!c) throw new Error(`código ${cod} fora da tabela`);
     return { cod, qtd, etapa, un: c.un, desc: c.desc, origem: 'sinapi', ...extra };
@@ -263,7 +273,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       if (v == null || v === '') {
         if (e.obrigatoria) throw new Error(`falta ${e.id}: ${e.texto}`);
         v = e.padrao;
-        presumidas.push({ id: e.id, texto: e.texto, valor: v, unidade: e.unidade });
+        presumidas.push({ id: e.id, texto: e.texto, nome: e.nome, valor: v, unidade: e.unidade });
       }
       v = Number(v);
       if (!Number.isFinite(v)) throw new Error(`${e.id} precisa ser número`);
@@ -284,13 +294,17 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     const T = direto(montar(op, ent, base).linhas, uf) * fatorAdm;
     const pesos = {};
     for (const p of perguntasDe(op)) {
-      const esc = { ...base };
-      // pergunta dependente: pesa com a pergunta de cima numa resposta em que ela vale
-      for (const [q, ids] of Object.entries(p.so || {})) {
-        if (!ativa(p, esc)) esc[q] = perguntasDe(op).find((x) => x.id === q).opcoes.find((o) => o.id === ids[0]);
+      // pergunta dependente: pesa com a pergunta de cima numa resposta em que ela vale;
+      // cada resposta é refeita inteira, com as perguntas que dependem dela no padrão
+      const resp = {};
+      if (!ativa(p, base)) {
+        for (const [q, ids] of Object.entries(p.so || {})) {
+          const pai = perguntasDe(op).find((x) => x.id === q);
+          resp[q] = ids.find((id) => cabe(pai.opcoes.find((o) => o.id === id), ent));
+        }
+        if (Object.values(resp).some((v) => v == null)) { pesos[p.id] = 0.01; continue; }
       }
-      if (!esc[p.id]) esc[p.id] = p.opcoes.find((o) => o.id === p.padrao) || p.opcoes[0];
-      const ts = p.opcoes.filter((o) => cabe(o, ent)).map((o) => direto(montar(op, ent, { ...esc, [p.id]: o }).linhas, uf) * fatorAdm);
+      const ts = p.opcoes.filter((o) => cabe(o, ent)).map((o) => direto(montar(op, ent, resolver(op, ent, { ...resp, [p.id]: o.id }, uf)).linhas, uf) * fatorAdm);
       pesos[p.id] = (Math.max(...ts) - Math.min(...ts)) / T || 0.01;
     }
     return pesos;
@@ -313,7 +327,8 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     const faltam = [];
     for (const p of perguntasDe(op)) {
       if (!escolha[p.id] || respostas[p.id] != null) continue;
-      const ts = p.opcoes.filter((o) => cabe(o, ent)).map((o) => total({ ...escolha, [p.id]: o }));
+      // cada outra resposta é refeita inteira: as perguntas que dependem dela entram com o padrão
+      const ts = p.opcoes.filter((o) => cabe(o, ent)).map((o) => total(resolver(op, ent, { ...respostas, [p.id]: o.id }, uf)));
       const baixo = Math.max(0, T - Math.min(...ts));
       const alto = Math.max(0, Math.max(...ts) - T);
       faltam.push({ id: p.id, texto: p.texto, supostoComo: escolha[p.id].texto, baixo, alto, impacto: baixo + alto });
@@ -351,7 +366,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       if (a.incerteza) { fixasAbaixo.push(a.incerteza.abaixo); fixasAcima.push(a.incerteza.acima); }
     }
     for (const a of avisos) avisosFinais.push(a);
-    for (const e of presumidas.filter((x) => ativa(op.entradas.find((y) => y.id === x.id), escolha))) avisosFinais.push(`Usamos ${e.texto.toLowerCase()} = ${e.valor} ${e.unidade}. Diga a medida certa para acertar a conta.`);
+    for (const e of presumidas.filter((x) => x.valor !== 0 && ativa(op.entradas.find((y) => y.id === x.id), escolha))) avisosFinais.push(`Usamos ${e.nome || e.texto.toLowerCase()} = ${e.valor} ${e.unidade}. Diga a medida certa para acertar a conta.`);
 
     const k = 1 + BDI.prov;
     const prov = T * k;
@@ -388,7 +403,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       const valor = l.qtd * v.unit;
       porEtapa[l.etapa] = (porEtapa[l.etapa] || 0) + valor;
       return { cod: l.cod, desc: l.desc, un: l.un, etapa: l.etapa, qtd: Math.round(l.qtd * 1000) / 1000, unitario: v.unit, valor: centavos(valor),
-        fonte: v.planilha ? 'planilha da obra de referência, corrigida para o estado' : `SINAPI ${sinapi.mes} ${uf}${v.faltou ? ' (sem preço no estado: mediana do país)' : ''}${l.fatorMedido ? ` × ${l.fatorMedido.fator} medido em ${l.fatorMedido.n} licitações reais` : ''}`,
+        fonte: l.cod.startsWith('R:') ? `medido em ${real(l.cod).n} licitações reais (PNCP), preço nacional` : v.planilha ? 'planilha da obra de referência, corrigida para o estado' : `SINAPI ${sinapi.mes} ${uf}${v.faltou ? ' (sem preço no estado: mediana do país)' : ''}${l.fatorMedido ? ` × ${l.fatorMedido.fator} medido em ${l.fatorMedido.n} licitações reais` : ''}`,
         ...(l.nota ? { nota: l.nota } : {}) };
     });
     if (op.administracaoLocal) porEtapa.administracao = T - T / fatorAdm;
@@ -398,8 +413,8 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
 
     const merc = opcoes.mercados[op.mercado];
     let mercado = { texto: merc.texto };
-    if (op.mercado === 'licitacoes-casas') {
-      const m = obras.mercado;
+    if (op.mercado === 'licitacoes-casas' || merc.fatores) {
+      const m = merc.fatores || obras.mercado;
       mercado = {
         min: centavos(referencia.min * m.min), provavel: centavos(prov * m.mediana), max: centavos(referencia.max * m.max),
         texto: merc.texto.replace('{min}', Math.round(m.min * 100)).replace('{max}', Math.round(m.max * 100)).replace('{med}', Math.round(m.mediana * 100)).replace('{n}', m.n),
@@ -411,6 +426,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       { texto: `BDI de ${(BDI.prov * 100).toFixed(2).replace('.', ',')}%: mediana de ${BDI.n} licitações reais de casas no PNCP`, link: 'https://pncp.gov.br' },
     ];
     if (op.base.tipo === 'casa-referencia') fontes.push({ texto: `Quantidades da obra real: ${casa.fonte.obra}`, link: casa.fonte.pncp });
+    if (linhas.some((l) => l.cod.startsWith('R:'))) fontes.push({ texto: reais.fonte, link: 'https://pncp.gov.br' });
     if (usouPlanilha) fontes.push({ texto: 'Poucos itens sem código oficial usam o preço da própria planilha da obra, corrigido para o estado', link: casa.fonte.pncp });
 
     return {
@@ -453,7 +469,8 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       perguntas.push({ id: p.id, texto: p.texto, ajuda: p.ajuda, obrigatoria: !!p.obrigatoria, padrao: p.padrao ?? null,
         opcoes: p.opcoes.map((o) => ({ id: o.id, texto: o.texto, ...(o.areaMin ? { areaMin: o.areaMin } : {}) })) });
     }
-    return { id: op.id, titulo: op.titulo, absorve: op.absorve, entradas: op.entradas, perguntas };
+    // medida que depende de uma resposta (campo "so") só aparece quando a resposta pede
+    return { id: op.id, titulo: op.titulo, absorve: op.absorve, entradas: op.entradas.filter((e) => ativa(e, escolha)), perguntas };
   }
 
   // ---------- serviço avulso ----------

@@ -13,6 +13,7 @@ export const dados = {
   sinapi: ler('sinapi-2026-11.json'),
   casa: ler('casa-referencia.json'),
   obras: ler('obras-reais-casas.json'),
+  reais: ler('precos-reais.json'),
   cobertura: calcularCobertura,
 };
 

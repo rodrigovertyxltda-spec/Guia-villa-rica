@@ -1,0 +1,879 @@
+{
+ "explica": "Reservatórios metálicos (taça e tubular) comprados com instalação no PNCP (2026). Uma razão por licitação (mediana das unidades) para quem compra muitas não pesar mais. Razão = preço ÷ 226×litros^0,52 (×0,85 tubular).",
+ "conferencia": {
+  "n": 17,
+  "mediana": 0.9254,
+  "q1": 0.8121,
+  "q3": 1.245,
+  "min": 0.6314,
+  "max": 1.8277,
+  "fatorAplicado": 0.9254,
+  "incerteza": {
+   "abaixo": 0.32,
+   "acima": 0.98
+  },
+  "fora": {}
+ },
+ "homologadoSobreEstimado": [
+  0.648,
+  0.744,
+  0.753,
+  0.763,
+  0.841,
+  0.89,
+  0.92,
+  0.952,
+  0.955,
+  0.969,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "obras": [
+  {
+   "municipio": "Tomé-Açu",
+   "uf": "PA",
+   "pncp": "https://pncp.gov.br/app/editais/05196530000170/2026/45",
+   "publicadoEm": "2026-10-15",
+   "objeto": "[LICITANET] - AQUISIÇÃO E INSTALAÇÃO DE RESERVATÓRIO METÁLICO PARA ARMAZENAMENTO DE ÁGUA POTÁVEL.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/05196530000170/compras/2026/45/itens",
+    "trecho": "CAIXA DÁGUA METÁLICA TIPO TAÇA CAPACIDADE 5.000 LITROS. Fornecimento, transporte, montagem, instalação e interligação hidráulica ... 10 UND 14.565,20 (hom 14.563,00); 10.000 L 22 UND 23.138,51 (hom 23.136); 15.000 L 24.157,12; 20.000 L 33.568,05; TUBULAR 20.000 L 32.199,01"
+   },
+   "valorEstimado": 744623.4,
+   "valorHomologado": 744540.0,
+   "bdiPct": null,
+   "rotulo": "Tomé-Açu PA",
+   "unidades": [
+    {
+     "litros": 5000,
+     "tipo": "taca",
+     "valor": 14565.2,
+     "hom": 14563.0,
+     "formula": 18948,
+     "razao": 0.7687
+    },
+    {
+     "litros": 10000,
+     "tipo": "taca",
+     "valor": 23138.51,
+     "hom": 23136.0,
+     "formula": 27171,
+     "razao": 0.8516
+    },
+    {
+     "litros": 15000,
+     "tipo": "taca",
+     "valor": 24157.12,
+     "hom": 24155.0,
+     "formula": 33549,
+     "razao": 0.7201
+    },
+    {
+     "litros": 20000,
+     "tipo": "taca",
+     "valor": 33568.05,
+     "hom": 33566.0,
+     "formula": 38962,
+     "razao": 0.8616
+    },
+    {
+     "litros": 20000,
+     "tipo": "tubular",
+     "valor": 32199.01,
+     "hom": 32197.0,
+     "formula": 33118,
+     "razao": 0.9723
+    }
+   ],
+   "razao": 0.8516,
+   "razaoDepoisDoAjuste": 0.92
+  },
+  {
+   "municipio": "Dourados",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/03155926000144/2026/126",
+   "publicadoEm": "2026-08-27",
+   "objeto": "AQUISIÇÃO E INSTALAÇÃO DE CAIXA D ÁGUA (MODELO TAÇA) PARA SUBSTITUIÇÃO DAS CAIXAS D’ÁGUA  DAS UNIDADES DE ENSINO.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/03155926000144/compras/2026/126/itens",
+    "trecho": "Caixa d'água ... 5.000 litros, tipo taça de 1,00 m de diâmetro, 7.00 metros de altura ... Incluindo fornecimento, transporte, retirada/desinstalação da caixa d'água antiga, instalação completa: 26.883,17 (hom 20.000,00); 10.000 litros, tipo tubular ... 34.059,38 (hom 26.000,00)"
+   },
+   "valorEstimado": 3656553.0,
+   "valorHomologado": 1380000.0,
+   "bdiPct": null,
+   "rotulo": "Dourados MS",
+   "unidades": [
+    {
+     "litros": 5000,
+     "tipo": "taca",
+     "valor": 26883.17,
+     "hom": 20000.0,
+     "formula": 18948,
+     "razao": 1.4188
+    },
+    {
+     "litros": 10000,
+     "tipo": "tubular",
+     "valor": 34059.38,
+     "hom": 26000.0,
+     "formula": 23095,
+     "razao": 1.4748
+    }
+   ],
+   "razao": 1.4468,
+   "razaoDepoisDoAjuste": 1.563
+  },
+  {
+   "municipio": "Tiros",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18602094000134/2026/88",
+   "publicadoEm": "2026-09-10",
+   "objeto": "REGISTRO DE PRECOS PARA FUTURA E AVENTUAL AQUISICAO DE 4 CAIXAS D’AGUA TIPO TACA – COLUNA SECA – METALICA DE 10 MIL LITROS CADA, PARA ATENDER A ESCOLA A ESCOLA JOAO FRANCISCO CAPETINGA, BEM COMO DE EVENTUAL NECESSIDADE EM OUTROS PREDIOS PUB",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/18602094000134/compras/2026/88/itens",
+    "trecho": "CAIXA D'AGUA TIPO: TACA METALICA – COLUNA SECA VOLUME 10 M³, MEDINDO APROXIMADAMENTE 8 METROS DE ALTURA ... 4 UN x 25.142,71"
+   },
+   "valorEstimado": 100570.84,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Tiros MG",
+   "unidades": [
+    {
+     "litros": 10000,
+     "tipo": "taca",
+     "valor": 25142.71,
+     "hom": null,
+     "formula": 27171,
+     "razao": 0.9254
+    }
+   ],
+   "razao": 0.9254,
+   "razaoDepoisDoAjuste": 1.0
+  },
+  {
+   "municipio": "Paraúna",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/45965982000194/2026/231",
+   "publicadoEm": "2026-09-21",
+   "objeto": "DISPENSA DE LICITAÇÃO PARA AQUISIÇÃO DE 01 (UM) RESERVATÓRIO METÁLICO PARA ARMAZENAMENTO DE ÁGUA POTÁVEL, TIPO TAÇA COM COLUNA SECA, COM CAPACIDADE NOMINAL DE 10.000 LITROS (10 M³), DESTINADO À INSTALAÇÃO NO PRÉDIO DO CMEI – CENTRO MUNICIPA",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/45965982000194/compras/2026/231/itens",
+    "trecho": "RESERVATÓRIO METÁLICO TIPO TAÇA COM COLUNA SECA, COM CAPACIDADE DE 10 M³ ... ALTURA TOTAL DE 8,40 M: 20.796,67 (hom 18.500,00)"
+   },
+   "valorEstimado": 20796.67,
+   "valorHomologado": 18500.0,
+   "bdiPct": null,
+   "rotulo": "Paraúna GO",
+   "unidades": [
+    {
+     "litros": 10000,
+     "tipo": "taca",
+     "valor": 20796.67,
+     "hom": 18500.0,
+     "formula": 27171,
+     "razao": 0.7654
+    }
+   ],
+   "razao": 0.7654,
+   "razaoDepoisDoAjuste": 0.827
+  },
+  {
+   "municipio": "Laguna Carapã",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/01989813000119/2026/126",
+   "publicadoEm": "2026-12-16",
+   "objeto": "Objeto a aquisição de uma caixa d’água metálica tipo taça, coluna seca, com capacidade de 8.000 (oito mil) litros, destinada à ampliação do armazenamento de água na comunidade indígena da Aldeia Rancho Jacaré, solicitada pela Secretaria Mun",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/01989813000119/compras/2026/126/itens",
+    "trecho": "CAIXA D´ÁGUA METÁLICA TIPO TAÇA DE COLUNA SECA COM CAPACIDADE DE 8.000 LITROS ... altura total aproximada do conjunto de 9,00 m: 31.300,00"
+   },
+   "valorEstimado": 31300.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Laguna Carapã MS",
+   "unidades": [
+    {
+     "litros": 8000,
+     "tipo": "taca",
+     "valor": 31300.0,
+     "hom": null,
+     "formula": 24194,
+     "razao": 1.2937
+    }
+   ],
+   "razao": 1.2937,
+   "razaoDepoisDoAjuste": 1.398
+  },
+  {
+   "municipio": "Tarumã",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/64614449000122/2026/4233",
+   "publicadoEm": "2026-12-17",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA FABRICAÇÃO DE RESERVATÓRIO D'ÁGUA METÁLICO ELEVADO TIPO TAÇA - 15.000 LITROS.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/64614449000122/compras/2026/4233/itens",
+    "trecho": "RESERVATORIO METALICO; TIPO TACA; CAPACIDADE NOMINAL DE 15.000 LITROS; ... ESTRUTURA PROPRIA PARA INSTALACAO ELEVADA: 51.350,00 (hom 51.350,00)"
+   },
+   "valorEstimado": 51350.0,
+   "valorHomologado": 51350.0,
+   "bdiPct": null,
+   "rotulo": "Tarumã SP",
+   "unidades": [
+    {
+     "litros": 15000,
+     "tipo": "taca",
+     "valor": 51350.0,
+     "hom": 51350.0,
+     "formula": 33549,
+     "razao": 1.5306
+    }
+   ],
+   "razao": 1.5306,
+   "razaoDepoisDoAjuste": 1.654
+  },
+  {
+   "municipio": "Porto Velho",
+   "uf": "RO",
+   "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/24182",
+   "publicadoEm": "2026-11-11",
+   "objeto": "Contratação de empresa especializada para prestação de serviços de confecção de\nreservatórios de água metálicos tipo taça, incluindo a execução de serviços de transporte,\niçamento, montagem e interligações hidráulicas, com fornecimento dos ",
+   "arquivo": {
+    "titulo": "PREGAO SRP 90029_2026 AQS CAIXA DAGUA.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/00394452000103/compras/2026/24182/arquivos/1",
+    "trecho": "(zip, TR) 03 (três) com capacidade de 15.000 litros ... altura total de 12,20 m; 06 (seis) com capacidade de 48.000 litros, altura total de 13,60 m ... As bases de concreto ... serão executadas e disponibilizadas pelo CONTRATANTE; itens PNCP: 3 x 59.853,33 (hom 58.000); 6 x 114.944,46 (hom 109.750)"
+   },
+   "valorEstimado": 900961.75,
+   "valorHomologado": 860280.0,
+   "bdiPct": null,
+   "rotulo": "Porto Velho RO",
+   "unidades": [
+    {
+     "litros": 15000,
+     "tipo": "taca",
+     "valor": 59853.33,
+     "hom": 58000.0,
+     "formula": 33549,
+     "razao": 1.7841
+    },
+    {
+     "litros": 48000,
+     "tipo": "taca",
+     "valor": 114944.46,
+     "hom": 109750.0,
+     "formula": 61426,
+     "razao": 1.8713
+    }
+   ],
+   "razao": 1.8277,
+   "razaoDepoisDoAjuste": 1.975
+  },
+  {
+   "municipio": "Fênix",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/76950021000130/2026/108",
+   "publicadoEm": "2026-11-10",
+   "objeto": "[LICITANET] - AQUISIÇÃO DE RESERVATÓRIO METÁLICO ELEVADO, TIPO TAÇA, NOVO, COM COLUNA SECA",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/76950021000130/compras/2026/108/itens",
+    "trecho": "Reservatório metálico elevado, tipo taça, novo, com coluna seca e capacidade útil de 20.000 litros ... altura mínima de 9m: 29.900,00 (hom 29.900,00)"
+   },
+   "valorEstimado": 29900.0,
+   "valorHomologado": 29900.0,
+   "bdiPct": null,
+   "rotulo": "Fênix PR",
+   "unidades": [
+    {
+     "litros": 20000,
+     "tipo": "taca",
+     "valor": 29900.0,
+     "hom": 29900.0,
+     "formula": 38962,
+     "razao": 0.7674
+    }
+   ],
+   "razao": 0.7674,
+   "razaoDepoisDoAjuste": 0.829
+  },
+  {
+   "municipio": "Matrinchã",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/24850216000104/2026/717",
+   "publicadoEm": "2026-12-15",
+   "objeto": "AQUISIÇÃO DE CAIXA D’ÁGUA METÁLICA DESTINADA AO COMPLEXO DO SAAE DO MUNICÍPIO DE MATRINCHÃ-GO.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/24850216000104/compras/2026/717/itens",
+    "trecho": "CAIXA D'AGUA METALICA CAPACIDADE DE 20 MIL LITROS MODELO TAÇA COLUNA SECA: 34.000,00 (hom 34.000,00)"
+   },
+   "valorEstimado": 34000.0,
+   "valorHomologado": 34000.0,
+   "bdiPct": null,
+   "rotulo": "Matrinchã GO",
+   "unidades": [
+    {
+     "litros": 20000,
+     "tipo": "taca",
+     "valor": 34000.0,
+     "hom": 34000.0,
+     "formula": 38962,
+     "razao": 0.8726
+    }
+   ],
+   "razao": 0.8726,
+   "razaoDepoisDoAjuste": 0.943
+  },
+  {
+   "municipio": "Ouro Verde do Oeste",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/80880107000100/2026/101",
+   "publicadoEm": "2026-10-02",
+   "objeto": "Contratação de empresa para fornecimento e instalação de reservatório metálico tipo taça com 20m³ com coluna para atendimento de fornecimento de água em linha rural localizada no município, incluindo todos os materiais, mão de obra e acessó",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/80880107000100/compras/2026/101/itens",
+    "trecho": "AQUISIÇÃO E INSTALAÇÃO DE RESERVATÓRIO METÁLICO DE ABASTECIMENTO DE ÁGUA, COM CAPACIDADE DE 20.000 (VINTE MIL) LITROS: 24.600,00"
+   },
+   "valorEstimado": 24600.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Ouro Verde do Oeste PR",
+   "unidades": [
+    {
+     "litros": 20000,
+     "tipo": "taca",
+     "valor": 24600.0,
+     "hom": null,
+     "formula": 38962,
+     "razao": 0.6314
+    }
+   ],
+   "razao": 0.6314,
+   "razaoDepoisDoAjuste": 0.682
+  },
+  {
+   "municipio": "Nova Serrana",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18291385000159/2026/194",
+   "publicadoEm": "2026-08-14",
+   "objeto": "AQUISIÇÃO EMERGENCIAL DE 3 (TRÊS) RESERVATÓRIOS DE ÁGUA METÁLICOS, TIPO TAÇA, COM CAPACIDADE DE 25.000 (VINTE E CINCO MIL) LITROS CADA, DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DA ESCOLA MUNICIPAL JOSÉ RODRIGUES NETO, LOCALIZADA NA COMUNI",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/18291385000159/compras/2026/194/itens",
+    "trecho": "RESERVATÓRIO DE ÁGUA METALICO, TIPO TAÇA, COLUNA SECA, CAPACIDADE DE 25.000 LITROS: 3 x 40.000,00 (hom 40.000,00)"
+   },
+   "valorEstimado": 120000.0,
+   "valorHomologado": 120000.0,
+   "bdiPct": null,
+   "rotulo": "Nova Serrana MG",
+   "unidades": [
+    {
+     "litros": 25000,
+     "tipo": "taca",
+     "valor": 40000.0,
+     "hom": 40000.0,
+     "formula": 43756,
+     "razao": 0.9142
+    }
+   ],
+   "razao": 0.9142,
+   "razaoDepoisDoAjuste": 0.988
+  },
+  {
+   "municipio": "Alexânia",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01298975000100/2026/176",
+   "publicadoEm": "2026-12-02",
+   "objeto": " RESERVATÓRIO METÁLICO ELEVADO (CAIXA D’ÁGUA) COM CAPACIDADE DE 30.000  (TRINTA MIL) LITROS",
+   "arquivo": {
+    "titulo": "TERMO DE REFERENCIA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01298975000100/compras/2026/176/arquivos/1",
+    "trecho": "FORNECIMENTO, FABRICAÇÃO, MONTAGEM E INSTALAÇÃO DE RESERVATÓRIO METÁLICO ELEVADO ... 30.000 LITROS, TIPO TAÇA, COM COLUNA CHEIA ... 3.8 Da fundação e da garantia. A fundação/base do reservatório permanecerá sob [responsabilidade do município]; item: 2 x 32.663,33"
+   },
+   "valorEstimado": 65326.66,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Alexânia GO",
+   "unidades": [
+    {
+     "litros": 30000,
+     "tipo": "taca",
+     "valor": 32663.33,
+     "hom": null,
+     "formula": 48107,
+     "razao": 0.679
+    }
+   ],
+   "razao": 0.679,
+   "razaoDepoisDoAjuste": 0.734
+  },
+  {
+   "municipio": "Damianópolis",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01740505000155/2026/164",
+   "publicadoEm": "2026-12-03",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA AQUISIÇÃO DE CAIXA D’ÁGUA TIPO TAÇA, COM CAPACIDADE DE 30.000 (TRINTA MIL) LITROS, DESTINADA AO ARMAZENAMENTO E ABASTECIMENTO DE ÁGUA NO POVOADO DO ESCONDIDO, MUNICÍPIO DE DAMIANÓPOLIS-GO, VISANDO MELHORAR A INFR",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/01740505000155/compras/2026/164/itens",
+    "trecho": "RESERVATÓRIO METÁLICO TIPO TAÇA COLUNA SECA DE 30M³ TCS30 – C/ GUARDA CORPO ... 54.153,33 (hom 49.820,00)"
+   },
+   "valorEstimado": 54153.33,
+   "valorHomologado": 49820.0,
+   "bdiPct": null,
+   "rotulo": "Damianópolis GO",
+   "unidades": [
+    {
+     "litros": 30000,
+     "tipo": "taca",
+     "valor": 54153.33,
+     "hom": 49820.0,
+     "formula": 48107,
+     "razao": 1.1257
+    }
+   ],
+   "razao": 1.1257,
+   "razaoDepoisDoAjuste": 1.216
+  },
+  {
+   "municipio": "Bela Vista",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/03167814000103/2026/19",
+   "publicadoEm": "2026-12-08",
+   "objeto": "[LICITANET] - Escolha da proposta mais vantajosa para a aquisição de 01 (um) reservatório de água metálico tipo taça, coluna seca, com capacidade de 30.000 litros, visando atender às necessidades do Serviço Autônomo de Água e Esgoto de Bela",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/03167814000103/compras/2026/19/itens",
+    "trecho": "RESERVATÓRIO METÁLICO ELEVADO, TIPO TAÇA, COLUNA SECA, COM CAPACIDADE MÍNIMA DE 30.000 LITROS: 50.574,17 (TR: A fundação/base de concreto será executada pelo SAAE)"
+   },
+   "valorEstimado": 50574.17,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "rotulo": "Bela Vista MS",
+   "unidades": [
+    {
+     "litros": 30000,
+     "tipo": "taca",
+     "valor": 50574.17,
+     "hom": null,
+     "formula": 48107,
+     "razao": 1.0513
+    }
+   ],
+   "razao": 1.0513,
+   "razaoDepoisDoAjuste": 1.136
+  },
+  {
+   "municipio": "Rio Verde",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/06190522000180/2026/159",
+   "publicadoEm": "2026-11-03",
+   "objeto": "[LICITANET] - AQUISIÇÃO DE CAIXA D' ÁGUA 30.000 LITROS, MODELO CILÍNDRICO, DESTINADO À NOVA SEDE DA SECRETARIA MUNICIPAL DE SAÚDE (PEÇAS NÃO INCORPORÁVEIS A IMÓVEIS), PERTENCENTE AO FUNDO MUNICIPAL DE SAÚDE DE RIO VERDE/GO.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/06190522000180/compras/2026/159/itens",
+    "trecho": "Caixa dágua 30.000 litros, reservatório metálico, modelo cilíndrico, altura aproximada 10,8 mt ... INCLUSO: FRETE, INSTALAÇÃO, ART: 33.207,00 (hom 25.000,00)"
+   },
+   "valorEstimado": 33207.0,
+   "valorHomologado": 25000.0,
+   "bdiPct": null,
+   "rotulo": "Rio Verde GO",
+   "unidades": [
+    {
+     "litros": 30000,
+     "tipo": "tubular",
+     "valor": 33207.0,
+     "hom": 25000.0,
+     "formula": 40891,
+     "razao": 0.8121
+    }
+   ],
+   "razao": 0.8121,
+   "razaoDepoisDoAjuste": 0.878
+  },
+  {
+   "municipio": "Três Barras",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/15251461000104/2026/11",
+   "publicadoEm": "2026-11-13",
+   "objeto": "Aquisição de 01 (um) Reservatório Tubular Alto, com capacidade de 30.000 litros (30 m³), incluindo projeto da base civil, frete, içamento/verticalização e fixação do reservatório, conforme especificações técnicas e condições estabelecidas n",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/15251461000104/compras/2026/11/itens",
+    "trecho": "Reservatório Tubular Alto, com capacidade de 30.000 litros (30 m³), incluindo projeto da base civil, frete, içamento/verticalização e fixação: 41.200,00 (hom 41.200,00)"
+   },
+   "valorEstimado": 41200.0,
+   "valorHomologado": 41200.0,
+   "bdiPct": null,
+   "rotulo": "Três Barras SC",
+   "unidades": [
+    {
+     "litros": 30000,
+     "tipo": "tubular",
+     "valor": 41200.0,
+     "hom": 41200.0,
+     "formula": 40891,
+     "razao": 1.0076
+    }
+   ],
+   "razao": 1.0076,
+   "razaoDepoisDoAjuste": 1.089
+  },
+  {
+   "municipio": "Penápolis",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/49576614000105/2026/50",
+   "publicadoEm": "2026-11-11",
+   "objeto": "Aquisição de 1 (um) reservatório metálico cilíndrico vertical, com capacidade mínima de 18.000 litros, destinado à reserva técnica de incêndio da sede do DAEP, incluídos o transporte, o içamento e a fixação na base de concreto existente.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/49576614000105/compras/2026/50/itens",
+    "trecho": "Aquisição de 1 (um) reservatório metálico cilíndrico vertical, com capacidade mínima de 18.000 litros ... RESERVATÓRIO METALICO 39.034,72 (hom 25.300,00)"
+   },
+   "valorEstimado": 39034.72,
+   "valorHomologado": 25300.0,
+   "bdiPct": null,
+   "rotulo": "Penápolis SP",
+   "unidades": [
+    {
+     "litros": 18000,
+     "tipo": "tubular",
+     "valor": 39034.72,
+     "hom": 25300.0,
+     "formula": 31352,
+     "razao": 1.245
+    }
+   ],
+   "razao": 1.245,
+   "razaoDepoisDoAjuste": 1.345
+  }
+ ],
+ "foraDaConta": [
+  {
+   "municipio": "Atibaia",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45279635000108/2026/645",
+   "publicadoEm": "2026-08-13",
+   "objeto": "O presente Termo de Referência tem por objetivo Aquisição de Reservatório Metálico Tipo\nTaça na Coluna, com Base Civil padrão, Içamento, Instalação, fornecimento de Insumos na\nCEI Professora Maria Regina Alfonsi Quintanilha.",
+   "arquivo": {
+    "titulo": "05  Extrato de Publicacao 3792026",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/45279635000108/compras/2026/645/arquivos/2",
+    "trecho": "Aquisição de Reservatório Metálico Tipo Taça na Coluna, com Base Civil padrão, Içamento, Instalação ... Taça Água na coluna (aço carbono ASTM A36) 10.000 litros ... Valor total do processo: R$ 19.900,00; arrematante R$ 18.950,00"
+   },
+   "valorEstimado": 19900.0,
+   "valorHomologado": 18950.0,
+   "bdiPct": null,
+   "motivo": "com base/fundação no mesmo preço: usada só para a parte da base",
+   "unidades": [
+    {
+     "litros": 10000,
+     "tipo": "taca",
+     "valor": 19900.0,
+     "hom": 18950.0
+    }
+   ]
+  },
+  {
+   "municipio": "Boa Esperança do Iguaçu",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/95589255000148/2026/116",
+   "publicadoEm": "2026-11-03",
+   "objeto": "Contratação de empresa especializada para fornecimento e instalação de reservatório metálico elevado de 15.000 litros, incluindo fundação, SPDA e instalações hidráulicas, para a Escola Municipal Clóvis Cunha Vianna, em Boa Esperança do Igua",
+   "arquivo": {
+    "titulo": "15__EDITAL_CONCORRENCIA_013.026__RESERVATORIO_CAIXA_DE_AGUA_completo.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/95589255000148/compras/2026/116/arquivos/2",
+    "trecho": "reservatório metálico elevado de 15.000 litros, incluindo fundação, SPDA e instalações hidráulicas ... VALOR TOTAL R$ 77.175,92 ... BDI de 27,64%"
+   },
+   "valorEstimado": 77175.92,
+   "valorHomologado": 64900.0,
+   "bdiPct": 27.64,
+   "motivo": "com base/fundação no mesmo preço: usada só para a parte da base",
+   "unidades": [
+    {
+     "litros": 15000,
+     "tipo": "taca/elevado",
+     "valor": 77175.92,
+     "hom": 64900.0
+    }
+   ]
+  },
+  {
+   "municipio": "Guarantã do Norte",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/03239019000183/2026/95",
+   "publicadoEm": "2026-12-02",
+   "objeto": "Contratação de empresa especializada para execução das fundações, fornecimento, montagem e instalação de 06 (seis) reservatórios metálicos tipo taça, com capacidade de 20.000 litros cada e altura de 10,20 metros, incluindo todos os materiai",
+   "arquivo": {
+    "titulo": "ESTUDO TECNICO PRELIMINAR E ETP",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/03239019000183/compras/2026/95/arquivos/4",
+    "trecho": "SINAPI (09/2026, Mato Grosso, onerado), SICRO (07/2026) ... reservatório (fornecimento pelo insumo SICRO M3903 ... montagem pelos coeficientes da composição SINAPI 106428) ... BDI de 21,90% ... BDI diferenciado de 11,41% ... ponderado de 15,24% ... 3 Fundações - 6 blocos sobre estacas hélice R$ 81.015,11; 4 Reservatórios metálicos tipo taça 20.000 L - fornecimento, frete e montagem R$ 389.028,78; "
+   },
+   "valorEstimado": 615323.86,
+   "valorHomologado": null,
+   "bdiPct": {
+    "servicos": 21.9,
+    "reservatorio": 15.24
+   },
+   "motivo": "com base/fundação no mesmo preço: usada só para a parte da base",
+   "unidades": [
+    {
+     "litros": 20000,
+     "tipo": "taca",
+     "valor": 64838.13,
+     "hom": null,
+     "obs": "sem base: 389.028,78/6"
+    },
+    {
+     "litros": 20000,
+     "tipo": "taca",
+     "valor": 102553.98,
+     "hom": null,
+     "comBase": true,
+     "obs": "com fundação em estacas+bloco, adm local, SPDA, hidráulica: 615.323,86/6; só fundação 13.502,52/un"
+    }
+   ]
+  },
+  {
+   "municipio": "Cantagalo",
+   "uf": "RJ",
+   "pncp": "https://pncp.gov.br/app/editais/28645794000160/2026/96",
+   "publicadoEm": "2026-11-13",
+   "objeto": "Contratação de empresa especializada para a instalação de reservatório metálico com capacidade de 50.000 litros, no bairro Novo Horizonte, 1º Distrito de Cantagalo-RJ, em atendimento à Emenda Impositiva nº 15/2026.",
+   "arquivo": {
+    "titulo": "EDITAL COMPLETO CE 93.rar",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/28645794000160/compras/2026/96/arquivos/1",
+    "trecho": "(rar) INSTALACAO RESERVATORIO METALICO 50.000L BNH.xls: BDI DIFERENCIADO ... (ITEM 3.6 - RESERVATÓRIO METÁLICO) = 14,04%; BDI SERVIÇOS = 21,84%; 3.6 13168 - EMOP RESERVATORIO METALICO ... 50M3 ... TACA, COLUNA CHEIA UN 1 57680 65778.27; 1.0 SERVIÇOS PRELIMINARES 9115.62; 2.0 FUNDAÇÃO 28980.86; 3.0 INSTALAÇÃO DO RESERVATÓRIO 72488.28; TOTAL GERAL 110584.76"
+   },
+   "valorEstimado": 110584.76,
+   "valorHomologado": null,
+   "bdiPct": {
+    "servicos": 21.84,
+    "equipamento": 14.04
+   },
+   "motivo": "com base/fundação no mesmo preço: usada só para a parte da base",
+   "unidades": [
+    {
+     "litros": 50000,
+     "tipo": "taca",
+     "valor": 72488.28,
+     "hom": null,
+     "obs": "sem base: item 3.0 (reservatório EMOP 65.778,27 + montagem/hidráulica)"
+    },
+    {
+     "litros": 50000,
+     "tipo": "taca",
+     "valor": 110584.76,
+     "hom": null,
+     "comBase": true,
+     "obs": "com fundação 28.980,86 e preliminares 9.115,62"
+    }
+   ]
+  },
+  {
+   "municipio": "Pindamonhangaba",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45226214000119/2026/446",
+   "publicadoEm": "2026-10-13",
+   "objeto": "Aquisição  de  reservatório  metálico  tipo  taça  com  coluna  cheia  (água  na  coluna),  com capacidade  de  30.000  litros  (30  m³),  incluindo fabricação, transporte e descarregamento/içamento no município de Pindamonhangaba - SP. EME",
+   "arquivo": {
+    "titulo": "Despacho_de_licitacao_fracassada.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/45226214000119/compras/2026/446/arquivos/3",
+    "trecho": "RESERVATÓRIO METÁLICO TIPO TAÇA COM COLUNA CHEIA, 30.000 LITROS: 29.599,90; Despacho de licitação fracassada"
+   },
+   "valorEstimado": 29599.9,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "dispensa fracassada (nenhuma proposta aceita) — preço de referência não validado pelo mercado"
+  },
+  {
+   "municipio": "Divinópolis",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18291351000164/2026/211",
+   "publicadoEm": "2026-09-17",
+   "objeto": "REGISTRO DE PREÇOS PARA AQUISIÇÃO DE CAIXAS RESERVATÓRIOS METÁLICA COM CAPACIDADE DE 50.000 (CINQUENTA MIL) LITROS, DESTINADA AO ARMAZENAMENTO DE ÁGUA PARA ATENDIMENTO DAS COMUNIDADES RURAIS DO MUNICÍPIO DE DIVINÓPOLIS/MG, INCLUINDO FABRICA",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/18291351000164/compras/2026/211/itens",
+    "trecho": "Fornecimento de reservatório metálico cilíndrico vertical ... 50.000 litros, incluindo fabricação, pintura, acessórios, transporte/frete e entrega no local: 47.554,80 (hom 38.580,00)"
+   },
+   "valorEstimado": 1141315.2,
+   "valorHomologado": 471879.0,
+   "bdiPct": null,
+   "motivo": "só fornecimento e frete, sem instalação/içamento (referência do custo do tanque: ~R$ 0,95/L)"
+  },
+  {
+   "municipio": "Caibaté",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87613006000112/2026/208",
+   "publicadoEm": "2026-10-29",
+   "objeto": "Referente a confecção e instalação reservatórios metálicos elevados de 5.000 e 10.000 litros, com torres de sustentação e bases de concreto, visando ampliar e melhorar o abastecimento de água potável nas comunidades do interior do município",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/87613006000112/compras/2026/208/itens",
+    "trecho": "RESERVATORIO DE AGUA METALICO 5.000 L ... instalado sobre torre de sustentação em aço, com altura mínima de 7 metros: 10.239,99; 10.000 L: 15.591,66; A execução da base e da fundação em concreto será de responsabilidade da Prefeitura"
+   },
+   "valorEstimado": 129158.25,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "produto diferente: caixa sobre torre treliçada (não é taça nem tubular)"
+  },
+  {
+   "municipio": "Fazenda Nova",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01915313000132/2026/169",
+   "publicadoEm": "2026-10-21",
+   "objeto": "AQUISIÇÃO DE CAIXA D'AGUA METALICA DE 10 MIL LITROS PARA ATENDER DEMANDA DO FUNDO MUNICIPAL DE ESPORTES DO MUNICIPIO DE FAZENDA NOVA GO | COMPRAS AGRUPADAS DOS PEDIDOS: 26702",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/01915313000132/compras/2026/169/itens",
+    "trecho": "CAIXA D'AGUA 10 MIL LITROS METÁLICA: 13.000,00"
+   },
+   "valorEstimado": 13000.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "descrição mínima: tipo (taça/tubular/torre) e instalação não informados"
+  },
+  {
+   "municipio": "Arcos",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/20896031000180/2026/47",
+   "publicadoEm": "2026-11-16",
+   "objeto": "AQUISICAO DE RESERVATORIO METALICO TUBULAR",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/20896031000180/compras/2026/47/itens",
+    "trecho": "AQUISICAO DE RESERVATORIO METALICO TUBULAR: 18.900,00"
+   },
+   "valorEstimado": 18900.0,
+   "valorHomologado": 18900.0,
+   "bdiPct": null,
+   "motivo": "capacidade não informada"
+  },
+  {
+   "municipio": "Campinas",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/51885242000140/2026/849",
+   "publicadoEm": "2026-10-16",
+   "objeto": "Fornecimento de reservatórios metálicos do tipo “Taça Coluna Cheia” com capacidade de 10.000 (dez mil) litros cada, com fornecimento e instalação, incluindo todos os serviços necessários à desmontagem e descarte ambientalmente correto dos r",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/51885242000140/compras/2026/849/itens",
+    "trecho": "Reservatório ... capacidade: 10.000, material: metálico: 271.042,00 (hom 242.000,00)"
+   },
+   "valorEstimado": 289950.0,
+   "valorHomologado": 258500.0,
+   "bdiPct": null,
+   "motivo": "extremo (R$ 27/L para 10 mil L, 8x a mediana) — escopo maior que o reservatório, sem planilha"
+  },
+  {
+   "municipio": "Brasília",
+   "uf": "DF",
+   "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/21512",
+   "publicadoEm": "2026-10-05",
+   "objeto": "Instalação de 02 reservatórios elevados de 50m3, metálicos, tipo taça, bem como as instalações necessárias para seu funcionamento para abastecimento de água fria do Colégio Militar de Brasília (CMB).",
+   "arquivo": {
+    "titulo": "2. TR 21.2026.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/00394452000103/compras/2026/21512/arquivos/5",
+    "trecho": "Instalação de 02 reservatórios elevados de 50m3 ... e instalações necessárias: 629.365,54"
+   },
+   "valorEstimado": 629365.54,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "sem planilha publicada; escopo inclui instalações prediais hidrossanitárias"
+  },
+  {
+   "municipio": "Colorado",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/76970326000103/2026/215",
+   "publicadoEm": "2026-10-21",
+   "objeto": "Contratação De Empresa Para Aquisição De Reservatório/Caixa Da Água Metálica Tipo Tubular Para Atender O Departamento De Água E Esgoto Deste Município",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/76970326000103/compras/2026/215/itens",
+    "trecho": "CAIXA D'ÁGUA METÁLICA TIPO TUBULAR DE 100.000 LITROS: 6 x 93.112,50"
+   },
+   "valorEstimado": 558675.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "acima de 50 mil L (app: procurar profissional) — referência: R$ 0,93/L"
+  },
+  {
+   "municipio": "Pimenta",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/16725962000148/2026/60",
+   "publicadoEm": "2026-10-30",
+   "objeto": "[LICITANET] - Contratação de empresa especializada para fornecimento e instalação de 01 (um) reservatório metálico elevado, tipo tubular, com capacidade nominal de 120.000 litros (120m³), destinado ao armazenamento de água para abasteciment",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/16725962000148/compras/2026/60/itens",
+    "trecho": "RESERVATÓRIO METÁLICO ELEVADO, TIPO TUBULAR ... 120.000 LITROS, INCLUINDO PROJETO ESTRUTURAL DA FUNDAÇÃO: 176.750,00 (hom 114.500,00)"
+   },
+   "valorEstimado": 176750.0,
+   "valorHomologado": 114500.0,
+   "bdiPct": null,
+   "motivo": "acima de 50 mil L"
+  },
+  {
+   "municipio": "Belo Horizonte",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/26388330000190/2026/141",
+   "publicadoEm": "2026-11-17",
+   "objeto": "Eng/arq para instalação de reservatório metálico tipo taça de 10.000L,  e reforma de reservatório existente tipo taça de 20.000 litros, na U. de Coleta e Transfusão de Poços. 2320.01.0003952/2026-84.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/26388330000190/compras/2026/141/itens",
+    "trecho": "instalação de reservatório metálico tipo taça de 10.000L, e reforma de reservatório existente tipo taça de 20.000 litros: 317.921,52"
+   },
+   "valorEstimado": 317921.52,
+   "valorHomologado": 316296.17,
+   "bdiPct": null,
+   "motivo": "inclui reforma de outro reservatório e adaptações prediais"
+  },
+  {
+   "municipio": "Campinas",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46119855000137/2026/66",
+   "publicadoEm": "2026-09-17",
+   "objeto": "AQUISIÇÃO DE RESERVATÓRIO METÁLICO TIPO TAÇA, INCLUINDO INSTALAÇÃO, COTAR VALOR TOTAL DO LOTE.",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/46119855000137/compras/2026/66/itens",
+    "trecho": "AQUISIÇÃO DE RESERVATÓRIO METÁLICO TIPO TAÇA ... 0"
+   },
+   "valorEstimado": 0.0,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "valor sigiloso/0"
+  },
+  {
+   "municipio": "Porto Velho",
+   "uf": "RO",
+   "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/22408",
+   "publicadoEm": "2026-10-19",
+   "objeto": "Contratação de empresa especializada para o fornecimento de reservatórios de água, metálico tipo taça, incluindo transporte, içamento",
+   "arquivo": {
+    "titulo": "API PNCP - itens da compra (valorUnitarioEstimado / resultados)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/00394452000103/compras/2026/22408/itens",
+    "trecho": "(revogada) mesmos itens da 24182"
+   },
+   "valorEstimado": null,
+   "valorHomologado": null,
+   "bdiPct": null,
+   "motivo": "revogada; repetida na compra 24182/2026"
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "fonte": "Preços medidos em licitações reais do PNCP (2024-2026), já com BDI; nacionais (não mudam por estado). Cada item diz quantas licitações e como foi tirado; as obras estão nos arquivos obras-reais-*.json.",
+ "itens": {
+  "poco-fixo": {
+   "desc": "POÇO TUBULAR: PARTE FIXA (mobilização da perfuratriz, licença/outorga, teste de vazão 24 h, análise da água, laje e tampa)",
+   "un": "un",
+   "valor": 1508580,
+   "n": 12,
+   "como": "18.000 (mediana das planilhas detalhadas) × 0.8381 (ajuste à mediana de 12 poços reais)",
+   "obras": "dados/obras-reais-poco.json"
+  },
+  "poco-metro": {
+   "desc": "POÇO TUBULAR: PERFURAÇÃO, REVESTIMENTO E CIMENTAÇÃO, POR METRO",
+   "un": "m",
+   "valor": 28495,
+   "n": 12,
+   "como": "340/m (mediana de 8 planilhas) × 0.8381",
+   "obras": "dados/obras-reais-poco.json"
+  },
+  "poco-bomba-fixo": {
+   "desc": "BOMBA SUBMERSA COM QUADRO DE COMANDO E LIGAÇÃO (parte fixa)",
+   "un": "un",
+   "valor": 419050,
+   "n": 12,
+   "como": "5.000 × 0.8381 (bomba, quadro e conexões de 4 planilhas)",
+   "obras": "dados/obras-reais-poco.json"
+  },
+  "poco-bomba-metro": {
+   "desc": "TUBO EDUTOR E CABO DA BOMBA, POR METRO DE PROFUNDIDADE",
+   "un": "m",
+   "valor": 16762,
+   "n": 12,
+   "como": "200/m × 0.8381",
+   "obras": "dados/obras-reais-poco.json"
+  },
+  "caixa-5000": {
+   "desc": "RESERVATÓRIO METÁLICO TIPO TAÇA 5.000 L INSTALADO (fornecimento. frete. içamento. montagem e ligação)",
+   "un": "un",
+   "valor": 1753486,
+   "n": 17,
+   "como": "226 × litros^0,52 (ajuste de 25 unidades reais) × 0.9254",
+   "obras": "dados/obras-reais-reservatorio.json"
+  },
+  "caixa-10000": {
+   "desc": "RESERVATÓRIO METÁLICO TIPO TAÇA 10.000 L INSTALADO (fornecimento. frete. içamento. montagem e ligação)",
+   "un": "un",
+   "valor": 2514421,
+   "n": 17,
+   "como": "226 × litros^0,52 (ajuste de 25 unidades reais) × 0.9254",
+   "obras": "dados/obras-reais-reservatorio.json"
+  },
+  "caixa-15000": {
+   "desc": "RESERVATÓRIO METÁLICO TIPO TAÇA 15.000 L INSTALADO (fornecimento. frete. içamento. montagem e ligação)",
+   "un": "un",
+   "valor": 3104598,
+   "n": 17,
+   "como": "226 × litros^0,52 (ajuste de 25 unidades reais) × 0.9254",
+   "obras": "dados/obras-reais-reservatorio.json"
+  },
+  "caixa-20000": {
+   "desc": "RESERVATÓRIO METÁLICO TIPO TAÇA 20.000 L INSTALADO (fornecimento. frete. içamento. montagem e ligação)",
+   "un": "un",
+   "valor": 3605567,
+   "n": 17,
+   "como": "226 × litros^0,52 (ajuste de 25 unidades reais) × 0.9254",
+   "obras": "dados/obras-reais-reservatorio.json"
+  },
+  "caixa-30000": {
+   "desc": "RESERVATÓRIO METÁLICO TIPO TAÇA 30.000 L INSTALADO (fornecimento. frete. içamento. montagem e ligação)",
+   "un": "un",
+   "valor": 4451855,
+   "n": 17,
+   "como": "226 × litros^0,52 (ajuste de 25 unidades reais) × 0.9254",
+   "obras": "dados/obras-reais-reservatorio.json"
+  },
+  "caixa-50000": {
+   "desc": "RESERVATÓRIO METÁLICO TIPO TAÇA 50.000 L INSTALADO (fornecimento. frete. içamento. montagem e ligação)",
+   "un": "un",
+   "valor": 5806338,
+   "n": 17,
+   "como": "226 × litros^0,52 (ajuste de 25 unidades reais) × 0.9254",
+   "obras": "dados/obras-reais-reservatorio.json"
+  },
+  "caixa-base-fixo": {
+   "desc": "BASE/FUNDAÇÃO DO RESERVATÓRIO: PARTE FIXA",
+   "un": "un",
+   "valor": 800000,
+   "n": 2,
+   "como": "8.000 + 0,45 × litros, passando pelos 2 casos com planilha (MT 20 mil L: 13.503; RJ 50 mil L: 28.981). Sem conferência própria.",
+   "obras": "dados/obras-reais-reservatorio.json"
+  },
+  "solar-fixo": {
+   "desc": "ENERGIA SOLAR: PARTE FIXA (projeto, ART, homologação na distribuidora, proteções)",
+   "un": "un",
+   "valor": 801440,
+   "n": 15,
+   "como": "8.000 × 1.0018 (ajuste à mediana de 15 licitações)",
+   "obras": "dados/obras-reais-solar.json"
+  },
+  "solar-kwp": {
+   "desc": "ENERGIA SOLAR: MÓDULOS, INVERSOR, ESTRUTURA, CABOS E MONTAGEM, POR kWp",
+   "un": "kWp",
+   "valor": 260468,
+   "n": 15,
+   "como": "2.600/kWp × 1.0018",
+   "obras": "dados/obras-reais-solar.json"
+  },
+  "aquecedor-instalacao": {
+   "desc": "AQUECEDOR SOLAR: TUBULAÇÃO DE ÁGUA QUENTE E SUPORTE",
+   "un": "un",
+   "valor": 319000,
+   "n": 1,
+   "como": "instalação hidráulica de Curitiba-PR (3.190); só 1 caso: margem larga",
+   "obras": "dados/obras-reais-solar.json"
+  },
+  "caixa-base-mil-litros": {
+   "desc": "BASE/FUNDAÇÃO DO RESERVATÓRIO: PARTE POR MIL LITROS",
+   "un": "mil L",
+   "valor": 45000,
+   "n": 2,
+   "como": "ver caixa-base-fixo",
+   "obras": "dados/obras-reais-reservatorio.json"
+  }
+ }
+}

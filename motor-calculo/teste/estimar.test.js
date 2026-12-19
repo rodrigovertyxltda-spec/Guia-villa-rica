@@ -7,11 +7,11 @@ import { conferir } from '../ferramentas/conferir-casas.mjs';
 const ENTRADAS = {
   casa: { area: 60 }, ampliacao: { area: 15 }, reforma: { area: 8 }, telhado: { area: 70 },
   galpao: { largura: 12, comprimento: 24 }, muro: { comprimento: 25 }, piscina: { comprimento: 6, largura: 3 },
-  calcada: { area: 30 }, fossa: { pessoas: 5 }, terraplenagem: { area: 300, desnivel: 1 }, pintura: { area: 60 },
+  calcada: { area: 30 }, fossa: { pessoas: 5 }, terraplenagem: { area: 300, desnivel: 1 }, pintura: { area: 60 }, poco: {}, 'caixa-dagua': {}, 'energia-solar': {},
 };
 
-test('as 11 opções dão preço nos 27 estados, com mínimo <= provável <= máximo', () => {
-  assert.equal(e.listarOpcoes().length, 11);
+test('as 14 opções dão preço nos 27 estados, com mínimo <= provável <= máximo', () => {
+  assert.equal(e.listarOpcoes().length, 14);
   for (const { id } of e.listarOpcoes()) {
     for (const uf of e.ufs) {
       const r = e.estimar({ opcao: id, uf, entradas: ENTRADAS[id] });
@@ -72,7 +72,12 @@ test('toda linha tem código oficial e fonte', () => {
     for (const l of r.linhas) {
       assert.ok(l.fonte, `${id} ${l.cod}`);
       assert.ok(l.unitario > 0, `${id} ${l.cod} sem preço`);
-      if (!l.fonte.startsWith('planilha')) assert.ok(dados.sinapi.composicoes[l.cod], `${l.cod} fora do SINAPI`);
+      if (l.cod.startsWith('R:')) {
+        // preço medido em licitações: o item diz quantas e de onde, e o arquivo das obras existe
+        const it = dados.reais.itens[l.cod.slice(2)];
+        assert.ok(it && it.n >= 1 && it.como && it.obras.startsWith('dados/obras-reais-'), l.cod);
+        assert.match(l.fonte, /licitações reais/);
+      } else if (!l.fonte.startsWith('planilha')) assert.ok(dados.sinapi.composicoes[l.cod], `${l.cod} fora do SINAPI`);
     }
   }
   for (const l of dados.casa.linhas) {
@@ -362,4 +367,49 @@ test('pintura: parede pela área do chão, teto opcional, tinta, massa, fachada,
   assert.equal(q(x({ onde: 'interna' }, { area: 60, grade: 12 }), '100758'), 12);
   assert.ok(x({ onde: 'externa' }, { area: 120, pavimentos: 2 }).avisos.some((a) => a.includes('andaime')));
   assert.ok(x({ descascando: 'sim' }).avisos.some((a) => a.includes('raspada')));
+});
+
+test('poço, caixa d\'água e solar: preço medido em licitações reais, fator conferido e faixa sem número negativo', async () => {
+  const { readFileSync } = await import('node:fs');
+  const x = (o, ent, r) => e.estimar({ opcao: o, uf: 'GO', entradas: ent, respostas: r });
+  for (const [o, arq] of [['poco', 'poco'], ['caixa-dagua', 'reservatorio'], ['energia-solar', 'solar']]) {
+    const conf = JSON.parse(readFileSync(new URL(`../dados/obras-reais-${arq}.json`, import.meta.url), 'utf8'));
+    // depois do ajuste, a mediana das obras na conta é 1 e todas ficam dentro da margem da opção
+    const dentro = conf.obras.filter((b) => !b.foraDaConferencia).map((b) => b.razaoDepoisDoAjuste);
+    assert.ok(dentro.length >= 12, o);
+    const inc = dados.opcoes.opcoes.find((y) => y.id === o).incerteza;
+    for (const r of dentro) assert.ok(r >= 1 - inc.abaixo - 0.01 && r <= 1 + inc.acima + 0.01, `${o} ${r}`);
+    for (const b of conf.obras) assert.match(b.pncp, /^https:\/\/pncp\.gov\.br\/app\/editais\//);
+    const r = x(o, {}, {});
+    assert.ok(r.referencia.min > 0 && r.mercado.provavel < r.referencia.provavel * 1.001, o);
+    assert.ok(r.fontes.some((f) => f.texto.includes('licitações reais')), o);
+    // o preço não muda por estado
+    assert.equal(x(o, {}, {}).referencia.provavel, e.estimar({ opcao: o, uf: 'SP', entradas: {}, respostas: {} }).referencia.provavel);
+  }
+  // poço: parte fixa + metro; bomba cresce com a profundidade
+  const p100 = x('poco', { profundidade: 100 }, { bomba: 'nao' }).referencia.provavel;
+  const p200 = x('poco', { profundidade: 200 }, { bomba: 'nao' }).referencia.provavel;
+  const it = dados.reais.itens;
+  assert.ok(Math.abs(p200 - p100 - 100 * it['poco-metro'].valor) < 100);
+  assert.ok(x('poco', { profundidade: 100 }, { bomba: 'sim' }).referencia.provavel > p100);
+  // caixa: maior custa mais; tubular 15% menos no tanque; base soma fixo + litros
+  const c = (cap, t = 'taca', b = 'nao') => x('caixa-dagua', {}, { capacidade: cap, tipo: t, base: b }).referencia.provavel;
+  assert.ok(c('5000') < c('10000') && c('10000') < c('20000') && c('30000') < c('50000'));
+  assert.ok(Math.abs(c('20000', 'tubular') / c('20000') - 0.85) < 0.001);
+  assert.ok(Math.abs(c('20000', 'taca', 'sim') - c('20000') - (it['caixa-base-fixo'].valor + 20 * it['caixa-base-mil-litros'].valor)) < 100);
+  // solar: kWp = consumo / 120; telhado de barro 5% e chão 15% a mais; aquecedor pela tabela oficial
+  const s = x('energia-solar', { consumo: 600 }, { tipo: 'fotovoltaica', onde: 'metalico' });
+  assert.ok(Math.abs(s.linhas.find((l) => l.cod === 'R:solar-kwp').qtd - 5) < 0.001);
+  assert.ok(Math.abs(x('energia-solar', { consumo: 600 }, { tipo: 'fotovoltaica', onde: 'solo' }).referencia.provavel / s.referencia.provavel - 1.15) < 0.001);
+  const aq = x('energia-solar', {}, { tipo: 'aquecedor', pessoas: '5a6' });
+  assert.ok(aq.linhas.some((l) => l.cod === '103521') && !aq.linhas.some((l) => l.cod === 'R:solar-kwp'));
+  // sem resposta, a pergunta que troca o produto (placa x aquecedor) não deixa a faixa negativa
+  assert.ok(x('energia-solar', {}, {}).referencia.min > 0);
+});
+
+test('formulário só pede a medida que a resposta usa (consumo só na fotovoltaica)', () => {
+  const ids = (r) => e.formulario('energia-solar', r).entradas.map((e) => e.id);
+  assert.deepEqual(ids({ tipo: 'aquecedor' }), []);
+  assert.deepEqual(ids({ tipo: 'fotovoltaica' }), ['consumo']);
+  assert.deepEqual(ids({}), ['consumo']);
 });
