@@ -38,7 +38,7 @@ export function avaliar(expr, vars) {
     i += nome[0].length;
     pula();
     if (s[i] === '(') {
-      const f = FUNCOES[nome[0]];
+      const f = Object.hasOwn(FUNCOES, nome[0]) ? FUNCOES[nome[0]] : null;
       if (!f) erro(`função desconhecida ${nome[0]}`);
       i++;
       const args = [soma()];
@@ -48,7 +48,7 @@ export function avaliar(expr, vars) {
       i++;
       return f(...args);
     }
-    if (!(nome[0] in vars)) erro(`não sei quanto vale ${nome[0]}`);
+    if (!Object.hasOwn(vars, nome[0])) erro(`não sei quanto vale ${nome[0]}`);
     return Number(vars[nome[0]]);
   }
   const v = soma();
@@ -100,16 +100,28 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       return achada;
     });
   }
+  // Pergunta que depende de outra (campo "so") só vale quando a outra foi respondida ou tem padrão.
+  // Se a outra foi só suposta pela conta (_suposta), a dependente fica de fora: assim a tela e a conta concordam.
   function ativa(p, escolha) {
     if (!p.so) return true;
-    return Object.entries(p.so).every(([q, ids]) => escolha[q] && ids.includes(escolha[q].id));
+    return Object.entries(p.so).every(([q, ids]) => escolha[q] && !escolha[q]._suposta && ids.includes(escolha[q].id));
   }
+
+  // opção que só vale a partir de uma área (ex.: reforma completa = casa inteira)
+  const cabe = (o, ent) => !o.areaMin || (ent.area ?? Infinity) >= o.areaMin;
 
   // ---------- montar a lista de serviços ----------
   function montar(op, ent, escolha) {
-    const ctx = { ...(op.variaveis || {}), ...ent };
+    // pavimentos vale 1 em toda opção que usa a pergunta de telhado da casa (ampliação, telhado)
+    const ctx = { pavimentos: 1, ...(op.variaveis || {}), ...ent };
     const avisos = [];
-    const ativas = perguntasDe(op).filter((p) => escolha[p.id]);
+    const ativas = [];
+    const vistas = {};
+    for (const p of perguntasDe(op)) {
+      if (!escolha[p.id] || !ativa(p, vistas)) continue;
+      vistas[p.id] = escolha[p.id];
+      ativas.push(p);
+    }
     for (const p of ativas) for (const ef of escolha[p.id].efeitos) if (ef.tipo === 'variavel') ctx[ef.nome] = ef.valor;
     for (const [k, expr] of Object.entries(op.contas || {})) ctx[k] = avaliar(expr, ctx);
 
@@ -125,14 +137,22 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     } else if (b.tipo === 'galpao') {
       if (!cobertura) throw new Error('galpão precisa do motor de cobertura');
       const t = escolha.telha;
-      const r = cobertura({ largura: ctx.largura, comprimento: ctx.comprimento, alturaPilar: ctx.alturaPilar ?? 5, telha: t.id });
+      // só pórtico ou treliça: as telhas oficiais são para telhado de até 2 águas (nunca arco)
+      let r = null;
+      for (const sistema of op.sistemas || ['portico', 'trelica']) {
+        try {
+          const x = cobertura({ largura: ctx.largura, comprimento: ctx.comprimento, alturaPilar: ctx.alturaPilar ?? 5, telha: t.id, sistema });
+          if (!r || x.totais.kg_aco_estrutura < r.totais.kg_aco_estrutura) r = x;
+        } catch (erro) { /* esse sistema não fecha neste vão */ }
+      }
+      if (!r) throw new Error('galpão: nenhum sistema (pórtico ou treliça) fecha com essas medidas');
       const kgTesoura = sinapi.acoKgPorTesoura['92620'];
       linhas.push(linhaNova('92620', r.totais.kg_aco_estrutura / kgTesoura, 'estrutura', {
         nota: `${r.totais.kg_aco_estrutura} kg de aço da estrutura, a preço de kg da tesoura de aço oficial (${kgTesoura} kg por tesoura)`,
         kgAco: r.totais.kg_aco_estrutura }));
       linhas.push(linhaNova(t.codTelha, r.totais.area_telha_m2, 'cobertura'));
       linhas.push(linhaNova('96556', r.fundacao.concreto_m3, 'fundacao'));
-      linhas.push(linhaNova('96546', r.fundacao.aco_ca50_kg, 'fundacao'));
+      linhas.push(linhaNova('104918', r.fundacao.aco_ca50_kg, 'fundacao'));
       linhas.push(linhaNova('96521', r.fundacao.concreto_m3 * 1.5, 'fundacao', { nota: 'escavação = 1,5 x volume das sapatas (conta de geometria, conferir)', revisar: true }));
       for (const a of r.avisos) if (!avisos.includes(a)) avisos.push(a);
     }
@@ -199,21 +219,16 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       if (r != null) {
         const o = p.opcoes.find((x) => x.id === String(r));
         if (!o) throw new Error(`resposta "${r}" não existe na pergunta ${p.id}`);
+        if (!cabe(o, ent)) throw new Error(o.explica || `"${o.texto}" precisa de pelo menos ${o.areaMin} m²`);
         escolha[p.id] = o;
       } else if (p.padrao != null) {
         escolha[p.id] = p.opcoes.find((x) => x.id === p.padrao);
       } else {
         // sem resposta e sem padrão: fica com a opção do meio (pelo custo)
-        const tot = p.opcoes.map((o) => ({ o, t: direto(montar(op, ent, { ...escolha, [p.id]: o }).linhas, uf) }));
+        const tot = p.opcoes.filter((o) => cabe(o, ent)).map((o) => ({ o, t: direto(montar(op, ent, { ...escolha, [p.id]: o }).linhas, uf) }));
         tot.sort((a, b) => a.t - b.t);
-        escolha[p.id] = tot[(tot.length - 1) >> 1].o;
+        escolha[p.id] = { ...tot[(tot.length - 1) >> 1].o, _suposta: true };
       }
-    }
-    // perguntas condicionais que viraram ativas depois de uma suposição
-    for (const p of perguntasDe(op)) {
-      if (escolha[p.id] || !ativa(p, escolha)) continue;
-      const r = respostas[p.id];
-      escolha[p.id] = p.opcoes.find((x) => x.id === String(r ?? p.padrao)) || p.opcoes[0];
     }
     return escolha;
   }
@@ -247,8 +262,13 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     const T = direto(montar(op, ent, base).linhas, uf) * fatorAdm;
     const pesos = {};
     for (const p of perguntasDe(op)) {
-      const esc = base[p.id] ? base : { ...base, [p.id]: p.opcoes.find((o) => o.id === p.padrao) || p.opcoes[0] };
-      const ts = p.opcoes.map((o) => direto(montar(op, ent, { ...esc, [p.id]: o }).linhas, uf) * fatorAdm);
+      const esc = { ...base };
+      // pergunta dependente: pesa com a pergunta de cima numa resposta em que ela vale
+      for (const [q, ids] of Object.entries(p.so || {})) {
+        if (!ativa(p, esc)) esc[q] = perguntasDe(op).find((x) => x.id === q).opcoes.find((o) => o.id === ids[0]);
+      }
+      if (!esc[p.id]) esc[p.id] = p.opcoes.find((o) => o.id === p.padrao) || p.opcoes[0];
+      const ts = p.opcoes.filter((o) => cabe(o, ent)).map((o) => direto(montar(op, ent, { ...esc, [p.id]: o }).linhas, uf) * fatorAdm);
       pesos[p.id] = (Math.max(...ts) - Math.min(...ts)) / T || 0.01;
     }
     return pesos;
@@ -271,7 +291,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     const faltam = [];
     for (const p of perguntasDe(op)) {
       if (!escolha[p.id] || respostas[p.id] != null) continue;
-      const ts = p.opcoes.map((o) => total({ ...escolha, [p.id]: o }));
+      const ts = p.opcoes.filter((o) => cabe(o, ent)).map((o) => total({ ...escolha, [p.id]: o }));
       const baixo = Math.max(0, T - Math.min(...ts));
       const alto = Math.max(0, Math.max(...ts) - T);
       faltam.push({ id: p.id, texto: p.texto, supostoComo: escolha[p.id].texto, baixo, alto, impacto: baixo + alto });
@@ -284,10 +304,13 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     const fixasAcima = [inc.acima, (BDI.max - BDI.prov) / (1 + BDI.prov)];
     const revisar = new Set();
     const avisosFinais = [...(op.avisos || [])];
+    // margem extra, conferência do engenheiro e aviso só valem para o que a pessoa respondeu;
+    // o que não respondeu já entra na faixa pelas opções que faltam
     for (const [id, o] of Object.entries(escolha)) {
+      if (respostas[id] == null) continue;
       if (o.incertezaExtra) { fixasAbaixo.push(o.incertezaExtra.abaixo); fixasAcima.push(o.incertezaExtra.acima); }
       if (o.revisarEngenheiro) revisar.add(`${id}: ${o.texto}`);
-      if (o.aviso && respostas[id] != null) avisosFinais.push(o.aviso);
+      if (o.aviso) avisosFinais.push(o.aviso);
     }
     if (op.revisarEngenheiro) revisar.add(op.titulo);
     if (op.faixaMedida && (ent.area < op.faixaMedida.areaMin || ent.area > op.faixaMedida.areaMax)) {
@@ -298,7 +321,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       revisar.add('casa fora da faixa de área medida');
     }
     for (const a of avisos) avisosFinais.push(a);
-    for (const e of presumidas) avisosFinais.push(`Usamos ${e.texto.toLowerCase()} = ${e.valor} ${e.unidade}. Diga a medida certa para acertar a conta.`);
+    for (const e of presumidas.filter((x) => ativa(op.entradas.find((y) => y.id === x.id), escolha))) avisosFinais.push(`Usamos ${e.texto.toLowerCase()} = ${e.valor} ${e.unidade}. Diga a medida certa para acertar a conta.`);
 
     const k = 1 + BDI.prov;
     const prov = T * k;
@@ -389,10 +412,16 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     const perguntas = [];
     for (const p of perguntasDe(op)) {
       if (!ativa(p, escolha)) continue;
-      const id = respostas[p.id] ?? p.padrao ?? p.opcoes[0].id;
-      escolha[p.id] = p.opcoes.find((x) => x.id === String(id)) || p.opcoes[0];
+      const r = respostas[p.id];
+      if (r != null) {
+        const o = p.opcoes.find((x) => x.id === String(r));
+        if (!o) throw new Error(`resposta "${r}" não existe na pergunta ${p.id}`);
+        escolha[p.id] = o;
+      } else if (p.padrao != null) {
+        escolha[p.id] = p.opcoes.find((x) => x.id === p.padrao);
+      }
       perguntas.push({ id: p.id, texto: p.texto, ajuda: p.ajuda, obrigatoria: !!p.obrigatoria, padrao: p.padrao ?? null,
-        opcoes: p.opcoes.map((o) => ({ id: o.id, texto: o.texto })) });
+        opcoes: p.opcoes.map((o) => ({ id: o.id, texto: o.texto, ...(o.areaMin ? { areaMin: o.areaMin } : {}) })) });
     }
     return { id: op.id, titulo: op.titulo, absorve: op.absorve, entradas: op.entradas, perguntas };
   }
@@ -422,7 +451,8 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     if (!(q > 0 && q <= 10000)) throw new Error('quantidade fora do limite');
     let kit = s.kit;
     if (s.opcoes) {
-      const o = s.opcoes.find((x) => x.id === opcao) || s.opcoes[0];
+      const o = opcao == null ? s.opcoes[0] : s.opcoes.find((x) => x.id === String(opcao));
+      if (!o) throw new Error(`opção "${opcao}" não existe no serviço ${servico}`);
       kit = o.kit;
     }
     const linhas = kit.map((k) => linhaNova(k.cod, avaliar(k.qtd, { q }), s.grupo));

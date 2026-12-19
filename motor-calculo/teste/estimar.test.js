@@ -95,9 +95,12 @@ test('fossa: tamanho pelo número de pessoas que a composição oficial informa'
 test('galpão usa o aço do motor de cobertura a preço de kg da tesoura oficial', () => {
   const r = e.estimar({ opcao: 'galpao', uf: 'GO', entradas: { largura: 12, comprimento: 20, alturaPilar: 5 } });
   const aco = r.linhas.find((l) => l.cod === '92620');
-  const kg = dados.cobertura({ largura: 12, comprimento: 20, alturaPilar: 5, telha: 'aco_trapezoidal' }).totais.kg_aco_estrutura;
+  const kgs = ['portico', 'trelica'].map((sistema) => dados.cobertura({ largura: 12, comprimento: 20, alturaPilar: 5, telha: 'aco_trapezoidal', sistema }).totais.kg_aco_estrutura);
+  const kg = Math.min(...kgs);
   assert.ok(aco.nota.startsWith(`${kg} kg`));
-  assert.ok(r.avisos[0].includes('ART'));
+  assert.ok(r.avisos.some((a) => a.includes('ART')));
+  assert.ok(!r.avisos.some((a) => /Sistema escolhido: arco/.test(a)), 'galpão não pode sair em arco');
+  assert.ok(r.linhas.some((l) => l.cod === '104918'), 'aço da sapata com a composição de sapata');
 });
 
 test('pedidos errados dão erro claro', () => {
@@ -112,6 +115,8 @@ test('a conta é segura: só números, variáveis conhecidas e funções da list
   assert.equal(avaliar('2*(area+1)-sqrt(16)', { area: 3 }), 4);
   assert.equal(avaliar('max(1,ceil(d/15))', { d: 31 }), 3);
   assert.throws(() => avaliar('process.exit()', {}));
+  assert.throws(() => avaliar('constructor(5)', {}));
+  assert.throws(() => avaliar('toString', {}));
   assert.throws(() => avaliar('constructor', {}));
   assert.throws(() => avaliar('area', {}));
   assert.throws(() => avaliar('1/0', {}));
@@ -147,4 +152,39 @@ test('obras reais: BDI, mercado e conferência batem com o que está gravado', (
   for (const l of agora.obras.filter((x) => !x.fora)) {
     assert.ok(l.razao >= agora.medianaRazao * (1 - agora.abaixo) - 0.001 && l.razao <= agora.medianaRazao * (1 + agora.acima) + 0.001, l.municipio);
   }
+});
+
+const prov = (opcao, entradas, respostas) => e.estimar({ opcao, uf: 'GO', entradas, respostas }).referencia.provavel;
+
+test('coerência: sobrado > térrea, laje >= cerâmica, reforma completa > banheiro', () => {
+  for (const area of [54, 100]) {
+    assert.ok(prov('casa', { area }, { andares: 'sobrado' }) > prov('casa', { area }, { andares: 'terrea' }), `sobrado ${area}`);
+    assert.ok(prov('casa', { area }, { telhado: 'laje' }) >= prov('casa', { area }, { telhado: 'ceramica' }), `laje ${area}`);
+  }
+  assert.ok(prov('telhado', { area: 60 }, { telhado: 'laje' }) >= prov('telhado', { area: 60 }, { telhado: 'ceramica' }));
+  assert.ok(prov('reforma', { area: 30 }, { tipo: 'completa' }) > prov('reforma', { area: 5 }, { tipo: 'banheiro' }));
+  assert.throws(() => e.estimar({ opcao: 'reforma', uf: 'GO', entradas: { area: 10 }, respostas: { tipo: 'completa' } }), /30 m²/);
+});
+
+test('pergunta condicional conta no termômetro; formulário e estimativa pedem as mesmas perguntas', () => {
+  const r = e.estimar({ opcao: 'reforma', uf: 'GO', entradas: { area: 6 }, respostas: { tipo: 'banheiro', padrao: 'popular' } });
+  assert.ok(r.precisao.pct < 100);
+  assert.deepEqual(r.precisao.faltam.map(f => f.id), ['encanamento']);
+  for (const { id } of e.listarOpcoes()) {
+    const form = e.formulario(id).perguntas.map(p => p.id).sort();
+    const faltam = e.estimar({ opcao: id, uf: 'GO', entradas: ENTRADAS[id] }).precisao.faltam.map(f => f.id).sort();
+    assert.deepEqual(form, faltam, id);
+  }
+  assert.throws(() => e.formulario('reforma', { tipo: 'x' }), /não existe/);
+});
+
+test('avulso: quantidade multiplica o kit; opção errada dá erro', () => {
+  const um = e.estimarAvulso({ servico: 'caixa-dagua', uf: 'GO', q: 1, opcao: '1000' }).referencia.provavel;
+  const tres = e.estimarAvulso({ servico: 'caixa-dagua', uf: 'GO', q: 3, opcao: '1000' }).referencia.provavel;
+  assert.ok(Math.abs(tres - 3 * um) <= 2);
+  assert.throws(() => e.estimarAvulso({ servico: 'caixa-dagua', uf: 'GO', opcao: 'x' }), /não existe/);
+});
+
+test('respostas não dadas não geram alerta para o engenheiro', () => {
+  assert.deepEqual(e.estimar({ opcao: 'ampliacao', uf: 'GO', entradas: { area: 15 } }).revisarEngenheiro, []);
 });

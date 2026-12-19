@@ -33,4 +33,4 @@ const { resultado, desenho } = calcularParaOApp('galpao', completos, { V0: vento
 - O motor lê `dados/*.json` com `fs` (Node). No navegador, troque as duas linhas de `ler()` em `src/secoes.js` por `import ... with { type: 'json' }` ou por `fetch`. O resto não muda.
 - Não mostrar marca de fabricante. O catálogo W só fornece medidas.
 - Vento (`V0`): enquanto não houver a tabela por cidade, o motor usa 40 m/s e avisa. Quando o engenheiro passar a tabela, é só mandar o `V0` certo.
-- `npm test` dentro de `motor-calculo/` precisa continuar com 31 testes passando.
+- `npm test` dentro de `motor-calculo/` precisa continuar com 35 testes passando.

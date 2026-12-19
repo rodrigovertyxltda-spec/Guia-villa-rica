@@ -31,7 +31,9 @@ const estimador = criarEstimador({
 | `estimar({ opcao, uf, entradas, respostas })` | a estimativa completa (abaixo) |
 | `maisPedidos()` | os grupos do serviço avulso com até 6 serviços mais pedidos cada |
 | `buscarServicos(texto)` | `servicos` que batem com o texto e `semReferencia` (ex.: "box", "portão": sem preço oficial, pede 3 orçamentos) |
-| `estimarAvulso({ servico, uf, q, opcao })` | preço de um serviço avulso (`q` = quantidade) |
+| `estimarAvulso({ servico, uf, q, opcao })` | preço de um serviço avulso (`q` = quantidade; multiplica o kit inteiro) |
+
+Resposta que não existe, opção avulsa que não existe ou opção que não cabe na medida dá erro com texto claro (ex.: reforma completa pede casa de 30 m² ou mais: a opção traz `areaMin` no `formulario`, para a tela esconder ou avisar).
 
 Ids das opções: `casa`, `ampliacao`, `reforma`, `telhado`, `galpao`, `muro`, `piscina`, `calcada`, `fossa`.
 
@@ -62,12 +64,14 @@ Exemplo completo em `exemplos/estimativa-casa-go-55m2.json`.
 - Só com as medidas (área, comprimento...) o termômetro marca **25%**.
 - Cada pergunta respondida soma pelo seu peso: o peso é o quanto ela mexe no preço. Na casa, "Que telhado?" pesa mais que "Térrea ou sobrado?".
 - Tudo respondido = **100%**.
+- Pergunta que depende de outra (ex.: "trocar encanamento?" na reforma de banheiro) também pesa: o termômetro só chega a 100% quando ela é respondida.
+- Pergunta sem resposta e sem padrão entra pela opção de preço do meio (`supostoComo`); ela não gera aviso nem selo "conta a conferir": isso só aparece para o que a pessoa escolheu.
 - A faixa vai fechando junto: o que a pessoa não respondeu entra como "pode ser qualquer opção". Exemplo real (casa 55 m² em GO):
 
 | Respostas | Termômetro | Faixa |
 |---|---|---|
-| só a área | 25% | -12% / +24% |
-| + telhado | 47% | -9% / +24% |
+| só a área | 25% | -10% / +25% |
+| + telhado | 43% | -8% / +25% |
 | + padrão, esgoto, forro, banheiros, andares | 100% | -8% / +24% |
 
 A margem que sobra no fim é medida (-8% / +22%, mais a variação do BDI entre construtoras): é o quanto 8 licitações reais variaram em volta da conta do motor (ver `dados/obras-reais-casas.json`, campo `conferencia`). Não é chute.
@@ -94,7 +98,7 @@ A margem que sobra no fim é medida (-8% / +22%, mais a variação do BDI entre 
 
 | Arquivo | O que tem | Fonte |
 |---|---|---|
-| `dados/sinapi-2026-11.json` | 247 composições usadas, preço nos 27 estados | SINAPI, Caixa, 11/2026, sem desoneração |
+| `dados/sinapi-2026-11.json` | 250 composições usadas, preço nos 27 estados | SINAPI, Caixa, 11/2026, sem desoneração |
 | `dados/casa-referencia.json` | 178 serviços com quantidade por m², por casa ou por banheiro | planilha da licitação de 20 casas de Monte Alegre de Minas (MG), PNCP |
 | `dados/obras-reais-casas.json` | 12 licitações de casas, BDI de 11, preço fechado de 7, conferência do motor | PNCP (API de consulta e planilhas dos editais) |
 | `dados/opcoes.json` | as 9 opções: perguntas, opções e o que cada resposta troca na lista | códigos SINAPI; regras de geometria marcadas `revisarEngenheiro` |

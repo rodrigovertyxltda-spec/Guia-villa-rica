@@ -3,75 +3,678 @@
  "explica": "Serviço avulso: um item só (uma tomada, uma porta, uma janela). Cada serviço é um kit de composições oficiais do SINAPI. 'q' é a quantidade que o cliente digita. Os seis 'maisPedidos' de cada grupo aparecem primeiro; o resto entra pela busca.",
  "razoesMedidas": {
   "fonte": "casa-referencia.json (Monte Alegre de Minas, MG, PNCP 18431155000148/2026/55)",
-  "eletrodutoPorPonto_m": { "valor": 4.0, "conta": "125 m de eletroduto / 31 pontos na casa de referência" },
-  "caboTomada25_m": { "valor": 15.2, "conta": "cabo 2,5 mm² da casa / tomadas da casa" },
-  "caboLuz15_m": { "valor": 7.0, "conta": "cabo 1,5 mm² da casa / (pontos de luz + interruptores)" },
-  "tuboAguaPorPonto_m": { "valor": 4.0, "conta": "28 m de tubo de 25 mm por casa / 7 pontos de água" }
+  "eletrodutoPorPonto_m": {
+   "valor": 4.0,
+   "conta": "125 m de eletroduto / 31 pontos na casa de referência"
+  },
+  "caboTomada25_m": {
+   "valor": 15.2,
+   "conta": "cabo 2,5 mm² da casa / tomadas da casa"
+  },
+  "caboLuz15_m": {
+   "valor": 7.0,
+   "conta": "cabo 1,5 mm² da casa / (pontos de luz + interruptores)"
+  },
+  "tuboAguaPorPonto_m": {
+   "valor": 4.0,
+   "conta": "28 m de tubo de 25 mm por casa / 7 pontos de água"
+  }
  },
- "incerteza": { "abaixo": 0.1, "acima": 0.35, "explica": "Serviço pequeno: a tabela oficial é preço de obra grande. Visita, deslocamento e material comprado em pouca quantidade sobem o preço; por isso a margem de cima é maior." },
+ "incerteza": {
+  "abaixo": 0.1,
+  "acima": 0.35,
+  "explica": "Serviço pequeno: a tabela oficial é preço de obra grande. Visita, deslocamento e material comprado em pouca quantidade sobem o preço; por isso a margem de cima é maior."
+ },
  "grupos": [
-  { "id": "eletricista", "titulo": "Eletricista", "maisPedidos": ["tomada", "ponto-luz", "chuveiro", "disjuntor", "quadro", "padrao-entrada"], "servicos": [
-   { "id": "tomada", "titulo": "Tomada nova (com fio e conduíte)", "pergunta": "Quantas tomadas?", "un": "un", "kit": [
-     { "cod": "92000", "qtd": "q" }, { "cod": "91941", "qtd": "q" }, { "cod": "91854", "qtd": "q*4.0" }, { "cod": "91926", "qtd": "q*15.2" } ] },
-   { "id": "ponto-luz", "titulo": "Ponto de luz com interruptor", "pergunta": "Quantos pontos de luz?", "un": "un", "kit": [
-     { "cod": "103782", "qtd": "q" }, { "cod": "91937", "qtd": "q" }, { "cod": "91953", "qtd": "q" }, { "cod": "91940", "qtd": "q" }, { "cod": "91834", "qtd": "q*4.0" }, { "cod": "91924", "qtd": "q*7.0*2" } ] },
-   { "id": "chuveiro", "titulo": "Instalar chuveiro elétrico (com circuito)", "pergunta": "Quantos chuveiros?", "un": "un", "kit": [
-     { "cod": "100860", "qtd": "q" }, { "cod": "93659", "qtd": "q" }, { "cod": "91930", "qtd": "q*15.2" }, { "cod": "91854", "qtd": "q*8" } ] },
-   { "id": "disjuntor", "titulo": "Trocar ou pôr disjuntor", "pergunta": "Quantos disjuntores?", "un": "un", "kit": [ { "cod": "93656", "qtd": "q" } ] },
-   { "id": "dr", "titulo": "Disjuntor DR (proteção contra choque)", "pergunta": "Quantos?", "un": "un", "kit": [ { "cod": "93674", "qtd": "q" } ] },
-   { "id": "quadro", "titulo": "Quadro de disjuntores (6 posições)", "pergunta": "Quantos quadros?", "un": "un", "kit": [ { "cod": "101876", "qtd": "q" }, { "cod": "93656", "qtd": "q*6" } ] },
-   { "id": "padrao-entrada", "titulo": "Padrão de entrada de energia", "pergunta": "Monofásico, bifásico ou trifásico?", "un": "un",
-     "opcoes": [ { "id": "mono", "texto": "Monofásico", "kit": [ { "cod": "101493", "qtd": "1" } ] }, { "id": "bi", "texto": "Bifásico", "kit": [ { "cod": "101497", "qtd": "1" } ] }, { "id": "tri", "texto": "Trifásico", "kit": [ { "cod": "101505", "qtd": "1" } ] } ],
-     "aviso": "A concessionária de energia tem regras próprias para o padrão; confira antes de comprar." },
-   { "id": "aterramento", "titulo": "Aterramento (haste com caixa)", "pergunta": "Quantas hastes?", "un": "un", "kit": [ { "cod": "96985", "qtd": "q" }, { "cod": "98111", "qtd": "q" } ] },
-   { "id": "fio", "titulo": "Passar fio novo (2,5 mm²)", "pergunta": "Quantos metros?", "un": "m", "kit": [ { "cod": "91926", "qtd": "q" } ] },
-   { "id": "campainha", "titulo": "Campainha", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "91987", "qtd": "q" }, { "cod": "91985", "qtd": "q" } ] }
-  ] },
-  { "id": "encanador", "titulo": "Encanador", "maisPedidos": ["vaso", "caixa-dagua", "torneira", "pia", "registro", "ponto-agua"], "servicos": [
-   { "id": "vaso", "titulo": "Vaso sanitário com caixa acoplada", "pergunta": "Quantos?", "un": "un", "kit": [ { "cod": "86931", "qtd": "q" } ] },
-   { "id": "caixa-dagua", "titulo": "Caixa d'água instalada", "pergunta": "De quantos litros?", "un": "un",
-     "opcoes": [ { "id": "500", "texto": "500 litros", "kit": [ { "cod": "102622", "qtd": "1" } ] }, { "id": "1000", "texto": "1000 litros", "kit": [ { "cod": "102623", "qtd": "1" } ] } ] },
-   { "id": "torneira", "titulo": "Torneira de pia de cozinha", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "86911", "qtd": "q" } ] },
-   { "id": "torneira-tanque", "titulo": "Torneira de tanque", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "86913", "qtd": "q" } ] },
-   { "id": "pia", "titulo": "Pia de inox com cuba", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "106772", "qtd": "q" } ] },
-   { "id": "lavatorio", "titulo": "Pia de banheiro (lavatório)", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "86943", "qtd": "q" } ] },
-   { "id": "tanque", "titulo": "Tanque de lavar roupa", "pergunta": "Quantos?", "un": "un", "kit": [ { "cod": "86930", "qtd": "q" } ] },
-   { "id": "registro", "titulo": "Registro de gaveta", "pergunta": "Quantos?", "un": "un", "kit": [ { "cod": "89987", "qtd": "q" } ] },
-   { "id": "ponto-agua", "titulo": "Ponto de água novo", "pergunta": "Quantos pontos?", "un": "un", "kit": [ { "cod": "89356", "qtd": "q*4.0" } ] },
-   { "id": "ponto-esgoto", "titulo": "Ponto de esgoto novo", "pergunta": "Quantos pontos?", "un": "un", "kit": [ { "cod": "89712", "qtd": "q*3" }, { "cod": "89714", "qtd": "q*2" } ] },
-   { "id": "caixa-gordura", "titulo": "Caixa de gordura", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "98102", "qtd": "q" } ] },
-   { "id": "aquecedor-solar", "titulo": "Aquecedor solar compacto", "pergunta": "Quantos?", "un": "un", "kit": [ { "cod": "103517", "qtd": "q" } ] },
-   { "id": "bomba", "titulo": "Bomba d'água 0,5 cv", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "102111", "qtd": "q" } ] }
-  ] },
-  { "id": "vidro", "titulo": "Vidraceiro", "maisPedidos": ["vidro-6", "vidro-8", "vidro-10"], "servicos": [
-   { "id": "vidro-6", "titulo": "Vidro temperado 6 mm", "pergunta": "Quantos m²?", "un": "m²", "kit": [ { "cod": "102179", "qtd": "q" } ] },
-   { "id": "vidro-8", "titulo": "Vidro temperado 8 mm", "pergunta": "Quantos m²?", "un": "m²", "kit": [ { "cod": "102180", "qtd": "q" } ] },
-   { "id": "vidro-10", "titulo": "Vidro temperado 10 mm", "pergunta": "Quantos m²?", "un": "m²", "kit": [ { "cod": "102181", "qtd": "q" } ] }
-  ] },
-  { "id": "janela", "titulo": "Janela", "maisPedidos": ["janela-correr", "janela-maximar", "grade-janela"], "servicos": [
-   { "id": "janela-correr", "titulo": "Janela de alumínio de correr (com vidro)", "pergunta": "Quantos m² de janela?", "un": "m²", "kit": [ { "cod": "94570", "qtd": "q" } ] },
-   { "id": "janela-maximar", "titulo": "Janela basculante maxim-ar (banheiro)", "pergunta": "Quantos m²?", "un": "m²", "kit": [ { "cod": "94569", "qtd": "q" } ] },
-   { "id": "grade-janela", "titulo": "Grade de ferro na janela", "pergunta": "Quantos m²?", "un": "m²", "kit": [ { "cod": "99861", "qtd": "q" } ] }
-  ] },
-  { "id": "porta", "titulo": "Porta", "maisPedidos": ["porta-madeira", "porta-madeira-macica", "porta-aluminio", "porta-correr", "porta-ferro", "porta-madeira-media"], "servicos": [
-   { "id": "porta-madeira", "titulo": "Porta de madeira simples (com batente e fechadura)", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "91314", "qtd": "q" } ] },
-   { "id": "porta-madeira-media", "titulo": "Porta de madeira padrão médio", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "90843", "qtd": "q" } ] },
-   { "id": "porta-madeira-macica", "titulo": "Porta de madeira maciça", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "90845", "qtd": "q" } ] },
-   { "id": "porta-aluminio", "titulo": "Porta de alumínio com vidro (87x210)", "pergunta": "Quantas?", "un": "un", "kit": [ { "cod": "94805", "qtd": "q" } ] },
-   { "id": "porta-correr", "titulo": "Porta de correr de alumínio com vidro", "pergunta": "Quantos m²?", "un": "m²", "kit": [ { "cod": "100702", "qtd": "q" } ] },
-   { "id": "porta-ferro", "titulo": "Porta de ferro tipo grade", "pergunta": "Quantos m²?", "un": "m²", "kit": [ { "cod": "100701", "qtd": "q" } ] }
-  ] },
-  { "id": "escada", "titulo": "Escada", "maisPedidos": ["escada-concreto"], "servicos": [
-   { "id": "escada-concreto", "titulo": "Escada de concreto (1 lance, até 3 m de altura)", "pergunta": "Quantas escadas?", "un": "un", "kit": [ { "cod": "102073", "qtd": "q*0.9" } ],
-     "nota": "0,9 m³ de concreto por escada de 1 lance, 80 cm de largura, pé-direito de 2,8 m: conta de geometria, a ser conferida pelo engenheiro.", "revisarEngenheiro": true }
-  ] },
-  { "id": "guarda-corpo", "titulo": "Guarda-corpo e corrimão", "maisPedidos": ["guarda-corpo"], "servicos": [
-   { "id": "guarda-corpo", "titulo": "Guarda-corpo de aço galvanizado (1,10 m)", "pergunta": "Quantos metros?", "un": "m", "kit": [ { "cod": "99844", "qtd": "q" } ] }
-  ] }
+  {
+   "id": "eletricista",
+   "titulo": "Eletricista",
+   "maisPedidos": [
+    "tomada",
+    "ponto-luz",
+    "chuveiro",
+    "disjuntor",
+    "quadro",
+    "padrao-entrada"
+   ],
+   "servicos": [
+    {
+     "id": "tomada",
+     "titulo": "Tomada nova (com fio e conduíte)",
+     "pergunta": "Quantas tomadas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "92000",
+       "qtd": "q"
+      },
+      {
+       "cod": "91941",
+       "qtd": "q"
+      },
+      {
+       "cod": "91854",
+       "qtd": "q*4.0"
+      },
+      {
+       "cod": "91926",
+       "qtd": "q*15.2"
+      }
+     ]
+    },
+    {
+     "id": "ponto-luz",
+     "titulo": "Ponto de luz com interruptor",
+     "pergunta": "Quantos pontos de luz?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "103782",
+       "qtd": "q"
+      },
+      {
+       "cod": "91937",
+       "qtd": "q"
+      },
+      {
+       "cod": "91953",
+       "qtd": "q"
+      },
+      {
+       "cod": "91940",
+       "qtd": "q"
+      },
+      {
+       "cod": "91834",
+       "qtd": "q*4.0"
+      },
+      {
+       "cod": "91924",
+       "qtd": "q*7.0*2"
+      }
+     ]
+    },
+    {
+     "id": "chuveiro",
+     "titulo": "Instalar chuveiro elétrico (com circuito)",
+     "pergunta": "Quantos chuveiros?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "100860",
+       "qtd": "q"
+      },
+      {
+       "cod": "93659",
+       "qtd": "q"
+      },
+      {
+       "cod": "91854",
+       "qtd": "q*8"
+      },
+      {
+       "cod": "91930",
+       "qtd": "q*8*3"
+      }
+     ],
+     "nota": "Circuito próprio de 8 m em média: 3 fios de 6 mm² (fase, fase ou neutro, terra) dentro do conduíte."
+    },
+    {
+     "id": "disjuntor",
+     "titulo": "Trocar ou pôr disjuntor",
+     "pergunta": "Quantos disjuntores?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "93656",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "dr",
+     "titulo": "Disjuntor DR (proteção contra choque)",
+     "pergunta": "Quantos?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "93674",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "quadro",
+     "titulo": "Quadro de disjuntores (6 posições)",
+     "pergunta": "Quantos quadros?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "101876",
+       "qtd": "q"
+      },
+      {
+       "cod": "93656",
+       "qtd": "q*6"
+      }
+     ]
+    },
+    {
+     "id": "padrao-entrada",
+     "titulo": "Padrão de entrada de energia",
+     "pergunta": "Monofásico, bifásico ou trifásico?",
+     "un": "un",
+     "opcoes": [
+      {
+       "id": "mono",
+       "texto": "Monofásico",
+       "kit": [
+        {
+         "cod": "101493",
+         "qtd": "q"
+        }
+       ]
+      },
+      {
+       "id": "bi",
+       "texto": "Bifásico",
+       "kit": [
+        {
+         "cod": "101497",
+         "qtd": "q"
+        }
+       ]
+      },
+      {
+       "id": "tri",
+       "texto": "Trifásico",
+       "kit": [
+        {
+         "cod": "101505",
+         "qtd": "q"
+        }
+       ]
+      }
+     ],
+     "aviso": "A concessionária de energia tem regras próprias para o padrão; confira antes de comprar."
+    },
+    {
+     "id": "aterramento",
+     "titulo": "Aterramento (haste com caixa)",
+     "pergunta": "Quantas hastes?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "96985",
+       "qtd": "q"
+      },
+      {
+       "cod": "98111",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "fio",
+     "titulo": "Passar fio novo (2,5 mm²)",
+     "pergunta": "Quantos metros?",
+     "un": "m",
+     "kit": [
+      {
+       "cod": "91926",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "campainha",
+     "titulo": "Campainha",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "91987",
+       "qtd": "q"
+      },
+      {
+       "cod": "91985",
+       "qtd": "q"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "encanador",
+   "titulo": "Encanador",
+   "maisPedidos": [
+    "vaso",
+    "caixa-dagua",
+    "torneira",
+    "pia",
+    "registro",
+    "ponto-agua"
+   ],
+   "servicos": [
+    {
+     "id": "vaso",
+     "titulo": "Vaso sanitário com caixa acoplada",
+     "pergunta": "Quantos?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "86931",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "caixa-dagua",
+     "titulo": "Caixa d'água instalada",
+     "pergunta": "De quantos litros?",
+     "un": "un",
+     "opcoes": [
+      {
+       "id": "500",
+       "texto": "500 litros",
+       "kit": [
+        {
+         "cod": "102622",
+         "qtd": "q"
+        }
+       ]
+      },
+      {
+       "id": "1000",
+       "texto": "1000 litros",
+       "kit": [
+        {
+         "cod": "102623",
+         "qtd": "q"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "torneira",
+     "titulo": "Torneira de pia de cozinha",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "86911",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "torneira-tanque",
+     "titulo": "Torneira de tanque",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "86913",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "pia",
+     "titulo": "Pia de inox com cuba",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "106772",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "lavatorio",
+     "titulo": "Pia de banheiro (lavatório)",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "86943",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "tanque",
+     "titulo": "Tanque de lavar roupa",
+     "pergunta": "Quantos?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "86930",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "registro",
+     "titulo": "Registro de gaveta",
+     "pergunta": "Quantos?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "89987",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "ponto-agua",
+     "titulo": "Ponto de água novo",
+     "pergunta": "Quantos pontos?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "89356",
+       "qtd": "q*4.0"
+      }
+     ]
+    },
+    {
+     "id": "ponto-esgoto",
+     "titulo": "Ponto de esgoto novo",
+     "pergunta": "Quantos pontos?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "89712",
+       "qtd": "q*3"
+      },
+      {
+       "cod": "89714",
+       "qtd": "q*2"
+      }
+     ]
+    },
+    {
+     "id": "caixa-gordura",
+     "titulo": "Caixa de gordura",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "98102",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "aquecedor-solar",
+     "titulo": "Aquecedor solar compacto",
+     "pergunta": "Quantos?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "103517",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "bomba",
+     "titulo": "Bomba d'água 0,5 cv",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "102111",
+       "qtd": "q"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vidro",
+   "titulo": "Vidraceiro",
+   "maisPedidos": [
+    "vidro-6",
+    "vidro-8",
+    "vidro-10"
+   ],
+   "servicos": [
+    {
+     "id": "vidro-6",
+     "titulo": "Vidro temperado 6 mm",
+     "pergunta": "Quantos m²?",
+     "un": "m²",
+     "kit": [
+      {
+       "cod": "102179",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "vidro-8",
+     "titulo": "Vidro temperado 8 mm",
+     "pergunta": "Quantos m²?",
+     "un": "m²",
+     "kit": [
+      {
+       "cod": "102180",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "vidro-10",
+     "titulo": "Vidro temperado 10 mm",
+     "pergunta": "Quantos m²?",
+     "un": "m²",
+     "kit": [
+      {
+       "cod": "102181",
+       "qtd": "q"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "janela",
+   "titulo": "Janela",
+   "maisPedidos": [
+    "janela-correr",
+    "janela-maximar",
+    "grade-janela"
+   ],
+   "servicos": [
+    {
+     "id": "janela-correr",
+     "titulo": "Janela de alumínio de correr (com vidro)",
+     "pergunta": "Quantos m² de janela?",
+     "un": "m²",
+     "kit": [
+      {
+       "cod": "94570",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "janela-maximar",
+     "titulo": "Janela basculante maxim-ar (banheiro)",
+     "pergunta": "Quantos m²?",
+     "un": "m²",
+     "kit": [
+      {
+       "cod": "94569",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "grade-janela",
+     "titulo": "Grade de ferro na janela",
+     "pergunta": "Quantos m²?",
+     "un": "m²",
+     "kit": [
+      {
+       "cod": "99861",
+       "qtd": "q"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "porta",
+   "titulo": "Porta",
+   "maisPedidos": [
+    "porta-madeira",
+    "porta-madeira-macica",
+    "porta-aluminio",
+    "porta-correr",
+    "porta-ferro",
+    "porta-madeira-media"
+   ],
+   "servicos": [
+    {
+     "id": "porta-madeira",
+     "titulo": "Porta de madeira simples (com batente e fechadura)",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "91314",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "porta-madeira-media",
+     "titulo": "Porta de madeira padrão médio",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "90843",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "porta-madeira-macica",
+     "titulo": "Porta de madeira maciça",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "90845",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "porta-aluminio",
+     "titulo": "Porta de alumínio com vidro (87x210)",
+     "pergunta": "Quantas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "94805",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "porta-correr",
+     "titulo": "Porta de correr de alumínio com vidro",
+     "pergunta": "Quantos m²?",
+     "un": "m²",
+     "kit": [
+      {
+       "cod": "100702",
+       "qtd": "q"
+      }
+     ]
+    },
+    {
+     "id": "porta-ferro",
+     "titulo": "Porta de ferro tipo grade",
+     "pergunta": "Quantos m²?",
+     "un": "m²",
+     "kit": [
+      {
+       "cod": "100701",
+       "qtd": "q"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "escada",
+   "titulo": "Escada",
+   "maisPedidos": [
+    "escada-concreto"
+   ],
+   "servicos": [
+    {
+     "id": "escada-concreto",
+     "titulo": "Escada de concreto (1 lance, até 3 m de altura)",
+     "pergunta": "Quantas escadas?",
+     "un": "un",
+     "kit": [
+      {
+       "cod": "102073",
+       "qtd": "q*0.9"
+      }
+     ],
+     "nota": "0,9 m³ de concreto por escada de 1 lance, 80 cm de largura, pé-direito de 2,8 m: conta de geometria, a ser conferida pelo engenheiro.",
+     "revisarEngenheiro": true
+    }
+   ]
+  },
+  {
+   "id": "guarda-corpo",
+   "titulo": "Guarda-corpo e corrimão",
+   "maisPedidos": [
+    "guarda-corpo"
+   ],
+   "servicos": [
+    {
+     "id": "guarda-corpo",
+     "titulo": "Guarda-corpo de aço galvanizado (1,10 m)",
+     "pergunta": "Quantos metros?",
+     "un": "m",
+     "kit": [
+      {
+       "cod": "99844",
+       "qtd": "q"
+      }
+     ]
+    }
+   ]
+  }
  ],
  "semReferenciaOficial": [
-  "ventilador de teto", "fita de LED", "spot embutido", "aquecedor a gás", "envidraçamento de sacada", "box de banheiro", "espelho",
-  "portão metálico", "mezanino", "steel deck", "filtro de piscina", "casa de máquinas da piscina", "piso laminado", "escada metálica", "corrimão de inox"
+  "ventilador de teto",
+  "fita de LED",
+  "spot embutido",
+  "aquecedor a gás",
+  "envidraçamento de sacada",
+  "box de banheiro",
+  "espelho",
+  "portão metálico",
+  "mezanino",
+  "steel deck",
+  "filtro de piscina",
+  "casa de máquinas da piscina",
+  "piso laminado",
+  "escada metálica",
+  "corrimão de inox"
  ],
  "textoSemReferencia": "Não tem preço oficial para este serviço. Peça pelo menos 3 orçamentos."
 }

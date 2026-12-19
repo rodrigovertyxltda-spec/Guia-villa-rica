@@ -50,7 +50,7 @@ r.desenho3d; // pórticos, pilares, terças, telha
 
 ## Testes
 
-`npm test` roda 31 testes: 12 da estimativa (9 opções nos 27 estados, termômetro, conta segura, fossa, galpão, serviço avulso, conferência com licitações reais) e 19 do motor de cobertura:
+`npm test` roda 35 testes: 16 da estimativa (9 opções nos 27 estados, termômetro, conta segura, fossa, galpão, serviço avulso, conferência com licitações reais, coerência entre opções) e 19 do motor de cobertura:
 - uma grade de mais de 900 combinações (5 a 300 m, todos os sistemas e telhas);
 - a conferência contra 14 obras públicas reais.
 

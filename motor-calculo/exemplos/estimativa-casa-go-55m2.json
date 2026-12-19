@@ -4,33 +4,33 @@
  "uf": "GO",
  "mes": "2026-11",
  "referencia": {
-  "min": 14537852,
-  "provavel": 16409264,
-  "max": 20562836
+  "min": 14820497,
+  "provavel": 16521455,
+  "max": 20909697
  },
  "porM2": {
-  "min": 264325,
-  "provavel": 298350,
-  "max": 373870
+  "min": 269464,
+  "provavel": 300390,
+  "max": 380176
  },
  "mercado": {
-  "min": 11048768,
-  "provavel": 14735519,
-  "max": 20151579,
+  "min": 11263578,
+  "provavel": 14836267,
+  "max": 20491503,
   "texto": "Em licitações reais de casas, o preço fechado ficou entre 76% e 98% da referência oficial (mediana 90%, 7 licitações)."
  },
  "composicao": {
-  "direto": 12711777,
-  "administracaoLocal": 713131,
+  "direto": 12798688,
+  "administracaoLocal": 718006,
   "bdiPct": 22.23
  },
  "precisao": {
-  "pct": 38,
+  "pct": 37,
   "nivel": "baixa",
   "rotulo": "Estimativa inicial",
   "faixaPct": {
-   "abaixo": 11,
-   "acima": 25
+   "abaixo": 10,
+   "acima": 27
   },
   "proxima": {
    "id": "telhado",
@@ -41,7 +41,19 @@
     "id": "telhado",
     "texto": "Que telhado?",
     "supostoComo": "Telha cerâmica",
-    "impacto": 1580112
+    "impacto": 1450801
+   },
+   {
+    "id": "forro",
+    "texto": "Que forro vai ter?",
+    "supostoComo": "PVC",
+    "impacto": 1178989
+   },
+   {
+    "id": "banheiros",
+    "texto": "Quantos banheiros?",
+    "supostoComo": "1",
+    "impacto": 1050229
    },
    {
     "id": "esgoto",
@@ -50,22 +62,10 @@
     "impacto": 869924
    },
    {
-    "id": "forro",
-    "texto": "Que forro vai ter?",
-    "supostoComo": "PVC",
-    "impacto": 867575
-   },
-   {
-    "id": "banheiros",
-    "texto": "Quantos banheiros?",
-    "supostoComo": "1",
-    "impacto": 713657
-   },
-   {
     "id": "andares",
     "texto": "Térrea ou sobrado?",
     "supostoComo": "Térrea",
-    "impacto": 616525
+    "impacto": 867833
    }
   ],
   "entradasPresumidas": []
@@ -74,20 +74,20 @@
   {
    "id": "cobertura",
    "nome": "Telhado",
-   "valor": 2547107,
-   "pct": 15.5
+   "valor": 2694417,
+   "pct": 16.3
   },
   {
    "id": "fundacao",
    "nome": "Fundação",
    "valor": 1634008,
-   "pct": 10
+   "pct": 9.9
   },
   {
    "id": "esquadrias",
    "nome": "Portas e janelas",
    "valor": 1508621,
-   "pct": 9.2
+   "pct": 9.1
   },
   {
    "id": "piso",
@@ -105,42 +105,42 @@
    "id": "estrutura",
    "nome": "Estrutura",
    "valor": 1405509,
-   "pct": 8.6
+   "pct": 8.5
   },
   {
    "id": "revestimento",
    "nome": "Reboco e revestimento",
    "valor": 1378450,
-   "pct": 8.4
+   "pct": 8.3
   },
   {
    "id": "hidraulica",
    "nome": "Água e esgoto",
    "valor": 1158629,
-   "pct": 7.1
+   "pct": 7
   },
   {
    "id": "eletrica",
    "nome": "Elétrica",
    "valor": 1011610,
-   "pct": 6.2
+   "pct": 6.1
   },
   {
    "id": "administracao",
    "nome": "Administração da obra",
-   "valor": 871660,
+   "valor": 877619,
    "pct": 5.3
-  },
-  {
-   "id": "pintura",
-   "nome": "Pintura",
-   "valor": 622602,
-   "pct": 3.8
   },
   {
    "id": "loucas",
    "nome": "Louças e metais",
-   "valor": 480190,
+   "valor": 586421,
+   "pct": 3.5
+  },
+  {
+   "id": "pintura",
+   "nome": "Pintura",
+   "valor": 475292,
    "pct": 2.9
   },
   {
@@ -165,7 +165,7 @@
    "id": "preliminares",
    "nome": "Serviços iniciais e limpeza",
    "valor": 139695,
-   "pct": 0.9
+   "pct": 0.8
   }
  ],
  "linhas": [
@@ -220,7 +220,14 @@
    "fonte": "SINAPI 2026-11 GO"
   },
   {
-   "nota": "... 173 linhas a mais no resultado real"
+   "cod": "96619",
+   "desc": "LASTRO DE CONCRETO MAGRO, APLICADO EM BLOCOS DE COROAMENTO OU SAPATAS, ESPESSURA DE 5 CM. AF_01/2024",
+   "un": "M2",
+   "etapa": "fundacao",
+   "qtd": 4.779,
+   "unitario": 4734,
+   "valor": 22624,
+   "fonte": "SINAPI 2026-11 GO"
   }
  ],
  "avisos": [],

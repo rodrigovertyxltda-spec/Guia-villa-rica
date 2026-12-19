@@ -11,7 +11,7 @@ import re
 import statistics
 import sys
 
-GALPAO = ['92620', '92616', '94213', '94216', '94207', '96556', '96546', '96521']
+GALPAO = ['92620', '92616', '94213', '94216', '94207', '96556', '104918', '96521']
 ACO_KG_ITENS = ('40598', '4777')  # perfil U e cantoneira dentro da tesoura de aço
 
 

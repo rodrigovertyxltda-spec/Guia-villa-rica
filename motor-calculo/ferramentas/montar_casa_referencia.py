@@ -37,6 +37,7 @@ def etapa(cod,desc):
         if re.search(r'PARA PISO|RODAPÉ|SOLEIRA',d) : return 'piso'
         if 'LASTRO DE CONCRETO MAGRO, APLICADO EM BLOCOS' in d: return 'fundacao'
         if 'HIDRÔMETRO' in d or 'CAVALETE' in d: return 'hidraulica'
+        if 'IMUNIZANTE PARA MADEIRA' in d: return 'cobertura'  # tratamento da madeira do telhado
         for e,p in ET:
             if re.search(p,g): return e
     if re.search(r'PRESSURIZADOR',desc): return 'loucas'

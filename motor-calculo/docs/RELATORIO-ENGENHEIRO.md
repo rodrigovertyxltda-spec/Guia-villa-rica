@@ -48,14 +48,16 @@ Método: quantidades de obra real × preço SINAPI 11/2026 do estado + administr
 
 Pontos que **não são medidos** (marcados `revisarEngenheiro` na saída):
 
-1. **Sobrado**: telhado e piso térreo pela metade; laje entre andares (101963, metade da área) e escada (102073, 0,9 m³). Viga e pilar a mais ficam só na margem de cima (+15%). Precisa de regra melhor.
+1. **Sobrado**: telhado, forro e piso térreo pela metade; laje entre andares (101963, metade da área) e escada (102073, 0,9 m³). Estrutura (viga, pilar, laje) conta em dobro, por cautela: assim o sobrado sai 5% a 4% mais caro que a térrea de mesma área (54 e 100 m²). Precisa de regra melhor.
 2. **Padrão médio e alto**: troca de piso, revestimento, louça, porta e pintura por composições SINAPI. O que a tabela não tem (projeto, automação, esquadria grande) entra só como margem de cima: +10% (médio) e +30% (alto). Regra de cautela.
 3. **Casa fora de 48 a 60 m²**: menor usa a margem medida em Guiratinga (42,71 m², +34% por m²); maior usa -10% / +5% (cautela).
 4. **Administração local 5,61%**: medida em uma obra só (Monte Alegre).
 5. **Ampliação "garagem/varanda" e "gourmet"**: elétrica a 30% da casa; pontos de água e esgoto da gourmet por contagem.
-6. **Reforma**: parede do cômodo = 4 × √área × 2,6 m − 1,7 m² de porta. Reforma completa usa as razões da casa de referência (piso 0,881 m²/m², rodapé 0,692 m/m², parede pintada 2,09 m²/m², azulejo 0,445 m²/m²).
-7. **Muro**: baldrame 30 × 40 cm (0,045 m³/m de concreto), pilarete 15 × 15 cm a cada 3 m, aço 1,6 kg/m e 0,6 kg/m de estribo. Conferir.
+6. **Reforma**: parede do cômodo = 4 × √área × 2,6 m − 1,7 m² de porta (pintura usa o maior entre isso e 2,09 m²/m²). Reforma completa (a partir de 30 m²) usa as razões da casa de referência: demolição de piso e azulejo, piso 0,881 m²/m², rodapé, azulejo 0,445 m²/m², parede 2,09 m²/m², teto 0,881 m²/m², mais 1 banheiro inteiro e a pia e o encanamento da cozinha.
+7. **Muro**: viga baldrame 15 × 30 cm numa vala de 30 × 40 cm (0,045 m³/m de concreto); pilarete 15 × 15 cm a cada 3 m com 4 barras de 8 mm (1,6 kg/m, aço 92761) e 0,6 kg/m de estribo. Conferir.
 8. **Piscina**: não existe composição de piscina; a conta junta escavação, lastro, laje de fundo 12 cm (6 kg/m² de aço), alvenaria estrutural, manta, argamassa impermeável, azulejo e bomba. Filtro e casa de máquinas ficam fora. Margem +30%.
-9. **Galpão**: aço pelo motor de cobertura; preço do kg = custo da tesoura de aço 92620 (12 m) ÷ 189,5 kg de aço da própria composição. Escavação = 1,5 × volume das sapatas.
+9. **Galpão**: aço pelo motor de cobertura, só pórtico ou treliça (o mais leve que passa; arco fica fora porque o preço oficial é de tesoura); até 2 águas. Preço do kg = custo da tesoura de aço 92620 (12 m) ÷ 189,5 kg de aço da própria composição. Sapata: concreto 96556, armação 104918; escavação = 1,5 × volume das sapatas.
 10. **Escada avulsa**: 0,9 m³ de concreto por escada de 1 lance.
 11. **Fossa**: tanque, filtro e sumidouro escolhidos pelo "PARA N CONTRIBUINTES" da descrição de cada composição. O sumidouro depende do solo (teste de infiltração): conferir.
+12. **Laje no lugar do telhado**: sem telhado e sem forro; entra laje 101963, contrapiso 98546 (5% a mais), manta 98565, rufo 94231 (4 × √área), chapisco, emboço, massa e pintura do teto. Fica só 0,3% a 0,6% acima do telhado cerâmico na casa inteira (54 e 100 m²): parece barato; conferir aço e espessura da laje de cobertura.
+13. **Trocas sem par na tabela**: não existe lavatório de padrão alto nem cumeeira de telha termoacústica no SINAPI; o alto usa o lavatório do médio e a termoacústica fica sem cumeeira (nota no arquivo).
