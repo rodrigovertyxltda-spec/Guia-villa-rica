@@ -1,0 +1,941 @@
+{
+ "versao": "2026-12-19",
+ "explica": "Licitações reais de ampliação no PNCP (2024-2026), quase todas de prédio público (escola, posto, câmara). razao = valor real com BDI levado a 11/2026 pelo IBGE ÷ conta do motor (resposta \"casa\") com o mesmo BDI. A mediana de cada tipo virou o fator da resposta \"Prédio coletivo\" (opcoes.json, medido). Atenção: o fator foi medido nas mesmas obras, então esta conferência mostra a dispersão, não é prova independente.",
+ "leituraCasa": "Para casa a conta não usa fator: as quantidades vêm da casa de referência. Não achamos licitação de reforma ou ampliação de casa com planilha para conferir.",
+ "conferencia": {
+  "comodo": {
+   "n": 5,
+   "nFora": 1,
+   "mediana": 0.797,
+   "min": 0.584,
+   "max": 1.261,
+   "q1": 0.682,
+   "q3": 0.825,
+   "fora": {
+    "Itanhomi MG 88.8 m²": "razão 2.478 acima de 1.814 (Q3 + 1,5×IQR)"
+   }
+  },
+  "banheiro": {
+   "n": 3,
+   "mediana": 1.624,
+   "min": 1.502,
+   "max": 1.735,
+   "fora": {}
+  },
+  "coberta": {
+   "n": 4,
+   "mediana": 0.705,
+   "min": 0.532,
+   "max": 1.383,
+   "fora": {}
+  },
+  "gourmet": {
+   "n": 1,
+   "mediana": 1.322,
+   "min": 1.322,
+   "max": 1.322,
+   "fora": {}
+  },
+  "cozinha": {
+   "n": 1,
+   "mediana": 1.376,
+   "min": 1.376,
+   "max": 1.376,
+   "fora": {}
+  }
+ },
+ "obras": [
+  {
+   "id": "08923971000115-1-000125_2026",
+   "tipo": "comodo",
+   "municipio": "Cajazeiras",
+   "uf": "PB",
+   "pncp": "https://pncp.gov.br/app/editais/08923971000115/2026/125",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq1.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-30",
+   "mesSinapi": "2024-09",
+   "objeto": "CONTRATAÇÃO DE EMPRESA DE ENGENHARIA PARA A EXECUÇÃO DA AMPLIAÇÃO DE 02 (DUAS) SALAS DE AULA NA ESCOLA MUNICIPAL MATIAS ROLIM, LOCALIZADA NO MUNICÍPIO DE CAJAZEIRAS - PB",
+   "medida": {
+    "valor": 83.88,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso granilite novo das 2 salas (104162, 83,88 m²) = contrapiso 87630 83,88 m²",
+   "bdiPct": 22.12,
+   "bdiComo": "cabeçalho da planilha",
+   "valorEstimado": 129816.39,
+   "valorHomologado": 118426.84,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 1.188,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 2.68,
+    "forroM2": 0.0,
+    "coberturaM2": 1.186,
+    "concretoM3": 0.127
+   },
+   "respostasMotor": {
+    "tipo": "comodo",
+    "padrao": "medio",
+    "forro": "sem",
+    "telhado": "ceramica"
+   },
+   "mesBase": "2024-09",
+   "fatorIbge": 1.1348,
+   "razao": 0.797,
+   "razaoComFatorColetivo": 0.995
+  },
+  {
+   "id": "30269325000135-1-000001_2026",
+   "tipo": "comodo",
+   "municipio": "Jesúpolis",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/30269325000135/2026/1",
+   "arquivo": {
+    "titulo": "DOCUMENTOS PARA CONTRATACAO SALA D... (Anexos)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/30269325000135/compras/2026/1/arquivos/2",
+    "dentro": null,
+    "lidoDe": [
+     "arq1_8.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-17",
+   "objeto": "Contratação de empresa especializada de engenharia para execução de obra de construção de sala de aula para atender as necessidades da Secretaria Municipal de Educação, Cultura, Desporto e Lazer de Jesúpolis do Município de Jesúpolis, Goiás.",
+   "medida": {
+    "valor": 100.0,
+    "unidade": "m²"
+   },
+   "medidaComo": "porcelanato 87263 100 m² (sala + circulação)",
+   "bdiPct": 22.47,
+   "bdiComo": "planilha",
+   "valorEstimado": 204069.37,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 2.48,
+    "rodapeM": 0.4,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 1.44,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.066,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.124
+   },
+   "respostasMotor": {
+    "tipo": "comodo",
+    "padrao": "medio",
+    "forro": "gesso",
+    "telhado": "termoacustica"
+   },
+   "mesBase": "2026-08",
+   "fatorIbge": 1.0087,
+   "razao": 0.825,
+   "razaoComFatorColetivo": 1.03
+  },
+  {
+   "id": "75378844000170-1-000050_2026",
+   "tipo": "comodo",
+   "municipio": "Guaporema",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75378844000170/2026/50",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq5.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-23",
+   "mesSinapi": "2026-09",
+   "objeto": "Contratação de empresa especializada para execução da obra de ampliação de duas salas de aula na escola Municipal Monteiro Lobato de Guaporema/PR",
+   "medida": {
+    "valor": 94.92,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso cerâmico 87257 94,92 m² (2 salas de 38,07 m² úteis + circulação)",
+   "bdiPct": 20.85,
+   "bdiComo": "planilha",
+   "valorEstimado": 163544.38,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 2.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 4.587,
+    "forroM2": 0.0,
+    "coberturaM2": 2.139,
+    "concretoM3": 0.084
+   },
+   "respostasMotor": {
+    "tipo": "comodo",
+    "padrao": "medio",
+    "forro": "laje",
+    "telhado": "termoacustica"
+   },
+   "mesBase": "2026-09",
+   "fatorIbge": 1.0029,
+   "razao": 0.584,
+   "razaoComFatorColetivo": 0.729
+  },
+  {
+   "id": "18493239000106-1-000034_2026",
+   "tipo": "comodo",
+   "municipio": "Itanhomi",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18493239000106/2026/34",
+   "arquivo": {
+    "titulo": "200895_editais_1788981539.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18493239000106/compras/2026/34/arquivos/1",
+    "dentro": null,
+    "lidoDe": [
+     "arq0_4.txt"
+    ]
+   },
+   "publicadoEm": "2026-09-09",
+   "mesSinapi": "2024-03",
+   "objeto": "[LICITANET] - Contratação de empresa especializada em engenharia para execução de obra de ampliação da Creche Municipal Pró-infância Tipo 1 (CMEI), consistente da construção de 02 (duas) salas de aula.",
+   "medida": {
+    "valor": 88.8,
+    "unidade": "m²"
+   },
+   "medidaComo": "radier/piso sobre solo 97083/97087 88,8 m² (2 salas de creche FNDE)",
+   "bdiPct": 20.34,
+   "bdiComo": "planilha",
+   "valorEstimado": 461244.61,
+   "valorHomologado": 430500.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 3.601,
+    "rodapeM": 0.273,
+    "azulejoM2": 0.327,
+    "pinturaParedeM2": 1.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.045,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.721,
+    "alvenariaM2": 7.117,
+    "forroM2": 0.0,
+    "coberturaM2": 0.466,
+    "concretoM3": 0.251
+   },
+   "respostasMotor": {
+    "tipo": "comodo",
+    "padrao": "medio",
+    "forro": "sem",
+    "telhado": "termoacustica"
+   },
+   "mesBase": "2024-03",
+   "fatorIbge": 1.154,
+   "razao": 2.478,
+   "razaoComFatorColetivo": 3.095,
+   "foraDaConferencia": "razão 2.478 acima de 1.814 (Q3 + 1,5×IQR)"
+  },
+  {
+   "id": "75498576000120-1-000217_2026",
+   "tipo": "comodo",
+   "municipio": "São Carlos do Ivaí",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75498576000120/2026/217",
+   "arquivo": {
+    "titulo": "Planilhas.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/75498576000120/compras/2026/217/arquivos/4",
+    "dentro": null,
+    "lidoDe": [
+     "arq3_4.txt"
+    ]
+   },
+   "publicadoEm": "2026-12-08",
+   "mesSinapi": "2025-07",
+   "objeto": "Execução de obras de ampliação da creche municipal Valéria Ignachewski Carminatti",
+   "medida": {
+    "valor": 281.31,
+    "unidade": "m²"
+   },
+   "medidaComo": "área total 281,31 m² declarada no projeto/memorial (porcelanato 87262+87263 = 256,97 m²)",
+   "bdiPct": 21.02,
+   "bdiComo": "planilha",
+   "valorEstimado": 874608.4,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.827,
+    "rodapeM": 0.115,
+    "azulejoM2": 0.176,
+    "pinturaParedeM2": 2.527,
+    "pinturaTetoM2": 0.975,
+    "loucasUn": 0.039,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.565,
+    "alvenariaM2": 5.025,
+    "forroM2": 0.0,
+    "coberturaM2": 2.013,
+    "concretoM3": 0.208
+   },
+   "respostasMotor": {
+    "tipo": "comodo",
+    "padrao": "medio",
+    "forro": "laje",
+    "telhado": "fibrocimento"
+   },
+   "mesBase": "2025-07",
+   "fatorIbge": 1.1003,
+   "razao": 1.261,
+   "razaoComFatorColetivo": 1.575
+  },
+  {
+   "id": "87612784000197-1-000123_2026",
+   "tipo": "comodo",
+   "municipio": "Alecrim",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87612784000197/2026/123",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq7.txt"
+    ]
+   },
+   "publicadoEm": "2026-12-01",
+   "mesSinapi": "2026-01",
+   "objeto": "Contratação de Empresa para Execução Global de Obra para Ampliação da Unidade Básica de Saúde.",
+   "medida": {
+    "valor": 238.79,
+    "unidade": "m²"
+   },
+   "medidaComo": "área total 238,79 m² declarada no memorial (arq6) ; piso cerâmico 160,9 m²",
+   "bdiPct": 30.03,
+   "bdiComo": "arquivo BDI (arq9.txt): 30,03%",
+   "valorEstimado": 434009.92,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.674,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 1.583,
+    "pinturaTetoM2": 0.896,
+    "loucasUn": 0.042,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.815,
+    "alvenariaM2": 2.778,
+    "forroM2": 0.753,
+    "coberturaM2": 0.577,
+    "concretoM3": 0.14
+   },
+   "respostasMotor": {
+    "tipo": "comodo",
+    "padrao": "medio",
+    "forro": "laje",
+    "telhado": "termoacustica"
+   },
+   "mesBase": "2026-01",
+   "fatorIbge": 1.0489,
+   "razao": 0.682,
+   "razaoComFatorColetivo": 0.851
+  },
+  {
+   "id": "45755238000165-1-000086_2026",
+   "tipo": "banheiro",
+   "municipio": "Morungaba",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45755238000165/2026/86",
+   "arquivo": {
+    "titulo": "ManifestacaodeInteresse_Dispensa036.2026_Construca.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/45755238000165/compras/2026/86/arquivos/1",
+    "dentro": null,
+    "lidoDe": [
+     "arq0_5.txt"
+    ]
+   },
+   "publicadoEm": "2026-09-18",
+   "mesSinapi": "2024-09",
+   "objeto": "Execução de obra de construção de banheiro individual junto à Unidade Básica de Saúde Amélia Stranieri Frare – UBS Jardim Amélia",
+   "medida": {
+    "valor": 4.5,
+    "unidade": "m²"
+   },
+   "medidaComo": "laje/radier 4,5 m² (piso cerâmico 3,24 m² útil)",
+   "bdiPct": 25.0,
+   "bdiComo": "termo de referência arq0_1: BDI de 25%",
+   "valorEstimado": 26595.96,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.72,
+    "rodapeM": 0.0,
+    "azulejoM2": 5.573,
+    "pinturaParedeM2": 5.44,
+    "pinturaTetoM2": 0.72,
+    "loucasUn": 0.444,
+    "pontosAguaUn": 0.0,
+    "tubosM": 8.889,
+    "alvenariaM2": 18.187,
+    "forroM2": 1.0,
+    "coberturaM2": 1.44,
+    "concretoM3": 0.151
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "padrao": "medio",
+    "forro": "laje",
+    "telhado": "fibrocimento"
+   },
+   "mesBase": "2024-09",
+   "fatorIbge": 1.1232,
+   "razao": 1.502,
+   "razaoComFatorColetivo": 0.936
+  },
+  {
+   "id": "06554109000157-1-000011_2026",
+   "tipo": "banheiro",
+   "municipio": "Jerumenha",
+   "uf": "PI",
+   "pncp": "https://pncp.gov.br/app/editais/06554109000157/2026/11",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq2.txt"
+    ]
+   },
+   "publicadoEm": "2026-08-31",
+   "mesSinapi": "2024-09",
+   "objeto": "O objeto da presente dispensa é a escolha da proposta mais vantajosa para a Contratação de empresa especializada para ampliação da Unidade Escolar Infantil Firmino Evelyn, - Construção de banheiros masculinos e feminino, conforme anexo do edital.",
+   "medida": {
+    "valor": 15.4,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso cerâmico 87257 15,4 m² = forro PVC 96486 15,4 m²",
+   "bdiPct": 25.32,
+   "bdiComo": "planilha",
+   "valorEstimado": 74901.44,
+   "valorHomologado": 56174.08,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.192,
+    "pisoM2": 1.997,
+    "rodapeM": 0.269,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 5.196,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 30.464,
+    "pontosAguaUn": 0.0,
+    "tubosM": 1.494,
+    "alvenariaM2": 12.125,
+    "forroM2": 1.0,
+    "coberturaM2": 3.558,
+    "concretoM3": 0.127
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "padrao": "medio",
+    "forro": "pvc",
+    "telhado": "ceramica"
+   },
+   "mesBase": "2024-09",
+   "fatorIbge": 1.1384,
+   "razao": 1.735,
+   "razaoComFatorColetivo": 1.075
+  },
+  {
+   "id": "02024933000144-1-000363_2026",
+   "tipo": "banheiro",
+   "municipio": "Itapirapuã",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/02024933000144/2026/363",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq1.txt"
+    ]
+   },
+   "publicadoEm": "2026-10-29",
+   "mesSinapi": "2026-04",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A EXECUÇÃO DOS SERVIÇOS DE CONSTRUÇÃO DE BANHEIROS PÚBLICOS NA PRAÇA CENTRAL DO MUNICÍPIO",
+   "medida": {
+    "valor": 28.15,
+    "unidade": "m²"
+   },
+   "medidaComo": "área de 28,15 m² no memorial; piso cerâmico GOINFRA 220309 18,55 m²",
+   "bdiPct": 23.14,
+   "bdiComo": "planilha",
+   "valorEstimado": 122055.74,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.659,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.629,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.284,
+    "pontosAguaUn": 0.0,
+    "tubosM": 1.852,
+    "alvenariaM2": 3.368,
+    "forroM2": 0.0,
+    "coberturaM2": 2.196,
+    "concretoM3": 0.313
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "padrao": "medio",
+    "forro": "pvc",
+    "telhado": "fibrocimento"
+   },
+   "mesBase": "2026-04",
+   "fatorIbge": 1.058,
+   "razao": 1.624,
+   "razaoComFatorColetivo": 1.005
+  },
+  {
+   "id": "45358249000101-1-001283_2026",
+   "tipo": "coberta",
+   "municipio": "São Carlos",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45358249000101/2026/1283",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-12-10",
+   "mesSinapi": "2026-05",
+   "objeto": "Contratação de empresa especializada na área de engenharia e construção civil para execução de cobertura metálica do pátio de Centro Municipal de Educação Infantil (CEMEI) Antônio de Lourdes Rondon, compreendendo o fornecimento de materiais, mão de obra, equipamentos, ferramentas e demais insumos necessários à completa execução dos serviços.",
+   "medida": {
+    "valor": 383.0,
+    "unidade": "m²"
+   },
+   "medidaComo": "telhamento sanduíche 383 m² (área edificada 381,88 m² no memorial)",
+   "bdiPct": 21.42,
+   "bdiComo": "planilha",
+   "valorEstimado": 424025.33,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.246,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.058,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.561,
+    "alvenariaM2": 0.198,
+    "forroM2": 0.0,
+    "coberturaM2": 1.0,
+    "concretoM3": 0.05
+   },
+   "respostasMotor": {
+    "tipo": "coberta",
+    "padrao": "medio",
+    "forro": "sem",
+    "telhado": "termoacustica"
+   },
+   "mesBase": "2026-05",
+   "fatorIbge": 1.0315,
+   "razao": 1.383,
+   "razaoComFatorColetivo": 1.966
+  },
+  {
+   "id": "08357675000102-1-000024_2026",
+   "tipo": "coberta",
+   "municipio": "Rafael Fernandes",
+   "uf": "RN",
+   "pncp": "https://pncp.gov.br/app/editais/08357675000102/2026/24",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq1.txt"
+    ]
+   },
+   "publicadoEm": "2026-08-14",
+   "objeto": "Contratação de empresa especializada para execução da obra de construção de garagem destinada ao abrigo e proteção de veículos oficiais da Unidade Básica de Saúde Maria Iudete Lopes Costa",
+   "medida": {
+    "valor": 126.0,
+    "unidade": "m²"
+   },
+   "medidaComo": "telhamento fibrocimento 94207 126 m²",
+   "bdiPct": 20.0,
+   "bdiComo": "planilha",
+   "valorEstimado": 41006.34,
+   "valorHomologado": 32594.4,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.595,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.952,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 2.008,
+    "concretoM3": 0.012
+   },
+   "respostasMotor": {
+    "tipo": "coberta",
+    "padrao": "medio",
+    "forro": "sem",
+    "telhado": "fibrocimento"
+   },
+   "mesBase": "2026-05",
+   "fatorIbge": 1.0444,
+   "razao": 0.532,
+   "razaoComFatorColetivo": 0.756
+  },
+  {
+   "id": "01345537000156-1-000571_2026",
+   "tipo": "coberta",
+   "municipio": "Aloândia",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01345537000156/2026/571",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq10.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-04",
+   "objeto": "CONTRATAÇÃO DE EMPRESA DE ENGENHARIA VISANDO A EXECUÇÃO DAS OBRAS DE CONSTRUÇÃO DA COBERTURA DO PATIO DA UNIDADE ESCOLAR: ESCOLA MUNICIPAL SANDRA LÚCIA MATIAS CUNHA, EM CONFORMIDADE COM O PROJETO BÁSICO E DEMAIS NORMAS DESTE TERMO DE REFERÊNCIA",
+   "medida": {
+    "valor": 397.11,
+    "unidade": "m²"
+   },
+   "medidaComo": "AREA DA COBERTURA (M2): 397,11 no cabeçalho",
+   "bdiPct": 22.32,
+   "bdiComo": "planilha",
+   "valorEstimado": 214882.37,
+   "valorHomologado": 148990.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 1.0,
+    "concretoM3": 0.014
+   },
+   "respostasMotor": {
+    "tipo": "coberta",
+    "padrao": "medio",
+    "forro": "sem",
+    "telhado": "termoacustica"
+   },
+   "mesBase": "2026-08",
+   "fatorIbge": 1.0087,
+   "razao": 0.704,
+   "razaoComFatorColetivo": 1.0
+  },
+  {
+   "id": "13577818000113-1-000025_2026",
+   "tipo": "coberta",
+   "municipio": "Niquelândia",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/13577818000113/2026/25",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq2.txt"
+    ]
+   },
+   "publicadoEm": "2026-10-21",
+   "objeto": "CONSTRUÇÃO DE COBERTURA METÁLICA PARA O PÁTIO DO REFEITÓRIO DA ESCOLA MUNICIPAL JUSCELINO KUBITSCHEK DE OLIVEIRA, CONFORME SOLICITAÇÃO EM ANEXO.",
+   "medida": {
+    "valor": 213.6,
+    "unidade": "m²"
+   },
+   "medidaComo": "cobertura telha galvanizada trapezoidal GOINFRA 160966 213,6 m²",
+   "bdiPct": 27.35,
+   "bdiComo": "planilha",
+   "valorEstimado": 120789.66,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.393,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 1.0,
+    "concretoM3": 0.024
+   },
+   "respostasMotor": {
+    "tipo": "coberta",
+    "padrao": "medio",
+    "forro": "sem",
+    "telhado": "termoacustica"
+   },
+   "mesBase": "2026-07",
+   "fatorIbge": 1.0088,
+   "razao": 0.706,
+   "razaoComFatorColetivo": 1.004
+  },
+  {
+   "id": "00394452000103-1-023800_2026",
+   "tipo": "gourmet",
+   "municipio": "Rio de Janeiro",
+   "uf": "RJ",
+   "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/23800",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq16.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-05",
+   "mesSinapi": "2026-08",
+   "objeto": "Obra de engenharia para construção de área de lazer coberta com churrasqueira no CAEx (Marambaia/RJ). Inclui estrutura, instalações elétricas, hidráulicas e acabamentos para apoio aos usuários..",
+   "medida": {
+    "valor": 56.0,
+    "unidade": "m²"
+   },
+   "medidaComo": "porcelanato 87263 56 m²",
+   "bdiPct": 24.77,
+   "bdiComo": "cabeçalho: SINAPI - 08/2026 - Rio de Janeiro 24,77% Desonerado",
+   "valorEstimado": 130402.99,
+   "valorHomologado": 97815.28,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.067,
+    "pisoM2": 1.0,
+    "rodapeM": 0.48,
+    "azulejoM2": 0.184,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.071,
+    "pontosAguaUn": 0.0,
+    "tubosM": 1.204,
+    "alvenariaM2": 3.427,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.256
+   },
+   "respostasMotor": {
+    "tipo": "gourmet",
+    "padrao": "medio",
+    "forro": "sem",
+    "telhado": "ceramica"
+   },
+   "mesBase": "2026-08",
+   "fatorIbge": 1.0019,
+   "razao": 1.322,
+   "razaoComFatorColetivo": 1.322
+  },
+  {
+   "id": "01613316000111-1-000062_2026",
+   "tipo": "gourmet",
+   "municipio": "Mato Grosso",
+   "uf": "PB",
+   "pncp": "https://pncp.gov.br/app/editais/01613316000111/2026/62",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq4.txt"
+    ]
+   },
+   "publicadoEm": "2026-10-20",
+   "mesSinapi": "2026-08",
+   "objeto": "Contratação de empresa especializada para a execução dos serviços de AMPLIAÇÃO DA COZINHA DA UBS Jacinta Dociana,  conforme especificações técnicas do Termo de Referência, observadas as disposições do Decreto Municipal nº 001/2026, que estabelece a restrição de participação no certame às empresas de pequeno porte sediadas na região abrangida pela regulamentação municipal",
+   "medida": {
+    "valor": 16.85,
+    "unidade": "m²"
+   },
+   "medidaComo": "memorial: Área ampliada: 16,85 m²",
+   "bdiPct": 20.67,
+   "bdiComo": "cabeçalho da planilha: B.D.I.: 20,67%",
+   "valorEstimado": 61444.19,
+   "valorHomologado": 60072.34,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 2.392,
+    "rodapeM": 0.36,
+    "azulejoM2": 1.51,
+    "pinturaParedeM2": 4.933,
+    "pinturaTetoM2": 0.918,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.415,
+    "alvenariaM2": 7.038,
+    "forroM2": 0.918,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.336
+   },
+   "respostasMotor": {
+    "tipo": "cozinha",
+    "padrao": "medio",
+    "forro": "gesso",
+    "telhado": "laje"
+   },
+   "mesBase": "2026-08",
+   "fatorIbge": 1.0021,
+   "razao": 1.376,
+   "razaoComFatorColetivo": 1.376
+  },
+  {
+   "id": "27277041000186-1-000002_2026",
+   "tipo": "comodo",
+   "municipio": "Lajeado",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/27277041000186/2026/2",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq3.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-18",
+   "mesSinapi": "2024-09",
+   "objeto": "Contratação de empresa especializada em engenharia para execução de obras de construção de 02 (duas) salas de aula com ampliação do Colégio Natividade – Anexo da Escola Municipal Sebastião de Sales Monteiro, bem como a execução de cobertura no hall de entrada e adequações no Centro Educacional Infantil Dona Antônia Sales Monteiro (CEI), no Município de Lajeado/TO, compreendendo o fornecimento de m",
+   "medida": {
+    "valor": 188.44,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso cerâmico 188,44 m²",
+   "bdiPct": 24.92,
+   "valorEstimado": 303984.11,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.053,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 1.351,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.226,
+    "alvenariaM2": 2.622,
+    "forroM2": 0.601,
+    "coberturaM2": 1.095,
+    "concretoM3": 0.04
+   },
+   "fora": "outro objeto junto: 2 salas + cobertura do hall de entrada + adequações no CEI, numa planilha só"
+  },
+  {
+   "id": "18675959000192-1-000157_2026",
+   "tipo": "comodo",
+   "municipio": "Cachoeira de Minas",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18675959000192/2026/157",
+   "arquivo": {
+    "titulo": "ANEXO_1_PROJETOS_B_SICOS.pdf.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18675959000192/compras/2026/157/arquivos/4",
+    "dentro": null,
+    "lidoDe": [
+     "arq3_0.txt"
+    ]
+   },
+   "publicadoEm": "2026-12-01",
+   "mesSinapi": "2026-09",
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa para construção da ampliação da Unidade Básica de Saúde (UBS) do Distrito Itaim, no Município de Cachoeira de Minas/MG.",
+   "medida": {
+    "valor": 144.5,
+    "unidade": "m²"
+   },
+   "medidaComo": "teto dos ambientes ampliados e reformados 144,50 m²",
+   "bdiPct": 23.54,
+   "valorEstimado": 399976.03,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 2.576,
+    "rodapeM": 0.306,
+    "azulejoM2": 0.278,
+    "pinturaParedeM2": 4.954,
+    "pinturaTetoM2": 2.0,
+    "loucasUn": 0.131,
+    "pontosAguaUn": 0.0,
+    "tubosM": 3.593,
+    "alvenariaM2": 7.719,
+    "forroM2": 0.902,
+    "coberturaM2": 1.882,
+    "concretoM3": 0.027
+   },
+   "fora": "ampliação e reforma juntas (a planilha mede os ambientes ampliados e reformados somados) e 137 m² de intertravado externo"
+  },
+  {
+   "id": "83156455000128-1-000060_2026",
+   "tipo": "banheiro",
+   "municipio": "Campos Novos",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/83156455000128/2026/60",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq3.txt"
+    ]
+   },
+   "publicadoEm": "2026-12-09",
+   "mesSinapi": "2026-06",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA AMPLIAÇÃO DO HOSPITAL DR. JOSÉ ATHANÁZIO PARA IMPLANTAÇÃO DE BANHEIROS E VESTIÁRIOS DOS FUNCIONÁRIOS",
+   "medida": {
+    "valor": 310.02,
+    "unidade": "m²"
+   },
+   "medidaComo": "projeto estrutural 310,02 m²",
+   "bdiPct": 22.23,
+   "valorEstimado": 1187114.36,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.662,
+    "rodapeM": 0.436,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 2.718,
+    "pinturaTetoM2": 1.012,
+    "loucasUn": 0.055,
+    "pontosAguaUn": 0.0,
+    "tubosM": 1.077,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.282,
+    "coberturaM2": 1.916,
+    "concretoM3": 0.0
+   },
+   "fora": "vestiários de hospital com 310 m² (acima do limite de 300 m² do motor; não é um banheiro)"
+  }
+ ]
+}

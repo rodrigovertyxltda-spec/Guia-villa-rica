@@ -169,7 +169,7 @@ test('coerência: sobrado > térrea, laje >= cerâmica, reforma completa > banhe
 test('pergunta condicional conta no termômetro; formulário e estimativa pedem as mesmas perguntas', () => {
   const r = e.estimar({ opcao: 'reforma', uf: 'GO', entradas: { area: 6 }, respostas: { tipo: 'banheiro', padrao: 'popular' } });
   assert.ok(r.precisao.pct < 100);
-  assert.deepEqual(r.precisao.faltam.map(f => f.id), ['encanamento']);
+  assert.deepEqual(r.precisao.faltam.map(f => f.id).sort(), ['encanamento', 'uso']);
   for (const { id } of e.listarOpcoes()) {
     const form = e.formulario(id).perguntas.map(p => p.id).sort();
     const faltam = e.estimar({ opcao: id, uf: 'GO', entradas: ENTRADAS[id] }).precisao.faltam.map(f => f.id).sort();
@@ -274,4 +274,49 @@ test('muro: bloco de concreto leva cinta e impermeabilização; chão fraco põe
   assert.ok(m({ tipo: 'muro-bloco-concreto' }).includes('98557'));
   assert.ok(m({ tipo: 'muro-tijolo', chao: 'fraco' }).includes('101175'));
   assert.ok(!m({ tipo: 'muro-tijolo' }).includes('101175'));
+});
+
+test('reforma e ampliação: prédio coletivo usa o fator medido; as obras ficam na margem medida', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const op of ['reforma', 'ampliacao']) {
+    const b = JSON.parse(readFileSync(new URL(`../dados/obras-reais-${op}.json`, import.meta.url), 'utf8'));
+    const med = dados.opcoes.opcoes.find((o) => o.id === op).medido;
+    for (const [tipo, m] of Object.entries(med)) {
+      if (tipo === 'fonte') continue;
+      const c = b.conferencia[tipo];
+      assert.equal(m.n, c.n, `${op} ${tipo}`);
+      const dentro = b.obras.filter((o) => o.tipo === tipo && o.razao != null && !o.foraDaConferencia);
+      assert.equal(dentro.length, c.n, `${op} ${tipo}`);
+      for (const o of dentro) assert.ok(o.razao >= c.mediana * (1 - m.incerteza.abaixo) - 0.01 && o.razao <= c.mediana * (1 + m.incerteza.acima) + 0.01, `${op} ${tipo} ${o.municipio} ${o.razao}`);
+    }
+  }
+  const r = (uso) => e.estimar({ opcao: 'reforma', uf: 'GO', entradas: { area: 30 }, respostas: { tipo: 'banheiro', uso } });
+  const casa = r('casa'); const col = r('coletivo');
+  const f = dados.opcoes.opcoes.find((o) => o.id === 'reforma').medido.banheiro.fator;
+  assert.ok(Math.abs(col.referencia.provavel / casa.referencia.provavel - f) < 0.02);
+  assert.ok(col.linhas[0].fonte.includes(`× ${f}`));
+  assert.ok((col.referencia.max - col.referencia.provavel) / col.referencia.provavel > (casa.referencia.max - casa.referencia.provavel) / casa.referencia.provavel);
+});
+
+test('reforma: massa, vinílico e contrapiso; completa com telhado e forro', () => {
+  const c = (r, area = 40) => e.estimar({ opcao: 'reforma', uf: 'GO', entradas: { area }, respostas: r }).linhas.map((l) => l.cod);
+  assert.ok(c({ tipo: 'pintura', preparo: 'massa' }).includes('88495') && !c({ tipo: 'pintura' }).includes('88495'));
+  assert.ok(c({ tipo: 'piso', pisoNovo: 'vinilico' }).includes('101727') && !c({ tipo: 'piso', pisoNovo: 'vinilico' }).includes('87248'));
+  assert.ok(c({ tipo: 'piso', contrapiso: 'nao' }).includes('87630'));
+  const comp = c({ tipo: 'completa', telhadoJunto: 'sim', forroJunto: 'sim' }, 80);
+  assert.ok(comp.includes('94447') && comp.includes('96111'));
+  assert.ok(e.estimar({ opcao: 'reforma', uf: 'GO', entradas: { area: 1500 }, respostas: { tipo: 'pintura' } }));
+});
+
+test('ampliação: coberta sem piso e sem parede; banheiro com azulejo na parede toda; cozinha fechada', () => {
+  const x = (r, area = 30) => e.estimar({ opcao: 'ampliacao', uf: 'GO', entradas: { area }, respostas: r });
+  const cob = x({ tipo: 'coberta' });
+  assert.ok(!cob.linhas.some((l) => l.etapa === 'piso' || l.etapa === 'alvenaria'));
+  assert.ok(x({ tipo: 'coberta', pisoCoberta: 'concreto' }).linhas.some((l) => l.cod === '94994'));
+  assert.ok(x({ tipo: 'comodo' }).referencia.provavel > cob.referencia.provavel * 1.8);
+  const ban = x({ tipo: 'banheiro' }, 6).linhas;
+  const az = ban.filter((l) => l.cod === '87273').reduce((a, l) => a + l.qtd, 0);
+  assert.ok(az > 6 * 3 && !ban.some((l) => l.cod === '93441' || l.cod === '86925'));
+  const coz = x({ tipo: 'cozinha' }, 12).linhas;
+  assert.ok(coz.some((l) => l.cod === '87273' && Math.abs(l.qtd - 18) < 0.01) && coz.some((l) => l.cod === '93441'));
 });

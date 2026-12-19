@@ -1,0 +1,2436 @@
+{
+ "versao": "2026-12-19",
+ "explica": "Licitações reais de reforma no PNCP (2024-2026), quase todas de prédio público (escola, posto, câmara). razao = valor real com BDI levado a 11/2026 pelo IBGE ÷ conta do motor (resposta \"casa\") com o mesmo BDI. A mediana de cada tipo virou o fator da resposta \"Prédio coletivo\" (opcoes.json, medido). Atenção: o fator foi medido nas mesmas obras, então esta conferência mostra a dispersão, não é prova independente.",
+ "leituraCasa": "Para casa a conta não usa fator: as quantidades vêm da casa de referência. Não achamos licitação de reforma ou ampliação de casa com planilha para conferir.",
+ "conferencia": {
+  "banheiro": {
+   "n": 11,
+   "nFora": 1,
+   "mediana": 5.494,
+   "min": 3.82,
+   "max": 8.967,
+   "q1": 4.8605,
+   "q3": 7.13,
+   "fora": {
+    "Porto Alegre RS 59.05 m²": "razão 11.82 acima de 11.19 (Q3 + 1,5×IQR)"
+   }
+  },
+  "cozinha": {
+   "n": 4,
+   "mediana": 7.996,
+   "min": 3.357,
+   "max": 13.185,
+   "fora": {}
+  },
+  "piso": {
+   "n": 5,
+   "nFora": 0,
+   "mediana": 1.864,
+   "min": 1.201,
+   "max": 2.693,
+   "q1": 1.443,
+   "q3": 2.385,
+   "fora": {}
+  },
+  "pintura": {
+   "n": 4,
+   "mediana": 1.8795000000000002,
+   "min": 1.014,
+   "max": 3.256,
+   "fora": {}
+  },
+  "completa": {
+   "n": 4,
+   "nFora": 1,
+   "mediana": 3.4205,
+   "min": 2.396,
+   "max": 4.346,
+   "q1": 2.735,
+   "q3": 4.0812,
+   "fora": {
+    "Boa Vista RR 144.98 m²": "razão 7.743 acima de 6.593 (Q3 + 1,5×IQR)"
+   }
+  }
+ },
+ "obras": [
+  {
+   "id": "87612800000141-1-000498_2026",
+   "tipo": "banheiro",
+   "municipio": "Três de Maio",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87612800000141/2026/498",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq8.txt"
+    ]
+   },
+   "publicadoEm": "2026-05-15",
+   "mesSinapi": "2026-02",
+   "objeto": "EXECUÇÃO DE REFORMA DOS SANITÁRIOS NO SEGUNDO PAVIMENTO DA ESCOLA MUNICIPAL CÍVICO MILITAR CAMINHOS INOVADORES, BEM COMO O FORNECIMENTO DE TODO O MATERIAL NECESSÁRIO PARA SUA EXECUÇÃO, EM CONFORMIDADE COM O MEMORIAL DESCRITIVO (ANEXO I), SOB COORDENAÇÃO DA SECRETARIA MUNICIPAL DE EDUCAÇÃO, DESTE MUNICÍPIO.",
+   "medida": {
+    "valor": 29.8,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso cerâmico novo da planilha (87262, 29,80 m²): área dos sanitários do 2º pavimento",
+   "bdiPct": 25.0,
+   "bdiComo": "cabeçalho da planilha: SINAPI - 02/2026 - 25,0%",
+   "valorEstimado": 112789.38,
+   "valorHomologado": 100150.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 3.164,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 2.903,
+    "pinturaParedeM2": 3.882,
+    "pinturaTetoM2": 3.882,
+    "loucasUn": 0.705,
+    "pontosAguaUn": 0.0,
+    "tubosM": 6.745,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.545,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.168
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim",
+    "padrao": "medio"
+   },
+   "mesBase": "2026-02",
+   "fatorIbge": 1.0485,
+   "razao": 6.876,
+   "razaoComFatorColetivo": 1.252
+  },
+  {
+   "id": "87613097000196-1-000112_2026",
+   "tipo": "banheiro",
+   "municipio": "São Martinho",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87613097000196/2026/112",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq4.txt"
+    ]
+   },
+   "publicadoEm": "2026-09-04",
+   "mesSinapi": "2026-07",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DA REFORMA DOS BANHEIROS DO PAVIMENTO TÉRREO DA ESCOLA MUNICIPAL PADRE ANTONIO MICHELS",
+   "medida": {
+    "valor": 34.0,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso novo da planilha (34,00 m²)",
+   "bdiPct": 21.42,
+   "bdiComo": "planilha: BDI 21,42% (data-base 07/2026)",
+   "valorEstimado": 56815.78,
+   "valorHomologado": 42400.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 2.706,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 1.0,
+    "loucasUn": 0.206,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.441,
+    "alvenariaM2": 0.118,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim"
+   },
+   "mesBase": "2026-07",
+   "fatorIbge": 1.0178,
+   "razao": 3.82,
+   "razaoComFatorColetivo": 0.696
+  },
+  {
+   "id": "88120662000146-1-000194_2026",
+   "tipo": "banheiro",
+   "municipio": "Itaqui",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88120662000146/2026/194",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-06-29",
+   "mesSinapi": "2026-01",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA PARA REFORMA DOS BANHEIROS DA E.M.E.F. VICENTE SOLÉS. AMPLA CONCORRÊNCIA.",
+   "medida": {
+    "valor": 28.0,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso novo da planilha (87257, 28,00 m²); lidas só as 64 linhas da planilha sintética (o edital traz depois as composições)",
+   "bdiPct": 20.82,
+   "bdiComo": "edital: BDI PAD 20,82%",
+   "valorEstimado": 80378.9,
+   "valorHomologado": 79900.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 3.48,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 3.768,
+    "pinturaParedeM2": 1.357,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.5,
+    "pontosAguaUn": 0.0,
+    "tubosM": 3.929,
+    "alvenariaM2": 3.204,
+    "forroM2": 1.143,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.033
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim",
+    "padrao": "medio"
+   },
+   "mesBase": "2026-01",
+   "fatorIbge": 1.0489,
+   "razao": 5.236,
+   "razaoComFatorColetivo": 0.954
+  },
+  {
+   "id": "92956077000158-1-000009_2026",
+   "tipo": "banheiro",
+   "municipio": "Porto Alegre",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/92956077000158/2026/9",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq9.txt"
+    ]
+   },
+   "publicadoEm": "2026-09-18",
+   "mesSinapi": "2026-06",
+   "objeto": "Contratação de empresa especializada para execução da reforma de banheiros do Centro de atendimento socioeducativo de Santa Maria – CASE Santa Maria, da FASE-RS.",
+   "medida": {
+    "valor": 30.2,
+    "unidade": "m²"
+   },
+   "medidaComo": "soma do piso cerâmico novo (87256) dos banheiros, 30,20 m²",
+   "bdiPct": 20.68,
+   "bdiComo": "planilha: BDI 20,68%",
+   "valorEstimado": 72334.6,
+   "valorHomologado": 68097.43,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 6.113,
+    "pisoM2": 1.0,
+    "rodapeM": 0.828,
+    "azulejoM2": 2.558,
+    "pinturaParedeM2": 2.935,
+    "pinturaTetoM2": 0.933,
+    "loucasUn": 0.265,
+    "pontosAguaUn": 0.0,
+    "tubosM": 2.815,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim",
+    "padrao": "medio"
+   },
+   "mesBase": "2026-06",
+   "fatorIbge": 1.0367,
+   "razao": 4.485,
+   "razaoComFatorColetivo": 0.817
+  },
+  {
+   "id": "01168145000169-1-000013_2026",
+   "tipo": "banheiro",
+   "municipio": "Piranhas",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01168145000169/2026/13",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq9.txt"
+    ]
+   },
+   "publicadoEm": "2026-03-05",
+   "mesSinapi": "2025-03",
+   "objeto": "CONTRATAÇÃO POR PREÇO GLOBAL DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DE SERVIÇOS DE ENGENHARIA DESTINADOS À REFORMA DOS BANHEIROS DAS ESCOLAS MUNICIPAIS GERCINA E VASCONCELOS, LOCALIZADA NA ÁREA INSTITUCIONAL NO MUNICÍPIO DE PIRANHAS – GOIÁS, CONFORME  EMENDA PARLAMENTAR Nº 799.2/2024, PROCESSO Nº 202500005013104",
+   "medida": {
+    "valor": 72.39,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso novo GOINFRA 220309 nas duas escolas (37,69 + 34,70 m²), igual à limpeza final (72,39 m²)",
+   "bdiPct": 21.03,
+   "bdiComo": "planilha: BDI ONERADO 21,03%",
+   "valorEstimado": 102362.08,
+   "valorHomologado": 87890.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 4.8,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 3.8,
+    "pinturaParedeM2": 0.583,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.193,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "nao"
+   },
+   "mesBase": "2025-03",
+   "fatorIbge": 1.1368,
+   "razao": 5.494,
+   "razaoComFatorColetivo": 1.001
+  },
+  {
+   "id": "44935278000126-1-000179_2026",
+   "tipo": "banheiro",
+   "municipio": "Rancharia",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/44935278000126/2026/179",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-06",
+   "mesSinapi": "2026-05",
+   "objeto": "Contratação de empresa de engenharia para execução da reforma de dois banheiros da Escola Municipal Dona Miloca - Ensino Fundamental I, situada na Rua Felipe Camarão, nº 1464, Vila Cantizani, Rancharia/SP.",
+   "medida": {
+    "valor": 36.1,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso porcelanato acetinado CDHU 18.08.090 (36,10 m²) = demolição de revestimento cerâmico; o porcelanato polido de 82,56 m² é de parede",
+   "bdiPct": 19.21,
+   "bdiComo": "edital: BDI 19,21%",
+   "valorEstimado": 122765.29,
+   "valorHomologado": 122765.29,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 3.287,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 2.287,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.388,
+    "pontosAguaUn": 0.0,
+    "tubosM": 2.756,
+    "alvenariaM2": 0.187,
+    "forroM2": 1.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.08
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim",
+    "padrao": "medio"
+   },
+   "mesBase": "2026-05",
+   "fatorIbge": 1.0315,
+   "razao": 7.358,
+   "razaoComFatorColetivo": 1.34
+  },
+  {
+   "id": "08362287000101-1-000164_2025",
+   "tipo": "banheiro",
+   "municipio": "Espírito Santo",
+   "uf": "RN",
+   "pncp": "https://pncp.gov.br/app/editais/08362287000101/2025/164",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq2.txt"
+    ]
+   },
+   "publicadoEm": "2025-10-15",
+   "mesSinapi": "2025-08",
+   "objeto": "CONTRATAÇÃO DE EMPRESA DE ENGENHARIA PARA A EXECUÇÃO DA REFORMA DOS BANHEIROS DA SEDE DA PREFEITURA MUNICIPAL DE ESPÍRITO SANTO/RN.",
+   "medida": {
+    "valor": 19.0,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso cerâmico novo (87250, 19,00 m²)",
+   "bdiPct": 22.29,
+   "bdiComo": "cabeçalho: SINAPI - 08/2025 - Padrão - 22,29% (total sem BDI 32.238,03 + BDI 7.168,99)",
+   "valorEstimado": 39407.02,
+   "valorHomologado": 28767.08,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 2.684,
+    "pinturaParedeM2": 1.947,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.632,
+    "pontosAguaUn": 0.263,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 1.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim"
+   },
+   "mesBase": "2025-08",
+   "fatorIbge": 1.0983,
+   "razao": 4.255,
+   "razaoComFatorColetivo": 0.775
+  },
+  {
+   "id": "88594999000195-1-001877_2026",
+   "tipo": "banheiro",
+   "municipio": "Garibaldi",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88594999000195/2026/1877",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-27",
+   "mesSinapi": "2026-02",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA REFORMA DE BANHEIROS NA ESCOLA DE ENSINO ESTADUAL FUNDAMENTAL - EEEF SANTO ANTÔNIO NO MUNICÍPIO DE GARIBALDI",
+   "medida": {
+    "valor": 44.02,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso novo: porcelanato 87261 (29,95 m²) + vinílico (14,07 m²)",
+   "bdiPct": 25.0,
+   "bdiComo": "edital: BDI 25%",
+   "valorEstimado": 161276.02,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 3.724,
+    "pisoM2": 1.0,
+    "rodapeM": 0.73,
+    "azulejoM2": 5.739,
+    "pinturaParedeM2": 0.89,
+    "pinturaTetoM2": 1.194,
+    "loucasUn": 0.454,
+    "pontosAguaUn": 0.0,
+    "tubosM": 2.871,
+    "alvenariaM2": 0.227,
+    "forroM2": 0.096,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim",
+    "padrao": "medio"
+   },
+   "mesBase": "2026-02",
+   "fatorIbge": 1.0485,
+   "razao": 7.951,
+   "razaoComFatorColetivo": 1.448
+  },
+  {
+   "id": "46634606000180-1-000326_2026",
+   "tipo": "banheiro",
+   "municipio": "Laranjal Paulista",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46634606000180/2026/326",
+   "arquivo": {
+    "titulo": "Edital e anexos Concorrencia 007-2026 - REPUBLICADO.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46634606000180/compras/2026/326/arquivos/2",
+    "dentro": null,
+    "lidoDe": [
+     "arq0_9.txt"
+    ]
+   },
+   "publicadoEm": "2026-09-16",
+   "mesSinapi": "2026-06",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DE OBRA DE ENGENHARIA PARA REFORMA DO BANHEIRO NA ESCOLA CECÍLIA SALTO DE ALMEIDA EM ATENDIMENTO ÀS NECESSIDADES DA SECRETARIA MUNICIPAL DA EDUCAÇÃO DA PREFEITURA DE LARANJAL PAULISTA",
+   "medida": {
+    "valor": 13.75,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso porcelanato 87263 (13,75 m²)",
+   "bdiPct": 23.15,
+   "bdiComo": "planilha: BDI 23,15%",
+   "valorEstimado": 58817.71,
+   "valorHomologado": 57000.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 3.427,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 1.0,
+    "loucasUn": 0.145,
+    "pontosAguaUn": 0.0,
+    "tubosM": 3.105,
+    "alvenariaM2": 3.427,
+    "forroM2": 1.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim",
+    "padrao": "medio"
+   },
+   "mesBase": "2026-06",
+   "fatorIbge": 1.0079,
+   "razao": 5.442,
+   "razaoComFatorColetivo": 0.991
+  },
+  {
+   "id": "88243688000181-1-000193_2025",
+   "tipo": "banheiro",
+   "municipio": "Porto Alegre",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88243688000181/2025/193",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq13.txt"
+    ]
+   },
+   "publicadoEm": "2025-12-01",
+   "mesSinapi": "2025-09",
+   "objeto": "Contratação de pessoa jurídica para prestação de serviços de reforma de sanitários no Palácio Farroupilha da Assembleia Legislativa do Estado do Rio Grande do Sul, com área de intervenção de 85m², conforme especificações e condições previstas no Edital, em seus Anexos, e no Termo de Referência (doc. SEI 4009282).",
+   "medida": {
+    "valor": 59.05,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso novo da planilha (59,05 m²); o objeto fala em 85 m² de área de intervenção",
+   "bdiPct": 22.88,
+   "bdiComo": "planilha: BDI 22,88% (materiais com BDI diferenciado 15,28%)",
+   "valorEstimado": 276523.16,
+   "valorHomologado": 257161.74,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 3.777,
+    "pisoM2": 1.0,
+    "rodapeM": 0.154,
+    "azulejoM2": 2.601,
+    "pinturaParedeM2": 1.221,
+    "pinturaTetoM2": 0.126,
+    "loucasUn": 0.203,
+    "pontosAguaUn": 0.0,
+    "tubosM": 1.219,
+    "alvenariaM2": 0.0,
+    "forroM2": 1.023,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim",
+    "padrao": "medio"
+   },
+   "mesBase": "2025-09",
+   "fatorIbge": 1.0639,
+   "razao": 11.823,
+   "razaoComFatorColetivo": 2.154,
+   "foraDaConferencia": "razão 11.82 acima de 11.19 (Q3 + 1,5×IQR)"
+  },
+  {
+   "id": "46137469000178-1-000023_2026",
+   "tipo": "banheiro",
+   "municipio": "Cabrália Paulista",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46137469000178/2026/23",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-05-21",
+   "mesSinapi": "2026-02",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA REFORMA DOS SANITÁRIOS DO CENTRO POLIESPORTIVO JUCA DE OLIVEIRA",
+   "medida": {
+    "valor": 85.67,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso de granilite com resina dos sanitários e vestiários (85,67 m²)",
+   "bdiPct": 20.34,
+   "bdiComo": "planilha: BDI 20,34%",
+   "valorEstimado": 233360.93,
+   "valorHomologado": 184991.46,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 1.795,
+    "pisoM2": 1.0,
+    "rodapeM": 0.053,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 7.17,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.117,
+    "pontosAguaUn": 0.0,
+    "tubosM": 1.416,
+    "alvenariaM2": 0.143,
+    "forroM2": 1.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim"
+   },
+   "mesBase": "2026-02",
+   "fatorIbge": 1.0412,
+   "razao": 8.967,
+   "razaoComFatorColetivo": 1.633
+  },
+  {
+   "id": "07954480000179-1-018148_2026",
+   "tipo": "banheiro",
+   "municipio": "Jaguaretama",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07954480000179/2026/18148",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-06-22",
+   "objeto": "REFORMA DOS BANHEIROS MASCULINOS",
+   "medida": {
+    "valor": 51.7,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso novo da planilha (51,70 m²)",
+   "bdiPct": 22.07,
+   "bdiComo": "planilha: BDI 22,07%",
+   "valorEstimado": 130157.05,
+   "valorHomologado": 97617.78,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 2.348,
+    "pisoM2": 1.0,
+    "rodapeM": 0.017,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.329,
+    "pontosAguaUn": 0.0,
+    "tubosM": 2.224,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.171,
+    "concretoM3": 0.006
+   },
+   "respostasMotor": {
+    "tipo": "banheiro",
+    "encanamento": "sim"
+   },
+   "mesBase": "2026-03",
+   "fatorIbge": 1.0362,
+   "razao": 6.902,
+   "razaoComFatorColetivo": 1.257
+  },
+  {
+   "id": "45131885000104-1-000176_2025",
+   "tipo": "banheiro",
+   "municipio": "Jales",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45131885000104/2025/176",
+   "arquivo": {
+    "titulo": "ANEXOS_REFORMA_BANHEIROS",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/45131885000104/compras/2025/176/arquivos/2",
+    "dentro": null,
+    "lidoDe": [
+     "arq1_3.txt"
+    ]
+   },
+   "publicadoEm": "2025-12-01",
+   "objeto": "Contratação de empresa especializada para prestação de serviços de reforma de banheiros escolares, atendendo as necessidades da Secretaria Municipal de Educação, conforme especificações do Termo de Referência - Anexo I.",
+   "medida": {
+    "valor": 34.37,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso de granilite (34,37 m²)",
+   "bdiPct": 20.34,
+   "valorEstimado": 51894.63,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 1.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.852,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 1.098,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "só parte do serviço: troca pontual de bacias, válvulas e piso de granilite em várias escolas; não há azulejo, louça de pia nem banheiro inteiro"
+  },
+  {
+   "id": "03747649000169-1-000011_2026",
+   "tipo": "banheiro",
+   "municipio": "Angélica",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/03747649000169/2026/11",
+   "arquivo": {
+    "titulo": "EDITAL E ANEXOS.rar",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/03747649000169/compras/2026/11/arquivos/1",
+    "dentro": null,
+    "lidoDe": [
+     "arq0_5.txt"
+    ]
+   },
+   "publicadoEm": "2026-10-20",
+   "mesSinapi": "2026-06",
+   "objeto": "Contratação de empresa de engenharia especializada em execução de obra de Reforma dos sanitários e substituição do Fechamento Perimetral na Escola Napoleão Batista de Albuquerque, em atendimento a Secretaria Municipal de Educação, Esporte e Cultura",
+   "medida": {
+    "valor": 1,
+    "unidade": "m²"
+   },
+   "bdiPct": 23.64,
+   "valorEstimado": 422442.41,
+   "valorHomologado": 385296.42,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 116.52,
+    "pisoM2": 0.0,
+    "rodapeM": 3.6,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 222.4,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 16.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 134.0,
+    "alvenariaM2": 5.76,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "outro objeto junto: a maior parte do valor é o fechamento perimetral da escola"
+  },
+  {
+   "id": "45511847000179-1-000623_2026",
+   "tipo": "banheiro",
+   "municipio": "Araçatuba",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45511847000179/2026/623",
+   "arquivo": {
+    "titulo": "Documentos Técnicos",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/45511847000179/compras/2026/623/arquivos/2",
+    "dentro": null,
+    "lidoDe": [
+     "arq1_8.txt"
+    ]
+   },
+   "publicadoEm": "2026-08-13",
+   "mesSinapi": "2026-03",
+   "objeto": "Contratação  de  empresa  para execução de obras e serviços de reforma dos sanitários e execução das instalações de sistema de prevenção e combate à incêndio na EMEB Selma  Maria  Trevelin  de  Jesus.",
+   "medida": {
+    "valor": 44.42,
+    "unidade": "m²"
+   },
+   "bdiPct": 23.0,
+   "valorEstimado": 320929.35,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 3.101,
+    "pisoM2": 1.0,
+    "rodapeM": 0.081,
+    "azulejoM2": 2.761,
+    "pinturaParedeM2": 0.372,
+    "pinturaTetoM2": 1.0,
+    "loucasUn": 0.765,
+    "pontosAguaUn": 0.0,
+    "tubosM": 5.188,
+    "alvenariaM2": 1.751,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.152
+   },
+   "fora": "outro objeto junto: sanitários e sistema de combate a incêndio na mesma planilha"
+  },
+  {
+   "id": "15465016000147-1-000003_2026",
+   "tipo": "banheiro",
+   "municipio": "Bodoquena",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/15465016000147/2026/3",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq5.txt"
+    ]
+   },
+   "publicadoEm": "2026-01-29",
+   "mesSinapi": "2025-12",
+   "objeto": "Contratação de empresa especializada para execução da obra de REFORMA E ADEQUAÇÃO DE DOIS BANHEIROS NA ESCOLA MUNICIPAL EM DR ARNALDO ESTEVÃO DE FIGUEIREDO, MUNICÍPIO DE BODOQUENA-MS.",
+   "medida": {
+    "valor": 1,
+    "unidade": "m²"
+   },
+   "valorEstimado": 47003.06,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.0,
+    "rodapeM": 1.9,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 177.51,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 21.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 42.9,
+    "alvenariaM2": 6.72,
+    "forroM2": 69.76,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "piso em pintura epóxi (sem revestimento cerâmico) e BDI não achado"
+  },
+  {
+   "id": "18313841000114-1-000052_2026",
+   "tipo": "banheiro",
+   "municipio": "Maravilhas",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18313841000114/2026/52",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq2.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-26",
+   "mesSinapi": "2026-09",
+   "objeto": "Contratação de empresa especializada para execução de reforma dos sanitários da Escola Municipal Dona Vina, situada à Rua Duque de Caxias, bairro Serra, no Município de Maravilhas-MG.",
+   "medida": {
+    "valor": 76,
+    "unidade": "m²"
+   },
+   "bdiPct": 23.75,
+   "valorEstimado": 258176.23,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 2.917,
+    "pinturaParedeM2": 0.026,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 3.263,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "planilha ilegível no texto: o xlsx convertido traz a memória de cálculo, sem preço por linha"
+  },
+  {
+   "id": "17702499000262-1-000098_2025",
+   "tipo": "cozinha",
+   "municipio": "Cataguases",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/17702499000262/2025/98",
+   "arquivo": {
+    "titulo": "98430503900182025000",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/17702499000262/compras/2025/98/arquivos/1",
+    "dentro": null,
+    "lidoDe": [
+     "arq0_0_12.txt"
+    ]
+   },
+   "publicadoEm": "2025-06-27",
+   "mesSinapi": "2025-03",
+   "objeto": "Contratação de empresa especializada em serviços de engenharia para reforma da cozinha na Escola Municipal Antônio Amaro no bairro Granjaria do município de Cataguases-MG.",
+   "medida": {
+    "valor": 77.94,
+    "unidade": "m²"
+   },
+   "medidaComo": "lastro de concreto sob o piso novo (77,94 m²) = granilite da cozinha (35,04 m²) + piso cimentado das áreas de apoio (42,90 m²)",
+   "bdiPct": 29.42,
+   "bdiComo": "planilha: BDI com desoneração 29,4188%",
+   "valorEstimado": 182921.92,
+   "valorHomologado": 137192.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 2.138,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.026,
+    "pontosAguaUn": 0.167,
+    "tubosM": 0.0,
+    "alvenariaM2": 1.965,
+    "forroM2": 0.45,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.054
+   },
+   "respostasMotor": {
+    "tipo": "cozinha",
+    "encanamento": "sim"
+   },
+   "mesBase": "2025-03",
+   "fatorIbge": 1.0879,
+   "razao": 11.26,
+   "razaoComFatorColetivo": 1.407
+  },
+  {
+   "id": "46634127000163-1-001184_2025",
+   "tipo": "cozinha",
+   "municipio": "Itatinga",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46634127000163/2025/1184",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq4.txt"
+    ]
+   },
+   "publicadoEm": "2025-08-07",
+   "mesSinapi": "2025-04",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A EXECUÇÃO DA REFORMA DA COZINHA PILOTO, LOCALIZADA NA GLEBA B – RUA RAPHAEL ROMANO, Nº 258, VILA PRETE, ITATINGA/SP.",
+   "medida": {
+    "valor": 84.0,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso PU-cimento autonivelante de 84 m² (texto da planilha: '84M² DE PISO MONOLÍTICO')",
+   "bdiPct": 20.33,
+   "bdiComo": "planilha: total sem BDI 175.559,88 e BDI 35.684,86 (20,33%)",
+   "valorEstimado": 211244.74,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 7.461,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.036,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.93,
+    "alvenariaM2": 0.171,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 1.025
+   },
+   "respostasMotor": {
+    "tipo": "cozinha",
+    "encanamento": "sim"
+   },
+   "mesBase": "2025-04",
+   "fatorIbge": 1.0973,
+   "razao": 13.185,
+   "razaoComFatorColetivo": 1.648
+  },
+  {
+   "id": "44531788000138-1-000110_2026",
+   "tipo": "cozinha",
+   "municipio": "Lins",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/44531788000138/2026/110",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq9.txt"
+    ]
+   },
+   "publicadoEm": "2026-06-10",
+   "mesSinapi": "2026-03",
+   "objeto": "Contratação de empresa especializada para reforma da cozinha e refeitório da EMEF  \" Cívico Militar - \"Maria Cristina Sutti Lopes Moreno\" com material e mão de obra disponibilizados pela contratada - CUMPRIMENTO DE EMENDA IMPOSITIVA Nº10/25",
+   "medida": {
+    "valor": 131.29,
+    "unidade": "m²"
+   },
+   "medidaComo": "regularização de piso (CDHU 17.01.060) da cozinha e do refeitório, 131,29 m²",
+   "bdiPct": 25.0,
+   "bdiComo": "planilha: BDI = 25,00%",
+   "valorEstimado": 84037.37,
+   "valorHomologado": 75633.82,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.48,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.023,
+    "alvenariaM2": 0.093,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "cozinha",
+    "encanamento": "sim"
+   },
+   "mesBase": "2026-03",
+   "fatorIbge": 1.0396,
+   "razao": 3.357,
+   "razaoComFatorColetivo": 0.42
+  },
+  {
+   "id": "24850109000186-1-000047_2026",
+   "tipo": "cozinha",
+   "municipio": "Itaguari",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/24850109000186/2026/47",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq6.txt"
+    ]
+   },
+   "publicadoEm": "2026-08-07",
+   "objeto": "Solicitação para a futura contratação de empresa especializada na execução de serviços de engenharia visando a reforma da cozinha e do refeitório da Escola Municipal Professor Raimundo de Oliveira Castro, conforme plano de trabalho nº 202600005001923.",
+   "medida": {
+    "valor": 235.2,
+    "unidade": "m²"
+   },
+   "medidaComo": "contrapiso GOINFRA 020112 da cozinha e do refeitório, 235,20 m²",
+   "bdiPct": 25.02,
+   "bdiComo": "planilha: preço com BDI ÷ custo (492,33 ÷ 393,80)",
+   "valorEstimado": 172694.85,
+   "valorHomologado": 172600.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.033,
+    "azulejoM2": 0.728,
+    "pinturaParedeM2": 2.16,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.013,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.147,
+    "alvenariaM2": 0.109,
+    "forroM2": 1.201,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.011
+   },
+   "respostasMotor": {
+    "tipo": "cozinha",
+    "encanamento": "sim"
+   },
+   "mesBase": "2026-05",
+   "fatorIbge": 1.051,
+   "razao": 4.732,
+   "razaoComFatorColetivo": 0.591
+  },
+  {
+   "id": "12307240000112-1-000001_2025",
+   "tipo": "cozinha",
+   "municipio": "Carnaíba",
+   "uf": "PE",
+   "pncp": "https://pncp.gov.br/app/editais/12307240000112/2025/1",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2025-02-04",
+   "mesSinapi": "2024-11",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA REFORMA E MANUTENÇÃO DA COZINHA COMUNITÁRIA, NA SEDE DO MUNICÍPIO DE CARNAÍBA – PE.",
+   "medida": {
+    "valor": 35.5,
+    "unidade": "m²"
+   },
+   "bdiPct": 21.38,
+   "valorEstimado": 20979.44,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.845,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 4.002,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 1.324,
+    "forroM2": 0.0,
+    "coberturaM2": 1.0,
+    "concretoM3": 0.012
+   },
+   "fora": "outro objeto: o grosso é telhado novo (trama e telha, 35,5 m²)"
+  },
+  {
+   "id": "92406164000131-1-000108_2024",
+   "tipo": "cozinha",
+   "municipio": "Campos Borges",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/92406164000131/2024/108",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq6.txt"
+    ]
+   },
+   "publicadoEm": "2024-12-06",
+   "objeto": "CONTRATAÇAO DE PESSOA JURIDICA, SOB O REGIME DE EMPREITADA GLOBAL, PARA A REFORMA DA COZINHA, TRES SALAS DE AULA E SALA DE INFORMATICA, DA ESCOLA MUNICIPAL DE ENSINO FUNDAMENTAL MENINO DEUS",
+   "medida": {
+    "valor": 50.67,
+    "unidade": "m²"
+   },
+   "bdiPct": 22.23,
+   "valorEstimado": 102558.54,
+   "valorHomologado": 96500.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 4.812,
+    "pisoM2": 4.671,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.622,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.172
+   },
+   "fora": "outro objeto junto: cozinha + três salas de aula + sala de informática na mesma planilha"
+  },
+  {
+   "id": "46522967000134-1-000207_2024",
+   "tipo": "cozinha",
+   "municipio": "Ribeirão Pires",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46522967000134/2024/207",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq3.txt"
+    ]
+   },
+   "publicadoEm": "2024-10-11",
+   "mesSinapi": "2024-03",
+   "objeto": "Contratação de empresa para reforma da cozinha do Centro de Referência do Idoso - CRI.",
+   "medida": {
+    "valor": 29.85,
+    "unidade": "m²"
+   },
+   "valorEstimado": 273495.1,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 8.448,
+    "rodapeM": 0.61,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 2.181,
+    "pinturaTetoM2": 0.24,
+    "loucasUn": 0.034,
+    "pontosAguaUn": 0.0,
+    "tubosM": 4.221,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 2.002
+   },
+   "fora": "é ampliação: fundação, vigas e pilares novos"
+  },
+  {
+   "id": "01756741000160-1-000083_2024",
+   "tipo": "cozinha",
+   "municipio": "Brazabrantes",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01756741000160/2024/83",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq6.txt"
+    ]
+   },
+   "publicadoEm": "2024-09-09",
+   "mesSinapi": "2024-06",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO DE OBRAS, POR EMPREITADA GLOBAL PARA REFORMA DA COZINHA E DEPÓSITO E PINTURA GERAL DA ESCOLA MUNICIPAL SÃO JOÃO BATISTA DO MUNÍCIPIO DE BRAZABRANTES.",
+   "medida": {
+    "valor": 26.96,
+    "unidade": "m²"
+   },
+   "bdiPct": 22.23,
+   "valorEstimado": 119812.02,
+   "valorHomologado": 119000.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 6.738,
+    "pisoM2": 1.0,
+    "rodapeM": 1.151,
+    "azulejoM2": 3.452,
+    "pinturaParedeM2": 56.977,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.187,
+    "forroM2": 1.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "outro objeto junto: pintura geral da escola (cerca de 1.500 m² de parede) na mesma planilha"
+  },
+  {
+   "id": "27174085000180-1-000198_2025",
+   "tipo": "cozinha",
+   "municipio": "Pinheiros",
+   "uf": "ES",
+   "pncp": "https://pncp.gov.br/app/editais/27174085000180/2025/198",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2025-12-19",
+   "objeto": "[Portal de Compras Públicas] - Adequação da Cozinha e Sala de AEE Escola Governador Carlos Lindenberg no município de Pinheiros/ES",
+   "medida": {
+    "valor": 67.19,
+    "unidade": "m²"
+   },
+   "bdiPct": 33.25,
+   "valorEstimado": 400874.9,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 1.881,
+    "pisoM2": 0.032,
+    "rodapeM": 0.531,
+    "azulejoM2": 0.881,
+    "pinturaParedeM2": 5.285,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 4.531,
+    "coberturaM2": 1.336,
+    "concretoM3": 0.0
+   },
+   "fora": "outro objeto junto (sala de AEE) e planilha repetida no edital"
+  },
+  {
+   "id": "83009910000162-1-000011_2026",
+   "tipo": "piso",
+   "municipio": "Faxinal dos Guedes",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/83009910000162/2026/11",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq3.txt"
+    ]
+   },
+   "publicadoEm": "2026-01-13",
+   "mesSinapi": "2025-08",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A SUBSTITUIÇÃO PARCIAL DO REVESTIMENTO DE PISO DA ESCOLA MUNICIPAL SANTA TEREZINHA, DO MUNICÍPIO DE FAXINAL DOS GUEDES/SC, CONFORME ESPECIFICAÇÕES CONTIDAS NO TERMO DE REFERÊNCIA-ANEXO II DO  EDITAL",
+   "medida": {
+    "valor": 426.8,
+    "unidade": "m²"
+   },
+   "medidaComo": "porcelanato novo 87263 (381,80 m²) + 87261 (45,00 m²)",
+   "bdiPct": 21.0,
+   "bdiComo": "planilha: preço com BDI ÷ custo (2,65 ÷ 2,19)",
+   "valorEstimado": 119895.86,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.105,
+    "pisoM2": 1.0,
+    "rodapeM": 0.591,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "piso",
+    "padrao": "medio"
+   },
+   "mesBase": "2025-08",
+   "fatorIbge": 1.0734,
+   "razao": 2.693,
+   "razaoComFatorColetivo": 1.448
+  },
+  {
+   "id": "88488366000100-1-000171_2026",
+   "tipo": "piso",
+   "municipio": "Santa Maria",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88488366000100/2026/171",
+   "arquivo": {
+    "titulo": "98884105900322026000",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/88488366000100/compras/2026/171/arquivos/1",
+    "dentro": null,
+    "lidoDe": [
+     "arq0_0_9.txt"
+    ]
+   },
+   "publicadoEm": "2026-05-25",
+   "mesSinapi": "2026-03",
+   "objeto": "Contratação referente à troca de piso nos ambientes hall, circulação, refeitório, sala de aula e sala da direção da EMEI. Ida Berteotti, localizada na Rua Paulo Birriel, n° 172, Bairro Salgado Filho, município de Santa Maria-RS, conforme condições, quantidades e exigências estabelecidas neste Edital e seus anexos.",
+   "medida": {
+    "valor": 82.66,
+    "unidade": "m²"
+   },
+   "medidaComo": "termo de referência: 'a área onde será feita a troca do piso é 82,66 m²'",
+   "bdiPct": 25.0,
+   "bdiComo": "total sem BDI 11.615,03 → valor 14.518,60 (25,0%; a planilha mostra SINAPI 03/2026 - 25,01%)",
+   "valorEstimado": 14518.6,
+   "valorHomologado": 13252.57,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 1.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "piso",
+    "padrao": "medio"
+   },
+   "mesBase": "2026-03",
+   "fatorIbge": 1.048,
+   "razao": 1.443,
+   "razaoComFatorColetivo": 0.776
+  },
+  {
+   "id": "46068425000133-1-002449_2026",
+   "tipo": "piso",
+   "municipio": "Campinas",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46068425000133/2026/2449",
+   "arquivo": {
+    "titulo": "Pasta Tecnica - EDITAL 2774_2026.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46068425000133/compras/2026/2449/arquivos/2",
+    "dentro": null,
+    "lidoDe": [
+     "arq1_2.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-30",
+   "mesSinapi": "2026-09",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM SERVIÇOS DE TROCA DO PISO DO TÉRREO DA BIBLIOTECA CENTRAL CÉSAR LATTES (BCCL) - UNICAMP",
+   "medida": {
+    "valor": 445.72,
+    "unidade": "m²"
+   },
+   "medidaComo": "demolição e piso vinílico novo do térreo da biblioteca, 445,72 m²",
+   "bdiPct": 23.0,
+   "bdiComo": "planilha: BDI 23,0%",
+   "valorEstimado": 225516.6,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 1.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.203,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "piso",
+    "pisoNovo": "vinilico"
+   },
+   "mesBase": "2026-09",
+   "fatorIbge": 1.0037,
+   "razao": 1.864,
+   "razaoComFatorColetivo": 1.002
+  },
+  {
+   "id": "00394502000144-1-006434_2026",
+   "tipo": "piso",
+   "municipio": "Rio de Janeiro",
+   "uf": "RJ",
+   "pncp": "https://pncp.gov.br/app/editais/00394502000144/2026/6434",
+   "arquivo": {
+    "titulo": "DE_223_2026_Reforma.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/00394502000144/compras/2026/6434/arquivos/2",
+    "dentro": null,
+    "lidoDe": [
+     "arq1_5.txt"
+    ]
+   },
+   "publicadoEm": "2026-06-18",
+   "mesSinapi": "2026-02",
+   "objeto": "Reforma do Piso da Sala de Técnicas e Alojamento Feminino da ESM",
+   "medida": {
+    "valor": 111.0,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso vinílico novo: 66 m² em manta + 45 m² em réguas (= contrapiso autonivelante de 111 m²)",
+   "bdiPct": 23.54,
+   "bdiComo": "planilha: BDI 23,54%",
+   "valorEstimado": 37500.21,
+   "valorHomologado": 33750.19,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 1.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.604,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 5.23,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.84,
+    "alvenariaM2": 2.019,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.072
+   },
+   "respostasMotor": {
+    "tipo": "piso",
+    "pisoNovo": "vinilico"
+   },
+   "mesBase": "2026-02",
+   "fatorIbge": 1.0333,
+   "razao": 1.201,
+   "razaoComFatorColetivo": 0.645
+  },
+  {
+   "id": "02404006000150-1-000087_2025",
+   "tipo": "piso",
+   "municipio": "Cotia",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/02404006000150/2025/87",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2025-11-26",
+   "objeto": "CONTRATAÇÃO SERVIÇOS COMUNS COM FORNECIMENTO DE MATERIAL PARA REFORMA DE PISOS E SUBSTITUIÇÃO DE PIAS EM AMBIENTES SANITÁRIOS PARA A CÂMARA MUNICIPAL DE COTIA, CONFORME ESPECIFICAÇÕES DO ITEM 1 DO TERMO DE REFERÊNCIA – ANEXO I.",
+   "medida": {
+    "valor": 489.32,
+    "unidade": "m²"
+   },
+   "medidaComo": "termo de referência, lote 1: área de piso 489,32 m² (636,95 m² com rodapé e perdas)",
+   "bdiPct": 24.5,
+   "bdiComo": "edital: BDI 24,5% sobre itens SINAPI",
+   "valorEstimado": 181092.17,
+   "valorDoServico": 126617.27,
+   "valorDoServicoComo": "só o lote 1 (porcelanato), R$ 126.617,27; lotes 2 (laminado) e 3 (bancadas) fora",
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.729,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.016,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "piso",
+    "padrao": "medio"
+   },
+   "mesBase": "2025-08",
+   "fatorIbge": 1.065,
+   "razao": 2.385,
+   "razaoComFatorColetivo": 1.282
+  },
+  {
+   "id": "44951515000142-1-000120_2026",
+   "tipo": "piso",
+   "municipio": "Teodoro Sampaio",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/44951515000142/2026/120",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq5.txt"
+    ]
+   },
+   "publicadoEm": "2026-08-06",
+   "objeto": "Contratacao de empresa especializada para execucao de obra  consistente na Reforma do Piso da Praca dos Pioneiros  com recursos remanescentes da Emenda Parlamentar 202544150001   Marangoni   Plano de Acao n  09032025 085127   contrapartida   Secretaria Municipal de Obras e Infraestrutura",
+   "medida": {
+    "valor": 1631.44,
+    "unidade": "m²"
+   },
+   "bdiPct": 15.0,
+   "valorEstimado": 335982.38,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.928,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "outro objeto: piso externo de praça (ladrilho hidráulico) e câmeras"
+  },
+  {
+   "id": "37623436000147-1-000031_2026",
+   "tipo": "piso",
+   "municipio": "Hidrolândia",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/37623436000147/2026/31",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq5.txt"
+    ]
+   },
+   "publicadoEm": "2026-06-19",
+   "objeto": "SERVIÇO DE TROCA E ASSENTAMENTO DE PISOS ANTIDERRAPANTES DE ALTA CIRCULAÇÃO NAS SEGUINTES ÁREAS DESIGNADAS DA SEDE DA CÂMARA MUNICIPAL DE HIDROLÂNDIA - PLENÁRIO: RAMPAS INTERNAS LATERAIS OESTE E LESTE, FAIXA CENTRAL DE ACESSO DO PÚBLICO, RAMPA DE ACESSO AOS BANHEIROS E CORREDOR (ATÉ A PORTA DE VIDRO); BANHEIROS: PISO INTERNO DOS BANHEIROS MASCULINO E FEMININO, TROCA DE REVESTIMENTOS DAS PAREDES",
+   "medida": {
+    "valor": 88.56,
+    "unidade": "m²"
+   },
+   "valorEstimado": 12500.0,
+   "valorHomologado": 12500.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.113,
+    "alvenariaM2": 0.537,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "outro objeto: rampas com fundação e estrutura"
+  },
+  {
+   "id": "54801121000161-1-000113_2026",
+   "tipo": "piso",
+   "municipio": "Pirapozinho",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/54801121000161/2026/113",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq3.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-18",
+   "mesSinapi": "2026-09",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA TROCA DO PISO CERÂMICO E DEMAIS SERVIÇOS NO MUSEU MUNICIPAL DE PIRAPOZINHO “CACIQUE TIBIRIÇA”, conforme descrições no cronograma físico financeiro, memorial descritivo e planilha orçamentária.",
+   "medida": {
+    "valor": 120,
+    "unidade": "m²"
+   },
+   "bdiPct": 20.34,
+   "valorEstimado": 31675.28,
+   "valorHomologado": 29998.98,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.283,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.019
+   },
+   "fora": "planilha com preço por linha não lido e paisagismo junto"
+  },
+  {
+   "id": "01611538000103-1-001448_2026",
+   "tipo": "piso",
+   "municipio": "Ubiretama",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/01611538000103/2026/1448",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq2.txt"
+    ]
+   },
+   "publicadoEm": "2026-12-10",
+   "objeto": "[Portal de Compras Públicas] - REFORMA PISO E BANHEIROS SAÚDE",
+   "medida": {
+    "valor": 187,
+    "unidade": "m²"
+   },
+   "valorEstimado": 79247.41,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.492,
+    "pisoM2": 2.053,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.246,
+    "pinturaParedeM2": 0.202,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.278,
+    "alvenariaM2": 0.245,
+    "forroM2": 0.049,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.144
+   },
+   "fora": "outro objeto: o piso é de concreto polido (187 m², com lastro e baldrame) mais reforma de banheiro"
+  },
+  {
+   "id": "37344355000108-1-000038_2026",
+   "tipo": "pintura",
+   "municipio": "Sandolândia",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/37344355000108/2026/38",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq9.txt"
+    ]
+   },
+   "publicadoEm": "2026-09-22",
+   "mesSinapi": "2026-05",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DE SERVIÇOS DE REFORMA DA CRECHE TIPO B, LOCALIZADA NO SETOR UNIÃO, MUNICÍPIO DE SANDOLÂNDIA-TO, COMPREENDENDO PINTURA GERAL INTERNA E EXTERNA, RECUPERAÇÃO DE REVESTIMENTO CERÂMICO, EXECUÇÃO DE CALÇAMENTO FRONTAL E PLANTIO DE GRAMA.",
+   "medida": {
+    "valor": 732.68,
+    "unidade": "m²"
+   },
+   "medidaComo": "teto pintado (104639, 732,68 m²), usado como área de piso da creche",
+   "bdiPct": 25.0,
+   "bdiComo": "planilha: SINAPI - 05/2026 - 25,0%",
+   "valorEstimado": 133189.0,
+   "valorDoServico": 70314.31,
+   "valorDoServicoComo": "valor menos calçada (30.460,44), gramado (9.192,73) e pastilha de fachada (23.221,52), todos com BDI",
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.064,
+    "pinturaParedeM2": 1.805,
+    "pinturaTetoM2": 1.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "pintura"
+   },
+   "mesBase": "2026-05",
+   "fatorIbge": 1.0427,
+   "razao": 1.414,
+   "razaoComFatorColetivo": 0.752
+  },
+  {
+   "id": "16695025000197-1-000477_2026",
+   "tipo": "pintura",
+   "municipio": "Belo Horizonte",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/16695025000197/2026/477",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-06-30",
+   "mesSinapi": "2026-04",
+   "objeto": "REVITALIZAÇÃO DA PINTURA INTERNA E EXTERNA DO PRÉDIO DO CTP/APM. PROCESSO SEI Nº 1250.01.0015121/2026-35",
+   "medida": {
+    "valor": 1355.77,
+    "unidade": "m²"
+   },
+   "medidaComo": "teto e forro pintados (1.355,77 m²), usado como área de piso do prédio",
+   "bdiPct": 25.41,
+   "bdiComo": "planilha: BDI 25,41%",
+   "valorEstimado": 223342.07,
+   "valorHomologado": 177534.61,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.745,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 2.66,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "pintura"
+   },
+   "mesBase": "2026-04",
+   "fatorIbge": 1.011,
+   "razao": 2.345,
+   "razaoComFatorColetivo": 1.247
+  },
+  {
+   "id": "63082648000174-1-000030_2026",
+   "tipo": "pintura",
+   "municipio": "Ourolândia",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/63082648000174/2026/30",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-10-16",
+   "objeto": "Constitui objeto desta dispensa a contratação de empresa para a prestação de serviços de repintura geral com\r\nraspagem e lixamento da sede da Câmara Municipal de Vereadores de Ourolândia - Bahia, conforme termo de\r\nreferência, anexo I deste Aviso.",
+   "medida": {
+    "valor": 578.89,
+    "unidade": "m²"
+   },
+   "medidaComo": "teto pintado (88488, 578,89 m²), usado como área de piso",
+   "bdiPct": 25.0,
+   "bdiComo": "planilha: valores com BDI 25,00%",
+   "valorEstimado": 81176.84,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.872,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 3.151,
+    "pinturaTetoM2": 1.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "pintura",
+    "preparo": "massa"
+   },
+   "mesBase": "2026-07",
+   "fatorIbge": 1.0074,
+   "razao": 1.014,
+   "razaoComFatorColetivo": 0.539
+  },
+  {
+   "id": "48031918000124-1-003393_2026",
+   "tipo": "pintura",
+   "municipio": "Sorocaba",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/48031918000124/2026/3393",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq12.txt"
+    ]
+   },
+   "publicadoEm": "2026-11-13",
+   "objeto": "CONTRATAÇÃO DE SERVIÇOS DE PINTURA PREDIAL",
+   "medida": {
+    "valor": 562.93,
+    "unidade": "m²"
+   },
+   "medidaComo": "limpeza final da obra (562,93 m²), usada como área de piso",
+   "bdiPct": 19.5,
+   "bdiComo": "planilha: BDI=19,5%",
+   "valorEstimado": 132485.1,
+   "valorHomologado": 66498.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 3.934,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "pintura"
+   },
+   "mesBase": "2026-08",
+   "fatorIbge": 1.0055,
+   "razao": 3.256,
+   "razaoComFatorColetivo": 1.732
+  },
+  {
+   "id": "82548983000160-1-000075_2026",
+   "tipo": "pintura",
+   "municipio": "Turvo",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/82548983000160/2026/75",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq4.txt"
+    ]
+   },
+   "publicadoEm": "2026-07-14",
+   "objeto": "Contratação de empresa especializada para pintura interna do quartel do Corpo de Bombeiros em Turvo.",
+   "medida": {
+    "valor": 115,
+    "unidade": "m²"
+   },
+   "valorEstimado": 14001.95,
+   "valorHomologado": 14001.95,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 3.913,
+    "pinturaTetoM2": 1.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.235,
+    "concretoM3": 0.0
+   },
+   "fora": "planilha sem código, sem BDI e sem mês"
+  },
+  {
+   "id": "01920266000115-1-000002_2026",
+   "tipo": "pintura",
+   "municipio": "Bela Vista do Paraíso",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/01920266000115/2026/2",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-08-04",
+   "objeto": "Contratação de empresa especializada para execução de serviços de pintura interna e externa do prédio da Câmara Municipal, com fornecimento de material e mão de obra.",
+   "medida": {
+    "valor": 425.14,
+    "unidade": "m²"
+   },
+   "valorEstimado": 68473.16,
+   "valorHomologado": 40000.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.002,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 4.876,
+    "pinturaTetoM2": 1.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "BDI e mês SINAPI não achados no edital"
+  },
+  {
+   "id": "00079806000117-1-000050_2026",
+   "tipo": "pintura",
+   "municipio": "Cachoeira Dourada",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/00079806000117/2026/50",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq8.txt"
+    ]
+   },
+   "publicadoEm": "2026-07-17",
+   "mesSinapi": "2026-05",
+   "objeto": "A PRESENTE CONTRATAÇÃO TEM POR FINALIDADE ATENDER DEMANDA CONCRETA IDENTIFICADA PELA SECRETARIA MUNICIPAL DE EDUCAÇÃO DO MUNICÍPIO DE CACHOEIRA DOURADA-GO, CONSISTENTE NA NECESSIDADE DE EXECUÇÃO DE SERVIÇOS ESPECIALIZADOS DE PINTURA EXTERNA E INTERNA A SEREM REALIZADOS NA ESCOLA MUNICIPAL MODELO 14 DE MAIO, VISANDO À CONSERVAÇÃO, MANUTENÇÃO E MELHORIA DAS CONDIÇÕES FÍSICAS DO AMBIENTE ESCOLAR.",
+   "medida": {
+    "valor": 693.24,
+    "unidade": "m²"
+   },
+   "bdiPct": 23.08,
+   "valorEstimado": 223455.5,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 10.746,
+    "pinturaTetoM2": 1.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "área do prédio não informada; teto pintado só em parte e pintura de piso de 1.211 m²"
+  },
+  {
+   "id": "04214401000103-1-000275_2026",
+   "tipo": "pintura",
+   "municipio": "Forquetinha",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/04214401000103/2026/275",
+   "arquivo": {
+    "titulo": "DOCUMENTOS.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/04214401000103/compras/2026/275/arquivos/2",
+    "dentro": null,
+    "lidoDe": [
+     "arq1_4.txt"
+    ]
+   },
+   "publicadoEm": "2026-08-07",
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa especializada para execução de obra de reforma externa do prédio da Prefeitura Municipal, contemplando arremates em janelas externas, intervenções de pingadeiras e impermeabilização de floreiras, repintura externa, substituição de revestimento cerâmico da escada frontal, instalação de pega mão metálico e arremates e pinturas das muretas junto a",
+   "medida": {
+    "valor": 790.62,
+    "unidade": "m²"
+   },
+   "bdiPct": 27.54,
+   "valorEstimado": 140614.39,
+   "valorHomologado": 112900.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.119,
+    "pisoM2": 0.119,
+    "rodapeM": 0.004,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 1.183,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.117,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "só fachada, com piso de basalto e corrimão junto"
+  },
+  {
+   "id": "04862101000122-1-000005_2026",
+   "tipo": "pintura",
+   "municipio": "Bela Vista de Goiás",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/04862101000122/2026/5",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq9.txt"
+    ]
+   },
+   "publicadoEm": "2026-05-13",
+   "objeto": "Reparos, instalação de sistema de segurança e pintura externa do Prédio do PREVIBEL.",
+   "medida": {
+    "valor": 368.73,
+    "unidade": "m²"
+   },
+   "bdiPct": 25.07,
+   "valorEstimado": 129307.17,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 0.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.0,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.0,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.146,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.0
+   },
+   "fora": "só pintura externa, com impermeabilização e sistema de segurança"
+  },
+  {
+   "id": "00394494000136-1-001473_2026",
+   "tipo": "completa",
+   "municipio": "Boa Vista",
+   "uf": "RR",
+   "pncp": "https://pncp.gov.br/app/editais/00394494000136/2026/1473",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq5.txt"
+    ]
+   },
+   "publicadoEm": "2026-12-04",
+   "mesSinapi": "2026-09",
+   "objeto": "Contratação de pessoa jurídica especializada na  execução de obra de engenharia para a reforma de casa funcional do Posto Avançado da Policia Federal em Bonfim/RR, localizada na Rodovia BR-401, s/nº, na fronteira Brasil/Guiana.",
+   "medida": {
+    "valor": 144.98,
+    "unidade": "m²"
+   },
+   "medidaComo": "termo de referência 7.1: área da edificação ≈ 144,98 m²",
+   "bdiPct": 24.53,
+   "bdiComo": "planilha: BDI 24,53%",
+   "valorEstimado": 510153.82,
+   "valorHomologado": 385931.36,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 3.75,
+    "pisoM2": 0.918,
+    "rodapeM": 0.768,
+    "azulejoM2": 0.687,
+    "pinturaParedeM2": 2.335,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.069,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.683,
+    "alvenariaM2": 3.037,
+    "forroM2": 1.18,
+    "coberturaM2": 2.407,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "completa",
+    "encanamento": "sim",
+    "telhadoJunto": "sim",
+    "forroJunto": "sim"
+   },
+   "mesBase": "2026-09",
+   "fatorIbge": 1.0257,
+   "razao": 7.743,
+   "razaoComFatorColetivo": 2.264,
+   "foraDaConferencia": "razão 7.743 acima de 6.593 (Q3 + 1,5×IQR)"
+  },
+  {
+   "id": "04197166000109-1-000066_2026",
+   "tipo": "completa",
+   "municipio": "Manicoré",
+   "uf": "AM",
+   "pncp": "https://pncp.gov.br/app/editais/04197166000109/2026/66",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq3.txt"
+    ]
+   },
+   "publicadoEm": "2026-07-21",
+   "mesSinapi": "2026-05",
+   "objeto": "[Portal de Compras Públicas] - REFORMA DE RESIDÊNCIAS INSTITUCIONAIS TIRO DE GUERRA.",
+   "medida": {
+    "valor": 329.68,
+    "unidade": "m²"
+   },
+   "medidaComo": "4 residências de 82,42 m² (planilha: 'AREA TOTAL 82,42M2 X 4 UNIDADES')",
+   "bdiPct": 27.35,
+   "bdiComo": "planilha: BDI 27,35%",
+   "valorEstimado": 381196.85,
+   "valorHomologado": 336265.4,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 2.0,
+    "pisoM2": 2.0,
+    "rodapeM": 1.367,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 10.075,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.097,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 2.204,
+    "concretoM3": 0.024
+   },
+   "respostasMotor": {
+    "tipo": "completa",
+    "encanamento": "sim",
+    "telhadoJunto": "sim"
+   },
+   "mesBase": "2026-05",
+   "fatorIbge": 1.0401,
+   "razao": 2.848,
+   "razaoComFatorColetivo": 0.833
+  },
+  {
+   "id": "95583571000102-1-000156_2026",
+   "tipo": "completa",
+   "municipio": "Maripá",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/95583571000102/2026/156",
+   "arquivo": {
+    "titulo": "ORCAMENTO.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/95583571000102/compras/2026/156/arquivos/3",
+    "dentro": null,
+    "lidoDe": [
+     "arq2_4.txt"
+    ]
+   },
+   "publicadoEm": "2026-10-27",
+   "objeto": "Contratação de empresa do ramo para execução de reforma de UBS em Alvenaria no Distrito de Pérola Independente, no Município de Maripá, Estado do Paraná.",
+   "medida": {
+    "valor": 220.2,
+    "unidade": "m²"
+   },
+   "medidaComo": "memorial: área total da reforma 220,20 m²",
+   "bdiPct": 23.54,
+   "bdiComo": "planilha: BDI 23,54%",
+   "valorEstimado": 393423.41,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.95,
+    "pisoM2": 1.625,
+    "rodapeM": 1.376,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 0.844,
+    "pinturaTetoM2": 0.871,
+    "loucasUn": 0.018,
+    "pontosAguaUn": 0.0,
+    "tubosM": 1.134,
+    "alvenariaM2": 0.618,
+    "forroM2": 0.923,
+    "coberturaM2": 1.306,
+    "concretoM3": 0.017
+   },
+   "respostasMotor": {
+    "tipo": "completa",
+    "encanamento": "sim",
+    "telhadoJunto": "sim",
+    "forroJunto": "sim"
+   },
+   "mesBase": "2026-07",
+   "fatorIbge": 1.0255,
+   "razao": 3.993,
+   "razaoComFatorColetivo": 1.168
+  },
+  {
+   "id": "10687065000100-1-000020_2026",
+   "tipo": "completa",
+   "municipio": "Tabira",
+   "uf": "PE",
+   "pncp": "https://pncp.gov.br/app/editais/10687065000100/2026/20",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq1.txt"
+    ]
+   },
+   "publicadoEm": "2026-05-04",
+   "mesSinapi": "2026-03",
+   "objeto": "[Portal de Compras Públicas] - Contratação de Empresa Especializada para imediata e urgente Reforma da Casa de Apoio, por período de 60 (sessenta dias), visando atender ao Fundo Municipal de Saúde de Tabira - PE",
+   "medida": {
+    "valor": 144.02,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso cerâmico novo (144,02 m²), usado como área da casa",
+   "bdiPct": 22.47,
+   "bdiComo": "planilha: SINAPI - 03/2026 - Pernambuco 22,47%",
+   "valorEstimado": 134412.29,
+   "valorHomologado": 134412.29,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 1.013,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 1.013,
+    "pinturaParedeM2": 2.154,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.097,
+    "pontosAguaUn": 0.465,
+    "tubosM": 0.083,
+    "alvenariaM2": 0.0,
+    "forroM2": 1.0,
+    "coberturaM2": 0.755,
+    "concretoM3": 0.0
+   },
+   "respostasMotor": {
+    "tipo": "completa",
+    "encanamento": "sim",
+    "telhadoJunto": "sim",
+    "forroJunto": "sim"
+   },
+   "mesBase": "2026-03",
+   "fatorIbge": 1.0509,
+   "razao": 2.396,
+   "razaoComFatorColetivo": 0.701
+  },
+  {
+   "id": "87876801000101-1-000170_2026",
+   "tipo": "completa",
+   "municipio": "Torres",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87876801000101/2026/170",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq4.txt"
+    ]
+   },
+   "publicadoEm": "2026-06-25",
+   "objeto": "Reforma de Unidade Básica de Saúde – UBS - Estratégia de Saúde da Família São Francisco",
+   "medida": {
+    "valor": 185.29,
+    "unidade": "m²"
+   },
+   "medidaComo": "piso novo (185,29 m²), usado como área da UBS",
+   "bdiPct": 24.38,
+   "bdiComo": "planilha: BDI 24,38%",
+   "valorEstimado": 186815.48,
+   "valorHomologado": 180000.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.0,
+    "pisoM2": 1.0,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.135,
+    "pinturaParedeM2": 1.582,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.016,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.631,
+    "alvenariaM2": 0.126,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.001
+   },
+   "respostasMotor": {
+    "tipo": "completa",
+    "encanamento": "sim"
+   },
+   "mesBase": "2026-03",
+   "fatorIbge": 1.048,
+   "razao": 4.346,
+   "razaoComFatorColetivo": 1.271
+  },
+  {
+   "id": "87297990000150-1-000042_2026",
+   "tipo": "completa",
+   "municipio": "Cruzeiro do Sul",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87297990000150/2026/42",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq3.txt"
+    ]
+   },
+   "publicadoEm": "2026-05-18",
+   "objeto": "[Portal de Compras Públicas] - EXECUÇÃO DA OBRA DE REFORMA DO POSTO DE SAÚDE MUNICIPAL CLETO JOHNER - CRUZEIRO DO SUL/RS",
+   "medida": {
+    "valor": 496.61,
+    "unidade": "m²"
+   },
+   "medidaComo": "parecer técnico: área total construída 496,61 m²",
+   "bdiPct": 23.54,
+   "bdiComo": "planilha: BDI 23,54%",
+   "valorEstimado": 453765.18,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.855,
+    "pisoM2": 0.868,
+    "rodapeM": 0.476,
+    "azulejoM2": 0.302,
+    "pinturaParedeM2": 2.683,
+    "pinturaTetoM2": 0.753,
+    "loucasUn": 0.03,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.0,
+    "alvenariaM2": 0.013,
+    "forroM2": 0.0,
+    "coberturaM2": 0.501,
+    "concretoM3": 0.0
+   },
+   "fora": "prédio de 496,61 m², acima do limite de ~300 m² pedido (conta feita só como referência)"
+  },
+  {
+   "id": "89708051000186-1-000068_2026",
+   "tipo": "completa",
+   "municipio": "Fortaleza dos Valos",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/89708051000186/2026/68",
+   "arquivo": {
+    "titulo": "?",
+    "url": "?",
+    "dentro": null,
+    "lidoDe": [
+     "arq0.txt"
+    ]
+   },
+   "publicadoEm": "2026-10-15",
+   "mesSinapi": "2025-11",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM OBRAS DE ENGENHARIA PARA EXECUÇÃO DA REFORMA DA UNIDADE BÁSICA DE SAÚDE – UBS CÂNDIDO GOMES DA SILVA, COM ÁREA DE 436,84 M², LOCALIZADA NA RUA 8 DE DEZEMBRO, Nº 102, CENTRO, FORTALEZA DOS VALOS/RS, COMPREENDENDO INTERVENÇÕES EM BANHEIROS, INCLUSIVE SANITÁRIO ACESSÍVEL (PCD), PINTURA GERAL, EXECUÇÃO DE PISOS E RAMPAS EXTERNAS E PINTURA DE PISOS INTERNOS COM P",
+   "medida": {
+    "valor": 436.84,
+    "unidade": "m²"
+   },
+   "medidaComo": "objeto: UBS com área de 436,84 m²",
+   "bdiPct": 26.44,
+   "bdiComo": "planilha: BDI 26,44% (desonerado; 21,57% padrão)",
+   "valorEstimado": 138622.19,
+   "valorHomologado": 129900.0,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.147,
+    "pisoM2": 0.901,
+    "rodapeM": 0.0,
+    "azulejoM2": 0.0,
+    "pinturaParedeM2": 3.721,
+    "pinturaTetoM2": 0.93,
+    "loucasUn": 0.014,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.024,
+    "alvenariaM2": 0.0,
+    "forroM2": 0.0,
+    "coberturaM2": 0.0,
+    "concretoM3": 0.011
+   },
+   "fora": "prédio de 436,84 m², acima de ~300 m² (conta feita só como referência)"
+  },
+  {
+   "id": "87455531000157-1-000353_2026",
+   "tipo": "completa",
+   "municipio": "Pelotas",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87455531000157/2026/353",
+   "arquivo": {
+    "titulo": "ANEXOS_EM_PDF.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87455531000157/compras/2026/353/arquivos/2",
+    "dentro": null,
+    "lidoDe": [
+     "arq1_5.txt"
+    ]
+   },
+   "publicadoEm": "2026-10-26",
+   "mesSinapi": "2024-09",
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa especializada para a execução da obra de reforma da UBS Cohab Fragata, no Município de Pelotas/RS - SEURB",
+   "medida": {
+    "valor": 171.9,
+    "unidade": "m²"
+   },
+   "bdiPct": 20.5,
+   "valorEstimado": 474466.52,
+   "quantidadesPorM2": {
+    "demolicaoRevestM2": 0.518,
+    "pisoM2": 0.738,
+    "rodapeM": 0.396,
+    "azulejoM2": 0.042,
+    "pinturaParedeM2": 1.536,
+    "pinturaTetoM2": 0.0,
+    "loucasUn": 0.029,
+    "pontosAguaUn": 0.0,
+    "tubosM": 0.337,
+    "alvenariaM2": 2.216,
+    "forroM2": 0.512,
+    "coberturaM2": 1.613,
+    "concretoM3": 0.0
+   },
+   "fora": "é demolição e reconstrução da parte de madeira (127,50 m²), não reforma"
+  }
+ ]
+}

@@ -751,9 +751,9 @@
    "administracaoLocal": false,
    "mercado": "servico-pequeno",
    "incerteza": {
-    "abaixo": 0.12,
-    "acima": 0.15,
-    "explica": "Quantidades por m² da casa de referência; sem obra real de ampliação medida."
+    "abaixo": 0.15,
+    "acima": 0.25,
+    "explica": "Para casa: quantidades por m² da casa de referência. Prédio coletivo tem fator e margem medidos em licitações reais de salas, sanitários e cobertas (dados/obras-reais-ampliacao.json)."
    },
    "entradas": [
     {
@@ -762,7 +762,7 @@
      "unidade": "m²",
      "obrigatoria": true,
      "min": 4,
-     "max": 300
+     "max": 600
     }
    ],
    "perguntas": [
@@ -806,6 +806,79 @@
          "tipo": "incluirRegra",
          "regra": "banheiro",
          "vezes": "1"
+        },
+        {
+         "tipo": "remover",
+         "cods": [
+          "93441",
+          "86925",
+          "87273",
+          "103328"
+         ]
+        },
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "103328",
+           "qtd": "parede",
+           "etapa": "alvenaria"
+          },
+          {
+           "cod": "87273",
+           "qtd": "parede",
+           "etapa": "revestimento"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "cozinha",
+       "texto": "Cozinha fechada",
+       "efeitos": [
+        {
+         "tipo": "remover",
+         "etapas": [
+          "loucas",
+          "hidraulica",
+          "externos"
+         ]
+        },
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "87273",
+           "qtd": "area*1.5",
+           "etapa": "revestimento"
+          },
+          {
+           "cod": "93441",
+           "qtd": "1",
+           "etapa": "loucas"
+          },
+          {
+           "cod": "89356",
+           "qtd": "6",
+           "etapa": "hidraulica"
+          },
+          {
+           "cod": "89712",
+           "qtd": "5",
+           "etapa": "hidraulica"
+          },
+          {
+           "cod": "89987",
+           "qtd": "1",
+           "etapa": "hidraulica"
+          },
+          {
+           "cod": "92000",
+           "qtd": "3",
+           "etapa": "eletrica"
+          }
+         ]
         }
        ]
       },
@@ -823,7 +896,9 @@
           "loucas",
           "hidraulica",
           "pintura",
-          "externos"
+          "externos",
+          "piso",
+          "impermeabilizacao"
          ]
         },
         {
@@ -832,9 +907,25 @@
           "eletrica"
          ],
          "fator": 0.3
+        },
+        {
+         "tipo": "multiplicar",
+         "etapas": [
+          "fundacao",
+          "estrutura"
+         ],
+         "fator": 0.5
+        },
+        {
+         "tipo": "multiplicar",
+         "etapas": [
+          "cobertura"
+         ],
+         "fator": 0.77
         }
        ],
-       "revisarEngenheiro": true
+       "revisarEngenheiro": true,
+       "nota": "Coberta aberta: telhado 1,05 m² por m² de chão (medido em licitações reais: 1,00), metade da fundação e da estrutura de uma casa (só pilares e vigas), sem parede e sem piso. Piso é pergunta à parte."
       },
       {
        "id": "gourmet",
@@ -896,6 +987,39 @@
      ]
     },
     {
+     "id": "pisoCoberta",
+     "texto": "Vai fazer piso embaixo?",
+     "padrao": "nao",
+     "so": {
+      "tipo": [
+       "coberta"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não, já tem chão",
+       "efeitos": []
+      },
+      {
+       "id": "concreto",
+       "texto": "Sim, piso de concreto (8 cm com tela)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "94994",
+           "qtd": "area",
+           "etapa": "piso"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
      "ref": "casa.padrao"
     },
     {
@@ -903,7 +1027,71 @@
     },
     {
      "ref": "casa.telhado"
+    },
+    {
+     "id": "uso",
+     "texto": "É casa ou prédio de uso coletivo?",
+     "padrao": "casa",
+     "opcoes": [
+      {
+       "id": "casa",
+       "texto": "Casa",
+       "efeitos": []
+      },
+      {
+       "id": "coletivo",
+       "texto": "Prédio coletivo (escola, posto, comércio)",
+       "efeitos": [
+        {
+         "tipo": "medido",
+         "pergunta": "tipo"
+        }
+       ],
+       "revisarEngenheiro": true
+      }
+     ]
     }
+   ],
+   "variaveis": {
+    "pedireito": 2.6
+   },
+   "contas": {
+    "parede": "4*sqrt(area)*pedireito-1.7"
+   },
+   "medido": {
+    "fonte": "dados/obras-reais-ampliacao.json",
+    "comodo": {
+     "fator": 0.8,
+     "n": 5,
+     "incerteza": {
+      "abaixo": 0.27,
+      "acima": 0.59
+     },
+     "explica": "Licitação real ÷ conta do motor em 5 salas de aula de alvenaria simples: cômodo grande, pouca parede e pouco acabamento por m² (mediana 0,8; levadas a 11/2026 pelo IBGE)."
+    },
+    "banheiro": {
+     "fator": 1.62,
+     "n": 3,
+     "incerteza": {
+      "abaixo": 0.15,
+      "acima": 0.15
+     },
+     "explica": "Licitação real ÷ conta do motor em 3 sanitários de escola, posto ou prédio público: boxes com divisória, muitas louças por m², bancadas e barras de apoio (mediana 1,62; levadas a 11/2026 pelo IBGE)."
+    },
+    "coberta": {
+     "fator": 0.7,
+     "n": 4,
+     "incerteza": {
+      "abaixo": 0.25,
+      "acima": 0.97
+     },
+     "explica": "Licitação real ÷ conta do motor em 4 cobertas de pátio e garagem: estrutura leve, sem parede (mediana 0,7; levadas a 11/2026 pelo IBGE)."
+    }
+   },
+   "avisos": [
+    "Cozinha fechada e área gourmet ainda não têm licitações reais suficientes para conferir (só 1 de cada).",
+    "Cozinha fechada e área gourmet ainda não têm licitações reais suficientes para conferir (só 1 de cada).",
+    "Cozinha fechada e área gourmet ainda não têm licitações reais suficientes para conferir (só 1 de cada)."
    ]
   },
   {
@@ -924,17 +1112,17 @@
    "mercado": "servico-pequeno",
    "incerteza": {
     "abaixo": 0.15,
-    "acima": 0.2,
-    "explica": "Quantidades por regra de geometria do cômodo; reforma sempre esconde surpresa."
+    "acima": 0.25,
+    "explica": "Para casa: quantidades pela geometria do cômodo e pela casa de referência; reforma sempre esconde surpresa. Prédio coletivo tem margem própria, medida em licitações reais (dados/obras-reais-reforma.json)."
    },
    "entradas": [
     {
      "id": "area",
-     "texto": "Qual a área do cômodo (ou da casa, se for a casa toda)?",
+     "texto": "Qual a área do cômodo (ou da casa toda, ou do prédio)?",
      "unidade": "m²",
      "obrigatoria": true,
      "min": 2,
-     "max": 400
+     "max": 2000
     }
    ],
    "variaveis": {
@@ -1332,9 +1520,354 @@
      ]
     },
     {
+     "id": "pisoNovo",
+     "texto": "Que piso vai pôr?",
+     "padrao": "ceramico",
+     "so": {
+      "tipo": [
+       "piso"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "ceramico",
+       "texto": "Cerâmico ou porcelanato",
+       "efeitos": []
+      },
+      {
+       "id": "vinilico",
+       "texto": "Vinílico (placa ou régua colada)",
+       "efeitos": [
+        {
+         "tipo": "trocar",
+         "de": [
+          "87248"
+         ],
+         "para": "101727"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "contrapiso",
+     "texto": "O chão por baixo está nivelado?",
+     "padrao": "sim",
+     "so": {
+      "tipo": [
+       "piso"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "sim",
+       "texto": "Sim, só trocar o piso",
+       "efeitos": []
+      },
+      {
+       "id": "nao",
+       "texto": "Não, precisa de contrapiso novo",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "87630",
+           "qtd": "area",
+           "etapa": "piso"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "preparo",
+     "texto": "Como estão as paredes?",
+     "padrao": "boas",
+     "so": {
+      "tipo": [
+       "pintura",
+       "completa"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "boas",
+       "texto": "Boas, é só pintar",
+       "efeitos": []
+      },
+      {
+       "id": "massa",
+       "texto": "Precisa lixar e passar massa",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "88495",
+           "qtd": "max(parede,area*2.09)",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "88494",
+           "qtd": "area",
+           "etapa": "pintura"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "telhadoJunto",
+     "texto": "Vai trocar o telhado junto?",
+     "padrao": "nao",
+     "so": {
+      "tipo": [
+       "completa"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não",
+       "efeitos": []
+      },
+      {
+       "id": "sim",
+       "texto": "Sim, trocar as telhas",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "97647",
+           "qtd": "area*1.3645",
+           "etapa": "demolicao"
+          },
+          {
+           "cod": "94447",
+           "qtd": "area*1.3645",
+           "etapa": "cobertura"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "forroJunto",
+     "texto": "Vai trocar o forro?",
+     "padrao": "nao",
+     "so": {
+      "tipo": [
+       "completa"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não",
+       "efeitos": []
+      },
+      {
+       "id": "sim",
+       "texto": "Sim, forro de PVC novo",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "96111",
+           "qtd": "area*0.6665",
+           "etapa": "forro"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "eletricaJunto",
+     "texto": "Vai refazer a fiação?",
+     "padrao": "nao",
+     "so": {
+      "tipo": [
+       "completa"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não",
+       "efeitos": []
+      },
+      {
+       "id": "sim",
+       "texto": "Sim, fiação e tomadas novas",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "91926",
+           "qtd": "area*1.44",
+           "etapa": "eletrica"
+          },
+          {
+           "cod": "91924",
+           "qtd": "area*0.55",
+           "etapa": "eletrica"
+          },
+          {
+           "cod": "91834",
+           "qtd": "area*0.57",
+           "etapa": "eletrica"
+          },
+          {
+           "cod": "92000",
+           "qtd": "area*0.056",
+           "etapa": "eletrica"
+          },
+          {
+           "cod": "91996",
+           "qtd": "area*0.033",
+           "etapa": "eletrica"
+          },
+          {
+           "cod": "91953",
+           "qtd": "area*0.028",
+           "etapa": "eletrica"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "esquadriasJunto",
+     "texto": "Vai trocar portas e janelas?",
+     "padrao": "nao",
+     "so": {
+      "tipo": [
+       "completa"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não",
+       "efeitos": []
+      },
+      {
+       "id": "sim",
+       "texto": "Sim, portas e janelas novas",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "90843",
+           "qtd": "area*0.056",
+           "etapa": "esquadrias"
+          },
+          {
+           "cod": "94570",
+           "qtd": "area*0.048",
+           "etapa": "esquadrias"
+          },
+          {
+           "cod": "94572",
+           "qtd": "area*0.052",
+           "etapa": "esquadrias"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
      "ref": "casa.padrao"
+    },
+    {
+     "id": "uso",
+     "texto": "É casa ou prédio de uso coletivo?",
+     "padrao": "casa",
+     "opcoes": [
+      {
+       "id": "casa",
+       "texto": "Casa ou apartamento",
+       "efeitos": []
+      },
+      {
+       "id": "coletivo",
+       "texto": "Prédio coletivo (escola, posto, comércio)",
+       "efeitos": [
+        {
+         "tipo": "medido",
+         "pergunta": "tipo"
+        }
+       ],
+       "revisarEngenheiro": true
+      }
+     ]
     }
-   ]
+   ],
+   "medido": {
+    "fonte": "dados/obras-reais-reforma.json",
+    "banheiro": {
+     "fator": 5.49,
+     "n": 11,
+     "incerteza": {
+      "abaixo": 0.31,
+      "acima": 0.64
+     },
+     "explica": "Licitação real ÷ conta do motor em 11 sanitários de escola, posto ou prédio público: boxes com divisória, muitas louças por m², bancadas e barras de apoio (mediana 5,49; levadas a 11/2026 pelo IBGE)."
+    },
+    "cozinha": {
+     "fator": 8.0,
+     "n": 4,
+     "incerteza": {
+      "abaixo": 0.59,
+      "acima": 0.65
+     },
+     "explica": "Licitação real ÷ conta do motor em 4 cozinhas e refeitórios de escola: bancadas de inox ou granito, coifa, gás e elétrica de cozinha grande (mediana 8,0; levadas a 11/2026 pelo IBGE)."
+    },
+    "piso": {
+     "fator": 1.86,
+     "n": 5,
+     "incerteza": {
+      "abaixo": 0.36,
+      "acima": 0.45
+     },
+     "explica": "Licitação real ÷ conta do motor em 5 pisos de prédio público: rodapé em corredor, regularização e retirada (mediana 1,86; levadas a 11/2026 pelo IBGE)."
+    },
+    "pintura": {
+     "fator": 1.88,
+     "n": 4,
+     "incerteza": {
+      "abaixo": 0.47,
+      "acima": 0.74
+     },
+     "explica": "Licitação real ÷ conta do motor em 4 pintura de prédio público: mais parede por m² de piso, raspagem, tratamento de trinca, grades e esquadrias (mediana 1,88; levadas a 11/2026 pelo IBGE)."
+    },
+    "completa": {
+     "fator": 3.42,
+     "n": 4,
+     "incerteza": {
+      "abaixo": 0.3,
+      "acima": 0.28
+     },
+     "explica": "Licitação real ÷ conta do motor em 4 reforma geral de prédio público: também elétrica, esquadrias, acessibilidade e cobertura (mediana 3,42; levadas a 11/2026 pelo IBGE)."
+    }
+   }
   },
   {
    "id": "telhado",

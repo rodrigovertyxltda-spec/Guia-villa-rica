@@ -165,6 +165,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     for (const l of op.linhas || []) linhas.push(linhaNova(l.cod, avaliar(l.qtd, ctx), l.etapa, l.grupo ? { grupo: l.grupo } : {}));
 
     const fossa = { material: 'premoldado', filtro: false };
+    const incMedido = [];
     for (const p of ativas) {
       for (const ef of escolha[p.id].efeitos) {
         switch (ef.tipo) {
@@ -186,6 +187,13 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
           case 'incluirRegra': {
             const vezes = avaliar(ef.vezes, ctx);
             for (const l of casa.linhas) if (l.regra === ef.regra) linhas.push({ ...l, qtd: l.qtd * vezes });
+            break;
+          }
+          // fator medido em licitações reais para a resposta de outra pergunta (ex.: reforma de banheiro de uso coletivo)
+          case 'medido': {
+            const m = (op.medido || {})[(escolha[ef.pergunta] || {}).id];
+            if (m) linhas = linhas.map((l) => ({ ...l, fatorMedido: { fator: m.fator, n: m.n, explica: m.explica } }));
+            if (m && m.incerteza) incMedido.push(m.incerteza);
             break;
           }
           case 'fossa': fossa.material = ef.material; break;
@@ -215,7 +223,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       }
     }
     linhas = linhas.filter((l) => l.qtd > 1e-9);
-    return { linhas, avisos, ctx };
+    return { linhas, avisos, ctx, incMedido };
   }
 
   function direto(linhas, uf) {
@@ -298,7 +306,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     const total = (esc) => direto(montar(op, ent, esc).linhas, uf) * fatorAdm;
 
     const escolha = resolver(op, ent, respostas, uf);
-    const { linhas, avisos } = montar(op, ent, escolha);
+    const { linhas, avisos, incMedido } = montar(op, ent, escolha);
     const T = direto(linhas, uf) * fatorAdm;
 
     // quanto cada pergunta sem resposta ainda pode mexer no preço
@@ -326,6 +334,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       if (o.revisarEngenheiro) revisar.add(`${id}: ${o.texto}`);
       if (o.aviso) avisosFinais.push(o.aviso);
     }
+    for (const i of incMedido) { fixasAbaixo.push(i.abaixo); fixasAcima.push(i.acima); }
     if (op.revisarEngenheiro) revisar.add(op.titulo);
     if (op.faixaMedida && (ent.area < op.faixaMedida.areaMin || ent.area > op.faixaMedida.areaMax)) {
       const f = ent.area < op.faixaMedida.areaMin ? op.faixaMedida.menor : op.faixaMedida.maior;
