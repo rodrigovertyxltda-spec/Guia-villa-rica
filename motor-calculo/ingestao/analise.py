@@ -29,7 +29,9 @@ def mes_do_motor(pasta=DADOS):
 MES_MOTOR = mes_do_motor()
 COBERTURA_MIN = 0.85
 COBERTURA_MAX = 1.15
-# faixa em que a soma lida vale como o valor da obra (a mesma usada contra o valor estimado do PNCP)
+# faixa em que a soma lida vale como o valor da obra (a mesma usada contra o valor estimado do PNCP).
+# PROVISÓRIA quando serve para aceitar obra sem valor estimado no PNCP (a soma fecha com o total escrito na própria
+# planilha): os 97% a 103% não vêm de norma nem de obra medida. Pendência: docs/ESTEIRA.md, "O que falta decidir".
 SOMA_FECHA = (0.97, 1.03)
 # A tabela de preços de uma licitação não pode ser mais nova que a publicação. Para trás, o limite é PROVISÓRIO
 # (pendência: ver docs/ESTEIRA.md, "O que falta decidir"): mês lido mais velho que isso é tratado como leitura errada.
@@ -158,7 +160,12 @@ def registro_obra(id_, compra, meta, linhas, medida, medida_como, serie, opcao, 
         base_valor, valor_de = None, None  # obra que saiu por leitura não fica com valor gravado
     atual, fator = atualizar(base_valor, compra.get('uf'), mes, serie)
     if base_valor and atual is None:
-        motivos.append(f'sem custo do m² do IBGE para {compra.get("uf") or "o estado"} em {mes or "data desconhecida"}: não dá para levar o valor ao mês do motor')
+        # diz o mês que falta de verdade: o da obra ou o do motor (quando a tabela SINAPI é mais nova que o arquivo do IBGE)
+        do_estado = serie.get(compra.get('uf')) or {}
+        falta = mes if not do_estado.get(mes) else MES_MOTOR
+        motivos.append(f'sem custo do m² do IBGE para {compra.get("uf") or "o estado"} em {falta or "data desconhecida"}'
+                       + (' (mês do motor: atualize dados/ibge-custo-m2.json)' if falta == MES_MOTOR and falta != mes else '')
+                       + ': não dá para levar o valor ao mês do motor')
     if not medida:
         motivos.append('sem a medida da obra (área, comprimento, pessoas...)')
     return {

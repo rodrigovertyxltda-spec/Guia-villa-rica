@@ -3,11 +3,11 @@
  "explica": "Licitações reais de galpão (PNCP, 2024-2026). valorDoServico = só o que o motor cobre (fundação, pilares, estrutura de aço, telha, piso), com o BDI da licitação. fatorIbge leva o valor ao mês do motor (11/2026) pelo custo do m² do estado (IBGE). Comparação com o motor por parte: razão = real atualizado ÷ motor com o BDI da obra.",
  "medido": {
   "estrutura": {
-   "fator": 1.58,
+   "fator": 1.57,
    "n": 12,
-   "min": 0.629,
-   "max": 3.532,
-   "explica": "Estrutura de aço real ÷ motor (kg do pré-dimensionamento a preço de kg da tesoura SINAPI 92620). O SINAPI não tem estrutura de galpão fabricada por kg; as licitações usam tabelas estaduais (GOINFRA 150204/150206, CDHU, SETOP) que pagam mais pelo kg (preço do kg real ÷ motor: mediana 2.20 em 7 obras)."
+   "min": 0.605,
+   "max": 3.403,
+   "explica": "Estrutura de aço real ÷ motor (kg do pré-dimensionamento a preço de kg da tesoura SINAPI 92620). O SINAPI não tem estrutura de galpão fabricada por kg; as licitações usam tabelas estaduais (GOINFRA 150204/150206, CDHU, SETOP) que pagam mais pelo kg (preço do kg real ÷ motor: mediana 2,2 em 7 obras)."
   },
   "fundacao": {
    "fator": 4.68,
@@ -32,59 +32,59 @@
   "obras": [
    {
     "municipio": "Cavalcante",
-    "razao": 1.085
+    "razao": 1.088
    },
    {
     "municipio": "Aparecida do Rio Doce",
-    "razao": 0.794
+    "razao": 0.788
    },
    {
     "municipio": "Faina",
-    "razao": 0.784
+    "razao": 0.768
    },
    {
     "municipio": "Professor Jamil",
-    "razao": 1.411
+    "razao": 1.395
    },
    {
     "municipio": "Montezuma",
-    "razao": 0.779
+    "razao": 0.764
    },
    {
     "municipio": "Itapuca",
-    "razao": 1.0
+    "razao": 0.969
    },
    {
     "municipio": "Erechim",
-    "razao": 0.8
+    "razao": 0.78
    },
    {
     "municipio": "Porto Alegre",
-    "razao": 1.601
+    "razao": 1.576
    },
    {
     "municipio": "Breves",
-    "razao": 1.11
+    "razao": 1.113
    },
    {
     "municipio": "Unaí",
-    "razao": 1.372
+    "razao": 1.351
    },
    {
     "municipio": "Itatiba",
-    "razao": 1.328
+    "razao": 1.311
    },
    {
     "municipio": "Pedra Azul",
-    "razao": 1.295
+    "razao": 1.298
    }
   ],
   "n": 12,
-  "mediana": 1.0975,
-  "q1": 0.7985,
-  "q3": 1.339,
-  "min": 0.779,
-  "max": 1.601
+  "mediana": 1.1005,
+  "q1": 0.786,
+  "q3": 1.321,
+  "min": 0.764,
+  "max": 1.576
  },
  "homologadoSobreEstimado": {
   "n": 9,
@@ -120,9 +120,9 @@
     "telha": "fibrocimento",
     "piso": "concreto"
    },
-   "bdiPct": 25.0,
+   "bdiPct": 25,
    "valorEstimado": 198451.67,
-   "valorHomologado": 150000.0,
+   "valorHomologado": 150000,
    "situacao": "Divulgada no PNCP",
    "valorDoServico": 130007.76,
    "valorDoServicoPartes": {
@@ -152,7 +152,7 @@
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 1137,
-     "principal": 930,
+     "principal": 929,
      "pilares": 416,
      "contraventamento": 158,
      "ligacoes": 264
@@ -190,7 +190,7 @@
    },
    "bdiPct": 24.69,
    "valorEstimado": 299962.12,
-   "valorHomologado": 237038.0,
+   "valorHomologado": 237038,
    "situacao": "Divulgada no PNCP",
    "valorDoServico": 234376.92,
    "valorDoServicoPartes": {
@@ -215,20 +215,20 @@
     "licitacaoInteira": 599.83
    },
    "aco": {
-    "kgReal": 7119.0,
+    "kgReal": 7119,
     "kgRealComo": "item 1.3.3.2 GOINFRA 150204, 7.119 kg",
     "kgRealPorM2": 14.24,
-    "kgMotor": 7783,
-    "kgMotorPorM2": 15.56,
+    "kgMotor": 7952,
+    "kgMotorPorM2": 15.9,
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 2583,
      "principal": 3091,
-     "pilares": 1001,
+     "pilares": 1155,
      "contraventamento": 400,
-     "ligacoes": 708
+     "ligacoes": 723
     },
-    "razaoKg": 0.915
+    "razaoKg": 0.895
    },
    "obs": "galpão de triagem de recicláveis; estaca hélice + blocos",
    "fora": null,
@@ -282,7 +282,7 @@
      "fundacao": 82.62,
      "estrutura": 222.62,
      "telha": 88.88,
-     "piso": 0.0
+     "piso": 0
     },
     "licitacaoInteira": 460.43
    },
@@ -290,17 +290,17 @@
     "kgReal": 9272.3,
     "kgRealComo": "item 1.4.1 GOINFRA 150206, 9.272,30 kg",
     "kgRealPorM2": 7.6,
-    "kgMotor": 20812,
-    "kgMotorPorM2": 17.06,
+    "kgMotor": 21524,
+    "kgMotorPorM2": 17.64,
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 5709,
      "principal": 10519,
-     "pilares": 1716,
+     "pilares": 2363,
      "contraventamento": 976,
-     "ligacoes": 1892
+     "ligacoes": 1957
     },
-    "razaoKg": 0.446
+    "razaoKg": 0.431
    },
    "obs": "telha 94213: 1.504 m² = 1.220 cobertura + 284 fechamento lateral; aqui só os 1.220 (x R$ 88,88)",
    "fora": null,
@@ -358,17 +358,17 @@
     "kgReal": 5719.6,
     "kgRealComo": "pilar UDC 2.098,3 + viga UDC 1.432,1 + terças 104314 1.240,8 + 5 tesouras 92620 x 189,5 kg (aço da composição)",
     "kgRealPorM2": 28.04,
-    "kgMotor": 3212,
-    "kgMotorPorM2": 15.75,
+    "kgMotor": 3300,
+    "kgMotorPorM2": 16.18,
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 1074,
-     "principal": 1163,
-     "pilares": 520,
+     "principal": 1162,
+     "pilares": 600,
      "contraventamento": 163,
-     "ligacoes": 292
+     "ligacoes": 300
     },
-    "razaoKg": 1.781
+    "razaoKg": 1.733
    },
    "obs": "lavajato com rampa automotiva e sala: fundação inclui baldrame e pilares da alvenaria; piso só 125 m²",
    "fora": null,
@@ -415,7 +415,7 @@
    "reaisPorM2": {
     "servico": 531.24,
     "partes": {
-     "fundacao": 0.0,
+     "fundacao": 0,
      "estrutura": 308.41,
      "telha": 116.07,
      "piso": 106.77
@@ -426,15 +426,15 @@
     "kgReal": null,
     "kgRealComo": "SETOP ED-20573 cobrado por m² (estrutura em arco com pilar metálico)",
     "kgRealPorM2": null,
-    "kgMotor": 2990,
-    "kgMotorPorM2": 14.95,
+    "kgMotor": 3122,
+    "kgMotorPorM2": 15.61,
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 872,
      "principal": 906,
-     "pilares": 780,
+     "pilares": 900,
      "contraventamento": 160,
-     "ligacoes": 272
+     "ligacoes": 284
     },
     "razaoKg": null
    },
@@ -469,7 +469,7 @@
    },
    "bdiPct": 20.73,
    "valorEstimado": 568976.28,
-   "valorHomologado": 460000.0,
+   "valorHomologado": 460000,
    "situacao": "Divulgada no PNCP",
    "valorDoServico": 396284.37,
    "valorDoServicoPartes": {
@@ -489,7 +489,7 @@
      "fundacao": 87.34,
      "estrutura": 320.02,
      "telha": 85.63,
-     "piso": 0.0
+     "piso": 0
     },
     "licitacaoInteira": 707.82
    },
@@ -497,15 +497,15 @@
     "kgReal": null,
     "kgRealComo": "composições próprias por peça (7 tesouras, 14 pilares, vigas, contraventos)",
     "kgRealPorM2": null,
-    "kgMotor": 12711,
-    "kgMotorPorM2": 15.81,
+    "kgMotor": 13357,
+    "kgMotorPorM2": 16.62,
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 4393,
      "principal": 4959,
-     "pilares": 1560,
+     "pilares": 2148,
      "contraventamento": 643,
-     "ligacoes": 1156
+     "ligacoes": 1214
     },
     "razaoKg": null
    },
@@ -538,14 +538,14 @@
     "telha": "aco_trapezoidal",
     "piso": "nao"
    },
-   "bdiPct": 24.0,
+   "bdiPct": 24,
    "valorEstimado": 293923.35,
    "valorHomologado": 245363.39,
    "situacao": "Divulgada no PNCP",
    "valorDoServico": 223873.9,
    "valorDoServicoPartes": {
     "fundacao": 41611.94,
-    "pilar": 57478.0,
+    "pilar": 57478,
     "estrutura": 80825.73,
     "telha": 43958.23,
     "piso": 0
@@ -554,7 +554,7 @@
    "foraDoMotor": {
     "tesouras pequenas 5-9 m (anexo)": 17860.11,
     "pintura": 18258.94,
-    "tirantes": 2248.0
+    "tirantes": 2248
    },
    "reaisPorM2": {
     "servico": 407.04,
@@ -563,7 +563,7 @@
      "pilar": 104.51,
      "estrutura": 146.96,
      "telha": 79.92,
-     "piso": 0.0
+     "piso": 0
     },
     "licitacaoInteira": 534.41
    },
@@ -571,15 +571,15 @@
     "kgReal": null,
     "kgRealComo": "tesouras por unidade (cópia SINAPI 92618/92616)",
     "kgRealPorM2": null,
-    "kgMotor": 9641,
-    "kgMotorPorM2": 17.53,
+    "kgMotor": 10029,
+    "kgMotorPorM2": 18.23,
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 2336,
      "principal": 5052,
-     "pilares": 936,
+     "pilares": 1289,
      "contraventamento": 440,
-     "ligacoes": 876
+     "ligacoes": 912
     },
     "razaoKg": null
    },
@@ -605,7 +605,7 @@
     "largura_m": 10,
     "comprimento_m": 22.5,
     "alturaPilar_m": 6,
-    "area_m2": 225.0
+    "area_m2": 225
    },
    "medidaComo": "termo de referência: '10 metros de largura por 22,5 metros de comprimento e altura de 6,00 m', 6 pilares; telha 294 m² com beiral de 1 m",
    "respostasMotor": {
@@ -631,7 +631,7 @@
      "fundacao": 85.05,
      "estrutura": 779.51,
      "telha": 299.1,
-     "piso": 0.0
+     "piso": 0
     },
     "licitacaoInteira": 1685.38
    },
@@ -639,17 +639,17 @@
     "kgReal": 4257.9,
     "kgRealComo": "item 3.002 estrutura metálica 4.257,90 kg",
     "kgRealPorM2": 18.92,
-    "kgMotor": 3465,
-    "kgMotorPorM2": 15.4,
+    "kgMotor": 3597,
+    "kgMotorPorM2": 15.99,
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 1229,
      "principal": 962,
-     "pilares": 780,
+     "pilares": 900,
      "contraventamento": 180,
-     "ligacoes": 315
+     "ligacoes": 327
     },
-    "razaoKg": 1.229
+    "razaoKg": 1.184
    },
    "obs": "galpão telheiro do SCI do aeroporto de Passo Fundo (órgão estadual em Porto Alegre); hidráulica/reservatório e elétrica fora",
    "fora": null,
@@ -764,7 +764,7 @@
     "fundacao": 55424.68,
     "estrutura": 149100.48,
     "telha": 25491.71,
-    "piso": 61596.0
+    "piso": 61596
    },
    "valorDoServicoComo": "soma, com BDI, das linhas de fundação, pilar de concreto (quando há), estrutura de aço, telha da cobertura e piso do galpão; ficam fora: preliminares, administração, alvenaria, fechamento lateral, calha, pintura, elétrica, hidráulica",
    "foraDoMotor": {
@@ -786,15 +786,15 @@
     "kgReal": null,
     "kgRealComo": "SEINFRA ED-20577 por m²",
     "kgRealPorM2": null,
-    "kgMotor": 4509,
-    "kgMotorPorM2": 14.44,
+    "kgMotor": 4679,
+    "kgMotorPorM2": 14.99,
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 1534,
      "principal": 1314,
-     "pilares": 1001,
+     "pilares": 1155,
      "contraventamento": 250,
-     "ligacoes": 410
+     "ligacoes": 425
     },
     "razaoKg": null
    },
@@ -829,7 +829,7 @@
    },
    "bdiPct": 24.23,
    "valorEstimado": 237150.39,
-   "valorHomologado": 172500.0,
+   "valorHomologado": 172500,
    "situacao": "Divulgada no PNCP",
    "valorDoServico": 170726.82,
    "valorDoServicoPartes": {
@@ -858,18 +858,18 @@
    "aco": {
     "kgReal": 2247.3,
     "kgRealComo": "item 5.1 CDHU, 2.247,3 kg (a planilha diz: estimado 10 kg/m² com perdas)",
-    "kgRealPorM2": 12.0,
-    "kgMotor": 2870,
-    "kgMotorPorM2": 15.33,
+    "kgRealPorM2": 12,
+    "kgMotor": 2958,
+    "kgMotorPorM2": 15.79,
     "sistemaMotor": "trelica",
     "kgMotorPorGrupo": {
      "tercas": 925,
-     "principal": 1015,
-     "pilares": 520,
+     "principal": 1014,
+     "pilares": 600,
      "contraventamento": 150,
-     "ligacoes": 261
+     "ligacoes": 269
     },
-    "razaoKg": 0.783
+    "razaoKg": 0.76
    },
    "obs": "galpão no centro cultural; telha 349,64 m² inclui fechamentos",
    "fora": null,

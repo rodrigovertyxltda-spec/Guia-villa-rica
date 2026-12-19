@@ -108,11 +108,11 @@
   "arrancamento_borda_kN": 9.5,
   "arrancamento_meio_kN": 0,
   "com_arrancamento": {
-   "lado_borda_m": 0.87,
+   "lado_borda_m": 0.88,
    "lado_meio_m": 0.8,
    "altura_m": 0.5,
-   "concreto_m3": 2.27,
-   "aco_ca50_kg": 136
+   "concreto_m3": 2.32,
+   "aco_ca50_kg": 139
   },
   "sapata_carga_vertical": {
    "lado_borda_m": 0.8,

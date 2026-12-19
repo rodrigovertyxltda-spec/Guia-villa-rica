@@ -4,6 +4,8 @@
 #
 # Etapa: primeiro pelo grupo oficial da composição SINAPI (quando o código existe no índice);
 # senão, por palavras da descrição. A origem fica gravada na linha ("etapaPor").
+import json
+import os
 import re
 
 # códigos que saíram do SINAPI e a composição atual de mesma função (para achar a etapa e o preço de hoje)
@@ -94,10 +96,49 @@ def etapa(linha, indice=None):
     return 'outros', 'nenhum'
 
 
+# ---- tipo de serviço para comparar quantidades (laje, forro, alvenaria, concreto, aço...)
+# A lista fica em dados/classes-quantidade.json: a mesma que ferramentas/engenheiro-automatico.mjs usa na receita.
+_CLASSES = None
+
+
+def classes_quantidade():
+    global _CLASSES
+    if _CLASSES is None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dados', 'classes-quantidade.json'), encoding='utf-8') as f:
+            _CLASSES = [(c['id'], c['un'], re.compile(c['tem']), re.compile(c['naoTem']) if c['naoTem'] else None) for c in json.load(f)['classes']]
+    return _CLASSES
+
+
+def unidade_simples(un):
+    return (un or '').upper().replace('²', '2').replace('³', '3').replace('.', '').strip()
+
+
+def classe(desc, un):
+    """O tipo de serviço (id de dados/classes-quantidade.json) de uma descrição e unidade, ou None."""
+    d, u = (desc or '').upper(), unidade_simples(un)
+    for id_, un_, tem, nao in classes_quantidade():
+        if u == un_ and tem.search(d) and not (nao and nao.search(d)):
+            return id_
+    return None
+
+
 def fragmentar(linhas, indice=None):
     for l in linhas:
         l['etapa'], l['etapaPor'] = etapa(l, indice)
+        # tipo de serviço: pela descrição OFICIAL quando o código existe no índice; senão, pela da planilha
+        oficial = indice.get(l['sinapi'], {}).get('desc') if indice and l.get('sinapi') else None
+        l['classe'] = classe(oficial or l.get('desc'), l.get('un'))
     return linhas
+
+
+def por_classe(linhas, medida):
+    """Quantidade de cada tipo de serviço por unidade da medida da obra (ex.: m² de alvenaria por m² de casa)."""
+    out = {}
+    for l in linhas:
+        if not l.get('conferida') or not l.get('classe'):
+            continue
+        out[l['classe']] = out.get(l['classe'], 0) + l['qtd']
+    return {k: {'qtd': round(v, 4), 'porMedida': round(v / medida, 6)} for k, v in sorted(out.items())}
 
 
 def por_etapa(linhas, so_conferidas=True):

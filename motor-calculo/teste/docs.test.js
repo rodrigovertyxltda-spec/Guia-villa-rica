@@ -266,7 +266,9 @@ test('contagem de testes escrita nos documentos é a de verdade', () => {
   const corr = texto('docs/CORRECOES-2026-12-19.md');
   assert.ok(corr.includes(`${c.node} testes em Node e ${c.python} em Python`), 'CORRECOES: contagem de testes');
   if (temLuiz) {
-    assert.ok(texto(LUIZ).includes(`${c.node} testes em Node e ${c.python} em Python`), 'documento do Luiz: contagem de testes');
+    const m = texto(LUIZ).match(/(\d+) testes em Node e (\d+) em Python/);
+    assert.ok(m, 'documento do Luiz: contagem de testes');
+    assert.equal(`${m[1]}/${m[2]}`, `${c.node}/${c.python}`, `documento do Luiz diz ${m[0]}; hoje são ${c.node} e ${c.python}`);
     assert.doesNotMatch(texto(LUIZ), /Hoje: 53 passam/);
   }
 });

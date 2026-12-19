@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { estimador as e, dados } from '../src/estimar-node.js';
-import { avaliar } from '../src/estimar.js';
+import { avaliar, NIVEIS, lerNumero } from '../src/estimar.js';
 import { conferir } from '../ferramentas/conferir-casas.mjs';
 
 const ENTRADAS = {
@@ -40,8 +40,17 @@ test('cada resposta enche o termômetro até 100% e a faixa nunca abre', () => {
       pct = r.precisao.pct;
       largura = l;
     }
-    assert.equal(r.precisao.pct, 100, id);
+    // tudo respondido: a parte das perguntas chega a 100; o número mostrado é o menor entre ela, a largura da faixa
+    // e o teto de poucas obras (dados/opcoes.json, termometro)
+    assert.equal(r.precisao.partes.perguntas, 100, id);
+    assert.equal(r.precisao.pct, Math.min(100, r.precisao.partes.faixa, r.precisao.partes.poucasObras), id);
     assert.equal(r.precisao.proxima, null, id);
+  }
+  // onde a faixa medida é fina e há 5 obras ou mais, tudo respondido dá 100%
+  for (const [id, resp] of [['casa', {}], ['calcada', {}], ['muro', { tipo: 'muro-tijolo', acabamento: 'reboco-1', chao: 'firme' }]]) {
+    const form = e.formulario(id, resp).perguntas;
+    const tudo = { ...Object.fromEntries(form.filter((p) => p.padrao != null).map((p) => [p.id, p.padrao])), ...resp };
+    assert.equal(e.estimar({ opcao: id, uf: 'GO', entradas: ENTRADAS[id], respostas: tudo }).precisao.pct, 100, id);
   }
 });
 
@@ -155,7 +164,7 @@ test('obras reais: BDI, mercado e conferência batem com o que está gravado', (
   assert.ok(agora.n >= 8);
   // toda licitação conferida cai dentro da margem em volta da mediana
   for (const l of agora.obras.filter((x) => !x.fora)) {
-    assert.ok(l.razao >= agora.medianaRazao * (1 - agora.abaixo) - 0.001 && l.razao <= agora.medianaRazao * (1 + agora.acima) + 0.001, l.municipio);
+    assert.ok(l.razaoTela >= agora.medianaRazao * (1 - agora.abaixo) - 1e-9 && l.razaoTela <= agora.medianaRazao * (1 + agora.acima) + 1e-9, l.municipio);
   }
   // pedido do grupo dados: obra marcada com foraDaConferencia no arquivo de obras nunca entra na margem
   for (const x of o.obras.filter((y) => y.foraDaConferencia)) assert.ok(agora.obras.find((l) => l.id === x.id).fora, x.municipio);
@@ -465,6 +474,15 @@ import { readFileSync as lerArquivo } from 'node:fs';
 const lerDados = (nome) => JSON.parse(lerArquivo(new URL(`../dados/${nome}`, import.meta.url), 'utf8'));
 const opcaoDe = (id) => dados.opcoes.opcoes.find((o) => o.id === id);
 const E = (opcao, entradas, respostas, uf = 'GO') => e.estimar({ opcao, uf, entradas, respostas });
+// conjunto de todos os cenários ainda possíveis (a faixa mostrada, ou seMudar quando a faixa supõe uma resposta)
+const todos = (r) => r.referencia.seMudar || r.referencia;
+// o rótulo que a regra do número manda (dados/opcoes.json, termometro.niveis): o mesmo número, a mesma tabela
+const rotuloDoPct = (pr) => {
+  const T = dados.opcoes.termometro;
+  const nivel = NIVEIS.find((n) => pr.pct >= n[0]);
+  return !pr.faltam.length && nivel[1] === 'baixa' ? T.faixaLarga.rotuloTudoRespondido : nivel[2];
+};
+const obraDaCasa = (id) => dados.obras.obras.find((o) => o.id === id);
 // medidas nos limites e no meio de cada campo (inteiro onde o campo pede inteiro)
 function grades(op) {
   let lista = [{}];
@@ -526,11 +544,19 @@ test('estimativa-3 e abas-2: o termômetro segue a largura da faixa, nunca cai, 
         const onde = `${op.id} ${JSON.stringify(ent)} ${JSON.stringify(respostas)}`;
         if (antes) {
           assert.ok(r.precisao.pct >= antes.precisao.pct, `${onde}: termômetro caiu de ${antes.precisao.pct} para ${r.precisao.pct}`);
-          // cada resposta só tira cenários: o mínimo nunca desce e o máximo nunca sobe
-          assert.ok(r.referencia.min >= antes.referencia.min - 1, `${onde}: mínimo desceu`);
-          assert.ok(r.referencia.max <= antes.referencia.max + 1, `${onde}: máximo subiu`);
+          // cada resposta só tira cenários: no conjunto de TODOS os cenários (a faixa mostrada ou, quando a faixa supõe
+          // a resposta mais comum de uma pergunta obrigatória, o campo seMudar) o mínimo nunca desce e o máximo nunca sobe
+          assert.ok(todos(r).min >= todos(antes).min - 1, `${onde}: mínimo desceu`);
+          assert.ok(todos(r).max <= todos(antes).max + 1, `${onde}: máximo subiu`);
         }
-        assert.equal(r.precisao.pct === 100, r.precisao.faltam.length === 0, `${onde}: ${r.precisao.pct}% com ${r.precisao.faltam.length} pergunta(s) aberta(s)`);
+        // a faixa mostrada fica sempre dentro do conjunto de todos os cenários, e o mínimo é sempre maior que zero
+        assert.ok(r.referencia.min > 0 && r.referencia.min >= todos(r).min && r.referencia.max <= todos(r).max, `${onde}: faixa fora do conjunto`);
+        // o termômetro é o MENOR de três números (perguntas, largura da faixa, poucas obras) e o rótulo sai dele
+        const pt = r.precisao.partes;
+        assert.equal(r.precisao.pct, Math.min(pt.perguntas, pt.faixa, pt.poucasObras), onde);
+        assert.equal(pt.perguntas === 100, r.precisao.faltam.length === 0, `${onde}: ${pt.perguntas}% das perguntas com ${r.precisao.faltam.length} aberta(s)`);
+        if (r.precisao.pct === 100) assert.equal(r.precisao.faltam.length, 0, `${onde}: 100% com pergunta aberta`);
+        assert.equal(r.precisao.rotulo, rotuloDoPct(r.precisao), `${onde}: rótulo fora da regra do número`);
         if (!r.precisao.faltam.length) break;
         // responde uma pergunta aberta qualquer, com uma opção qualquer que caiba
         const form = e.formulario(op.id, respostas).perguntas.filter((p) => respostas[p.id] == null);
@@ -616,7 +642,11 @@ test('estimativa-9 e abas-4: pergunta que muda a obra inteira é cobrada; sem el
   // solar: com o consumo digitado e sem dizer "placas ou aquecedor", o mínimo não cai quando o consumo sobe
   const minimo = (consumo) => E('energia-solar', { consumo }, {}).referencia.min;
   assert.ok(minimo(2000) >= minimo(300) && minimo(5000) >= minimo(2000));
-  assert.ok(E('energia-solar', { consumo: 5000 }, { tipo: 'fotovoltaica' }).referencia.min > minimo(5000));
+  // sem dizer o tipo, a faixa supõe a resposta mais comum (placas) e guarda em seMudar o que as outras respostas dariam
+  const semTipo = E('energia-solar', { consumo: 5000 }, {});
+  assert.ok(E('energia-solar', { consumo: 5000 }, { tipo: 'fotovoltaica' }).referencia.min >= minimo(5000));
+  assert.ok(semTipo.referencia.seMudar.min < semTipo.referencia.min && semTipo.referencia.seMudar.perguntas.some((q) => q.id === 'tipo'));
+  assert.ok(semTipo.avisos.includes(semTipo.referencia.seMudar.texto));
 });
 
 test('estimativa-2: casa, telhado, muro e calçada: as obras reais da conferência caem dentro da faixa mostrada em volta da conta', () => {
@@ -629,9 +659,18 @@ test('estimativa-2: casa, telhado, muro e calçada: as obras reais da conferênc
   const alto = casa.referencia.max / casa.referencia.provavel;
   const dentro = conf.obras.filter((x) => !x.fora);
   assert.ok(dentro.length >= 8);
-  for (const l of dentro) assert.ok(l.razao >= baixo - 0.001 && l.razao <= alto + 0.001, `casa ${l.municipio}: ${l.razao} fora de ${baixo.toFixed(3)} a ${alto.toFixed(3)}`);
-  // e a faixa não fica solta: as pontas ficam perto da obra mais barata e da mais cara (a folga é só a do BDI)
-  assert.ok(Math.abs(baixo - conf.emVoltaDaConta.menorRazao) < 0.01 && Math.abs(alto - conf.emVoltaDaConta.maiorRazao) < 0.01, `${baixo} ${alto}`);
+  // item d da 2ª correção: a obra real é comparada com o valor que a TELA mostra (mesmo BDI da tela), em reais;
+  // nenhuma obra da conta fica fora da faixa, nem por arredondamento
+  for (const l of dentro) {
+    assert.ok(l.razaoTela >= baixo && l.razaoTela <= alto, `casa ${l.municipio}: ${l.razaoTela} fora de ${baixo.toFixed(4)} a ${alto.toFixed(4)}`);
+    const naTela = E('casa', { area: obraDaCasa(l.id).areaConstruidaM2 }, tudo('casa'), l.uf);
+    assert.ok(Math.abs(naTela.referencia.provavel / 100 - l.porCasaNaTela) <= 1, `${l.municipio}: o valor conferido é o da tela`);
+    assert.ok(l.porCasaPNCPAtualizado * 100 >= naTela.referencia.min && l.porCasaPNCPAtualizado * 100 <= naTela.referencia.max, `casa ${l.municipio}: R$ ${l.porCasaPNCPAtualizado} fora da faixa da tela`);
+  }
+  // quem fica fora da conta tem o motivo escrito
+  for (const l of conf.obras.filter((x) => x.fora)) assert.ok(String(l.fora).length > 10, l.municipio);
+  // e a faixa não fica solta: as pontas ficam na obra mais barata e na mais cara
+  assert.ok(Math.abs(baixo - conf.emVoltaDaConta.menorRazao) < 0.002 && Math.abs(alto - conf.emVoltaDaConta.maiorRazao) < 0.002, `${baixo} ${alto}`);
   assert.ok(Math.abs(conf.emVoltaDaConta.abaixo - (1 - conf.medianaRazao * (1 - conf.abaixo))) < 0.002);
   assert.ok(Math.abs(conf.emVoltaDaConta.acima - (conf.medianaRazao * (1 + conf.acima) - 1)) < 0.002);
   // telhado, muro e calçada: mesma regra, com a mediana gravada na opção igual à do arquivo de obras
@@ -777,10 +816,18 @@ test('estimativa-11: medidas e pedidos estranhos: vírgula aceita, lixo recusado
 });
 
 test('estimativa-12: caixa d\'água fora de 5 a 50 mil litros manda procurar engenheiro; medida que não existe não é ignorada', () => {
-  for (const litros of ['60000', 60000, '4000']) {
+  for (const litros of ['60000', 60000, '60.000']) {
     assert.throws(() => E('caixa-dagua', {}, { capacidade: litros }), /5 mil a 50 mil litros.*procure um engenheiro/);
     assert.throws(() => e.formulario('caixa-dagua', { capacidade: litros }), /procure um engenheiro/);
   }
+  // item f da 2ª correção: dentro de 5 a 50 mil litros mas fora da lista (12000), abaixo dela (4000) ou texto que não
+  // é número ("abc"): a mensagem diz os tamanhos aceitos, em português simples
+  for (const litros of ['12000', 12000, '4000', 'abc', '12.000']) {
+    assert.throws(() => E('caixa-dagua', {}, { capacidade: litros }), /aceita estes tamanhos: 5 mil, 10 mil, 15 mil, 20 mil, 30 mil ou 50 mil litros/, String(litros));
+    assert.throws(() => e.formulario('caixa-dagua', { capacidade: litros }), /aceita estes tamanhos/, String(litros));
+  }
+  // e o tamanho da lista escrito com ponto de milhar vale
+  assert.equal(E('caixa-dagua', {}, { capacidade: '10.000' }).referencia.provavel, E('caixa-dagua', {}, { capacidade: '10000' }).referencia.provavel);
   assert.throws(() => E('caixa-dagua', { litros: 60000 }, {}), /não usa a medida "litros"/); // antes saía o preço da caixa de 10 mil L, sem aviso
   assert.ok(E('caixa-dagua', {}, { capacidade: 50000 }).referencia.provavel > E('caixa-dagua', {}, { capacidade: '30000' }).referencia.provavel);
 });
@@ -959,7 +1006,7 @@ test('estimativa-3 (2ª rodada): medida que a tela escondeu não mexe em nada, e
         const r = E(op.id, ent, respostas);
         const onde = `${op.id} ${JSON.stringify(ent)} ${JSON.stringify(respostas)}`;
         assert.ok(r.precisao.pct >= antes.precisao.pct, `termômetro caiu (${antes.precisao.pct} -> ${r.precisao.pct}): ${onde}`);
-        assert.ok(r.referencia.min >= antes.referencia.min - 2 && r.referencia.max <= antes.referencia.max + 2, `faixa abriu: ${onde}`);
+        assert.ok(todos(r).min >= todos(antes).min - 2 && todos(r).max <= todos(antes).max + 2, `faixa abriu: ${onde}`);
         // só com as medidas que a tela mostra para essas respostas: a mesma saída
         const naTela = new Set(e.formulario(op.id, respostas).entradas.map((x) => x.id));
         const soVisiveis = Object.fromEntries(Object.entries(ent).filter(([k]) => naTela.has(k)));
@@ -969,7 +1016,7 @@ test('estimativa-3 (2ª rodada): medida que a tela escondeu não mexe em nada, e
         assert.equal(E(op.id, soVisiveis, respostas).precisao.pct >= 25, true);
         antes = r;
       }
-      assert.equal(antes.precisao.pct, 100);
+      assert.equal(antes.precisao.partes.perguntas, 100);
     }
   }
 });
@@ -979,14 +1026,20 @@ test('abas-2 (2ª rodada): o rótulo não diz "boa" nem "afinada" quando a faixa
   assert.ok(lim.provisorio && lim.regra.includes('RELATORIO-ENGENHEIRO'));
   // os casos da conferência
   const cozinha = E('reforma', { area: 20 }, { tipo: 'cozinha', uso: 'coletivo', padrao: 'popular', encanamento: 'sim' });
-  assert.equal(cozinha.precisao.pct, 100);
+  // item b da 2ª correção: o número e o rótulo saem da MESMA regra (era 100% com o rótulo "faixa larga")
+  assert.equal(cozinha.precisao.partes.perguntas, 100);
+  assert.ok(cozinha.precisao.pct < 60, `${cozinha.precisao.pct}%`);
+  assert.equal(cozinha.precisao.pct, cozinha.precisao.partes.faixa);
   assert.equal(cozinha.precisao.rotulo, lim.rotuloTudoRespondido); // era "Estimativa afinada" com -75% / +294%
   assert.equal(cozinha.precisao.nivel, 'baixa');
   assert.equal(cozinha.precisao.faixaLarga, true);
   assert.equal(cozinha.precisao.explicaFaixa, lim.explica);
+  assert.equal(cozinha.precisao.poucasObras, true); // 4 licitações de cozinha
   const banheiro = E('reforma', { area: 10 }, { tipo: 'banheiro', uso: 'coletivo' });
-  assert.ok(banheiro.precisao.pct >= 90 && banheiro.precisao.faltam.length > 0);
-  assert.equal(banheiro.precisao.rotulo, 'Estimativa inicial'); // era 93% "Estimativa afinada" com -39% / +130%
+  assert.ok(banheiro.precisao.partes.perguntas >= 90 && banheiro.precisao.faltam.length > 0);
+  assert.equal(banheiro.precisao.pct, banheiro.precisao.partes.faixa);
+  assert.equal(banheiro.precisao.rotulo, rotuloDoPct(banheiro.precisao)); // era 93% "Estimativa afinada" com -39% / +130%
+  assert.notEqual(banheiro.precisao.rotulo, 'Estimativa afinada');
   assert.equal(banheiro.precisao.explicaFaixa, lim.explicaComPergunta);
   // faixa estreita continua com o rótulo de sempre, sem o campo novo
   const casa = E('casa', { area: 55 }, { forro: 'pvc', telhado: 'ceramica', andares: 'terrea', padrao: 'popular', esgoto: 'rede', banheiros: '1' });
@@ -1011,11 +1064,17 @@ test('abas-2 (2ª rodada): o rótulo não diz "boa" nem "afinada" quando a faixa
         for (let i = 0; i < 30; i++) {
           const r = E(op.id, ent, respostas, uf);
           const { min, provavel, max } = r.referencia;
-          const larga = (provavel - min) / provavel > lim.abaixo || (max - provavel) / provavel > lim.acima;
+          // faixa larga, pela regra gravada (termometro.faixaLarga.regra): máximo ÷ mínimo acima de (1 + acima) ÷ (1 − abaixo),
+          // contado em todos os cenários ainda possíveis. Usa a razão (e não cada lado) para o termômetro nunca cair.
+          assert.ok(min > 0 && provavel >= min && max >= provavel, 'faixa fora de ordem');
+          const larga = todos(r).max / todos(r).min > (1 + lim.acima) / (1 - lim.abaixo);
           const onde = `${op.id} ${uf} ${JSON.stringify(ent)} ${JSON.stringify(respostas)}: ${r.precisao.pct}% "${r.precisao.rotulo}" -${r.precisao.faixaPct.abaixo}% / +${r.precisao.faixaPct.acima}%`;
           vistos.add(r.precisao.rotulo);
-          if (larga) assert.equal(r.precisao.nivel, 'baixa', onde);
-          if (r.precisao.rotulo === lim.rotuloTudoRespondido) assert.ok(larga && r.precisao.pct === 100 && r.precisao.faixaLarga, onde);
+          // faixa mostrada larga: o rótulo nunca passa de "inicial", e o número fica abaixo de 60 (a mesma regra)
+          if (larga) { assert.equal(r.precisao.nivel, 'baixa', onde); assert.ok(r.precisao.pct < 60, onde); }
+          assert.equal(r.precisao.rotulo, rotuloDoPct(r.precisao), onde);
+          if (r.precisao.rotulo === 'Estimativa afinada') assert.ok(r.precisao.pct >= 90 && !r.precisao.poucasObras, onde);
+          if (r.precisao.rotulo === lim.rotuloTudoRespondido) assert.ok(r.precisao.partes.perguntas === 100 && r.precisao.pct < 60 && r.precisao.faixaLarga, onde);
           assert.equal(!!r.precisao.faixaLarga, typeof r.precisao.explicaFaixa === 'string', onde);
           assert.doesNotMatch(String(r.precisao.explicaFaixa ?? ''), /undefined/);
           const abertas = e.formulario(op.id, respostas).perguntas.filter((q) => respostas[q.id] == null);
@@ -1055,4 +1114,124 @@ test('estimativa-17 (2ª rodada): frase com verbo ("trocar", "instalar") acha o 
     const comATitulo = dados.avulsos.grupos.flatMap((g) => g.servicos).filter((s) => semAcento(s.titulo).split(/[^a-z0-9]+/).includes(coisa)).map((s) => s.id);
     for (const verbo of ['trocar', 'instalar', 'colocar']) for (const id of comATitulo) assert.ok(ids(`${verbo} ${coisa}`).includes(id), `${verbo} ${coisa}: ${id}`);
   }
+});
+
+// ---------- 2ª correção (19/12/2026): sobras a, b, c, e ----------
+
+test('item a: fator ou preço tirado de menos de 5 licitações avisa na tela e o rótulo não diz "afinada"', () => {
+  const T = dados.opcoes.termometro.poucasObras;
+  assert.equal(T.minimo, 5);
+  // fossa de alvenaria: fator × 0,55 medido em 3 licitações
+  const fossa = E('fossa', { pessoas: 5 }, { material: 'alvenaria', filtro: 'sim' });
+  const n = opcaoDe('fossa').medido.alvenaria.n;
+  assert.ok(n < T.minimo);
+  const aviso = fossa.avisos.find((a) => a.includes('poucas: confira com quem vai fazer'));
+  assert.match(aviso, new RegExp(`tirado de ${n} licitações, poucas: confira com quem vai fazer`));
+  assert.ok(fossa.referencia.avisos.includes(aviso), 'o aviso anda junto do valor');
+  assert.equal(fossa.precisao.faltam.length, 0);
+  assert.equal(fossa.precisao.poucasObras, true);
+  assert.ok(fossa.precisao.pct <= T.tetoPct, `${fossa.precisao.pct}%`);
+  assert.notEqual(fossa.precisao.rotulo, 'Estimativa afinada');
+  assert.equal(fossa.precisao.partes.poucasObras, T.tetoPct);
+  // a fossa pré-moldada não usa o fator: sem aviso e sem a marca
+  const pre = E('fossa', { pessoas: 5 }, { material: 'premoldado', filtro: 'sim' });
+  assert.ok(!pre.precisao.poucasObras && !pre.avisos.some((a) => a.includes('poucas: confira')));
+  // terraplenagem de lote pequeno: × 1,78 tirado de 4 licitações
+  const fx = opcaoDe('terraplenagem').fatoresMedidos[0];
+  assert.ok(fx.n < T.minimo && fx.poucasObras === true);
+  const tudo = (op, resp) => ({ ...Object.fromEntries(e.formulario(op, resp).perguntas.filter((p) => p.padrao != null).map((p) => [p.id, p.padrao])), ...resp });
+  const terra = E('terraplenagem', { area: 300, desnivel: 1 }, tudo('terraplenagem', { como: 'meio' }));
+  assert.ok(terra.avisos.some((a) => new RegExp(`tirado de ${fx.n} licitações, poucas: confira com quem vai fazer`).test(a)), terra.avisos.join(' | '));
+  assert.ok(terra.precisao.poucasObras && terra.precisao.rotulo !== 'Estimativa afinada');
+  // regra geral: em todas as opções, toda linha com fator ou preço de menos de 5 licitações gera o aviso e segura o rótulo
+  for (const { id } of e.listarOpcoes()) {
+    for (const uf of ['GO', 'SP']) {
+      const r = E(id, ENTRADAS[id], tudo(id, id === 'muro' ? { tipo: 'muro-tijolo' } : {}), uf);
+      const poucas = r.linhas.some((l) => (l.fatorMedido && l.fatorMedido.n < T.minimo) || (String(l.cod).startsWith('R:') && dados.reais.itens[l.cod.slice(2)]?.n < T.minimo));
+      if (poucas) {
+        assert.ok(r.avisos.some((a) => a.includes('poucas: confira com quem vai fazer')), `${id}: sem aviso de poucas obras`);
+        assert.ok(r.precisao.pct <= T.tetoPct && r.precisao.rotulo !== 'Estimativa afinada', `${id}: ${r.precisao.pct}% ${r.precisao.rotulo}`);
+      }
+    }
+  }
+});
+
+test('item b: o rótulo do termômetro sai do mesmo número mostrado, e o número olha a largura real da faixa', () => {
+  const T = dados.opcoes.termometro;
+  const larga = (1 + T.faixaLarga.acima) / (1 - T.faixaLarga.abaixo), fina = (1 + T.faixaFina.acima) / (1 - T.faixaFina.abaixo);
+  const tudo = (op, resp = {}) => ({ ...Object.fromEntries(e.formulario(op, resp).perguntas.filter((p) => p.padrao != null).map((p) => [p.id, p.padrao])), ...resp });
+  for (const { id } of e.listarOpcoes()) {
+    for (const resp of [{}, tudo(id, id === 'muro' ? { tipo: 'muro-tijolo' } : {})]) {
+      let r;
+      try { r = E(id, ENTRADAS[id], resp); } catch { continue; }
+      const pr = r.precisao, w = todos(r).max / todos(r).min;
+      assert.equal(pr.rotulo, rotuloDoPct(pr), id);
+      assert.equal(pr.nivel, NIVEIS.find((x) => pr.pct >= x[0])[1], id);
+      if (w <= fina + 1e-9) assert.equal(pr.partes.faixa, 100, id);
+      if (w > larga) assert.ok(pr.pct < 60, `${id}: faixa de ${w.toFixed(2)} vezes com ${pr.pct}%`);
+      if (pr.pct >= 90) assert.ok(w < larga && pr.faltam.length <= 1, id);
+      assert.equal(!!pr.faixaLarga, pr.partes.faixa < pr.partes.perguntas, id);
+    }
+  }
+  // os casos que contradiziam: 100% com rótulo de faixa larga
+  for (const [op, ent, resp] of [['poco', {}, tudo('poco')], ['pintura', { area: 60 }, tudo('pintura', { onde: 'interna' })], ['caixa-dagua', {}, tudo('caixa-dagua', { capacidade: '10000' })]]) {
+    const pr = E(op, ent, resp).precisao;
+    assert.equal(pr.partes.perguntas, 100, op);
+    assert.ok(pr.pct < 60 && pr.rotulo === T.faixaLarga.rotuloTudoRespondido, `${op}: ${pr.pct}% "${pr.rotulo}"`);
+  }
+});
+
+test('item c: a primeira faixa não explode; o mínimo é maior que zero; o que as outras respostas dariam fica em seMudar', () => {
+  // o caso da conferência: reforma de banheiro de 4 m² sem dizer se é casa ou prédio (o máximo saía +1.203%)
+  const r = E('reforma', { area: 4 }, { tipo: 'banheiro' });
+  assert.ok(r.referencia.min > 0);
+  assert.ok(r.precisao.faixaPct.acima < 150, `+${r.precisao.faixaPct.acima}%`);
+  // a faixa mostrada é a da resposta mais comum ("casa"); o conjunto todo, com prédio coletivo, está em seMudar e num aviso
+  const casa = E('reforma', { area: 4 }, { tipo: 'banheiro', uso: 'casa' });
+  assert.ok(r.referencia.max <= casa.referencia.max * 1.6 && r.referencia.min >= casa.referencia.min * 0.6);
+  const sm = r.referencia.seMudar;
+  assert.ok(sm.max > r.referencia.max && sm.min <= r.referencia.min && sm.perguntas.some((q) => q.id === 'uso'));
+  assert.match(sm.texto, /A faixa mostrada vale para: "Casa[^"]*"\. Se a sua resposta for outra, o valor pode ir de R\$ [\d.]+,\d\d a R\$ [\d.]+,\d\d\./);
+  assert.ok(r.avisos.includes(sm.texto) && r.referencia.avisos.includes(sm.texto));
+  const coletivo = E('reforma', { area: 4 }, { tipo: 'banheiro', uso: 'coletivo' });
+  assert.ok(coletivo.referencia.max <= sm.max + 1 && coletivo.referencia.min >= sm.min - 1, 'a resposta "coletivo" cai dentro de seMudar');
+  assert.equal(casa.referencia.seMudar, undefined);
+  // as margens não se somam: com bloco medido (prédio coletivo) vale a MAIOR entre a margem da opção e a do bloco
+  const m = opcaoDe('reforma').medido.banheiro.incerteza, base = opcaoDe('reforma').incerteza;
+  const tudoCol = E('reforma', { area: 10 }, { tipo: 'banheiro', uso: 'coletivo', padrao: 'popular', encanamento: 'sim' });
+  assert.ok(tudoCol.precisao.faixaPct.acima <= Math.round(Math.max(m.acima, base.acima) * 100) + 12, JSON.stringify(tudoCol.precisao.faixaPct));
+  assert.ok(tudoCol.precisao.faixaPct.acima >= Math.round(Math.max(m.acima, base.acima) * 100) - 1);
+  // primeira tela das 14 abas em 4 estados: mínimo > 0, ordem certa, e a faixa é exatamente a da resposta suposta nas
+  // perguntas obrigatórias (não junta os cenários das outras respostas; esses ficam em seMudar)
+  for (const { id } of e.listarOpcoes()) for (const uf of ['GO', 'SP', 'MA', 'RS']) {
+    const r0 = E(id, ENTRADAS[id], {}, uf), p = r0.referencia;
+    assert.ok(p.min > 0 && p.min <= p.provavel && p.provavel <= p.max, `${id} ${uf}`);
+    for (const v of [p.min, p.provavel, p.max]) assert.ok(Number.isFinite(v), `${id} ${uf}`);
+    const form = e.formulario(id, {}).perguntas;
+    const supostas = {};
+    for (const o of r0.precisao.obrigatorias) supostas[o.id] = form.find((q) => q.id === o.id).opcoes.find((x) => x.texto === r0.precisao.faltam.find((f) => f.id === o.id).supostoComo).id;
+    const r1 = E(id, ENTRADAS[id], supostas, uf);
+    assert.equal(p.min, r1.referencia.min, `${id} ${uf}: mínimo da primeira tela`);
+    assert.equal(p.max, r1.referencia.max, `${id} ${uf}: máximo da primeira tela`);
+    assert.equal(!!p.seMudar, r0.precisao.obrigatorias.length > 0 && (todos(r0).max > p.max || todos(r0).min < p.min), `${id} ${uf}`);
+  }
+});
+
+test('item e: "3.000" e "1.234" são três mil e mil duzentos e trinta e quatro (ponto de milhar), igual ao leitor de planilha', () => {
+  const lista = JSON.parse(lerArquivo(new URL('./numeros-br.json', import.meta.url), 'utf8'));
+  assert.ok(lista.casos.length >= 12);
+  for (const [texto, valor] of lista.casos) assert.equal(lerNumero(texto), valor, texto);
+  for (const texto of lista.naoSaoNumero) assert.equal(lerNumero(texto), null, texto);
+  assert.equal(lerNumero('3.000'), 3000);
+  assert.equal(lerNumero('1.234,5'), 1234.5);
+  assert.equal(lerNumero('1.234.567'), 1234567);
+  assert.equal(lerNumero('70,5'), 70.5);
+  assert.equal(lerNumero('70.5'), 70.5); // ponto com 1 ou 2 casas continua sendo decimal
+  assert.equal(lerNumero(70.5), 70.5);
+  // na conta: terreno de "3.000" m² é o mesmo de 3000 (era lido como 3 m²)
+  const a = E('terraplenagem', { area: '3.000', desnivel: 1 }, { como: 'meio' }), b = E('terraplenagem', { area: 3000, desnivel: 1 }, { como: 'meio' });
+  assert.deepEqual(a.referencia, b.referencia);
+  assert.deepEqual(E('muro', { comprimento: '1.234' }, { tipo: 'cerca' }).referencia, E('muro', { comprimento: 1234 }, { tipo: 'cerca' }).referencia);
+  assert.deepEqual(E('casa', { area: '70,5' }, {}).referencia, E('casa', { area: 70.5 }, {}).referencia);
+  assert.throws(() => E('casa', { area: 'abc' }, {}), /precisa ser número \(exemplo: 70, 70,5 ou 1\.200\)/);
 });

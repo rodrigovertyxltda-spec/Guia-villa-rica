@@ -35,7 +35,7 @@
     "perfuracao": "Perfuração do poço"
   },
   "termometro": {
-    "explica": "Regra do rótulo do termômetro. O rótulo não pode prometer mais que a faixa mostrada.",
+    "explica": "Regra do termômetro: uma regra só para o número e para o rótulo. O termômetro é o menor de três valores: (a) perguntas respondidas; (b) largura real da faixa mostrada; (c) teto de poucas obras. O rótulo sai só desse número: abaixo de 60 \"Estimativa inicial\", de 60 a 89 \"Estimativa boa\", 90 ou mais \"Estimativa afinada\". Tudo aqui é regra de apresentação: não sai de obra medida nem de norma.",
     "faixaLarga": {
       "abaixo": 0.4,
       "acima": 0.5,
@@ -43,7 +43,19 @@
       "explica": "As obras reais que conferimos para este tipo de obra são poucas ou variaram muito entre si. Por isso a faixa de preço continua larga, mesmo com tudo respondido.",
       "explicaComPergunta": "A faixa de preço ainda é larga. Responder o que falta pode estreitar um pouco, mas uma parte da folga vem das obras reais, que são poucas ou variaram muito entre si.",
       "provisorio": true,
-      "regra": "Quando o mínimo fica mais de 40% abaixo do valor do meio, ou o máximo mais de 50% acima, o rótulo não passa de \"Estimativa inicial\"; com tudo respondido, vira o rótulo próprio acima. Os dois limites são regra de apresentação (não saem de obra medida): provisórios, para o engenheiro confirmar (docs/RELATORIO-ENGENHEIRO.md)."
+      "regra": "Faixa larga: mínimo 40% abaixo e máximo 50% acima do valor do meio, o que dá máximo ÷ mínimo = 1,5 ÷ 0,6 = 2,5. Quando o máximo da faixa passa de 2,5 vezes o mínimo, o termômetro não passa de 59 (\"Estimativa inicial\"); com tudo respondido, o rótulo vira o texto próprio acima. Os dois limites são regra de apresentação (não saem de obra medida): provisórios, para o dono confirmar (docs/RELATORIO-ENGENHEIRO.md)."
+    },
+    "faixaFina": {
+      "abaixo": 0.2,
+      "acima": 0.25,
+      "provisorio": true,
+      "regra": "Faixa fina: metade dos limites da faixa larga (20% abaixo e 25% acima), o que dá máximo ÷ mínimo = 1,25 ÷ 0,8 = 1,5625. Até aí a largura da faixa não segura o termômetro (pode chegar a 100). Entre a faixa fina e a larga o teto desce de 100 para 59, em linha reta no logaritmo de máximo ÷ mínimo; além da larga continua descendo na mesma inclinação até 25. Regra de apresentação, provisória."
+    },
+    "poucasObras": {
+      "minimo": 5,
+      "tetoPct": 89,
+      "explica": "Parte desta conta foi tirada de poucas licitações (menos de 5). Por isso o termômetro não passa de \"Estimativa boa\": confira o preço com quem vai fazer.",
+      "regra": "Fator medido ou preço medido em menos de 5 licitações (campo n) gera um aviso na tela (\"tirado de N licitações, poucas: confira com quem vai fazer\") e põe o teto de 89 no termômetro: o rótulo nunca diz \"Estimativa afinada\". O teto vale enquanto algum cenário ainda possível usar esse fator ou preço. O mínimo de 5 é o mesmo usado na faixa de mercado (minimoParaMedir)."
     }
   },
   "opcoes": [
@@ -67,20 +79,20 @@
         "areaMin": 48,
         "areaMax": 60,
         "menor": {
-          "abaixo": 0.08,
-          "acima": 0.36,
+          "abaixo": 0.071,
+          "acima": 0.34,
           "areaObra": 42.71,
           "n": 1,
-          "explica": "Guiratinga (MT), casa real de 42,71 m², ficou 36% acima da mediana das casas de 53,86 m² (razão 1,236 contra 0,911): casa pequena custa mais por m². É uma obra só. Para baixo, repete a margem medida nas casas de 53,86 m² (8%)."
+          "explica": "Guiratinga (MT), casa real de 42,71 m², ficou 34% acima da mediana das casas de 53,86 m² (razão 1,274 contra 0,953, as duas contra o valor que a tela mostra): casa pequena custa mais por m². É uma obra só. Para baixo, repete a margem medida nas casas de 53,86 m² (7,1%)."
         },
         "maior": {
-          "abaixo": 0.08,
-          "acima": 0.175,
+          "abaixo": 0.071,
+          "acima": 0.201,
           "n": 0,
-          "explica": "não temos obra real medida acima de 53,86 m². Como regra de cautela (não medida), a margem das casas de 53,86 m² (8% para baixo e 17,5% para cima) entra mais uma vez. Confira com o engenheiro."
+          "explica": "não temos obra real medida acima de 53,86 m². Como regra de cautela (não medida), a margem das casas de 53,86 m² (7,1% para baixo e 20,1% para cima) entra mais uma vez. Confira com o engenheiro."
         },
         "explica": "As quantidades vêm de casas reais de 53,86 m². Fora de 48 a 60 m² a conta estica as quantidades por m² e a margem cresce.",
-        "como": "menor.acima = razão de Guiratinga ÷ mediana da conferência − 1, arredondado para cima; os outros três números repetem a margem da conferência (dados/obras-reais-casas.json, conferencia.abaixo e conferencia.acima).",
+        "como": "menor.acima = razão de Guiratinga ÷ mediana da conferência − 1, arredondado para cima (as duas razões contra o valor que a tela mostra: campo razaoTela); os outros três números repetem a margem da conferência (dados/obras-reais-casas.json, conferencia.abaixo e conferencia.acima). Regravado por ferramentas/medir-fatores.mjs.",
         "emVoltaDe": "mediana da conferência das casas (dados/obras-reais-casas.json, conferencia.medianaRazao). O motor traz as margens para a conta dele, como faz com a margem geral da casa.",
         "aosPoucos": "A margem extra não entra de uma vez. Abaixo de 48 m² ela cresce em linha reta até ficar inteira na área da obra real pequena (menor.areaObra, Guiratinga). Acima de 60 m² não há obra medida: cresce na mesma proporção (inteira quando a área passa de 60 m² na mesma proporção em que 48 passa a área de Guiratinga). Regra de cautela, não medida: o engenheiro confere."
       },
@@ -1121,7 +1133,7 @@
                 }
               ],
               "revisarEngenheiro": true,
-              "aviso": "Prédio coletivo: a conta é multiplicada por um fator medido em licitações reais de prédio público. Em banheiro (3 obras) e garagem ou varanda (4 obras) o fator vem de poucas licitações (menos de 5): por isso a faixa fica bem mais larga. Peça orçamento."
+              "aviso": "Prédio coletivo: a conta é multiplicada por um fator medido em licitações reais de prédio público. Em banheiro (3 obras) e garagem ou varanda (4 obras) o fator vem de poucas licitações (menos de 5): por isso o termômetro não passa de 89% e vale conferir com quem vai fazer. Peça orçamento."
             }
           ]
         }
@@ -1135,53 +1147,53 @@
       "medido": {
         "fonte": "dados/obras-reais-ampliacao.json",
         "comodo": {
-          "fator": 0.7,
+          "fator": 0.73,
           "n": 5,
           "incerteza": {
             "abaixo": 0.2,
-            "acima": 0.63
+            "acima": 0.58
           },
-          "explica": "Licitação real ÷ conta do motor em 5 salas de aula de alvenaria simples: cômodo grande, pouca parede e pouco acabamento por m² (mediana 0,7; de 0,569 a 1,115; levadas a 11/2026 pelo IBGE).",
+          "explica": "Licitação real ÷ conta do motor em 5 salas de aula de alvenaria simples: cômodo grande, pouca parede e pouco acabamento por m² (mediana 0,73; de 0,585 a 1,148; levadas a 11/2026 pelo IBGE).",
           "razoes": [
-            0.569,
-            0.663,
-            0.703,
-            0.825,
-            1.115
+            0.585,
+            0.68,
+            0.727,
+            0.85,
+            1.148
           ],
-          "como": "razões de agora = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as entradas gravadas em cada obra. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15. A margem também cobre as razões gravadas no arquivo de obras."
+          "como": "razão = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as respostas gravadas em cada obra (ferramentas/medir-fatores.mjs). fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior obra, arredondada para cima, mínimo de 0,15. Com menos de 5 obras a margem é a mesma conta (cobre todas as obras vistas); a tela avisa que são poucas e o termômetro não passa de 89%."
         },
         "banheiro": {
-          "fator": 1.58,
+          "fator": 1.62,
           "n": 3,
           "incerteza": {
-            "abaixo": 0.2,
-            "acima": 0.24
+            "abaixo": 0.16,
+            "acima": 0.15
           },
-          "explica": "Licitação real ÷ conta do motor em 3 sanitários de escola, posto ou prédio público: boxes com divisória, muitas louças por m², bancadas e barras de apoio (mediana 1,58; de 1,345 a 1,664; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "explica": "Licitação real ÷ conta do motor em 3 sanitários de escola, posto ou prédio público: boxes com divisória, muitas louças por m², bancadas e barras de apoio (mediana 1,62; de 1,369 a 1,711; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): confira com quem vai fazer.",
           "razoes": [
-            1.345,
-            1.582,
-            1.664
+            1.369,
+            1.62,
+            1.711
           ],
-          "como": "razões de agora = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as entradas gravadas em cada obra. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "como": "razão = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as respostas gravadas em cada obra (ferramentas/medir-fatores.mjs). fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior obra, arredondada para cima, mínimo de 0,15. Com menos de 5 obras a margem é a mesma conta (cobre todas as obras vistas); a tela avisa que são poucas e o termômetro não passa de 89%.",
           "poucasObras": true
         },
         "coberta": {
-          "fator": 0.7,
+          "fator": 0.74,
           "n": 4,
           "incerteza": {
-            "abaixo": 0.62,
-            "acima": 1.6
+            "abaixo": 0.24,
+            "acima": 0.95
           },
-          "explica": "Licitação real ÷ conta do motor em 4 cobertas de pátio e garagem: estrutura leve, sem parede (mediana 0,7; de 0,529 a 1,374; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "explica": "Licitação real ÷ conta do motor em 4 cobertas de pátio e garagem: estrutura leve, sem parede (mediana 0,74; de 0,567 a 1,443; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): confira com quem vai fazer.",
           "razoes": [
-            0.529,
-            0.7,
-            0.703,
-            1.374
+            0.567,
+            0.737,
+            0.74,
+            1.443
           ],
-          "como": "razões de agora = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as entradas gravadas em cada obra. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "como": "razão = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as respostas gravadas em cada obra (ferramentas/medir-fatores.mjs). fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior obra, arredondada para cima, mínimo de 0,15. Com menos de 5 obras a margem é a mesma conta (cobre todas as obras vistas); a tela avisa que são poucas e o termômetro não passa de 89%.",
           "poucasObras": true
         }
       },
@@ -1964,7 +1976,7 @@
                 }
               ],
               "revisarEngenheiro": true,
-              "aviso": "Prédio coletivo: a conta é multiplicada por um fator medido em licitações reais de prédio público. Em cozinha (4 obras), pintura (4 obras) e reforma completa (4 obras) o fator vem de poucas licitações (menos de 5): por isso a faixa fica bem mais larga. Peça orçamento."
+              "aviso": "Prédio coletivo: a conta é multiplicada por um fator medido em licitações reais de prédio público. Em cozinha (4 obras), pintura (4 obras) e reforma completa (4 obras) o fator vem de poucas licitações (menos de 5): por isso o termômetro não passa de 89% e vale conferir com quem vai fazer. Peça orçamento."
             }
           ]
         }
@@ -1992,23 +2004,23 @@
             7.695,
             8.967
           ],
-          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15. A margem também cobre as razões gravadas no arquivo de obras."
+          "como": "razão = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as respostas gravadas em cada obra (ferramentas/medir-fatores.mjs). fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior obra, arredondada para cima, mínimo de 0,15. Com menos de 5 obras a margem é a mesma conta (cobre todas as obras vistas); a tela avisa que são poucas e o termômetro não passa de 89%."
         },
         "cozinha": {
-          "fator": 8.0,
+          "fator": 8,
           "n": 4,
           "incerteza": {
-            "abaixo": 0.75,
-            "acima": 2.93
+            "abaixo": 0.59,
+            "acima": 0.65
           },
-          "explica": "Licitação real ÷ conta do motor em 4 cozinhas e refeitórios de escola: bancadas de inox ou granito, coifa, gás e elétrica de cozinha grande (mediana 8,0; de 3,357 a 13,185; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "explica": "Licitação real ÷ conta do motor em 4 cozinhas e refeitórios de escola: bancadas de inox ou granito, coifa, gás e elétrica de cozinha grande (mediana 8; de 3,357 a 13,186; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): confira com quem vai fazer.",
           "razoes": [
             3.357,
             4.732,
             11.26,
-            13.185
+            13.186
           ],
-          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "como": "razão = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as respostas gravadas em cada obra (ferramentas/medir-fatores.mjs). fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior obra, arredondada para cima, mínimo de 0,15. Com menos de 5 obras a margem é a mesma conta (cobre todas as obras vistas); a tela avisa que são poucas e o termômetro não passa de 89%.",
           "poucasObras": true
         },
         "piso": {
@@ -2026,40 +2038,40 @@
             2.385,
             2.693
           ],
-          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15. A margem também cobre as razões gravadas no arquivo de obras."
+          "como": "razão = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as respostas gravadas em cada obra (ferramentas/medir-fatores.mjs). fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior obra, arredondada para cima, mínimo de 0,15. Com menos de 5 obras a margem é a mesma conta (cobre todas as obras vistas); a tela avisa que são poucas e o termômetro não passa de 89%."
         },
         "pintura": {
           "fator": 1.88,
           "n": 4,
           "incerteza": {
-            "abaixo": 0.69,
-            "acima": 2.22
+            "abaixo": 0.47,
+            "acima": 0.74
           },
-          "explica": "Licitação real ÷ conta do motor em 4 pinturas de prédio público: mais parede por m² de piso, raspagem, tratamento de trinca, grades e esquadrias (mediana 1,88; de 1,014 a 3,256; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "explica": "Licitação real ÷ conta do motor em 4 pinturas de prédio público: mais parede por m² de piso, raspagem, tratamento de trinca, grades e esquadrias (mediana 1,88; de 1,014 a 3,256; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): confira com quem vai fazer.",
           "razoes": [
             1.014,
             1.414,
             2.345,
             3.256
           ],
-          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "como": "razão = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as respostas gravadas em cada obra (ferramentas/medir-fatores.mjs). fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior obra, arredondada para cima, mínimo de 0,15. Com menos de 5 obras a margem é a mesma conta (cobre todas as obras vistas); a tela avisa que são poucas e o termômetro não passa de 89%.",
           "poucasObras": true
         },
         "completa": {
-          "fator": 3.42,
+          "fator": 3.53,
           "n": 4,
           "incerteza": {
-            "abaixo": 0.45,
-            "acima": 0.82
+            "abaixo": 0.33,
+            "acima": 0.24
           },
-          "explica": "Licitação real ÷ conta do motor em 4 reformas gerais de prédio público: também elétrica, esquadrias, acessibilidade e cobertura (mediana 3,42; de 2,396 a 4,346; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "explica": "Licitação real ÷ conta do motor em 4 reformas gerais de prédio público: também elétrica, esquadrias, acessibilidade e cobertura (mediana 3,53; de 2,396 a 4,346; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): confira com quem vai fazer.",
           "razoes": [
             2.396,
-            2.848,
+            3.074,
             3.993,
             4.346
           ],
-          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "como": "razão = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as respostas gravadas em cada obra (ferramentas/medir-fatores.mjs). fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior obra, arredondada para cima, mínimo de 0,15. Com menos de 5 obras a margem é a mesma conta (cobre todas as obras vistas); a tela avisa que são poucas e o termômetro não passa de 89%.",
           "poucasObras": true
         }
       }
@@ -2247,9 +2259,15 @@
       "administracaoLocal": false,
       "mercado": "licitacoes-galpao",
       "incerteza": {
-        "abaixo": 0.22,
-        "acima": 0.6,
-        "explica": "Conferido em 12 licitações reais de galpão levadas a 11/2026 pelo IBGE: com o aço e a fundação ajustados pelo medido, o real ficou entre 0,78 e 1,60 vezes a conta do motor (mediana 1,10). Galpão varia muito: pilar de concreto, estaca, telha termoacústica e órgão estadual puxam para cima."
+        "abaixo": 0.24,
+        "acima": 0.58,
+        "explica": "Conferido em 12 licitações reais de galpão levadas a 11/2026 pelo IBGE: com o aço e a fundação ajustados pelo medido, o real ficou entre 0,76 e 1,58 vezes a conta do motor (mediana 1,1). Galpão varia muito: pilar de concreto, estaca, telha termoacústica e órgão estadual puxam para cima."
+      },
+      "semDegrau": {
+        "vaoLivreMax": 40,
+        "origem": "dados/constantes.json, geometria.vao_max_por_modulo_m: acima disso o motor divide a largura em vãos com pilar no meio",
+        "aviso": "Galpão pouco mais largo que 40 m: o motor põe uma fila de pilares no meio e a estrutura fica mais leve. Para a conta não cair quando a largura sobe, o aço e a sapata ficam iguais aos do galpão de 40 m de vão livre. Peça ao engenheiro a solução certa para a sua largura.",
+        "regra": "Regra de cautela para não haver degrau, não medida: com largura acima do maior vão livre, o peso do aço e o concreto da sapata nunca ficam abaixo dos de um galpão com o maior vão livre e as mesmas outras medidas. Quando a conta da própria largura passa disso, a regra some."
       },
       "entradas": [
         {
@@ -2417,15 +2435,42 @@
       "medido": {
         "fonte": "dados/obras-reais-galpao.json",
         "estrutura": {
-          "fator": 1.58,
+          "fator": 1.57,
           "n": 12,
-          "explica": "Estrutura de aço real ÷ motor (kg do pré-dimensionamento a preço de kg da tesoura SINAPI 92620). O SINAPI não tem estrutura de galpão fabricada por kg; as licitações usam tabelas estaduais (GOINFRA 150204/150206, CDHU, SETOP) que pagam mais pelo kg (preço do kg real ÷ motor: mediana 2.20 em 7 obras)."
+          "explica": "Estrutura de aço real ÷ motor (kg do pré-dimensionamento a preço de kg da tesoura SINAPI 92620). O SINAPI não tem estrutura de galpão fabricada por kg; as licitações usam tabelas estaduais (GOINFRA 150204/150206, CDHU, SETOP) que pagam mais pelo kg (preço do kg real ÷ motor: mediana 2,2 em 7 obras).",
+          "como": "mediana de (parte real × fator do IBGE ÷ parte do motor de hoje com o BDI da obra), medida por ferramentas/medir-fatores.mjs em dados/obras-reais-galpao.json"
         },
         "fundacao": {
           "fator": 4.68,
           "n": 11,
-          "explica": "Fundação real ÷ motor. O motor conta só sapata (concreto, aço, escavação); as obras têm também fôrma, viga baldrame, bloco, estaca ou broca, lastro, reaterro e arranque de pilar."
+          "explica": "Fundação real ÷ motor. O motor conta só sapata (concreto, aço, escavação); as obras têm também fôrma, viga baldrame, bloco, estaca ou broca, lastro, reaterro e arranque de pilar.",
+          "como": "mediana de (parte real × fator do IBGE ÷ parte do motor de hoje com o BDI da obra), medida por ferramentas/medir-fatores.mjs em dados/obras-reais-galpao.json"
         }
+      },
+      "acoConferido": {
+        "fator": 1,
+        "vaoDe": 10,
+        "vaoAte": 14.95,
+        "conferidoPor": {
+          "fonte": "obras reais PNCP",
+          "arquivo": "dados/obras-reais-galpao.json",
+          "n": 6,
+          "mediana": 15.155,
+          "q1": 12.56,
+          "q3": 18.2075,
+          "motorMediana": 15.85,
+          "obras": [
+            "01738772000198-1-000025_2025",
+            "24859316000100-1-000259_2025",
+            "37388295000125-1-000014_2025",
+            "08838143000189-1-000033_2025",
+            "50122571000177-1-000526_2025",
+            "18414565000180-1-000035_2024"
+          ],
+          "data": "2026-12-19"
+        },
+        "explica": "Conferido em 6 licitações de galpão com o peso do aço na planilha (vão de 10 a 15 m): o motor dá 15,85 kg por m² (mediana), acima do 1º quartil das obras (12,56; mediana real 15,16). Não precisa de fator de segurança a mais. Fora dessa faixa de vão há menos de 5 obras reais: não conferido.",
+        "frase": "pré-cálculo para estudo; projeto final com engenheiro responsável (ART)"
       }
     },
     {
@@ -2463,7 +2508,7 @@
           "texto": "Altura",
           "unidade": "m",
           "obrigatoria": false,
-          "padrao": 2.0,
+          "padrao": 2,
           "min": 0.5,
           "max": 4,
           "so": {
@@ -3647,13 +3692,14 @@
           "ate": 3000,
           "fator": 1.78,
           "n": 4,
-          "explica": "Nas 4 licitações de lote até 3.000 m², o real saiu 1,78 vez a conta da tabela (fora o frete da máquina, que já é medido).",
+          "explica": "Nas 4 licitações de lote até 3.000 m², o real saiu 1,78 vez a conta da tabela (fora o frete da máquina, que já é medido). Poucas obras (menos de 5): confira com quem vai fazer.",
           "aviso": "Lote pequeno: nas licitações, terraplenagem em lote até 3.000 m² saiu 1,78 vez a conta da tabela (a máquina rende menos). Lote de casa costuma ser ainda menor: peça o preço fechado com a máquina posta no lote.",
           "exceto": [
             "R:terra-mobilizacao"
           ],
           "avisoTransicao": "Lote pouco maior que 3.000 m²: nas licitações, lote até 3.000 m² saiu 1,78 vez a conta da tabela (a máquina rende menos). Acima disso o ajuste vai diminuindo aos poucos, para o lote maior não sair mais barato que o de 3.000 m². Peça o preço fechado com a máquina posta no lote.",
-          "transicao": "Acima do limite o fator é fator x limite ÷ área, nunca menor que 1: o valor fica igual ao do lote do limite até a conta sem ajuste alcançar esse valor. Regra de cautela para não haver degrau; não foi medida (não há licitação entre 3.000 m² e a primeira sem ajuste)."
+          "transicao": "Acima do limite o fator é fator x limite ÷ área, nunca menor que 1: o valor fica igual ao do lote do limite até a conta sem ajuste alcançar esse valor. Regra de cautela para não haver degrau; não foi medida (não há licitação entre 3.000 m² e a primeira sem ajuste).",
+          "poucasObras": true
         }
       ]
     },
@@ -4180,6 +4226,7 @@
           "id": "capacidade",
           "texto": "De quantos litros?",
           "padrao": "10000",
+          "obrigatoria": true,
           "ajuda": "Uma casa gasta uns 150 litros por pessoa por dia. Acima de 50 mil litros: procure um engenheiro.",
           "opcoes": [
             {
@@ -4309,7 +4356,8 @@
               ]
             }
           ],
-          "foraDaLista": "Só fazemos a conta para caixa de 5 mil a 50 mil litros. Acima de 50 mil litros: procure um engenheiro."
+          "foraDaLista": "Só fazemos a conta para caixa de 5 mil a 50 mil litros. Acima de 50 mil litros: procure um engenheiro.",
+          "foraDaListaTamanhos": "A conta da caixa d'água metálica aceita estes tamanhos: 5 mil, 10 mil, 15 mil, 20 mil, 30 mil ou 50 mil litros. Escolha o mais perto do que você precisa."
         },
         {
           "id": "tipo",
@@ -4668,7 +4716,7 @@
           "municipio": "Itanhomi",
           "uf": "MG",
           "estimado": 461244.61,
-          "homologado": 430500.0,
+          "homologado": 430500,
           "razao": 0.933
         },
         {
@@ -4692,7 +4740,7 @@
           "municipio": "Aloândia",
           "uf": "GO",
           "estimado": 214882.37,
-          "homologado": 148990.0,
+          "homologado": 148990,
           "razao": 0.693
         },
         {
@@ -4720,7 +4768,7 @@
       "fatores": {
         "min": 0.502,
         "mediana": 0.894,
-        "max": 1.0,
+        "max": 1,
         "n": 22
       },
       "casos": [
@@ -4729,7 +4777,7 @@
           "municipio": "Três de Maio",
           "uf": "RS",
           "estimado": 112789.38,
-          "homologado": 100150.0,
+          "homologado": 100150,
           "razao": 0.888
         },
         {
@@ -4737,7 +4785,7 @@
           "municipio": "São Martinho",
           "uf": "RS",
           "estimado": 56815.78,
-          "homologado": 42400.0,
+          "homologado": 42400,
           "razao": 0.746
         },
         {
@@ -4745,7 +4793,7 @@
           "municipio": "Itaqui",
           "uf": "RS",
           "estimado": 80378.9,
-          "homologado": 79900.0,
+          "homologado": 79900,
           "razao": 0.994
         },
         {
@@ -4761,7 +4809,7 @@
           "municipio": "Piranhas",
           "uf": "GO",
           "estimado": 102362.08,
-          "homologado": 87890.0,
+          "homologado": 87890,
           "razao": 0.859
         },
         {
@@ -4770,7 +4818,7 @@
           "uf": "SP",
           "estimado": 122765.29,
           "homologado": 122765.29,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/08362287000101/2025/164",
@@ -4785,7 +4833,7 @@
           "municipio": "Laranjal Paulista",
           "uf": "SP",
           "estimado": 58817.71,
-          "homologado": 57000.0,
+          "homologado": 57000,
           "razao": 0.969
         },
         {
@@ -4817,7 +4865,7 @@
           "municipio": "Cataguases",
           "uf": "MG",
           "estimado": 182921.92,
-          "homologado": 137192.0,
+          "homologado": 137192,
           "razao": 0.75
         },
         {
@@ -4833,7 +4881,7 @@
           "municipio": "Itaguari",
           "uf": "GO",
           "estimado": 172694.85,
-          "homologado": 172600.0,
+          "homologado": 172600,
           "razao": 0.999
         },
         {
@@ -4865,7 +4913,7 @@
           "municipio": "Sorocaba",
           "uf": "SP",
           "estimado": 132485.1,
-          "homologado": 66498.0,
+          "homologado": 66498,
           "razao": 0.502
         },
         {
@@ -4890,14 +4938,14 @@
           "uf": "PE",
           "estimado": 134412.29,
           "homologado": 134412.29,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/87876801000101/2026/170",
           "municipio": "Torres",
           "uf": "RS",
           "estimado": 186815.48,
-          "homologado": 180000.0,
+          "homologado": 180000,
           "razao": 0.964
         }
       ]
@@ -4909,7 +4957,7 @@
       "fatores": {
         "min": 0.787,
         "mediana": 0.982,
-        "max": 1.0,
+        "max": 1,
         "n": 6
       },
       "casos": [
@@ -4918,7 +4966,7 @@
           "municipio": "Porto Real",
           "uf": "RJ",
           "estimado": 488539.35,
-          "homologado": 483400.0,
+          "homologado": 483400,
           "razao": 0.989
         },
         {
@@ -4934,7 +4982,7 @@
           "municipio": "Riachuelo",
           "uf": "SE",
           "estimado": 294071.46,
-          "homologado": 231500.0,
+          "homologado": 231500,
           "razao": 0.787
         },
         {
@@ -4943,7 +4991,7 @@
           "uf": "MG",
           "estimado": 96926.5,
           "homologado": 96907.92,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/18242792000176/2026/186",
@@ -4958,7 +5006,7 @@
           "municipio": "São José dos Quatro Marcos",
           "uf": "MT",
           "estimado": 431302.91,
-          "homologado": 362000.0,
+          "homologado": 362000,
           "razao": 0.839
         }
       ]
@@ -4970,7 +5018,7 @@
       "fatores": {
         "min": 0.767,
         "mediana": 0.812,
-        "max": 1.0,
+        "max": 1,
         "n": 6
       },
       "casos": [
@@ -4979,7 +5027,7 @@
           "municipio": "Codajás",
           "uf": "AM",
           "estimado": 105340.79,
-          "homologado": 105000.0,
+          "homologado": 105000,
           "razao": 0.997
         },
         {
@@ -4987,7 +5035,7 @@
           "municipio": "Iraí",
           "uf": "RS",
           "estimado": 680552.56,
-          "homologado": 521950.0,
+          "homologado": 521950,
           "razao": 0.767
         },
         {
@@ -5004,7 +5052,7 @@
           "uf": "RS",
           "estimado": 27319.49,
           "homologado": 27319.49,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/22541874000199/2026/84",
@@ -5019,7 +5067,7 @@
           "municipio": "Porto Feliz",
           "uf": "SP",
           "estimado": 519474.39,
-          "homologado": 418349.0,
+          "homologado": 418349,
           "razao": 0.805
         }
       ]
@@ -5040,7 +5088,7 @@
           "municipio": "Cavalcante",
           "uf": "GO",
           "estimado": 198451.67,
-          "homologado": 150000.0,
+          "homologado": 150000,
           "razao": 0.756
         },
         {
@@ -5048,7 +5096,7 @@
           "municipio": "Aparecida do Rio Doce",
           "uf": "GO",
           "estimado": 299962.12,
-          "homologado": 237038.0,
+          "homologado": 237038,
           "razao": 0.79
         },
         {
@@ -5072,7 +5120,7 @@
           "municipio": "Itapuca",
           "uf": "RS",
           "estimado": 568976.28,
-          "homologado": 460000.0,
+          "homologado": 460000,
           "razao": 0.808
         },
         {
@@ -5104,7 +5152,7 @@
           "municipio": "Itatiba",
           "uf": "SP",
           "estimado": 237150.39,
-          "homologado": 172500.0,
+          "homologado": 172500,
           "razao": 0.727
         }
       ]
@@ -5120,7 +5168,7 @@
           "uf": "RS",
           "estimado": 369763.29,
           "homologado": 369763.29,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/08742264000122/2025/156",
@@ -5135,7 +5183,7 @@
           "municipio": "Astorga",
           "uf": "PR",
           "estimado": 124885.81,
-          "homologado": 102500.0,
+          "homologado": 102500,
           "razao": 0.821
         },
         {
@@ -5160,14 +5208,14 @@
           "municipio": "Bom Jardim",
           "uf": "PE",
           "estimado": 703570.02,
-          "homologado": 703570.0,
-          "razao": 1.0
+          "homologado": 703570,
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/06553911000122/2025/26",
           "municipio": "Domingos Mourão",
           "uf": "PI",
-          "estimado": 1500000.0,
+          "estimado": 1500000,
           "homologado": 1390444.95,
           "razao": 0.927
         },
@@ -5176,7 +5224,7 @@
           "municipio": "Coração de Jesus",
           "uf": "MG",
           "estimado": 219815.58,
-          "homologado": 213000.0,
+          "homologado": 213000,
           "razao": 0.969
         }
       ],
@@ -5201,7 +5249,7 @@
           "municipio": "Boa Vista do Ramos",
           "uf": "AM",
           "estimado": 315039.57,
-          "homologado": 300000.0,
+          "homologado": 300000,
           "razao": 0.952
         }
       ],
@@ -5255,8 +5303,8 @@
           "pncp": "https://pncp.gov.br/app/editais/87488938000180/2026/87",
           "municipio": "Dona Francisca",
           "uf": "RS",
-          "estimado": 289999.0,
-          "homologado": 174500.0,
+          "estimado": 289999,
+          "homologado": 174500,
           "razao": 0.602
         },
         {
@@ -5354,7 +5402,7 @@
           "municipio": "Virginópolis",
           "uf": "MG",
           "estimado": 68825.93,
-          "homologado": 53500.0,
+          "homologado": 53500,
           "razao": 0.777
         },
         {
@@ -5390,7 +5438,7 @@
       "fatores": {
         "min": 0.854,
         "mediana": 0.936,
-        "max": 1.0,
+        "max": 1,
         "n": 8
       },
       "casos": [
@@ -5398,15 +5446,15 @@
           "pncp": "https://pncp.gov.br/app/editais/08017662000186/2026/4",
           "municipio": "Soledade",
           "uf": "RS",
-          "estimado": 34089.0,
-          "homologado": 34089.0,
-          "razao": 1.0
+          "estimado": 34089,
+          "homologado": 34089,
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/01447812000142/2026/22",
           "municipio": "Peixe",
           "uf": "TO",
-          "estimado": 91324.0,
+          "estimado": 91324,
           "homologado": 78811.37,
           "razao": 0.863
         },
@@ -5415,15 +5463,15 @@
           "municipio": "Dom Aquino",
           "uf": "MT",
           "estimado": 74399.69,
-          "homologado": 69900.0,
+          "homologado": 69900,
           "razao": 0.94
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/08349037000131/2026/43",
           "municipio": "Rafael Godeiro",
           "uf": "RN",
-          "estimado": 130700.0,
-          "homologado": 124100.0,
+          "estimado": 130700,
+          "homologado": 124100,
           "razao": 0.95
         },
         {
@@ -5431,7 +5479,7 @@
           "municipio": "Sorocaba",
           "uf": "SP",
           "estimado": 138252.24,
-          "homologado": 118126.0,
+          "homologado": 118126,
           "razao": 0.854
         },
         {
@@ -5447,7 +5495,7 @@
           "municipio": "Capitólio",
           "uf": "MG",
           "estimado": 64159.74,
-          "homologado": 59800.0,
+          "homologado": 59800,
           "razao": 0.932
         },
         {
@@ -5455,7 +5503,7 @@
           "municipio": "Acopiara",
           "uf": "CE",
           "estimado": 118541.61,
-          "homologado": 117870.0,
+          "homologado": 117870,
           "razao": 0.994
         }
       ]
@@ -5467,7 +5515,7 @@
       "fatores": {
         "min": 0.648,
         "mediana": 0.957,
-        "max": 1.0,
+        "max": 1,
         "n": 14
       },
       "casos": [
@@ -5476,7 +5524,7 @@
           "municipio": "Tomé-Açu",
           "uf": "PA",
           "unidades": 5,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/03155926000144/2026/126",
@@ -5497,7 +5545,7 @@
           "municipio": "Tarumã",
           "uf": "SP",
           "unidades": 1,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/24182",
@@ -5511,21 +5559,21 @@
           "municipio": "Fênix",
           "uf": "PR",
           "unidades": 1,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/24850216000104/2026/717",
           "municipio": "Matrinchã",
           "uf": "GO",
           "unidades": 1,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/18291385000159/2026/194",
           "municipio": "Nova Serrana",
           "uf": "MG",
           "unidades": 1,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/01740505000155/2026/164",
@@ -5546,7 +5594,7 @@
           "municipio": "Três Barras",
           "uf": "SC",
           "unidades": 1,
-          "razao": 1.0
+          "razao": 1
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/49576614000105/2026/50",
@@ -5573,12 +5621,12 @@
     },
     "licitacoes-casas": {
       "fonte": "dados/obras-reais-casas.json",
-      "regra": "preço fechado ÷ conta deste motor, obra por obra = (homologado ÷ estimado pela prefeitura, em mercado.obras) × (estimado levado a 11/2026 ÷ conta do motor, em conferencia.obras). Só obras que estão nas duas listas e dentro da conferência.",
+      "regra": "preço fechado ÷ valor que este motor mostra na tela, obra por obra = (homologado ÷ estimado pela prefeitura, em mercado.obras) × (estimado levado a 11/2026 ÷ valor da tela, em conferencia.obras, campo razaoTela). Só obras que estão nas duas listas e dentro da conferência.",
       "texto": "Em licitações reais de casas, o preço fechado com a construtora ficou entre {min}% e {max}% desta referência oficial (mediana {med}%, {n} licitações): a prefeitura já orça um pouco abaixo dela e a construtora ainda dá desconto.",
       "fatores": {
-        "min": 0.667,
-        "mediana": 0.821,
-        "max": 0.92,
+        "min": 0.705,
+        "mediana": 0.854,
+        "max": 0.984,
         "n": 7
       },
       "casos": [
@@ -5587,56 +5635,56 @@
           "municipio": "Varjota",
           "uf": "CE",
           "homologadoSobreEstimado": 0.98,
-          "estimadoSobreMotor": 0.838,
-          "razao": 0.821
+          "estimadoSobreMotor": 0.886,
+          "razao": 0.868
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/18431155000148/2026/55",
           "municipio": "Monte Alegre de Minas",
           "uf": "MG",
           "homologadoSobreEstimado": 0.97,
-          "estimadoSobreMotor": 0.939,
-          "razao": 0.911
+          "estimadoSobreMotor": 0.99,
+          "razao": 0.96
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/46476131000140/2025/699",
           "municipio": "Presidente Venceslau",
           "uf": "SP",
           "homologadoSobreEstimado": 0.898,
-          "estimadoSobreMotor": 0.904,
-          "razao": 0.812
+          "estimadoSobreMotor": 0.951,
+          "razao": 0.854
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/87613170000120/2026/58",
           "municipio": "Braga",
           "uf": "RS",
           "homologadoSobreEstimado": 0.914,
-          "estimadoSobreMotor": 0.911,
-          "razao": 0.833
+          "estimadoSobreMotor": 0.934,
+          "razao": 0.854
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/92454826000149/2026/14",
           "municipio": "Pouso Novo",
           "uf": "RS",
           "homologadoSobreEstimado": 0.773,
-          "estimadoSobreMotor": 0.962,
-          "razao": 0.744
+          "estimadoSobreMotor": 0.971,
+          "razao": 0.751
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/94577632000166/2026/102",
           "municipio": "Sinimbu",
           "uf": "RS",
           "homologadoSobreEstimado": 0.86,
-          "estimadoSobreMotor": 1.07,
-          "razao": 0.92
+          "estimadoSobreMotor": 1.144,
+          "razao": 0.984
         },
         {
           "pncp": "https://pncp.gov.br/app/editais/07673114000141/2026/6",
           "municipio": "Varjota",
           "uf": "CE",
           "homologadoSobreEstimado": 0.76,
-          "estimadoSobreMotor": 0.877,
-          "razao": 0.667
+          "estimadoSobreMotor": 0.927,
+          "razao": 0.705
         }
       ]
     },

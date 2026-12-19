@@ -106,10 +106,14 @@ test('obras-reais-2: na casa, quem está marcado fora da conferência não entra
   const dentro = c.obras.filter((o) => !o.fora);
   for (const o of dentro) assert.ok(!marcadas.has(o.id), `${o.municipio} está marcada fora da conferência e entrou na margem`);
   assert.equal(dentro.length, c.n);
-  const med = mediana(dentro.map((o) => o.razao));
+  // a margem é medida contra o valor que a TELA mostra (razaoTela: BDI igual para todos), não contra o BDI de cada planilha
+  assert.equal(c.incluiBdi, true);
+  const med = mediana(dentro.map((o) => o.razaoTela));
   assert.ok(Math.abs(med - c.medianaRazao) < 0.0011);
-  assert.ok(Math.abs(1 - Math.min(...dentro.map((o) => o.razao)) / med - c.abaixo) < 0.0011);
-  assert.ok(Math.abs(Math.max(...dentro.map((o) => o.razao)) / med - 1 - c.acima) < 0.0011);
+  assert.ok(Math.abs(1 - Math.min(...dentro.map((o) => o.razaoTela)) / med - c.abaixo) < 0.0011);
+  assert.ok(Math.abs(Math.max(...dentro.map((o) => o.razaoTela)) / med - 1 - c.acima) < 0.0011);
+  // arredondada a favor da faixa mais larga: nenhuma obra da conta fica fora por arredondamento
+  for (const o of dentro) assert.ok(o.razaoTela >= c.medianaRazao * (1 - c.abaixo) - 1e-9 && o.razaoTela <= c.medianaRazao * (1 + c.acima) + 1e-9, o.municipio);
   // o motivo velho (R$ 184 mil por casa) só pode aparecer como história, em "nota"
   for (const o of obras.casas.obras) assert.ok(!/184 mil/.test(o.foraDaConferencia || ''), o.municipio);
 });

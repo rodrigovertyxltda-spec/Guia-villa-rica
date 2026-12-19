@@ -9,6 +9,8 @@ const v = (x) => x.valor;
 const G = 9.81 / 1000; // kg -> kN
 const graus = (g) => (g * Math.PI) / 180;
 const arred = (x, n = 2) => Math.round(x * 10 ** n) / 10 ** n;
+// arredonda para cima (a favor da segurança): lado de sapata nunca fica menor que o calculado
+const paraCima = (x, n = 2) => Math.ceil(x * 10 ** n - 1e-9) / 10 ** n;
 // número em texto do jeito brasileiro (vírgula), para os avisos que o usuário lê
 const br = (x, n = 2) => String(arred(x, n)).replace('.', ',');
 const NOME_SISTEMA = { portico: 'pórtico', trelica: 'treliça', arco: 'arco' };
@@ -45,6 +47,12 @@ function validar(e) {
   if (!ehNumero(e.inclinacao) || e.inclinacao < 0 || e.inclinacao > incMax) erros.push(`inclinacao (em graus) precisa ser número entre 0 e ${incMax}`);
   if (typeof e.pilarTravadoMeiaAltura !== 'boolean') erros.push('pilarTravadoMeiaAltura deve ser true ou false');
   if (e.vaos !== undefined && !(Number.isInteger(e.vaos) && e.vaos >= 1)) erros.push('vaos (quantidade de vãos na largura) precisa ser número inteiro a partir de 1');
+  // teto de vãos: cada vão precisa ter pelo menos a medida mínima (dados/constantes.json, geometria.vao_min_por_modulo_m)
+  const vaoMin = v(C.geometria.vao_min_por_modulo_m);
+  if (Number.isInteger(e.vaos) && e.vaos > 1 && ehNumero(e.largura) && e.largura > 0 && e.largura / e.vaos < vaoMin) {
+    const cabem = Math.max(1, Math.floor(e.largura / vaoMin + 1e-9));
+    erros.push(`vaos (quantidade de vãos na largura) é demais para esta largura: em ${br(e.largura)} m ${cabem === 1 ? 'cabe só 1 vão' : `cabem no máximo ${cabem} vãos`} (cada vão precisa ter pelo menos ${br(vaoMin)} m)`);
+  }
   if (e.vaos > 1 && e.sistema === 'arco') erros.push('arco é sempre de vão único: não use vaos maior que 1 com arco');
   if (e.sistema !== 'auto' && !SISTEMAS.includes(e.sistema)) erros.push(`sistema deve ser auto, ${SISTEMAS.join(', ')}`);
   if (!TELHAS.includes(e.telha)) erros.push(`telha deve ser ${TELHAS.join(', ')}`);
@@ -338,8 +346,9 @@ export function calcularCobertura(entradaBruta) {
     const arrMeio = nPilMeio ? Math.max(0, pSuc * B * vao - gF * pesoPilarKN('meio')) : 0;
     const ladoArr = (T) => Math.sqrt(T / (gF * pesoConc * hS));
     const nBorda = nPilBorda, nMeio = nPilMeio;
-    const lados = { borda: arred(Math.max(ladoPeso(Rborda), ladoArr(arrBorda)), 2), meio: arred(Math.max(ladoPeso(Rmeio), ladoArr(arrMeio)), 2) };
-    const ladosPeso = { borda: arred(ladoPeso(Rborda), 2), meio: arred(ladoPeso(Rmeio), 2) };
+    // lado arredondado para o centímetro de cima: o peso da sapata nunca fica abaixo do arrancamento que ela segura
+    const lados = { borda: paraCima(Math.max(ladoPeso(Rborda), ladoArr(arrBorda)), 2), meio: paraCima(Math.max(ladoPeso(Rmeio), ladoArr(arrMeio)), 2) };
+    const ladosPeso = { borda: paraCima(ladoPeso(Rborda), 2), meio: paraCima(ladoPeso(Rmeio), 2) };
     const vol = (l) => (nBorda * l.borda ** 2 + nMeio * l.meio ** 2) * hS;
     const volSapatas = vol(lados), volSapatasPeso = vol(ladosPeso);
     const volPilarConc = e.pilares === 'concreto' ? nPilares * PILAR_CONC.b_m * PILAR_CONC.h_m * H : 0;

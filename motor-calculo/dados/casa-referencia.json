@@ -85,9 +85,33 @@
    "origem": "sinapi",
    "etapa": "fundacao",
    "regra": "m2",
-   "qtd": 0.27033,
+   "qtd": 0.174202,
    "un": "m²",
-   "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA SAPATA, EM CHAPA DE MADEIRA COMPENSADA RESINADA, E=17 MM, 4 UTILIZAÇÕES. AF_01/2024"
+   "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA SAPATA, EM CHAPA DE MADEIRA COMPENSADA RESINADA, E=17 MM, 4 UTILIZAÇÕES. AF_01/2024",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "fôrma (m²)",
+    "n": 9,
+    "mediana": 0.983476,
+    "q1": 0.725214,
+    "q3": 1.255848,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.27033,
+    "explica": "A soma deste tipo de serviço na receita era 1,5262 por m² de casa; nas 9 licitações o miolo vai de 0,7252 a 1,2558. Passou para a mediana (0,9835)."
+   }
   },
   {
    "cod": "104919",
@@ -96,7 +120,14 @@
    "regra": "m2",
    "qtd": 0.941329,
    "un": "kg",
-   "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 10 MM - MONTAGEM. AF_01/2024"
+   "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 10 MM - MONTAGEM. AF_01/2024",
+   "poucasObrasParaConferir": {
+    "n": 4,
+    "mediana": 0.941329,
+    "ladoDoCustoMaior": "receita",
+    "data": "2026-12-19",
+    "explica": "poucas obras para conferir: a quantidade da receita não foi mexida"
+   }
   },
   {
    "cod": "104917",
@@ -123,7 +154,14 @@
    "regra": "m2",
    "qtd": 0.026179,
    "un": "m³",
-   "desc": "CONCRETAGEM DE SAPATA, FCK 30 MPA, COM USO DE JERICA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_01/2024"
+   "desc": "CONCRETAGEM DE SAPATA, FCK 30 MPA, COM USO DE JERICA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_01/2024",
+   "poucasObrasParaConferir": {
+    "n": 3,
+    "mediana": 0.026179,
+    "ladoDoCustoMaior": "receita",
+    "data": "2026-12-19",
+    "explica": "poucas obras para conferir: a quantidade da receita não foi mexida"
+   }
   },
   {
    "cod": "93382",
@@ -157,9 +195,33 @@
    "origem": "sinapi",
    "etapa": "fundacao",
    "regra": "m2",
-   "qtd": 0.530635,
+   "qtd": 0.341944,
    "un": "m²",
-   "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA VIGA BALDRAME, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/2024"
+   "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA VIGA BALDRAME, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/2024",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "fôrma (m²)",
+    "n": 9,
+    "mediana": 0.983476,
+    "q1": 0.725214,
+    "q3": 1.255848,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.530635,
+    "explica": "A soma deste tipo de serviço na receita era 1,5262 por m² de casa; nas 9 licitações o miolo vai de 0,7252 a 1,2558. Passou para a mediana (0,9835)."
+   }
   },
   {
    "cod": "104918",
@@ -195,7 +257,14 @@
    "regra": "m2",
    "qtd": 0.035462,
    "un": "m³",
-   "desc": "CONCRETAGEM DE BLOCO DE COROAMENTO OU VIGA BALDRAME, FCK 30 MPA, COM USO DE JERICA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_01/2024"
+   "desc": "CONCRETAGEM DE BLOCO DE COROAMENTO OU VIGA BALDRAME, FCK 30 MPA, COM USO DE JERICA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_01/2024",
+   "poucasObrasParaConferir": {
+    "n": 3,
+    "mediana": 0.035462,
+    "ladoDoCustoMaior": "receita",
+    "data": "2026-12-19",
+    "explica": "poucas obras para conferir: a quantidade da receita não foi mexida"
+   }
   },
   {
    "cod": "93382",
@@ -211,9 +280,33 @@
    "origem": "sinapi",
    "etapa": "revestimento",
    "regra": "m2",
-   "qtd": 0.630338,
+   "qtd": 0.611115,
    "un": "m²",
-   "desc": "CHAPISCO APLICADO EM ALVENARIAS E ESTRUTURAS DE CONCRETO INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO MANUAL. AF_10/202"
+   "desc": "CHAPISCO APLICADO EM ALVENARIAS E ESTRUTURAS DE CONCRETO INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO MANUAL. AF_10/202",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "chapisco (m²)",
+    "n": 9,
+    "mediana": 4.243966,
+    "q1": 3.73821,
+    "q3": 4.366691,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.630338,
+    "explica": "A soma deste tipo de serviço na receita era 4,3775 por m² de casa; nas 9 licitações o miolo vai de 3,7382 a 4,3667. Passou para a mediana (4,244)."
+   }
   },
   {
    "cod": "98562",
@@ -238,27 +331,99 @@
    "origem": "sinapi",
    "etapa": "estrutura",
    "regra": "m2",
-   "qtd": 0.267174,
+   "qtd": 0.172168,
    "un": "m²",
-   "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA COMPENSADA RESINADA,"
+   "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA COMPENSADA RESINADA,",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "fôrma (m²)",
+    "n": 9,
+    "mediana": 0.983476,
+    "q1": 0.725214,
+    "q3": 1.255848,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.267174,
+    "explica": "A soma deste tipo de serviço na receita era 1,5262 por m² de casa; nas 9 licitações o miolo vai de 0,7252 a 1,2558. Passou para a mediana (0,9835)."
+   }
   },
   {
    "cod": "92463",
    "origem": "sinapi-adaptada",
    "etapa": "estrutura",
    "regra": "m2",
-   "qtd": 0.381359,
+   "qtd": 0.245749,
    "un": "m²",
-   "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO COM GARFO DE MADEIRA, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA RESINADA, 8 UTILIZAÇÕES. "
+   "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO COM GARFO DE MADEIRA, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA RESINADA, 8 UTILIZAÇÕES. ",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "fôrma (m²)",
+    "n": 9,
+    "mediana": 0.983476,
+    "q1": 0.725214,
+    "q3": 1.255848,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.381359,
+    "explica": "A soma deste tipo de serviço na receita era 1,5262 por m² de casa; nas 9 licitações o miolo vai de 0,7252 a 1,2558. Passou para a mediana (0,9835)."
+   }
   },
   {
    "cod": "92463",
    "origem": "sinapi",
    "etapa": "estrutura",
    "regra": "m2",
-   "qtd": 0.07668,
+   "qtd": 0.049413,
    "un": "m²",
-   "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO COM GARFO DE MADEIRA, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA RESINADA, 8 UTILIZAÇÕES. "
+   "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO COM GARFO DE MADEIRA, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA RESINADA, 8 UTILIZAÇÕES. ",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "fôrma (m²)",
+    "n": 9,
+    "mediana": 0.983476,
+    "q1": 0.725214,
+    "q3": 1.255848,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.07668,
+    "explica": "A soma deste tipo de serviço na receita era 1,5262 por m² de casa; nas 9 licitações o miolo vai de 0,7252 a 1,2558. Passou para a mediana (0,9835)."
+   }
   },
   {
    "cod": "92759",
@@ -339,7 +504,14 @@
    "regra": "m2",
    "qtd": 0.30078,
    "un": "m",
-   "desc": "VERGA PRÉ-MOLDADA COM ATÉ 1,5 M DE VÃO, ESPESSURA DE *10* CM. AF_03/2024"
+   "desc": "VERGA PRÉ-MOLDADA COM ATÉ 1,5 M DE VÃO, ESPESSURA DE *10* CM. AF_03/2024",
+   "poucasObrasParaConferir": {
+    "n": 3,
+    "mediana": 0.30078,
+    "ladoDoCustoMaior": "receita",
+    "data": "2026-12-19",
+    "explica": "poucas obras para conferir: a quantidade da receita não foi mexida"
+   }
   },
   {
    "cod": "105028",
@@ -394,7 +566,14 @@
    "regra": "m2",
    "qtd": 0.40104,
    "un": "m",
-   "desc": "CONTRAMARCO DE ALUMÍNIO, FIXAÇÃO COM ARGAMASSA - FORNECIMENTO E INSTALAÇÃO. AF_11/2024"
+   "desc": "CONTRAMARCO DE ALUMÍNIO, FIXAÇÃO COM ARGAMASSA - FORNECIMENTO E INSTALAÇÃO. AF_11/2024",
+   "poucasObrasParaConferir": {
+    "n": 4,
+    "mediana": 0.40104,
+    "ladoDoCustoMaior": "receita",
+    "data": "2026-12-19",
+    "explica": "poucas obras para conferir: a quantidade da receita não foi mexida"
+   }
   },
   {
    "cod": "105812",
@@ -403,7 +582,14 @@
    "regra": "m2",
    "qtd": 0.802079,
    "un": "m",
-   "desc": "GUARNIÇÃO DE ALUMÍNIO. AF_11/2024"
+   "desc": "GUARNIÇÃO DE ALUMÍNIO. AF_11/2024",
+   "poucasObrasParaConferir": {
+    "n": 4,
+    "mediana": 0.802079,
+    "ladoDoCustoMaior": "receita",
+    "data": "2026-12-19",
+    "explica": "poucas obras para conferir: a quantidade da receita não foi mexida"
+   }
   },
   {
    "cod": "91314",
@@ -474,27 +660,98 @@
    "origem": "sinapi",
    "etapa": "revestimento",
    "regra": "m2",
-   "qtd": 2.535834,
+   "qtd": 2.458501,
    "un": "m²",
-   "desc": "CHAPISCO APLICADO EM ALVENARIAS E ESTRUTURAS DE CONCRETO INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO EM BETONEIRA 400L"
+   "desc": "CHAPISCO APLICADO EM ALVENARIAS E ESTRUTURAS DE CONCRETO INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO EM BETONEIRA 400L",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "chapisco (m²)",
+    "n": 9,
+    "mediana": 4.243966,
+    "q1": 3.73821,
+    "q3": 4.366691,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 2.535834,
+    "explica": "A soma deste tipo de serviço na receita era 4,3775 por m² de casa; nas 9 licitações o miolo vai de 3,7382 a 4,3667. Passou para a mediana (4,244)."
+   }
   },
   {
    "cod": "87882",
    "origem": "sinapi",
    "etapa": "revestimento",
    "regra": "m2",
-   "qtd": 0.082436,
+   "qtd": 0.079922,
    "un": "m²",
-   "desc": "CHAPISCO APLICADO NO TETO OU EM ALVENARIA E ESTRUTURA, COM ROLO PARA TEXTURA ACRÍLICA. ARGAMASSA TRAÇO 1:4 E EMULSÃO POLIMÉRICA (ADESIVO) CO"
+   "desc": "CHAPISCO APLICADO NO TETO OU EM ALVENARIA E ESTRUTURA, COM ROLO PARA TEXTURA ACRÍLICA. ARGAMASSA TRAÇO 1:4 E EMULSÃO POLIMÉRICA (ADESIVO) CO",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "chapisco (m²)",
+    "n": 9,
+    "mediana": 4.243966,
+    "q1": 3.73821,
+    "q3": 4.366691,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.082436,
+    "explica": "A soma deste tipo de serviço na receita era 4,3775 por m² de casa; nas 9 licitações o miolo vai de 3,7382 a 4,3667. Passou para a mediana (4,244)."
+   }
   },
   {
    "cod": "87545",
    "origem": "sinapi",
    "etapa": "revestimento",
    "regra": "m2",
-   "qtd": 0.445043,
+   "qtd": 0.436131,
    "un": "m²",
-   "desc": "EMBOÇO, EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO, APLICADO MANUALMENTE EM PAREDES INTERNAS, PARA AMBIENTES COM ÁREA MENOR QUE 5M², E = 10M"
+   "desc": "EMBOÇO, EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO, APLICADO MANUALMENTE EM PAREDES INTERNAS, PARA AMBIENTES COM ÁREA MENOR QUE 5M², E = 10M",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "composição",
+    "n": 9,
+    "mediana": 0.436131,
+    "q1": 0.436131,
+    "q3": 0.436131,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.445043,
+    "explica": "A soma deste composição na receita era 0,445 por m² de casa; nas 9 licitações o miolo vai de 0,4361 a 0,4361. Passou para a mediana (0,4361)."
+   }
   },
   {
    "cod": "87547",
@@ -546,18 +803,66 @@
    "origem": "sinapi",
    "etapa": "revestimento",
    "regra": "m2",
-   "qtd": 0.563498,
+   "qtd": 0.546314,
    "un": "m²",
-   "desc": "CHAPISCO APLICADO EM ALVENARIA (COM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM P"
+   "desc": "CHAPISCO APLICADO EM ALVENARIA (COM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM P",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "chapisco (m²)",
+    "n": 9,
+    "mediana": 4.243966,
+    "q1": 3.73821,
+    "q3": 4.366691,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.563498,
+    "explica": "A soma deste tipo de serviço na receita era 4,3775 por m² de casa; nas 9 licitações o miolo vai de 3,7382 a 4,3667. Passou para a mediana (4,244)."
+   }
   },
   {
    "cod": "87894",
    "origem": "sinapi",
    "etapa": "revestimento",
    "regra": "m2",
-   "qtd": 0.565355,
+   "qtd": 0.548114,
    "un": "m²",
-   "desc": "CHAPISCO APLICADO EM ALVENARIA (SEM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM P"
+   "desc": "CHAPISCO APLICADO EM ALVENARIA (SEM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM P",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "chapisco (m²)",
+    "n": 9,
+    "mediana": 4.243966,
+    "q1": 3.73821,
+    "q3": 4.366691,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.565355,
+    "explica": "A soma deste tipo de serviço na receita era 4,3775 por m² de casa; nas 9 licitações o miolo vai de 3,7382 a 4,3667. Passou para a mediana (4,244)."
+   }
   },
   {
    "cod": "87792",
@@ -609,18 +914,66 @@
    "origem": "sinapi",
    "etapa": "pintura",
    "regra": "m2",
-   "qtd": 0.082436,
+   "qtd": 0.085018,
    "un": "m²",
-   "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM TETO, DUAS DEMÃOS. AF_04/2023"
+   "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM TETO, DUAS DEMÃOS. AF_04/2023",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "pintura (m²)",
+    "n": 9,
+    "mediana": 3.691979,
+    "q1": 3.691979,
+    "q3": 3.691979,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.082436,
+    "explica": "A soma deste tipo de serviço na receita era 3,5798 por m² de casa; nas 9 licitações o miolo vai de 3,692 a 3,692. Passou para a mediana (3,692)."
+   }
   },
   {
    "cod": "104642",
    "origem": "sinapi",
    "etapa": "pintura",
    "regra": "m2",
-   "qtd": 2.090791,
+   "qtd": 2.156287,
    "un": "m²",
-   "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023"
+   "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "pintura (m²)",
+    "n": 9,
+    "mediana": 3.691979,
+    "q1": 3.691979,
+    "q3": 3.691979,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 2.090791,
+    "explica": "A soma deste tipo de serviço na receita era 3,5798 por m² de casa; nas 9 licitações o miolo vai de 3,692 a 3,692. Passou para a mediana (3,692)."
+   }
   },
   {
    "cod": "88415",
@@ -636,9 +989,33 @@
    "origem": "sinapi",
    "etapa": "pintura",
    "regra": "m2",
-   "qtd": 1.128853,
+   "qtd": 1.164215,
    "un": "m²",
-   "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023"
+   "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "pintura (m²)",
+    "n": 9,
+    "mediana": 3.691979,
+    "q1": 3.691979,
+    "q3": 3.691979,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 1.128853,
+    "explica": "A soma deste tipo de serviço na receita era 3,5798 por m² de casa; nas 9 licitações o miolo vai de 3,692 a 3,692. Passou para a mediana (3,692)."
+   }
   },
   {
    "cod": "102193",
@@ -663,9 +1040,33 @@
    "origem": "sinapi",
    "etapa": "pintura",
    "regra": "m2",
-   "qtd": 0.277757,
+   "qtd": 0.286458,
    "un": "m²",
-   "desc": "PINTURA TINTA DE ACABAMENTO (PIGMENTADA) ESMALTE SINTÉTICO ACETINADO EM MADEIRA, 2 DEMÃOS. AF_01/2021"
+   "desc": "PINTURA TINTA DE ACABAMENTO (PIGMENTADA) ESMALTE SINTÉTICO ACETINADO EM MADEIRA, 2 DEMÃOS. AF_01/2021",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "pintura (m²)",
+    "n": 9,
+    "mediana": 3.691979,
+    "q1": 3.691979,
+    "q3": 3.691979,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.277757,
+    "explica": "A soma deste tipo de serviço na receita era 3,5798 por m² de casa; nas 9 licitações o miolo vai de 3,692 a 3,692. Passou para a mediana (3,692)."
+   }
   },
   {
    "cod": "97084",
@@ -701,25 +1102,76 @@
    "regra": "m2",
    "qtd": 1.000186,
    "un": "m²",
-   "desc": "LASTRO DE CONCRETO MAGRO, APLICADO EM PISOS, LAJES SOBRE SOLO OU RADIERS, ESPESSURA DE 5 CM. AF_01/2024"
+   "desc": "LASTRO DE CONCRETO MAGRO, APLICADO EM PISOS, LAJES SOBRE SOLO OU RADIERS, ESPESSURA DE 5 CM. AF_01/2024",
+   "poucasObrasParaConferir": {
+    "n": 4,
+    "mediana": 1.000186,
+    "ladoDoCustoMaior": "receita",
+    "data": "2026-12-19",
+    "explica": "poucas obras para conferir: a quantidade da receita não foi mexida"
+   }
   },
   {
    "cod": "87745",
    "origem": "sinapi",
    "etapa": "piso",
    "regra": "m2",
-   "qtd": 0.280913,
+   "qtd": 0.280251,
    "un": "m²",
-   "desc": "CONTRAPISO EM ARGAMASSA TRAÇO 1:4 (CIMENTO E AREIA), PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS MOLHADAS SOBRE LAJE, ADERIDO, A"
+   "desc": "CONTRAPISO EM ARGAMASSA TRAÇO 1:4 (CIMENTO E AREIA), PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS MOLHADAS SOBRE LAJE, ADERIDO, A",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "contrapiso (m²)",
+    "n": 7,
+    "mediana": 1.178426,
+    "q1": 0.879967,
+    "q3": 1.179819,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.280913,
+    "explica": "A soma deste tipo de serviço na receita era 1,1812 por m² de casa; nas 7 licitações o miolo vai de 0,88 a 1,1798. Passou para a mediana (1,1784)."
+   }
   },
   {
    "cod": "87630",
    "origem": "sinapi",
    "etapa": "piso",
    "regra": "m2",
-   "qtd": 0.600446,
+   "qtd": 0.599031,
    "un": "m²",
-   "desc": "CONTRAPISO EM ARGAMASSA TRAÇO 1:4 (CIMENTO E AREIA), PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS SECAS SOBRE LAJE, ADERIDO, ACAB"
+   "desc": "CONTRAPISO EM ARGAMASSA TRAÇO 1:4 (CIMENTO E AREIA), PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS SECAS SOBRE LAJE, ADERIDO, ACAB",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "contrapiso (m²)",
+    "n": 7,
+    "mediana": 1.178426,
+    "q1": 0.879967,
+    "q3": 1.179819,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.600446,
+    "explica": "A soma deste tipo de serviço na receita era 1,1812 por m² de casa; nas 7 licitações o miolo vai de 0,88 a 1,1798. Passou para a mediana (1,1784)."
+   }
   },
   {
    "cod": "87247",
@@ -744,9 +1196,31 @@
    "origem": "sinapi",
    "etapa": "piso",
    "regra": "m2",
-   "qtd": 0.214631,
+   "qtd": 0.240995,
    "un": "m²",
-   "desc": "REVESTIMENTO CERÂMICO PARA PISO COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35 CM APLICADA EM AMBIENTES DE ÁREA MENOR QUE 5 M2. AF_02/2023_PE"
+   "desc": "REVESTIMENTO CERÂMICO PARA PISO COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35 CM APLICADA EM AMBIENTES DE ÁREA MENOR QUE 5 M2. AF_02/2023_PE",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "composição",
+    "n": 8,
+    "mediana": 0.240995,
+    "q1": 0.234404,
+    "q3": 0.240995,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.214631,
+    "explica": "A soma deste composição na receita era 0,2146 por m² de casa; nas 8 licitações o miolo vai de 0,2344 a 0,241. Passou para a mediana (0,241)."
+   }
   },
   {
    "cod": "97084",
@@ -780,9 +1254,32 @@
    "origem": "sinapi",
    "etapa": "piso",
    "regra": "m2",
-   "qtd": 0.691608,
+   "qtd": 0.71853,
    "un": "m",
-   "desc": "RODAPÉ CERÂMICO DE 7CM DE ALTURA COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35CM. AF_02/2023"
+   "desc": "RODAPÉ CERÂMICO DE 7CM DE ALTURA COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35CM. AF_02/2023",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "composição",
+    "n": 9,
+    "mediana": 0.71853,
+    "q1": 0.71853,
+    "q3": 0.71853,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "07673114000141-1-000018_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026",
+     "94577632000166-1-000102_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.691608,
+    "explica": "A soma deste composição na receita era 0,6916 por m² de casa; nas 9 licitações o miolo vai de 0,7185 a 0,7185. Passou para a mediana (0,7185)."
+   }
   },
   {
    "cod": "101965",
@@ -843,7 +1340,7 @@
    "origem": "sinapi",
    "etapa": "eletrica",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "ENTRADA DE ENERGIA ELÉTRICA, AÉREA, MONOFÁSICA, COM CAIXA DE EMBUTIR, CABO DE 10 MM2 E DISJUNTOR DIN 50A (NÃO INCLUSO O POSTE DE CONCRETO). "
   },
@@ -852,11 +1349,18 @@
    "origem": "planilha",
    "etapa": "eletrica",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "QUADRO DE DISTRIBUIÇÃO DE LUZ EM PVC PARA 12 DISJUNTORES - FORNECIMENTO E INSTALAÇÃO. AF_07/2025",
    "precoCentavosMG": 28242,
-   "nota": "composição oficial sem preço em nenhum estado em 11/2026"
+   "nota": "composição oficial sem preço em nenhum estado em 11/2026",
+   "poucasObrasParaConferir": {
+    "n": 4,
+    "mediana": 0.018567,
+    "ladoDoCustoMaior": "receita",
+    "data": "2026-12-19",
+    "explica": "poucas obras para conferir: a quantidade da receita não foi mexida"
+   }
   },
   {
    "cod": "103782",
@@ -1018,7 +1522,14 @@
    "regra": "m2",
    "qtd": 0.154103,
    "un": "m",
-   "desc": "CABO DE COBRE FLEXÍVEL ISOLADO, 10 MM², 0,6/1,0 KV, PARA REDE AÉREA DE DISTRIBUIÇÃO DE ENERGIA ELÉTRICA DE BAIXA TENSÃO - FORNECIMENTO E INS"
+   "desc": "CABO DE COBRE FLEXÍVEL ISOLADO, 10 MM², 0,6/1,0 KV, PARA REDE AÉREA DE DISTRIBUIÇÃO DE ENERGIA ELÉTRICA DE BAIXA TENSÃO - FORNECIMENTO E INS",
+   "poucasObrasParaConferir": {
+    "n": 3,
+    "mediana": 0.154103,
+    "ladoDoCustoMaior": "receita",
+    "data": "2026-12-19",
+    "explica": "poucas obras para conferir: a quantidade da receita não foi mexida"
+   }
   },
   {
    "cod": "91834",
@@ -1115,7 +1626,7 @@
    "origem": "planilha",
    "etapa": "loucas",
    "regra": "banheiro",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "PRESSURIZADOR ACOPLADO AO CHUVEIRO (composição própria da prefeitura)",
    "precoCentavosMG": 33352
@@ -1125,7 +1636,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "banheiro",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "REGISTRO DE PRESSÃO BRUTO, LATÃO, ROSCÁVEL, 3/4\", COM ACABAMENTO E CANOPLA CROMADOS - FORNECIMENTO E INSTALAÇÃO. AF_08/2021"
   },
@@ -1161,7 +1672,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "KIT CAVALETE PARA MEDIÇÃO DE ÁGUA - ENTRADA INDIVIDUALIZADA, EM PVC 25 MM (3/4\"), PARA 1 MEDIDOR - FORNECIMENTO E INSTALAÇÃO (EXCLUSIVE HIDR"
   },
@@ -1170,7 +1681,7 @@
    "origem": "planilha",
    "etapa": "hidraulica",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "CAIXA DE EMBUTIR EM POLICARBONATO PARA ABRIGO DE HIDRÔMETRO - FORNECIMENTO E INSTALAÇÃO (EXCLUSIVE HIDRÔMETRO). AF_03/2024",
    "precoCentavosMG": 17496,
@@ -1226,7 +1737,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "CAIXA D´ÁGUA EM POLIETILENO, 500 LITROS - FORNECIMENTO E INSTALAÇÃO. AF_06/2021"
   },
@@ -1235,7 +1746,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "FURO EM CAIXA D'ÁGUA COM ESPESSURA DE 2 ATÉ 5 MM E DIÂMETRO DE 25 MM. AF_06/2021"
   },
@@ -1244,7 +1755,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "casa",
-   "qtd": 2.0,
+   "qtd": 2,
    "un": "un",
    "desc": "FURO EM CAIXA D'ÁGUA COM ESPESSURA DE 2 ATÉ 5 MM E DIÂMETRO DE 32 MM. AF_06/2021"
   },
@@ -1253,7 +1764,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "ADAPTADOR COM FLANGE E ANEL DE VEDAÇÃO, PVC, SOLDÁVEL, DN 25 MM X 3/4\", INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO."
   },
@@ -1262,7 +1773,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "casa",
-   "qtd": 2.0,
+   "qtd": 2,
    "un": "un",
    "desc": "ADAPTADOR COM FLANGE E ANEL DE VEDAÇÃO, PVC, SOLDÁVEL, DN 32 MM X 1\", INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. A"
   },
@@ -1271,7 +1782,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "TORNEIRA DE BOIA PARA CAIXA D'ÁGUA, ROSCÁVEL, 3/4\" - FORNECIMENTO E INSTALAÇÃO. AF_08/2021"
   },
@@ -1469,7 +1980,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "banheiro",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "CAIXA SIFONADA, PVC, DN 100 X 100 X 50 MM, JUNTA ELÁSTICA, FORNECIDA E INSTALADA EM RAMAL DE DESCARGA OU EM RAMAL DE ESGOTO SANITÁRIO. AF_08"
   },
@@ -1478,7 +1989,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "banheiro",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "RALO SIFONADO REDONDO, PVC, DN 100 X 40 MM, JUNTA SOLDÁVEL, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU EM RAMAL DE ESGOTO SANITÁRIO. AF_0"
   },
@@ -1496,7 +2007,7 @@
    "origem": "sinapi",
    "etapa": "hidraulica",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "CAIXA DE GORDURA SIMPLES (CAPACIDADE: 36L), RETANGULAR, EM ALVENARIA DE TIJOLOS CERÂMICOS MACIÇOS, DIMENSÕES INTERNAS = 0,20 X 0,40 M, ALTUR"
   },
@@ -1505,7 +2016,7 @@
    "origem": "sinapi",
    "etapa": "loucas",
    "regra": "banheiro",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "BACIA SANITÁRIA COM CAIXA ACOPLADA LOUÇA BRANCA, INCLUSO ENGATE FLEXÍVEL EM PLÁSTICO BRANCO, 1/2\" X 40 CM - FORNECIMENTO E INSTALAÇÃO. AF_02"
   },
@@ -1514,7 +2025,7 @@
    "origem": "sinapi",
    "etapa": "loucas",
    "regra": "banheiro",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "LAVATÓRIO LOUÇA BRANCA SUSPENSO, *40 X 30* CM OU EQUIVALENTE, PADRÃO POPULAR, INCLUSO SIFÃO FLEXÍVEL EM PVC, VÁLVULA E ENGATE FLEXÍVEL 30 CM"
   },
@@ -1523,7 +2034,7 @@
    "origem": "sinapi",
    "etapa": "loucas",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "BANCADA DE MÁRMORE SINTÉTICO 120 X 60CM, COM CUBA INTEGRADA, INCLUSO SIFÃO TIPO FLEXÍVEL EM PVC, VÁLVULA EM PLÁSTICO CROMADO TIPO AMERICANA "
   },
@@ -1532,7 +2043,7 @@
    "origem": "sinapi",
    "etapa": "loucas",
    "regra": "casa",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "TANQUE DE MÁRMORE SINTÉTICO COM COLUNA, 22L OU EQUIVALENTE, INCLUSO SIFÃO FLEXÍVEL EM PVC, VÁLVULA PLÁSTICA E TORNEIRA DE METAL CROMADO PADR"
   },
@@ -1541,7 +2052,7 @@
    "origem": "sinapi",
    "etapa": "loucas",
    "regra": "banheiro",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "CHUVEIRO ELÉTRICO COMUM CORPO PLÁSTICO, TIPO DUCHA - FORNECIMENTO E INSTALAÇÃO. AF_02/2026"
   },
@@ -1550,7 +2061,7 @@
    "origem": "sinapi",
    "etapa": "loucas",
    "regra": "banheiro",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "KIT DE ACESSÓRIOS PARA BANHEIRO EM METAL CROMADO, 5 PEÇAS, INCLUSO FIXAÇÃO. AF_02/2026"
   },
@@ -1559,7 +2070,7 @@
    "origem": "sinapi",
    "etapa": "preliminares",
    "regra": "banheiro",
-   "qtd": 1.0,
+   "qtd": 1,
    "un": "un",
    "desc": "LIMPEZA DE BACIA SANITÁRIA, BIDÊ OU MICTÓRIO EM LOUÇA, INCLUSIVE METAIS CORRESPONDENTES. AF_10/2025_PS"
   },
@@ -1577,9 +2088,31 @@
    "origem": "sinapi",
    "etapa": "preliminares",
    "regra": "m2",
-   "qtd": 0.299851,
+   "qtd": 0.299144,
    "un": "m²",
-   "desc": "LIMPEZA DE CONTRAPISO COM VASSOURA A SECO. AF_10/2025"
+   "desc": "LIMPEZA DE CONTRAPISO COM VASSOURA A SECO. AF_10/2025",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "tipo de serviço",
+    "tipo": "contrapiso (m²)",
+    "n": 7,
+    "mediana": 1.178426,
+    "q1": 0.879967,
+    "q3": 1.179819,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026",
+     "92454826000149-1-000014_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.299851,
+    "explica": "A soma deste tipo de serviço na receita era 1,1812 por m² de casa; nas 7 licitações o miolo vai de 0,88 a 1,1798. Passou para a mediana (1,1784)."
+   }
   },
   {
    "cod": "99826",
@@ -1595,9 +2128,29 @@
    "origem": "sinapi",
    "etapa": "preliminares",
    "regra": "m2",
-   "qtd": 0.218344,
+   "qtd": 0.09172,
    "un": "m²",
-   "desc": "LIMPEZA DE JANELA DE VIDRO COM CAIXILHO EM AÇO/ALUMÍNIO/PVC. AF_10/2025_PS"
+   "desc": "LIMPEZA DE JANELA DE VIDRO COM CAIXILHO EM AÇO/ALUMÍNIO/PVC. AF_10/2025_PS",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "composição",
+    "n": 6,
+    "mediana": 0.09172,
+    "q1": 0.074267,
+    "q3": 0.191051,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025",
+     "87613170000120-1-000058_2026"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.218344,
+    "explica": "A soma deste composição na receita era 0,2183 por m² de casa; nas 6 licitações o miolo vai de 0,0743 a 0,1911. Passou para a mediana (0,0917)."
+   }
   },
   {
    "cod": "99810",
@@ -1614,9 +2167,28 @@
    "origem": "sinapi",
    "etapa": "preliminares",
    "regra": "m2",
-   "qtd": 0.187152,
+   "qtd": 0.31192,
    "un": "m²",
-   "desc": "LIMPEZA DE PORTA DE MADEIRA. AF_10/2025_PS"
+   "desc": "LIMPEZA DE PORTA DE MADEIRA. AF_10/2025_PS",
+   "conferidoPor": {
+    "fonte": "obras reais PNCP",
+    "nivel": "composição",
+    "n": 5,
+    "mediana": 0.31192,
+    "q1": 0.256777,
+    "q3": 0.31192,
+    "obras": [
+     "04217786000154-1-000017_2026",
+     "07673114000141-1-000006_2026",
+     "18431155000148-1-000055_2026",
+     "46476131000140-1-000027_2026",
+     "46476131000140-1-000699_2025"
+    ],
+    "data": "2026-12-19",
+    "unidade": "soma por m² de casa",
+    "qtdAntes": 0.187152,
+    "explica": "A soma deste composição na receita era 0,1872 por m² de casa; nas 5 licitações o miolo vai de 0,2568 a 0,3119. Passou para a mediana (0,3119)."
+   }
   },
   {
    "cod": "99813",

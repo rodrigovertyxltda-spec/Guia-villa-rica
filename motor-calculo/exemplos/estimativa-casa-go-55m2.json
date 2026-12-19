@@ -4,26 +4,26 @@
  "uf": "GO",
  "mes": "2026-11",
  "referencia": {
-  "min": 12397232,
-  "provavel": 16092824,
-  "max": 27964855,
+  "min": 12719775,
+  "provavel": 15658111,
+  "max": 27555476,
   "avisos": []
  },
  "porM2": {
-  "min": 225404,
-  "provavel": 292597,
-  "max": 508452
+  "min": 231269,
+  "provavel": 284693,
+  "max": 501009
  },
  "mercado": {
-  "min": 10733914,
-  "provavel": 13212209,
-  "max": 14805398,
+  "min": 11038968,
+  "provavel": 13372027,
+  "max": 15407581,
   "n": 7,
-  "texto": "Em licitações reais de casas, o preço fechado com a construtora ficou entre 67% e 92% desta referência oficial (mediana 82%, 7 licitações): a prefeitura já orça um pouco abaixo dela e a construtora ainda dá desconto."
+  "texto": "Em licitações reais de casas, o preço fechado com a construtora ficou entre 71% e 98% desta referência oficial (mediana 85%, 7 licitações): a prefeitura já orça um pouco abaixo dela e a construtora ainda dá desconto."
  },
  "composicao": {
-  "direto": 12466640,
-  "administracaoLocal": 699379,
+  "direto": 12129880,
+  "administracaoLocal": 680486,
   "bdiPct": 22.23
  },
  "precisao": {
@@ -31,8 +31,13 @@
   "nivel": "baixa",
   "rotulo": "Estimativa inicial",
   "faixaPct": {
-   "abaixo": 23,
-   "acima": 74
+   "abaixo": 19,
+   "acima": 76
+  },
+  "partes": {
+   "perguntas": 25,
+   "faixa": 71,
+   "poucasObras": 100
   },
   "proxima": {
    "id": "forro",
@@ -53,22 +58,22 @@
     "impacto": 1450801
    },
    {
-    "id": "andares",
-    "texto": "Térrea ou sobrado?",
-    "supostoComo": "Térrea",
-    "impacto": 950727
-   },
-   {
     "id": "padrao",
     "texto": "Qual o padrão de acabamento?",
     "supostoComo": "Popular",
-    "impacto": 917857
+    "impacto": 932083
    },
    {
     "id": "esgoto",
     "texto": "Tem rede de esgoto na rua?",
     "supostoComo": "Sim, rede pública",
     "impacto": 869924
+   },
+   {
+    "id": "andares",
+    "texto": "Térrea ou sobrado?",
+    "supostoComo": "Térrea",
+    "impacto": 743634
    },
    {
     "id": "banheiros",
@@ -84,73 +89,73 @@
    "id": "cobertura",
    "nome": "Telhado",
    "valor": 2694417,
-   "pct": 16.7
-  },
-  {
-   "id": "fundacao",
-   "nome": "Fundação",
-   "valor": 1634008,
-   "pct": 10.2
-  },
-  {
-   "id": "estrutura",
-   "nome": "Estrutura",
-   "valor": 1551464,
-   "pct": 9.6
+   "pct": 17.2
   },
   {
    "id": "esquadrias",
    "nome": "Portas e janelas",
    "valor": 1433670,
-   "pct": 8.9
+   "pct": 9.2
+  },
+  {
+   "id": "fundacao",
+   "nome": "Fundação",
+   "valor": 1407395,
+   "pct": 9
   },
   {
    "id": "revestimento",
    "nome": "Reboco e revestimento",
-   "valor": 1369737,
-   "pct": 8.5
+   "valor": 1361889,
+   "pct": 8.7
+  },
+  {
+   "id": "estrutura",
+   "nome": "Estrutura",
+   "valor": 1355372,
+   "pct": 8.7
   },
   {
    "id": "alvenaria",
    "nome": "Paredes",
    "valor": 1342784,
-   "pct": 8.3
+   "pct": 8.6
   },
   {
    "id": "piso",
    "nome": "Piso",
-   "valor": 1204841,
-   "pct": 7.5
+   "valor": 1217085,
+   "pct": 7.8
   },
   {
    "id": "hidraulica",
    "nome": "Água e esgoto",
    "valor": 1158629,
-   "pct": 7.2
+   "pct": 7.4
   },
   {
    "id": "eletrica",
    "nome": "Elétrica",
    "valor": 1081540,
-   "pct": 6.7
+   "pct": 6.9
   },
   {
    "id": "administracao",
    "nome": "Administração da obra",
-   "valor": 854850,
+   "valor": 831758,
    "pct": 5.3
   },
   {
    "id": "pintura",
    "nome": "Pintura",
-   "valor": 475292,
-   "pct": 3
+   "valor": 485308,
+   "pct": 3.1
   },
   {
    "id": "impermeabilizacao",
    "nome": "Impermeabilização",
    "valor": 407524,
-   "pct": 2.5
+   "pct": 2.6
   },
   {
    "id": "loucas",
@@ -173,7 +178,7 @@
   {
    "id": "preliminares",
    "nome": "Serviços iniciais e limpeza",
-   "valor": 139695,
+   "valor": 136367,
    "pct": 0.9
   }
  ],
@@ -243,9 +248,9 @@
    "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA SAPATA, EM CHAPA DE MADEIRA COMPENSADA RESINADA, E=17 MM, 4 UTILIZAÇÕES. AF_01/2024",
    "un": "m²",
    "etapa": "fundacao",
-   "qtd": 14.868,
+   "qtd": 9.581,
    "unitario": 20117,
-   "valor": 299103,
+   "valor": 192743,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -323,9 +328,9 @@
    "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA VIGA BALDRAME, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/2024",
    "un": "m²",
    "etapa": "fundacao",
-   "qtd": 29.185,
+   "qtd": 18.807,
    "unitario": 7616,
-   "valor": 222272,
+   "valor": 143234,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -383,9 +388,9 @@
    "desc": "CHAPISCO APLICADO EM ALVENARIAS E ESTRUTURAS DE CONCRETO INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO MANUAL. AF_10/202",
    "un": "m²",
    "etapa": "revestimento",
-   "qtd": 34.669,
+   "qtd": 33.611,
    "unitario": 598,
-   "valor": 20732,
+   "valor": 20100,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -413,9 +418,9 @@
    "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA COMPENSADA RESINADA,",
    "un": "m²",
    "etapa": "estrutura",
-   "qtd": 14.695,
+   "qtd": 9.469,
    "unitario": 7546,
-   "valor": 110885,
+   "valor": 71455,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -423,9 +428,9 @@
    "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO COM GARFO DE MADEIRA, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA RESINADA, 8 UTILIZAÇÕES. ",
    "un": "m²",
    "etapa": "estrutura",
-   "qtd": 20.975,
+   "qtd": 13.516,
    "unitario": 13507,
-   "valor": 283306,
+   "valor": 182563,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -433,9 +438,9 @@
    "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO COM GARFO DE MADEIRA, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA RESINADA, 8 UTILIZAÇÕES. ",
    "un": "m²",
    "etapa": "estrutura",
-   "qtd": 4.217,
+   "qtd": 2.718,
    "unitario": 13507,
-   "valor": 56964,
+   "valor": 36708,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -675,9 +680,9 @@
    "desc": "CHAPISCO APLICADO EM ALVENARIAS E ESTRUTURAS DE CONCRETO INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO EM BETONEIRA 400L",
    "un": "m²",
    "etapa": "revestimento",
-   "qtd": 139.471,
+   "qtd": 135.218,
    "unitario": 534,
-   "valor": 74477,
+   "valor": 72206,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -685,9 +690,9 @@
    "desc": "CHAPISCO APLICADO NO TETO OU EM ALVENARIA E ESTRUTURA, COM ROLO PARA TEXTURA ACRÍLICA. ARGAMASSA TRAÇO 1:4 E EMULSÃO POLIMÉRICA (ADESIVO) CO",
    "un": "m²",
    "etapa": "revestimento",
-   "qtd": 4.534,
+   "qtd": 4.396,
    "unitario": 565,
-   "valor": 2562,
+   "valor": 2484,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -695,9 +700,9 @@
    "desc": "EMBOÇO, EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO, APLICADO MANUALMENTE EM PAREDES INTERNAS, PARA AMBIENTES COM ÁREA MENOR QUE 5M², E = 10M",
    "un": "m²",
    "etapa": "revestimento",
-   "qtd": 24.477,
+   "qtd": 23.987,
    "unitario": 3574,
-   "valor": 87482,
+   "valor": 85730,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -755,9 +760,9 @@
    "desc": "CHAPISCO APLICADO EM ALVENARIA (COM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM P",
    "un": "m²",
    "etapa": "revestimento",
-   "qtd": 30.992,
+   "qtd": 30.047,
    "unitario": 959,
-   "valor": 29722,
+   "valor": 28815,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -765,9 +770,9 @@
    "desc": "CHAPISCO APLICADO EM ALVENARIA (SEM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM P",
    "un": "m²",
    "etapa": "revestimento",
-   "qtd": 31.095,
+   "qtd": 30.146,
    "unitario": 823,
-   "valor": 25591,
+   "valor": 24810,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -825,9 +830,9 @@
    "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM TETO, DUAS DEMÃOS. AF_04/2023",
    "un": "m²",
    "etapa": "pintura",
-   "qtd": 4.534,
+   "qtd": 4.676,
    "unitario": 1545,
-   "valor": 7005,
+   "valor": 7224,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -835,9 +840,9 @@
    "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023",
    "un": "m²",
    "etapa": "pintura",
-   "qtd": 114.994,
+   "qtd": 118.596,
    "unitario": 1272,
-   "valor": 146272,
+   "valor": 150854,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -855,9 +860,9 @@
    "desc": "PINTURA LÁTEX ACRÍLICA STANDARD, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023",
    "un": "m²",
    "etapa": "pintura",
-   "qtd": 62.087,
+   "qtd": 64.032,
    "unitario": 1272,
-   "valor": 78975,
+   "valor": 81448,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -885,9 +890,9 @@
    "desc": "PINTURA TINTA DE ACABAMENTO (PIGMENTADA) ESMALTE SINTÉTICO ACETINADO EM MADEIRA, 2 DEMÃOS. AF_01/2021",
    "un": "m²",
    "etapa": "pintura",
-   "qtd": 15.277,
+   "qtd": 15.755,
    "unitario": 1920,
-   "valor": 29331,
+   "valor": 30250,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -935,9 +940,9 @@
    "desc": "CONTRAPISO EM ARGAMASSA TRAÇO 1:4 (CIMENTO E AREIA), PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS MOLHADAS SOBRE LAJE, ADERIDO, A",
    "un": "m²",
    "etapa": "piso",
-   "qtd": 15.45,
+   "qtd": 15.414,
    "unitario": 6252,
-   "valor": 96595,
+   "valor": 96367,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -945,9 +950,9 @@
    "desc": "CONTRAPISO EM ARGAMASSA TRAÇO 1:4 (CIMENTO E AREIA), PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS SECAS SOBRE LAJE, ADERIDO, ACAB",
    "un": "m²",
    "etapa": "piso",
-   "qtd": 33.025,
+   "qtd": 32.947,
    "unitario": 4822,
-   "valor": 159244,
+   "valor": 158869,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -975,9 +980,9 @@
    "desc": "REVESTIMENTO CERÂMICO PARA PISO COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35 CM APLICADA EM AMBIENTES DE ÁREA MENOR QUE 5 M2. AF_02/2023_PE",
    "un": "m²",
    "etapa": "piso",
-   "qtd": 11.805,
+   "qtd": 13.255,
    "unitario": 6566,
-   "valor": 77510,
+   "valor": 87031,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -1015,9 +1020,9 @@
    "desc": "RODAPÉ CERÂMICO DE 7CM DE ALTURA COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35CM. AF_02/2023",
    "un": "m",
    "etapa": "piso",
-   "qtd": 38.038,
+   "qtd": 39.519,
    "unitario": 742,
-   "valor": 28225,
+   "valor": 29323,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -1897,9 +1902,9 @@
    "desc": "LIMPEZA DE CONTRAPISO COM VASSOURA A SECO. AF_10/2025",
    "un": "m²",
    "etapa": "preliminares",
-   "qtd": 16.492,
+   "qtd": 16.453,
    "unitario": 67,
-   "valor": 1105,
+   "valor": 1102,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -1917,9 +1922,9 @@
    "desc": "LIMPEZA DE JANELA DE VIDRO COM CAIXILHO EM AÇO/ALUMÍNIO/PVC. AF_10/2025_PS",
    "un": "m²",
    "etapa": "preliminares",
-   "qtd": 12.009,
+   "qtd": 5.045,
    "unitario": 498,
-   "valor": 5980,
+   "valor": 2512,
    "fonte": "SINAPI 2026-11 GO"
   },
   {
@@ -1938,9 +1943,9 @@
    "desc": "LIMPEZA DE PORTA DE MADEIRA. AF_10/2025_PS",
    "un": "m²",
    "etapa": "preliminares",
-   "qtd": 10.293,
+   "qtd": 17.156,
    "unitario": 109,
-   "valor": 1122,
+   "valor": 1870,
    "fonte": "SINAPI 2026-11 GO"
   },
   {

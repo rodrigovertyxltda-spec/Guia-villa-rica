@@ -261,6 +261,44 @@ class Planilha(unittest.TestCase):
         self.assertEqual(n('1.234', False), 1234.0)
         self.assertEqual(n('1.234', True), 1.234)
 
+    def test_os_dois_leitores_leem_igual_a_mesma_lista(self):
+        # item 9 das correções: "1.234.567" (dois pontos de milhar) ficava sem leitura na esteira
+        self.assertEqual(planilha.numero('1.234.567', False), 1234567.0)
+        self.assertEqual(planilha.numero('1.234.567', True), 1234567.0)
+        self.assertEqual(planilha.numero('-1.234.567', False), -1234567.0)
+        sys.path.insert(0, os.path.join(AQUI, '..', 'ferramentas'))
+        import leitor_planilha
+        lista = ler_json(os.path.join(AQUI, 'numeros-br.json'))
+        self.assertGreaterEqual(len(lista['casos']), 12)
+        for texto_, valor in lista['casos']:
+            self.assertEqual(planilha.numero(texto_, False), float(valor), texto_)
+            self.assertEqual(leitor_planilha.n(texto_), float(valor), texto_)
+            # o padrão do leitor antigo acha o número inteiro dentro de uma linha
+            self.assertEqual(re.match(leitor_planilha.NUM, texto_).group(1), texto_, texto_)
+        for texto_ in lista['naoSaoNumero']:
+            self.assertIsNone(planilha.numero(texto_, False), texto_)
+
+    def test_descricao_que_e_so_palavra_de_unidade_nao_vira_unidade(self):
+        # item h da 2ª correção: "CAIXA", "PONTO" e "CONJUNTO" são unidade e também nome de serviço
+        for palavra in ('CAIXA', 'PONTO', 'CONJUNTO'):
+            r = planilha.ler_linha(f'1.1    SINAPI    87471    {palavra}    UN    10,00    5,00    50,00', False)
+            self.assertEqual((r['un'], r['desc'], r['qtd'], r['conferida']), ('UN', palavra, 10.0, True), palavra)
+        # com descrição de verdade nada muda
+        r = planilha.ler_linha('1.3    SINAPI    87471    ALVENARIA DE BLOCO    M2    10,00    5,00    50,00', False)
+        self.assertEqual((r['un'], r['desc']), ('M2', 'ALVENARIA DE BLOCO'))
+
+    def test_linha_negativa_de_desconto_sai_da_soma_e_fica_anotada(self):
+        # item h da 2ª correção: o desconto ficava fora da soma sem nenhuma anotação
+        txt = '\n'.join(f'1.{i}    SINAPI    8747{i % 10}    SERVICO NUMERO {i}    M2    10,00    {i + 5},00    {10 * (i + 5)},00' for i in range(1, 31))
+        soma = sum(10 * (i + 5) for i in range(1, 31))
+        _, sem = planilha.ler(txt)
+        self.assertEqual(sem['totalConferido'], soma)
+        self.assertNotIn('descontos', sem)
+        _, com = planilha.ler(txt + '\n2.1    DESCONTO CONCEDIDO    VB    1,00    -500,00    -500,00')
+        self.assertEqual(com['totalConferido'], soma - 500)
+        self.assertEqual((com['descontos']['linhas'], com['descontos']['total']), (1, -500.0))
+        self.assertIn('desconto', com['descontos']['explica'].lower())
+
     def test_linha_xlsx_com_quantidade_em_notacao_do_excel(self):
         r = planilha.ler_linha('1.1 | SINAPI | 87471 | SERVICO | M2 | 5.0000000000000001E-3 | 1000 | 5', True)
         self.assertEqual((r['qtd'], r['pu'], r['total'], r['conferida']), (0.005, 1000.0, 5.0, True))
@@ -411,6 +449,19 @@ class Analise(unittest.TestCase):
         comp = {'valorEstimado': 1000.0, 'uf': 'AC', 'publicadoEm': '2025-06-01'}
         r = analise.registro_obra('x', comp, {'totalComBdi': 1000.0, 'mesBase': '2025-03'}, [], 10, 'm²', self.SERIE, 'casa', 'link')
         self.assertIn('IBGE', r['fora'])
+
+    def test_motivo_do_ibge_diz_o_mes_que_falta_de_verdade(self):
+        # item h da 2ª correção: o motivo apontava sempre o mês da obra, mesmo quando faltava o mês do motor
+        comp = {'valorEstimado': 1000.0, 'uf': 'GO', 'publicadoEm': '2025-06-01'}
+        tem_o_da_obra = {'GO': {'2025-03': 1500.0}}
+        r = analise.registro_obra('x', comp, {'totalComBdi': 1000.0, 'mesBase': '2025-03'}, [], 10, 'm²', tem_o_da_obra, 'casa', 'link')
+        self.assertIn(f'em {analise.MES_MOTOR}', r['fora'])
+        self.assertIn('mês do motor: atualize dados/ibge-custo-m2.json', r['fora'])
+        self.assertNotIn('em 2025-03', r['fora'])
+        tem_o_do_motor = {'GO': {analise.MES_MOTOR: 2000.0}}
+        r = analise.registro_obra('x', comp, {'totalComBdi': 1000.0, 'mesBase': '2025-03'}, [], 10, 'm²', tem_o_do_motor, 'casa', 'link')
+        self.assertIn('em 2025-03', r['fora'])
+        self.assertNotIn('atualize dados/ibge-custo-m2.json', r['fora'])
 
     def test_mes_do_motor_vem_da_tabela_sinapi_em_dados(self):
         with tempfile.TemporaryDirectory() as d:

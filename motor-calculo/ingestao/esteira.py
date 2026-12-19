@@ -123,6 +123,7 @@ def obra(id_, opcao, base, medida=None, como=None, baixar=True):
     reg['planilha']['arquivo'] = os.path.relpath(arq, pasta) if arq else None
     reg['etapas'] = fragmentar.por_etapa(linhas)
     reg['servicos'] = fragmentar.por_medida(linhas, medida) if medida else None
+    reg['quantidades'] = fragmentar.por_classe(linhas, medida) if medida else None
     gravar_json(os.path.join(pasta, 'obra.json'), reg, indent=1)
     return reg
 
@@ -145,8 +146,21 @@ def juntar(opcao, base, saida):
     serv = {}
     for o in dentro:
         for k, v in (o.get('servicos') or {}).items():
-            s = serv.setdefault(k, {'un': v['un'], 'desc': v['desc'], 'etapa': v['etapa'], 'valores': []})
+            s = serv.setdefault(k, {'un': v['un'], 'desc': v['desc'], 'etapa': v['etapa'], 'valores': [], 'porObra': {}})
             s['valores'].append(v['porMedida'])
+            s['porObra'][o['id']] = v['porMedida']
+    # quantidade de cada TIPO de serviço por medida (m² de alvenaria por m² de casa, kg de aço por m²...), obra por obra
+    nomes = {c['id']: c for c in ler_json(os.path.join(AQUI, '..', 'dados', 'classes-quantidade.json'))['classes']}
+    quant = {}
+    for o in dentro:
+        for k, v in (o.get('quantidades') or {}).items():
+            quant.setdefault(k, {})[o['id']] = v['porMedida']
+
+    def resumo_quantidade(k, por_obra):
+        vals = sorted(por_obra.values())
+        q1, med, q3 = analise.quartis(vals)
+        return {'nome': nomes[k]['nome'], 'un': nomes[k]['un'], 'mediana': round(med, 6), 'q1': round(q1, 6), 'q3': round(q3, 6),
+                'min': vals[0], 'max': vals[-1], 'nObras': len(vals), 'porObra': dict(sorted(por_obra.items()))}
     # homologado ÷ estimado: os dois valores vêm do PNCP e não dependem da leitura da planilha. Por isso entram
     # todas as obras da opção que têm os dois valores, mesmo as que saíram da conta do valor por medida.
     com_homol = [o for o in obras if o.get('razaoHomologado')]
@@ -157,14 +171,18 @@ def juntar(opcao, base, saida):
         'porMedidaAtualizado': est,
         'etapas': {e: {'mediana': round(statistics.median(v), 4), 'n': len(v)} for e, v in sorted(etapas.items(), key=lambda x: -statistics.median(x[1]))},
         'servicos': {k: {'un': s['un'], 'desc': s['desc'], 'etapa': s['etapa'], 'medianaPorMedida': round(statistics.median(s['valores']), 6),
-                         'min': round(min(s['valores']), 6), 'max': round(max(s['valores']), 6), 'nObras': len(s['valores'])}
+                         'min': round(min(s['valores']), 6), 'max': round(max(s['valores']), 6), 'nObras': len(s['valores']),
+                         # a quantidade de cada obra (id da licitação): é com ela que ferramentas/engenheiro-automatico.mjs
+                         # calcula os quartis e confere a quantidade da receita
+                         'porObra': dict(sorted(s['porObra'].items()))}
                      for k, s in sorted(serv.items()) if len(s['valores']) >= max(2, len(dentro) // 3)},
+        'quantidades': {k: resumo_quantidade(k, v) for k, v in sorted(quant.items())},
         'homologadoSobreEstimado': {**analise.robusta([o['razaoHomologado'] for o in com_homol], [o['id'] for o in com_homol], 'razão'),
                                     'explica': 'Valor homologado ÷ valor estimado, os dois do PNCP. Entram todas as obras da opção que têm '
                                                'os dois valores, inclusive as que saíram da conta do valor por medida (essa razão não depende '
                                                'da leitura da planilha). Quem sai aqui aparece em "fora" pelo id da licitação.'} if com_homol else None,
         # cada obra sem a lista de serviços (fica no obra.json da pasta dela); o banco guarda a mediana acima
-        'obras': [{**{k: v for k, v in o.items() if k != 'servicos'}, 'nServicos': len(o.get('servicos') or {})} for o in obras],
+        'obras': [{**{k: v for k, v in o.items() if k not in ('servicos', 'quantidades')}, 'nServicos': len(o.get('servicos') or {})} for o in obras],
     }
     gravar_json(saida, out, indent=1)
     return out

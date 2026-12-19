@@ -1,0 +1,27 @@
+{
+ "explica": "Tipos de serviço usados para comparar quantidades por unidade (por m² de casa, por metro de muro...) entre a receita do motor e as obras reais. Cada tipo junta as composições pela unidade e por palavras da descrição oficial. A mesma lista é usada pela esteira (ingestao/fragmentar.py, que classifica as linhas das planilhas das licitações) e pela ferramenta ferramentas/engenheiro-automatico.mjs (que classifica as linhas da receita). As palavras são comparadas com a descrição em maiúsculas. A primeira classe que serve fica.",
+ "classes": [
+  {"id": "concreto", "nome": "concreto (m³)", "un": "M3", "tem": "CONCRETAGEM|LANÇAMENTO.*CONCRETO|CONCRETO (USINADO|BOMBE|ARMADO)", "naoTem": "LASTRO|MAGRO|CONTRAPISO|DEMOLI|ESCAVA|BLOCOS? DE CONCRETO|TRAÇO"},
+  {"id": "aco", "nome": "aço de armação (kg)", "un": "KG", "tem": "ARMAÇÃO|ARMACAO|ARMADURA|AÇO CA|ACO CA|TELA DE AÇO|TELA SOLDADA", "naoTem": "ESTRUTURA METÁLICA|TESOURA"},
+  {"id": "forma", "nome": "fôrma (m²)", "un": "M2", "tem": "FÔRMA|FORMA DE|FORMAS", "naoTem": ""},
+  {"id": "laje", "nome": "laje (m²)", "un": "M2", "tem": "LAJE (PRÉ|PRE-|MACIÇA|TRELIÇADA|NERVURADA)", "naoTem": "SOBRE SOLO|FÔRMA|FORRO|IMPERMEAB|PINTURA|CHAPISCO|EMBOÇO|MASSA|ARMAÇÃO|CONCRETAGEM"},
+  {"id": "alvenaria", "nome": "alvenaria (m² de parede)", "un": "M2", "tem": "ALVENARIA", "naoTem": "DEMOLI|RASGO|PINTURA|CHAPISCO|EMBOÇO|MASSA ÚNICA|LIMPEZA"},
+  {"id": "forro", "nome": "forro (m²)", "un": "M2", "tem": "FORRO", "naoTem": "PINTURA|REMOÇÃO|DEMOLI|ACABAMENTO|RODAFORRO|LIMPEZA"},
+  {"id": "telha", "nome": "telha (m² de telhado)", "un": "M2", "tem": "TELHAMENTO|TELHA", "naoTem": "TRAMA|REMOÇÃO|DEMOLI|RETIRADA|LIMPEZA|FABRICAÇÃO E INSTALAÇÃO DE ESTRUTURA|IMUNIZANTE|PINTURA|TAPUME|BARRAC|ABRIGO|PONTALETE|CONTRAVENTAMENTO"},
+  {"id": "tramaTelhado", "nome": "madeiramento do telhado (m²)", "un": "M2", "tem": "TRAMA DE (MADEIRA|AÇO)", "naoTem": "REMOÇÃO|DEMOLI"},
+  {"id": "chapisco", "nome": "chapisco (m²)", "un": "M2", "tem": "CHAPISCO", "naoTem": ""},
+  {"id": "reboco", "nome": "reboco, emboço ou massa única (m²)", "un": "M2", "tem": "EMBOÇO|EMBOCO|MASSA ÚNICA|MASSA UNICA|REBOCO", "naoTem": "DEMOLI|REMOÇÃO"},
+  {"id": "azulejo", "nome": "azulejo de parede (m²)", "un": "M2", "tem": "REVESTIMENTO CERÂMICO PARA PAREDE|AZULEJO", "naoTem": "DEMOLI|REMOÇÃO"},
+  {"id": "contrapiso", "nome": "contrapiso (m²)", "un": "M2", "tem": "CONTRAPISO", "naoTem": "DEMOLI|REMOÇÃO"},
+  {"id": "piso", "nome": "piso de acabamento (m²)", "un": "M2", "tem": "REVESTIMENTO CERÂMICO PARA PISO|PORCELANATO|PISO CERÂMICO|PISO VINÍLICO|PISO EM GRANILITE", "naoTem": "DEMOLI|REMOÇÃO|RODAPÉ|TÁTIL|LIMPEZA"},
+  {"id": "pintura", "nome": "pintura (m²)", "un": "M2", "tem": "PINTURA|TEXTURA ACRÍLICA", "naoTem": "FUNDO|SELADOR|REMOÇÃO|DEMARCAÇÃO|LIMPEZA|IMUNIZANTE"},
+  {"id": "escavacao", "nome": "escavação (m³)", "un": "M3", "tem": "ESCAVAÇÃO|ESCAVACAO", "naoTem": ""},
+  {"id": "aterro", "nome": "aterro e reaterro (m³)", "un": "M3", "tem": "ATERRO", "naoTem": ""},
+  {"id": "pontosEletricos", "nome": "tomadas, interruptores e pontos de luz (un)", "un": "UN", "tem": "TOMADA|INTERRUPTOR|PONTO DE (LUZ|ILUMINAÇÃO|TOMADA)|LUMINÁRIA|PLAFON", "naoTem": "^CAIXA|^SUPORTE|^PLACA|QUADRO|^CABO|RASGO|^ELETRODUTO|DISJUNTOR"},
+  {"id": "caixasEsgoto", "nome": "caixas de esgoto: inspeção, gordura e passagem (un)", "un": "UN", "tem": "CAIXA HIDRÁULICA.*ENTERRADA|CAIXA ENTERRADA|CAIXA DE INSPEÇÃO|CAIXA DE GORDURA|CAIXA DE PASSAGEM", "naoTem": "ELÉTRICA|ELETRICA|TAMPA"},
+  {"id": "portas", "nome": "portas (un)", "un": "UN", "tem": "KIT DE PORTA|^PORTA ", "naoTem": "PORTA-|PORTA PAPEL|PORTA TOALHA|^LIMPEZA|^PINTURA"},
+  {"id": "tubos", "nome": "tubos de água e esgoto (m)", "un": "M", "tem": "TUBO", "naoTem": "ELETRODUTO|TUBO DE CONCRETO|EDUTOR|DRENO"},
+  {"id": "fios", "nome": "fios e cabos elétricos (m)", "un": "M", "tem": "CABO DE COBRE|CABO FLEX|FIO DE COBRE", "naoTem": "NU|ATERRAMENTO"},
+  {"id": "eletrodutos", "nome": "eletrodutos (m)", "un": "M", "tem": "ELETRODUTO", "naoTem": "RASGO|ABRAÇADEIRA"}
+ ]
+}

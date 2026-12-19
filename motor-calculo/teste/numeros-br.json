@@ -1,0 +1,9 @@
+{
+ "explica": "Lista única de textos de número no formato brasileiro e o valor que todo leitor do pacote tem de dar: a entrada do estimador (src/estimar.js, lerNumero), o leitor da esteira para texto de PDF (ingestao/planilha.py, numero) e o leitor antigo (ferramentas/leitor_planilha.py, n). Os testes de Node e de Python leem este mesmo arquivo.",
+ "casos": [
+  ["70", 70], ["70,5", 70.5], ["70.5", 70.5], ["0,5", 0.5], ["12", 12],
+  ["3.000", 3000], ["1.234", 1234], ["15.000", 15000], ["1.234.567", 1234567], ["12.345.678", 12345678],
+  ["1.234,5", 1234.5], ["1.234,56", 1234.56], ["1.234.567,89", 1234567.89], ["1.5", 1.5], ["1.2345", 1.2345]
+ ],
+ "naoSaoNumero": ["abc", "1e2", "0x10", "1,234.5", "1.23.4", "12,3,4", ""]
+}

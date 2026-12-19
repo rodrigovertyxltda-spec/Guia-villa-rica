@@ -32,6 +32,11 @@
   "altura_trelica_sobre_vao": {"valor": 0.1, "origem": "altura da treliça plana ~ 1/10 do vão", "conferir": true},
   "espacamento_porticos_padrao_m": {"valor": 6.0, "origem": "distância usual entre pórticos; as obras do PNCP usam 5 a 6 m", "conferir": true},
   "espacamento_porticos_faixa_m": {"valor": [2, 20], "origem": "menor e maior distância entre pórticos que o motor aceita na entrada. É só trava contra número digitado errado (as obras do PNCP usam 5 a 6 m; a faixa foi sugerida na conferência do motor e não vem de norma nem de obra medida). O engenheiro confirma ou troca.", "conferir": true},
+  "vao_min_por_modulo_m": {
+   "valor": 4,
+   "origem": "menor vão que o motor aceita quando a entrada pede a largura dividida em vãos (campo vaos). É a mesma medida mínima de largura que a ponte com o app aceita (4 m). Trava contra número digitado errado (1000 vãos em 20 m); não é limite de norma nem de obra medida. O engenheiro confirma ou troca.",
+   "conferir": true
+  },
   "vao_max_por_modulo_m": {"valor": 40, "origem": "acima disso o motor divide a treliça em mais vãos com pilar no meio (galpão geminado). Arco é sempre vão único: acima disso o arco sai da escolha automática e só é calculado se for pedido, com aviso.", "conferir": true},
   "junta_dilatacao_a_cada_m": {"valor": 100, "origem": "aviso de junta de dilatação em obra muito comprida", "conferir": true}
  },

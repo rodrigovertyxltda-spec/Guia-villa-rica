@@ -48,7 +48,7 @@ O documento geral do projeto continua sendo o `PASSAGEM-para-o-Luiz.md`, na raiz
 
 **Estado:** o motor ainda **não está ligado** ao app. Nenhuma tela do site chama o motor, e o link de teste não mostra os dois valores nem o termômetro. Hoje dá para testar o motor só pela linha de comando (seção 11). A tela das 14 abas é trabalho a fazer; a proposta está em `motor-calculo/docs/ESTIMATIVA.md`.
 
-**Testes:** `cd motor-calculo && npm test`. Hoje: 138 testes em Node e 75 em Python, todos passando.
+**Testes:** `cd motor-calculo && npm test`. Hoje: 151 testes em Node e 79 em Python, todos passando.
 
 ### 2.1 As abas
 
@@ -92,16 +92,18 @@ Cuidado no navegador: `src/estimar.js` roda como está. O Galpão depende de `sr
 
 ### 2.5 O que mudou na conferência de 19/12/2026
 
-O motor passou por uma conferência com 96 achados. Todos foram tratados (59 corrigidos, 36 corrigidos com pendência, 1 só documentado). Os principais:
+O motor passou por uma conferência com 96 achados. Todos foram tratados (58 corrigidos, 37 corrigidos com pendência, 1 só documentado; lista em `motor-calculo/docs/CORRECOES-2026-12-19.md`). Os principais:
 
 - **Valor mínimo negativo** (pintura, energia solar, reforma de prédio): corrigido.
 - **Termômetro** que caía ou marcava "afinada" com a faixa aberta: corrigido.
-- **Faixa da casa e do telhado** estava deslocada para cima: agora as obras reais caem dentro dela (casa com tudo respondido: -16% / +8%).
+- **Faixa da casa e do telhado** estava deslocada para cima: agora as obras reais caem dentro dela (casa com tudo respondido: -11% / +14%; as 9 obras reais da conferência ficam dentro).
 - **Faixa de mercado** em número nas 14 abas (antes eram 6).
 - **Degraus de preço** (terraplenagem em 3.000 m², casa em 48 e 60 m²): tirados.
 - **Receitas** corrigidas: sobrado com laje, forro de laje, fiação da reforma, terraplenagem "plano no meio", base da caixa d'água, ampliação de banheiro.
 - **Galpão em aço:** pilar mais forte (confere os dois sentidos e a carga do telhado), tirante no arco, fundação que segura o vento puxando para cima, avisos de vento sem promessa de segurança.
-- **Esteira** (leitura das licitações): 12 consertos de leitura de planilha e 75 testes.
+- **Esteira** (leitura das licitações): consertos de leitura de planilha (milhar "1.234.567", colunas de material e mão de obra, item 1.10, unidades, descontos) e 79 testes em Python.
+- **Engenheiro automático** (`npm run engenheiro`): confere cada quantidade das receitas e o aço do galpão contra as obras reais licitadas (projetos assinados por engenheiros). Com 5 obras ou mais, o que estiver fora do miolo das obras é corrigido para a mediana real e grava de onde veio (`conferidoPor`). Com menos de 5, não muda e avisa. Na casa: 167 composições conferidas, 9 corrigidas (ex.: fôrma 1,53 → 0,98 m²/m²); casa de 55 m² em GO passou de R$ 160.928 para R$ 156.581. Aço do galpão até 15 m de vão bate com as obras (motor 15,85 kg/m², mediana real 15,16). Relatório em `motor-calculo/docs/ENGENHEIRO-AUTOMATICO.md`.
+- **Poucas obras:** todo número tirado de menos de 5 licitações avisa na tela, e o termômetro não passa de 89%.
 
 ### 2.6 O que fica para o engenheiro
 
@@ -392,7 +394,7 @@ Hoje tudo roda **no aparelho**, em modo demonstração. Para funcionar entre apa
 
 **Teste do motor (na linha de comando; ele ainda não aparece no link):**
 
-1. `cd motor-calculo && npm test`: devem passar 138 testes em Node e 75 em Python.
+1. `cd motor-calculo && npm test`: devem passar 151 testes em Node e 79 em Python.
 2. Rodar uma estimativa de Casa nova, de dentro da pasta `motor-calculo/`:
 
 ```

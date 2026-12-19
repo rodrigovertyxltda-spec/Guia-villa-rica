@@ -42,6 +42,7 @@ RE_ITEM = re.compile(r'^\s*(\d{1,3}(?:\.\d{1,3}){0,6})\.?(?=\s|\||$)')
 RE_COD = re.compile(r'(?<![\w.,/])(\d{4,6}(?:[_-]ADP[\w-]*)?|[A-Z]{1,6}[-_ ]?\d{1,6}(?:[.-]\d{1,4})?)(?![\w,/])')
 RE_NUM_BR = re.compile(r'^-?\d{1,3}(?:\.\d{3})*,\d+$|^-?\d+,\d+$')
 RE_NUM = re.compile(r'^-?\d+(?:\.\d+)?$')
+RE_NUM_MILHARES = re.compile(r'^-?\d{1,3}(?:\.\d{3}){2,}$')  # vários grupos de milhar, sem vírgula: 1.234.567
 RE_NUM_EXP = re.compile(r'^-?\d+(?:\.\d+)?[eE][-+]?\d+$')  # como o Excel grava número muito pequeno ou muito grande
 MESES = {'jan': 1, 'fev': 2, 'mar': 3, 'abr': 4, 'mai': 5, 'jun': 6, 'jul': 7, 'ago': 8, 'set': 9, 'out': 10, 'nov': 11, 'dez': 12}
 
@@ -58,6 +59,8 @@ def numero(tok, xlsx):
         return float(t)
     if RE_NUM_BR.match(t):
         return float(t.replace('.', '').replace(',', '.'))
+    if RE_NUM_MILHARES.match(t):
+        return float(t.replace('.', ''))  # 1.234.567: dois ou mais pontos só pode ser milhar (PDF ou XLSX)
     if RE_NUM.match(t):
         if not xlsx and re.fullmatch(r'-?\d{1,3}(?:\.\d{3})+', t):
             return float(t.replace('.', ''))  # 1.234 no PDF = mil duzentos e trinta e quatro
@@ -190,6 +193,11 @@ def ler_linha(linha, xlsx, indice=None):
         u = UNIDADES.get(c.upper().replace('.', '').strip())
         if not u:
             continue
+        # descrição que é só uma palavra de unidade ("CAIXA", "PONTO", "CONJUNTO") seguida da unidade de verdade
+        # ("CAIXA | UN | 10,00"): a unidade é o campo colado na quantidade, este aqui é a descrição
+        if (k + 2 < len(cs) and UNIDADES.get(cs[k + 1].upper().replace('.', '').strip())
+                and numeros(cs[k + 2:k + 3], xlsx) and not numeros(cs[k + 1:k + 2], xlsx)):
+            continue
         nums = melhor_leitura(cs[k + 1:], xlsx)
         if len(nums) < 2:
             continue
@@ -216,6 +224,8 @@ def ler_linha(linha, xlsx, indice=None):
             if m:
                 cod = m.group(1)
         com_letra = [a for a in antes if re.search(r'[A-Za-zÀ-ú]{3}', a) and not RE_BASE.fullmatch(a.strip())]
+        if not com_letra:  # descrição de uma palavra só e curta ("PAR", "DIA")
+            com_letra = [a for a in antes if UNIDADES.get(a.upper().replace('.', '').strip()) and a != item]
         desc = max(com_letra, key=len) if com_letra else ''
         r = {'item': item, 'base': base, 'cod': cod, 'desc': desc[:200], 'un': u, 'qtd': q}
         if not (item or cod) or not (cod or desc):
@@ -238,6 +248,12 @@ def ler_linha(linha, xlsx, indice=None):
                 r.update(puAlto=trincas[-1][1], totalAlto=trincas[-1][2])
         else:
             r.update(pu=nums[1], total=None, conferida=False)
+            # linha negativa (desconto, glosa): quantidade × preço = total negativo. Não é serviço (não entra em
+            # etapa nem na conta do BDI), mas o total é descontado da soma e fica anotado (meta['descontos']).
+            neg = [nums[l] for j in range(1, len(nums)) for l in range(j + 1, len(nums))
+                   if nums[l] < 0 and abs(q * nums[j] - nums[l]) <= max(0.05, 0.01 * abs(nums[l]))]
+            if neg:
+                r['totalNegativo'] = min(neg)
         if indice and cod:
             base_cod = re.match(r'\d{4,6}', cod)
             c = indice.get(base_cod.group()) if base_cod else None
@@ -474,6 +490,13 @@ def ler(txt, indice=None, alvo=None):
     conf = [l for l in unicas if l['conferida']]
     meta.update(linhasLidas=len(unicas), linhasConferidas=len(conf),
                 totalConferido=round(sum(l['total'] for l in conf), 2))
+    negativas = [l for l in unicas if l.get('totalNegativo') is not None]
+    if negativas:
+        desconto = round(sum(l['totalNegativo'] for l in negativas), 2)
+        meta['descontos'] = {'linhas': len(negativas), 'total': desconto,
+                             'explica': 'linhas com total negativo (desconto). Já estão descontadas de totalConferido e de totalComBdi; não contam em linhasConferidas nem nas etapas.'}
+        meta['totalConferido'] = round(meta['totalConferido'] + desconto, 2)
+        meta['totalComBdi'] = round(meta['totalComBdi'] + desconto, 2)
     if meta.get('totalGeralDeclarado'):
         # segunda conferência, com o total escrito na própria planilha (a primeira é contra o valor do PNCP)
         meta['somaSobreTotalDeclarado'] = round(meta['totalComBdi'] / meta['totalGeralDeclarado'], 4)

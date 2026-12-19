@@ -60,17 +60,33 @@ export function avaliar(expr, vars) {
 
 const quadratura = (lista) => Math.sqrt(lista.reduce((a, x) => a + x * x, 0));
 const mediana = (l) => { const o = [...l].sort((a, b) => a - b); const m = o.length >> 1; return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
-const NIVEIS = [[90, 'alta', 'Estimativa afinada'], [60, 'media', 'Estimativa boa'], [0, 'baixa', 'Estimativa inicial']];
+export const NIVEIS = [[90, 'alta', 'Estimativa afinada'], [60, 'media', 'Estimativa boa'], [0, 'baixa', 'Estimativa inicial']];
 const proprio = (obj, k) => typeof k === 'string' && Object.hasOwn(obj, k);
 const ehObjeto = (x) => x != null && typeof x === 'object' && !Array.isArray(x);
 // número escrito do jeito brasileiro: 1,4 (nunca 1.4)
 const br = (n) => String(Math.round(n * 1000) / 1000).replace('.', ',');
 const licitacoes = (n) => (n === 1 ? '1 licitação real' : `${n} licitações reais`);
-// Só aceita número de verdade ou texto decimal ("70", "70,5", "70.5"). Lista, hexadecimal e "1e2" ficam de fora.
+const emReais = (centavos) => {
+  const [i, d] = (Math.round(centavos) / 100).toFixed(2).split('.');
+  return `R$ ${i.replace(/\B(?=(\d{3})+$)/g, '.')},${d}`;
+};
+// Texto de número do jeito brasileiro, igual ao leitor de planilhas (ingestao/planilha.py, numero):
+//   "70", "70,5", "70.5"                         -> decimal
+//   "3.000", "1.234", "15.000", "1.234.567"      -> ponto de milhar (grupos de 3 algarismos): 3000, 1234, 15000, 1234567
+//   "1.234,5"                                     -> milhar com ponto e decimal com vírgula: 1234,5
+// Devolve null quando o texto não é número. Lista, hexadecimal e "1e2" ficam de fora.
+export function lerNumero(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v !== 'string') return null;
+  const t = v.trim();
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) return Number(t.replace(/\./g, '').replace(',', '.'));
+  if (/^-?\d+([.,]\d+)?$/.test(t)) return Number(t.replace(',', '.'));
+  return null;
+}
 function numero(v, nome) {
-  if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (typeof v === 'string' && /^\s*-?\d+([.,]\d+)?\s*$/.test(v)) return Number(v.trim().replace(',', '.'));
-  throw new Error(`${nome} precisa ser número (exemplo: 70 ou 70,5)`);
+  const n = lerNumero(v);
+  if (n == null) throw new Error(`${nome} precisa ser número (exemplo: 70, 70,5 ou 1.200)`);
+  return n;
 }
 // Margem para baixo como fator (nunca chega a zero): cada margem a vira (1 - a) e as folgas se juntam
 // em quadratura no logaritmo. Com uma margem só, o fator é exatamente 1 - a.
@@ -79,6 +95,13 @@ const fatorAbaixo = (lista) => Math.exp(-quadratura(lista.map((a) => Math.log(1 
 export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura, reais = { itens: {} } }) {
   const UFS = sinapi.ufs;
   const comp = sinapi.composicoes;
+  // Regra do termômetro (dados/opcoes.json, termometro): tudo regra de apresentação, escrita no dado.
+  const TERM = opcoes.termometro;
+  const MIN_OBRAS = TERM.poucasObras.minimo;
+  const razaoDaFaixa = (f) => (1 + f.acima) / (1 - f.abaixo); // máximo ÷ mínimo de uma faixa -abaixo / +acima
+  const W_LARGA = razaoDaFaixa(TERM.faixaLarga);
+  const W_FINA = razaoDaFaixa(TERM.faixaFina);
+  const PCT_BOA = NIVEIS[1][0];
   const BDI = { prov: obras.bdi.mediana / 100, min: obras.bdi.min / 100, max: obras.bdi.max / 100, n: obras.bdi.n };
   const ADM = casa.administracaoLocal.percentual / 100;
   const opcaoPorId = new Map(opcoes.opcoes.map((o) => [o.id, o]));
@@ -117,6 +140,9 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     const p = preco(l.cod, uf);
     // fator medido em licitações reais (ex.: kg de estrutura de galpão), sempre com a explicação na linha
     const f = l.fatorMedido ? l.fatorMedido.fator : 1;
+    // linha no piso do lote do limite (descida do fator medido por tamanho): o valor da linha é exatamente o que ela
+    // teria no limite (mesmo preço arredondado x quantidade do limite), para o total não oscilar centavos
+    if (p.v != null && l.fatorMedido && l.fatorMedido.piso) return { unit: (Math.round(p.v * l.fatorMedido.piso.fator) * l.fatorMedido.piso.qtd) / l.qtd, faltou: p.faltou, planilha: false };
     return { unit: p.v == null ? p.v : Math.round(p.v * f), faltou: p.faltou, planilha: false };
   }
   function linhaNova(cod, qtd, etapa, extra = {}) {
@@ -170,7 +196,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
   }
 
   // ---------- montar a lista de serviços ----------
-  function montar(op, ent, escolha) {
+  function montar(op, ent, escolha, semFiltro = false) {
     // pavimentos vale 1 em toda opção que usa a pergunta de telhado da casa (ampliação, telhado)
     const ctx = { pavimentos: 1, ...(op.variaveis || {}), ...ent };
     const avisos = [];
@@ -203,17 +229,36 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
         if (x && (!r || x.totais.kg_aco_estrutura < r.totais.kg_aco_estrutura)) r = x;
       }
       if (!r) throw new Error('galpão: nenhum sistema (pórtico ou treliça) fecha com essas medidas');
+      // Regra de cautela para não haver degrau (opcoes.json, galpão, semDegrau): acima do maior vão livre o motor divide a
+      // largura em vãos com pilar no meio e a estrutura fica mais leve. O galpão um pouco mais largo não pode sair mais
+      // barato que o do maior vão livre: o aço e a sapata nunca ficam abaixo dos desse galpão.
+      let piso = null;
+      const sd = op.semDegrau;
+      if (sd && ctx.largura > sd.vaoLivreMax) {
+        for (const sistema of op.sistemas || ['portico', 'trelica']) {
+          const x = coberturaGuardada({ largura: sd.vaoLivreMax, comprimento: ctx.comprimento, alturaPilar: ctx.alturaPilar ?? 5, telha: t.id, sistema });
+          if (x && (!piso || x.totais.kg_aco_estrutura < piso.totais.kg_aco_estrutura)) piso = x;
+        }
+      }
       const kgTesoura = sinapi.acoKgPorTesoura['92620'];
       const med = op.medido || {};
       const fm = (k) => (med[k] ? { fatorMedido: { fator: med[k].fator, n: med[k].n, explica: med[k].explica } } : {});
-      linhas.push(linhaNova('92620', r.totais.kg_aco_estrutura / kgTesoura, 'estrutura', {
-        nota: `${r.totais.kg_aco_estrutura} kg de aço da estrutura, a preço de kg da tesoura de aço oficial (${kgTesoura} kg por tesoura)`
+      // Fator de segurança do kg, gravado pelo engenheiro automático (ferramentas/engenheiro-automatico.mjs) só quando o
+      // motor dá menos aço por m² que o 1º quartil dos galpões reais. Hoje é 1 (não precisou): ver opcoes.json, galpão, acoConferido.
+      const segAco = Math.max(1, (op.acoConferido || {}).fator || 1);
+      const kgDoPiso = piso && piso.totais.kg_aco_estrutura > r.totais.kg_aco_estrutura;
+      const kgAco = Math.round(Math.max(r.totais.kg_aco_estrutura, piso ? piso.totais.kg_aco_estrutura : 0) * segAco);
+      if (kgDoPiso) avisos.push(sd.aviso);
+      linhas.push(linhaNova('92620', kgAco / kgTesoura, 'estrutura', {
+        nota: `${kgAco} kg de aço da estrutura${segAco > 1 ? ` (conta do motor vezes ${br(segAco)}, para chegar ao peso dos galpões reais)` : ''}, a preço de kg da tesoura de aço oficial (${kgTesoura} kg por tesoura)`
           + (med.estrutura ? `, vezes ${br(med.estrutura.fator)} (medido em ${licitacoes(med.estrutura.n)} de galpão)` : ''),
-        kgAco: r.totais.kg_aco_estrutura, ...fm('estrutura') }));
+        kgAco, ...fm('estrutura') }));
       linhas.push(linhaNova(t.codTelha, r.totais.area_telha_m2, 'cobertura'));
       // Sapata só pela carga para baixo: é contra ela que o fator medido da fundação foi calculado.
       // (A fundação que também segura o vento, "com_arrancamento", é outra conta e não leva esse fator.)
-      const fv = r.fundacao.sapata_carga_vertical || r.fundacao;
+      const fvDaObra = r.fundacao.sapata_carga_vertical || r.fundacao;
+      const fvDoPiso = piso ? (piso.fundacao.sapata_carga_vertical || piso.fundacao) : null;
+      const fv = fvDoPiso && fvDoPiso.concreto_m3 > fvDaObra.concreto_m3 ? fvDoPiso : fvDaObra;
       const notaFund = med.fundacao ? { nota: `sapata vezes ${br(med.fundacao.fator)}: baldrame, fôrma, bloco e estaca medidos em ${licitacoes(med.fundacao.n)}` } : {};
       linhas.push(linhaNova('96556', fv.concreto_m3, 'fundacao', { ...fm('fundacao'), ...notaFund }));
       linhas.push(linhaNova('104918', fv.aco_ca50_kg, 'fundacao', { ...fm('fundacao'), ...notaFund }));
@@ -281,25 +326,68 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       }
     }
     // Fator medido que depende do tamanho (ex.: terraplenagem de lote pequeno sai mais caro por m³ nas licitações).
-    // Até o limite medido vale o fator inteiro. Acima dele o fator desce aos poucos (fator x limite ÷ medida, nunca
-    // abaixo de 1): o lote um pouco maior nunca sai mais barato que o lote do limite, e não existe degrau.
+    // Até o limite medido vale o fator inteiro. Acima dele, cada linha nunca fica abaixo do que ela seria no lote do
+    // limite (quantidade no limite x fator): o lote um pouco maior nunca sai mais barato que o do limite, e não existe
+    // degrau. Quando a quantidade da própria linha passa disso, o ajuste some (fator 1).
     for (const fx of op.fatoresMedidos || []) {
       const medida = ent[fx.entrada];
       if (medida == null) continue;
-      const f = medida <= fx.ate ? fx.fator : Math.max(1, (fx.fator * fx.ate) / medida);
-      if (!(f > 1)) continue;
       const cheio = medida <= fx.ate;
+      // as mesmas linhas, com a medida no limite (mesmas respostas): é o piso de cada linha na descida
+      const noLimite = cheio ? null : montar(op, { ...ent, [fx.entrada]: fx.ate }, escolha, true).linhas;
+      const geral = cheio ? fx.fator : Math.max(1, (fx.fator * fx.ate) / medida);
+      const fatorDa = (l, i) => {
+        if (cheio) return fx.fator;
+        const ref = noLimite && noLimite.length === linhas.length && noLimite[i].cod === l.cod ? noLimite[i] : null;
+        if (!ref) return geral; // linha que não existe no lote do limite: vale a regra geral (fator x limite ÷ medida)
+        return l.qtd > 1e-9 ? Math.max(1, (fx.fator * ref.qtd) / l.qtd) : 1;
+      };
       const un = (op.entradas.find((e) => e.id === fx.entrada) || {}).unidade || '';
-      linhas = linhas.map((l) => ((fx.exceto || []).includes(l.cod) ? l : { ...l, fatorMedido: {
-        // na descida o fator não é arredondado (o texto mostra 3 casas): senão o arredondamento faria o preço oscilar centavos
-        fator: cheio ? Math.round((l.fatorMedido ? l.fatorMedido.fator : 1) * f * 1000) / 1000 : (l.fatorMedido ? l.fatorMedido.fator : 1) * f, n: fx.n, explica: fx.explica,
-        ...(cheio ? {} : { transicao: `${fx.ate.toLocaleString('pt-BR')} ${un}`.trim() }) } }));
+      let mexeu = false;
+      linhas = linhas.map((l, i) => {
+        if ((fx.exceto || []).includes(l.cod)) return l;
+        const f = fatorDa(l, i);
+        if (!(f > 1)) return l;
+        mexeu = true;
+        return { ...l, fatorMedido: {
+          // na descida o fator não é arredondado (o texto mostra 3 casas): senão o arredondamento faria o preço oscilar centavos
+          fator: cheio ? Math.round((l.fatorMedido ? l.fatorMedido.fator : 1) * f * 1000) / 1000 : (l.fatorMedido ? l.fatorMedido.fator : 1) * f, n: fx.n, explica: fx.explica,
+          ...(cheio ? {} : { transicao: `${fx.ate.toLocaleString('pt-BR')} ${un}`.trim() }),
+          ...(!cheio && noLimite && noLimite.length === linhas.length && noLimite[i].cod === l.cod
+            ? { piso: { qtd: noLimite[i].qtd, fator: Math.round((l.fatorMedido ? l.fatorMedido.fator : 1) * fx.fator * 1000) / 1000 } } : {}) } };
+      });
+      if (!mexeu) continue;
       const aviso = cheio ? fx.aviso : fx.avisoTransicao;
       if (aviso) avisos.push(aviso);
       if (fx.incerteza) incMedido.push(fx.incerteza);
     }
+    if (semFiltro) return { linhas };
     linhas = linhas.filter((l) => l.qtd > 1e-9);
-    return { linhas, avisos, ctx, incMedido };
+    return { linhas, avisos, ctx, incMedido, poucas: poucasObrasDe(linhas) };
+  }
+
+  // Parte da conta tirada de poucas licitações (menos que o mínimo de dados/opcoes.json, termometro.poucasObras):
+  // fator medido (ex.: fossa de alvenaria × 0,55 de 3 licitações) ou preço medido (ex.: frete da máquina, 1 licitação).
+  // Cada uma vira um aviso na tela e segura o termômetro (nunca "afinada").
+  function poucasObrasDe(linhas) {
+    const achadas = new Map();
+    const quantas = (n) => (n === 1 ? 'foi tirado de 1 licitação só, pouca' : `foi tirado de ${n} licitações, poucas`);
+    for (const l of linhas) {
+      const f = l.fatorMedido;
+      if (f && f.n < MIN_OBRAS) {
+        const texto = `O ajuste × ${br(f.fator)} desta conta ${quantas(f.n)}: confira com quem vai fazer.`;
+        if (!achadas.has(texto)) achadas.set(texto, { n: f.n, texto });
+      }
+      if (l.cod.startsWith('R:')) {
+        const it = real(l.cod);
+        if (it.n < MIN_OBRAS) {
+          const nome = it.nomeCurto || it.desc.split(/[:(]/)[0].trim().toLowerCase();
+          const texto = `O preço de "${nome}" ${quantas(it.n)}: confira com quem vai fazer.`;
+          if (!achadas.has(texto)) achadas.set(texto, { n: it.n, texto });
+        }
+      }
+    }
+    return [...achadas.values()];
   }
 
   function direto(linhas, uf) {
@@ -318,8 +406,16 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       if (r == null || r === '') continue;
       const p = ps.find((x) => x.id === id);
       if (!p) throw new Error(`"${op.titulo}" não tem a pergunta "${id}"`);
-      if (!p.opcoes.some((x) => x.id === String(r))) throw new Error(p.foraDaLista || `resposta "${r}" não existe na pergunta ${p.id}`);
-      limpas[id] = String(r);
+      let dada = String(r);
+      if (p.foraDaLista && !p.opcoes.some((x) => x.id === dada)) {
+        // pergunta de tamanho (ex.: litros da caixa d'água): aceita "10.000"; acima do maior tamanho manda procurar
+        // engenheiro; dentro da faixa mas fora da lista (ou texto que não é número) diz os tamanhos aceitos
+        const n = lerNumero(r);
+        if (n != null && p.opcoes.some((x) => Number(x.id) === n)) dada = String(n);
+        else throw new Error(n != null && n > Math.max(...p.opcoes.map((x) => Number(x.id))) ? p.foraDaLista : (p.foraDaListaTamanhos || p.foraDaLista));
+      }
+      if (!p.opcoes.some((x) => x.id === dada)) throw new Error(`resposta "${r}" não existe na pergunta ${p.id}`);
+      limpas[id] = dada;
     }
     return limpas;
   }
@@ -409,7 +505,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
         total += v;
         if (!l.cod.startsWith('R:')) comBdi += v; // preço medido (R:) já veio com o BDI da obra: não tem folga de BDI
       }
-      r = { T: total * (op.administracaoLocal ? 1 + ADM : 1), parteBdi: total > 0 ? comBdi / total : 0, incMedido: m.incMedido };
+      r = { T: total * (op.administracaoLocal ? 1 + ADM : 1), parteBdi: total > 0 ? comBdi / total : 0, incMedido: m.incMedido, poucas: m.poucas.length > 0 };
       g.contas.set(chave, r);
     }
     return r;
@@ -459,16 +555,31 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     const ac = [c.acima];
     const fora = pesoForaDaFaixa(op, ent);
     if (fora) { ab.push(fora.peso * fora.f.abaixo); ac.push(fora.peso * fora.f.acima); }
-    return { abaixo: Math.max(0, 1 - med * (1 - Math.min(quadratura(ab), 0.99))), acima: Math.max(0, med * (1 + quadratura(ac)) - 1) };
+    // incluiBdi: a margem foi medida contra o valor da tela (BDI igual para todos), então a diferença de BDI entre
+    // as obras já está dentro dela (hoje: casa, dados/obras-reais-casas.json, conferencia)
+    return { abaixo: Math.max(0, 1 - med * (1 - Math.min(quadratura(ab), 0.99))), acima: Math.max(0, med * (1 + quadratura(ac)) - 1), incluiBdi: !!c.incluiBdi };
   }
   const entradaAtiva = (op, id, escolha) => { const e = op.entradas.find((x) => x.id === id); return !e || ativa(e, escolha); };
   const alertasDe = (op, ent, escolha) => (op.alertas || []).filter((a) => ent[a.entrada] > a.maiorQue && entradaAtiva(op, a.entrada, escolha));
+  // Regra das margens de um cenário (docs/ESTIMATIVA.md, "Como a faixa e o termômetro andam"):
+  //  1. margem da opção (medida nas obras reais ou regra de cautela);
+  //  2. se o cenário usa um bloco medido com margem própria (ex.: prédio coletivo), vale a MAIOR das duas, nunca
+  //     as duas juntas: a margem do bloco já é a distância inteira entre as obras reais e a conta;
+  //  3. folga do BDI (menor e maior BDI das licitações), só quando a margem da opção não foi medida contra a tela;
+  //  4. folgas extras (regra de cautela de uma resposta, alerta de medida).
+  // As parcelas diferentes se juntam em quadratura, não somadas.
   function margens(op, ent, escolha, conta, base) {
-    const ab = [base.abaixo, (conta.parteBdi * (BDI.prov - BDI.min)) / (1 + BDI.prov)];
-    const ac = [base.acima, (conta.parteBdi * (BDI.max - BDI.prov)) / (1 + BDI.prov)];
+    let bAb = base.abaixo;
+    let bAc = base.acima;
+    for (const i of conta.incMedido) { bAb = Math.max(bAb, i.abaixo); bAc = Math.max(bAc, i.acima); }
+    const ab = [bAb];
+    const ac = [bAc];
+    if (!base.incluiBdi) {
+      ab.push((conta.parteBdi * (BDI.prov - BDI.min)) / (1 + BDI.prov));
+      ac.push((conta.parteBdi * (BDI.max - BDI.prov)) / (1 + BDI.prov));
+    }
     // margem extra da opção que está na conta, respondida ou não (o padrão também entra)
     for (const k in escolha) { const x = escolha[k].incertezaExtra; if (x) { ab.push(x.abaixo); ac.push(x.acima); } }
-    for (const i of conta.incMedido) { ab.push(i.abaixo); ac.push(i.acima); }
     for (const a of alertasDe(op, ent, escolha)) if (a.incerteza) { ab.push(a.incerteza.abaixo); ac.push(a.incerteza.acima); }
     return { baixo: fatorAbaixo(ab), alto: 1 + quadratura(ac) };
   }
@@ -488,27 +599,42 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
     // o valor do meio: respostas dadas, o padrão no resto
     const supostas = [];
     const escolha = resolver(op, ent, respostas, uf, g, supostas);
-    const { linhas, avisos } = montar(op, ent, escolha);
+    const { linhas, avisos, poucas: poucasDoMeio } = montar(op, ent, escolha);
     const T = contaDoCenario(op, ent, uf, escolha, g).T;
     const prov = T * k;
 
     // a faixa: do cenário mais barato ao mais caro entre tudo o que as perguntas sem resposta ainda deixam acontecer,
     // cada um com a sua margem. Cada resposta tira cenários, então o mínimo só sobe e o máximo só desce.
     const base = margemDaOpcao(op, ent);
+    // Pergunta obrigatória ainda aberta (ex.: "casa ou prédio coletivo?", "o que vai reformar?"): a faixa mostrada vale
+    // para o que a conta supõe (a resposta padrão ou, quando a pergunta não tem padrão, a opção do meio), e isso é dito
+    // na tela. Os cenários das outras respostas ficam na faixa "se a resposta for outra" (referencia.seMudar). Assim a
+    // primeira faixa não junta, por exemplo, banheiro de casa com banheiro de escola, nem pintura com reforma completa.
+    // As perguntas não obrigatórias continuam todas na faixa.
+    const supoe = perguntasDe(op).filter((p) => precisaResponder(p) && respostas[p.id] == null && escolha[p.id]);
+    const naFaixa = (c) => supoe.every((p) => !c[p.id] || c[p.id].id === escolha[p.id].id);
     const extremos = (resp) => {
-      let min = Infinity, max = -Infinity, tMin = Infinity, tMax = -Infinity;
+      let min = Infinity, max = -Infinity, tMin = Infinity, tMax = -Infinity, minTodos = Infinity, maxTodos = -Infinity, poucas = false;
       for (const c of cenarios(op, ent, resp)) {
         const conta = contaDoCenario(op, ent, uf, c, g);
         const m = margens(op, ent, c, conta, base);
-        min = Math.min(min, conta.T * k * m.baixo);
-        max = Math.max(max, conta.T * k * m.alto);
+        minTodos = Math.min(minTodos, conta.T * k * m.baixo);
+        maxTodos = Math.max(maxTodos, conta.T * k * m.alto);
+        if (naFaixa(c)) { min = Math.min(min, conta.T * k * m.baixo); max = Math.max(max, conta.T * k * m.alto); }
         tMin = Math.min(tMin, conta.T);
         tMax = Math.max(tMax, conta.T);
+        poucas ||= conta.poucas;
       }
-      return { min, max, largura: tMin > 0 ? Math.log(tMax / tMin) : Infinity };
+      return { min, max, minTodos, maxTodos, poucas, largura: tMin > 0 ? Math.log(tMax / tMin) : Infinity };
     };
     const agora = extremos(respostas);
     const referencia = { min: Math.max(1, centavos(agora.min)), provavel: centavos(prov), max: centavos(agora.max) };
+    // todos os cenários que ainda podem acontecer (igual à faixa quando não há pergunta obrigatória suposta)
+    const todos = { min: Math.max(1, centavos(agora.minTodos)), max: centavos(agora.maxTodos) };
+    const seMudar = todos.min < referencia.min || todos.max > referencia.max
+      ? { min: todos.min, max: todos.max, perguntas: supoe.map((p) => ({ id: p.id, texto: p.texto, supostoComo: escolha[p.id].texto })),
+        texto: `A faixa mostrada vale para: ${supoe.map((p) => `"${escolha[p.id].texto}"`).join(' e ')}. Se a sua resposta for outra, o valor pode ir de ${emReais(todos.min)} a ${emReais(todos.max)}.` }
+      : null;
 
     // perguntas que ainda faltam, com o quanto cada uma sozinha pode mexer no valor do meio
     const faltam = [];
@@ -537,21 +663,33 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       gRegua.larguraInicio = tMin > 0 ? Math.log(tMax / tMin) : Infinity;
     }
     const larguraInicio = gRegua.larguraInicio;
-    let pct = 100;
+    // Uma regra só para o número e para o rótulo (dados/opcoes.json, termometro). O termômetro é o MENOR de três:
+    //  (a) perguntas: 25% só com as medidas; o resto conforme as respostas fecham a faixa; 99% no máximo com pergunta
+    //      aberta e 59% com pergunta obrigatória aberta;
+    //  (b) largura real da faixa (máximo ÷ mínimo de todos os cenários ainda possíveis): 100% até a faixa fina,
+    //      caindo até 59% na faixa larga e continuando até 25%;
+    //  (c) poucas obras: se algum cenário ainda possível usa fator ou preço tirado de menos de 5 licitações, o teto é 89%.
+    // O rótulo sai só desse número. Como cada resposta só tira cenários, as três parcelas nunca andam para trás.
+    let pctPerguntas = 100;
     if (faltam.length) {
       const fechou = larguraInicio > 0 && Number.isFinite(larguraInicio) ? 1 - Math.min(1, agora.largura / larguraInicio) : 1;
-      pct = Math.min(99, 25 + Math.floor(75 * fechou));
-      if (obrigatorias.length) pct = Math.min(pct, 59);
+      pctPerguntas = Math.min(99, 25 + Math.floor(75 * fechou));
+      if (obrigatorias.length) pctPerguntas = Math.min(pctPerguntas, PCT_BOA - 1);
     }
-    // o rótulo não pode prometer mais que a faixa mostrada: faixa larga (limites em opcoes.termometro.faixaLarga)
-    // não ganha "boa" nem "afinada", mesmo com tudo respondido
+    const razaoFaixa = todos.max / todos.min;
+    const pctFaixa = razaoFaixa <= W_FINA ? 100
+      : Math.max(25, Math.floor(100 - (100 - (PCT_BOA - 1)) * (Math.log(razaoFaixa / W_FINA) / Math.log(W_LARGA / W_FINA))));
+    const pctPoucas = agora.poucas ? TERM.poucasObras.tetoPct : 100;
+    const pct = Math.min(pctPerguntas, pctFaixa, pctPoucas);
     const faixaFrac = { abaixo: (prov - referencia.min) / prov, acima: (referencia.max - prov) / prov };
-    const lim = opcoes.termometro.faixaLarga;
-    const larga = faixaFrac.abaixo > lim.abaixo || faixaFrac.acima > lim.acima;
-    const pelasRespostas = obrigatorias.length ? NIVEIS[NIVEIS.length - 1] : NIVEIS.find(([m]) => pct >= m);
-    // a faixa larga segurou o rótulo (sem ela seria "boa" ou "afinada"): a saída diz isso e explica
-    const faixaLarga = larga && pelasRespostas[1] !== 'baixa';
-    const [, nivel, rotulo] = faixaLarga ? [0, 'baixa', faltam.length ? 'Estimativa inicial' : lim.rotuloTudoRespondido] : pelasRespostas;
+    const lim = TERM.faixaLarga;
+    const achado = NIVEIS.find(([m]) => pct >= m);
+    const nivel = achado[1];
+    // sem pergunta para responder e ainda "inicial": o rótulo diz que a faixa é larga mesmo com tudo respondido
+    const rotulo = !faltam.length && nivel === 'baixa' ? lim.rotuloTudoRespondido : achado[2];
+    // a faixa (e não as perguntas) é o que segura o termômetro: a saída diz isso e explica
+    const faixaLarga = pctFaixa < pctPerguntas;
+    const seguraPoucas = pctPoucas < Math.min(pctPerguntas, pctFaixa);
 
     // avisos, conferência do engenheiro: valem para tudo o que está na conta, respondido ou padrão
     const revisar = new Set();
@@ -562,7 +700,10 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
         ? `Falta responder: "${f.texto}" Enquanto isso, o valor do meio é só uma ideia (conta feita como "${f.supostoComo}").`
         : `Falta responder: "${f.texto}" A conta supõe "${f.supostoComo}"; a resposta pode mudar muito o valor.`);
     }
+    if (seMudar) avisosFinais.push(seMudar.texto);
     avisosDoValor.push(...avisosFinais);
+    // parte da conta tirada de poucas licitações: aviso na tela, colado no valor
+    for (const x of poucasDoMeio) { avisosFinais.push(x.texto); avisosDoValor.push(x.texto); }
     for (const a of op.avisos || []) {
       if (typeof a === 'string') avisosFinais.push(a);
       else if (ativa(a, escolha)) avisosFinais.push(a.texto);
@@ -609,7 +750,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       usouPlanilha ||= v.planilha;
       const valor = l.qtd * v.unit;
       porEtapa[l.etapa] = (porEtapa[l.etapa] || 0) + valor;
-      return { cod: l.cod, desc: l.desc, un: l.un, etapa: l.etapa, qtd: Math.round(l.qtd * 1000) / 1000, unitario: v.unit, valor: centavos(valor),
+      return { cod: l.cod, desc: l.desc, un: l.un, etapa: l.etapa, qtd: Math.round(l.qtd * 1000) / 1000, unitario: Math.round(v.unit), valor: centavos(valor),
         fonte: fonteDaLinha(l, v, uf),
         ...(l.nota ? { nota: l.nota } : {}) };
     });
@@ -652,7 +793,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
 
     return {
       opcao: op.id, titulo: op.titulo, uf, mes: sinapi.mes,
-      referencia: { ...referencia, ...(obrigatorias.length ? { provavelSuposto: true } : {}), avisos: [...new Set(avisosDoValor)] },
+      referencia: { ...referencia, ...(obrigatorias.length ? { provavelSuposto: true } : {}), ...(seMudar ? { seMudar } : {}), avisos: [...new Set(avisosDoValor)] },
       ...(ent.area ? { porM2: { min: Math.max(1, centavos(referencia.min / ent.area)), provavel: centavos(prov / ent.area), max: centavos(referencia.max / ent.area) } } : {}),
       mercado,
       composicao,
@@ -660,6 +801,8 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
         pct, nivel, rotulo,
         faixaPct: { abaixo: Math.round(100 * faixaFrac.abaixo), acima: Math.round(100 * faixaFrac.acima) },
         ...(faixaLarga ? { faixaLarga: true, explicaFaixa: faltam.length ? lim.explicaComPergunta : lim.explica } : {}),
+        ...(agora.poucas ? { poucasObras: true, ...(seguraPoucas ? { explicaPoucasObras: TERM.poucasObras.explica } : {}) } : {}),
+        partes: { perguntas: pctPerguntas, faixa: pctFaixa, poucasObras: pctPoucas },
         proxima: faltam[0] ? { id: faltam[0].id, texto: faltam[0].texto } : null,
         obrigatorias: obrigatorias.map((f) => ({ id: f.id, texto: f.texto })),
         faltam: faltam.map((f) => ({ id: f.id, texto: f.texto, supostoComo: f.supostoComo, impacto: centavos(f.impacto * k), ...(f.obrigatoria ? { obrigatoria: true } : {}) })),

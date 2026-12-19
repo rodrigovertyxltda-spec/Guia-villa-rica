@@ -179,7 +179,8 @@ test('aco-3: a fundação confere o arrancamento do vento e devolve a sapata que
     const arranc = (1.5 * cg.succao_vento - (cg.telha + cg.estrutura)) * B * largura / 2 - pilar.kg_m * 6 * 9.81 / 1000;
     const pesoSapata = seg.lado_borda_m ** 2 * seg.altura_m * c.fundacao.peso_concreto_kN_m3.valor;
     assert.ok(arranc > 8, 'neste caso o vento puxa mais que a sapata mínima pesa');
-    assert.ok(pesoSapata >= arranc * 0.97, `${largura}x${comprimento}: sapata ${pesoSapata.toFixed(1)} kN x arrancamento ${arranc.toFixed(1)} kN`);
+    // item g da 2ª correção: o lado da sapata é arredondado para cima; o peso nunca fica abaixo da força (era até 1,6% abaixo)
+    assert.ok(pesoSapata >= arranc, `${largura}x${comprimento}: sapata ${pesoSapata.toFixed(2)} kN x arrancamento ${arranc.toFixed(2)} kN`);
     assert.ok(Math.abs(f.arrancamento_borda_kN - arranc) / arranc < 0.03);
     assert.equal(f.o_que_manda, 'arrancamento do vento');
     assert.ok(seg.concreto_m3 > 2 * f.sapata_carga_vertical.concreto_m3);
@@ -360,4 +361,29 @@ test('exemplos/ batem com o que o motor calcula hoje', async () => {
   }
   const arco = JSON.parse(readFileSync(new URL('../exemplos/galpao-30x100.json', import.meta.url), 'utf8'));
   assert.ok(arco.pecas.some((p) => p.grupo === 'tirante'), 'o exemplo em arco traz o tirante');
+});
+
+test('item g da 2ª correção: "vaos" tem teto, com erro em português, e a sapata do arrancamento nunca pesa menos que a força', () => {
+  // 1000 vãos em 20 m travava a conta; agora o motor diz quantos cabem
+  for (const vaos of [6, 1000, 1e9]) {
+    assert.throws(() => calcularCobertura({ largura: 20, comprimento: 40, vaos }), /vaos \(quantidade de vãos na largura\) é demais para esta largura: em 20 m cabem no máximo 5 vãos \(cada vão precisa ter pelo menos 4 m\)/, String(vaos));
+  }
+  assert.equal(calcularCobertura({ largura: 20, comprimento: 40, vaos: 5, sistema: 'trelica' }).sistema.modulos, 5);
+  assert.equal(CONST.geometria.vao_min_por_modulo_m.valor, 4);
+  // sapata: em várias medidas, alturas e ventos, peso do concreto >= arrancamento (lado arredondado para cima, em centímetros)
+  let vistos = 0;
+  for (const largura of [5, 8, 12, 20, 30]) for (const comprimento of [10, 40, 100]) for (const alturaPilar of [2.5, 4, 6, 9]) for (const V0 of [30, 40, 45]) {
+    let r;
+    try { r = calcularCobertura({ largura, comprimento, alturaPilar, V0 }); } catch { continue; }
+    const seg = r.fundacao.com_arrancamento;
+    if (!seg || !(r.fundacao.arrancamento_borda_kN > 0)) continue;
+    vistos++;
+    const peso = (lado) => lado ** 2 * seg.altura_m * CONST.fundacao.peso_concreto_kN_m3.valor;
+    const onde = `${largura}x${comprimento} pilar ${alturaPilar} vento ${V0}`;
+    // a força gravada tem 1 casa (até 0,05 kN de arredondamento); o lado sai em centímetros, sempre para cima
+    assert.ok(peso(seg.lado_borda_m) >= r.fundacao.arrancamento_borda_kN - 0.05, `${onde}: borda ${peso(seg.lado_borda_m).toFixed(2)} kN x ${r.fundacao.arrancamento_borda_kN} kN`);
+    if (r.fundacao.arrancamento_meio_kN > 0) assert.ok(peso(seg.lado_meio_m) >= r.fundacao.arrancamento_meio_kN - 0.05, `${onde}: meio`);
+    for (const lado of [seg.lado_borda_m, seg.lado_meio_m]) assert.ok(Math.abs(lado * 100 - Math.round(lado * 100)) < 1e-6, `${onde}: lado ${lado}`);
+  }
+  assert.ok(vistos > 50, `só ${vistos} casos com arrancamento`);
 });

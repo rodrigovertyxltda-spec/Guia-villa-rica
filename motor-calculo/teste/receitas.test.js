@@ -202,8 +202,9 @@ function refazerCasos(chave, m) {
   }
   if (chave === 'licitacoes-casas') {
     const conf = Object.fromEntries(b.conferencia.obras.map((o) => [o.id, o]));
-    return b.mercado.obras.filter((x) => conf[x.id] && !conf[x.id].fora && conf[x.id].razao != null)
-      .map((x) => ({ pncp: b.obras.find((o) => o.id === x.id).pncp, razao: x.razao * conf[x.id].razao }));
+    // contra o valor que a tela mostra (razaoTela): é com ele que a pessoa compara
+    return b.mercado.obras.filter((x) => conf[x.id] && !conf[x.id].fora && conf[x.id].razaoTela != null)
+      .map((x) => ({ pncp: b.obras.find((o) => o.id === x.id).pncp, razao: x.razao * conf[x.id].razaoTela }));
   }
   const filtro = m.regra.startsWith('todas') ? () => true : m.regra.includes('sem motivo em "fora"') ? (o) => !o.fora : (o) => o.razao != null;
   return b.obras.filter((o) => o.valorEstimado && o.valorHomologado && filtro(o)).map((o) => ({ pncp: o.pncp, razao: Math.round((o.valorHomologado / o.valorEstimado) * 1000) / 1000 }));
@@ -223,7 +224,7 @@ test('obras-reais-1, 8 e 12: toda faixa de mercado sai de casos gravados, um por
       const r = refeitos.find((x) => x.pncp === c.pncp);
       assert.ok(r, `${chave}: ${c.municipio} não sai do arquivo de obras`);
       // na casa a razão depende da conferência com o motor, que pode ser regravada: folga de 2 pontos
-      assert.ok(perto(c.razao, r.razao, chave === 'licitacoes-casas' ? 0.02 : 0.0011), `${chave} ${c.municipio}: ${c.razao} x ${r.razao}`);
+      assert.ok(perto(c.razao, r.razao, 0.0011), `${chave} ${c.municipio}: ${c.razao} x ${r.razao}`);
     }
     if (!m.fatores) continue;
     const rs = m.casos.map((c) => c.razao);
@@ -270,7 +271,7 @@ test('abas-5: padrão médio e alto avisam na tela que o valor provável não fo
   }
 });
 
-test('obras-reais-3: fator tirado de menos de 5 obras diz isso, avisa na tela e tem a faixa mais larga', () => {
+test('obras-reais-3: fator tirado de menos de 5 obras diz isso, avisa na tela, segura o termômetro e a margem cobre todas as obras', () => {
   const motor = (op, o) => est(op, o.uf, { area: o.medida.valor }, o.respostasMotor).linhas.reduce((a, l) => a + l.valor, 0) / 100;
   for (const op of ['reforma', 'ampliacao']) {
     const b = ler(`obras-reais-${op}.json`);
@@ -284,15 +285,20 @@ test('obras-reais-3: fator tirado de menos de 5 obras diz isso, avisa na tela e 
         poucas.push(tipo);
         assert.equal(m.poucasObras, true, `${op} ${tipo}`);
         assert.match(m.explica, /Poucas obras/, `${op} ${tipo}`);
-        // a margem cobre a distância inteira entre a menor e a maior obra
-        assert.ok(m.incerteza.abaixo >= cima(1 - min / max) && m.incerteza.acima >= cima(max / min - 1), `${op} ${tipo}`);
       } else {
         assert.ok(!m.poucasObras, `${op} ${tipo}`);
       }
+      // item c da 2ª correção: com poucas ou muitas obras a margem é a mesma conta, da mediana até a menor e a maior obra
+      // (cobre todas as obras vistas, sem multiplicar a distância inteira para os dois lados: o máximo não explode)
+      assert.ok(m.incerteza.abaixo >= cima(1 - min / m.fator) - 1e-9 && m.incerteza.acima >= cima(max / m.fator - 1) - 1e-9, `${op} ${tipo}`);
+      assert.ok(m.incerteza.abaixo <= Math.max(0.15, cima(1 - min / m.fator)) + 1e-9 && m.incerteza.acima <= Math.max(0.15, cima(max / m.fator - 1)) + 1e-9, `${op} ${tipo}: margem maior que a conta`);
+      assert.ok(m.incerteza.abaixo < 1, `${op} ${tipo}: o mínimo tem de ficar acima de zero`);
+      // e a razão de cada obra gravada no arquivo é a da receita de hoje (item 2 do CORRECOES: regravadas)
+      assert.deepEqual(m.razoes, b.obras.filter((x) => x.tipo === tipo && x.razao != null && !x.fora && !x.foraDaConferencia).map((x) => x.razao).sort((x, y) => x - y), `${op} ${tipo}`);
       // com o motor de hoje, cada obra da conta cai dentro de fator x (1 ± margem)
       for (const o of b.obras.filter((x) => x.tipo === tipo && x.razao != null && !x.fora && !x.foraDaConferencia)) {
         const razao = ((o.valorDoServico || o.valorEstimado) * o.fatorIbge) / (motor(op, o) * (1 + o.bdiPct / 100));
-        if (!perto(razao, o.razao, 0.05 * o.razao)) continue; // obra em que o valor do serviço é só parte da planilha: vale a razão gravada (teste do estimar)
+        assert.ok(perto(razao, o.razao, 0.0011), `${op} ${tipo} ${o.municipio}: razão gravada ${o.razao}, com a receita de hoje ${razao.toFixed(3)} (rode npm run medir -- --gravar)`);
         assert.ok(razao >= m.fator * (1 - m.incerteza.abaixo) - 0.01 && razao <= m.fator * (1 + m.incerteza.acima) + 0.01, `${op} ${tipo} ${o.municipio}: ${razao.toFixed(3)} fora de ${m.fator} -${m.incerteza.abaixo} +${m.incerteza.acima}`);
       }
     }
@@ -301,17 +307,25 @@ test('obras-reais-3: fator tirado de menos de 5 obras diz isso, avisa na tela e 
     assert.match(col.aviso, /poucas licitações \(menos de 5\)/);
     assert.equal((col.aviso.match(/\(\d obras\)/g) || []).length, poucas.length, `${op}: o aviso cita cada tipo com poucas obras`);
   }
-  // na tela: o aviso aparece e a faixa de cozinha coletiva (4 obras de 3,4 a 13,2 vezes) fica bem mais larga que a de banheiro (11 obras)
-  const r = (tipo) => est('reforma', 'GO', { area: 20 }, { tipo, uso: 'coletivo' });
-  assert.ok(r('cozinha').avisos.some((a) => a.includes('poucas licitações')));
-  assert.ok(r('cozinha').precisao.faixaPct.acima > 2 * r('banheiro').precisao.faixaPct.acima);
-  assert.ok(r('cozinha').referencia.min > 0);
+  // na tela: cozinha coletiva (4 obras de 3,4 a 13,2 vezes) avisa que são poucas, o termômetro não passa de 89 e o rótulo
+  // nunca diz "afinada"; banheiro coletivo (11 obras) não leva a marca
+  const r = (tipo) => est('reforma', 'GO', { area: 20 }, { tipo, uso: 'coletivo', padrao: 'popular', encanamento: 'sim' });
+  const coz = r('cozinha');
+  assert.ok(coz.avisos.some((a) => a.includes('poucas licitações')));
+  assert.ok(coz.avisos.some((a) => /tirado de 4 licitações, poucas: confira com quem vai fazer/.test(a)), coz.avisos.join(' | '));
+  assert.equal(coz.precisao.poucasObras, true);
+  assert.ok(coz.precisao.pct <= 89 && coz.precisao.rotulo !== 'Estimativa afinada');
+  assert.ok(!r('banheiro').precisao.poucasObras);
+  assert.ok(coz.referencia.min > 0);
+  // a faixa de cozinha cobre a obra mais barata e a mais cara, e não passa disso (era -75% / +293%)
+  const mc = opcao('reforma').medido.cozinha;
+  assert.ok(coz.precisao.faixaPct.acima <= Math.round(mc.incerteza.acima * 100) + 1 && coz.precisao.faixaPct.abaixo <= Math.round(mc.incerteza.abaixo * 100) + 1, JSON.stringify(coz.precisao.faixaPct));
   assert.equal(opcao('fossa').medido.alvenaria.poucasObras, true);
   // casa fora de 48 a 60 m²: os números da margem saem da conferência gravada, nenhum de memória
   const fm = opcao('casa').faixaMedida, conf = dados.obras.conferencia;
   const gui = conf.obras.find((o) => o.municipio === 'Guiratinga');
-  assert.ok(perto(fm.menor.acima, cima(gui.razao / conf.medianaRazao - 1), 0.021));
-  for (const v of [[fm.menor.abaixo, conf.abaixo], [fm.maior.abaixo, conf.abaixo], [fm.maior.acima, conf.acima]]) assert.ok(perto(v[0], v[1], 0.021), `${v[0]} x ${v[1]}`);
+  assert.ok(perto(fm.menor.acima, cima(gui.razaoTela / conf.medianaRazao - 1), 0.0001));
+  for (const v of [[fm.menor.abaixo, conf.abaixo], [fm.maior.abaixo, conf.abaixo], [fm.maior.acima, conf.acima]]) assert.equal(v[0], v[1], `${v[0]} x ${v[1]}`);
   assert.equal(fm.maior.n, 0);
   assert.ok(est('casa', 'GO', { area: 80 }).avisos.some((a) => a.includes('não temos obra real medida acima')));
   assert.ok(est('casa', 'GO', { area: 40 }).avisos.some((a) => a.includes('Guiratinga')));

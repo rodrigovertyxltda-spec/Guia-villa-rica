@@ -390,15 +390,22 @@
   "nota": "Presidente Venceslau 699/2025 está suspensa, mas o valor foi homologado antes."
  },
  "conferencia": {
-  "explica": "Para cada licitação lida pela esteira (dados/esteira-casa.json): valor da planilha levado a 2026-11 pelo custo do m² do estado (IBGE), por casa, dividido pela conta do motor (mesmo estado, mesma área, padrão popular, BDI medido na própria planilha). Mesma data dos dois lados. Obra fora (planilha não lida inteira, estimado não publicado, R$/m² fora da faixa de Tukey, ou marcada com foraDaConferencia no arquivo de obras) não entra, com o motivo. \"abaixo\" e \"acima\" são a distância da casa mais barata e da mais cara até a MEDIANA das razões. O motor mostra a conta cheia (não a mediana), então ele traz essa margem para a conta: de mediana x (1 - abaixo) a mediana x (1 + acima), que é o mesmo que \"emVoltaDaConta\".",
-  "medianaRazao": 0.911,
-  "abaixo": 0.08,
-  "acima": 0.175,
+  "explica": "Para cada licitação lida pela esteira (dados/esteira-casa.json): valor da planilha levado a 2026-11 pelo custo do m² do estado (IBGE), por casa, dividido pela conta do motor (mesmo estado, mesma área, padrão popular). Mesma data dos dois lados. São duas razões por obra: \"razao\" usa o BDI medido na própria planilha dos dois lados; \"razaoTela\" usa o valor que a tela mostra (BDI igual para todos: a mediana das licitações). A margem (medianaRazao, abaixo, acima) sai de \"razaoTela\", porque é contra o valor da tela que a pessoa compara. Obra fora (planilha não lida inteira, estimado não publicado, R$/m² fora da faixa de Tukey, ou marcada com foraDaConferencia no arquivo de obras) não entra, com o motivo. \"abaixo\" e \"acima\" são a distância da casa mais barata e da mais cara até a MEDIANA das razões. O motor mostra a conta cheia (não a mediana), então ele traz essa margem para a conta: de mediana x (1 - abaixo) a mediana x (1 + acima), que é o mesmo que \"emVoltaDaConta\".",
+  "medianaRazao": 0.953,
+  "abaixo": 0.071,
+  "acima": 0.201,
+  "incluiBdi": true,
+  "bdiDaTelaPct": 22.23,
+  "comBdiDaPlanilha": {
+   "medianaRazao": 0.934,
+   "menorRazao": 0.863,
+   "maiorRazao": 1.097
+  },
   "emVoltaDaConta": {
-   "menorRazao": 0.838,
-   "maiorRazao": 1.07,
-   "abaixo": 0.162,
-   "acima": 0.07
+   "menorRazao": 0.886,
+   "maiorRazao": 1.144,
+   "abaixo": 0.114,
+   "acima": 0.144
   },
   "n": 9,
   "obras": [
@@ -410,8 +417,10 @@
     "fatorIbge": 1.0545,
     "bdiUsado": 22.21,
     "porCasaPNCPAtualizado": 168887,
-    "porCasaMotor": 136412,
-    "razao": 1.238,
+    "porCasaMotor": 132595,
+    "razao": 1.274,
+    "porCasaNaTela": 132616,
+    "razaoTela": 1.274,
     "fora": "valor por medida fora do padrão: R$ por medida 3.954 acima de 3.734 (Q3 + 1,5×IQR)"
    },
    {
@@ -422,8 +431,10 @@
     "fatorIbge": 1.0729,
     "bdiUsado": 22.47,
     "porCasaPNCPAtualizado": 173836,
-    "porCasaMotor": 165533,
-    "razao": 1.05,
+    "porCasaMotor": 160795,
+    "razao": 1.081,
+    "porCasaNaTela": 160480,
+    "razaoTela": 1.083,
     "fora": null
    },
    {
@@ -434,8 +445,10 @@
     "fatorIbge": 1.0406,
     "bdiUsado": 25.45,
     "porCasaPNCPAtualizado": 132139,
-    "porCasaMotor": 157592,
-    "razao": 0.838,
+    "porCasaMotor": 153039,
+    "razao": 0.863,
+    "porCasaNaTela": 149111,
+    "razaoTela": 0.886,
     "fora": null
    },
    {
@@ -446,8 +459,10 @@
     "fatorIbge": 1.0721,
     "bdiUsado": 25.61,
     "porCasaPNCPAtualizado": 161578,
-    "porCasaMotor": 172048,
-    "razao": 0.939,
+    "porCasaMotor": 167691,
+    "razao": 0.964,
+    "porCasaNaTela": 163178,
+    "razaoTela": 0.99,
     "fora": null
    },
    {
@@ -458,8 +473,10 @@
     "fatorIbge": 1.065,
     "bdiUsado": 25.28,
     "porCasaPNCPAtualizado": 159572,
-    "porCasaMotor": 176094,
-    "razao": 0.906,
+    "porCasaMotor": 171633,
+    "razao": 0.93,
+    "porCasaNaTela": 167454,
+    "razaoTela": 0.953,
     "fora": null
    },
    {
@@ -470,8 +487,10 @@
     "fatorIbge": 1.0938,
     "bdiUsado": 25.28,
     "porCasaPNCPAtualizado": 159268,
-    "porCasaMotor": 176094,
-    "razao": 0.904,
+    "porCasaMotor": 171633,
+    "razao": 0.928,
+    "porCasaNaTela": 167454,
+    "razaoTela": 0.951,
     "fora": null
    },
    {
@@ -482,8 +501,10 @@
     "fatorIbge": 1.0649,
     "bdiUsado": 22.23,
     "porCasaPNCPAtualizado": 149090,
-    "porCasaMotor": 163668,
-    "razao": 0.911,
+    "porCasaMotor": 159631,
+    "razao": 0.934,
+    "porCasaNaTela": 159631,
+    "razaoTela": 0.934,
     "fora": null
    },
    {
@@ -494,8 +515,10 @@
     "fatorIbge": 1.0932,
     "bdiUsado": 20.34,
     "porCasaPNCPAtualizado": 154951,
-    "porCasaMotor": 161137,
-    "razao": 0.962,
+    "porCasaMotor": 157163,
+    "razao": 0.986,
+    "porCasaNaTela": 159631,
+    "razaoTela": 0.971,
     "fora": null
    },
    {
@@ -506,8 +529,10 @@
     "fatorIbge": 1.048,
     "bdiUsado": 27.5,
     "porCasaPNCPAtualizado": 182661,
-    "porCasaMotor": 170724,
-    "razao": 1.07,
+    "porCasaMotor": 166514,
+    "razao": 1.097,
+    "porCasaNaTela": 159631,
+    "razaoTela": 1.144,
     "fora": null
    },
    {
@@ -518,8 +543,10 @@
     "fatorIbge": 1.0595,
     "bdiUsado": 25.45,
     "porCasaPNCPAtualizado": 138283,
-    "porCasaMotor": 157592,
-    "razao": 0.877,
+    "porCasaMotor": 153039,
+    "razao": 0.904,
+    "porCasaNaTela": 149111,
+    "razaoTela": 0.927,
     "fora": null
    },
    {
@@ -530,8 +557,10 @@
     "fatorIbge": null,
     "bdiUsado": 22.23,
     "porCasaPNCPAtualizado": null,
-    "porCasaMotor": 161480,
+    "porCasaMotor": 157034,
     "razao": null,
+    "porCasaNaTela": 157034,
+    "razaoTela": null,
     "fora": "sem planilha legível"
    },
    {
@@ -542,8 +571,10 @@
     "fatorIbge": null,
     "bdiUsado": 20.5,
     "porCasaPNCPAtualizado": null,
-    "porCasaMotor": 183122,
+    "porCasaMotor": 178367,
     "razao": null,
+    "porCasaNaTela": 180928,
+    "razaoTela": null,
     "fora": "valor estimado não publicado no PNCP: não dá para conferir se a planilha foi lida inteira (a soma lida é menos de 1% do total escrito na planilha)"
    }
   ]

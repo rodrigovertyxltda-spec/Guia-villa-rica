@@ -6,5 +6,8 @@
   "description": "Estimativa de custo de obra (14 opções + serviço avulso) com preço oficial SINAPI por estado e preço medido em licitações reais, e pré-dimensionamento de cobertura e galpão em aço. Sem dependências.",
   "main": "src/motor.js",
   "scripts": { "test": "node --test teste/*.test.js && python3 -I -m unittest discover -s teste -p *_test.py",
-    "conferir": "node ferramentas/conferir-casas.mjs" }
+    "conferir": "node ferramentas/conferir-casas.mjs",
+    "medir": "node ferramentas/medir-fatores.mjs",
+    "exemplos": "node ferramentas/gerar-exemplos.mjs",
+    "engenheiro": "node ferramentas/engenheiro-automatico.mjs" }
 }

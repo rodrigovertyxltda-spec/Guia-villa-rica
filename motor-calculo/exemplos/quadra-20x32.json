@@ -122,11 +122,11 @@
   "arrancamento_borda_kN": 40.6,
   "arrancamento_meio_kN": 0,
   "com_arrancamento": {
-   "lado_borda_m": 1.8,
+   "lado_borda_m": 1.81,
    "lado_meio_m": 0.8,
    "altura_m": 0.5,
-   "concreto_m3": 22.68,
-   "aco_ca50_kg": 1361
+   "concreto_m3": 22.93,
+   "aco_ca50_kg": 1376
   },
   "sapata_carga_vertical": {
    "lado_borda_m": 0.8,
@@ -141,7 +141,7 @@
   "Arco empurra os apoios para fora (empuxo de 53 kN em cada arco). A conta já inclui um tirante de aço ligando os dois apoios para segurar isso. Sem o tirante, pilar e fundação teriam de ser feitos para esse empurrão, e o engenheiro precisa calcular.",
   "Pilar de aço: conferido para o vento na parede, o peso do telhado e para não ficar fino demais nos dois sentidos. A conta supõe um travamento a meia altura nos pilares das laterais (viga de fechamento ou contraventamento entre pilares). Sem esse travamento o pilar precisa ser mais grosso. É perfil de partida: o engenheiro confere.",
   "Fundação calculada com solo de 150 kPa. Sem sondagem esse número é chute: faça a sondagem.",
-  "O vento pode puxar a cobertura para cima (até 41 kN por pilar). Para segurar isso só com o peso do concreto, sem contar a terra por cima, a fundação precisa de 22,7 m³ de concreto; só pela carga para baixo seriam 4,5 m³. O engenheiro pode trocar por estaca, bloco mais fundo ou contar a terra, e confere os chumbadores.",
+  "O vento pode puxar a cobertura para cima (até 41 kN por pilar). Para segurar isso só com o peso do concreto, sem contar a terra por cima, a fundação precisa de 22,9 m³ de concreto; só pela carga para baixo seriam 4,5 m³. O engenheiro pode trocar por estaca, bloco mais fundo ou contar a terra, e confere os chumbadores.",
   "A base do pilar foi considerada presa na fundação. A sapata ainda precisa ser conferida pelo engenheiro para esse esforço de giro (não entra nesta conta).",
   "Sistema escolhido: arco (o mais leve entre os comparados). Opções: arco 11,25 kg/m², treliça 12,88 kg/m², pórtico 22,28 kg/m²."
  ],
