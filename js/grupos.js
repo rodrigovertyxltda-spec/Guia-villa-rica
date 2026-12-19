@@ -113,15 +113,12 @@ export const GRUPOS = Object.freeze([
     ]),
   }),
   Object.freeze({
-    chave: 'fotos', nome: 'Fotos', icone: 'fotoRevelada', sub: 'Fotos, medições e canos e fios',
+    chave: 'fotos', nome: 'Fotos', icone: 'fotoRevelada', sub: 'Fotos, ferramentas e canos e fios',
     palavras: Object.freeze([]),
     funcoes: Object.freeze([
       f({ id: 'fotografar', nome: 'Tirar foto', sub: 'Foto do andamento da obra', icone: 'camera', sufixo: 'fotografar', pode: ['mandarFoto'], principal: true, palavras: ['tirar foto', 'tirar uma foto', 'fotografar', 'mandar foto'] }),
       f({ id: 'fotos', nome: 'Fotos da obra', sub: 'O andamento pelas fotos', icone: 'filme', sufixo: 'fotos', pode: ['mandarFoto', 'confirmarMedicao'], principal: true, palavras: ['fotos', 'foto', 'ver as fotos', 'fotos da obra'] }),
       f({ id: 'galeria', nome: 'Todas as fotos', sub: 'A galeria inteira', icone: 'pilhaDeFotos', sufixo: 'galeria', pode: ['mandarFoto', 'confirmarMedicao'], soBarra: 'Fotos da obra: "Todas as fotos"', palavras: ['galeria', 'todas as fotos'] }),
-      // Medir pela foto (pedido do dono, 06/12/2026): abre sem obra (a foto da câmera ou da galeria; o valor pode ir
-      // para a calculadora). Guardar na obra e "Fotos da obra" seguem a regra das fotos, na tela (js/telas/fotos/medir.js).
-      f({ id: 'medir', nome: 'Medir pela foto', sub: 'Com régua, folha ou azulejo na foto', icone: 'fotoComMedida', rota: 'medir', principal: true, palavras: ['medir pela foto', 'medir parede', 'medir com a regua', 'quanto mede', 'tirar medida pela foto', 'mandar foto com medida'] }),
       // Nível do terreno (pedido do dono, 19/12/2026): o desnível do lote (digitado, pelo sensor do celular ou com a
       // mangueira de nível) e a terra que corta e aterra. Abre sem obra (js/telas/nivel.js; contas em js/nucleo/nivel.js).
       f({ id: 'nivel', nome: 'Nível do terreno', sub: 'O desnível do lote e a terra que corta e aterra', icone: 'nivelDeBolha', rota: 'nivel', palavras: ['nivel do terreno', 'medir desnivel', 'medir o desnivel', 'desnivel do terreno', 'desnivel do lote', 'terraplenagem', 'terraplanagem'] }),

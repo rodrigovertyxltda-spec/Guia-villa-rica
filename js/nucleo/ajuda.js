@@ -28,7 +28,7 @@ import { MODOS_DO_LAZER } from './calculadora.js';
 import { NOME } from '../marca.js';
 
 /** Os caminhos que chegam na junção com as outras frentes (o texto de `depoisDaJuncao` espera por eles). */
-export const CAMINHOS_DA_JUNCAO = Object.freeze(['so-uma-area', 'medir']);
+export const CAMINHOS_DA_JUNCAO = Object.freeze(['so-uma-area']);
 /** O que pode ir para a IA junto da dúvida, por assunto (campo `contexto` de cada assunto). */
 export const CONTEXTOS = Object.freeze(['tipo', 'medidas', 'padrao', 'lazer']);
 

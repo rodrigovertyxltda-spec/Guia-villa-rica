@@ -577,14 +577,6 @@ export const ONDE_ENTRA = Object.freeze([
   { tela: 'js/telas/fotos/medicoes.js', rota: 'obra-<obra>-medicoes', onde: 'no rótulo "Percentual medido (%)" (form[data-acao=confirmar-medicao])', chave: 'fotos', rotulo: 'a medição', lugar: 'medicoes' },
   { tela: 'js/telas/fotos/embutidos.js', rota: 'obra-<obra>-embutidos', onde: 'na nota "Memória da casa" do alto da tela Canos e fios (sem foto ainda, numa linha só do botão, antes do vazio)', chave: 'fotos', rotulo: 'as fotos de canos e fios', lugar: 'embutidos' },
 
-  // Medir pela foto (js/telas/fotos/medir.js, rota medir): ligado na junção do MVP, etapa B. Medir o terreno e a área
-  // de lazer não têm botão próprio nesta tela (ela mede distância e área, sem escolher o lugar): chegam pelos assuntos
-  // ligados de "Medir com a trena" e de "Só a área de lazer".
-  { tela: 'js/telas/fotos/medir.js', rota: 'medir', onde: 'no título "Como fotografar" da tela inicial', chave: 'medir-foto', rotulo: 'medir pela foto', lugar: 'medir', depoisDaJuncao: true },
-  { tela: 'js/telas/fotos/medir.js', rota: 'medir', onde: 'no passo "O que você quer medir?" (o título do passo)', chave: 'medir-parede', rotulo: 'medir a parede', depoisDaJuncao: true },
-  { tela: 'js/telas/fotos/medir.js', rota: 'medir', onde: 'no passo "O que você quer medir?", na linha "Meça na parede ou no chão"', chave: 'medir-piso', rotulo: 'medir o piso', depoisDaJuncao: true },
-  { tela: 'js/telas/fotos/medir.js', rota: 'medir', onde: 'ao lado do aviso de que a medida pela foto é aproximada ([data-aviso-aproximada])', chave: 'medir-trena', rotulo: 'medir com a trena', depoisDaJuncao: true },
-
   // Fechar a semana (js/telas/fechamento*.js).
   { tela: 'js/telas/fechamento/lista.js', rota: 'obra-<obra>-fechamento', onde: 'na seção "O que falta" (ou "Para a semana seguinte") (secao(..., lado), depois do selo de exemplo)', chave: 'fechamento', rotulo: 'fechar a semana', lugar: 'fechamento' },
   { tela: 'js/telas/fechamento/dia.js', rota: 'obra-<obra>-fechamento-dia', onde: 'no rótulo "Dia da semana" (form[data-acao=salvar-dia])', chave: 'fechamento', rotulo: 'o dia do fechamento', lugar: 'fechamento-dia' },

@@ -10,7 +10,6 @@ import { renderGaleria, renderFoto } from './fotos/galeria.js';
 import { renderMedicoes } from './fotos/medicoes.js';
 import { renderEmbutidos } from './fotos/embutidos.js';
 import { veFotos } from './fotos/comum.js';
-import { rotas as rotasDeMedir } from './fotos/medir.js';
 
 /**
  * Fotos de canos e fios (tipo 'embutidos') de todas as obras de uma casa, por local. É o que a memória da casa usa.
@@ -41,7 +40,4 @@ export const rotas = [
     render: renderEmbutidos,
     menu: { rotulo: 'Canos e fios', sub: 'Fotos da elétrica e da hidráulica embutidas', icone: 'tomada', ordem: 12, se: veFotos },
   },
-  // Medir pela foto: 'medir' e 'medir-<id>' (uma foto da obra, pelo id em `fotos`, ou uma medição guardada em
-  // `medidasDaFoto`). Abre sem obra; guardar segue a porta de 'mandarFoto' na hora do toque.
-  ...rotasDeMedir,
 ];

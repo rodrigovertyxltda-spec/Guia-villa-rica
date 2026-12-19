@@ -6,7 +6,7 @@
     "so-uma-area": "O caminho \"Só uma área\" da calculadora (ligado na junção do MVP, etapa B).",
     "medir": "A tela \"Medir pela foto\", rota medir (ligado na junção do MVP, etapa B)."
   },
-  "caminhosLigados": ["so-uma-area", "medir"],
+  "caminhosLigados": ["so-uma-area"],
   "destinos": {
     "medir": { "nome": "Medir pela foto", "endereco": "medir", "caminho": "medir" }
   },
@@ -557,8 +557,8 @@
     },
     {
       "chave": "medir-foto",
-      "titulo": "Medir pela foto",
-      "resposta": "Medir pela foto ainda não está nesta versão do app. Por enquanto, meça com a trena: largura e comprimento, em metros. Ponha as medidas na calculadora e o app faz a conta.",
+      "titulo": "Dá para medir pela foto?",
+      "resposta": "O app não mede pela foto: a medida sairia aproximada demais para comprar material. Meça com a trena: largura e comprimento, em metros. Ponha as medidas na calculadora e o app faz a conta.",
       "perguntas": [
         {
           "pergunta": "A medida pela foto é exata?",

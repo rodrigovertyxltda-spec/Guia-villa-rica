@@ -1,5 +1,5 @@
 {
-  "versao": "cd3e7dce4735",
+  "versao": "ef1d14065f8a",
   "arquivos": [
     "index.html",
     "manifest.webmanifest",
@@ -28,7 +28,6 @@
     "css/inicio.css",
     "css/loja.css",
     "css/materiais.css",
-    "css/medir.css",
     "css/mensagens.css",
     "css/nivel.css",
     "css/obra.css",
@@ -295,7 +294,6 @@
     "js/telas/fotos/inicio.js",
     "js/telas/fotos/medicoes.js",
     "js/telas/fotos/medida-para-calculadora.js",
-    "js/telas/fotos/medir.js",
     "js/telas/fotos/sequencia.js",
     "js/telas/fotos.js",
     "js/telas/grupo.js",
