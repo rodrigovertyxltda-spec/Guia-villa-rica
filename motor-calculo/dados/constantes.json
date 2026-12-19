@@ -1,0 +1,47 @@
+{
+ "aviso": "Valores de partida do pré-dimensionamento. Os marcados com conferir=true precisam ser confirmados por engenheiro antes de virar projeto. O motor NÃO substitui projeto estrutural com ART.",
+ "aco": {
+  "densidade_kg_m3": {"valor": 7850, "origem": "massa específica do aço; confere com o catálogo de perfis W (peso = área x 7850, diferença < 6% em 99 perfis)"},
+  "E_MPa": {"valor": 200000, "origem": "módulo de elasticidade do aço estrutural (valor usual de cálculo)", "conferir": true},
+  "fy_perfil_W_MPa": {"valor": 345, "origem": "perfis laminados W em aço de alta resistência (grau 50). Conferir no pedido de compra.", "conferir": true},
+  "fy_perfil_dobrado_MPa": {"valor": 250, "origem": "chapa dobrada para terças (aço estrutural comum). Conferir no pedido de compra.", "conferir": true}
+ },
+ "cargas": {
+  "sobrecarga_cobertura_kN_m2": {"valor": 0.25, "origem": "valor mínimo usual de sobrecarga em coberturas comuns de aço", "conferir": true},
+  "vento_V0_padrao_m_s": {"valor": 40, "origem": "velocidade básica de partida quando não se informa a cidade. O engenheiro troca pelo valor do mapa de vento do local.", "conferir": true},
+  "fator_vento_terreno_S2": {"valor": 0.9, "origem": "simplificação para obra baixa em terreno aberto", "conferir": true},
+  "coef_succao_cobertura": {"valor": 1.2, "origem": "coeficiente de pressão de sucção na cobertura (simplificado, vento arrancando a telha)", "conferir": true},
+  "gamma_permanente": {"valor": 1.4, "origem": "majoração das cargas permanentes (combinação normal)", "conferir": true},
+  "gamma_variavel": {"valor": 1.5, "origem": "majoração das cargas variáveis", "conferir": true},
+  "gamma_permanente_favoravel": {"valor": 1.0, "origem": "peso próprio ajudando contra o vento", "conferir": true}
+ },
+ "telhas": {
+  "aco_trapezoidal": {"espessura_mm": 0.5, "fator_desenvolvimento": 1.25, "vao_max_entre_tercas_m": 1.8, "origem": "peso = espessura x 7850 x fator (a chapa ondulada gasta mais aço que a área coberta). Vão entre terças: conferir na tabela do fabricante da telha escolhida.", "conferir": true},
+  "aco_ondulada": {"espessura_mm": 0.5, "fator_desenvolvimento": 1.2, "vao_max_entre_tercas_m": 1.5, "origem": "idem", "conferir": true},
+  "termoacustica": {"espessura_mm": 0.5, "fator_desenvolvimento": 1.25, "chapas": 2, "nucleo_kg_m2": 1.1, "vao_max_entre_tercas_m": 2.0, "origem": "duas chapas de aço + núcleo isolante (30 mm x ~35 kg/m3). Conferir com o fabricante.", "conferir": true},
+  "policarbonato_alveolar": {"peso_kg_m2": 1.8, "vao_max_entre_tercas_m": 0.9, "origem": "chapa alveolar 10 mm. Peso e vão: conferir na tabela do fabricante. Policarbonato é OUTRO sistema: mais terças, perfil de alumínio, sem misturar com telha de aço.", "conferir": true},
+  "fibrocimento": {"peso_kg_m2": 18, "vao_max_entre_tercas_m": 1.69, "origem": "telha ondulada 6 mm. Conferir com o fabricante.", "conferir": true}
+ },
+ "geometria": {
+  "inclinacao_padrao_graus": {"valor": 10, "origem": "inclinação usual de cobertura metálica de duas águas", "conferir": true},
+  "flecha_arco_sobre_vao": {"valor": 0.14, "origem": "flecha do arco ~ 1/7 do vão", "conferir": true},
+  "altura_trelica_sobre_vao": {"valor": 0.1, "origem": "altura da treliça plana ~ 1/10 do vão", "conferir": true},
+  "espacamento_porticos_padrao_m": {"valor": 6.0, "origem": "distância usual entre pórticos; as obras do PNCP usam 5 a 6 m", "conferir": true},
+  "vao_max_por_modulo_m": {"valor": 40, "origem": "acima disso o motor divide em mais vãos com pilar no meio (galpão geminado) ou exige arco", "conferir": true},
+  "junta_dilatacao_a_cada_m": {"valor": 100, "origem": "aviso de junta de dilatação em obra muito comprida", "conferir": true}
+ },
+ "flechas": {
+  "terca": {"valor": 180, "origem": "flecha máxima L/180 em terças", "conferir": true},
+  "viga_portico": {"valor": 250, "origem": "flecha máxima L/250 na viga do pórtico", "conferir": true}
+ },
+ "fundacao": {
+  "tensao_solo_kPa": {"valor": 150, "origem": "solo médio. SEMPRE trocar pelo valor da sondagem.", "conferir": true},
+  "aco_ca50_kg_por_m3": {"valor": 60, "origem": "taxa de armadura de sapata isolada (partida)", "conferir": true},
+  "lado_min_sapata_m": {"valor": 0.8, "origem": "lado mínimo prático", "conferir": true},
+  "altura_sapata_m": {"valor": 0.5, "origem": "altura de partida", "conferir": true}
+ },
+ "acrescimos": {
+  "ligacoes_chapas": {"valor": 0.1, "origem": "chapas de ligação, parafusos e solda: +10% do peso das peças", "conferir": true},
+  "contraventamento_kg_m2": {"valor": 0.8, "origem": "barras de contraventamento e correntes por m² de cobertura", "conferir": true}
+ }
+}

@@ -1,0 +1,192 @@
+{
+ "entrada": {
+  "sistema": "auto",
+  "telha": "policarbonato_alveolar",
+  "pilares": "metal",
+  "uso": "galpao",
+  "alturaPilar": 2.8,
+  "espacamentoPorticos": 6,
+  "V0": 35,
+  "tensaoSolo": 150,
+  "inclinacao": 10,
+  "largura": 5,
+  "comprimento": 8
+ },
+ "sistema": {
+  "tipo": "trelica",
+  "modulos": 1,
+  "vao_m": 5,
+  "porticos": 3,
+  "distancia_porticos_m": 4,
+  "pilares": 6,
+  "altura_m": 1,
+  "forca_banzo_kN": 12.3
+ },
+ "cargas_kN_m2": {
+  "telha": 0.018,
+  "estrutura": 0.09,
+  "sobrecarga": 0.25,
+  "succao_vento": 0.73,
+  "calculo": 0.986
+ },
+ "pecas": [
+  {
+   "grupo": "tercas",
+   "nome": "Terça (Ue)",
+   "perfil": "Ue 100x50x17x1,5",
+   "qtd": 7,
+   "comprimento_m": 8,
+   "kg_m": 2.68,
+   "kg": 150.1
+  },
+  {
+   "grupo": "principal",
+   "nome": "Banzos da treliça (superior e inferior)",
+   "perfil": "área 4 cm² cada",
+   "qtd": 6,
+   "comprimento_m": 5.08,
+   "kg_m": 3.14,
+   "kg": 95.7
+  },
+  {
+   "grupo": "principal",
+   "nome": "Diagonais e montantes da treliça",
+   "perfil": "tubo/cantoneira (detalhar)",
+   "qtd": 3,
+   "comprimento_m": 5.08,
+   "kg_m": 3.77,
+   "kg": 57.5
+  },
+  {
+   "grupo": "pilares",
+   "nome": "Pilar metálico",
+   "perfil": "W 150 x 13",
+   "qtd": 6,
+   "comprimento_m": 2.8,
+   "kg_m": 13,
+   "kg": 218.4
+  },
+  {
+   "grupo": "contraventamento",
+   "nome": "Contraventamento e correntes",
+   "perfil": "barra redonda/cantoneira (detalhar)",
+   "qtd": 1,
+   "comprimento_m": 0,
+   "kg_m": 0,
+   "kg": 32
+  },
+  {
+   "grupo": "ligacoes",
+   "nome": "Chapas, parafusos e solda",
+   "perfil": "+10% das peças",
+   "qtd": 1,
+   "comprimento_m": 0,
+   "kg_m": 0,
+   "kg": 55.4
+  }
+ ],
+ "totais": {
+  "area_projecao_m2": 40,
+  "area_telha_m2": 40.6,
+  "telha": "policarbonato_alveolar",
+  "kg_aco_estrutura": 609,
+  "kg_por_m2": 15.23,
+  "kg_por_m2_sem_pilares": 9.22,
+  "terca": "Ue 100x50x17x1,5",
+  "terca_linhas": 7
+ },
+ "fundacao": {
+  "sapatas": 6,
+  "lado_borda_m": 0.8,
+  "lado_meio_m": 0.8,
+  "altura_m": 0.5,
+  "concreto_m3": 1.92,
+  "aco_ca50_kg": 115
+ },
+ "avisos": [
+  "Pré-dimensionamento para orçamento. Antes de comprar ou montar, um engenheiro faz o projeto e assina a ART.",
+  "Policarbonato é um sistema próprio (terças mais próximas, perfil de fixação). Não misturar com telha de aço na mesma conta.",
+  "Fundação calculada com solo de 150 kPa. Sem sondagem esse número é chute: faça a sondagem.",
+  "O vento pode puxar a cobertura para cima: sapata e chumbadores precisam segurar esse arrancamento (o engenheiro confere).",
+  "Sistema escolhido: trelica (o mais leve dos três). Opções: trelica 15.23 kg/m², arco 15.38 kg/m², portico 16.46 kg/m²."
+ ],
+ "desenho3d": {
+  "unidade": "m",
+  "eixoX": "comprimento",
+  "eixoY": "largura",
+  "eixoZ": "altura",
+  "porticos": [
+   {
+    "x": 0,
+    "tipo": "trelica",
+    "modulos": 1,
+    "vao": 5,
+    "alturaPilar": 2.8,
+    "flecha": 0.441
+   },
+   {
+    "x": 4,
+    "tipo": "trelica",
+    "modulos": 1,
+    "vao": 5,
+    "alturaPilar": 2.8,
+    "flecha": 0.441
+   },
+   {
+    "x": 8,
+    "tipo": "trelica",
+    "modulos": 1,
+    "vao": 5,
+    "alturaPilar": 2.8,
+    "flecha": 0.441
+   }
+  ],
+  "pilares": [
+   {
+    "x": 0,
+    "y": 0,
+    "altura": 2.8,
+    "material": "metal"
+   },
+   {
+    "x": 0,
+    "y": 5,
+    "altura": 2.8,
+    "material": "metal"
+   },
+   {
+    "x": 4,
+    "y": 0,
+    "altura": 2.8,
+    "material": "metal"
+   },
+   {
+    "x": 4,
+    "y": 5,
+    "altura": 2.8,
+    "material": "metal"
+   },
+   {
+    "x": 8,
+    "y": 0,
+    "altura": 2.8,
+    "material": "metal"
+   },
+   {
+    "x": 8,
+    "y": 5,
+    "altura": 2.8,
+    "material": "metal"
+   }
+  ],
+  "tercas": {
+   "linhas": 7,
+   "comprimento": 8,
+   "perfil": "Ue 100x50x17x1,5"
+  },
+  "telha": {
+   "tipo": "policarbonato_alveolar",
+   "area": 40.6
+  }
+ }
+}

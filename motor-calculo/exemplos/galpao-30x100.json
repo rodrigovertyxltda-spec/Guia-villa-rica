@@ -1,0 +1,494 @@
+{
+ "entrada": {
+  "sistema": "auto",
+  "telha": "aco_trapezoidal",
+  "pilares": "metal",
+  "uso": "galpao",
+  "alturaPilar": 8,
+  "espacamentoPorticos": 6,
+  "V0": 35,
+  "tensaoSolo": 150,
+  "inclinacao": 10,
+  "largura": 30,
+  "comprimento": 100
+ },
+ "sistema": {
+  "tipo": "arco",
+  "modulos": 1,
+  "vao_m": 30,
+  "porticos": 18,
+  "distancia_porticos_m": 5.882,
+  "pilares": 36,
+  "flecha_m": 4.2,
+  "altura_arco_m": 0.75,
+  "empuxo_kN": 147.3
+ },
+ "cargas_kN_m2": {
+  "telha": 0.051,
+  "estrutura": 0.109,
+  "sobrecarga": 0.25,
+  "succao_vento": 0.73,
+  "calculo": 0.935
+ },
+ "pecas": [
+  {
+   "grupo": "tercas",
+   "nome": "Terça (Ue)",
+   "perfil": "Ue 150x60x20x3",
+   "qtd": 19,
+   "comprimento_m": 100,
+   "kg_m": 7.02,
+   "kg": 13338
+  },
+  {
+   "grupo": "principal",
+   "nome": "Banzos do arco treliçado",
+   "perfil": "área 10.2 cm² cada",
+   "qtd": 36,
+   "comprimento_m": 31.57,
+   "kg_m": 8.03,
+   "kg": 9126.3
+  },
+  {
+   "grupo": "principal",
+   "nome": "Diagonais do arco treliçado",
+   "perfil": "tubo/cantoneira (detalhar)",
+   "qtd": 18,
+   "comprimento_m": 31.57,
+   "kg_m": 9.63,
+   "kg": 5472.3
+  },
+  {
+   "grupo": "pilares",
+   "nome": "Pilar metálico",
+   "perfil": "W 200 x 15",
+   "qtd": 36,
+   "comprimento_m": 8,
+   "kg_m": 15,
+   "kg": 4320
+  },
+  {
+   "grupo": "contraventamento",
+   "nome": "Contraventamento e correntes",
+   "perfil": "barra redonda/cantoneira (detalhar)",
+   "qtd": 1,
+   "comprimento_m": 0,
+   "kg_m": 0,
+   "kg": 2400
+  },
+  {
+   "grupo": "ligacoes",
+   "nome": "Chapas, parafusos e solda",
+   "perfil": "+10% das peças",
+   "qtd": 1,
+   "comprimento_m": 0,
+   "kg_m": 0,
+   "kg": 3465.7
+  }
+ ],
+ "totais": {
+  "area_projecao_m2": 3000,
+  "area_telha_m2": 3156.8,
+  "telha": "aco_trapezoidal",
+  "kg_aco_estrutura": 38122,
+  "kg_por_m2": 12.71,
+  "kg_por_m2_sem_pilares": 11.12,
+  "terca": "Ue 150x60x20x3",
+  "terca_linhas": 19
+ },
+ "fundacao": {
+  "sapatas": 36,
+  "lado_borda_m": 0.8,
+  "lado_meio_m": 0.8,
+  "altura_m": 0.5,
+  "concreto_m3": 11.52,
+  "aco_ca50_kg": 691
+ },
+ "avisos": [
+  "Pré-dimensionamento para orçamento. Antes de comprar ou montar, um engenheiro faz o projeto e assina a ART.",
+  "Arco empurra os apoios para fora (empuxo): precisa de tirante ou pilar e fundação feitos para isso.",
+  "Fundação calculada com solo de 150 kPa. Sem sondagem esse número é chute: faça a sondagem.",
+  "O vento pode puxar a cobertura para cima: sapata e chumbadores precisam segurar esse arrancamento (o engenheiro confere).",
+  "Sistema escolhido: arco (o mais leve dos três). Opções: arco 12.71 kg/m², trelica 15.79 kg/m², portico 18.15 kg/m².",
+  "Arco em galpão: confira se a altura livre nas laterais atende o uso (empilhadeira, caminhão, prateleira)."
+ ],
+ "desenho3d": {
+  "unidade": "m",
+  "eixoX": "comprimento",
+  "eixoY": "largura",
+  "eixoZ": "altura",
+  "porticos": [
+   {
+    "x": 0,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 5.882,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 11.765,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 17.647,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 23.529,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 29.412,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 35.294,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 41.176,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 47.059,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 52.941,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 58.824,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 64.706,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 70.588,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 76.471,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 82.353,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 88.235,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 94.118,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   },
+   {
+    "x": 100,
+    "tipo": "arco",
+    "modulos": 1,
+    "vao": 30,
+    "alturaPilar": 8,
+    "flecha": 4.2
+   }
+  ],
+  "pilares": [
+   {
+    "x": 0,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 0,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 5.882,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 5.882,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 11.765,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 11.765,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 17.647,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 17.647,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 23.529,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 23.529,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 29.412,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 29.412,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 35.294,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 35.294,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 41.176,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 41.176,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 47.059,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 47.059,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 52.941,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 52.941,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 58.824,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 58.824,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 64.706,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 64.706,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 70.588,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 70.588,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 76.471,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 76.471,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 82.353,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 82.353,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 88.235,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 88.235,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 94.118,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 94.118,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 100,
+    "y": 0,
+    "altura": 8,
+    "material": "metal"
+   },
+   {
+    "x": 100,
+    "y": 30,
+    "altura": 8,
+    "material": "metal"
+   }
+  ],
+  "tercas": {
+   "linhas": 19,
+   "comprimento": 100,
+   "perfil": "Ue 150x60x20x3"
+  },
+  "telha": {
+   "tipo": "aco_trapezoidal",
+   "area": 3156.8
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "motor-calculo-cobertura",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pré-dimensionamento de cobertura e galpão em aço (orçamento). Sem dependências.",
+  "main": "src/motor.js",
+  "scripts": { "test": "node --test teste/*.test.js" }
+}
