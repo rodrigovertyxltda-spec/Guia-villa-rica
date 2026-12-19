@@ -1,0 +1,1088 @@
+{
+ "versao": "2026-12-19",
+ "explica": "Licitações reais de troca ou reforma de telhado (PNCP, 2024-2026). razao = serviço real (telha, cumeeira e estrutura quando nova, com BDI) levado a 11/2026 pelo IBGE ÷ motor com o mesmo BDI (23% quando a planilha não diz). Rodado depois da correção do \"só trocar as telhas\" e com a telha de aço.",
+ "conferencia": {
+  "n": 8,
+  "nFora": 3,
+  "mediana": 0.863,
+  "q1": 0.8467,
+  "q3": 0.9035,
+  "min": 0.751,
+  "max": 1.034,
+  "fora": {
+   "Selbach termoacustica": "razão 0.413 abaixo de 0.6028 (Q1 − 1,5×IQR)",
+   "São Bonifácio termoacustica": "razão 0.586 abaixo de 0.6028 (Q1 − 1,5×IQR)",
+   "Cruz Alta fibrocimento": "razão 2.644 acima de 1.117 (Q3 + 1,5×IQR)"
+  },
+  "incerteza": {
+   "abaixo": 0.13,
+   "acima": 0.2
+  },
+  "leitura": "Na mesma data, a licitação fica em mediana 14% abaixo da conta cheia do SINAPI (como na casa: 9%)."
+ },
+ "obras": [
+  {
+   "id": "01621714000180-1-000057_2026",
+   "municipio": "Muitos Capões",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/01621714000180/2026/57",
+   "arquivo": {
+    "titulo": "ORCAMENTO_TELHADO_UNIDADE_DESAUDE_SEDE_assinado.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01621714000180/compras/2026/57/arquivos/7"
+   },
+   "publicadoEm": "2026-04-23",
+   "mesSinapi": "SINAPI RS 03/2025",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA REFORMA DO TELHADO DO POSTO DE SAÚDE, UBS SEDE.",
+   "medida": {
+    "telha_m2": 693,
+    "area_motor_m2": 507.89
+   },
+   "medidaComo": "item 1.3.4 SINAPI 94216: 693,00 m² de telha termoacústica (grupo 1.3; o grupo 1.4 é outra ala com telha de aço e fica fora); o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 693/1,36446",
+   "respostasMotor": {
+    "telhado": "termoacustica",
+    "estrutura": "nova"
+   },
+   "telhaReal": "termoacústica 30 mm (94216)",
+   "estruturaReal": "nova em AÇO: 18 tesouras 92618 (vão 11 m) + 3 tesouras 92602 + trama de aço 92580 (700 m²)",
+   "bdiPct": 23.0,
+   "bdiUsadoNaConta": 23.0,
+   "valorEstimado": 369763.29,
+   "valorHomologado": 369763.29,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 245228.76,
+   "valorDoServicoPartes": {
+    "estrutura": 88889.99,
+    "telha": 153609.2,
+    "cumeeira": 2729.57
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 14920.6
+   },
+   "extrasPorM2": {
+    "demolicao": 21.53
+   },
+   "reaisPorM2Telha": {
+    "servico": 353.87,
+    "estrutura": 128.27,
+    "telha": 221.66,
+    "cumeeira": 3.94,
+    "licitacaoInteira": 533.57
+   },
+   "motorDireto": 23018597,
+   "motorComBdi": 283128.74,
+   "motorPorM2Telha": 408.56,
+   "razao": 0.965,
+   "razaoComOutrasTelhas": {
+    "ceramica": 0.845,
+    "fibrocimento": 1.485,
+    "termoacustica": 0.866
+   },
+   "linhas": [
+    {
+     "cod": "92543",
+     "un": "m²",
+     "qtd": 692.997,
+     "valor": 1923760,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "94216",
+     "un": "m²",
+     "qtd": 692.997,
+     "valor": 13864100,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "102233",
+     "un": "M2",
+     "qtd": 978.815,
+     "valor": 1215689,
+     "qtdPorM2Telha": 1.4124
+    },
+    {
+     "cod": "92558",
+     "un": "un",
+     "qtd": 37.719,
+     "valor": 6015048,
+     "qtdPorM2Telha": 0.0544
+    }
+   ],
+   "obs": "UBS; preços da planilha com BDI 23%",
+   "fora": null,
+   "mesBase": "2025-03",
+   "fatorIbge": 1.1139
+  },
+  {
+   "id": "87613501000121-1-000024_2024",
+   "municipio": "Selbach",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87613501000121/2024/24",
+   "arquivo": {
+    "titulo": "CNC 03-2024 TELHADO_com anexo.pdf (planilha no anexo)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87613501000121/compras/2024/24/arquivos/1"
+   },
+   "publicadoEm": "2024-09-12",
+   "mesSinapi": "SINAPI RS 05/2024 não desonerado",
+   "objeto": "[Portal de Compras Públicas] - Substituição do telhado do Ginásio Esportivo da Escola Municipal de Ensino Fundamental Aníbal Magni",
+   "medida": {
+    "telha_m2": 420,
+    "area_motor_m2": 307.81
+   },
+   "medidaComo": "item 1.2.3: 420,00 m² de telha sanduíche (= remoção 97647, 420 m²); o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 420/1,36446",
+   "respostasMotor": {
+    "telhado": "termoacustica",
+    "estrutura": "nova"
+   },
+   "telhaReal": "aço trapezoidal semi-sanduíche EPS 20 mm (composição própria 001)",
+   "estruturaReal": "terças novas em aço Ue200 (1.795 kg + 46,2 kg de ligações); tesouras do ginásio aproveitadas",
+   "bdiPct": 21.46,
+   "bdiUsadoNaConta": 21.46,
+   "valorEstimado": 62721.15,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 60860.55,
+   "valorDoServicoPartes": {
+    "estrutura": 26680.95,
+    "telha": 34179.6,
+    "cumeeira": 0
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 1860.6
+   },
+   "extrasPorM2": {
+    "demolicao": 4.43
+   },
+   "reaisPorM2Telha": {
+    "servico": 144.91,
+    "estrutura": 63.53,
+    "telha": 81.38,
+    "cumeeira": 0.0,
+    "licitacaoInteira": 149.34
+   },
+   "motorDireto": 13950569,
+   "motorComBdi": 169443.61,
+   "motorPorM2Telha": 403.44,
+   "razao": 0.413,
+   "razaoComOutrasTelhas": {
+    "ceramica": 0.351,
+    "fibrocimento": 0.616,
+    "termoacustica": 0.359
+   },
+   "linhas": [
+    {
+     "cod": "92543",
+     "un": "m²",
+     "qtd": 419.995,
+     "valor": 1165907,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "94216",
+     "un": "m²",
+     "qtd": 419.995,
+     "valor": 8402427,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "102233",
+     "un": "M2",
+     "qtd": 593.217,
+     "valor": 736776,
+     "qtdPorM2Telha": 1.4124
+    },
+    {
+     "cod": "92558",
+     "un": "un",
+     "qtd": 22.86,
+     "valor": 3645458,
+     "qtdPorM2Telha": 0.0544
+    }
+   ],
+   "obs": "ginásio de escola; só as terças são novas (4,4 kg/m²)",
+   "fora": null,
+   "mesBase": "2024-05",
+   "fatorIbge": 1.1491,
+   "foraDaConferencia": "razão 0.413 abaixo de 0.6028 (Q1 − 1,5×IQR): só terças novas e telha semi-sanduíche de composição própria, bem mais barata que a termoacústica 30 mm do SINAPI"
+  },
+  {
+   "id": "08742264000122-1-000156_2025",
+   "municipio": "Queimadas",
+   "uf": "PB",
+   "pncp": "https://pncp.gov.br/app/editais/08742264000122/2025/156",
+   "arquivo": {
+    "titulo": "03 - Edital + Projeto.pdf (planilha e memória no anexo)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/08742264000122/compras/2025/156/arquivos/1"
+   },
+   "publicadoEm": "2025-09-15",
+   "mesSinapi": "SINAPI 06/2025",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO DE SERVIÇOS DE SUBSTITUIÇÃO DE TELHADO NA CRECHE MUNICIPAL IRENE PEREIRA DOS SANTOS, QUEIMADAS - PB",
+   "medida": {
+    "telha_m2": 1212.1,
+    "area_motor_m2": 888.34
+   },
+   "medidaComo": "memória de cálculo: telhamento 1.212,10 m²; estrutura nova só em 20% (242,42 m²); o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 1212.1/1,36446",
+   "respostasMotor": {
+    "telhado": "termoacustica",
+    "estrutura": "aproveita"
+   },
+   "telhaReal": "termoacústica 30 mm (94216)",
+   "estruturaReal": "aproveita 80%; troca 20% (estrutura metálica 72110 + trama de aço 92580 em 242,42 m²)",
+   "bdiPct": 25.0,
+   "bdiUsadoNaConta": 25.0,
+   "valorEstimado": 432426.55,
+   "valorHomologado": 337292.71,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 308641.92,
+   "valorDoServicoPartes": {
+    "estrutura": 0,
+    "telha": 308641.92,
+    "cumeeira": 0
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 14666.93,
+    "estrutura20pct": 33155.15,
+    "calhaRufo": 19646.99,
+    "forroPVC20pct": 15576.04
+   },
+   "extrasPorM2": {
+    "demolicao": 12.1,
+    "estrutura20pct": 27.35,
+    "calhaRufo": 16.21,
+    "forroPVC20pct": 12.85
+   },
+   "reaisPorM2Telha": {
+    "servico": 254.63,
+    "estrutura": 0.0,
+    "telha": 254.63,
+    "cumeeira": 0.0,
+    "licitacaoInteira": 356.76
+   },
+   "motorDireto": 35828679,
+   "motorComBdi": 447858.49,
+   "motorPorM2Telha": 369.49,
+   "razao": 1.034,
+   "razaoComOutrasTelhas": {
+    "ceramica": 2.713,
+    "fibrocimento": 1.328,
+    "termoacustica": 0.689
+   },
+   "linhas": [
+    {
+     "cod": "94216",
+     "un": "m²",
+     "qtd": 1212.107,
+     "valor": 26347571,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "92558",
+     "un": "un",
+     "qtd": 65.974,
+     "valor": 9481107,
+     "qtdPorM2Telha": 0.0544
+    }
+   ],
+   "obs": "creche; cumeeira não aparece como item separado",
+   "fora": null,
+   "mesBase": "2025-06",
+   "fatorIbge": 1.1031
+  },
+  {
+   "id": "01646168000131-1-000008_2026",
+   "municipio": "Guatambú",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/01646168000131/2026/8",
+   "arquivo": {
+    "titulo": "EDITAL_TELHADO_E_ANEXOS.pdf (planilha orçamentária no anexo V)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01646168000131/compras/2026/8/arquivos/1"
+   },
+   "publicadoEm": "2026-11-23",
+   "mesSinapi": "SINAPI (mês não lido; edital 2026)",
+   "objeto": "Contratação de empresa\nespecializada para execução da\nsubstituição da cobertura\n(telhado) da parte antiga da\nedificação-sede da Câmara",
+   "medida": {
+    "telha_m2": 175.72,
+    "area_motor_m2": 128.78
+   },
+   "medidaComo": "termo de referência: cobertura da parte antiga com 175,72 m²; item 2.1 94213 175,72 m²; o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 175.72/1,36446",
+   "respostasMotor": {
+    "telhado": "aco",
+    "estrutura": "nova"
+   },
+   "telhaReal": "aço 0,5 mm (94213) — o motor não tem telha de aço simples; rodado com fibrocimento",
+   "estruturaReal": "nova em AÇO: tesouras (itens 2.6-2.8) + trama de aço (2.9)",
+   "bdiPct": 19.65,
+   "bdiUsadoNaConta": 19.65,
+   "valorEstimado": 93028.28,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 53366.81,
+   "valorDoServicoPartes": {
+    "estrutura": 32303.49,
+    "telha": 17673.48,
+    "cumeeira": 3389.84
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 6769.42,
+    "calha": 29564.59
+   },
+   "extrasPorM2": {
+    "demolicao": 38.52,
+    "calha": 168.25
+   },
+   "reaisPorM2Telha": {
+    "servico": 303.7,
+    "estrutura": 183.84,
+    "telha": 100.58,
+    "cumeeira": 19.29,
+    "licitacaoInteira": 529.41
+   },
+   "motorDireto": 4809993,
+   "motorComBdi": 57551.57,
+   "motorPorM2Telha": 327.52,
+   "razao": 0.874,
+   "razaoComOutrasTelhas": {
+    "ceramica": 0.593,
+    "fibrocimento": 0.927,
+    "termoacustica": 0.558
+   },
+   "linhas": [
+    {
+     "cod": "92543",
+     "un": "m²",
+     "qtd": 175.716,
+     "valor": 853626,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "94207",
+     "un": "m²",
+     "qtd": 175.716,
+     "valor": 907395,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "102233",
+     "un": "M2",
+     "qtd": 248.187,
+     "valor": 342498,
+     "qtdPorM2Telha": 1.4124
+    },
+    {
+     "cod": "94223",
+     "un": "m",
+     "qtd": 25.464,
+     "valor": 228797,
+     "qtdPorM2Telha": 0.1449
+    },
+    {
+     "cod": "92558",
+     "un": "un",
+     "qtd": 9.564,
+     "valor": 2477677,
+     "qtdPorM2Telha": 0.0544
+    }
+   ],
+   "obs": "câmara de vereadores; calhas pesam 32% da obra",
+   "fora": null,
+   "mesBase": "2026-08",
+   "fatorIbge": 1.0078
+  },
+  {
+   "id": "45742707000101-1-000009_2024",
+   "municipio": "Tapiratiba",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45742707000101/2024/9",
+   "arquivo": {
+    "titulo": "PlanilhaTelhadoMonsenhor_assinado.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/45742707000101/compras/2024/9/arquivos/8"
+   },
+   "publicadoEm": "2024-05-02",
+   "mesSinapi": "CDHU (mês não informado; edital 2024)",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO DE OBRAS DE REFORMA DO TELHADO DA ESCOLA MONSENHOR JOÃO LUIZ DO PRADO",
+   "medida": {
+    "telha_m2": 1365,
+    "area_motor_m2": 1000.4
+   },
+   "medidaComo": "item 1.2: 1.365 m² de telha sanduíche (retirada de 1.220 m² de telha de barro + 145 m² de outra); o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 1365/1,36446",
+   "respostasMotor": {
+    "telhado": "termoacustica",
+    "estrutura": "aproveita"
+   },
+   "telhaReal": "aço sanduíche com EPS (CDHU 16.13.130)",
+   "estruturaReal": "aproveita a madeira (só levantamento e alinhamento, 40 h)",
+   "bdiPct": 21.53,
+   "bdiUsadoNaConta": 21.53,
+   "valorEstimado": 347091.94,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 264850.95,
+   "valorDoServicoPartes": {
+    "estrutura": 0,
+    "telha": 264850.95,
+    "cumeeira": 0
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 25590.05,
+    "calhaRufo": 19697.63,
+    "alinhamento": 1543.6
+   },
+   "extrasPorM2": {
+    "demolicao": 18.75,
+    "calhaRufo": 14.43,
+    "alinhamento": 1.13
+   },
+   "reaisPorM2Telha": {
+    "servico": 194.03,
+    "estrutura": 0.0,
+    "telha": 194.03,
+    "cumeeira": 0.0,
+    "licitacaoInteira": 254.28
+   },
+   "motorDireto": 43820820,
+   "motorComBdi": 532554.43,
+   "motorPorM2Telha": 390.15,
+   "razao": 0.852,
+   "razaoComOutrasTelhas": {
+    "ceramica": 1.034,
+    "fibrocimento": 0.972,
+    "termoacustica": 0.497
+   },
+   "linhas": [
+    {
+     "cod": "94216",
+     "un": "m²",
+     "qtd": 1365.008,
+     "valor": 29596120,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "92558",
+     "un": "un",
+     "qtd": 74.296,
+     "valor": 14224698,
+     "qtdPorM2Telha": 0.0544
+    }
+   ],
+   "obs": "escola; troca de cerâmica por sanduíche sem trocar madeira",
+   "fora": null,
+   "mesBase": "2024-02",
+   "fatorIbge": 1.1571
+  },
+  {
+   "id": "82892340000139-1-000056_2024",
+   "municipio": "São Bonifácio",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/82892340000139/2024/56",
+   "arquivo": {
+    "titulo": "ORCAMENTO_ATUALIZADO_2.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/82892340000139/compras/2024/56/arquivos/4"
+   },
+   "publicadoEm": "2024-10-16",
+   "mesSinapi": "SINAPI SC 06/2024 desonerado + cotação",
+   "objeto": "Contratação de empresa para fornecimento e execução da substituição do telhado e forro da Escola Municipal, na localidade do Rio do Poncho, São Bonifácio. A contratação será realizada conforme condições e exigências estabelecidas neste instrumento, anexos e demais documentos.",
+   "medida": {
+    "telha_m2": 534.88,
+    "area_motor_m2": 392.01
+   },
+   "medidaComo": "item 2: 534,88 m² de remoção e de telha nova; o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 534.88/1,36446",
+   "respostasMotor": {
+    "telhado": "termoacustica",
+    "estrutura": "aproveita"
+   },
+   "telhaReal": "termoacústica EPS 30 mm cor cerâmica, por cotação (inclui parafusos e cumeeira)",
+   "estruturaReal": "aproveita a madeira",
+   "bdiPct": 24.93,
+   "bdiUsadoNaConta": 24.93,
+   "valorEstimado": 152059.74,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 84845.28,
+   "valorDoServicoPartes": {
+    "estrutura": 0,
+    "telha": 84845.28,
+    "cumeeira": 0
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 48405.32,
+    "forroPVC": 18809.14
+   },
+   "extrasPorM2": {
+    "demolicao": 90.5,
+    "forroPVC": 35.17
+   },
+   "reaisPorM2Telha": {
+    "servico": 158.62,
+    "estrutura": 0.0,
+    "telha": 158.62,
+    "cumeeira": 0.0,
+    "licitacaoInteira": 284.29
+   },
+   "motorDireto": 20696500,
+   "motorComBdi": 258561.37,
+   "motorPorM2Telha": 483.4,
+   "razao": 0.586,
+   "razaoComOutrasTelhas": {
+    "ceramica": 1.143,
+    "fibrocimento": 0.617,
+    "termoacustica": 0.328
+   },
+   "linhas": [
+    {
+     "cod": "94216",
+     "un": "m²",
+     "qtd": 534.883,
+     "valor": 13154381,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "92558",
+     "un": "un",
+     "qtd": 29.113,
+     "valor": 7542119,
+     "qtdPorM2Telha": 0.0544
+    }
+   ],
+   "obs": "escola; a remoção (mão de obra cotada) custa 57% da telha nova",
+   "fora": null,
+   "mesBase": "2024-06",
+   "fatorIbge": 1.1349,
+   "foraDaConferencia": "razão 0.586 abaixo de 0.6028 (Q1 − 1,5×IQR): telha termoacústica comprada por cotação, bem abaixo da 94216 do SINAPI"
+  },
+  {
+   "id": "75743377000130-1-000293_2025",
+   "municipio": "Astorga",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75743377000130/2025/293",
+   "arquivo": {
+    "titulo": "Edital - PDL 021 2025 - Reforma do Telhado.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/75743377000130/compras/2025/293/arquivos/2"
+   },
+   "publicadoEm": "2025-12-01",
+   "mesSinapi": "SINAPI (mês não informado; 2025)",
+   "objeto": "Contratação de empresa especializada para Execução dos Serviços de Substituição completa da Cobertura (telhado) do Paço Municipal de Astorga, com área total de 427 m², incluindo retirada do telhado existente, fornecimento e instalação de novo telhado metálico, calhas e rufos, bem como todos os mater",
+   "medida": {
+    "telha_m2": 428.48,
+    "area_motor_m2": 314.03
+   },
+   "medidaComo": "planilha: 428,48 m² (remoção, trama e telha); termo de referência: 427 m²; o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 428.48/1,36446",
+   "respostasMotor": {
+    "telhado": "aco",
+    "estrutura": "nova"
+   },
+   "telhaReal": "aço 0,5 mm (94213) — rodado com fibrocimento",
+   "estruturaReal": "nova em MADEIRA: 12 tesouras 92560 (vão 8 m) + trama de terças 92543",
+   "bdiPct": 23.0,
+   "bdiUsadoNaConta": 23.0,
+   "valorEstimado": 124885.81,
+   "valorHomologado": 102500.0,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 90586.81,
+   "valorDoServicoPartes": {
+    "estrutura": 53557.66,
+    "telha": 37029.15,
+    "cumeeira": 0
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 15705.33,
+    "calhaRufo": 16483.77
+   },
+   "extrasPorM2": {
+    "demolicao": 36.65,
+    "calhaRufo": 38.47
+   },
+   "reaisPorM2Telha": {
+    "servico": 211.41,
+    "estrutura": 124.99,
+    "telha": 86.42,
+    "cumeeira": 0.0,
+    "licitacaoInteira": 291.46
+   },
+   "motorDireto": 10115053,
+   "motorComBdi": 124415.15,
+   "motorPorM2Telha": 290.36,
+   "razao": 0.751,
+   "razaoComOutrasTelhas": {
+    "ceramica": 0.464,
+    "fibrocimento": 0.728,
+    "termoacustica": 0.443
+   },
+   "linhas": [
+    {
+     "cod": "92543",
+     "un": "m²",
+     "qtd": 428.482,
+     "valor": 1579386,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "94207",
+     "un": "m²",
+     "qtd": 428.482,
+     "valor": 2211826,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "102233",
+     "un": "M2",
+     "qtd": 605.205,
+     "valor": 893282,
+     "qtdPorM2Telha": 1.4124
+    },
+    {
+     "cod": "94223",
+     "un": "m",
+     "qtd": 62.095,
+     "valor": 544447,
+     "qtdPorM2Telha": 0.1449
+    },
+    {
+     "cod": "92558",
+     "un": "un",
+     "qtd": 23.322,
+     "valor": 4886113,
+     "qtdPorM2Telha": 0.0544
+    }
+   ],
+   "obs": "paço municipal; planilha sem BDI, valores aqui x 1,23",
+   "fora": null,
+   "mesBase": "2025-09",
+   "fatorIbge": 1.0704
+  },
+  {
+   "id": "18278069000147-1-000095_2026",
+   "municipio": "Vazante",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18278069000147/2026/95",
+   "arquivo": {
+    "titulo": "PASTA TECNICA.rar > Anexo II - Planilha Orçamentária (xlsx 'PLANILHA DE SERVIÇOS SEEMG 01 06 2026')",
+    "url": "https://www.pncp.gov.br/app/editais/18278069000147/2026/95"
+   },
+   "publicadoEm": "2026-07-09",
+   "mesSinapi": "tabela SEE-MG (planilha de 01/06/2026)",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DA REFORMA DA COBERTURA DO PRÉDIO DA ESCOLA MUNICIPAL EMÍLIO ALVES RIOS, LOCALIZADA NA COMUNIDADE DE BAGRES, ZONA RURAL DO MUNICÍPIO DE VAZANTE/MG.",
+   "medida": {
+    "telha_m2": 1317.94,
+    "area_motor_m2": 965.91
+   },
+   "medidaComo": "item 070103: 1.317,94 m² (projeção x 1,08); o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 1317.94/1,36446",
+   "respostasMotor": {
+    "telhado": "ceramica",
+    "estrutura": "aproveita"
+   },
+   "telhaReal": "cerâmica (SEE-MG 070103)",
+   "estruturaReal": "aproveita tesouras e terças; troca ripas (3.891,66 m) e parte dos caibros (129,34 m)",
+   "bdiPct": 23.77,
+   "bdiUsadoNaConta": 23.77,
+   "valorEstimado": 307574.07,
+   "valorHomologado": 289119.59,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 183701.31,
+   "valorDoServicoPartes": {
+    "estrutura": 0,
+    "telha": 176366.86,
+    "cumeeira": 7334.45
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 52635.28,
+    "ripasCaibros": 61043.03,
+    "calhaRufo": 10194.45
+   },
+   "extrasPorM2": {
+    "demolicao": 39.94,
+    "ripasCaibros": 46.32,
+    "calhaRufo": 7.74
+   },
+   "reaisPorM2Telha": {
+    "servico": 139.39,
+    "estrutura": 0.0,
+    "telha": 133.82,
+    "cumeeira": 5.57,
+    "licitacaoInteira": 233.37
+   },
+   "motorDireto": 17582730,
+   "motorComBdi": 217621.45,
+   "motorPorM2Telha": 165.12,
+   "razao": 0.849,
+   "razaoComOutrasTelhas": {
+    "ceramica": 0.844,
+    "fibrocimento": 0.636,
+    "termoacustica": 0.366
+   },
+   "linhas": [
+    {
+     "cod": "94447",
+     "un": "M2",
+     "qtd": 1317.948,
+     "valor": 13632859,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "94232",
+     "un": "UN",
+     "qtd": 9433.135,
+     "valor": 3112935,
+     "qtdPorM2Telha": 7.1575
+    },
+    {
+     "cod": "94221",
+     "un": "M",
+     "qtd": 190.994,
+     "valor": 836937,
+     "qtdPorM2Telha": 0.1449
+    }
+   ],
+   "obs": "escola rural de Vazante; ripas novas = R$ 46/m²",
+   "fora": null,
+   "mesBase": "2026-06",
+   "fatorIbge": 1.0063
+  },
+  {
+   "id": "88861430000149-1-001154_2025",
+   "municipio": "Canguçu",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88861430000149/2025/1154",
+   "arquivo": {
+    "titulo": "CP_06_2025_SUBSTITUIO_TELHADO_GUIDO_TIMM_VENZKE (planilha no edital; preços por item também na API /itens)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/88861430000149/compras/2025/1154/arquivos/1"
+   },
+   "publicadoEm": "2025-09-29",
+   "mesSinapi": "SINAPI (mês não informado; 2025)",
+   "objeto": "EMPREITADA GLOBAL - CONTRATAÇÃO DE EMPRESA PARA A REALIZAÇÃO DA SUBSTITUIÇÃO DE TELHADO DA EMEF GUIDO TIMM VENZKE",
+   "medida": {
+    "telha_m2": 368.25,
+    "area_motor_m2": 269.89
+   },
+   "medidaComo": "item 9: 368,25 m² de telha de fibrocimento (+24,15 m² de fibra de vidro); trama 392,40 m²; o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 368.25/1,36446",
+   "respostasMotor": {
+    "telhado": "fibrocimento",
+    "estrutura": "nova"
+   },
+   "telhaReal": "fibrocimento 6 mm",
+   "estruturaReal": "nova em MADEIRA: 9 meias-tesouras + trama 392,4 m² + imunizante 230 m²",
+   "bdiPct": null,
+   "bdiUsadoNaConta": 23.0,
+   "valorEstimado": 101625.43,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 67072.17,
+   "valorDoServicoPartes": {
+    "estrutura": 39701.23,
+    "telha": 25179.07,
+    "cumeeira": 2191.87
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 7040.89,
+    "calha": 10215.85
+   },
+   "extrasPorM2": {
+    "demolicao": 19.12,
+    "calha": 27.74
+   },
+   "reaisPorM2Telha": {
+    "servico": 182.14,
+    "estrutura": 107.81,
+    "telha": 68.37,
+    "cumeeira": 5.95,
+    "licitacaoInteira": 275.97
+   },
+   "motorDireto": 7132680,
+   "motorComBdi": 87731.96,
+   "motorPorM2Telha": 238.24,
+   "razao": 0.84,
+   "razaoComOutrasTelhas": {
+    "ceramica": 0.435,
+    "fibrocimento": 0.765,
+    "termoacustica": 0.446
+   },
+   "linhas": [
+    {
+     "cod": "92543",
+     "un": "m²",
+     "qtd": 368.255,
+     "valor": 1022276,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "94207",
+     "un": "m²",
+     "qtd": 368.255,
+     "valor": 1809236,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "102233",
+     "un": "M2",
+     "qtd": 520.137,
+     "valor": 646010,
+     "qtdPorM2Telha": 1.4125
+    },
+    {
+     "cod": "94223",
+     "un": "m",
+     "qtd": 53.367,
+     "valor": 458794,
+     "qtdPorM2Telha": 0.1449
+    },
+    {
+     "cod": "92558",
+     "un": "un",
+     "qtd": 20.044,
+     "valor": 3196364,
+     "qtdPorM2Telha": 0.0544
+    }
+   ],
+   "obs": "EMEF em Canguçu; BDI não lido (usada a mediana das outras)",
+   "fora": null,
+   "mesBase": "2025-06",
+   "fatorIbge": 1.0982
+  },
+  {
+   "id": "88775390000112-1-000350_2024",
+   "municipio": "Cruz Alta",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88775390000112/2024/350",
+   "arquivo": {
+    "titulo": "itens da compra na API do PNCP (edital sem planilha)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/88775390000112/compras/2024/350/itens"
+   },
+   "publicadoEm": "2024-07-22",
+   "mesSinapi": "não informado (2024)",
+   "objeto": "CONTRATAÇÃO  DE EMPRESA EM REGIME DE EMPREITADA GLOBAL (MATERIAL E MÃO DE OBRA) PARA EXECUÇÃO DE SERVIÇO DE SUBSTITUIÇÃO DE TELHAS COLONIAIS E CUMEEIRAS.",
+   "medida": {
+    "telha_m2": 1000,
+    "area_motor_m2": 732.89
+   },
+   "medidaComo": "itens da compra: 1.000 m² de telha colonial e 750 m de cumeeira; o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 1000/1,36446",
+   "respostasMotor": {
+    "telhado": "ceramica",
+    "estrutura": "aproveita"
+   },
+   "telhaReal": "cerâmica colonial",
+   "estruturaReal": "só troca de telha",
+   "bdiPct": null,
+   "bdiUsadoNaConta": 23.0,
+   "valorEstimado": 141100.0,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 135760.0,
+   "valorDoServicoPartes": {
+    "estrutura": 0,
+    "telha": 103540.0,
+    "cumeeira": 32220.0
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 5340.0
+   },
+   "extrasPorM2": {
+    "demolicao": 5.34
+   },
+   "reaisPorM2Telha": {
+    "servico": 135.76,
+    "estrutura": 0.0,
+    "telha": 103.54,
+    "cumeeira": 32.22,
+    "licitacaoInteira": 141.1
+   },
+   "motorDireto": 14365657,
+   "motorComBdi": 176697.58,
+   "motorPorM2Telha": 176.7,
+   "razao": 0.883,
+   "razaoComOutrasTelhas": {
+    "ceramica": 0.768,
+    "fibrocimento": 0.744,
+    "termoacustica": 0.385
+   },
+   "linhas": [
+    {
+     "cod": "94447",
+     "un": "M2",
+     "qtd": 1000.001,
+     "valor": 11510015,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "94232",
+     "un": "UN",
+     "qtd": 7157.448,
+     "valor": 2190179,
+     "qtdPorM2Telha": 7.1574
+    },
+    {
+     "cod": "94221",
+     "un": "M",
+     "qtd": 144.918,
+     "valor": 665463,
+     "qtdPorM2Telha": 0.1449
+    }
+   ],
+   "obs": "Cruz Alta: vários prédios numa compra (0,75 m de cumeeira por m²); BDI não informado",
+   "fora": null,
+   "mesBase": "2024-04",
+   "fatorIbge": 1.1492
+  },
+  {
+   "id": "88775390000112-1-000354_2024",
+   "municipio": "Cruz Alta",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88775390000112/2024/354",
+   "arquivo": {
+    "titulo": "itens da compra na API do PNCP (edital sem planilha)",
+    "url": "https://www.pncp.gov.br/api/pncp/v1/orgaos/88775390000112/compras/2024/354/itens"
+   },
+   "publicadoEm": "2024-07-23",
+   "mesSinapi": "não informado (2024)",
+   "objeto": "A PRCONTRATAÇÃO  DE EMPRESA EM REGIME DE EMPREITADA GLOBAL (MATERIAL E MÃO DE OBRA) PARA EXECUÇÃO DE SERVIÇO DE SUBSTITUIÇÃO DE TELHAS FIBROCIMENTO E CUMEEIRAS.",
+   "medida": {
+    "telha_m2": 1000,
+    "area_motor_m2": 732.89
+   },
+   "medidaComo": "itens da compra: 1.000 m² de telha de fibrocimento e 750 m de cumeeira; o motor pede a área da casa e põe 1,36446 m² de telha por m², então area = 1000/1,36446",
+   "respostasMotor": {
+    "telhado": "fibrocimento",
+    "estrutura": "aproveita"
+   },
+   "telhaReal": "fibrocimento",
+   "estruturaReal": "só troca de telha",
+   "bdiPct": null,
+   "bdiUsadoNaConta": 23.0,
+   "valorEstimado": 179642.5,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "valorDoServico": 174302.5,
+   "valorDoServicoPartes": {
+    "estrutura": 0,
+    "telha": 83170.0,
+    "cumeeira": 91132.5
+   },
+   "valorDoServicoComo": "com BDI: telha + cumeeira (+ estrutura, quando a resposta é estrutura nova). Demolição, calha, rufo e forro ficam fora porque o motor não os conta; estão em extras",
+   "extras": {
+    "demolicao": 5340.0
+   },
+   "extrasPorM2": {
+    "demolicao": 5.34
+   },
+   "reaisPorM2Telha": {
+    "servico": 174.3,
+    "estrutura": 0.0,
+    "telha": 83.17,
+    "cumeeira": 91.13,
+    "licitacaoInteira": 179.64
+   },
+   "motorDireto": 14838637,
+   "motorComBdi": 182515.24,
+   "motorPorM2Telha": 182.52,
+   "razao": 2.644,
+   "razaoComOutrasTelhas": {
+    "ceramica": 0.986,
+    "fibrocimento": 0.955,
+    "termoacustica": 0.494
+   },
+   "linhas": [
+    {
+     "cod": "94207",
+     "un": "m²",
+     "qtd": 1000.001,
+     "valor": 4913006,
+     "qtdPorM2Telha": 1.0
+    },
+    {
+     "cod": "94223",
+     "un": "m",
+     "qtd": 144.918,
+     "valor": 1245860,
+     "qtdPorM2Telha": 0.1449
+    },
+    {
+     "cod": "92558",
+     "un": "un",
+     "qtd": 54.43,
+     "valor": 8679770,
+     "qtdPorM2Telha": 0.0544
+    }
+   ],
+   "obs": "Cruz Alta: cumeeira a R$ 121,51/m e 0,75 m/m² (mais cara que a telha); BDI não informado",
+   "fora": null,
+   "mesBase": "2024-04",
+   "fatorIbge": 1.1492,
+   "foraDaConferencia": "razão 2.644 acima de 1.117 (Q3 + 1,5×IQR): vários prédios pequenos: cumeeira de 0,75 m por m² de telha (o motor usa 0,145) custando mais que a telha"
+  },
+  {
+   "id": "83024240000153-1-000264_2024",
+   "municipio": "Itá",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/83024240000153/2024/264",
+   "arquivo": {
+    "titulo": "PL_175_CC_022_TELHADO_CRECHE.rar",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/83024240000153/compras/2024/264/arquivos/4"
+   },
+   "publicadoEm": "2024-11-29",
+   "objeto": "Contratação de empresa do ramo de engenharia ou construção civil para substituição do telhado da Creche Municipal Alecir Trevisol, em Itá/SC.",
+   "valorEstimado": 317504.17,
+   "valorHomologado": 269500.0,
+   "situacao": "Divulgada no PNCP",
+   "razao": null,
+   "fora": "planilha (xlsm dentro do rar) puxa os preços de outra pasta de trabalho: só quantidades legíveis (799,7 m² de telha termoacústica, trama removida)"
+  },
+  {
+   "id": "90895905000160-1-000171_2024",
+   "municipio": "Montenegro",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/90895905000160/2024/171",
+   "arquivo": {
+    "titulo": "Anexo-VI---Planilha-Orcamentaria---Retificado-01",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/90895905000160/compras/2024/171/arquivos/18"
+   },
+   "publicadoEm": "2024-06-25",
+   "objeto": "Reforma do telhado da UBS Santo Antônio",
+   "valorEstimado": 211335.08,
+   "valorHomologado": 211335.08,
+   "situacao": "Divulgada no PNCP",
+   "razao": null,
+   "fora": "planilha xlsx com fórmulas ligadas à base SINAPI: preços unitários não saem na conversão; também tem reforço de alvenaria, pintura e drenagem"
+  },
+  {
+   "id": "18283101000182-1-000026_2025",
+   "municipio": "Itacarambi",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18283101000182/2025/26",
+   "arquivo": {
+    "titulo": "ANEXO_IV",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18283101000182/compras/2025/26/arquivos/2"
+   },
+   "publicadoEm": "2025-11-30",
+   "objeto": "Contratação de empresa especializada em serviços de obra de engenharia para execução de reforma de cobertura das Escolas Municipais Ângela Maria e Dona Ruth Seixas, localizadas no município de Itacarambi/MG.",
+   "valorEstimado": 262409.14,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "razao": null,
+   "fora": "reaproveita as telhas cerâmicas (só mão de obra + 10% de telha nova): outro serviço"
+  },
+  {
+   "id": "36985455000150-1-000243_2025",
+   "municipio": "Terezópolis de Goiás",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/36985455000150/2025/243",
+   "arquivo": {
+    "titulo": "TERMO DE REFERENCIA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/36985455000150/compras/2025/243/arquivos/4"
+   },
+   "publicadoEm": "2025-12-17",
+   "objeto": "ABERTURA DE PROCESSO LICITATÓRIO PARA CONTRATAÇÃO DE EMPRESA PARA SUBSTITUIÇÃO DO TELHADO DA ESCOLA VINADIR ALVES FERREIRA, NO MUNICÍPIO DE TEREZÓPOLIS DE GOIÁS/GO.",
+   "valorEstimado": 117373.22,
+   "valorHomologado": 104900.0,
+   "situacao": "Divulgada no PNCP",
+   "razao": null,
+   "fora": "dispensa sem planilha orçamentária nos anexos (só TR, ETP e processo)"
+  }
+ ]
+}

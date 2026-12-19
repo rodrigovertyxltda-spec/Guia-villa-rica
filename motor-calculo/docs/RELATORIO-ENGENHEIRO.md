@@ -66,4 +66,15 @@ Pontos que **não são medidos** (marcados `revisarEngenheiro` na saída):
 10. **Escada avulsa**: 0,9 m³ de concreto por escada de 1 lance.
 11. **Fossa**: tanque, filtro e sumidouro escolhidos pelo "PARA N CONTRIBUINTES" da descrição de cada composição. O sumidouro depende do solo (teste de infiltração): conferir.
 12. **Laje no lugar do telhado**: sem telhado e sem forro; entra laje 101963, contrapiso 98546 (5% a mais), manta 98565, rufo 94231 (4 × √área), chapisco, emboço, massa e pintura do teto. Fica só 0,3% a 0,6% acima do telhado cerâmico na casa inteira (54 e 100 m²): parece barato; conferir aço e espessura da laje de cobertura.
-13. **Trocas sem par na tabela**: não existe lavatório de padrão alto nem cumeeira de telha termoacústica no SINAPI; o alto usa o lavatório do médio e a termoacústica fica sem cumeeira (nota no arquivo).
+13. **Trocas sem par na tabela**: no SINAPI não existe lavatório de padrão alto nem cumeeira de telha termoacústica, e a cumeeira de telha de aço (100326) está sem preço. O padrão alto usa o lavatório do médio. A termoacústica e a telha de aço ficam sem cumeeira (há nota no arquivo).
+14. **Telhado (troca ou reforma)**: conferido em 11 licitações reais (PNCP 2024-2026; RS, SC, SP, PR, MG e PB), levadas a 11/2026 pelo IBGE (`dados/obras-reais-telhado.json`).
+    - **Erro corrigido:** com "só trocar as telhas", a tesoura 92558 continuava na conta quando a telha era fibrocimento ou termoacústica. Agora sai (teste cobre as 5 telhas).
+    - **Novidades:** telha de aço (94213) e a pergunta "Tem telhado velho para tirar?" (remoção 97647 e 97650).
+    - **Resultado:** 8 obras na conta. Na mesma data, a licitação fica em mediana 14% abaixo da conta cheia do SINAPI, com faixa de -13% / +20%.
+    - **Fora da conta, com o motivo:**
+      - Selbach: só terças novas e telha semi-sanduíche própria.
+      - São Bonifácio: telha termoacústica comprada por cotação.
+      - Cruz Alta (fibrocimento): muitos prédios pequenos, com cumeeira de 0,75 m por m².
+    - **Peço ao engenheiro:**
+      - as obras reais têm cerca de metade das tesouras por m² que a casa de referência (0,024 a 0,030 contra 0,054). Os prédios são maiores; para casa, a referência fica.
+      - A telha "sanduíche" das escolas sai mais barata que a 94216.

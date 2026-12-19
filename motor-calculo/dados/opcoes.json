@@ -453,6 +453,46 @@
        ]
       },
       {
+       "id": "aco",
+       "texto": "Telha de aço (zinco)",
+       "efeitos": [
+        {
+         "tipo": "trocar",
+         "de": [
+          "94447"
+         ],
+         "para": "94213"
+        },
+        {
+         "tipo": "trocar",
+         "de": [
+          "92539"
+         ],
+         "para": "92543"
+        },
+        {
+         "tipo": "trocar",
+         "de": [
+          "92548"
+         ],
+         "para": "92558"
+        },
+        {
+         "tipo": "remover",
+         "cods": [
+          "94232"
+         ]
+        },
+        {
+         "tipo": "remover",
+         "cods": [
+          "94221"
+         ]
+        }
+       ],
+       "nota": "A cumeeira de telha de aço do SINAPI (100326) está sem preço em 11/2026: fica fora da conta (pequena)."
+      },
+      {
        "id": "termoacustica",
        "texto": "Telha termoacústica",
        "efeitos": [
@@ -1317,9 +1357,9 @@
    "administracaoLocal": false,
    "mercado": "servico-pequeno",
    "incerteza": {
-    "abaixo": 0.1,
-    "acima": 0.15,
-    "explica": "Quantidades por m² de casa medidas na casa de referência (1,36 m² de telha por m² de casa, com beiral e caimento)."
+    "abaixo": 0.13,
+    "acima": 0.2,
+    "explica": "Conferido em 8 licitações reais de telhado levadas a 11/2026 pelo IBGE (dados/obras-reais-telhado.json): em volta da mediana, a mais barata ficou 13% abaixo e a mais cara 20% acima. 3 ficaram fora, com o motivo."
    },
    "entradas": [
     {
@@ -1357,6 +1397,55 @@
           "92548",
           "92558",
           "102233"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "retirada",
+     "texto": "Tem telhado velho para tirar?",
+     "padrao": "nao",
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não, é telhado novo",
+       "efeitos": []
+      },
+      {
+       "id": "telhas",
+       "texto": "Sim, tirar as telhas",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "97647",
+           "qtd": "area*1.3645",
+           "etapa": "preliminares"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "tudo",
+       "texto": "Sim, tirar telhas e madeira",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "97647",
+           "qtd": "area*1.3645",
+           "etapa": "preliminares"
+          },
+          {
+           "cod": "97650",
+           "qtd": "area*1.3645",
+           "etapa": "preliminares"
+          }
          ]
         }
        ]
@@ -1409,7 +1498,7 @@
     }
    ],
    "avisos": [
-    "Retirada do telhado velho e calha não entram nesta conta: veja Serviço avulso."
+    "Calha e rufo não entram nesta conta: veja Serviço avulso."
    ]
   },
   {

@@ -191,7 +191,7 @@ test('respostas não dadas não geram alerta para o engenheiro', () => {
 
 test('telhado "só trocar as telhas" não cobra madeira nova em nenhuma telha', () => {
   const madeira = ['92539', '92543', '92548', '92558', '102233'];
-  for (const telhado of ['ceramica', 'concreto', 'fibrocimento', 'termoacustica']) {
+  for (const telhado of ['ceramica', 'concreto', 'fibrocimento', 'aco', 'termoacustica']) {
     const r = e.estimar({ opcao: 'telhado', uf: 'GO', entradas: { area: 60 }, respostas: { telhado, estrutura: 'aproveita' } });
     const sobrou = r.linhas.filter((l) => madeira.includes(l.cod)).map((l) => l.cod);
     assert.deepEqual(sobrou, [], telhado);
@@ -204,4 +204,14 @@ test('galpão: as licitações reais (atualizadas pelo IBGE) caem dentro da faix
   const inc = dados.opcoes.opcoes.find((o) => o.id === 'galpao').incerteza;
   for (const c of b.conferencia.obras) assert.ok(c.razao >= 1 - inc.abaixo - 0.005 && c.razao <= 1 + inc.acima + 0.005, c.municipio);
   assert.ok(b.conferencia.n >= 10);
+});
+
+test('telhado: as licitações reais na conta caem dentro da faixa medida em volta da mediana', async () => {
+  const { readFileSync } = await import('node:fs');
+  const b = JSON.parse(readFileSync(new URL('../dados/obras-reais-telhado.json', import.meta.url), 'utf8'));
+  const inc = dados.opcoes.opcoes.find((o) => o.id === 'telhado').incerteza;
+  const med = b.conferencia.mediana;
+  const dentro = b.obras.filter((o) => o.razao != null && !o.foraDaConferencia);
+  assert.equal(dentro.length, b.conferencia.n);
+  for (const o of dentro) assert.ok(o.razao >= med * (1 - inc.abaixo) - 0.005 && o.razao <= med * (1 + inc.acima) + 0.005, o.municipio);
 });

@@ -10,6 +10,7 @@ Todo número tem fonte e data. Nada vem de memória. Obra de Villa Rica não ent
 | `obras-reais-casas.json` | Licitações de casa popular: área, unidades, valor estimado e homologado. `conferencia` = motor × real na mesma data | PNCP (link em cada obra) | baixado em 12/2026 |
 | `esteira-casa.json` | Saída da esteira para casa: R$/m² atualizado, etapas, serviços por m², motivo de cada obra fora | PNCP + IBGE, por `ingestao/` | 12/2026 |
 | `obras-reais-galpao.json` | 18 licitações de galpão (12 na conta, 6 fora com motivo): partes do serviço, kg de aço, fatores medidos de estrutura e fundação, conferência | PNCP (link e arquivo em cada obra) + IBGE | 12/2026 |
+| `obras-reais-telhado.json` | 15 licitações de troca/reforma de telhado (8 na conta; 3 fora da conferência e 4 fora da leitura, todos com motivo): partes, BDI, mês, razão contra o motor | PNCP + IBGE | 12/2026 |
 | `obras-reais-pncp.json` | Coberturas e galpões públicos: kg de aço por m² | PNCP (linha da planilha e link) | 12/2026 |
 | `opcoes.json` | As 9 opções de obra: perguntas, efeitos e serviços | Composições SINAPI; regras medidas nas obras acima | 12/2026 |
 | `servicos-avulsos.json` | Serviço avulso (tomada, porta...) como kit de composições | SINAPI | 11/2026 |
