@@ -17,13 +17,97 @@
   }
  },
  "homologadoSobreEstimado": {
-  "min": 0.545,
+  "regra": "todas as obras da lista \"obras\" deste arquivo com valor estimado e valor homologado no PNCP; razão = homologado ÷ estimado pela prefeitura",
+  "min": 0.602,
   "mediana": 0.75,
   "max": 0.98,
-  "n": 12
+  "n": 10,
+  "casos": [
+   {
+    "pncp": "https://pncp.gov.br/app/editais/07551179000114/2025/73",
+    "municipio": "Quiterianópolis",
+    "uf": "CE",
+    "estimado": 438914.8,
+    "homologado": 395823.54,
+    "razao": 0.902
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/07551179000114/2025/50",
+    "municipio": "Quiterianópolis",
+    "uf": "CE",
+    "estimado": 532318.18,
+    "homologado": 399224.04,
+    "razao": 0.75
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/07655277000100/2025/137",
+    "municipio": "Milagres",
+    "uf": "CE",
+    "estimado": 122878.75,
+    "homologado": 92159.06,
+    "razao": 0.75
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/23555279000175/2025/226",
+    "municipio": "Chorozinho",
+    "uf": "CE",
+    "estimado": 116740.51,
+    "homologado": 114356.75,
+    "razao": 0.98
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/87488938000180/2026/87",
+    "municipio": "Dona Francisca",
+    "uf": "RS",
+    "estimado": 289999.0,
+    "homologado": 174500.0,
+    "razao": 0.602
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/07728421000182/2025/97",
+    "municipio": "Senador Pompeu",
+    "uf": "CE",
+    "estimado": 212083.67,
+    "homologado": 205655.18,
+    "razao": 0.97
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/17220203000196/2026/61",
+    "municipio": "Belo Horizonte",
+    "uf": "MG",
+    "estimado": 618870.58,
+    "homologado": 597676.4,
+    "razao": 0.966
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/13796073000183/2024/30",
+    "municipio": "Aratuípe",
+    "uf": "BA",
+    "estimado": 415670.52,
+    "homologado": 311752.89,
+    "razao": 0.75
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/13827027000102/2024/38",
+    "municipio": "São Felipe",
+    "uf": "BA",
+    "estimado": 1536334.86,
+    "homologado": 936999.96,
+    "razao": 0.61
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/29355454000167/2024/23",
+    "municipio": "Paudalho",
+    "uf": "PE",
+    "estimado": 290608.61,
+    "homologado": 193780.76,
+    "razao": 0.667
+   }
+  ]
  },
  "obras": [
   {
+   "id": "06553762000100-1-000029_2026",
    "municipio": "Jaicós",
    "uf": "PI",
    "pncp": "https://pncp.gov.br/app/editais/06553762000100/2026/29",
@@ -69,9 +153,15 @@
    "razao": 2.0952,
    "fatorAplicado": 1.78,
    "razaoDepoisDoAjuste": 1.2573,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0_0.txt",
+    "trecho": "Preços e Indíces (SINAPI) – Janeiro/2026, na ausência de item na referida tabela, utilizarão"
+   }
   },
   {
+   "id": "07551179000114-1-000073_2025",
    "municipio": "Quiterianópolis",
    "uf": "CE",
    "pncp": "https://pncp.gov.br/app/editais/07551179000114/2025/73",
@@ -118,9 +208,22 @@
    "razao": 1.9231,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.9231,
-   "foraDaConferencia": "razao 1.923 acima de 1.662 (Q3 + 1,5×IQR)"
+   "foraDaConferencia": "razao 1.923 acima de 1.662 (Q3 + 1,5×IQR)",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq3.txt",
+    "trecho": "Seinfra 28.1 / Sinapi 04-2025/ (DESONERADA)"
+   },
+   "aterroPorM3": {
+    "tipo": "jazida perto",
+    "semBdi": 26.61,
+    "comBdi": 34.89,
+    "bdiPct": 31.12,
+    "como": "custo de tudo do aterro (terra, carga, frete, espalhamento e compactação) ÷ m³ compactado; é o caso usado em dados/precos-reais.json (aterro-jazida)"
+   }
   },
   {
+   "id": "07551179000114-1-000050_2025",
    "municipio": "Quiterianópolis",
    "uf": "CE",
    "pncp": "https://pncp.gov.br/app/editais/07551179000114/2025/50",
@@ -166,9 +269,11 @@
    "razao": 0.8086,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.8086,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
+   "id": "07655277000100-1-000137_2025",
    "municipio": "Milagres",
    "uf": "CE",
    "pncp": "https://pncp.gov.br/app/editais/07655277000100/2025/137",
@@ -211,9 +316,18 @@
    "razao": 1.7456,
    "fatorAplicado": 1.78,
    "razaoDepoisDoAjuste": 1.0045,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "aterroPorM3": {
+    "tipo": "terra comprada",
+    "semBdi": 128.6,
+    "comBdi": 170.76,
+    "bdiPct": 32.78,
+    "como": "custo de tudo do aterro (terra, carga, frete, espalhamento e compactação) ÷ m³ compactado; é o caso usado em dados/precos-reais.json (aterro-terra-comprada)"
+   }
   },
   {
+   "id": "23555279000175-1-000226_2025",
    "municipio": "Chorozinho",
    "uf": "CE",
    "pncp": "https://pncp.gov.br/app/editais/23555279000175/2025/226",
@@ -256,9 +370,18 @@
    "razao": 0.5786,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.5786,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "aterroPorM3": {
+    "tipo": "terra comprada",
+    "semBdi": 44.88,
+    "comBdi": 55.41,
+    "bdiPct": 23.46,
+    "como": "custo de tudo do aterro (terra, carga, frete, espalhamento e compactação) ÷ m³ compactado; é o caso usado em dados/precos-reais.json (aterro-terra-comprada)"
+   }
   },
   {
+   "id": "06554802000120-1-000030_2025",
    "municipio": "Amarante",
    "uf": "PI",
    "pncp": "https://pncp.gov.br/app/editais/06554802000120/2025/30",
@@ -301,9 +424,22 @@
    "razao": 1.0692,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.0692,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq5.txt",
+    "trecho": "MUNICÍPIO: AMARANTE (PI) SINAPI: MARÇO/2025"
+   },
+   "aterroPorM3": {
+    "tipo": "jazida perto",
+    "semBdi": 17.41,
+    "comBdi": 21.06,
+    "bdiPct": 20.96,
+    "como": "custo de tudo do aterro (terra, carga, frete, espalhamento e compactação) ÷ m³ compactado; é o caso usado em dados/precos-reais.json (aterro-jazida)"
+   }
   },
   {
+   "id": "87488938000180-1-000087_2026",
    "municipio": "Dona Francisca",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/87488938000180/2026/87",
@@ -345,9 +481,15 @@
    "razao": 1.0886,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.0886,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0_4.txt",
+    "trecho": "baseados nos preços da tabela SINAPI Referência 06/2026:"
+   }
   },
   {
+   "id": "07728421000182-1-000097_2025",
    "municipio": "Senador Pompeu",
    "uf": "CE",
    "pncp": "https://pncp.gov.br/app/editais/07728421000182/2025/97",
@@ -390,9 +532,22 @@
    "razao": 1.0185,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.0185,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq4.txt",
+    "trecho": "Para o orçamento do Projeto foi utilizado as tabelas SICRO 2025/07 e SINAPI"
+   },
+   "aterroPorM3": {
+    "tipo": "jazida perto",
+    "semBdi": 16.53,
+    "comBdi": 21.01,
+    "bdiPct": 27.1,
+    "como": "custo de tudo do aterro (terra, carga, frete, espalhamento e compactação) ÷ m³ compactado; é o caso usado em dados/precos-reais.json (aterro-jazida)"
+   }
   },
   {
+   "id": "17220203000196-1-000061_2026",
    "municipio": "Belo Horizonte",
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/17220203000196/2026/61",
@@ -434,9 +589,15 @@
    "razao": 1.7088,
    "fatorAplicado": 1.78,
    "razaoDepoisDoAjuste": 0.9981,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0_0.txt",
+    "trecho": "1.1.2 isolam termo/acústico chassis reforc piso compens naval mês 4,00 R$ 1.433,46 R$ 5.733,85 SINAPI - MAR/26 - insumos 10777"
+   }
   },
   {
+   "id": "13796073000183-1-000030_2024",
    "municipio": "Aratuípe",
    "uf": "BA",
    "pncp": "https://pncp.gov.br/app/editais/13796073000183/2024/30",
@@ -478,9 +639,15 @@
    "razao": 0.6804,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.6804,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0_0_2.txt",
+    "trecho": "ARATUÍPE/BA 29/07/2024 SINAPI - 05/2024 - Bahia 20,73%"
+   }
   },
   {
+   "id": "13827027000102-1-000038_2024",
    "municipio": "São Felipe",
    "uf": "BA",
    "pncp": "https://pncp.gov.br/app/editais/13827027000102/2024/38",
@@ -523,9 +690,23 @@
    "razao": 1.2911,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.2911,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0.txt",
+    "trecho": "SÃO FELIPE/BA 06/09/2024 SINAPI - 06/2024 - Bahia 23,76% 16,63%"
+   },
+   "aterroPorM3": {
+    "tipo": "terra comprada",
+    "semBdi": 90.05,
+    "comBdi": 108.82,
+    "bdiPct": 20.84,
+    "como": "custo de tudo do aterro (terra, carga, frete, espalhamento e compactação) ÷ m³ compactado; é o caso usado em dados/precos-reais.json (aterro-terra-comprada)",
+    "aConfirmar": "O BDI geral desta obra no arquivo de obras é 23,76%; com ele o aterro daria 111,45 por m³ (a mediana passaria de 100,16 para 101,47). O valor com BDI usado (108,82) é o da leitura da planilha; conferir na planilha qual BDI vale para o aterro."
+   }
   },
   {
+   "id": "29355454000167-1-000023_2024",
    "municipio": "Paudalho",
    "uf": "PE",
    "pncp": "https://pncp.gov.br/app/editais/29355454000167/2024/23",
@@ -568,7 +749,19 @@
    "razao": 1.1567,
    "fatorAplicado": 1.78,
    "razaoDepoisDoAjuste": 0.6547,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0_0_12.txt",
+    "trecho": "DATA BASE: SINAPI: 03/2024 / SICRO 04/2024"
+   },
+   "aterroPorM3": {
+    "tipo": "terra comprada",
+    "semBdi": 76.49,
+    "comBdi": 91.49,
+    "bdiPct": 19.61,
+    "como": "custo de tudo do aterro (terra, carga, frete, espalhamento e compactação) ÷ m³ compactado; é o caso usado em dados/precos-reais.json (aterro-terra-comprada)"
+   }
   }
  ],
  "somenteNosPrecos": [
@@ -772,5 +965,9 @@
    "precos": null,
    "pncp": "https://pncp.gov.br/app/editais/10111631000131/2026/37"
   }
- ]
+ ],
+ "mesBaseSuposto": {
+  "n": 3,
+  "explica": "obras em que a planilha não diz o mês da tabela de preços; usamos 3 meses antes da publicação (campo mesBaseComo de cada obra)"
+ }
 }

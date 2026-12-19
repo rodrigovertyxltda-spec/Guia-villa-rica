@@ -20,7 +20,9 @@ SUBSTITUTAS={'92541':('92539','trama de madeira (ripas, caibros e terças) para 
              '99804':('99810','limpeza de piso cerâmico com detergente neutro: código antigo substituído'),
              '99807':('99813','limpeza de revestimento cerâmico em parede com detergente neutro: código antigo substituído')}
 DESC={'CPU-01':'PRESSURIZADOR ACOPLADO AO CHUVEIRO (composição própria da prefeitura)','10776':'LOCAÇÃO DE CONTÊINER PARA CANTEIRO (insumo SINAPI)'}
-PORCASA={'101493','101509','101873','97741','104994','102605','102591','102593','94703','94704','94796','98104','103689'}
+# um por casa, qualquer que seja a área. 86934 (bancada da cozinha) e 86925 (tanque): a planilha traz 20 para 20 casas.
+PORCASA={'101493','101509','101873','97741','104994','102605','102591','102593','94703','94704','94796','98104','103689','86934','86925'}
+# Ficam por m² até o engenheiro decidir (ver docs/RELATORIO-ENGENHEIRO.md): caixa de esgoto enterrada 97902, disjuntores, registros e conexões.
 PORBANHEIRO={'86931','86943','100860','95546','89707','104327','89985','99818','CPU-01'}
 ET=[('preliminares',r'Locação de Obras|Canteiros|Limpeza|Supressão|Sinalização Vertical|Transporte, Carga|Proteção Coletiva'),
 ('fundacao',r'Fundações|Escavação de Valas|Aterro e Reaterro|Escoramento|Estacas|Drenos|Aterros, Bases'),
@@ -31,9 +33,14 @@ ET=[('preliminares',r'Locação de Obras|Canteiros|Limpeza|Supressão|Sinalizaç
 ('loucas',r'Louças'),('revestimento',r'Chapisco|Massa Única|Revestimentos Cerâmicos'),
 ('piso',r'Contrapiso|^Pisos|Lastro|Radier'),('esquadrias',r'Esquadrias|Peitoris'),('forro',r'Forros'),('pintura',r'Pintura'),
 ('externos',r'Passeios|Guias|Acessibilidade')]
+def unidade(u):
+    # mesma escrita do dados/sinapi-2026-11.json (montar_sinapi_subset.py): m², m³, un, kg, m, mes
+    return u.lower().replace('m2','m²').replace('m3','m³')
 def etapa(cod,desc):
     if cod in CO:
         g=CO[cod]['grupo']; d=CO[cod]['desc']
+        if d.startswith('LAJE '): return 'estrutura'   # laje pré-moldada "PARA PISO" é estrutura, não acabamento de piso
+        if 'RASGO' in d and 'PARA ELETRODUTOS' in d: return 'eletrica'
         if re.search(r'PARA PISO|RODAPÉ|SOLEIRA',d) : return 'piso'
         if 'LASTRO DE CONCRETO MAGRO, APLICADO EM BLOCOS' in d: return 'fundacao'
         if 'HIDRÔMETRO' in d or 'CAVALETE' in d: return 'hidraulica'
@@ -63,7 +70,7 @@ for x in L:
     regra='banheiro' if (cod or co) in PORBANHEIRO or co in PORBANHEIRO else ('casa' if (cod or co) in PORCASA else 'm2')
     q=x['qtd']/UNID
     linhas.append({'cod':cod or co,'origem':origem,'etapa':etapa(cod or '',x['desc']),'regra':regra,
-        'qtd': round(q/AREA,6) if regra=='m2' else round(q,4),'un':x['un'],
+        'qtd': round(q/AREA,6) if regra=='m2' else round(q,4),'un':unidade(CO[cod]['un'] if cod in CO else x['un']),
         'desc':(CO[cod]['desc'] if cod in CO else DESC.get(co,x['desc']))[:140],**({'precoCentavosMG':precoPlanilha} if precoPlanilha else {}),**({'nota':nota} if nota else {})})
 out={'fonte':{'obra':'Provisão habitacional, Monte Alegre de Minas (MG): 20 casas do projeto federal de 53,86 m² (47,46 m² úteis)',
   'pncp':'https://pncp.gov.br/app/editais/18431155000148/2026/55','orgaoCnpj':'18431155000148','ano':2026,'sequencial':55,

@@ -4,12 +4,15 @@
   "densidade_kg_m3": {"valor": 7850, "origem": "massa específica do aço; confere com o catálogo de perfis W (peso = área x 7850, diferença < 6% em 99 perfis)"},
   "E_MPa": {"valor": 200000, "origem": "módulo de elasticidade do aço estrutural (valor usual de cálculo)", "conferir": true},
   "fy_perfil_W_MPa": {"valor": 345, "origem": "perfis laminados W em aço de alta resistência (grau 50). Conferir no pedido de compra.", "conferir": true},
-  "fy_perfil_dobrado_MPa": {"valor": 250, "origem": "chapa dobrada para terças (aço estrutural comum). Conferir no pedido de compra.", "conferir": true}
+  "fy_perfil_dobrado_MPa": {"valor": 250, "origem": "chapa dobrada para terças (aço estrutural comum). Conferir no pedido de compra.", "conferir": true},
+  "fator_resistencia": {"valor": 0.9, "origem": "redução da resistência do aço que o motor aplica em todas as peças (terça, viga, banzo, pilar, tirante). Valor de partida, sem norma no repositório: o engenheiro confirma.", "conferir": true}
  },
  "cargas": {
   "sobrecarga_cobertura_kN_m2": {"valor": 0.25, "origem": "valor mínimo usual de sobrecarga em coberturas comuns de aço", "conferir": true},
-  "vento_V0_padrao_m_s": {"valor": 40, "origem": "velocidade básica de partida quando não se informa a cidade. O engenheiro troca pelo valor do mapa de vento do local.", "conferir": true},
-  "fator_vento_terreno_S2": {"valor": 0.9, "origem": "simplificação para obra baixa em terreno aberto", "conferir": true},
+  "vento_V0_padrao_m_s": {"valor": 40, "origem": "velocidade básica de partida quando não se informa a cidade. NÃO é garantia de segurança: o vento do local pode ser maior. O engenheiro troca pelo valor do mapa de vento do local.", "conferir": true},
+  "vento_V0_faixa_conferida_m_s": {"valor": [30, 45], "origem": "menor e maior vento usados na conferência do motor contra as obras reais (teste/calibracao.test.js). Fora dessa faixa o motor calcula, mas avisa. Não é limite de norma.", "conferir": true},
+  "fator_vento_terreno_S2": {"valor": 0.9, "origem": "número de partida, fixo para qualquer altura e qualquer tipo de terreno. Não foi tirado de tabela de norma (a norma de vento não está no repositório). Em campo aberto e em obra alta o fator certo é maior: o engenheiro informa o valor por altura e terreno.", "conferir": true},
+  "coef_pressao_parede": {"valor": 0.8, "origem": "coeficiente de pressão do vento na parede usado no momento do pilar (simplificado). Sem norma no repositório: o engenheiro confirma.", "conferir": true},
   "coef_succao_cobertura": {"valor": 1.2, "origem": "coeficiente de pressão de sucção na cobertura (simplificado, vento arrancando a telha)", "conferir": true},
   "gamma_permanente": {"valor": 1.4, "origem": "majoração das cargas permanentes (combinação normal)", "conferir": true},
   "gamma_variavel": {"valor": 1.5, "origem": "majoração das cargas variáveis", "conferir": true},
@@ -24,21 +27,38 @@
  },
  "geometria": {
   "inclinacao_padrao_graus": {"valor": 10, "origem": "inclinação usual de cobertura metálica de duas águas", "conferir": true},
+  "inclinacao_max_graus": {"valor": 45, "origem": "maior inclinação que o motor aceita na entrada (trava contra número digitado errado; não é limite de norma)", "conferir": true},
   "flecha_arco_sobre_vao": {"valor": 0.14, "origem": "flecha do arco ~ 1/7 do vão", "conferir": true},
   "altura_trelica_sobre_vao": {"valor": 0.1, "origem": "altura da treliça plana ~ 1/10 do vão", "conferir": true},
   "espacamento_porticos_padrao_m": {"valor": 6.0, "origem": "distância usual entre pórticos; as obras do PNCP usam 5 a 6 m", "conferir": true},
-  "vao_max_por_modulo_m": {"valor": 40, "origem": "acima disso o motor divide em mais vãos com pilar no meio (galpão geminado) ou exige arco", "conferir": true},
+  "espacamento_porticos_faixa_m": {"valor": [2, 20], "origem": "menor e maior distância entre pórticos que o motor aceita na entrada. É só trava contra número digitado errado (as obras do PNCP usam 5 a 6 m; a faixa foi sugerida na conferência do motor e não vem de norma nem de obra medida). O engenheiro confirma ou troca.", "conferir": true},
+  "vao_max_por_modulo_m": {"valor": 40, "origem": "acima disso o motor divide a treliça em mais vãos com pilar no meio (galpão geminado). Arco é sempre vão único: acima disso o arco sai da escolha automática e só é calculado se for pedido, com aviso.", "conferir": true},
   "junta_dilatacao_a_cada_m": {"valor": 100, "origem": "aviso de junta de dilatação em obra muito comprida", "conferir": true}
  },
  "flechas": {
   "terca": {"valor": 180, "origem": "flecha máxima L/180 em terças", "conferir": true},
   "viga_portico": {"valor": 250, "origem": "flecha máxima L/250 na viga do pórtico", "conferir": true}
  },
+ "pilar": {
+  "esbeltez_max": {"valor": 200, "origem": "limite de esbeltez (comprimento de flambagem dividido pelo raio de giração) que o motor já usava no eixo forte; agora vale nos dois eixos e no pilar de concreto. Conferir na norma.", "conferir": true},
+  "k_eixo_forte": {"valor": 2, "origem": "pilar com a base presa na fundação e o topo solto no sentido do pórtico: comprimento de flambagem = 2 x altura (estática)", "conferir": true},
+  "travamento_eixo_fraco_lateral": {"valor": 0.5, "origem": "pilar da lateral travado a meia altura no sentido do comprimento (viga de fechamento ou contraventamento entre pilares). Hipótese do motor: sem esse travamento o pilar sai bem mais pesado. Referência: na única obra real com pilar de aço separado (quadra de Grupiara-MG, dados/obras-reais-pncp.json) os pilares pesam 2,95 kg/m². O engenheiro decide. Pilar do meio: sem travamento (altura inteira).", "conferir": true}
+ },
  "fundacao": {
   "tensao_solo_kPa": {"valor": 150, "origem": "solo médio. SEMPRE trocar pelo valor da sondagem.", "conferir": true},
-  "aco_ca50_kg_por_m3": {"valor": 60, "origem": "taxa de armadura de sapata isolada (partida)", "conferir": true},
+  "aco_ca50_kg_por_m3": {"valor": 60, "origem": "taxa de armadura de sapata isolada (partida). Também é aplicada ao pilar de concreto por falta de taxa própria: provisório, o engenheiro define.", "conferir": true},
   "lado_min_sapata_m": {"valor": 0.8, "origem": "lado mínimo prático", "conferir": true},
-  "altura_sapata_m": {"valor": 0.5, "origem": "altura de partida", "conferir": true}
+  "altura_sapata_m": {"valor": 0.5, "origem": "altura de partida", "conferir": true},
+  "peso_concreto_kN_m3": {"valor": 25, "origem": "peso do concreto armado por m³ que o motor já usava no pilar de concreto; agora também no peso da sapata que segura o arrancamento do vento", "conferir": true}
+ },
+ "limites_app": {
+  "largura_max_m": {"valor": 120, "origem": "maior largura que o app deve mandar para o motor (sugestão do docs/INTEGRACAO.md; é a maior largura coberta pelos testes do motor)", "conferir": true},
+  "comprimento_max_m": {"valor": 300, "origem": "maior comprimento que o app deve mandar (sugestão do docs/INTEGRACAO.md; é o maior comprimento coberto pelos testes do motor)", "conferir": true},
+  "altura_pilar_max_m": {"valor": 15, "origem": "mesma altura máxima do galpão em dados/opcoes.json (altura do pilar de 2,5 a 15 m)", "conferir": true},
+  "largura_min_m": {"valor": 4, "origem": "menor largura de galpão e quadra que o app deve mandar: mesmo mínimo do galpão em dados/opcoes.json (4 m)", "conferir": true},
+  "comprimento_min_m": {"valor": 4, "origem": "menor comprimento de galpão e quadra: mesmo mínimo do galpão em dados/opcoes.json (4 m). Galpão informado só pela área: mínimo de 4 x 4 = 16 m², igual ao modelo de galpão do app", "conferir": true},
+  "altura_pilar_min_m": {"valor": 2.5, "origem": "menor altura de pilar: mesmo mínimo do galpão em dados/opcoes.json (2,5 m)", "conferir": true},
+  "cobertura_lado_min_m": {"valor": 1, "origem": "menor largura e menor comprimento da cobertura pequena (serralheria): mesmo mínimo do modelo serralheria-cobertura do app (1 m)", "conferir": true}
  },
  "acrescimos": {
   "ligacoes_chapas": {"valor": 0.1, "origem": "chapas de ligação, parafusos e solda: +10% do peso das peças", "conferir": true},

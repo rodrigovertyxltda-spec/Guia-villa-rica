@@ -13,7 +13,7 @@ O documento geral do projeto continua sendo o `PASSAGEM-para-o-Luiz.md`, na raiz
 ## Sumário
 
 1. Resumo em 1 minuto
-2. Motor de cálculo (estimativa das 14 abas)
+2. Motor de cálculo (estimativa das 14 abas; pronto e testado, ainda não ligado ao app)
 3. Ferramentas novas
 4. O que saiu: "Medir com foto"
 5. Seu Zé mentor
@@ -32,7 +32,7 @@ O documento geral do projeto continua sendo o `PASSAGEM-para-o-Luiz.md`, na raiz
 
 | Parte | O que muda no jadeuobra.com.br |
 |---|---|
-| Motor de cálculo | Entrar com as 14 abas + Serviço avulso. Cada aba dá **dois valores**: o de referência oficial (SINAPI 11/2026, por estado) e a **faixa de mercado** medida em licitações reais (PNCP). O **termômetro de precisão** estreita a faixa conforme a pessoa responde mais perguntas. |
+| Motor de cálculo | Entrar com as 14 abas + Serviço avulso. Cada aba dá **dois valores**: o de referência (SINAPI 11/2026 do estado; no poço, na caixa d'água e na energia solar com placas é preço medido em licitações, que não muda por estado) e a **faixa de mercado** medida em licitações reais (PNCP). O **termômetro de precisão** sobe e a faixa fecha conforme a pessoa responde. **O motor está pronto e testado, mas ainda não está ligado ao app: a tela das 14 abas é trabalho seu.** |
 | Ferramentas | Entram: Nível do terreno, Cor da parede pela foto, Fachadas de casa, Modelos de portão e Portão na foto. |
 | Medir com foto | **Sai** do menu e do app. |
 | Seu Zé | Vira mentor: explica papéis, impostos, meio ambiente, profissionais e ajuda o iniciante. |
@@ -46,40 +46,73 @@ O documento geral do projeto continua sendo o `PASSAGEM-para-o-Luiz.md`, na raiz
 
 **Onde está:** pasta `motor-calculo/`, um pacote separado com `package.json` próprio.
 
-**Testes:** `cd motor-calculo && npm test`. Hoje: 53 passam, 0 falham, e os testes em Python estão OK.
+**Estado:** o motor ainda **não está ligado** ao app. Nenhuma tela do site chama o motor, e o link de teste não mostra os dois valores nem o termômetro. Hoje dá para testar o motor só pela linha de comando (seção 11). A tela das 14 abas é trabalho a fazer; a proposta está em `motor-calculo/docs/ESTIMATIVA.md`.
+
+**Testes:** `cd motor-calculo && npm test`. Hoje: 138 testes em Node e 75 em Python, todos passando.
 
 ### 2.1 As abas
 
 Casa nova, Ampliação, Reforma, Telhado, Galpão, Muro e cerca, Piscina, Calçada e piso, Fossa e esgoto, Terraplenagem, Pintura, Poço artesiano, Caixa d'água metálica e Energia solar, mais o **Serviço avulso**.
 
-- **Caixa d'água metálica:** estima 5, 10, 15, 20, 30 e 50 mil litros. Acima disso, o app manda procurar um profissional.
-- **Terraplenagem:** recebe os volumes da ferramenta Nível do terreno.
+- **Caixa d'água metálica:** estima 5, 10, 15, 20, 30 e 50 mil litros. Fora disso o motor responde com um texto pronto: "Só fazemos a conta para caixa de 5 mil a 50 mil litros. Acima de 50 mil litros: procure um engenheiro."
+- **Terraplenagem:** pede a área do terreno e o desnível, e calcula o volume sozinha. Não existe entrada de volume. O desnível pode vir da ferramenta Nível do terreno, mas essa ligação ainda não existe: é trabalho a fazer. O motor também pergunta como o terreno cai (degrau ou rampa por igual); a ferramenta Nível do terreno ainda só faz a conta do degrau.
 
 ### 2.2 De onde vêm os números
 
-- **SINAPI 11/2026**, por estado. O recorte usado tem 287 composições, em `motor-calculo/dados/sinapi-2026-11.json`.
+- **SINAPI 11/2026**, por estado. O recorte usado tem 286 composições, em `motor-calculo/dados/sinapi-2026-11.json`. Os 7.722 preços foram comparados um a um com a planilha oficial da Caixa: nenhum difere.
 - **Obras reais** de licitações públicas (PNCP), cada uma com fonte, link e data.
   - Ficam em `motor-calculo/dados/obras-reais-*.json`: casas, ampliação, reforma, telhado, galpão, muro, calçada, piscina, fossa, terraplenagem, pintura, poço, reservatório e solar.
   - Os valores são atualizados pelo índice do IBGE até 11/2026.
-  - Os casos fora da curva são retirados, sempre com o motivo escrito.
+  - Os casos fora da curva são retirados, sempre com o motivo escrito. Obra baixada e ainda não lida aparece como "não lida", separada.
 - **Nenhuma obra do Complexo Villa Rica** entra no motor. Foi decisão do Rodrigo: só obra real com fonte.
-- **Preço medido** (`dados/precos-reais.json`): o valor já vem com BDI, e o motor divide pelo BDI. A linha mostra "medido em N licitações reais (PNCP)".
+- **Preço medido** (`dados/precos-reais.json`): usado no que o SINAPI não tem (poço, caixa d'água metálica, energia solar, aterro). É preço de licitação, já com BDI, igual no país inteiro: **não muda por estado**. A linha mostra "medido em N licitações reais (PNCP), preço nacional".
+- O que não foi medido em obra real está escrito no dado e na tela como "regra de cautela, não medida".
 
 ### 2.3 Os dois valores e o termômetro
 
-- **Referência oficial:** a conta pelo SINAPI do estado.
-- **Faixa de mercado:** o que as licitações realmente fecharam. Exemplo de texto: "Nas licitações, o preço fechado ficou entre 54% e 98% do estimado (mediana 75%, 12 casos)."
-- **Termômetro de precisão:** a faixa começa larga e fecha conforme a pessoa responde. Pedido do Rodrigo: "quanto mais informação, mais perto do custo".
+- **Valor de referência:** na maioria das abas, a conta pelo SINAPI do estado. No poço, na caixa d'água e na energia solar com placas, é preço medido em licitações; a saída avisa (`composicao.precoMedido`) e a tela deve trocar o rótulo para "Preço medido em licitações (igual no país inteiro)". Na energia solar esse rótulo só vale depois de a pessoa escolher placas: antes disso a faixa ainda inclui o aquecedor e o mínimo e o máximo mudam por estado.
+- **Faixa de mercado:** o que as licitações realmente fecharam, nas 14 abas. Exemplo de texto, da terraplenagem: "Nas licitações de terraplenagem, o preço fechado ficou entre 60% e 98% do valor estimado pela prefeitura (mediana 75%, 10 licitações)." Com menos de 5 licitações (telhado, poço, fossa, pintura e piscina) o texto diz que são poucas.
+- **Termômetro de precisão:** começa em 25% só com as medidas e sobe conforme a faixa fecha. Nunca anda para trás e só marca 100% quando não falta pergunta. Pedido do Rodrigo: "quanto mais informação, mais perto do custo".
+- **Faixa:** começa larga (sem resposta, a obra pode ser a mais barata ou a mais cara) e fecha a cada resposta. O valor mínimo nunca é zero nem negativo.
+- **Perguntas obrigatórias:** as que mudam a obra inteira (o que vai reformar, casa ou prédio, como fica o terreno, onde pintar, placas ou aquecedor) vêm primeiro. Sem elas o valor do meio é de uma opção suposta e sai marcado (`referencia.provavelSuposto`): a tela deve pedir a resposta antes de mostrar esse valor.
 - **Formulário:** o `formulario()` só pede a medida que a resposta usa. Por exemplo, o consumo de energia só aparece se a pessoa escolher fotovoltaica.
 
-### 2.4 Como ligar no site
+### 2.4 Como ligar no site (trabalho a fazer)
 
 | Arquivo | O que tem |
 |---|---|
-| `motor-calculo/docs/ESTIMATIVA.md` | As funções `estimar`/`formulario`, o termômetro e a proposta de tela |
+| `motor-calculo/docs/ESTIMATIVA.md` | As funções `estimar`/`formulario`, todos os campos da saída, o termômetro e a proposta de tela |
 | `motor-calculo/docs/INTEGRACAO.md` | Cobertura e galpão em aço (vão até 300 m, metálica separada de policarbonato, 3D da estrutura) |
-| `motor-calculo/docs/RELATORIO-ENGENHEIRO.md` | As perguntas para o engenheiro revisar |
+| `motor-calculo/docs/RELATORIO-ENGENHEIRO.md` | O método e, no fim, as "Pendências para o engenheiro (dezembro/2026)" |
+| `motor-calculo/docs/CORRECOES-2026-12-19.md` | O que a conferência achou (96 pontos) e o que foi feito em cada um |
 | `motor-calculo/dados/CATALOGO.md` | O que é cada arquivo do banco |
+| `motor-calculo/exemplos/` | Saídas de exemplo, iguais ao que o motor calcula hoje |
+
+Cuidado no navegador: `src/estimar.js` roda como está. O Galpão depende de `src/motor.js`, que hoje lê os dados do jeito do Node; sem trocar duas linhas em `src/secoes.js` (seção 9.3), o Galpão não carrega no navegador. As outras 13 abas e o serviço avulso funcionam.
+
+### 2.5 O que mudou na conferência de 19/12/2026
+
+O motor passou por uma conferência com 96 achados. Todos foram tratados (59 corrigidos, 36 corrigidos com pendência, 1 só documentado). Os principais:
+
+- **Valor mínimo negativo** (pintura, energia solar, reforma de prédio): corrigido.
+- **Termômetro** que caía ou marcava "afinada" com a faixa aberta: corrigido.
+- **Faixa da casa e do telhado** estava deslocada para cima: agora as obras reais caem dentro dela (casa com tudo respondido: -16% / +8%).
+- **Faixa de mercado** em número nas 14 abas (antes eram 6).
+- **Degraus de preço** (terraplenagem em 3.000 m², casa em 48 e 60 m²): tirados.
+- **Receitas** corrigidas: sobrado com laje, forro de laje, fiação da reforma, terraplenagem "plano no meio", base da caixa d'água, ampliação de banheiro.
+- **Galpão em aço:** pilar mais forte (confere os dois sentidos e a carga do telhado), tirante no arco, fundação que segura o vento puxando para cima, avisos de vento sem promessa de segurança.
+- **Esteira** (leitura das licitações): 12 consertos de leitura de planilha e 75 testes.
+
+### 2.6 O que fica para o engenheiro
+
+A lista inteira está em `motor-calculo/docs/RELATORIO-ENGENHEIRO.md`, seção "Pendências para o engenheiro (dezembro/2026)". Em todos os itens o motor já faz uma conta provisória e avisa o usuário. Os mais importantes:
+
+- **Vento:** tabela de vento por cidade e por altura. Hoje o motor usa 40 m/s e avisa que não é garantia.
+- **Pilar de aço:** a conta supõe um travamento a meia altura nos pilares das laterais. O engenheiro confirma a hipótese e troca a fórmula pela da norma.
+- **Fundação do galpão:** o motor mostra a sapata que segura o vento só com o peso do concreto (conta mais cautelosa). O engenheiro escolhe a solução (estaca, bloco, terra por cima).
+- **Sobrado e padrão médio e alto:** não há obra real para medir; a folga é regra de cautela.
+- **Chuveiro:** o par de disjuntor e cabo fica para o eletricista ou engenheiro confirmar.
+- **Poucas obras:** piscina (5 na conta), fossa (4) e alguns fatores saem de poucas licitações; há obras baixadas e ainda não lidas.
 
 ---
 
@@ -319,8 +352,9 @@ Hoje tudo roda **no aparelho**, em modo demonstração. Para funcionar entre apa
 
 ### 9.3 Motor
 
-- **No navegador:** trocar o `fs` do motor por `fetch` ou `import json` (`motor-calculo/docs/INTEGRACAO.md`, "Cuidados").
-- **Vento:** o motor usa 40 m/s e avisa, até chegar a tabela por cidade.
+- **No navegador:** `src/estimar.js` roda como está. Para o Galpão, trocar o `fs` de `src/secoes.js` por `fetch` ou `import json` (`motor-calculo/docs/INTEGRACAO.md`, "Cuidados"). Carregar os dados com caminho relativo (o exemplo está em `motor-calculo/docs/ESTIMATIVA.md`, seção 1).
+- **Vento:** o motor usa 40 m/s e avisa que isso não é garantia de segurança, até chegar a tabela por cidade.
+- **Tela:** o motor ainda não está ligado ao app. Ligar é criar a tela das 14 abas (seção 2.4).
 
 ---
 
@@ -346,7 +380,7 @@ Hoje tudo roda **no aparelho**, em modo demonstração. Para funcionar entre apa
 | Assunto | Onde |
 |---|---|
 | App (estático) | raiz do repo: `index.html`, `js/`, `css/`, `dados/`, `img/`, `sw.js`, `precache.json` |
-| Motor de cálculo | `motor-calculo/` (`npm test`) |
+| Motor de cálculo | `motor-calculo/` (`npm test`). Ainda não aparece no app |
 | Contrato de lojas e profissionais | `docs/loja-servidor.md` |
 | Contrato do Interage | `docs/comunidade-interage-leve.md` |
 | Documento geral | `PASSAGEM-para-o-Luiz.md` |
@@ -356,9 +390,20 @@ Hoje tudo roda **no aparelho**, em modo demonstração. Para funcionar entre apa
 
 **Cache do app:** quando mudar arquivo, troque a `versao` em `precache.json` e a `VERSAO` em `sw.js` (as duas iguais) e coloque os arquivos novos na lista do `precache.json`.
 
+**Teste do motor (na linha de comando; ele ainda não aparece no link):**
+
+1. `cd motor-calculo && npm test`: devem passar 138 testes em Node e 75 em Python.
+2. Rodar uma estimativa de Casa nova, de dentro da pasta `motor-calculo/`:
+
+```
+node -e "import('./src/estimar-node.js').then(({ estimador }) => { const r = estimador.estimar({ opcao: 'casa', uf: 'GO', entradas: { area: 55 } }); console.log(r.referencia, r.mercado, r.precisao.pct, r.precisao.rotulo); })"
+```
+
+   A resposta traz o valor de referência com a faixa, a faixa de mercado e o termômetro em 25% ("Estimativa inicial"). O resultado inteiro está em `motor-calculo/exemplos/estimativa-casa-go-55m2.json`.
+
 **Roteiro rápido de teste no link:**
 
-1. **Início:** fazer uma estimativa de Casa nova e ver os dois valores e o termômetro.
+1. **Início:** abrir o app. A conta de obra que aparece ali é a calculadora que o app já tinha (`js/nucleo/calculadora.js` e `js/nucleo/estimador.js`), não o motor novo. Os dois valores e o termômetro ainda não estão no link.
 2. **Grupo Fotos:** abrir Nível do terreno, Cor da parede e Portão na foto.
 3. **Lojas perto de você:**
    - montar o carrinho;

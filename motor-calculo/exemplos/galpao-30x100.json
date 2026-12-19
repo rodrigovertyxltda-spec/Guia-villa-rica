@@ -9,6 +9,7 @@
   "V0": 35,
   "tensaoSolo": 150,
   "inclinacao": 10,
+  "pilarTravadoMeiaAltura": true,
   "largura": 30,
   "comprimento": 100
  },
@@ -21,14 +22,18 @@
   "pilares": 36,
   "flecha_m": 4.2,
   "altura_arco_m": 0.75,
-  "empuxo_kN": 147.3
+  "empuxo_tirante_kN": 94.5,
+  "empuxo_carga_que_manda_kN": 147.2,
+  "empuxo_kN": 147.2,
+  "empuxo_como_ler": "empuxo_tirante_kN é o empurrão do peso + sobrecarga, que o tirante segura (é o número do aviso). empuxo_carga_que_manda_kN (igual a empuxo_kN, nome antigo) é o da carga que definiu os banzos do arco; com vento forte ele é o do vento puxando para cima e fica maior que o do tirante.",
+  "tirante_area_cm2": 4.2
  },
  "cargas_kN_m2": {
   "telha": 0.051,
-  "estrutura": 0.109,
+  "estrutura": 0.115,
   "sobrecarga": 0.25,
   "succao_vento": 0.73,
-  "calculo": 0.935
+  "calculo": 0.934
  },
  "pecas": [
   {
@@ -43,11 +48,11 @@
   {
    "grupo": "principal",
    "nome": "Banzos do arco treliçado",
-   "perfil": "área 10.2 cm² cada",
+   "perfil": "área 10,2 cm² cada",
    "qtd": 36,
    "comprimento_m": 31.57,
-   "kg_m": 8.03,
-   "kg": 9126.3
+   "kg_m": 8.02,
+   "kg": 9114.9
   },
   {
    "grupo": "principal",
@@ -59,13 +64,22 @@
    "kg": 5472.3
   },
   {
+   "grupo": "tirante",
+   "nome": "Tirante do arco (barra que segura o empuxo)",
+   "perfil": "barra de aço, área 4,2 cm² (detalhar)",
+   "qtd": 18,
+   "comprimento_m": 30,
+   "kg_m": 3.3,
+   "kg": 1782
+  },
+  {
    "grupo": "pilares",
    "nome": "Pilar metálico",
-   "perfil": "W 200 x 15",
+   "perfil": "W 250 x 25,3",
    "qtd": 36,
    "comprimento_m": 8,
-   "kg_m": 15,
-   "kg": 4320
+   "kg_m": 25.3,
+   "kg": 7286.4
   },
   {
    "grupo": "contraventamento",
@@ -83,16 +97,16 @@
    "qtd": 1,
    "comprimento_m": 0,
    "kg_m": 0,
-   "kg": 3465.7
+   "kg": 3939.4
   }
  ],
  "totais": {
   "area_projecao_m2": 3000,
   "area_telha_m2": 3156.8,
   "telha": "aco_trapezoidal",
-  "kg_aco_estrutura": 38122,
-  "kg_por_m2": 12.71,
-  "kg_por_m2_sem_pilares": 11.12,
+  "kg_aco_estrutura": 43333,
+  "kg_por_m2": 14.44,
+  "kg_por_m2_sem_pilares": 11.77,
   "terca": "Ue 150x60x20x3",
   "terca_linhas": 19
  },
@@ -102,14 +116,34 @@
   "lado_meio_m": 0.8,
   "altura_m": 0.5,
   "concreto_m3": 11.52,
-  "aco_ca50_kg": 691
+  "aco_ca50_kg": 691,
+  "como_ler": "lado, concreto_m3 e aco_ca50_kg deste nível são da sapata só pela carga para baixo. A fundação que também segura o vento puxando para cima está em com_arrancamento: é esse o número para orçamento.",
+  "o_que_manda": "arrancamento do vento",
+  "arrancamento_borda_kN": 80.4,
+  "arrancamento_meio_kN": 0,
+  "com_arrancamento": {
+   "lado_borda_m": 2.54,
+   "lado_meio_m": 0.8,
+   "altura_m": 0.5,
+   "concreto_m3": 116.13,
+   "aco_ca50_kg": 6968
+  },
+  "sapata_carga_vertical": {
+   "lado_borda_m": 0.8,
+   "lado_meio_m": 0.8,
+   "concreto_m3": 11.52,
+   "aco_ca50_kg": 691
+  }
  },
  "avisos": [
   "Pré-dimensionamento para orçamento. Antes de comprar ou montar, um engenheiro faz o projeto e assina a ART.",
-  "Arco empurra os apoios para fora (empuxo): precisa de tirante ou pilar e fundação feitos para isso.",
+  "A força do vento foi calculada com um fator de terreno fixo (0,9), igual para qualquer altura. Em campo aberto e em obra alta o vento pega mais forte: o engenheiro ajusta esse fator.",
+  "Arco empurra os apoios para fora (empuxo de 95 kN em cada arco). A conta já inclui um tirante de aço ligando os dois apoios para segurar isso. Sem o tirante, pilar e fundação teriam de ser feitos para esse empurrão, e o engenheiro precisa calcular.",
+  "Pilar de aço: conferido para o vento na parede, o peso do telhado e para não ficar fino demais nos dois sentidos. A conta supõe um travamento a meia altura nos pilares das laterais (viga de fechamento ou contraventamento entre pilares). Sem esse travamento o pilar precisa ser mais grosso. É perfil de partida: o engenheiro confere.",
   "Fundação calculada com solo de 150 kPa. Sem sondagem esse número é chute: faça a sondagem.",
-  "O vento pode puxar a cobertura para cima: sapata e chumbadores precisam segurar esse arrancamento (o engenheiro confere).",
-  "Sistema escolhido: arco (o mais leve dos três). Opções: arco 12.71 kg/m², trelica 15.79 kg/m², portico 18.15 kg/m².",
+  "O vento pode puxar a cobertura para cima (até 80 kN por pilar). Para segurar isso só com o peso do concreto, sem contar a terra por cima, a fundação precisa de 116,1 m³ de concreto; só pela carga para baixo seriam 11,5 m³. O engenheiro pode trocar por estaca, bloco mais fundo ou contar a terra, e confere os chumbadores.",
+  "A base do pilar foi considerada presa na fundação. A sapata ainda precisa ser conferida pelo engenheiro para esse esforço de giro (não entra nesta conta).",
+  "Sistema escolhido: arco (o mais leve entre os comparados). Opções: arco 14,44 kg/m², treliça 16,88 kg/m², pórtico 18,32 kg/m².",
   "Arco em galpão: confira se a altura livre nas laterais atende o uso (empilhadeira, caminhão, prateleira)."
  ],
  "desenho3d": {
@@ -124,7 +158,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 5.882,
@@ -132,7 +167,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 11.765,
@@ -140,7 +176,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 17.647,
@@ -148,7 +185,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 23.529,
@@ -156,7 +194,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 29.412,
@@ -164,7 +203,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 35.294,
@@ -172,7 +212,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 41.176,
@@ -180,7 +221,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 47.059,
@@ -188,7 +230,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 52.941,
@@ -196,7 +239,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 58.824,
@@ -204,7 +248,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 64.706,
@@ -212,7 +257,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 70.588,
@@ -220,7 +266,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 76.471,
@@ -228,7 +275,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 82.353,
@@ -236,7 +284,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 88.235,
@@ -244,7 +293,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 94.118,
@@ -252,7 +302,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    },
    {
     "x": 100,
@@ -260,7 +311,8 @@
     "modulos": 1,
     "vao": 30,
     "alturaPilar": 8,
-    "flecha": 4.2
+    "flecha": 4.2,
+    "tirante": true
    }
   ],
   "pilares": [
@@ -268,217 +320,253 @@
     "x": 0,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 0,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 5.882,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 5.882,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 11.765,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 11.765,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 17.647,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 17.647,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 23.529,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 23.529,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 29.412,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 29.412,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 35.294,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 35.294,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 41.176,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 41.176,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 47.059,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 47.059,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 52.941,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 52.941,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 58.824,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 58.824,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 64.706,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 64.706,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 70.588,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 70.588,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 76.471,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 76.471,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 82.353,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 82.353,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 88.235,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 88.235,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 94.118,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 94.118,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 100,
     "y": 0,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    },
    {
     "x": 100,
     "y": 30,
     "altura": 8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 250 x 25,3"
    }
   ],
   "tercas": {

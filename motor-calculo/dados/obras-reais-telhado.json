@@ -84,18 +84,18 @@
      "un": "m²",
      "qtd": 692.997,
      "valor": 1923760,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "94216",
      "un": "m²",
      "qtd": 692.997,
      "valor": 13864100,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "102233",
-     "un": "M2",
+     "un": "m²",
      "qtd": 978.815,
      "valor": 1215689,
      "qtdPorM2Telha": 1.4124
@@ -111,7 +111,12 @@
    "obs": "UBS; preços da planilha com BDI 23%",
    "fora": null,
    "mesBase": "2025-03",
-   "fatorIbge": 1.1139
+   "fatorIbge": 1.1139,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "a6.txt",
+    "trecho": "Tabela SINAPI de Porto Alegre/RS do mês de Março de 2025."
+   }
   },
   {
    "id": "87613501000121-1-000024_2024",
@@ -176,18 +181,18 @@
      "un": "m²",
      "qtd": 419.995,
      "valor": 1165907,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "94216",
      "un": "m²",
      "qtd": 419.995,
      "valor": 8402427,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "102233",
-     "un": "M2",
+     "un": "m²",
      "qtd": 593.217,
      "valor": 736776,
      "qtdPorM2Telha": 1.4124
@@ -204,7 +209,12 @@
    "fora": null,
    "mesBase": "2024-05",
    "fatorIbge": 1.1491,
-   "foraDaConferencia": "razão 0.413 abaixo de 0.6028 (Q1 − 1,5×IQR): só terças novas e telha semi-sanduíche de composição própria, bem mais barata que a termoacústica 30 mm do SINAPI"
+   "foraDaConferencia": "razão 0.413 abaixo de 0.6028 (Q1 − 1,5×IQR): só terças novas e telha semi-sanduíche de composição própria, bem mais barata que a termoacústica 30 mm do SINAPI",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "a1.txt",
+    "trecho": "PORTO ALEGRE 05-24 (N DES.) Telhado ginásio SELBACH/RS 21,46% 0,00% 0,00%"
+   }
   },
   {
    "id": "08742264000122-1-000156_2025",
@@ -260,9 +270,9 @@
     "cumeeira": 0.0,
     "licitacaoInteira": 356.76
    },
-   "motorDireto": 35828679,
-   "motorComBdi": 447858.49,
-   "motorPorM2Telha": 369.49,
+   "motorDireto": 26347571,
+   "motorComBdi": 329344.64,
+   "motorPorM2Telha": 271.71,
    "razao": 1.034,
    "razaoComOutrasTelhas": {
     "ceramica": 2.713,
@@ -275,20 +285,18 @@
      "un": "m²",
      "qtd": 1212.107,
      "valor": 26347571,
-     "qtdPorM2Telha": 1.0
-    },
-    {
-     "cod": "92558",
-     "un": "un",
-     "qtd": 65.974,
-     "valor": 9481107,
-     "qtdPorM2Telha": 0.0544
+     "qtdPorM2Telha": 1
     }
    ],
    "obs": "creche; cumeeira não aparece como item separado",
    "fora": null,
    "mesBase": "2025-06",
-   "fatorIbge": 1.1031
+   "fatorIbge": 1.1031,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "a1.txt",
+    "trecho": "SINAPI - 06/2025"
+   }
   },
   {
    "id": "01646168000131-1-000008_2026",
@@ -340,9 +348,9 @@
     "cumeeira": 19.29,
     "licitacaoInteira": 529.41
    },
-   "motorDireto": 4809993,
-   "motorComBdi": 57551.57,
-   "motorPorM2Telha": 327.52,
+   "motorDireto": 5141378,
+   "motorComBdi": 61516.59,
+   "motorPorM2Telha": 350.08,
    "razao": 0.874,
    "razaoComOutrasTelhas": {
     "ceramica": 0.593,
@@ -355,28 +363,21 @@
      "un": "m²",
      "qtd": 175.716,
      "valor": 853626,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
-     "cod": "94207",
+     "cod": "94213",
      "un": "m²",
      "qtd": 175.716,
-     "valor": 907395,
-     "qtdPorM2Telha": 1.0
+     "valor": 1467576,
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "102233",
-     "un": "M2",
+     "un": "m²",
      "qtd": 248.187,
      "valor": 342498,
      "qtdPorM2Telha": 1.4124
-    },
-    {
-     "cod": "94223",
-     "un": "m",
-     "qtd": 25.464,
-     "valor": 228797,
-     "qtdPorM2Telha": 0.1449
     },
     {
      "cod": "92558",
@@ -389,7 +390,8 @@
    "obs": "câmara de vereadores; calhas pesam 32% da obra",
    "fora": null,
    "mesBase": "2026-08",
-   "fatorIbge": 1.0078
+   "fatorIbge": 1.0078,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "45742707000101-1-000009_2024",
@@ -443,9 +445,9 @@
     "cumeeira": 0.0,
     "licitacaoInteira": 254.28
    },
-   "motorDireto": 43820820,
-   "motorComBdi": 532554.43,
-   "motorPorM2Telha": 390.15,
+   "motorDireto": 29596121,
+   "motorComBdi": 359681.66,
+   "motorPorM2Telha": 263.5,
    "razao": 0.852,
    "razaoComOutrasTelhas": {
     "ceramica": 1.034,
@@ -456,22 +458,16 @@
     {
      "cod": "94216",
      "un": "m²",
-     "qtd": 1365.008,
-     "valor": 29596120,
-     "qtdPorM2Telha": 1.0
-    },
-    {
-     "cod": "92558",
-     "un": "un",
-     "qtd": 74.296,
-     "valor": 14224698,
-     "qtdPorM2Telha": 0.0544
+     "qtd": 1365.009,
+     "valor": 29596121,
+     "qtdPorM2Telha": 1
     }
    ],
    "obs": "escola; troca de cerâmica por sanduíche sem trocar madeira",
    "fora": null,
    "mesBase": "2024-02",
-   "fatorIbge": 1.1571
+   "fatorIbge": 1.1571,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "82892340000139-1-000056_2024",
@@ -523,9 +519,9 @@
     "cumeeira": 0.0,
     "licitacaoInteira": 284.29
    },
-   "motorDireto": 20696500,
-   "motorComBdi": 258561.37,
-   "motorPorM2Telha": 483.4,
+   "motorDireto": 13154381,
+   "motorComBdi": 164337.68,
+   "motorPorM2Telha": 307.24,
    "razao": 0.586,
    "razaoComOutrasTelhas": {
     "ceramica": 1.143,
@@ -538,21 +534,19 @@
      "un": "m²",
      "qtd": 534.883,
      "valor": 13154381,
-     "qtdPorM2Telha": 1.0
-    },
-    {
-     "cod": "92558",
-     "un": "un",
-     "qtd": 29.113,
-     "valor": 7542119,
-     "qtdPorM2Telha": 0.0544
+     "qtdPorM2Telha": 1
     }
    ],
    "obs": "escola; a remoção (mão de obra cotada) custa 57% da telha nova",
    "fora": null,
    "mesBase": "2024-06",
    "fatorIbge": 1.1349,
-   "foraDaConferencia": "razão 0.586 abaixo de 0.6028 (Q1 − 1,5×IQR): telha termoacústica comprada por cotação, bem abaixo da 94216 do SINAPI"
+   "foraDaConferencia": "razão 0.586 abaixo de 0.6028 (Q1 − 1,5×IQR): telha termoacústica comprada por cotação, bem abaixo da 94216 do SINAPI",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "a4.txt",
+    "trecho": "Substituição de Forro na Escola do Rio do Poncho Endereço: SINAPI - 06/2024 - SC 24,93% Desonerado"
+   }
   },
   {
    "id": "75743377000130-1-000293_2025",
@@ -604,9 +598,9 @@
     "cumeeira": 0.0,
     "licitacaoInteira": 291.46
    },
-   "motorDireto": 10115053,
-   "motorComBdi": 124415.15,
-   "motorPorM2Telha": 290.36,
+   "motorDireto": 10501698,
+   "motorComBdi": 129170.89,
+   "motorPorM2Telha": 301.46,
    "razao": 0.751,
    "razaoComOutrasTelhas": {
     "ceramica": 0.464,
@@ -619,28 +613,21 @@
      "un": "m²",
      "qtd": 428.482,
      "valor": 1579386,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
-     "cod": "94207",
+     "cod": "94213",
      "un": "m²",
      "qtd": 428.482,
-     "valor": 2211826,
-     "qtdPorM2Telha": 1.0
+     "valor": 3142918,
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "102233",
-     "un": "M2",
+     "un": "m²",
      "qtd": 605.205,
      "valor": 893282,
      "qtdPorM2Telha": 1.4124
-    },
-    {
-     "cod": "94223",
-     "un": "m",
-     "qtd": 62.095,
-     "valor": 544447,
-     "qtdPorM2Telha": 0.1449
     },
     {
      "cod": "92558",
@@ -653,7 +640,8 @@
    "obs": "paço municipal; planilha sem BDI, valores aqui x 1,23",
    "fora": null,
    "mesBase": "2025-09",
-   "fatorIbge": 1.0704
+   "fatorIbge": 1.0704,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "18278069000147-1-000095_2026",
@@ -719,21 +707,21 @@
    "linhas": [
     {
      "cod": "94447",
-     "un": "M2",
+     "un": "m²",
      "qtd": 1317.948,
      "valor": 13632859,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "94232",
-     "un": "UN",
+     "un": "un",
      "qtd": 9433.135,
      "valor": 3112935,
      "qtdPorM2Telha": 7.1575
     },
     {
      "cod": "94221",
-     "un": "M",
+     "un": "m",
      "qtd": 190.994,
      "valor": 836937,
      "qtdPorM2Telha": 0.1449
@@ -742,7 +730,11 @@
    "obs": "escola rural de Vazante; ripas novas = R$ 46/m²",
    "fora": null,
    "mesBase": "2026-06",
-   "fatorIbge": 1.0063
+   "fatorIbge": 1.0063,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "trecho": "a planilha é da tabela da SEE-MG e tem data de 01/06/2026 (não é SINAPI)"
+   }
   },
   {
    "id": "88861430000149-1-001154_2025",
@@ -809,18 +801,18 @@
      "un": "m²",
      "qtd": 368.255,
      "valor": 1022276,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "94207",
      "un": "m²",
      "qtd": 368.255,
      "valor": 1809236,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "102233",
-     "un": "M2",
+     "un": "m²",
      "qtd": 520.137,
      "valor": 646010,
      "qtdPorM2Telha": 1.4125
@@ -843,7 +835,9 @@
    "obs": "EMEF em Canguçu; BDI não lido (usada a mediana das outras)",
    "fora": null,
    "mesBase": "2025-06",
-   "fatorIbge": 1.0982
+   "fatorIbge": 1.0982,
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "bdiComo": "suposto: a planilha não diz o BDI; a conta usa 23% dos dois lados"
   },
   {
    "id": "88775390000112-1-000350_2024",
@@ -905,21 +899,21 @@
    "linhas": [
     {
      "cod": "94447",
-     "un": "M2",
+     "un": "m²",
      "qtd": 1000.001,
      "valor": 11510015,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "94232",
-     "un": "UN",
+     "un": "un",
      "qtd": 7157.448,
      "valor": 2190179,
      "qtdPorM2Telha": 7.1574
     },
     {
      "cod": "94221",
-     "un": "M",
+     "un": "m",
      "qtd": 144.918,
      "valor": 665463,
      "qtdPorM2Telha": 0.1449
@@ -928,7 +922,9 @@
    "obs": "Cruz Alta: vários prédios numa compra (0,75 m de cumeeira por m²); BDI não informado",
    "fora": null,
    "mesBase": "2024-04",
-   "fatorIbge": 1.1492
+   "fatorIbge": 1.1492,
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "bdiComo": "suposto: a planilha não diz o BDI; a conta usa 23% dos dois lados"
   },
   {
    "id": "88775390000112-1-000354_2024",
@@ -978,9 +974,9 @@
     "cumeeira": 91.13,
     "licitacaoInteira": 179.64
    },
-   "motorDireto": 14838637,
-   "motorComBdi": 182515.24,
-   "motorPorM2Telha": 182.52,
+   "motorDireto": 6158866,
+   "motorComBdi": 75754.05,
+   "motorPorM2Telha": 75.75,
    "razao": 2.644,
    "razaoComOutrasTelhas": {
     "ceramica": 0.986,
@@ -993,7 +989,7 @@
      "un": "m²",
      "qtd": 1000.001,
      "valor": 4913006,
-     "qtdPorM2Telha": 1.0
+     "qtdPorM2Telha": 1
     },
     {
      "cod": "94223",
@@ -1001,20 +997,15 @@
      "qtd": 144.918,
      "valor": 1245860,
      "qtdPorM2Telha": 0.1449
-    },
-    {
-     "cod": "92558",
-     "un": "un",
-     "qtd": 54.43,
-     "valor": 8679770,
-     "qtdPorM2Telha": 0.0544
     }
    ],
    "obs": "Cruz Alta: cumeeira a R$ 121,51/m e 0,75 m/m² (mais cara que a telha); BDI não informado",
    "fora": null,
    "mesBase": "2024-04",
    "fatorIbge": 1.1492,
-   "foraDaConferencia": "razão 2.644 acima de 1.117 (Q3 + 1,5×IQR): vários prédios pequenos: cumeeira de 0,75 m por m² de telha (o motor usa 0,145) custando mais que a telha"
+   "foraDaConferencia": "razão 2.644 acima de 1.117 (Q3 + 1,5×IQR): vários prédios pequenos: cumeeira de 0,75 m por m² de telha (o motor usa 0,145) custando mais que a telha",
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "bdiComo": "suposto: a planilha não diz o BDI; a conta usa 23% dos dois lados"
   },
   {
    "id": "83024240000153-1-000264_2024",
@@ -1084,5 +1075,15 @@
    "razao": null,
    "fora": "dispensa sem planilha orçamentária nos anexos (só TR, ETP e processo)"
   }
- ]
+ ],
+ "contagem": {
+  "obras": 15,
+  "comRazao": 11,
+  "naConta": 8,
+  "foraPelaFaixaDeTukey": 3,
+  "foraComMotivo": 4,
+  "mesBaseSuposto": 6,
+  "bdiSuposto": 3,
+  "explica": "mesBaseSuposto = a planilha não diz o mês da tabela; usamos 3 meses antes da publicação. bdiSuposto = a planilha não diz o BDI; a conta usa 23% dos dois lados."
+ }
 }

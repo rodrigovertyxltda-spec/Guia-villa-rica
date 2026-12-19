@@ -1,25 +1,25 @@
 {
- "versao": "2026-12-19",
+ "versao": "2026-12-19b",
  "explica": "Licitações reais de ampliação no PNCP (2024-2026), quase todas de prédio público (escola, posto, câmara). razao = valor real com BDI levado a 11/2026 pelo IBGE ÷ conta do motor (resposta \"casa\") com o mesmo BDI. A mediana de cada tipo virou o fator da resposta \"Prédio coletivo\" (opcoes.json, medido). Atenção: o fator foi medido nas mesmas obras, então esta conferência mostra a dispersão, não é prova independente.",
  "leituraCasa": "Para casa a conta não usa fator: as quantidades vêm da casa de referência. Não achamos licitação de reforma ou ampliação de casa com planilha para conferir.",
  "conferencia": {
   "comodo": {
    "n": 5,
    "nFora": 1,
-   "mediana": 0.797,
-   "min": 0.584,
-   "max": 1.261,
+   "mediana": 0.704,
    "q1": 0.682,
    "q3": 0.825,
+   "min": 0.584,
+   "max": 1.147,
    "fora": {
-    "Itanhomi MG 88.8 m²": "razão 2.478 acima de 1.814 (Q3 + 1,5×IQR)"
+    "Itanhomi MG 88.8 m²": "razão 2,16 acima de 1,64 (Q3 + 1,5×IQR)"
    }
   },
   "banheiro": {
    "n": 3,
-   "mediana": 1.624,
-   "min": 1.502,
-   "max": 1.735,
+   "mediana": 1.546,
+   "min": 1.348,
+   "max": 1.624,
    "fora": {}
   },
   "coberta": {
@@ -52,15 +52,15 @@
    "uf": "PB",
    "pncp": "https://pncp.gov.br/app/editais/08923971000115/2026/125",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "AC - AMPLIACAO DE SALAS (1).pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/08923971000115/compras/2026/125/arquivos/3",
     "dentro": null,
     "lidoDe": [
      "arq1.txt"
     ]
    },
    "publicadoEm": "2026-11-30",
-   "mesSinapi": "2024-09",
+   "mesSinapi": "2026-08",
    "objeto": "CONTRATAÇÃO DE EMPRESA DE ENGENHARIA PARA A EXECUÇÃO DA AMPLIAÇÃO DE 02 (DUAS) SALAS DE AULA NA ESCOLA MUNICIPAL MATIAS ROLIM, LOCALIZADA NO MUNICÍPIO DE CAJAZEIRAS - PB",
    "medida": {
     "valor": 83.88,
@@ -92,10 +92,22 @@
     "forro": "sem",
     "telhado": "ceramica"
    },
-   "mesBase": "2024-09",
-   "fatorIbge": 1.1348,
-   "razao": 0.797,
-   "razaoComFatorColetivo": 0.995
+   "mesBase": "2026-08",
+   "fatorIbge": 1.0021,
+   "razao": 0.704,
+   "razaoComFatorColetivo": 0.879,
+   "mesSinapiCorrigido": {
+    "antes": "2024-09",
+    "motivo": "o mês antigo vinha do \"AF_09/2024\" que faz parte do nome das composições do SINAPI, não da tabela de preços usada",
+    "lidoEm": "arq1.txt",
+    "trecho": "SINAPI/PB 2026/08 COM DESONERAÇÃO (planilha de 26/11/2026)"
+   },
+   "razaoComo": "recalculada em 2026-12-19 só pela troca do fator do IBGE (1.0021 no lugar de 1.1348); a conta do motor é a mesma",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1.txt",
+    "trecho": "SINAPI/PB 2026/08 COM DESONERAÇÃO (planilha de 26/11/2026)"
+   }
   },
   {
    "id": "30269325000135-1-000001_2026",
@@ -145,7 +157,8 @@
    "mesBase": "2026-08",
    "fatorIbge": 1.0087,
    "razao": 0.825,
-   "razaoComFatorColetivo": 1.03
+   "razaoComFatorColetivo": 1.03,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "75378844000170-1-000050_2026",
@@ -154,8 +167,8 @@
    "uf": "PR",
    "pncp": "https://pncp.gov.br/app/editais/75378844000170/2026/50",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Planilha_Oramentria",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/75378844000170/compras/2026/50/arquivos/6",
     "dentro": null,
     "lidoDe": [
      "arq5.txt"
@@ -196,7 +209,12 @@
    "mesBase": "2026-09",
    "fatorIbge": 1.0029,
    "razao": 0.584,
-   "razaoComFatorColetivo": 0.729
+   "razaoComFatorColetivo": 0.729,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq5.txt",
+    "trecho": "CURITIBA 09-26 (DESONERADO) AMPLIAÇÃO DE DUAS SALAS DE AULA GUAPOREMA 20,85% 0,00% 0,00%"
+   }
   },
   {
    "id": "18493239000106-1-000034_2026",
@@ -213,7 +231,7 @@
     ]
    },
    "publicadoEm": "2026-09-09",
-   "mesSinapi": "2024-03",
+   "mesSinapi": "2026-06",
    "objeto": "[LICITANET] - Contratação de empresa especializada em engenharia para execução de obra de ampliação da Creche Municipal Pró-infância Tipo 1 (CMEI), consistente da construção de 02 (duas) salas de aula.",
    "medida": {
     "valor": 88.8,
@@ -245,11 +263,23 @@
     "forro": "sem",
     "telhado": "termoacustica"
    },
-   "mesBase": "2024-03",
-   "fatorIbge": 1.154,
-   "razao": 2.478,
-   "razaoComFatorColetivo": 3.095,
-   "foraDaConferencia": "razão 2.478 acima de 1.814 (Q3 + 1,5×IQR)"
+   "mesBase": "2026-06",
+   "fatorIbge": 1.0063,
+   "razao": 2.161,
+   "razaoComFatorColetivo": 2.699,
+   "foraDaConferencia": "razão 2,16 acima de 1,64 (Q3 + 1,5×IQR)",
+   "mesSinapiCorrigido": {
+    "antes": "2024-03",
+    "motivo": "o mês antigo vinha do \"AF_03/2024\" que faz parte do nome das composições do SINAPI, não da tabela de preços usada",
+    "lidoEm": "arq0_4.txt",
+    "trecho": "FONTES ADOTADAS: SINAPI 2026/06 SEM DESONERAÇÃO (planilha de 24/07/2026)"
+   },
+   "razaoComo": "recalculada em 2026-12-19 só pela troca do fator do IBGE (1.0063 no lugar de 1.154); a conta do motor é a mesma",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0_4.txt",
+    "trecho": "FONTES ADOTADAS: SINAPI 2026/06 SEM DESONERAÇÃO (planilha de 24/07/2026)"
+   }
   },
   {
    "id": "75498576000120-1-000217_2026",
@@ -266,7 +296,7 @@
     ]
    },
    "publicadoEm": "2026-12-08",
-   "mesSinapi": "2025-07",
+   "mesSinapi": "2026-10",
    "objeto": "Execução de obras de ampliação da creche municipal Valéria Ignachewski Carminatti",
    "medida": {
     "valor": 281.31,
@@ -297,10 +327,22 @@
     "forro": "laje",
     "telhado": "fibrocimento"
    },
-   "mesBase": "2025-07",
-   "fatorIbge": 1.1003,
-   "razao": 1.261,
-   "razaoComFatorColetivo": 1.575
+   "mesBase": "2026-10",
+   "fatorIbge": 1.0008,
+   "razao": 1.147,
+   "razaoComFatorColetivo": 1.433,
+   "mesSinapiCorrigido": {
+    "antes": "2025-07",
+    "motivo": "o mês antigo vinha do \"AF_07/2025\" que faz parte do nome das composições do SINAPI, não da tabela de preços usada",
+    "lidoEm": "arq3_4.txt",
+    "trecho": "LOCALIDADE SINAPI CURITIBA, DATA BASE 10-26 (N DES.)"
+   },
+   "razaoComo": "recalculada em 2026-12-19 só pela troca do fator do IBGE (1.0008 no lugar de 1.1003); a conta do motor é a mesma",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq3_4.txt",
+    "trecho": "LOCALIDADE SINAPI CURITIBA, DATA BASE 10-26 (N DES.)"
+   }
   },
   {
    "id": "87612784000197-1-000123_2026",
@@ -309,8 +351,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/87612784000197/2026/123",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Orcamento",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87612784000197/compras/2026/123/arquivos/8",
     "dentro": null,
     "lidoDe": [
      "arq7.txt"
@@ -351,7 +393,12 @@
    "mesBase": "2026-01",
    "fatorIbge": 1.0489,
    "razao": 0.682,
-   "razaoComFatorColetivo": 0.851
+   "razaoComFatorColetivo": 0.851,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq7.txt",
+    "trecho": "Planilha feita conforme padrão SINAPI - janeiro 26"
+   }
   },
   {
    "id": "45755238000165-1-000086_2026",
@@ -368,7 +415,7 @@
     ]
    },
    "publicadoEm": "2026-09-18",
-   "mesSinapi": "2024-09",
+   "mesSinapi": null,
    "objeto": "Execução de obra de construção de banheiro individual junto à Unidade Básica de Saúde Amélia Stranieri Frare – UBS Jardim Amélia",
    "medida": {
     "valor": 4.5,
@@ -399,10 +446,18 @@
     "forro": "laje",
     "telhado": "fibrocimento"
    },
-   "mesBase": "2024-09",
-   "fatorIbge": 1.1232,
-   "razao": 1.502,
-   "razaoComFatorColetivo": 0.936
+   "mesBase": "2026-06",
+   "fatorIbge": 1.0079,
+   "razao": 1.348,
+   "razaoComFatorColetivo": 0.84,
+   "mesSinapiCorrigido": {
+    "antes": "2024-09",
+    "motivo": "o mês antigo vinha do \"AF_09/2024\" que faz parte do nome das composições do SINAPI, não da tabela de preços usada",
+    "lidoEm": "arq0_5.txt",
+    "trecho": "a planilha não diz o mês da tabela"
+   },
+   "razaoComo": "recalculada em 2026-12-19 só pela troca do fator do IBGE (1.0079 no lugar de 1.1232); a conta do motor é a mesma",
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "06554109000157-1-000011_2026",
@@ -411,15 +466,15 @@
    "uf": "PI",
    "pncp": "https://pncp.gov.br/app/editais/06554109000157/2026/11",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "PROJETO_FIrMINO_EVELYN_BANHEIROS",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/06554109000157/compras/2026/11/arquivos/3",
     "dentro": null,
     "lidoDe": [
      "arq2.txt"
     ]
    },
    "publicadoEm": "2026-08-31",
-   "mesSinapi": "2024-09",
+   "mesSinapi": "2026-05",
    "objeto": "O objeto da presente dispensa é a escolha da proposta mais vantajosa para a Contratação de empresa especializada para ampliação da Unidade Escolar Infantil Firmino Evelyn, - Construção de banheiros masculinos e feminino, conforme anexo do edital.",
    "medida": {
     "valor": 15.4,
@@ -451,10 +506,22 @@
     "forro": "pvc",
     "telhado": "ceramica"
    },
-   "mesBase": "2024-09",
-   "fatorIbge": 1.1384,
-   "razao": 1.735,
-   "razaoComFatorColetivo": 1.075
+   "mesBase": "2026-05",
+   "fatorIbge": 1.0145,
+   "razao": 1.546,
+   "razaoComFatorColetivo": 0.958,
+   "mesSinapiCorrigido": {
+    "antes": "2024-09",
+    "motivo": "o mês antigo vinha do \"AF_09/2024\" que faz parte do nome das composições do SINAPI, não da tabela de preços usada",
+    "lidoEm": "arq2.txt",
+    "trecho": "SINAPI Piauí 5/2026 (ORSE 4/2026, SEINFRA-CE 10/2023)"
+   },
+   "razaoComo": "recalculada em 2026-12-19 só pela troca do fator do IBGE (1.0145 no lugar de 1.1384); a conta do motor é a mesma",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq2.txt",
+    "trecho": "SINAPI Piauí 5/2026 (ORSE 4/2026, SEINFRA-CE 10/2023)"
+   }
   },
   {
    "id": "02024933000144-1-000363_2026",
@@ -463,8 +530,8 @@
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/02024933000144/2026/363",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "MEMORIAL DESCRITIVO, PROJETOS E PLANILHAS",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/02024933000144/compras/2026/363/arquivos/2",
     "dentro": null,
     "lidoDe": [
      "arq1.txt"
@@ -505,7 +572,12 @@
    "mesBase": "2026-04",
    "fatorIbge": 1.058,
    "razao": 1.624,
-   "razaoComFatorColetivo": 1.005
+   "razaoComFatorColetivo": 1.005,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1.txt",
+    "trecho": "SINAPI - 04/2026 - Goiás"
+   }
   },
   {
    "id": "45358249000101-1-001283_2026",
@@ -514,8 +586,8 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/45358249000101/2026/1283",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "CPE17.26 - Edital_Completo_assinado.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/45358249000101/compras/2026/1283/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -556,7 +628,12 @@
    "mesBase": "2026-05",
    "fatorIbge": 1.0315,
    "razao": 1.383,
-   "razaoComFatorColetivo": 1.966
+   "razaoComFatorColetivo": 1.966,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0.txt",
+    "trecho": "REFERÊNCIA: CDHU BOLETIM 201 DE 02/2026, FDE DE 04/2026, SINAPI DE 05/2026 E SIURB-EDIF DE 01/2026 - SEM DESONERAÇÃO"
+   }
   },
   {
    "id": "08357675000102-1-000024_2026",
@@ -565,8 +642,8 @@
    "uf": "RN",
    "pncp": "https://pncp.gov.br/app/editais/08357675000102/2026/24",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "PROJETO_E_ETC",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/08357675000102/compras/2026/24/arquivos/2",
     "dentro": null,
     "lidoDe": [
      "arq1.txt"
@@ -607,7 +684,13 @@
    "mesBase": "2026-05",
    "fatorIbge": 1.0444,
    "razao": 0.532,
-   "razaoComFatorColetivo": 0.756
+   "razaoComFatorColetivo": 0.756,
+   "mesSinapi": "2026-05",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1.txt",
+    "trecho": "SINAPI 2026/05 COM DESONERAÇÃO 100,77% 59,55%"
+   }
   },
   {
    "id": "01345537000156-1-000571_2026",
@@ -616,8 +699,8 @@
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/01345537000156/2026/571",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "1-Planilha Orc?amentaria PATIO - COBERTURA CEMEI Aloandia V 1.1",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01345537000156/compras/2026/571/arquivos/11",
     "dentro": null,
     "lidoDe": [
      "arq10.txt"
@@ -658,7 +741,8 @@
    "mesBase": "2026-08",
    "fatorIbge": 1.0087,
    "razao": 0.704,
-   "razaoComFatorColetivo": 1.0
+   "razaoComFatorColetivo": 1.0,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "13577818000113-1-000025_2026",
@@ -667,8 +751,8 @@
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/13577818000113/2026/25",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "PLANILHA_DE_CUSTOS_COB_REFEITORIO_ESCOLA_JK_assinado",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/13577818000113/compras/2026/25/arquivos/3",
     "dentro": null,
     "lidoDe": [
      "arq2.txt"
@@ -708,7 +792,8 @@
    "mesBase": "2026-07",
    "fatorIbge": 1.0088,
    "razao": 0.706,
-   "razaoComFatorColetivo": 1.004
+   "razaoComFatorColetivo": 1.004,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "00394452000103-1-023800_2026",
@@ -717,8 +802,8 @@
    "uf": "RJ",
    "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/23800",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "10._Curva_ABC_de_Servicos_assinado.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/00394452000103/compras/2026/23800/arquivos/17",
     "dentro": null,
     "lidoDe": [
      "arq16.txt"
@@ -760,17 +845,22 @@
    "mesBase": "2026-08",
    "fatorIbge": 1.0019,
    "razao": 1.322,
-   "razaoComFatorColetivo": 1.322
+   "razaoComFatorColetivo": 1.322,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq16.txt",
+    "trecho": "Obra 202601000858 - Construção de área de lazer2 no CAEx no Rio de SINAPI - 08/2026 - Rio de Janeiro 24,77% Desonerado:"
+   }
   },
   {
    "id": "01613316000111-1-000062_2026",
-   "tipo": "gourmet",
+   "tipo": "cozinha",
    "municipio": "Mato Grosso",
    "uf": "PB",
    "pncp": "https://pncp.gov.br/app/editais/01613316000111/2026/62",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Outros",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01613316000111/compras/2026/62/arquivos/5",
     "dentro": null,
     "lidoDe": [
      "arq4.txt"
@@ -812,7 +902,16 @@
    "mesBase": "2026-08",
    "fatorIbge": 1.0021,
    "razao": 1.376,
-   "razaoComFatorColetivo": 1.376
+   "razaoComFatorColetivo": 1.376,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq4.txt",
+    "trecho": "OBJETO: Ampliação da cozinha da UBS Jacinta Dociana REF. PREÇOS: SINAPI/PB - 08/2026"
+   },
+   "tipoCorrigido": {
+    "antes": "gourmet",
+    "motivo": "o objeto é \"Contratação de empresa especializada para a execução dos serviços de AMPLIAÇÃO DA COZINHA\"; a conta e a conferência já usavam \"cozinha\""
+   }
   },
   {
    "id": "27277041000186-1-000002_2026",
@@ -821,15 +920,15 @@
    "uf": "TO",
    "pncp": "https://pncp.gov.br/app/editais/27277041000186/2026/2",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Planilha_Oramentria",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/27277041000186/compras/2026/2/arquivos/4",
     "dentro": null,
     "lidoDe": [
      "arq3.txt"
     ]
    },
    "publicadoEm": "2026-11-18",
-   "mesSinapi": "2024-09",
+   "mesSinapi": "2026-09",
    "objeto": "Contratação de empresa especializada em engenharia para execução de obras de construção de 02 (duas) salas de aula com ampliação do Colégio Natividade – Anexo da Escola Municipal Sebastião de Sales Monteiro, bem como a execução de cobertura no hall de entrada e adequações no Centro Educacional Infantil Dona Antônia Sales Monteiro (CEI), no Município de Lajeado/TO, compreendendo o fornecimento de m",
    "medida": {
     "valor": 188.44,
@@ -853,7 +952,13 @@
     "coberturaM2": 1.095,
     "concretoM3": 0.04
    },
-   "fora": "outro objeto junto: 2 salas + cobertura do hall de entrada + adequações no CEI, numa planilha só"
+   "fora": "outro objeto junto: 2 salas + cobertura do hall de entrada + adequações no CEI, numa planilha só",
+   "mesSinapiCorrigido": {
+    "antes": "2024-09",
+    "motivo": "o mês antigo vinha do \"AF_09/2024\" que faz parte do nome das composições do SINAPI, não da tabela de preços usada",
+    "lidoEm": "arq3.txt",
+    "trecho": "LOCALIDADE SINAPI PALMAS, DATA BASE 09-26 (N DES.)"
+   }
   },
   {
    "id": "18675959000192-1-000157_2026",
@@ -903,8 +1008,8 @@
    "uf": "SC",
    "pncp": "https://pncp.gov.br/app/editais/83156455000128/2026/60",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "04  ORCAMENTO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/83156455000128/compras/2026/60/arquivos/4",
     "dentro": null,
     "lidoDe": [
      "arq3.txt"
@@ -937,5 +1042,15 @@
    },
    "fora": "vestiários de hospital com 310 m² (acima do limite de 300 m² do motor; não é um banheiro)"
   }
- ]
+ ],
+ "contagem": {
+  "obras": 18,
+  "comRazao": 15,
+  "naConta": 14,
+  "foraPelaFaixaDeTukey": 1,
+  "foraComMotivo": 3,
+  "mesBaseDaPlanilha": 11,
+  "mesBaseSuposto": 4,
+  "explica": "naConta = obras que entram na mediana e na margem de cada tipo. mesBaseSuposto = a planilha não diz o mês da tabela de preços; usamos 3 meses antes da publicação (campo mesBaseComo de cada obra)."
+ }
 }

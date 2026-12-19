@@ -11,11 +11,12 @@ import { calcularCobertura } from '../src/motor.js';
 const dados = JSON.parse(readFileSync(new URL('../dados/obras-reais-pncp.json', import.meta.url), 'utf8'));
 const VENTO_SUL = ['RS', 'SC', 'PR'];
 
-function faixa(area, sistema, ventos) {
+// campo: 'kg_por_m2' (estrutura com pilares) ou 'kg_por_m2_sem_pilares' (só a cobertura)
+function faixa(area, sistema, ventos, campo = 'kg_por_m2') {
   const vals = [];
   for (const largura of [16, 20, 22]) for (const V0 of ventos) {
     const r = calcularCobertura({ largura, comprimento: area / largura, sistema, V0, alturaPilar: 7, uso: 'quadra' });
-    vals.push(r.totais.kg_por_m2);
+    vals.push(r.totais[campo]);
   }
   return [Math.min(...vals), Math.max(...vals)];
 }
@@ -25,9 +26,12 @@ test('arcos reais caem na faixa do motor (±15%)', () => {
   assert.ok(arcos.length >= 5);
   for (const o of arcos) {
     const ventos = VENTO_SUL.includes(o.uf) ? [40, 45] : [30, 35];
-    const [min, max] = faixa(o.area_m2, 'arco', ventos);
+    // O kg do edital é só do arco (sem linha de pilar) em quase todas as obras: compara com o motor sem pilares.
+    // Só quando o edital traz a linha do pilar de aço junto (tipo "arco + pilares") a comparação é com o total.
+    const comPilar = /pilar/i.test(o.tipo);
+    const [min, max] = faixa(o.area_m2, 'arco', ventos, comPilar ? 'kg_por_m2' : 'kg_por_m2_sem_pilares');
     const ok = o.kg_por_m2 >= min * 0.85 && o.kg_por_m2 <= max * 1.15;
-    console.log(`${o.uf} ${o.municipio}: real ${o.kg_por_m2} kg/m² | motor ${min.toFixed(1)}–${max.toFixed(1)} ${ok ? 'OK' : 'FORA'}`);
+    console.log(`${o.uf} ${o.municipio}: real ${o.kg_por_m2} kg/m² | motor ${comPilar ? 'com pilares' : 'sem pilares'} ${min.toFixed(1)}–${max.toFixed(1)} ${ok ? 'OK' : 'FORA'}`);
     assert.ok(ok, `${o.municipio}: ${o.kg_por_m2} fora de ${min}-${max}`);
   }
 });

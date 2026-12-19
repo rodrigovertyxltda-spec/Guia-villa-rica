@@ -5,12 +5,16 @@
  "mes": "2026-11",
  "q": 4,
  "referencia": {
-  "min": 73785,
+  "min": 73798,
   "provavel": 82092,
-  "max": 110905
+  "max": 110905,
+  "medida": false,
+  "avisos": [
+   "Regra de cautela, não medida: não há licitação de um serviço só para conferir. Serviço pequeno: a tabela oficial é preço de obra grande. Visita, deslocamento e material comprado em pouca quantidade sobem o preço; por isso a margem de cima é maior."
+  ]
  },
  "mercado": {
-  "texto": "Serviço pequeno costuma sair acima da tabela: tem visita, deslocamento e compra pequena de material."
+  "texto": "Ainda sem faixa de mercado medida para serviço avulso: não há licitação de um serviço só. Serviço pequeno costuma sair acima da tabela: tem visita, deslocamento e compra pequena de material."
  },
  "linhas": [
   {
@@ -19,7 +23,8 @@
    "un": "un",
    "qtd": 4,
    "unitario": 3290,
-   "valor": 13160
+   "valor": 13160,
+   "fonte": "SINAPI 2026-11 GO"
   },
   {
    "cod": "91941",
@@ -27,7 +32,8 @@
    "un": "un",
    "qtd": 4,
    "unitario": 1202,
-   "valor": 4808
+   "valor": 4808,
+   "fonte": "SINAPI 2026-11 GO"
   },
   {
    "cod": "91854",
@@ -35,7 +41,8 @@
    "un": "m",
    "qtd": 16,
    "unitario": 996,
-   "valor": 15936
+   "valor": 15936,
+   "fonte": "SINAPI 2026-11 GO"
   },
   {
    "cod": "91926",
@@ -43,7 +50,8 @@
    "un": "m",
    "qtd": 60.8,
    "unitario": 547,
-   "valor": 33258
+   "valor": 33258,
+   "fonte": "SINAPI 2026-11 GO"
   }
  ],
  "avisos": [],
@@ -52,6 +60,10 @@
   {
    "texto": "SINAPI (Caixa), 2026-11, GO, sem desoneração",
    "link": "https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx"
+  },
+  {
+   "texto": "BDI de 22,23%: mediana de 11 licitações reais de casas no PNCP",
+   "link": "https://pncp.gov.br"
   }
  ]
 }

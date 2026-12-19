@@ -14,30 +14,116 @@
   },
   "fora": {}
  },
- "homologadoSobreEstimado": [
-  0.648,
-  0.744,
-  0.753,
-  0.763,
-  0.841,
-  0.89,
-  0.92,
-  0.952,
-  0.955,
-  0.969,
-  1.0,
-  1.0,
-  1.0,
-  1.0,
-  1.0,
-  1.0,
-  1.0,
-  1.0,
-  1.0,
-  1.0
- ],
+ "homologadoSobreEstimado": {
+  "regra": "uma razão por licitação: mediana de (preço fechado ÷ preço estimado) das unidades de reservatório com os dois valores, nas listas \"obras\" e \"foraDaConta\" deste arquivo",
+  "min": 0.648,
+  "mediana": 0.957,
+  "max": 1.0,
+  "n": 14,
+  "casos": [
+   {
+    "pncp": "https://pncp.gov.br/app/editais/05196530000170/2026/45",
+    "municipio": "Tomé-Açu",
+    "uf": "PA",
+    "unidades": 5,
+    "razao": 1.0
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/03155926000144/2026/126",
+    "municipio": "Dourados",
+    "uf": "MS",
+    "unidades": 2,
+    "razao": 0.754
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/45965982000194/2026/231",
+    "municipio": "Paraúna",
+    "uf": "GO",
+    "unidades": 1,
+    "razao": 0.89
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/64614449000122/2026/4233",
+    "municipio": "Tarumã",
+    "uf": "SP",
+    "unidades": 1,
+    "razao": 1.0
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/24182",
+    "municipio": "Porto Velho",
+    "uf": "RO",
+    "unidades": 2,
+    "razao": 0.962
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/76950021000130/2026/108",
+    "municipio": "Fênix",
+    "uf": "PR",
+    "unidades": 1,
+    "razao": 1.0
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/24850216000104/2026/717",
+    "municipio": "Matrinchã",
+    "uf": "GO",
+    "unidades": 1,
+    "razao": 1.0
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/18291385000159/2026/194",
+    "municipio": "Nova Serrana",
+    "uf": "MG",
+    "unidades": 1,
+    "razao": 1.0
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/01740505000155/2026/164",
+    "municipio": "Damianópolis",
+    "uf": "GO",
+    "unidades": 1,
+    "razao": 0.92
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/06190522000180/2026/159",
+    "municipio": "Rio Verde",
+    "uf": "GO",
+    "unidades": 1,
+    "razao": 0.753
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/15251461000104/2026/11",
+    "municipio": "Três Barras",
+    "uf": "SC",
+    "unidades": 1,
+    "razao": 1.0
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/49576614000105/2026/50",
+    "municipio": "Penápolis",
+    "uf": "SP",
+    "unidades": 1,
+    "razao": 0.648
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/45279635000108/2026/645",
+    "municipio": "Atibaia",
+    "uf": "SP",
+    "unidades": 1,
+    "razao": 0.952
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/95589255000148/2026/116",
+    "municipio": "Boa Esperança do Iguaçu",
+    "uf": "PR",
+    "unidades": 1,
+    "razao": 0.841
+   }
+  ]
+ },
  "obras": [
   {
+   "id": "05196530000170-1-000045_2026",
    "municipio": "Tomé-Açu",
    "uf": "PA",
    "pncp": "https://pncp.gov.br/app/editais/05196530000170/2026/45",
@@ -98,6 +184,7 @@
    "razaoDepoisDoAjuste": 0.92
   },
   {
+   "id": "03155926000144-1-000126_2026",
    "municipio": "Dourados",
    "uf": "MS",
    "pncp": "https://pncp.gov.br/app/editais/03155926000144/2026/126",
@@ -134,6 +221,7 @@
    "razaoDepoisDoAjuste": 1.563
   },
   {
+   "id": "18602094000134-1-000088_2026",
    "municipio": "Tiros",
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/18602094000134/2026/88",
@@ -162,6 +250,7 @@
    "razaoDepoisDoAjuste": 1.0
   },
   {
+   "id": "45965982000194-1-000231_2026",
    "municipio": "Paraúna",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/45965982000194/2026/231",
@@ -190,6 +279,7 @@
    "razaoDepoisDoAjuste": 0.827
   },
   {
+   "id": "01989813000119-1-000126_2026",
    "municipio": "Laguna Carapã",
    "uf": "MS",
    "pncp": "https://pncp.gov.br/app/editais/01989813000119/2026/126",
@@ -218,6 +308,7 @@
    "razaoDepoisDoAjuste": 1.398
   },
   {
+   "id": "64614449000122-1-004233_2026",
    "municipio": "Tarumã",
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/64614449000122/2026/4233",
@@ -246,6 +337,7 @@
    "razaoDepoisDoAjuste": 1.654
   },
   {
+   "id": "00394452000103-1-024182_2026",
    "municipio": "Porto Velho",
    "uf": "RO",
    "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/24182",
@@ -282,6 +374,7 @@
    "razaoDepoisDoAjuste": 1.975
   },
   {
+   "id": "76950021000130-1-000108_2026",
    "municipio": "Fênix",
    "uf": "PR",
    "pncp": "https://pncp.gov.br/app/editais/76950021000130/2026/108",
@@ -310,6 +403,7 @@
    "razaoDepoisDoAjuste": 0.829
   },
   {
+   "id": "24850216000104-1-000717_2026",
    "municipio": "Matrinchã",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/24850216000104/2026/717",
@@ -338,6 +432,7 @@
    "razaoDepoisDoAjuste": 0.943
   },
   {
+   "id": "80880107000100-1-000101_2026",
    "municipio": "Ouro Verde do Oeste",
    "uf": "PR",
    "pncp": "https://pncp.gov.br/app/editais/80880107000100/2026/101",
@@ -366,6 +461,7 @@
    "razaoDepoisDoAjuste": 0.682
   },
   {
+   "id": "18291385000159-1-000194_2026",
    "municipio": "Nova Serrana",
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/18291385000159/2026/194",
@@ -394,6 +490,7 @@
    "razaoDepoisDoAjuste": 0.988
   },
   {
+   "id": "01298975000100-1-000176_2026",
    "municipio": "Alexânia",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/01298975000100/2026/176",
@@ -422,6 +519,7 @@
    "razaoDepoisDoAjuste": 0.734
   },
   {
+   "id": "01740505000155-1-000164_2026",
    "municipio": "Damianópolis",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/01740505000155/2026/164",
@@ -450,6 +548,7 @@
    "razaoDepoisDoAjuste": 1.216
   },
   {
+   "id": "03167814000103-1-000019_2026",
    "municipio": "Bela Vista",
    "uf": "MS",
    "pncp": "https://pncp.gov.br/app/editais/03167814000103/2026/19",
@@ -478,6 +577,7 @@
    "razaoDepoisDoAjuste": 1.136
   },
   {
+   "id": "06190522000180-1-000159_2026",
    "municipio": "Rio Verde",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/06190522000180/2026/159",
@@ -506,6 +606,7 @@
    "razaoDepoisDoAjuste": 0.878
   },
   {
+   "id": "15251461000104-1-000011_2026",
    "municipio": "Três Barras",
    "uf": "SC",
    "pncp": "https://pncp.gov.br/app/editais/15251461000104/2026/11",
@@ -534,6 +635,7 @@
    "razaoDepoisDoAjuste": 1.089
   },
   {
+   "id": "49576614000105-1-000050_2026",
    "municipio": "Penápolis",
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/49576614000105/2026/50",

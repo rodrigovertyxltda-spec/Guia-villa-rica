@@ -15,13 +15,41 @@
   "fora": {}
  },
  "homologadoSobreEstimado": {
-  "min": 0.645,
+  "regra": "todas as obras da lista \"obras\" deste arquivo com valor estimado e valor homologado no PNCP; razão = homologado ÷ estimado pela prefeitura",
+  "min": 0.75,
   "mediana": 0.75,
   "max": 0.898,
-  "n": 4
+  "n": 3,
+  "casos": [
+   {
+    "pncp": "https://pncp.gov.br/app/editais/49123521000125/2026/43",
+    "municipio": "Carmo do Rio Verde",
+    "uf": "GO",
+    "estimado": 204902.33,
+    "homologado": 153676.75,
+    "razao": 0.75
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/88084942000146/2025/519",
+    "municipio": "Pinheiro Machado",
+    "uf": "RS",
+    "estimado": 227050.21,
+    "homologado": 170287.61,
+    "razao": 0.75
+   },
+   {
+    "pncp": "https://pncp.gov.br/app/editais/10725387000105/2025/23",
+    "municipio": "Sanharó",
+    "uf": "PE",
+    "estimado": 31185.55,
+    "homologado": 28000.03,
+    "razao": 0.898
+   }
+  ]
  },
  "obras": [
   {
+   "id": "01587887000129-1-000289_2026",
    "municipio": "Chupinguaia",
    "uf": "RO",
    "pncp": "https://pncp.gov.br/app/editais/01587887000129/2026/289",
@@ -84,9 +112,15 @@
    "razao": 0.9508,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.9508,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1_0_1.txt",
+    "trecho": "OBRA: PINTURA DA UBS ATAÍDE JOSÉ DA SILVA - PORTE I BASE: SINAPI/RO e ORSE - MAIO/2026"
+   }
   },
   {
+   "id": "02215275000178-1-001199_2026",
    "municipio": "Minaçu",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/02215275000178/2026/1199",
@@ -147,9 +181,15 @@
    "razao": 0.6348,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.6348,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1.txt",
+    "trecho": "Referência: OBRAS CIVIS - TABELA 326 - DEZEMBRO/2025 - COM DESONERAÇÃO"
+   }
   },
   {
+   "id": "02215275000178-1-001199_2026",
    "municipio": "Minaçu",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/02215275000178/2026/1199",
@@ -210,9 +250,15 @@
    "razao": 0.6664,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.6664,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq2.txt",
+    "trecho": "Referência: OBRAS CIVIS - TABELA 326 - DEZEMBRO/2025 - COM DESONERAÇÃO"
+   }
   },
   {
+   "id": "02215275000178-1-001199_2026",
    "municipio": "Minaçu",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/02215275000178/2026/1199",
@@ -273,9 +319,15 @@
    "razao": 0.3998,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.3998,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq3.txt",
+    "trecho": "Referência: OBRAS CIVIS - TABELA 326 - DEZEMBRO/2025 - COM DESONERAÇÃO"
+   }
   },
   {
+   "id": "49123521000125-1-000043_2026",
    "municipio": "Carmo do Rio Verde",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/49123521000125/2026/43",
@@ -336,9 +388,15 @@
    "razao": 0.5709,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.5709,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1.txt",
+    "trecho": "TABELA DE CUSTOS DE OBRAS CIVIS - T333 - FEVEREIRO/2026 - COM DESONERAÇÃO – T333"
+   }
   },
   {
+   "id": "94444122000110-1-000096_2026",
    "municipio": "Quevedos",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/94444122000110/2026/96",
@@ -399,9 +457,15 @@
    "razao": 1.0951,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.0951,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq5.txt",
+    "trecho": "SICRO3 - 01/2026 - Rio"
+   }
   },
   {
+   "id": "87613477000120-1-001098_2026",
    "municipio": "Erechim",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/87613477000120/2026/1098",
@@ -464,9 +528,15 @@
    "razao": 1.0208,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.0208,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq5_0.txt",
+    "trecho": "Prefeitura de Erechim UBS ESTEVÃO CARRARO - Pintura e Manutenções na Unidade Básica de SINAPI - 12/2025 - Rio Grande do Sul 20,4% Não Desonerado"
+   }
   },
   {
+   "id": "94577509000145-1-000034_2026",
    "municipio": "Gramado Xavier",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/94577509000145/2026/34",
@@ -527,9 +597,15 @@
    "razao": 0.7221,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.7221,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq4.txt",
+    "trecho": "PORTO ALEGRE 02-26 (DES.) REVITALIZAÇÃO DA UNIDADE BÁSICA DE SAÚDE (UBS) GRAMADO XAVIER/RS 27,11% 0,00% 0,00%"
+   }
   },
   {
+   "id": "01612444000140-1-000096_2025",
    "municipio": "Perobal",
    "uf": "PR",
    "pncp": "https://pncp.gov.br/app/editais/01612444000140/2025/96",
@@ -592,9 +668,15 @@
    "razao": 1.365,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.365,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq6_9.txt",
+    "trecho": "CURITIBA 05-25 (N DES.) REFORMA ESCOLA MUNICIPAL DIMAS MIRANDA PEROBAL-PR 23,88% 0,00% 0,00%"
+   }
   },
   {
+   "id": "46189718000179-1-000334_2026",
    "municipio": "Pederneiras",
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/46189718000179/2026/334",
@@ -657,9 +739,15 @@
    "razao": 1.4025,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.4025,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1_11.txt",
+    "trecho": "LOCAL: RUA ELIAZAR BRAGA, N°184 - CENTRO, PEDERNEIRAS/SP SINAPI 02/2026 - SEM DESONERAÇÃO"
+   }
   },
   {
+   "id": "88084942000146-1-000519_2025",
    "municipio": "Pinheiro Machado",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/88084942000146/2025/519",
@@ -720,9 +808,15 @@
    "razao": 0.4727,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.4727,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0.txt",
+    "trecho": "contados da data-base vinculada ao orçamento estimado, SINAPI 07/2025."
+   }
   },
   {
+   "id": "12768835000175-1-000020_2026",
    "municipio": "Caucaia",
    "uf": "CE",
    "pncp": "https://pncp.gov.br/app/editais/12768835000175/2026/20",
@@ -783,9 +877,15 @@
    "razao": 1.0029,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 1.0029,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq2.txt",
+    "trecho": "DATA: OUTUBRO DE 2026"
+   }
   },
   {
+   "id": "10725387000105-1-000023_2025",
    "municipio": "Sanharó",
    "uf": "PE",
    "pncp": "https://pncp.gov.br/app/editais/10725387000105/2025/23",
@@ -846,7 +946,12 @@
    "razao": 0.9491,
    "fatorAplicado": 1,
    "razaoDepoisDoAjuste": 0.9491,
-   "foraDaConferencia": null
+   "foraDaConferencia": null,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0.txt",
+    "trecho": "SERVIÇO DE PINTURA DO CENTRO DE REABILITAÇÃO - NÃO DESONERADO SINAPI - 01/2025 - Pernambuco 22,88% Não Desonerado:"
+   }
   }
  ],
  "foraDaConta": [
@@ -874,5 +979,9 @@
    "pncp": "https://pncp.gov.br/app/editais/13332525000176/2026/726",
    "motivo": "planilha sem o preço sem BDI por m² separado (só o pacote com BDI)"
   }
- ]
+ ],
+ "mesBaseSuposto": {
+  "n": 0,
+  "explica": "obras em que a planilha não diz o mês da tabela de preços; usamos 3 meses antes da publicação (campo mesBaseComo de cada obra)"
+ }
 }

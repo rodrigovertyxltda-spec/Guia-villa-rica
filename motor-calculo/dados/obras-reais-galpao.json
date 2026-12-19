@@ -1041,7 +1041,8 @@
    "fora": "galpão industrial em estrutura de concreto (SEINFRA-CE), com pavimentação, revestimento e instalações: outro objeto",
    "mesBase": null,
    "mesBaseComo": null,
-   "fatorIbge": null
+   "fatorIbge": null,
+   "notas": "A mesma licitação está em dados/obras-reais-pncp.json, onde só o peso do aço da cobertura (14.000 kg, linha 19.2 da planilha) entra na média de kg por m². Aqui fica fora porque o preço do galpão é de estrutura de concreto."
   },
   {
    "id": "18279059000126-1-000184_2025",

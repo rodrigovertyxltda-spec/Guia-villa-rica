@@ -1,6 +1,9 @@
 """Monta dados/sinapi-2026-11.json: só as composições que o motor usa, com o custo de cada estado.
 
-Uso: python3 -I montar_sinapi_subset.py <sinapi.json> <pasta dados/>
+Uso: python3 -I montar_sinapi_subset.py <sinapi.json> <pasta dados/> [<SINAPI_Referência_AAAA_MM.xlsx>]
+
+Com a planilha oficial no terceiro argumento, cada preço gravado é comparado com a aba CSD da planilha
+(lida de novo, por outro caminho) e o resultado fica no campo "conferido". Se algum preço diferir, para com erro.
 
 <sinapi.json> é o índice gerado a partir das planilhas oficiais da Caixa
 (SINAPI_Referência, aba CSD = sem desoneração). Custo 0 na planilha = sem preço (null).
@@ -32,7 +35,50 @@ def codigos(obj, achados):
                 codigos(v, achados)
 
 
-def main(sinapi_path, dados):
+def conferir_com_oficial(xlsx, ufs, comps, mes):
+    """Compara os preços do subset com a aba CSD da planilha oficial. O código na planilha é fórmula (link),
+    então a linha é achada pela descrição; vale se alguma linha com a mesma descrição tem os 27 preços iguais."""
+    import collections
+    import datetime
+    import openpyxl
+    ws = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)['CSD']
+    col, linhas = None, collections.defaultdict(list)
+    for i, row in enumerate(ws.iter_rows(values_only=True)):
+        if col is None:
+            cel = [str(c).strip() if c is not None else '' for c in row]
+            if 'Custo (R$)' in cel:
+                col = {u: j for j, u in enumerate(anterior) if u in ufs}
+            anterior = cel
+            continue
+        if row[2]:
+            linhas[str(row[2]).strip()].append(row)
+    if not col or len(col) != len(ufs):
+        sys.exit('planilha oficial: não achei as colunas dos estados na aba CSD')
+    centavos = lambda x: round(float(x) * 100) if isinstance(x, (int, float)) and x else None
+    ruins = [c for c, v in comps.items()
+             if not any(all(centavos(r[col[u]]) == m for u, m in zip(ufs, v['c'])) for r in linhas.get(v['desc'].strip(), []))]
+    if ruins:
+        sys.exit('preço diferente da planilha oficial (ou descrição não achada): %s' % ruins)
+    # os preços que mais fogem da mediana dos estados, para quem estranhar o resultado saber que são os oficiais
+    longe = []
+    for c, v in comps.items():
+        m = statistics.median([x for x in v['c'] if x])
+        for u, x in zip(ufs, v['c']):
+            if x:
+                longe.append((x / m, c, u, x, m))
+    longe.sort(reverse=True)
+    exemplos = [{'cod': c, 'uf': u, 'centavos': x, 'medianaDosEstadosCentavos': round(m), 'vezesAMediana': round(r, 2)} for r, c, u, x, m in longe[:5]]
+    return {
+        'em': datetime.date.today().isoformat(),
+        'contra': 'planilha oficial da Caixa %s, aba CSD (custos de composições sem desoneração), mês %s' % (os.path.basename(xlsx), mes),
+        'composicoes': len(comps), 'precosComparados': len(comps) * len(ufs), 'diferentes': 0,
+        'explica': 'Cada preço deste arquivo foi comparado com a planilha oficial, lida de novo por outro caminho: todos iguais. '
+                   'Quando um estado tem preço muito acima dos outros (ver exemplos), é o preço oficial daquele estado, não erro de leitura.',
+        'maisLongeDaMediana': exemplos,
+    }
+
+
+def main(sinapi_path, dados, xlsx=None):
     S = json.load(open(sinapi_path))
     C = S['composicoes']
     ufs = S['ufs']
@@ -79,6 +125,8 @@ def main(sinapi_path, dados):
         'acoKgPorTesoura': {c: round(kg(c), 3) for c in ('92620', '92616')},
         'fatorEstadoPlanilha': {'explica': 'custo da casa de referência no estado / custo em MG (só linhas com preço oficial em todos os estados); multiplica os itens que só têm preço da planilha de MG', 'valor': fator},
     }
+    if xlsx:
+        saida['conferido'] = conferir_com_oficial(xlsx, ufs, comps, S['mes'])
     with open(os.path.join(dados, 'sinapi-%s.json' % S['mes']), 'w') as f:
         json.dump(saida, f, ensure_ascii=False, separators=(',', ':'))
     sem = sum(1 for v in comps.values() for x in v['c'] if x is None)
@@ -86,4 +134,4 @@ def main(sinapi_path, dados):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

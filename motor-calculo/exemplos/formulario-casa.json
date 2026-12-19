@@ -111,6 +111,10 @@
      "texto": "Telha de fibrocimento"
     },
     {
+     "id": "aco",
+     "texto": "Telha de aço (zinco)"
+    },
+    {
      "id": "termoacustica",
      "texto": "Telha termoacústica"
     },

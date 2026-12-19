@@ -25,6 +25,7 @@
  ],
  "obras": [
   {
+   "id": "87613113000140-1-000089_2026",
    "municipio": "Redentora",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/87613113000140/2026/89",
@@ -60,6 +61,7 @@
    "razaoDepoisDoAjuste": 1.283
   },
   {
+   "id": "18338236000106-1-000107_2026",
    "municipio": "Piau",
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/18338236000106/2026/107",
@@ -94,6 +96,7 @@
    "razaoDepoisDoAjuste": 1.208
   },
   {
+   "id": "18307512000160-1-000095_2026",
    "municipio": "Virginópolis",
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/18307512000160/2026/95",
@@ -125,6 +128,7 @@
    "razaoDepoisDoAjuste": 1.066
   },
   {
+   "id": "82939232000174-1-000365_2026",
    "municipio": "Campos Novos",
    "uf": "SC",
    "pncp": "https://pncp.gov.br/app/editais/82939232000174/2026/365",
@@ -161,6 +165,7 @@
    "razaoDepoisDoAjuste": 1.01
   },
   {
+   "id": "88585518000185-1-000756_2026",
    "municipio": "Canela",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/88585518000185/2026/756",
@@ -192,6 +197,7 @@
    "razaoDepoisDoAjuste": 0.991
   },
   {
+   "id": "23718356000160-1-000075_2026",
    "municipio": "Ararendá",
    "uf": "CE",
    "pncp": "https://pncp.gov.br/app/editais/23718356000160/2026/75",
@@ -222,6 +228,7 @@
    "razaoDepoisDoAjuste": 0.882
   },
   {
+   "id": "06080394000111-1-000046_2026",
    "municipio": "Fortaleza dos Nogueiras",
    "uf": "MA",
    "pncp": "https://pncp.gov.br/app/editais/06080394000111/2026/46",
@@ -252,6 +259,7 @@
    "razaoDepoisDoAjuste": 2.188
   },
   {
+   "id": "06553606000130-1-000147_2026",
    "municipio": "União",
    "uf": "PI",
    "pncp": "https://pncp.gov.br/app/editais/06553606000130/2026/147",
@@ -283,6 +291,7 @@
    "razaoDepoisDoAjuste": 0.785
   },
   {
+   "id": "01215474000113-1-000170_2026",
    "municipio": "Aragoiânia",
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/01215474000113/2026/170",
@@ -307,6 +316,7 @@
    "razaoDepoisDoAjuste": 0.379
   },
   {
+   "id": "03507498000171-1-000122_2026",
    "municipio": "Aripuanã",
    "uf": "MT",
    "pncp": "https://pncp.gov.br/app/editais/03507498000171/2026/122",
@@ -331,6 +341,7 @@
    "razaoDepoisDoAjuste": 0.773
   },
   {
+   "id": "01933030000113-1-000033_2026",
    "municipio": "Vilhena",
    "uf": "RO",
    "pncp": "https://pncp.gov.br/app/editais/01933030000113/2026/33",
@@ -355,6 +366,7 @@
    "razaoDepoisDoAjuste": 0.869
   },
   {
+   "id": "18338152000164-1-000138_2026",
    "municipio": "Coronel Pacheco",
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/18338152000164/2026/138",
@@ -379,6 +391,7 @@
    "razaoDepoisDoAjuste": 1.493
   },
   {
+   "id": "10648539000105-1-000261_2026",
    "municipio": "Pouso Alegre",
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/10648539000105/2026/261",
@@ -404,6 +417,7 @@
    "foraDaConferencia": "razão 2.29 acima de 1.923 (Q3 + 1,5×IQR)"
   },
   {
+   "id": "52561214000130-1-000220_2026",
    "municipio": "Mogi das Cruzes",
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/52561214000130/2026/220",

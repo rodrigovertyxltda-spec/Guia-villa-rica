@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-19",
+ "versao": "2026-12-19b",
  "explica": "Licitações reais de reforma no PNCP (2024-2026), quase todas de prédio público (escola, posto, câmara). razao = valor real com BDI levado a 11/2026 pelo IBGE ÷ conta do motor (resposta \"casa\") com o mesmo BDI. A mediana de cada tipo virou o fator da resposta \"Prédio coletivo\" (opcoes.json, medido). Atenção: o fator foi medido nas mesmas obras, então esta conferência mostra a dispersão, não é prova independente.",
  "leituraCasa": "Para casa a conta não usa fator: as quantidades vêm da casa de referência. Não achamos licitação de reforma ou ampliação de casa com planilha para conferir.",
  "conferencia": {
@@ -7,12 +7,12 @@
    "n": 11,
    "nFora": 1,
    "mediana": 5.494,
-   "min": 3.82,
-   "max": 8.967,
    "q1": 4.8605,
    "q3": 7.13,
+   "min": 3.82,
+   "max": 8.967,
    "fora": {
-    "Porto Alegre RS 59.05 m²": "razão 11.82 acima de 11.19 (Q3 + 1,5×IQR)"
+    "Porto Alegre RS 59.05 m²": "razão 11,82 acima de 11,03 (Q3 + 1,5×IQR)"
    }
   },
   "cozinha": {
@@ -26,10 +26,10 @@
    "n": 5,
    "nFora": 0,
    "mediana": 1.864,
-   "min": 1.201,
-   "max": 2.693,
    "q1": 1.443,
    "q3": 2.385,
+   "min": 1.201,
+   "max": 2.693,
    "fora": {}
   },
   "pintura": {
@@ -43,12 +43,12 @@
    "n": 4,
    "nFora": 1,
    "mediana": 3.4205,
-   "min": 2.396,
-   "max": 4.346,
    "q1": 2.735,
    "q3": 4.0812,
+   "min": 2.396,
+   "max": 4.346,
    "fora": {
-    "Boa Vista RR 144.98 m²": "razão 7.743 acima de 6.593 (Q3 + 1,5×IQR)"
+    "Boa Vista RR 144.98 m²": "razão 7,74 acima de 6,59 (Q3 + 1,5×IQR)"
    }
   }
  },
@@ -60,8 +60,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/87612800000141/2026/498",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Anexo-I---Memorial-Descritivo---Orcamento",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87612800000141/compras/2026/498/arquivos/9",
     "dentro": null,
     "lidoDe": [
      "arq8.txt"
@@ -102,7 +102,12 @@
    "mesBase": "2026-02",
    "fatorIbge": 1.0485,
    "razao": 6.876,
-   "razaoComFatorColetivo": 1.252
+   "razaoComFatorColetivo": 1.252,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq8.txt",
+    "trecho": "REFORMA DOS BANHEIROS CAMINHOS INOVADORES SINAPI - 02/2026 - 25,0% Não Desonerado: embutido nos"
+   }
   },
   {
    "id": "87613097000196-1-000112_2026",
@@ -111,8 +116,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/87613097000196/2026/112",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "28990_3-_Planilha_Orcamentaria_assinado.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87613097000196/compras/2026/112/arquivos/5",
     "dentro": null,
     "lidoDe": [
      "arq4.txt"
@@ -152,7 +157,12 @@
    "mesBase": "2026-07",
    "fatorIbge": 1.0178,
    "razao": 3.82,
-   "razaoComFatorColetivo": 0.696
+   "razaoComFatorColetivo": 0.696,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq4.txt",
+    "trecho": "PORTO ALEGRE 07-26 (N DES.) REFORMA BANHEIROS ESCOLA PADRE ANTONIO MICHELS SÃO MARTINHO/RS 21,42% 0,00% 0,00%"
+   }
   },
   {
    "id": "88120662000146-1-000194_2026",
@@ -161,8 +171,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/88120662000146/2026/194",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "EDITAL_E_ANEXOS_CC_008-2026.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/88120662000146/compras/2026/194/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -203,7 +213,12 @@
    "mesBase": "2026-01",
    "fatorIbge": 1.0489,
    "razao": 5.236,
-   "razaoComFatorColetivo": 0.954
+   "razaoComFatorColetivo": 0.954,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0.txt",
+    "trecho": "REFORMA DOS BANHEIROS DA EMEF VICENTE SOLÉS SINAPI - 01/2026 - Rio 20,82% Desonerado: embutido nos"
+   }
   },
   {
    "id": "92956077000158-1-000009_2026",
@@ -212,8 +227,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/92956077000158/2026/9",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Planilha-Orcamentaria---Modelo-Editavel",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/92956077000158/compras/2026/9/arquivos/11",
     "dentro": null,
     "lidoDe": [
      "arq9.txt"
@@ -254,7 +269,12 @@
    "mesBase": "2026-06",
    "fatorIbge": 1.0367,
    "razao": 4.485,
-   "razaoComFatorColetivo": 0.817
+   "razaoComFatorColetivo": 0.817,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq9.txt",
+    "trecho": "CASE SM - BANHEIROS FUNCIONÁRIOS \"SINAPI - 06/2026 - Rio Grande do Sul"
+   }
   },
   {
    "id": "01168145000169-1-000013_2026",
@@ -263,8 +283,8 @@
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/01168145000169/2026/13",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "ORC.REFORMA.BANHEIROS.PIRANHAS - R0.2025.05.29.PDF",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01168145000169/compras/2026/13/arquivos/10",
     "dentro": null,
     "lidoDe": [
      "arq9.txt"
@@ -304,7 +324,12 @@
    "mesBase": "2025-03",
    "fatorIbge": 1.1368,
    "razao": 5.494,
-   "razaoComFatorColetivo": 1.001
+   "razaoComFatorColetivo": 1.001,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq9.txt",
+    "trecho": "*REF. SINAPI - MARÇO/2025"
+   }
   },
   {
    "id": "44935278000126-1-000179_2026",
@@ -313,8 +338,8 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/44935278000126/2026/179",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Edital__-_Concorrencia_18-2026_-_Reforma_Banheiro.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/44935278000126/compras/2026/179/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -355,7 +380,12 @@
    "mesBase": "2026-05",
    "fatorIbge": 1.0315,
    "razao": 7.358,
-   "razaoComFatorColetivo": 1.34
+   "razaoComFatorColetivo": 1.34,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0.txt",
+    "trecho": "05/2026, sem desoneração, com BDI de 19,21%, além dos quantitativos e composições"
+   }
   },
   {
    "id": "08362287000101-1-000164_2025",
@@ -364,8 +394,8 @@
    "uf": "RN",
    "pncp": "https://pncp.gov.br/app/editais/08362287000101/2025/164",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "06-+PLANILHA+OR%c3%87AMENTARIA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/08362287000101/compras/2025/164/arquivos/3",
     "dentro": null,
     "lidoDe": [
      "arq2.txt"
@@ -405,7 +435,12 @@
    "mesBase": "2025-08",
    "fatorIbge": 1.0983,
    "razao": 4.255,
-   "razaoComFatorColetivo": 0.775
+   "razaoComFatorColetivo": 0.775,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq2.txt",
+    "trecho": "REFORMA DOS BANHEIROS MASCULINO E FEMININO DA PREFEITURA SINAPI - 08/2025 - Rio Padrão - 22,29% Não Desonerado: 0,00%"
+   }
   },
   {
    "id": "88594999000195-1-001877_2026",
@@ -414,15 +449,15 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/88594999000195/2026/1877",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "EDITAL-E-ANEXOS",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/88594999000195/compras/2026/1877/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
     ]
    },
    "publicadoEm": "2026-11-27",
-   "mesSinapi": "2026-02",
+   "mesSinapi": "2026-09",
    "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA REFORMA DE BANHEIROS NA ESCOLA DE ENSINO ESTADUAL FUNDAMENTAL - EEEF SANTO ANTÔNIO NO MUNICÍPIO DE GARIBALDI",
    "medida": {
     "valor": 44.02,
@@ -452,10 +487,22 @@
     "encanamento": "sim",
     "padrao": "medio"
    },
-   "mesBase": "2026-02",
-   "fatorIbge": 1.0485,
-   "razao": 7.951,
-   "razaoComFatorColetivo": 1.448
+   "mesBase": "2026-09",
+   "fatorIbge": 1.0148,
+   "razao": 7.695,
+   "razaoComFatorColetivo": 1.401,
+   "mesSinapiCorrigido": {
+    "antes": "2026-02",
+    "motivo": "o mês antigo vinha do \"AF_02/2026\" que faz parte do nome das composições do SINAPI, não da tabela de preços usada",
+    "lidoEm": "arq0.txt",
+    "trecho": "TABELA SINAPI - RIO GRANDE DO SUL, NÃO DESONERADO, MÊS DE REFERÊNCIA: SETEMBRO / 2026"
+   },
+   "razaoComo": "recalculada em 2026-12-19 só pela troca do fator do IBGE (1.0148 no lugar de 1.0485); a conta do motor é a mesma",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0.txt",
+    "trecho": "TABELA SINAPI - RIO GRANDE DO SUL, NÃO DESONERADO, MÊS DE REFERÊNCIA: SETEMBRO / 2026"
+   }
   },
   {
    "id": "46634606000180-1-000326_2026",
@@ -506,7 +553,12 @@
    "mesBase": "2026-06",
    "fatorIbge": 1.0079,
    "razao": 5.442,
-   "razaoComFatorColetivo": 0.991
+   "razaoComFatorColetivo": 0.991,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0_9.txt",
+    "trecho": "FONTES: SINAPI 06/2026 - SEM DESONERAÇÃO e CDHU 202 - SEM DESONERAÇÃO"
+   }
   },
   {
    "id": "88243688000181-1-000193_2025",
@@ -515,8 +567,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/88243688000181/2025/193",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Planilha-em-excel-solicitada-pelo-gestor",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/88243688000181/compras/2025/193/arquivos/14",
     "dentro": null,
     "lidoDe": [
      "arq13.txt"
@@ -558,7 +610,12 @@
    "fatorIbge": 1.0639,
    "razao": 11.823,
    "razaoComFatorColetivo": 2.154,
-   "foraDaConferencia": "razão 11.82 acima de 11.19 (Q3 + 1,5×IQR)"
+   "foraDaConferencia": "razão 11,82 acima de 11,03 (Q3 + 1,5×IQR)",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq10.txt",
+    "trecho": "Reforma de sanitários no Palácio Farroupilha \"SINAPI - 09/2025 - RS"
+   }
   },
   {
    "id": "46137469000178-1-000023_2026",
@@ -567,8 +624,8 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/46137469000178/2026/23",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Edital.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46137469000178/compras/2026/23/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -608,7 +665,12 @@
    "mesBase": "2026-02",
    "fatorIbge": 1.0412,
    "razao": 8.967,
-   "razaoComFatorColetivo": 1.633
+   "razaoComFatorColetivo": 1.633,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0.txt",
+    "trecho": "LOCAL: Rua 6 de agosto, 951, Centro, Cabrália Paulista/SP DATA BASE: 02/2026"
+   }
   },
   {
    "id": "07954480000179-1-018148_2026",
@@ -617,8 +679,8 @@
    "uf": "CE",
    "pncp": "https://pncp.gov.br/app/editais/07954480000179/2026/18148",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "01 - Orcamento.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/07954480000179/compras/2026/18148/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -657,7 +719,8 @@
    "mesBase": "2026-03",
    "fatorIbge": 1.0362,
    "razao": 6.902,
-   "razaoComFatorColetivo": 1.257
+   "razaoComFatorColetivo": 1.257,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "45131885000104-1-000176_2025",
@@ -787,8 +850,8 @@
    "uf": "MS",
    "pncp": "https://pncp.gov.br/app/editais/15465016000147/2026/3",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "REFORMA E ADEQUACAO DE DOIS BA  Orcamento Sinteti",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/15465016000147/compras/2026/3/arquivos/6",
     "dentro": null,
     "lidoDe": [
      "arq5.txt"
@@ -826,8 +889,8 @@
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/18313841000114/2026/52",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Planilha_Orcamentaria__Cronograma__BDI.xlsx",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18313841000114/compras/2026/52/arquivos/3",
     "dentro": null,
     "lidoDe": [
      "arq2.txt"
@@ -907,7 +970,12 @@
    "mesBase": "2025-03",
    "fatorIbge": 1.0879,
    "razao": 11.26,
-   "razaoComFatorColetivo": 1.407
+   "razaoComFatorColetivo": 1.407,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0_0_12.txt",
+    "trecho": "OBRA: SINAPI MG - MARÇO/2025 ISS:"
+   }
   },
   {
    "id": "46634127000163-1-001184_2025",
@@ -916,8 +984,8 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/46634127000163/2025/1184",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "3_Planilha_orcamentaria_Reforma_Cozinha_Piloto",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46634127000163/compras/2025/1184/arquivos/5",
     "dentro": null,
     "lidoDe": [
      "arq4.txt"
@@ -956,7 +1024,12 @@
    "mesBase": "2025-04",
    "fatorIbge": 1.0973,
    "razao": 13.185,
-   "razaoComFatorColetivo": 1.648
+   "razaoComFatorColetivo": 1.648,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq4.txt",
+    "trecho": "Bancos: SINAPI - 04/2025 - São Paulo - CPOS/CDHU - 04/2025 - São Paulo - FDE - 01/2025 - São Paulo (Desonerado)"
+   }
   },
   {
    "id": "44531788000138-1-000110_2026",
@@ -965,8 +1038,8 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/44531788000138/2026/110",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "PLANILHA ORCAMENTARIA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/44531788000138/compras/2026/110/arquivos/49",
     "dentro": null,
     "lidoDe": [
      "arq9.txt"
@@ -1006,7 +1079,12 @@
    "mesBase": "2026-03",
    "fatorIbge": 1.0396,
    "razao": 3.357,
-   "razaoComFatorColetivo": 0.42
+   "razaoComFatorColetivo": 0.42,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq9.txt",
+    "trecho": "SINAPI : 03/2026"
+   }
   },
   {
    "id": "24850109000186-1-000047_2026",
@@ -1015,8 +1093,8 @@
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/24850109000186/2026/47",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "ORÇAMENTO ONERADO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/24850109000186/compras/2026/47/arquivos/7",
     "dentro": null,
     "lidoDe": [
      "arq6.txt"
@@ -1055,7 +1133,8 @@
    "mesBase": "2026-05",
    "fatorIbge": 1.051,
    "razao": 4.732,
-   "razaoComFatorColetivo": 0.591
+   "razaoComFatorColetivo": 0.591,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "12307240000112-1-000001_2025",
@@ -1064,8 +1143,8 @@
    "uf": "PE",
    "pncp": "https://pncp.gov.br/app/editais/12307240000112/2025/1",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "EDITAL_DISPENSA_0012025",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/12307240000112/compras/2025/1/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -1104,8 +1183,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/92406164000131/2024/108",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Orcamento-base",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/92406164000131/compras/2024/108/arquivos/29",
     "dentro": null,
     "lidoDe": [
      "arq6.txt"
@@ -1144,15 +1223,15 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/46522967000134/2024/207",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "CE_0112024__Anexos_I__Ib__II",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46522967000134/compras/2024/207/arquivos/4",
     "dentro": null,
     "lidoDe": [
      "arq3.txt"
     ]
    },
    "publicadoEm": "2024-10-11",
-   "mesSinapi": "2024-03",
+   "mesSinapi": "2024-06",
    "objeto": "Contratação de empresa para reforma da cozinha do Centro de Referência do Idoso - CRI.",
    "medida": {
     "valor": 29.85,
@@ -1174,7 +1253,13 @@
     "coberturaM2": 0.0,
     "concretoM3": 2.002
    },
-   "fora": "é ampliação: fundação, vigas e pilares novos"
+   "fora": "é ampliação: fundação, vigas e pilares novos",
+   "mesSinapiCorrigido": {
+    "antes": "2024-03",
+    "motivo": "o mês antigo vinha do \"AF_03/2024\" que faz parte do nome das composições do SINAPI, não da tabela de preços usada",
+    "lidoEm": "arq3.txt",
+    "trecho": "SINAPI JUNHO/2024 - CDHU MAIO/2024"
+   }
   },
   {
    "id": "01756741000160-1-000083_2024",
@@ -1183,8 +1268,8 @@
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/01756741000160/2024/83",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "ESTUDO TECNICO PRELIMINAR-ETP",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01756741000160/compras/2024/83/arquivos/7",
     "dentro": null,
     "lidoDe": [
      "arq6.txt"
@@ -1224,8 +1309,8 @@
    "uf": "ES",
    "pncp": "https://pncp.gov.br/app/editais/27174085000180/2025/198",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Edital Conc. Elet. 023-2025 - Reforma Escola Lindemberg - Proeti.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/27174085000180/compras/2025/198/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -1263,8 +1348,8 @@
    "uf": "SC",
    "pncp": "https://pncp.gov.br/app/editais/83009910000162/2026/11",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "ORCAMENTO SANTA TEREZINHA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/83009910000162/compras/2026/11/arquivos/4",
     "dentro": null,
     "lidoDe": [
      "arq3.txt"
@@ -1303,7 +1388,12 @@
    "mesBase": "2025-08",
    "fatorIbge": 1.0734,
    "razao": 2.693,
-   "razaoComFatorColetivo": 1.448
+   "razaoComFatorColetivo": 1.448,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq3.txt",
+    "trecho": "FLORIANOPOLIS 08-25 (N DES.) SUBSTITUIÇÃO PARCIAL DE PISO NA ESCOLA MUNICIPAL SANTA FAXINAL DOS GUEDES - SC 20,81% 0,00% 0,00%"
+   }
   },
   {
    "id": "88488366000100-1-000171_2026",
@@ -1353,7 +1443,12 @@
    "mesBase": "2026-03",
    "fatorIbge": 1.048,
    "razao": 1.443,
-   "razaoComFatorColetivo": 0.776
+   "razaoComFatorColetivo": 0.776,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0_0_9.txt",
+    "trecho": "Troca de piso na EMEI Ida Berteotti SINAPI - 03/2026 - Rio Grande 25,01% Desonerado:"
+   }
   },
   {
    "id": "46068425000133-1-002449_2026",
@@ -1402,7 +1497,12 @@
    "mesBase": "2026-09",
    "fatorIbge": 1.0037,
    "razao": 1.864,
-   "razaoComFatorColetivo": 1.002
+   "razaoComFatorColetivo": 1.002,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1_2.txt",
+    "trecho": "REFERÊNCIA: TABELAS CDHU/CPOS E SINAPI - DATA BASE: SETEMBRO/2026"
+   }
   },
   {
    "id": "00394502000144-1-006434_2026",
@@ -1452,7 +1552,12 @@
    "mesBase": "2026-02",
    "fatorIbge": 1.0333,
    "razao": 1.201,
-   "razaoComFatorColetivo": 0.645
+   "razaoComFatorColetivo": 0.645,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1_5.txt",
+    "trecho": "Referência: SINAPI – 02/2026"
+   }
   },
   {
    "id": "02404006000150-1-000087_2025",
@@ -1461,8 +1566,8 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/02404006000150/2025/87",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "compra",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/02404006000150/compras/2025/87/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -1502,7 +1607,8 @@
    "mesBase": "2025-08",
    "fatorIbge": 1.065,
    "razao": 2.385,
-   "razaoComFatorColetivo": 1.282
+   "razaoComFatorColetivo": 1.282,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "44951515000142-1-000120_2026",
@@ -1511,8 +1617,8 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/44951515000142/2026/120",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Anexo III  Planilha Orcamentaria",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/44951515000142/compras/2026/120/arquivos/6",
     "dentro": null,
     "lidoDe": [
      "arq5.txt"
@@ -1550,8 +1656,8 @@
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/37623436000147/2026/31",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "ORCAMENTOS",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/37623436000147/compras/2026/31/arquivos/6",
     "dentro": null,
     "lidoDe": [
      "arq5.txt"
@@ -1589,8 +1695,8 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/54801121000161/2026/113",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "PLANILHA_ORAMENTARIA_MUSEU",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/54801121000161/compras/2026/113/arquivos/4",
     "dentro": null,
     "lidoDe": [
      "arq3.txt"
@@ -1630,8 +1736,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/01611538000103/2026/1448",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Planilha_Or_amentaria.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01611538000103/compras/2026/1448/arquivos/3",
     "dentro": null,
     "lidoDe": [
      "arq2.txt"
@@ -1668,8 +1774,8 @@
    "uf": "TO",
    "pncp": "https://pncp.gov.br/app/editais/37344355000108/2026/38",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "OR_AMENTO_SINTETICO_ASSINADO.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/37344355000108/compras/2026/38/arquivos/10",
     "dentro": null,
     "lidoDe": [
      "arq9.txt"
@@ -1709,7 +1815,12 @@
    "mesBase": "2026-05",
    "fatorIbge": 1.0427,
    "razao": 1.414,
-   "razaoComFatorColetivo": 0.752
+   "razaoComFatorColetivo": 0.752,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq9.txt",
+    "trecho": "REFORMA CRECHE TIPO B SANDOLANDIA - TO SINAPI - 05/2026 - 25,0% Não Desonerado: embutido nos"
+   }
   },
   {
    "id": "16695025000197-1-000477_2026",
@@ -1718,8 +1829,8 @@
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/16695025000197/2026/477",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Edital",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/16695025000197/compras/2026/477/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -1758,7 +1869,12 @@
    "mesBase": "2026-04",
    "fatorIbge": 1.011,
    "razao": 2.345,
-   "razaoComFatorColetivo": 1.247
+   "razaoComFatorColetivo": 1.247,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq0.txt",
+    "trecho": "REFERÊNCIAS PLANILHA DO SICOR 01/2026, SINAPI 04/2026 E MÉDIA DE PREÇO DAS LICITAÇÕES DA PMMG"
+   }
   },
   {
    "id": "63082648000174-1-000030_2026",
@@ -1767,8 +1883,8 @@
    "uf": "BA",
    "pncp": "https://pncp.gov.br/app/editais/63082648000174/2026/30",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "AVISO.DL.CMO.PINTURA.docx-.pdf-.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/63082648000174/compras/2026/30/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -1806,7 +1922,8 @@
    "mesBase": "2026-07",
    "fatorIbge": 1.0074,
    "razao": 1.014,
-   "razaoComFatorColetivo": 0.539
+   "razaoComFatorColetivo": 0.539,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "48031918000124-1-003393_2026",
@@ -1815,8 +1932,8 @@
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/48031918000124/2026/3393",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "PLANILHA ORCAMENTARIA C - versao 13-11-2026.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/48031918000124/compras/2026/3393/arquivos/16",
     "dentro": null,
     "lidoDe": [
      "arq12.txt"
@@ -1854,7 +1971,8 @@
    "mesBase": "2026-08",
    "fatorIbge": 1.0055,
    "razao": 3.256,
-   "razaoComFatorColetivo": 1.732
+   "razaoComFatorColetivo": 1.732,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "82548983000160-1-000075_2026",
@@ -1863,8 +1981,8 @@
    "uf": "SC",
    "pncp": "https://pncp.gov.br/app/editais/82548983000160/2026/75",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "ProjetobasicoTR",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/82548983000160/compras/2026/75/arquivos/5",
     "dentro": null,
     "lidoDe": [
      "arq4.txt"
@@ -1902,8 +2020,8 @@
    "uf": "PR",
    "pncp": "https://pncp.gov.br/app/editais/01920266000115/2026/2",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "EDITAL PREGAO N 02-2026 - PINTURA.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01920266000115/compras/2026/2/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -1941,8 +2059,8 @@
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/00079806000117/2026/50",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "PO - PINTURA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/00079806000117/compras/2026/50/arquivos/9",
     "dentro": null,
     "lidoDe": [
      "arq8.txt"
@@ -2021,8 +2139,8 @@
    "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/04862101000122/2026/5",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "1-_ORCAMENTO_PREVIBEL_2026_assinado (1)",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/04862101000122/compras/2026/5/arquivos/10",
     "dentro": null,
     "lidoDe": [
      "arq9.txt"
@@ -2060,8 +2178,8 @@
    "uf": "RR",
    "pncp": "https://pncp.gov.br/app/editais/00394494000136/2026/1473",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "7 - Anexo_IV___Planilha_Orcamentaria_Sintetica.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/00394494000136/compras/2026/1473/arquivos/7",
     "dentro": null,
     "lidoDe": [
      "arq5.txt"
@@ -2104,7 +2222,12 @@
    "fatorIbge": 1.0257,
    "razao": 7.743,
    "razaoComFatorColetivo": 2.264,
-   "foraDaConferencia": "razão 7.743 acima de 6.593 (Q3 + 1,5×IQR)"
+   "foraDaConferencia": "razão 7,74 acima de 6,59 (Q3 + 1,5×IQR)",
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq5.txt",
+    "trecho": "SINAPI - 09/2026 - Não Desonerado:"
+   }
   },
   {
    "id": "04197166000109-1-000066_2026",
@@ -2113,8 +2236,8 @@
    "uf": "AM",
    "pncp": "https://pncp.gov.br/app/editais/04197166000109/2026/66",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "ANEXO_II_OR_AMENTO_-_PROJETO_B_SICO__1_.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/04197166000109/compras/2026/66/arquivos/4",
     "dentro": null,
     "lidoDe": [
      "arq3.txt"
@@ -2155,7 +2278,12 @@
    "mesBase": "2026-05",
    "fatorIbge": 1.0401,
    "razao": 2.848,
-   "razaoComFatorColetivo": 0.833
+   "razaoComFatorColetivo": 0.833,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq3.txt",
+    "trecho": "REFORMA DE RESIDENCIAS INSTITUCIONAIS - TIRO DE GUERRA SINAPI - 05/2026 - Amazonas 28,35% Desonerado: embutido"
+   }
   },
   {
    "id": "95583571000102-1-000156_2026",
@@ -2205,7 +2333,8 @@
    "mesBase": "2026-07",
    "fatorIbge": 1.0255,
    "razao": 3.993,
-   "razaoComFatorColetivo": 1.168
+   "razaoComFatorColetivo": 1.168,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "10687065000100-1-000020_2026",
@@ -2214,8 +2343,8 @@
    "uf": "PE",
    "pncp": "https://pncp.gov.br/app/editais/10687065000100/2026/20",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Anexos.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/10687065000100/compras/2026/20/arquivos/2",
     "dentro": null,
     "lidoDe": [
      "arq1.txt"
@@ -2257,7 +2386,12 @@
    "mesBase": "2026-03",
    "fatorIbge": 1.0509,
    "razao": 2.396,
-   "razaoComFatorColetivo": 0.701
+   "razaoComFatorColetivo": 0.701,
+   "mesBaseComo": "planilha",
+   "mesBaseTrecho": {
+    "lidoEm": "arq1.txt",
+    "trecho": "REFORMA DA CASA DE APOIO SINAPI - 03/2026 - 22,47% Não Desonerado: embutido"
+   }
   },
   {
    "id": "87876801000101-1-000170_2026",
@@ -2266,8 +2400,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/87876801000101/2026/170",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "PO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87876801000101/compras/2026/170/arquivos/5",
     "dentro": null,
     "lidoDe": [
      "arq4.txt"
@@ -2306,7 +2440,8 @@
    "mesBase": "2026-03",
    "fatorIbge": 1.048,
    "razao": 4.346,
-   "razaoComFatorColetivo": 1.271
+   "razaoComFatorColetivo": 1.271,
+   "mesBaseComo": "suposto: 3 meses antes da publicação"
   },
   {
    "id": "87297990000150-1-000042_2026",
@@ -2315,8 +2450,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/87297990000150/2026/42",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Orcamento_Rev02_12-12-2025_assinado.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87297990000150/compras/2026/42/arquivos/4",
     "dentro": null,
     "lidoDe": [
      "arq3.txt"
@@ -2356,8 +2491,8 @@
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/89708051000186/2026/68",
    "arquivo": {
-    "titulo": "?",
-    "url": "?",
+    "titulo": "Edital_e_anexos",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/89708051000186/compras/2026/68/arquivos/1",
     "dentro": null,
     "lidoDe": [
      "arq0.txt"
@@ -2407,7 +2542,7 @@
     ]
    },
    "publicadoEm": "2026-10-26",
-   "mesSinapi": "2024-09",
+   "mesSinapi": "2026-06",
    "objeto": "[Portal de Compras Públicas] - Contratação de empresa especializada para a execução da obra de reforma da UBS Cohab Fragata, no Município de Pelotas/RS - SEURB",
    "medida": {
     "valor": 171.9,
@@ -2430,7 +2565,23 @@
     "coberturaM2": 1.613,
     "concretoM3": 0.0
    },
-   "fora": "é demolição e reconstrução da parte de madeira (127,50 m²), não reforma"
+   "fora": "é demolição e reconstrução da parte de madeira (127,50 m²), não reforma",
+   "mesSinapiCorrigido": {
+    "antes": "2024-09",
+    "motivo": "o mês antigo vinha do \"AF_09/2024\" que faz parte do nome das composições do SINAPI, não da tabela de preços usada",
+    "lidoEm": "arq0.txt",
+    "trecho": "DATA-BASE DO ORÇAMENTO: 06/2026"
+   }
   }
- ]
+ ],
+ "contagem": {
+  "obras": 52,
+  "comRazao": 30,
+  "naConta": 28,
+  "foraPelaFaixaDeTukey": 2,
+  "foraComMotivo": 22,
+  "mesBaseDaPlanilha": 23,
+  "mesBaseSuposto": 7,
+  "explica": "naConta = obras que entram na mediana e na margem de cada tipo. mesBaseSuposto = a planilha não diz o mês da tabela de preços; usamos 3 meses antes da publicação (campo mesBaseComo de cada obra)."
+ }
 }

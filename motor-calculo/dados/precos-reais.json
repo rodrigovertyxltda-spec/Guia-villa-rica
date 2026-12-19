@@ -84,10 +84,28 @@
     "caixa-base-fixo": {
       "desc": "BASE/FUNDAÇÃO DO RESERVATÓRIO: PARTE FIXA",
       "un": "un",
-      "valor": 800000,
+      "valor": 318363,
       "n": 2,
-      "como": "8.000 + 0,45 × litros, passando pelos 2 casos com planilha (MT 20 mil L: 13.503; RJ 50 mil L: 28.981). Sem conferência própria.",
-      "obras": "dados/obras-reais-reservatorio.json"
+      "como": "Reta que passa pelas 2 obras com planilha da base: Guarantã do Norte MT (20 mil L: 13.502,52) e Cantagalo RJ (50 mil L: 28.980,86). Por litro: (28.980,86 − 13.502,52) ÷ 30.000 = 0,5159; parte fixa: 13.502,52 − 20.000 × 0,5159 = 3.183,63. Abaixo de 20 mil litros a reta é esticada, sem obra medida. Só 2 obras: sem conferência própria.",
+      "obras": "dados/obras-reais-reservatorio.json",
+      "casos": [
+        {
+          "municipio": "Guarantã do Norte",
+          "uf": "MT",
+          "pncp": "https://pncp.gov.br/app/editais/03239019000183/2026/95",
+          "litros": 20000,
+          "baseReais": 13502.52,
+          "conta": "fundação em estacas hélice e bloco de 6 reservatórios: 81.015,11 ÷ 6 (grupo da planilha, no nível do total do edital, com BDI)"
+        },
+        {
+          "municipio": "Cantagalo",
+          "uf": "RJ",
+          "pncp": "https://pncp.gov.br/app/editais/28645794000160/2026/96",
+          "litros": 50000,
+          "baseReais": 28980.86,
+          "conta": "grupo 2.0 FUNDAÇÃO da planilha; 9.115,62 + 28.980,86 + 72.488,28 = 110.584,76, o total do edital (com BDI)"
+        }
+      ]
     },
     "solar-fixo": {
       "desc": "ENERGIA SOLAR: PARTE FIXA (projeto, ART, homologação na distribuidora, proteções)",
@@ -116,9 +134,9 @@
     "caixa-base-mil-litros": {
       "desc": "BASE/FUNDAÇÃO DO RESERVATÓRIO: PARTE POR MIL LITROS",
       "un": "mil L",
-      "valor": 45000,
+      "valor": 51594,
       "n": 2,
-      "como": "ver caixa-base-fixo",
+      "como": "ver caixa-base-fixo (inclinação da reta × 1.000 litros)",
       "obras": "dados/obras-reais-reservatorio.json"
     },
     "aterro-terra-comprada": {
@@ -126,16 +144,77 @@
       "un": "m³",
       "valor": 10016,
       "n": 4,
-      "como": "Mediana do custo do aterro por m³ compactado, com BDI, nas 4 licitações que compraram a terra (Milagres CE 170,76; São Felipe BA 108,82; Paudalho PE 91,49; Chorozinho CE 55,41).",
-      "obras": "dados/obras-reais-terraplenagem.json"
+      "como": "Mediana do custo do aterro por m³ compactado, com BDI, nas 4 licitações que compraram a terra (Milagres CE 170,76; São Felipe BA 108,82; Paudalho PE 91,49; Chorozinho CE 55,41). Cada caso está em \"casos\", com o link do edital: custo de tudo do aterro (terra, carga, frete, espalhamento e compactação) ÷ m³ compactado, sem e com o BDI da planilha.",
+      "obras": "dados/obras-reais-terraplenagem.json",
+      "casos": [
+        {
+          "municipio": "Milagres",
+          "uf": "CE",
+          "pncp": "https://pncp.gov.br/app/editais/07655277000100/2025/137",
+          "semBdiPorM3": 128.6,
+          "comBdiPorM3": 170.76,
+          "bdiPct": 32.78
+        },
+        {
+          "municipio": "São Felipe",
+          "uf": "BA",
+          "pncp": "https://pncp.gov.br/app/editais/13827027000102/2024/38",
+          "semBdiPorM3": 90.05,
+          "comBdiPorM3": 108.82,
+          "bdiPct": 20.84,
+          "aConfirmar": "O BDI geral desta obra no arquivo de obras é 23,76%; com ele o aterro daria 111,45 por m³ (a mediana passaria de 100,16 para 101,47). O valor com BDI usado (108,82) é o da leitura da planilha; conferir na planilha qual BDI vale para o aterro."
+        },
+        {
+          "municipio": "Paudalho",
+          "uf": "PE",
+          "pncp": "https://pncp.gov.br/app/editais/29355454000167/2024/23",
+          "semBdiPorM3": 76.49,
+          "comBdiPorM3": 91.49,
+          "bdiPct": 19.61
+        },
+        {
+          "municipio": "Chorozinho",
+          "uf": "CE",
+          "pncp": "https://pncp.gov.br/app/editais/23555279000175/2025/226",
+          "semBdiPorM3": 44.88,
+          "comBdiPorM3": 55.41,
+          "bdiPct": 23.46
+        }
+      ]
     },
     "aterro-jazida": {
       "desc": "ATERRO COM TERRA DE JAZIDA PERTO: ESCAVAÇÃO, CARGA, FRETE CURTO, ESPALHAMENTO E COMPACTAÇÃO",
       "un": "m³",
       "valor": 2106,
       "n": 3,
-      "como": "Mediana do custo do aterro por m³ compactado, com BDI, nas 3 licitações que usaram jazida pública perto (Quiterianópolis CE 34,89; Amarante PI 21,06; Senador Pompeu CE 21,01; frete de 1,5 a 3,8 km).",
-      "obras": "dados/obras-reais-terraplenagem.json"
+      "como": "Mediana do custo do aterro por m³ compactado, com BDI, nas 3 licitações que usaram jazida pública perto (Quiterianópolis CE 34,89; Amarante PI 21,06; Senador Pompeu CE 21,01; frete de 1,5 a 3,8 km). Cada caso está em \"casos\", com o link do edital: custo de tudo do aterro (terra, carga, frete, espalhamento e compactação) ÷ m³ compactado, sem e com o BDI da planilha.",
+      "obras": "dados/obras-reais-terraplenagem.json",
+      "casos": [
+        {
+          "municipio": "Quiterianópolis",
+          "uf": "CE",
+          "pncp": "https://pncp.gov.br/app/editais/07551179000114/2025/73",
+          "semBdiPorM3": 26.61,
+          "comBdiPorM3": 34.89,
+          "bdiPct": 31.12
+        },
+        {
+          "municipio": "Amarante",
+          "uf": "PI",
+          "pncp": "https://pncp.gov.br/app/editais/06554802000120/2025/30",
+          "semBdiPorM3": 17.41,
+          "comBdiPorM3": 21.06,
+          "bdiPct": 20.96
+        },
+        {
+          "municipio": "Senador Pompeu",
+          "uf": "CE",
+          "pncp": "https://pncp.gov.br/app/editais/07728421000182/2025/97",
+          "semBdiPorM3": 16.53,
+          "comBdiPorM3": 21.01,
+          "bdiPct": 27.1
+        }
+      ]
     },
     "terra-mobilizacao": {
       "desc": "MOBILIZAÇÃO E DESMOBILIZAÇÃO DA MÁQUINA (LEVAR E TRAZER)",

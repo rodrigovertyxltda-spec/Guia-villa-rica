@@ -23,7 +23,9 @@
  "incerteza": {
   "abaixo": 0.1,
   "acima": 0.35,
-  "explica": "Serviço pequeno: a tabela oficial é preço de obra grande. Visita, deslocamento e material comprado em pouca quantidade sobem o preço; por isso a margem de cima é maior."
+  "medida": false,
+  "n": 0,
+  "explica": "Regra de cautela, não medida: não há licitação de um serviço só para conferir. Serviço pequeno: a tabela oficial é preço de obra grande. Visita, deslocamento e material comprado em pouca quantidade sobem o preço; por isso a margem de cima é maior."
  },
  "grupos": [
   {
@@ -117,7 +119,9 @@
        "qtd": "q*8*3"
       }
      ],
-     "nota": "Circuito próprio de 8 m em média: 3 fios de 6 mm² (fase, fase ou neutro, terra) dentro do conduíte."
+     "nota": "Circuito próprio de 8 m em média: 3 fios de 6 mm² (fase, fase ou neutro, terra) dentro do conduíte, com 1 disjuntor.",
+     "aviso": "O fio e o disjuntor certos dependem da potência do chuveiro e da tensão da casa (127 ou 220 V). A conta usa fio de 6 mm² e o disjuntor de 50 A da tabela oficial só para dar o preço: quem escolhe o disjuntor é o eletricista, e ele não pode ser maior do que o fio aguenta.",
+     "revisarEngenheiro": true
     },
     {
      "id": "disjuntor",

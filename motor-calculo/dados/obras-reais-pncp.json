@@ -154,8 +154,9 @@
    "kg_por_m2": 5.9,
    "linha_do_kg": "1.13.0.1 SINAPI 100775 KG 4.155,25",
    "linha_da_area": "1.13.0.4 SINAPI 94213 M2 704,16",
-   "observacao": "baixo: provavelmente pilares de concreto",
-   "usar_na_calibracao": true
+   "observacao": "kg por m² baixo. Suposição ainda não conferida na planilha: pode ser cobertura de aço sobre pilares de concreto. Continua na média até alguém abrir a planilha.",
+   "usar_na_calibracao": true,
+   "aConfirmar": true
   },
   {
    "fonte": "PNCP – edital publicado",
@@ -188,8 +189,9 @@
    "kg_por_m2": 9.31,
    "linha_do_kg": "19.2 SINAPI 100773 KG 14.000,00",
    "linha_da_area": "19.1 SEINFRA C4554 telha alumínio M2 1.028,60 + 19.3 C2453 telha transparente M2 475,00",
-   "observacao": "o edital traz outra lista com 1.371,30 + 640,00 m² (daria 7,0 kg/m²); usei a planilha com preço",
-   "usar_na_calibracao": true
+   "observacao": "o edital traz outra lista com 1.371,30 + 640,00 m² (daria 7,0 kg/m²); usei a planilha com preço. Atenção: a mesma licitação está em dados/obras-reais-galpao.json fora da conta de preço (\"galpão industrial em estrutura de concreto\"). Aqui só entra o peso do aço da cobertura (linha 19.2); a confirmar na planilha se a cobertura de aço fica sobre pilares de concreto.",
+   "usar_na_calibracao": true,
+   "aConfirmar": true
   },
   {
    "fonte": "PNCP – edital publicado",

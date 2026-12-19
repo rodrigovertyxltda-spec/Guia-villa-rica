@@ -11,7 +11,7 @@
   "min": 2453.38,
   "max": 3391.41,
   "fora": {
-   "03347127000170-1-000074_2026": "R$ por medida 3949 acima de 3734 (Q3 + 1,5×IQR)"
+   "03347127000170-1-000074_2026": "R$ por medida 3.954 acima de 3.734 (Q3 + 1,5×IQR)"
   }
  },
  "etapas": {
@@ -724,7 +724,7 @@
    "desc": "",
    "etapa": "hidraulica",
    "medianaPorMedida": 0.3342,
-   "min": 0.185667,
+   "min": 0.3342,
    "max": 0.3342,
    "nObras": 9
   },
@@ -1682,7 +1682,8 @@
   "q3": 0.942,
   "min": 0.76,
   "max": 0.9799,
-  "fora": {}
+  "fora": {},
+  "explica": "Valor homologado ÷ valor estimado, os dois do PNCP. Entram todas as obras da opção que têm os dois valores, inclusive as que saíram da conta do valor por medida (essa razão não depende da leitura da planilha). Quem sai aqui aparece em \"fora\" pelo id da licitação."
  },
  "obras": [
   {
@@ -1698,23 +1699,26 @@
    "valorHomologado": null,
    "razaoHomologado": null,
    "planilha": {
-    "linhasLidas": 264,
-    "linhasConferidas": 264,
-    "totalConferido": 1599214.86,
-    "totalComBdi": 1599214.86,
+    "linhasLidas": 279,
+    "linhasConferidas": 279,
+    "totalConferido": 1601542.4,
+    "totalComBdi": 1601542.4,
     "versoes": [
      {
-      "linhas": 264,
-      "total": 1599214.86
+      "linhas": 279,
+      "total": 1601542.4
      }
     ],
-    "cobertura": 0.9985,
+    "cobertura": 1.0,
     "totaisDasLinhas": "comBdi",
+    "totalDeclarado": null,
+    "somaSobreTotalDeclarado": null,
+    "foraDaSoma": {},
     "arquivo": "arq0.d/PLANILHAS, CRONOGRAMAS, PROJETOS E MEMORIAIS.zip.d/DOCUMENTOS/Planilha Orçamentaria.pdf.txt"
    },
    "bdi": {
     "medido": 22.21,
-    "medidoEmLinhas": 264,
+    "medidoEmLinhas": 279,
     "declarado": 22.23,
     "usado": 22.21
    },
@@ -1723,55 +1727,57 @@
    "desonerado": null,
    "medida": 427.1,
    "medidaComo": "10 casas de 42.71 m² (dados/obras-reais-casas.json)",
-   "valorAtualizado": 1686417.55,
+   "valorUsado": 1601542.4,
+   "valorUsadoDe": "soma das linhas da planilha (fecha com o valor estimado do PNCP)",
+   "valorAtualizado": 1688872.01,
    "fatorIbge": 1.0545,
    "mesAtualizado": "2026-11",
-   "porMedidaAtualizado": 3948.53,
-   "fora": "valor por medida fora do padrão: R$ por medida 3949 acima de 3734 (Q3 + 1,5×IQR)",
+   "porMedidaAtualizado": 3954.28,
+   "fora": "valor por medida fora do padrão: R$ por medida 3.954 acima de 3.734 (Q3 + 1,5×IQR)",
    "etapas": {
     "estrutura": {
      "valor": 216151.53,
-     "parte": 0.1352
+     "parte": 0.135
     },
     "eletrica": {
-     "valor": 183807.79,
-     "parte": 0.1149
+     "valor": 186377.89,
+     "parte": 0.1164
     },
     "hidraulica": {
-     "valor": 180211.78,
-     "parte": 0.1127
+     "valor": 177641.68,
+     "parte": 0.1109
     },
     "cobertura": {
      "valor": 160612.65,
-     "parte": 0.1004
+     "parte": 0.1003
     },
     "fundacao": {
      "valor": 148911.86,
-     "parte": 0.0931
+     "parte": 0.093
     },
     "revestimento": {
      "valor": 125447.96,
-     "parte": 0.0784
+     "parte": 0.0783
     },
     "alvenaria": {
      "valor": 115035.83,
-     "parte": 0.0719
+     "parte": 0.0718
     },
     "esquadrias": {
      "valor": 105606.11,
-     "parte": 0.066
+     "parte": 0.0659
     },
     "preliminares": {
-     "valor": 100924.22,
-     "parte": 0.0631
+     "valor": 103251.76,
+     "parte": 0.0645
     },
     "piso": {
      "valor": 90057.79,
-     "parte": 0.0563
+     "parte": 0.0562
     },
     "pintura": {
      "valor": 46501.65,
-     "parte": 0.0291
+     "parte": 0.029
     },
     "administracao": {
      "valor": 37457.06,
@@ -1779,7 +1785,7 @@
     },
     "forro": {
      "valor": 33698.66,
-     "parte": 0.0211
+     "parte": 0.021
     },
     "loucas": {
      "valor": 24187.8,
@@ -1798,7 +1804,7 @@
      "parte": 0.0017
     }
    },
-   "nServicos": 210
+   "nServicos": 215
   },
   {
    "id": "04217786000154-1-000017_2026",
@@ -1825,6 +1831,9 @@
     ],
     "cobertura": 0.9998,
     "totaisDasLinhas": "comBdi",
+    "totalDeclarado": null,
+    "somaSobreTotalDeclarado": null,
+    "foraDaSoma": {},
     "arquivo": "arq1.txt"
    },
    "bdi": {
@@ -1838,6 +1847,8 @@
    "desonerado": true,
    "medida": 1077.2,
    "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": 3240449.48,
+   "valorUsadoDe": "soma das linhas da planilha (fecha com o valor estimado do PNCP)",
    "valorAtualizado": 3476724.67,
    "fatorIbge": 1.0729,
    "mesAtualizado": "2026-11",
@@ -1948,6 +1959,19 @@
     ],
     "cobertura": 0.9647,
     "totaisDasLinhas": "semBdi",
+    "totalDeclarado": 3262810.05,
+    "somaSobreTotalDeclarado": 0.9647,
+    "foraDaSoma": {
+     "linhasRepetidas": 887,
+     "copiasPequenasOuSemItem": [
+      {
+       "linhas": 941,
+       "total": 5706072.71
+      }
+     ],
+     "blocosComNumeracaoRecomecada": 1,
+     "blocosSomados": false
+    },
     "arquivo": "arq4.txt"
    },
    "bdi": {
@@ -1961,6 +1985,8 @@
    "desonerado": null,
    "medida": 1346.5,
    "medidaComo": "25 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": 3262810.05,
+   "valorUsadoDe": "valor estimado do PNCP",
    "valorAtualizado": 3457072.97,
    "fatorIbge": 1.0595,
    "mesAtualizado": "2026-11",
@@ -2063,6 +2089,16 @@
     ],
     "cobertura": 0.9649,
     "totaisDasLinhas": "semBdi",
+    "totalDeclarado": 2539770.42,
+    "somaSobreTotalDeclarado": 0.9649,
+    "foraDaSoma": {
+     "copiasPequenasOuSemItem": [
+      {
+       "linhas": 882,
+       "total": 2612856.9
+      }
+     ]
+    },
     "arquivo": "arq2.txt"
    },
    "bdi": {
@@ -2076,6 +2112,8 @@
    "desonerado": null,
    "medida": 1077.2,
    "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": 2539770.42,
+   "valorUsadoDe": "valor estimado do PNCP",
    "valorAtualizado": 2642785.02,
    "fatorIbge": 1.0406,
    "mesAtualizado": "2026-11",
@@ -2169,6 +2207,9 @@
     "versoes": null,
     "cobertura": null,
     "totaisDasLinhas": null,
+    "totalDeclarado": null,
+    "somaSobreTotalDeclarado": null,
+    "foraDaSoma": {},
     "arquivo": null
    },
    "bdi": {
@@ -2182,6 +2223,8 @@
    "desonerado": null,
    "medida": 1346.5,
    "medidaComo": "25 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": null,
+   "valorUsadoDe": null,
    "valorAtualizado": null,
    "fatorIbge": null,
    "mesAtualizado": "2026-11",
@@ -2215,6 +2258,9 @@
     ],
     "cobertura": 1.0,
     "totaisDasLinhas": "comBdi",
+    "totalDeclarado": null,
+    "somaSobreTotalDeclarado": null,
+    "foraDaSoma": {},
     "arquivo": "arq3.txt"
    },
    "bdi": {
@@ -2228,6 +2274,8 @@
    "desonerado": true,
    "medida": 1077.2,
    "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": 3014248.2,
+   "valorUsadoDe": "soma das linhas da planilha (fecha com o valor estimado do PNCP)",
    "valorAtualizado": 3231556.28,
    "fatorIbge": 1.0721,
    "mesAtualizado": "2026-11",
@@ -2318,23 +2366,26 @@
    "valorHomologado": null,
    "razaoHomologado": null,
    "planilha": {
-    "linhasLidas": 169,
-    "linhasConferidas": 169,
-    "totalConferido": 5260754.48,
-    "totalComBdi": 5260754.48,
+    "linhasLidas": 170,
+    "linhasConferidas": 170,
+    "totalConferido": 5265112.88,
+    "totalComBdi": 5265112.88,
     "versoes": [
      {
-      "linhas": 169,
-      "total": 5260754.48
+      "linhas": 170,
+      "total": 5265112.88
      }
     ],
-    "cobertura": 0.8778,
+    "cobertura": 0.8785,
     "totaisDasLinhas": "comBdi",
+    "totalDeclarado": null,
+    "somaSobreTotalDeclarado": null,
+    "foraDaSoma": {},
     "arquivo": "arq13.txt"
    },
    "bdi": {
     "medido": 25.28,
-    "medidoEmLinhas": 169,
+    "medidoEmLinhas": 170,
     "declarado": null,
     "usado": 25.28
    },
@@ -2343,6 +2394,8 @@
    "desonerado": true,
    "medida": 2154.4,
    "medidaComo": "40 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": 5993111.5,
+   "valorUsadoDe": "valor estimado do PNCP",
    "valorAtualizado": 6382895.52,
    "fatorIbge": 1.065,
    "mesAtualizado": "2026-11",
@@ -2351,31 +2404,31 @@
    "etapas": {
     "cobertura": {
      "valor": 1030471.8,
-     "parte": 0.1959
+     "parte": 0.1957
     },
     "piso": {
      "valor": 514042.82,
-     "parte": 0.0977
+     "parte": 0.0976
     },
     "esquadrias": {
      "valor": 510726.6,
-     "parte": 0.0971
+     "parte": 0.097
     },
     "revestimento": {
      "valor": 493061.8,
-     "parte": 0.0937
+     "parte": 0.0936
     },
     "alvenaria": {
      "valor": 486139.0,
-     "parte": 0.0924
+     "parte": 0.0923
     },
     "eletrica": {
      "valor": 429644.0,
-     "parte": 0.0817
+     "parte": 0.0816
     },
     "hidraulica": {
-     "valor": 414686.2,
-     "parte": 0.0788
+     "valor": 419044.6,
+     "parte": 0.0796
     },
     "fundacao": {
      "valor": 325671.6,
@@ -2383,7 +2436,7 @@
     },
     "estrutura": {
      "valor": 272963.8,
-     "parte": 0.0519
+     "parte": 0.0518
     },
     "pintura": {
      "valor": 179114.4,
@@ -2395,7 +2448,7 @@
     },
     "preliminares": {
      "valor": 121875.97,
-     "parte": 0.0232
+     "parte": 0.0231
     },
     "forro": {
      "valor": 117364.2,
@@ -2441,6 +2494,9 @@
     ],
     "cobertura": 0.98,
     "totaisDasLinhas": "comBdi",
+    "totalDeclarado": null,
+    "somaSobreTotalDeclarado": null,
+    "foraDaSoma": {},
     "arquivo": "arq3.txt"
    },
    "bdi": {
@@ -2454,6 +2510,8 @@
    "desonerado": true,
    "medida": 1077.2,
    "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": 2912122.16,
+   "valorUsadoDe": "soma das linhas da planilha (fecha com o valor estimado do PNCP)",
    "valorAtualizado": 3185363.37,
    "fatorIbge": 1.0938,
    "mesAtualizado": "2026-11",
@@ -2560,6 +2618,20 @@
     ],
     "cobertura": null,
     "totaisDasLinhas": null,
+    "totalDeclarado": 3759841.75,
+    "somaSobreTotalDeclarado": 0.0024,
+    "foraDaSoma": {
+     "copiasPequenasOuSemItem": [
+      {
+       "linhas": 2,
+       "total": 10196.08
+      },
+      {
+       "linhas": 204,
+       "total": 2753034.55
+      }
+     ]
+    },
     "arquivo": "arq2.d/Anexos Concorrência 036-2026 - PROC. 1268-2026 - CONSTRUÇÃO DE CASAS POPULARES.rar.d/LICITAÇÃO CON. 036-2026 PROC. 1268-2026/001 - PLANILHA ORÇAMENTÁRIA.pdf.txt"
    },
    "bdi": {
@@ -2573,11 +2645,13 @@
    "desonerado": false,
    "medida": 1131.06,
    "medidaComo": "21 casas de 53.86 m² (dados/obras-reais-casas.json)",
-   "valorAtualizado": 9841.51,
-   "fatorIbge": 1.069,
+   "valorUsado": null,
+   "valorUsadoDe": null,
+   "valorAtualizado": null,
+   "fatorIbge": null,
    "mesAtualizado": "2026-11",
-   "porMedidaAtualizado": 8.7,
-   "fora": "valor estimado não publicado no PNCP: não dá para conferir se a planilha foi lida inteira",
+   "porMedidaAtualizado": null,
+   "fora": "valor estimado não publicado no PNCP: não dá para conferir se a planilha foi lida inteira (a soma lida é menos de 1% do total escrito na planilha)",
    "etapas": {
     "loucas": {
      "valor": 9206.62,
@@ -2611,6 +2685,9 @@
     ],
     "cobertura": 1.0,
     "totaisDasLinhas": "comBdi",
+    "totalDeclarado": null,
+    "somaSobreTotalDeclarado": null,
+    "foraDaSoma": {},
     "arquivo": "arq11.txt"
    },
    "bdi": {
@@ -2624,6 +2701,8 @@
    "desonerado": false,
    "medida": 1077.2,
    "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": 2799996.23,
+   "valorUsadoDe": "soma das linhas da planilha (fecha com o valor estimado do PNCP)",
    "valorAtualizado": 2981790.87,
    "fatorIbge": 1.0649,
    "mesAtualizado": "2026-11",
@@ -2730,6 +2809,17 @@
     ],
     "cobertura": 0.9122,
     "totaisDasLinhas": "comBdi",
+    "totalDeclarado": null,
+    "somaSobreTotalDeclarado": null,
+    "foraDaSoma": {
+     "unidadeDesconhecida": {
+      "linhas": 1,
+      "total": 37302.2,
+      "unidades": [
+       "OUTRAS"
+      ]
+     }
+    },
     "arquivo": "arq0.d/licitação/orçamento.pdf.txt"
    },
    "bdi": {
@@ -2743,6 +2833,8 @@
    "desonerado": false,
    "medida": 1077.2,
    "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": 2834715.71,
+   "valorUsadoDe": "valor estimado do PNCP",
    "valorAtualizado": 3099016.54,
    "fatorIbge": 1.0932,
    "mesAtualizado": "2026-11",
@@ -2833,23 +2925,26 @@
    "valorHomologado": 2996917.1,
    "razaoHomologado": 0.8598,
    "planilha": {
-    "linhasLidas": 165,
-    "linhasConferidas": 165,
-    "totalConferido": 3155967.21,
-    "totalComBdi": 3155967.21,
+    "linhasLidas": 166,
+    "linhasConferidas": 166,
+    "totalConferido": 3157888.81,
+    "totalComBdi": 3157888.81,
     "versoes": [
      {
-      "linhas": 165,
-      "total": 3155967.21
+      "linhas": 166,
+      "total": 3157888.81
      }
     ],
-    "cobertura": 0.9054,
+    "cobertura": 0.9059,
     "totaisDasLinhas": "comBdi",
+    "totalDeclarado": null,
+    "somaSobreTotalDeclarado": null,
+    "foraDaSoma": {},
     "arquivo": "arq4.d/PLANILHA ORÇAMENTÁRIA/Orçamento_Provisão Habitacional.pdf.txt"
    },
    "bdi": {
     "medido": 27.5,
-    "medidoEmLinhas": 165,
+    "medidoEmLinhas": 166,
     "declarado": null,
     "usado": 27.5
    },
@@ -2858,6 +2953,8 @@
    "desonerado": true,
    "medida": 1077.2,
    "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorUsado": 3485795.4,
+   "valorUsadoDe": "valor estimado do PNCP",
    "valorAtualizado": 3653228.31,
    "fatorIbge": 1.048,
    "mesAtualizado": "2026-11",
@@ -2866,31 +2963,31 @@
    "etapas": {
     "cobertura": {
      "valor": 560766.0,
-     "parte": 0.1777
+     "parte": 0.1776
     },
     "hidraulica": {
-     "valor": 401012.6,
-     "parte": 0.1271
+     "valor": 402934.2,
+     "parte": 0.1276
     },
     "esquadrias": {
      "valor": 367079.2,
-     "parte": 0.1163
+     "parte": 0.1162
     },
     "estrutura": {
      "valor": 362232.6,
-     "parte": 0.1148
+     "parte": 0.1147
     },
     "piso": {
      "valor": 302857.6,
-     "parte": 0.096
+     "parte": 0.0959
     },
     "revestimento": {
      "valor": 240029.6,
-     "parte": 0.0761
+     "parte": 0.076
     },
     "alvenaria": {
      "valor": 222469.0,
-     "parte": 0.0705
+     "parte": 0.0704
     },
     "preliminares": {
      "valor": 212513.81,
@@ -2898,7 +2995,7 @@
     },
     "eletrica": {
      "valor": 191100.0,
-     "parte": 0.0606
+     "parte": 0.0605
     },
     "pintura": {
      "valor": 88084.4,
@@ -2910,7 +3007,7 @@
     },
     "forro": {
      "valor": 66149.4,
-     "parte": 0.021
+     "parte": 0.0209
     },
     "impermeabilizacao": {
      "valor": 27271.8,

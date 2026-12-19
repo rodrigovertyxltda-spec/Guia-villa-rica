@@ -14,12 +14,16 @@ def comps():
 def nu(u):
     u=u.upper().replace('²','2').replace('³','3').replace('Ê','E').replace('.','')
     return {'UND':'UN','UNID':'UN','U':'UN','PC':'UN','PÇ':'UN','ML':'M','MES':'MES','KG':'KG'}.get(u,u)
-NUM=r'(\d{1,3}(?:\.\d{3})+,\d{1,4}|\d+,\d{1,4}|\d+\.\d{1,4}|\d+)'
+# ordem: 1.234,56 | 12,5 | 1.234 ou 1.234.567 (ponto de milhar sem vírgula) | 12.5 | 12
+NUM=r'(\d{1,3}(?:\.\d{3})+,\d{1,4}|\d+,\d{1,4}|\d{1,3}(?:\.\d{3})+(?![\d.,])|\d+\.\d{1,4}|\d+)'
 UNRE=r'(M2|M²|m2|m²|M3|M³|m3|m³|M|m|ML|ml|KG|Kg|kg|UN|Un|un|UND|Und|und|UNID|unid|H|h|L|l|T|t|MES|MÊS|mês|Mês|CHP|CHI)'
 PAD=re.compile(r'(?<![\d,.])'+UNRE+r'\s+'+NUM+r'(?![\d])')
 COD=re.compile(r'(?<![\d.,/])(\d{4,6})(?![\d.,/])')
 def n(s):
+    # mesma regra da esteira (ingestao/planilha.py, numero() para texto de PDF):
+    # vírgula é decimal; sem vírgula, grupos de 3 dígitos separados por ponto são milhar (1.234 = 1234)
     if ',' in s: return float(s.replace('.','').replace(',','.'))
+    if re.fullmatch(r'\d{1,3}(?:\.\d{3})+',s): return float(s.replace('.',''))
     return float(s)
 def ler(txt):
     C=comps(); out=[]

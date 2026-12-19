@@ -966,8 +966,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "02204196000161-1-000750_2024",
@@ -1024,8 +1026,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "05149158000141-1-000016_2025",
@@ -1053,8 +1057,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "06748297000154-1-000022_2024",
@@ -1082,8 +1088,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "07954480000179-1-006762_2026",
@@ -1198,8 +1206,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "11358165000156-1-000074_2025",
@@ -1227,8 +1237,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "12225546000120-1-000008_2025",
@@ -1256,8 +1268,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "13795380000140-1-000004_2024",
@@ -1343,8 +1357,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "75424507000171-1-000046_2025",
@@ -1372,8 +1388,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "75666131000101-1-000052_2025",
@@ -1459,8 +1477,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
-   "notas": null
+   "fora": "não conferida: o registro antigo não diz se a obra não tinha planilha útil ou se ninguém chegou a analisar. Fica como não lida até alguém abrir os arquivos. Não entra em nenhuma conta.",
+   "notas": null,
+   "motivoAntigo": "sem planilha útil com preço por fossa (ou não analisada a fundo)",
+   "lida": false
   },
   {
    "id": "87189106000163-1-000034_2025",
@@ -1520,5 +1540,14 @@
    "fora": "escola (> 30 contribuintes)",
    "notas": null
   }
- ]
+ ],
+ "contagem": {
+  "obras": 31,
+  "comRazao": 6,
+  "naConta": 4,
+  "foraPelaFaixaDeTukey": 2,
+  "foraComMotivoDaObra": 15,
+  "naoLidas": 10,
+  "explica": "naoLidas = obras baixadas e ainda não conferidas (campo lida = false); o motivo antigo misturava \"sem planilha útil\" com \"não analisada\". Como a conta usa só 4 de 31, a margem pode mudar quando as outras forem lidas."
+ }
 }

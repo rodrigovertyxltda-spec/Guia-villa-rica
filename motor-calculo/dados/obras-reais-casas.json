@@ -15,6 +15,11 @@
    "valorHomologado": null,
    "situacao": "Divulgada no PNCP",
    "publicadoEm": "2026-07-28",
+   "arquivo": {
+    "titulo": "195408_editais_1785245984.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/03347127000170/compras/2026/74/arquivos/1",
+    "dentro": "PLANILHAS, CRONOGRAMAS, PROJETOS E MEMORIAIS.zip.d/DOCUMENTOS/Planilha Orçamentaria.pdf"
+   },
    "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital",
    "foraDaConferencia": "outro projeto (casa de 42,71 m², 10 casas): fica fora da margem geral e serve de medida para casa pequena (ver faixaMedida em opcoes.json)"
   },
@@ -30,6 +35,11 @@
    "valorHomologado": null,
    "situacao": "Divulgada no PNCP",
    "publicadoEm": "2026-02-09",
+   "arquivo": {
+    "titulo": "ORCAMENTO ASSINADO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/04217786000154/compras/2026/17/arquivos/2",
+    "dentro": null
+   },
    "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
   },
   {
@@ -44,6 +54,11 @@
    "valorHomologado": 2488735.94,
    "situacao": "Divulgada no PNCP",
    "publicadoEm": "2026-05-29",
+   "arquivo": {
+    "titulo": "ANEXO I.2 - ORCAMENTO BASICO/PLANILHA ORCAMENTARIA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/07673114000141/compras/2026/18/arquivos/3",
+    "dentro": null
+   },
    "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
   },
   {
@@ -58,6 +73,11 @@
    "valorHomologado": 2923821.7,
    "situacao": "Divulgada no PNCP",
    "publicadoEm": "2026-05-08",
+   "arquivo": {
+    "titulo": "Planilha Orcamentaria",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18431155000148/compras/2026/55/arquivos/4",
+    "dentro": null
+   },
    "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
   },
   {
@@ -72,7 +92,13 @@
    "valorHomologado": null,
    "situacao": "Divulgada no PNCP",
    "publicadoEm": "2026-02-06",
-   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+   "arquivo": {
+    "titulo": "PLANILHA_ORCAMENTARIA_MCMV_40UH_.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46476131000140/compras/2026/27/arquivos/14",
+    "dentro": null
+   },
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital",
+   "aConfirmar": "Presidente Venceslau tem duas licitações do mesmo programa e com os mesmos preços por casa: 699/2025 (processo 1049/2025, 20 casas, suspensa depois de homologada) e 27/2026 (processo 57/2026, 40 casas). As duas entram na margem da casa. A confirmar no PNCP se a segunda substituiu a primeira; se substituiu, o mesmo orçamento está contado duas vezes e uma delas deve sair, com este motivo."
   },
   {
    "id": "46476131000140-1-000699_2025",
@@ -86,7 +112,13 @@
    "valorHomologado": 2667800,
    "situacao": "Suspensa",
    "publicadoEm": "2025-12-08",
-   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
+   "arquivo": {
+    "titulo": "PLANILHA_ORCAMENTARIA.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46476131000140/compras/2025/699/arquivos/4",
+    "dentro": null
+   },
+   "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital",
+   "aConfirmar": "Presidente Venceslau tem duas licitações do mesmo programa e com os mesmos preços por casa: 699/2025 (processo 1049/2025, 20 casas, suspensa depois de homologada) e 27/2026 (processo 57/2026, 40 casas). As duas entram na margem da casa. A confirmar no PNCP se a segunda substituiu a primeira; se substituiu, o mesmo orçamento está contado duas vezes e uma delas deve sair, com este motivo."
   },
   {
    "id": "87613170000120-1-000058_2026",
@@ -100,6 +132,11 @@
    "valorHomologado": 2559193.69,
    "situacao": "Divulgada no PNCP",
    "publicadoEm": "2026-06-15",
+   "arquivo": {
+    "titulo": "6391685831339951542133_CE 006-2026 - PLANILHA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87613170000120/compras/2026/58/arquivos/12",
+    "dentro": null
+   },
    "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
   },
   {
@@ -114,6 +151,11 @@
    "valorHomologado": 2190000,
    "situacao": "Divulgada no PNCP",
    "publicadoEm": "2026-01-20",
+   "arquivo": {
+    "titulo": "Documentos de Engenharia.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/92454826000149/compras/2026/14/arquivos/1",
+    "dentro": "licitação/orçamento.pdf"
+   },
    "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
   },
   {
@@ -128,6 +170,11 @@
    "valorHomologado": 2996917.1,
    "situacao": "Divulgada no PNCP",
    "publicadoEm": "2026-06-18",
+   "arquivo": {
+    "titulo": "ANEXO III - PLANILHA ORCAMENTARIA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/94577632000166/compras/2026/102/arquivos/5",
+    "dentro": "PLANILHA ORÇAMENTÁRIA/Orçamento_Provisão Habitacional.pdf"
+   },
    "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital"
   },
   {
@@ -142,8 +189,13 @@
    "valorHomologado": 2479735.45,
    "situacao": "Divulgada no PNCP",
    "publicadoEm": "2026-02-24",
+   "arquivo": {
+    "titulo": "ANEXO I.2 - ORCAMENTO BASICO/PLANILHA ORCAMENTARIA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/07673114000141/compras/2026/6/arquivos/5",
+    "dentro": null
+   },
    "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital",
-   "foraDaConferencia": "a leitura da planilha conta itens em dobro (R$ 184 mil por casa); fica só na razão de mercado, que vem do PNCP"
+   "nota": "esteve fora da conferência porque a primeira leitura da planilha contava itens em dobro (dava R$ 184 mil por casa). A esteira leu a planilha de novo (dados/esteira-casa.json): as linhas lidas somam 96% do valor estimado do PNCP, sem dobra. Por isso voltou para a conferência."
   },
   {
    "id": "13752415000163-1-000004_2026",
@@ -172,6 +224,11 @@
    "valorHomologado": null,
    "situacao": "Anulada",
    "publicadoEm": "2026-05-22",
+   "arquivo": {
+    "titulo": "186675_editais_1779472475.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/63762041000135/compras/2026/25/arquivos/4",
+    "dentro": "Anexos Concorrência 036-2026 - PROC. 1268-2026 - CONSTRUÇÃO DE CASAS POPULARES.rar.d/LICITAÇÃO CON. 036-2026 PROC. 1268-2026/001 - PLANILHA ORÇAMENTÁRIA.pdf"
+   },
    "unidadesComo": "contadas pelos chuveiros e tanques da planilha (1 por casa) e pelo texto do edital",
    "foraDaConferencia": "licitação anulada: sem valor estimado no PNCP"
   }
@@ -184,6 +241,7 @@
     "municipio": "Guiratinga",
     "uf": "MT",
     "pncp": "https://pncp.gov.br/app/editais/03347127000170/2026/74",
+    "publicadoEm": "2026-07-28",
     "bdiPct": 22.23
    },
    {
@@ -191,6 +249,7 @@
     "municipio": "Governador Lindenberg",
     "uf": "ES",
     "pncp": "https://pncp.gov.br/app/editais/04217786000154/2026/17",
+    "publicadoEm": "2026-02-09",
     "bdiPct": 22.47
    },
    {
@@ -198,6 +257,7 @@
     "municipio": "Varjota",
     "uf": "CE",
     "pncp": "https://pncp.gov.br/app/editais/07673114000141/2026/18",
+    "publicadoEm": "2026-05-29",
     "bdiPct": 25.45
    },
    {
@@ -205,6 +265,7 @@
     "municipio": "Venda Nova do Imigrante",
     "uf": "ES",
     "pncp": "https://pncp.gov.br/app/editais/14946265000191/2026/4",
+    "publicadoEm": "2026-02-25",
     "bdiPct": 21.6
    },
    {
@@ -212,6 +273,7 @@
     "municipio": "Caraíbas",
     "uf": "BA",
     "pncp": "https://pncp.gov.br/app/editais/16418766000120/2026/21",
+    "publicadoEm": "2026-03-06",
     "bdiPct": 21.5
    },
    {
@@ -219,6 +281,7 @@
     "municipio": "Varginha",
     "uf": "MG",
     "pncp": "https://pncp.gov.br/app/editais/18240119000105/2026/232",
+    "publicadoEm": "2026-08-17",
     "bdiPct": 22.47
    },
    {
@@ -226,6 +289,7 @@
     "municipio": "Novo Cruzeiro",
     "uf": "MG",
     "pncp": "https://pncp.gov.br/app/editais/18404889000138/2026/84",
+    "publicadoEm": "2026-09-15",
     "bdiPct": 22.12
    },
    {
@@ -233,6 +297,7 @@
     "municipio": "Corumbiara",
     "uf": "RO",
     "pncp": "https://pncp.gov.br/app/editais/63762041000135/2026/25",
+    "publicadoEm": "2026-05-22",
     "bdiPct": 20.5
    },
    {
@@ -240,6 +305,7 @@
     "municipio": "Imigrante",
     "uf": "RS",
     "pncp": "https://pncp.gov.br/app/editais/92454776000108/2025/22",
+    "publicadoEm": "2025-02-20",
     "bdiPct": 23.7
    },
    {
@@ -247,6 +313,7 @@
     "municipio": "Pouso Novo",
     "uf": "RS",
     "pncp": "https://pncp.gov.br/app/editais/92454826000149/2026/14",
+    "publicadoEm": "2026-01-20",
     "bdiPct": 20.34
    },
    {
@@ -254,6 +321,7 @@
     "municipio": "João Monlevade",
     "uf": "MG",
     "pncp": "https://pncp.gov.br/app/editais/18401059000157/2025/169",
+    "publicadoEm": "2025-12-30",
     "bdiPct": 24.23
    }
   ],
@@ -319,13 +387,19 @@
   "min": 0.76,
   "max": 0.98,
   "n": 7,
-  "nota": "Presidente Venceslau 699/2025 está suspensa, mas o valor foi homologado antes; Varjota 006 entra aqui porque os dois valores vêm do PNCP, não da planilha."
+  "nota": "Presidente Venceslau 699/2025 está suspensa, mas o valor foi homologado antes."
  },
  "conferencia": {
-  "explica": "Para cada licitação lida pela esteira (dados/esteira-casa.json): valor da planilha levado a 2026-11 pelo custo do m² do estado (IBGE), por casa, dividido pela conta do motor (mesmo estado, mesma área, padrão popular, BDI medido na própria planilha). Mesma data dos dois lados. Obra fora (planilha não lida inteira, estimado não publicado, R$/m² fora da faixa de Tukey) não entra, com o motivo. Em volta da mediana, a casa mais barata e a mais cara dão a margem que sobra com tudo respondido.",
+  "explica": "Para cada licitação lida pela esteira (dados/esteira-casa.json): valor da planilha levado a 2026-11 pelo custo do m² do estado (IBGE), por casa, dividido pela conta do motor (mesmo estado, mesma área, padrão popular, BDI medido na própria planilha). Mesma data dos dois lados. Obra fora (planilha não lida inteira, estimado não publicado, R$/m² fora da faixa de Tukey, ou marcada com foraDaConferencia no arquivo de obras) não entra, com o motivo. \"abaixo\" e \"acima\" são a distância da casa mais barata e da mais cara até a MEDIANA das razões. O motor mostra a conta cheia (não a mediana), então ele traz essa margem para a conta: de mediana x (1 - abaixo) a mediana x (1 + acima), que é o mesmo que \"emVoltaDaConta\".",
   "medianaRazao": 0.911,
   "abaixo": 0.08,
   "acima": 0.175,
+  "emVoltaDaConta": {
+   "menorRazao": 0.838,
+   "maiorRazao": 1.07,
+   "abaixo": 0.162,
+   "acima": 0.07
+  },
   "n": 9,
   "obras": [
    {
@@ -335,10 +409,10 @@
     "mesBase": "2026-02",
     "fatorIbge": 1.0545,
     "bdiUsado": 22.21,
-    "porCasaPNCPAtualizado": 168642,
-    "porCasaMotor": 136090,
-    "razao": 1.239,
-    "fora": "valor por medida fora do padrão: R$ por medida 3949 acima de 3734 (Q3 + 1,5×IQR)"
+    "porCasaPNCPAtualizado": 168887,
+    "porCasaMotor": 136412,
+    "razao": 1.238,
+    "fora": "valor por medida fora do padrão: R$ por medida 3.954 acima de 3.734 (Q3 + 1,5×IQR)"
    },
    {
     "id": "04217786000154-1-000017_2026",
@@ -465,12 +539,12 @@
     "municipio": "Corumbiara",
     "uf": "RO",
     "mesBase": "2025-09",
-    "fatorIbge": 1.069,
+    "fatorIbge": null,
     "bdiUsado": 20.5,
-    "porCasaPNCPAtualizado": 469,
+    "porCasaPNCPAtualizado": null,
     "porCasaMotor": 183122,
-    "razao": 0.003,
-    "fora": "valor estimado não publicado no PNCP: não dá para conferir se a planilha foi lida inteira"
+    "razao": null,
+    "fora": "valor estimado não publicado no PNCP: não dá para conferir se a planilha foi lida inteira (a soma lida é menos de 1% do total escrito na planilha)"
    }
   ]
  }

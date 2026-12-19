@@ -1,13 +1,16 @@
 {
   "versao": "2026-12-19",
-  "explica": "As 9 opções de obra e o serviço avulso. Cada opção diz o que perguntar (entradas e perguntas) e como cada resposta muda a lista de serviços (efeitos). Toda quantidade vira serviço com código do SINAPI, preço oficial do estado no mês. Quem não responde uma pergunta recebe a faixa entre a opção mais barata e a mais cara dela; cada resposta fecha a faixa (termômetro de precisão).",
+  "explica": "As 14 opções de obra (o serviço avulso fica em servicos-avulsos.json). Cada opção diz o que perguntar (entradas e perguntas) e como cada resposta muda a lista de serviços (efeitos). Toda quantidade vira serviço com código do SINAPI, preço oficial do estado no mês, ou item com preço medido em licitações reais (código \"R:\", dados/precos-reais.json). Quem não responde uma pergunta recebe a faixa entre o cenário mais barato e o mais caro que ainda pode acontecer; cada resposta fecha a faixa (termômetro de precisão). Pergunta com \"obrigatoria\": true muda a obra inteira: a tela pergunta primeiro e, sem a resposta, o valor do meio sai marcado como suposto.",
   "efeitos": {
     "trocar": "troca os códigos de (de) pelo código (para), mesma quantidade x fator",
-    "remover": "tira linhas por código (cods) ou por etapa (etapas)",
+    "remover": "tira linhas por código (cods), por etapa (etapas) ou por grupo (grupos)",
     "somar": "acrescenta linhas; qtd é uma conta com as entradas (area, banheiros, comprimento...)",
     "multiplicar": "multiplica a quantidade das linhas por código ou etapa",
     "variavel": "muda uma variável da conta (por exemplo banheiros = 2)",
-    "incluirRegra": "acrescenta as linhas da casa de referência de uma regra (por banheiro) vezes n"
+    "incluirRegra": "acrescenta as linhas da casa de referência de uma regra (por banheiro) vezes n",
+    "medido": "aplica em todas as linhas o fator medido em licitações reais para a resposta de outra pergunta (campo \"medido\" da opção; ex.: prédio coletivo na reforma e na ampliação) e soma a margem desse fator",
+    "fossa": "escolhe o material da fossa (premoldado ou alvenaria); os códigos saem de \"porContribuintes\" pelo número de pessoas",
+    "fossaFiltro": "inclui o filtro anaeróbio entre a fossa e o sumidouro"
   },
   "etapas": {
     "preliminares": "Serviços iniciais e limpeza",
@@ -31,6 +34,18 @@
     "terraplenagem": "Terraplenagem (corte e aterro)",
     "perfuracao": "Perfuração do poço"
   },
+  "termometro": {
+    "explica": "Regra do rótulo do termômetro. O rótulo não pode prometer mais que a faixa mostrada.",
+    "faixaLarga": {
+      "abaixo": 0.4,
+      "acima": 0.5,
+      "rotuloTudoRespondido": "Tudo respondido, mas a faixa ainda é larga",
+      "explica": "As obras reais que conferimos para este tipo de obra são poucas ou variaram muito entre si. Por isso a faixa de preço continua larga, mesmo com tudo respondido.",
+      "explicaComPergunta": "A faixa de preço ainda é larga. Responder o que falta pode estreitar um pouco, mas uma parte da folga vem das obras reais, que são poucas ou variaram muito entre si.",
+      "provisorio": true,
+      "regra": "Quando o mínimo fica mais de 40% abaixo do valor do meio, ou o máximo mais de 50% acima, o rótulo não passa de \"Estimativa inicial\"; com tudo respondido, vira o rótulo próprio acima. Os dois limites são regra de apresentação (não saem de obra medida): provisórios, para o engenheiro confirmar (docs/RELATORIO-ENGENHEIRO.md)."
+    }
+  },
   "opcoes": [
     {
       "id": "casa",
@@ -52,16 +67,22 @@
         "areaMin": 48,
         "areaMax": 60,
         "menor": {
-          "abaixo": 0.05,
-          "acima": 0.34,
-          "explica": "Guiratinga (MT), casa real de 42,71 m², ficou 34% acima da mediana por m² das casas de 53,86 m²: casa pequena custa mais por m²."
+          "abaixo": 0.08,
+          "acima": 0.36,
+          "areaObra": 42.71,
+          "n": 1,
+          "explica": "Guiratinga (MT), casa real de 42,71 m², ficou 36% acima da mediana das casas de 53,86 m² (razão 1,236 contra 0,911): casa pequena custa mais por m². É uma obra só. Para baixo, repete a margem medida nas casas de 53,86 m² (8%)."
         },
         "maior": {
-          "abaixo": 0.1,
-          "acima": 0.05,
-          "explica": "Casa maior tende a custar menos por m² (cozinha e banheiro não crescem junto); sem obra medida acima de 53,86 m²: regra de cautela, conferir com o engenheiro."
+          "abaixo": 0.08,
+          "acima": 0.175,
+          "n": 0,
+          "explica": "não temos obra real medida acima de 53,86 m². Como regra de cautela (não medida), a margem das casas de 53,86 m² (8% para baixo e 17,5% para cima) entra mais uma vez. Confira com o engenheiro."
         },
-        "explica": "As quantidades vêm de casas reais de 53,86 m². Fora de 48 a 60 m² a conta estica as quantidades por m² e a margem cresce."
+        "explica": "As quantidades vêm de casas reais de 53,86 m². Fora de 48 a 60 m² a conta estica as quantidades por m² e a margem cresce.",
+        "como": "menor.acima = razão de Guiratinga ÷ mediana da conferência − 1, arredondado para cima; os outros três números repetem a margem da conferência (dados/obras-reais-casas.json, conferencia.abaixo e conferencia.acima).",
+        "emVoltaDe": "mediana da conferência das casas (dados/obras-reais-casas.json, conferencia.medianaRazao). O motor traz as margens para a conta dele, como faz com a margem geral da casa.",
+        "aosPoucos": "A margem extra não entra de uma vez. Abaixo de 48 m² ela cresce em linha reta até ficar inteira na área da obra real pequena (menor.areaObra, Guiratinga). Acima de 60 m² não há obra medida: cresce na mesma proporção (inteira quando a área passa de 60 m² na mesma proporção em que 48 passa a área de Guiratinga). Regra de cautela, não medida: o engenheiro confere."
       },
       "entradas": [
         {
@@ -156,7 +177,8 @@
                 "acima": 0.1,
                 "explica": "regra de cautela, não medida: acabamento médio costuma trazer itens fora da tabela (gesso, iluminação, metais melhores)"
               },
-              "revisarEngenheiro": true
+              "revisarEngenheiro": true,
+              "aviso": "Padrão médio: a conta só troca os materiais da casa popular (piso, louça, bancada, porta). Não conferimos nenhuma obra real de padrão médio; gesso, iluminação e metais melhores ficam fora e costumam subir o preço. Para se programar, olhe a parte de cima da faixa."
             },
             {
               "id": "alto",
@@ -233,7 +255,7 @@
                 "explica": "regra de cautela, não medida: a tabela oficial só troca materiais; projeto, automação, esquadria grande e marcas especiais ficam fora"
               },
               "revisarEngenheiro": true,
-              "aviso": "Alto padrão: a tabela oficial cobre os materiais; projeto de arquiteto, automação, vidros grandes e marcas especiais ficam fora e sobem o preço.",
+              "aviso": "Padrão alto: a conta só troca os materiais da casa popular, por isso o valor provável fica perto do popular. Não conferimos nenhuma obra real de padrão alto; projeto de arquiteto, automação, vidros grandes e marcas especiais ficam fora e sobem bastante o preço. Para se programar, use a parte de cima da faixa e peça orçamento.",
               "nota": "Lavatório: o SINAPI não tem lavatório de padrão alto; usa o de padrão médio (86940)."
             }
           ]
@@ -330,21 +352,20 @@
               "texto": "Laje",
               "efeitos": [
                 {
-                  "tipo": "trocar",
-                  "de": [
-                    "96111"
-                  ],
-                  "para": "101964"
-                },
-                {
                   "tipo": "remover",
                   "cods": [
+                    "96111",
                     "99826"
                   ]
                 },
                 {
                   "tipo": "somar",
                   "linhas": [
+                    {
+                      "cod": "101964",
+                      "qtd": "area/pavimentos",
+                      "etapa": "estrutura"
+                    },
                     {
                       "cod": "87882",
                       "qtd": "area*0.6665",
@@ -367,7 +388,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "nota": "Laje de forro na área inteira do andar (área ÷ andares), como a laje de cobertura; teto rebocado e pintado na mesma área que teria forro (0,6665 m²/m², medida na casa de referência)."
             },
             {
               "id": "sem",
@@ -548,7 +570,8 @@
                 {
                   "tipo": "remover",
                   "cods": [
-                    "99826"
+                    "99826",
+                    "101964"
                   ]
                 },
                 {
@@ -641,8 +664,15 @@
                 },
                 {
                   "tipo": "multiplicar",
-                  "etapas": [
-                    "estrutura"
+                  "cods": [
+                    "92427",
+                    "92463",
+                    "92759",
+                    "92760",
+                    "92761",
+                    "92762",
+                    "103669",
+                    "103682"
                   ],
                   "fator": 2
                 },
@@ -658,17 +688,38 @@
                       "cod": "102073",
                       "qtd": "0.9",
                       "etapa": "estrutura"
+                    },
+                    {
+                      "cod": "87882",
+                      "qtd": "area*0.5*0.6665",
+                      "etapa": "forro"
+                    },
+                    {
+                      "cod": "90408",
+                      "qtd": "area*0.5*0.6665",
+                      "etapa": "forro"
+                    },
+                    {
+                      "cod": "88484",
+                      "qtd": "area*0.5*0.6665",
+                      "etapa": "forro"
+                    },
+                    {
+                      "cod": "104640",
+                      "qtd": "area*0.5*0.6665",
+                      "etapa": "forro"
                     }
                   ]
                 }
               ],
               "incertezaExtra": {
                 "abaixo": 0.03,
-                "acima": 0.15
+                "acima": 0.15,
+                "explica": "regra de cautela, não medida: não há sobrado entre as obras reais conferidas"
               },
               "revisarEngenheiro": true,
-              "aviso": "Sobrado: telhado e piso térreo ficam com metade da área; entram laje entre andares, escada e o dobro de vigas e pilares. A estrutura certa sai do projeto do engenheiro.",
-              "nota": "Vigas e pilares em dobro: regra de cautela, não medida (o térreo da casa de referência só tem cintas e pilaretes)."
+              "aviso": "Sobrado: telhado e piso térreo ficam com metade da área; entram a laje entre os andares (com o teto de baixo rebocado e pintado), a escada e o dobro de vigas e pilares. Não conferimos nenhum sobrado real: a estrutura certa sai do projeto do engenheiro.",
+              "nota": "Vigas e pilares em dobro (fôrma, armação e concreto: códigos 92427, 92463, 92759 a 92762, 103669 e 103682): regra de cautela, não medida (o térreo da casa de referência só tem cintas e pilaretes). Laje não dobra: a laje entre andares é meia área (101963) e a de cobertura ou de forro, quando houver, é área ÷ andares. Teto embaixo da laje entre andares: 0,6665 m² por m² de andar, a mesma razão do forro da casa de referência."
             }
           ]
         },
@@ -751,11 +802,11 @@
         ]
       },
       "administracaoLocal": false,
-      "mercado": "servico-pequeno",
+      "mercado": "licitacoes-ampliacao",
       "incerteza": {
         "abaixo": 0.15,
         "acima": 0.25,
-        "explica": "Para casa: quantidades por m² da casa de referência. Prédio coletivo tem fator e margem medidos em licitações reais de salas, sanitários e cobertas (dados/obras-reais-ampliacao.json)."
+        "explica": "Para casa: quantidades por m² da casa de referência; regra de cautela, não medida (não achamos licitação de ampliação de casa com planilha). Prédio coletivo tem fator e margem medidos em licitações reais de salas, sanitários e cobertas (dados/obras-reais-ampliacao.json)."
       },
       "entradas": [
         {
@@ -812,8 +863,11 @@
                 {
                   "tipo": "remover",
                   "cods": [
+                    "86934",
                     "93441",
                     "86925",
+                    "87267",
+                    "87265",
                     "87273",
                     "103328"
                   ]
@@ -833,7 +887,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "nota": "Banheiro: sai a bancada de cozinha (86934 ou 93441), o tanque (86925) e o azulejo por m² da casa (87267, 87265 ou 87273); entra azulejo na parede inteira. A retirada vale para os códigos de antes e de depois da troca de padrão."
             },
             {
               "id": "cozinha",
@@ -845,6 +900,14 @@
                     "loucas",
                     "hidraulica",
                     "externos"
+                  ]
+                },
+                {
+                  "tipo": "remover",
+                  "cods": [
+                    "87267",
+                    "87265",
+                    "87273"
                   ]
                 },
                 {
@@ -882,7 +945,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "nota": "Cozinha fechada: sai o azulejo por m² da casa (87267, 87265 ou 87273) e entra azulejo de 1,5 m² por m² de piso."
             },
             {
               "id": "coberta",
@@ -901,6 +965,12 @@
                     "externos",
                     "piso",
                     "impermeabilizacao"
+                  ]
+                },
+                {
+                  "tipo": "remover",
+                  "cods": [
+                    "101963"
                   ]
                 },
                 {
@@ -1034,6 +1104,7 @@
           "id": "uso",
           "texto": "É casa ou prédio de uso coletivo?",
           "padrao": "casa",
+          "obrigatoria": true,
           "opcoes": [
             {
               "id": "casa",
@@ -1049,7 +1120,8 @@
                   "pergunta": "tipo"
                 }
               ],
-              "revisarEngenheiro": true
+              "revisarEngenheiro": true,
+              "aviso": "Prédio coletivo: a conta é multiplicada por um fator medido em licitações reais de prédio público. Em banheiro (3 obras) e garagem ou varanda (4 obras) o fator vem de poucas licitações (menos de 5): por isso a faixa fica bem mais larga. Peça orçamento."
             }
           ]
         }
@@ -1063,31 +1135,54 @@
       "medido": {
         "fonte": "dados/obras-reais-ampliacao.json",
         "comodo": {
-          "fator": 0.8,
+          "fator": 0.7,
           "n": 5,
           "incerteza": {
-            "abaixo": 0.27,
-            "acima": 0.59
+            "abaixo": 0.2,
+            "acima": 0.63
           },
-          "explica": "Licitação real ÷ conta do motor em 5 salas de aula de alvenaria simples: cômodo grande, pouca parede e pouco acabamento por m² (mediana 0,8; levadas a 11/2026 pelo IBGE)."
+          "explica": "Licitação real ÷ conta do motor em 5 salas de aula de alvenaria simples: cômodo grande, pouca parede e pouco acabamento por m² (mediana 0,7; de 0,569 a 1,115; levadas a 11/2026 pelo IBGE).",
+          "razoes": [
+            0.569,
+            0.663,
+            0.703,
+            0.825,
+            1.115
+          ],
+          "como": "razões de agora = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as entradas gravadas em cada obra. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15. A margem também cobre as razões gravadas no arquivo de obras."
         },
         "banheiro": {
-          "fator": 1.62,
+          "fator": 1.58,
           "n": 3,
           "incerteza": {
-            "abaixo": 0.15,
-            "acima": 0.15
+            "abaixo": 0.2,
+            "acima": 0.24
           },
-          "explica": "Licitação real ÷ conta do motor em 3 sanitários de escola, posto ou prédio público: boxes com divisória, muitas louças por m², bancadas e barras de apoio (mediana 1,62; levadas a 11/2026 pelo IBGE)."
+          "explica": "Licitação real ÷ conta do motor em 3 sanitários de escola, posto ou prédio público: boxes com divisória, muitas louças por m², bancadas e barras de apoio (mediana 1,58; de 1,345 a 1,664; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "razoes": [
+            1.345,
+            1.582,
+            1.664
+          ],
+          "como": "razões de agora = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as entradas gravadas em cada obra. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "poucasObras": true
         },
         "coberta": {
           "fator": 0.7,
           "n": 4,
           "incerteza": {
-            "abaixo": 0.25,
-            "acima": 0.97
+            "abaixo": 0.62,
+            "acima": 1.6
           },
-          "explica": "Licitação real ÷ conta do motor em 4 cobertas de pátio e garagem: estrutura leve, sem parede (mediana 0,7; levadas a 11/2026 pelo IBGE)."
+          "explica": "Licitação real ÷ conta do motor em 4 cobertas de pátio e garagem: estrutura leve, sem parede (mediana 0,7; de 0,529 a 1,374; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "razoes": [
+            0.529,
+            0.7,
+            0.703,
+            1.374
+          ],
+          "como": "razões de agora = valor real × fator do IBGE ÷ (custo direto do motor de hoje × (1 + BDI da obra)), com as entradas gravadas em cada obra. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "poucasObras": true
         }
       },
       "avisos": [
@@ -1109,11 +1204,11 @@
         "tipo": "vazia"
       },
       "administracaoLocal": false,
-      "mercado": "servico-pequeno",
+      "mercado": "licitacoes-reforma",
       "incerteza": {
         "abaixo": 0.15,
         "acima": 0.25,
-        "explica": "Para casa: quantidades pela geometria do cômodo e pela casa de referência; reforma sempre esconde surpresa. Prédio coletivo tem margem própria, medida em licitações reais (dados/obras-reais-reforma.json)."
+        "explica": "Para casa: quantidades pela geometria do cômodo e pela casa de referência; reforma sempre esconde surpresa; regra de cautela, não medida (não achamos licitação de reforma de casa com planilha). Prédio coletivo tem margem própria, medida em licitações reais (dados/obras-reais-reforma.json)."
       },
       "entradas": [
         {
@@ -1716,37 +1811,88 @@
                   "linhas": [
                     {
                       "cod": "91926",
-                      "qtd": "area*1.44",
+                      "qtd": "area*4.80505",
                       "etapa": "eletrica"
                     },
                     {
                       "cod": "91924",
-                      "qtd": "area*0.55",
+                      "qtd": "area*1.817675",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "91928",
+                      "qtd": "area*0.460453",
                       "etapa": "eletrica"
                     },
                     {
                       "cod": "91834",
-                      "qtd": "area*0.57",
+                      "qtd": "area*0.829929",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "91854",
+                      "qtd": "area*1.082436",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "91845",
+                      "qtd": "area*0.40958",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "90447",
+                      "qtd": "area*1.082436",
                       "etapa": "eletrica"
                     },
                     {
                       "cod": "92000",
-                      "qtd": "area*0.056",
+                      "qtd": "area*0.185667",
                       "etapa": "eletrica"
                     },
                     {
                       "cod": "91996",
-                      "qtd": "area*0.033",
+                      "qtd": "area*0.1114",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "91993",
+                      "qtd": "area*0.018567",
                       "etapa": "eletrica"
                     },
                     {
                       "cod": "91953",
-                      "qtd": "area*0.028",
+                      "qtd": "area*0.092833",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "91959",
+                      "qtd": "area*0.018567",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "91941",
+                      "qtd": "area*0.2228",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "91940",
+                      "qtd": "area*0.241367",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "91939",
+                      "qtd": "area*0.037133",
+                      "etapa": "eletrica"
+                    },
+                    {
+                      "cod": "91937",
+                      "qtd": "area*0.129967",
                       "etapa": "eletrica"
                     }
                   ]
                 }
-              ]
+              ],
+              "nota": "Quantidades por m² iguais às da casa de referência (dados/casa-referencia.json): cabos de 1,5, 2,5 e 4 mm², os três eletrodutos (2,32 m/m²) com o rasgo na parede, tomadas, interruptores e caixas. Ficam fora: quadro, disjuntores, entrada de energia, luminárias e campainha."
             }
           ]
         },
@@ -1773,8 +1919,8 @@
                   "tipo": "somar",
                   "linhas": [
                     {
-                      "cod": "90843",
-                      "qtd": "area*0.056",
+                      "cod": "91314",
+                      "qtd": "area*0.0557",
                       "etapa": "esquadrias"
                     },
                     {
@@ -1789,7 +1935,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "nota": "Porta de padrão popular (91314) por m², como na casa de referência; a pergunta de padrão troca pela de padrão médio (90843) ou alto (90845)."
             }
           ]
         },
@@ -1800,6 +1947,7 @@
           "id": "uso",
           "texto": "É casa ou prédio de uso coletivo?",
           "padrao": "casa",
+          "obrigatoria": true,
           "opcoes": [
             {
               "id": "casa",
@@ -1815,7 +1963,8 @@
                   "pergunta": "tipo"
                 }
               ],
-              "revisarEngenheiro": true
+              "revisarEngenheiro": true,
+              "aviso": "Prédio coletivo: a conta é multiplicada por um fator medido em licitações reais de prédio público. Em cozinha (4 obras), pintura (4 obras) e reforma completa (4 obras) o fator vem de poucas licitações (menos de 5): por isso a faixa fica bem mais larga. Peça orçamento."
             }
           ]
         }
@@ -1829,16 +1978,38 @@
             "abaixo": 0.31,
             "acima": 0.64
           },
-          "explica": "Licitação real ÷ conta do motor em 11 sanitários de escola, posto ou prédio público: boxes com divisória, muitas louças por m², bancadas e barras de apoio (mediana 5,49; levadas a 11/2026 pelo IBGE)."
+          "explica": "Licitação real ÷ conta do motor em 11 sanitários de escola, posto ou prédio público: boxes com divisória, muitas louças por m², bancadas e barras de apoio (mediana 5,49; de 3,82 a 8,967; levadas a 11/2026 pelo IBGE).",
+          "razoes": [
+            3.82,
+            4.255,
+            4.485,
+            5.236,
+            5.442,
+            5.494,
+            6.876,
+            6.902,
+            7.358,
+            7.695,
+            8.967
+          ],
+          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15. A margem também cobre as razões gravadas no arquivo de obras."
         },
         "cozinha": {
           "fator": 8.0,
           "n": 4,
           "incerteza": {
-            "abaixo": 0.59,
-            "acima": 0.65
+            "abaixo": 0.75,
+            "acima": 2.93
           },
-          "explica": "Licitação real ÷ conta do motor em 4 cozinhas e refeitórios de escola: bancadas de inox ou granito, coifa, gás e elétrica de cozinha grande (mediana 8,0; levadas a 11/2026 pelo IBGE)."
+          "explica": "Licitação real ÷ conta do motor em 4 cozinhas e refeitórios de escola: bancadas de inox ou granito, coifa, gás e elétrica de cozinha grande (mediana 8,0; de 3,357 a 13,185; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "razoes": [
+            3.357,
+            4.732,
+            11.26,
+            13.185
+          ],
+          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "poucasObras": true
         },
         "piso": {
           "fator": 1.86,
@@ -1847,25 +2018,49 @@
             "abaixo": 0.36,
             "acima": 0.45
           },
-          "explica": "Licitação real ÷ conta do motor em 5 pisos de prédio público: rodapé em corredor, regularização e retirada (mediana 1,86; levadas a 11/2026 pelo IBGE)."
+          "explica": "Licitação real ÷ conta do motor em 5 pisos de prédio público: rodapé em corredor, regularização e retirada (mediana 1,86; de 1,201 a 2,693; levadas a 11/2026 pelo IBGE).",
+          "razoes": [
+            1.201,
+            1.443,
+            1.864,
+            2.385,
+            2.693
+          ],
+          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15. A margem também cobre as razões gravadas no arquivo de obras."
         },
         "pintura": {
           "fator": 1.88,
           "n": 4,
           "incerteza": {
-            "abaixo": 0.47,
-            "acima": 0.74
+            "abaixo": 0.69,
+            "acima": 2.22
           },
-          "explica": "Licitação real ÷ conta do motor em 4 pintura de prédio público: mais parede por m² de piso, raspagem, tratamento de trinca, grades e esquadrias (mediana 1,88; levadas a 11/2026 pelo IBGE)."
+          "explica": "Licitação real ÷ conta do motor em 4 pinturas de prédio público: mais parede por m² de piso, raspagem, tratamento de trinca, grades e esquadrias (mediana 1,88; de 1,014 a 3,256; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "razoes": [
+            1.014,
+            1.414,
+            2.345,
+            3.256
+          ],
+          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "poucasObras": true
         },
         "completa": {
           "fator": 3.42,
           "n": 4,
           "incerteza": {
-            "abaixo": 0.3,
-            "acima": 0.28
+            "abaixo": 0.45,
+            "acima": 0.82
           },
-          "explica": "Licitação real ÷ conta do motor em 4 reforma geral de prédio público: também elétrica, esquadrias, acessibilidade e cobertura (mediana 3,42; levadas a 11/2026 pelo IBGE)."
+          "explica": "Licitação real ÷ conta do motor em 4 reformas gerais de prédio público: também elétrica, esquadrias, acessibilidade e cobertura (mediana 3,42; de 2,396 a 4,346; levadas a 11/2026 pelo IBGE). Poucas obras (menos de 5): a margem cobre a distância inteira entre a menor e a maior.",
+          "razoes": [
+            2.396,
+            2.848,
+            3.993,
+            4.346
+          ],
+          "como": "razões gravadas em conferencia do arquivo de obras. fator = mediana com 2 casas; margem = distância da mediana até a menor e a maior, arredondada para cima, mínimo de 0,15; com menos de 5 obras a margem passa a ser 1 − menor ÷ maior (abaixo) e maior ÷ menor − 1 (acima): regra de cautela para poucas obras. A margem também cobre as razões gravadas no arquivo de obras.",
+          "poucasObras": true
         }
       }
     },
@@ -1888,11 +2083,13 @@
         ]
       },
       "administracaoLocal": false,
-      "mercado": "servico-pequeno",
+      "mercado": "sem-medida-telhado",
       "incerteza": {
         "abaixo": 0.13,
         "acima": 0.2,
-        "explica": "Conferido em 8 licitações reais de telhado levadas a 11/2026 pelo IBGE (dados/obras-reais-telhado.json): em volta da mediana, a mais barata ficou 13% abaixo e a mais cara 20% acima. 3 ficaram fora, com o motivo."
+        "medianaRazao": 0.863,
+        "emVoltaDe": "mediana das obras reais ÷ conta do motor (campo conferencia.mediana de dados/obras-reais-telhado.json). A margem acima vale em volta dessa mediana; o motor traz para a conta dele: a obra mais barata ficou a mediana x (1 - abaixo) da conta e a mais cara a mediana x (1 + acima).",
+        "explica": "Conferido em 8 licitações reais de telhado levadas a 11/2026 pelo IBGE (dados/obras-reais-telhado.json): o real ficou entre 0,75 e 1,03 vez a conta do motor (mediana 0,86). A licitação costuma fechar abaixo da conta cheia da tabela, por isso a faixa abre mais para baixo. Em volta da mediana, a mais barata ficou 13% abaixo e a mais cara 20% acima. 3 ficaram fora, com o motivo."
       },
       "entradas": [
         {
@@ -2048,7 +2245,7 @@
         "tipo": "galpao"
       },
       "administracaoLocal": false,
-      "mercado": "nenhum",
+      "mercado": "licitacoes-galpao",
       "incerteza": {
         "abaixo": 0.22,
         "acima": 0.6,
@@ -2244,10 +2441,12 @@
         "tipo": "vazia"
       },
       "administracaoLocal": false,
-      "mercado": "servico-pequeno",
+      "mercado": "licitacoes-muro",
       "incerteza": {
         "abaixo": 0.12,
         "acima": 0.15,
+        "medianaRazao": 1.008,
+        "emVoltaDe": "mediana das obras reais ÷ conta do motor (campo conferencia.mediana de dados/obras-reais-muro.json). A margem acima vale em volta dessa mediana; o motor traz para a conta dele: a obra mais barata ficou a mediana x (1 - abaixo) da conta e a mais cara a mediana x (1 + acima).",
         "explica": "Conferido em 10 licitações reais de muro (GO, RJ, MG, SE, MT, CE) levadas a 11/2026 pelo IBGE (dados/obras-reais-muro.json): em volta da mediana (1,01), a mais barata ficou 12% abaixo e a mais cara 15% acima. 3 ficaram fora, com o motivo. Alambrado só tem 1 obra real (1,36 vez a conta)."
       },
       "entradas": [
@@ -2650,7 +2849,7 @@
         "tipo": "vazia"
       },
       "administracaoLocal": false,
-      "mercado": "nenhum",
+      "mercado": "sem-medida-piscina",
       "incerteza": {
         "abaixo": 0.1,
         "acima": 0.62,
@@ -2815,10 +3014,12 @@
         "tipo": "vazia"
       },
       "administracaoLocal": false,
-      "mercado": "servico-pequeno",
+      "mercado": "licitacoes-calcada",
       "incerteza": {
         "abaixo": 0.19,
         "acima": 0.1,
+        "medianaRazao": 1.019,
+        "emVoltaDe": "mediana das obras reais ÷ conta do motor (campo conferencia.mediana de dados/obras-reais-calcada.json). A margem acima vale em volta dessa mediana; o motor traz para a conta dele: a obra mais barata ficou a mediana x (1 - abaixo) da conta e a mais cara a mediana x (1 + acima).",
         "explica": "Conferido em 10 licitações reais de calçada (AM, RS, RN, PR, MS, TO, BA, SP) levadas a 11/2026 pelo IBGE (dados/obras-reais-calcada.json): em volta da mediana (1,02), a mais barata ficou 19% abaixo e a mais cara 7% acima (margem de cima mínima de 10%). 1 ficou fora, com o motivo."
       },
       "entradas": [
@@ -2984,7 +3185,7 @@
         "tipo": "vazia"
       },
       "administracaoLocal": false,
-      "mercado": "servico-pequeno",
+      "mercado": "sem-medida-fossa",
       "incerteza": {
         "abaixo": 0.27,
         "acima": 0.19,
@@ -2997,7 +3198,8 @@
           "unidade": "pessoas",
           "obrigatoria": true,
           "min": 1,
-          "max": 30
+          "max": 30,
+          "inteiro": true
         },
         {
           "id": "distancia",
@@ -3124,7 +3326,8 @@
         "alvenaria": {
           "fator": 0.55,
           "n": 3,
-          "explica": "Em 3 licitações reais de fossa e sumidouro de alvenaria (PE, MG), o conjunto saiu a cerca de 0,5 da composição oficial de bloco de concreto, no mesmo preço do pré-moldado."
+          "explica": "Em 3 licitações reais de fossa e sumidouro de alvenaria (PE, MG), o conjunto saiu a cerca de 0,5 da composição oficial de bloco de concreto, no mesmo preço do pré-moldado. Poucas obras (menos de 5): confira com quem vai fazer.",
+          "poucasObras": true
         }
       }
     },
@@ -3201,7 +3404,8 @@
           "id": "como",
           "texto": "Como vai ficar o terreno?",
           "padrao": "meio",
-          "ajuda": "Cortar a parte alta e jogar na baixa é o mais barato: a terra não sai do lote.",
+          "obrigatoria": true,
+          "ajuda": "Cortar a parte alta e jogar na baixa é o mais barato: a terra não sai do lote. O volume depende de como o terreno cai (pergunta seguinte).",
           "opcoes": [
             {
               "id": "meio",
@@ -3251,6 +3455,40 @@
               "efeitos": []
             }
           ]
+        },
+        {
+          "id": "caimento",
+          "texto": "Como o terreno cai?",
+          "padrao": "degrau",
+          "so": {
+            "como": [
+              "meio"
+            ]
+          },
+          "ajuda": "Terreno que desce por igual de uma ponta à outra pede metade do corte e do aterro de um terreno com degrau no meio. Se não souber, deixe como está: a conta fica pelo caso mais caro.",
+          "opcoes": [
+            {
+              "id": "degrau",
+              "texto": "Tem um degrau: metade no alto e metade no baixo (ou não sei)",
+              "efeitos": []
+            },
+            {
+              "id": "rampa",
+              "texto": "Desce por igual, de uma ponta à outra",
+              "efeitos": [
+                {
+                  "tipo": "multiplicar",
+                  "cods": [
+                    "101114",
+                    "101119",
+                    "96385"
+                  ],
+                  "fator": 0.5
+                }
+              ]
+            }
+          ],
+          "nota": "Conta de geometria, sem número medido. Degrau (metade do lote no alto, metade no baixo): corte = aterro = área × desnível ÷ 4, o maior volume possível para o mesmo desnível. Rampa por igual: corta um triângulo de meia base e meia altura, área × desnível ÷ 8. O padrão é o degrau porque as licitações da conferência tiveram o desnível tirado do volume por essa conta (dados/obras-reais-terraplenagem.json, desnivelEquivalente)."
         },
         {
           "id": "terra",
@@ -3340,7 +3578,8 @@
               ],
               "incertezaExtra": {
                 "abaixo": 0,
-                "acima": 0.15
+                "acima": 0.15,
+                "explica": "regra de cautela, não medida"
               },
               "aviso": "Antes de cortar árvore, confirme na prefeitura ou no órgão ambiental: muitas vezes precisa de autorização, e algumas espécies são protegidas. Árvore de tronco grosso (mais de 20 cm) tem custo à parte."
             }
@@ -3377,7 +3616,8 @@
               ],
               "incertezaExtra": {
                 "abaixo": 0.05,
-                "acima": 0.4
+                "acima": 0.4,
+                "explica": "regra de cautela, não medida"
               },
               "revisarEngenheiro": true,
               "aviso": "Se aparecer rocha (pedra que nem a máquina raspa), precisa de rompedor ou fogo: chame um profissional para avaliar. Esse caso não está nesta conta."
@@ -3392,7 +3632,8 @@
           "revisarEngenheiro": true,
           "incerteza": {
             "abaixo": 0,
-            "acima": 0.2
+            "acima": 0.2,
+            "explica": "regra de cautela, não medida"
           },
           "texto": "Desnível acima de 1,5 m costuma pedir muro de arrimo ou talude (barranco inclinado) para a terra não descer. Isso não está nesta conta: peça a um engenheiro."
         }
@@ -3410,7 +3651,9 @@
           "aviso": "Lote pequeno: nas licitações, terraplenagem em lote até 3.000 m² saiu 1,78 vez a conta da tabela (a máquina rende menos). Lote de casa costuma ser ainda menor: peça o preço fechado com a máquina posta no lote.",
           "exceto": [
             "R:terra-mobilizacao"
-          ]
+          ],
+          "avisoTransicao": "Lote pouco maior que 3.000 m²: nas licitações, lote até 3.000 m² saiu 1,78 vez a conta da tabela (a máquina rende menos). Acima disso o ajuste vai diminuindo aos poucos, para o lote maior não sair mais barato que o de 3.000 m². Peça o preço fechado com a máquina posta no lote.",
+          "transicao": "Acima do limite o fator é fator x limite ÷ área, nunca menor que 1: o valor fica igual ao do lote do limite até a conta sem ajuste alcançar esse valor. Regra de cautela para não haver degrau; não foi medida (não há licitação entre 3.000 m² e a primeira sem ajuste)."
         }
       ]
     },
@@ -3465,7 +3708,14 @@
           "padrao": 1,
           "min": 1,
           "max": 4,
-          "nome": "número de andares"
+          "nome": "número de andares",
+          "so": {
+            "onde": [
+              "externa",
+              "ambas"
+            ]
+          },
+          "inteiro": true
         },
         {
           "id": "grade",
@@ -3495,6 +3745,7 @@
           "id": "onde",
           "texto": "O que vai pintar?",
           "padrao": "interna",
+          "obrigatoria": true,
           "opcoes": [
             {
               "id": "interna",
@@ -3786,7 +4037,8 @@
               "efeitos": [],
               "incertezaExtra": {
                 "abaixo": 0,
-                "acima": 0.25
+                "acima": 0.25,
+                "explica": "regra de cautela, não medida"
               },
               "aviso": "Tinta solta precisa ser raspada e o mofo lavado com água sanitária antes. A tabela oficial não tem raspagem: o preço pode subir até um quarto."
             }
@@ -3799,7 +4051,8 @@
           "maiorQue": 1,
           "incerteza": {
             "abaixo": 0,
-            "acima": 0.15
+            "acima": 0.15,
+            "explica": "regra de cautela, não medida"
           },
           "texto": "Pintura de fora em sobrado precisa de andaime ou balancim: não está nesta conta. Trabalho em altura pede cinto e ponto de ancoragem."
         }
@@ -4055,7 +4308,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "foraDaLista": "Só fazemos a conta para caixa de 5 mil a 50 mil litros. Acima de 50 mil litros: procure um engenheiro."
         },
         {
           "id": "tipo",
@@ -4110,10 +4364,11 @@
               ],
               "revisarEngenheiro": true,
               "incertezaExtra": {
-                "abaixo": 0.2,
-                "acima": 0.3
+                "abaixo": 0.05,
+                "acima": 0.34,
+                "explica": "Conta sobre as 2 obras da base (dados/precos-reais.json, caixa-base-fixo.casos). Para baixo: diferença do custo por litro entre as duas (1 − menor ÷ maior) vezes a maior parte que a base ocupa no preço. Para cima: o caso da caixa de 5 mil litros pagar a base da de 20 mil litros, a menor obra medida ((base de 20 mil − base esticada de 5 mil) ÷ preço da caixa de 5 mil com base). Arredondado para cima."
               },
-              "aviso": "Base de caixa d'água alta precisa de projeto de fundação e de para-raios: chame um engenheiro. A conta da base vem de só 2 obras com planilha."
+              "aviso": "Base de caixa d'água alta precisa de projeto de fundação e de para-raios: chame um engenheiro. A conta da base vem de só 2 obras com planilha (20 mil e 50 mil litros); para caixa menor que 20 mil litros ela é esticada para baixo, sem obra medida."
             },
             {
               "id": "nao",
@@ -4177,6 +4432,7 @@
           "id": "tipo",
           "texto": "O que você quer?",
           "padrao": "fotovoltaica",
+          "obrigatoria": true,
           "opcoes": [
             {
               "id": "fotovoltaica",
@@ -4205,7 +4461,8 @@
               "efeitos": [],
               "incertezaExtra": {
                 "abaixo": 0.1,
-                "acima": 0.6
+                "acima": 0.6,
+                "explica": "regra de cautela, não medida"
               },
               "aviso": "O aquecedor usa a tabela oficial mais a tubulação de água quente de uma licitação real (Curitiba); compras com instalação difícil chegaram ao dobro."
             }
@@ -4373,66 +4630,1021 @@
         }
       ],
       "avisos": [
-        "A conta usa 120 kWh por mês para cada kWp de placa (os editais vão de 110 a 135); no Norte e Nordeste rende mais, no Sul menos.",
+        {
+          "texto": "A conta usa 120 kWh por mês para cada kWp de placa (os editais vão de 110 a 135); no Norte e Nordeste rende mais, no Sul menos.",
+          "so": {
+            "tipo": [
+              "fotovoltaica"
+            ]
+          }
+        },
         "Se a distribuidora pedir troca do padrão de entrada, isso fica à parte."
       ]
     }
   ],
   "mercados": {
-    "licitacoes-casas": {
-      "fonte": "obras-reais-casas.json",
-      "texto": "Em licitações reais de casas, o preço fechado ficou entre {min}% e {max}% da referência oficial (mediana {med}%, {n} licitações)."
+    "explica": "Faixa de mercado de cada opção. \"fatores\" multiplica a referência; cada entrada diz o arquivo (fonte), a regra e os casos usados, um por licitação, com o link do PNCP. Abaixo de 5 licitações com preço fechado a opção não ganha \"fatores\": o número mostrado sai direto dos casos gravados (menor, mediana e maior), vem marcado como poucas licitações e o texto (textoPoucas) diz quantas há. Sem nenhum caso, só o texto.",
+    "licitacoes-ampliacao": {
+      "fonte": "dados/obras-reais-ampliacao.json",
+      "regra": "obras da lista \"obras\" com valor estimado e valor homologado no PNCP e com razão contra a conta do motor (ou seja: lidas e do tipo certo); razão = homologado ÷ estimado pela prefeitura",
+      "texto": "Nas licitações de ampliação (quase todas de prédio público), o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações). Serviço pequeno em casa costuma sair acima: tem visita, deslocamento e compra pequena de material.",
+      "fatores": {
+        "min": 0.693,
+        "mediana": 0.795,
+        "max": 0.978,
+        "n": 7
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/08923971000115/2026/125",
+          "municipio": "Cajazeiras",
+          "uf": "PB",
+          "estimado": 129816.39,
+          "homologado": 118426.84,
+          "razao": 0.912
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/18493239000106/2026/34",
+          "municipio": "Itanhomi",
+          "uf": "MG",
+          "estimado": 461244.61,
+          "homologado": 430500.0,
+          "razao": 0.933
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/06554109000157/2026/11",
+          "municipio": "Jerumenha",
+          "uf": "PI",
+          "estimado": 74901.44,
+          "homologado": 56174.08,
+          "razao": 0.75
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/08357675000102/2026/24",
+          "municipio": "Rafael Fernandes",
+          "uf": "RN",
+          "estimado": 41006.34,
+          "homologado": 32594.4,
+          "razao": 0.795
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/01345537000156/2026/571",
+          "municipio": "Aloândia",
+          "uf": "GO",
+          "estimado": 214882.37,
+          "homologado": 148990.0,
+          "razao": 0.693
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/23800",
+          "municipio": "Rio de Janeiro",
+          "uf": "RJ",
+          "estimado": 130402.99,
+          "homologado": 97815.28,
+          "razao": 0.75
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/01613316000111/2026/62",
+          "municipio": "Mato Grosso",
+          "uf": "PB",
+          "estimado": 61444.19,
+          "homologado": 60072.34,
+          "razao": 0.978
+        }
+      ]
     },
-    "servico-pequeno": {
-      "texto": "Serviço pequeno costuma sair acima da tabela: tem visita, deslocamento e compra pequena de material."
+    "licitacoes-reforma": {
+      "fonte": "dados/obras-reais-reforma.json",
+      "regra": "obras da lista \"obras\" com valor estimado e valor homologado no PNCP e com razão contra a conta do motor (ou seja: lidas e do tipo certo); razão = homologado ÷ estimado pela prefeitura",
+      "texto": "Nas licitações de reforma (quase todas de prédio público), o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações). Serviço pequeno em casa costuma sair acima: tem visita, deslocamento e compra pequena de material.",
+      "fatores": {
+        "min": 0.502,
+        "mediana": 0.894,
+        "max": 1.0,
+        "n": 22
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/87612800000141/2026/498",
+          "municipio": "Três de Maio",
+          "uf": "RS",
+          "estimado": 112789.38,
+          "homologado": 100150.0,
+          "razao": 0.888
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/87613097000196/2026/112",
+          "municipio": "São Martinho",
+          "uf": "RS",
+          "estimado": 56815.78,
+          "homologado": 42400.0,
+          "razao": 0.746
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/88120662000146/2026/194",
+          "municipio": "Itaqui",
+          "uf": "RS",
+          "estimado": 80378.9,
+          "homologado": 79900.0,
+          "razao": 0.994
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/92956077000158/2026/9",
+          "municipio": "Porto Alegre",
+          "uf": "RS",
+          "estimado": 72334.6,
+          "homologado": 68097.43,
+          "razao": 0.941
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/01168145000169/2026/13",
+          "municipio": "Piranhas",
+          "uf": "GO",
+          "estimado": 102362.08,
+          "homologado": 87890.0,
+          "razao": 0.859
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/44935278000126/2026/179",
+          "municipio": "Rancharia",
+          "uf": "SP",
+          "estimado": 122765.29,
+          "homologado": 122765.29,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/08362287000101/2025/164",
+          "municipio": "Espírito Santo",
+          "uf": "RN",
+          "estimado": 39407.02,
+          "homologado": 28767.08,
+          "razao": 0.73
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/46634606000180/2026/326",
+          "municipio": "Laranjal Paulista",
+          "uf": "SP",
+          "estimado": 58817.71,
+          "homologado": 57000.0,
+          "razao": 0.969
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/88243688000181/2025/193",
+          "municipio": "Porto Alegre",
+          "uf": "RS",
+          "estimado": 276523.16,
+          "homologado": 257161.74,
+          "razao": 0.93
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/46137469000178/2026/23",
+          "municipio": "Cabrália Paulista",
+          "uf": "SP",
+          "estimado": 233360.93,
+          "homologado": 184991.46,
+          "razao": 0.793
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/07954480000179/2026/18148",
+          "municipio": "Jaguaretama",
+          "uf": "CE",
+          "estimado": 130157.05,
+          "homologado": 97617.78,
+          "razao": 0.75
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/17702499000262/2025/98",
+          "municipio": "Cataguases",
+          "uf": "MG",
+          "estimado": 182921.92,
+          "homologado": 137192.0,
+          "razao": 0.75
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/44531788000138/2026/110",
+          "municipio": "Lins",
+          "uf": "SP",
+          "estimado": 84037.37,
+          "homologado": 75633.82,
+          "razao": 0.9
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/24850109000186/2026/47",
+          "municipio": "Itaguari",
+          "uf": "GO",
+          "estimado": 172694.85,
+          "homologado": 172600.0,
+          "razao": 0.999
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/88488366000100/2026/171",
+          "municipio": "Santa Maria",
+          "uf": "RS",
+          "estimado": 14518.6,
+          "homologado": 13252.57,
+          "razao": 0.913
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/00394502000144/2026/6434",
+          "municipio": "Rio de Janeiro",
+          "uf": "RJ",
+          "estimado": 37500.21,
+          "homologado": 33750.19,
+          "razao": 0.9
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/16695025000197/2026/477",
+          "municipio": "Belo Horizonte",
+          "uf": "MG",
+          "estimado": 223342.07,
+          "homologado": 177534.61,
+          "razao": 0.795
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/48031918000124/2026/3393",
+          "municipio": "Sorocaba",
+          "uf": "SP",
+          "estimado": 132485.1,
+          "homologado": 66498.0,
+          "razao": 0.502
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/00394494000136/2026/1473",
+          "municipio": "Boa Vista",
+          "uf": "RR",
+          "estimado": 510153.82,
+          "homologado": 385931.36,
+          "razao": 0.756
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/04197166000109/2026/66",
+          "municipio": "Manicoré",
+          "uf": "AM",
+          "estimado": 381196.85,
+          "homologado": 336265.4,
+          "razao": 0.882
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/10687065000100/2026/20",
+          "municipio": "Tabira",
+          "uf": "PE",
+          "estimado": 134412.29,
+          "homologado": 134412.29,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/87876801000101/2026/170",
+          "municipio": "Torres",
+          "uf": "RS",
+          "estimado": 186815.48,
+          "homologado": 180000.0,
+          "razao": 0.964
+        }
+      ]
     },
-    "nenhum": {
-      "texto": ""
+    "licitacoes-muro": {
+      "fonte": "dados/obras-reais-muro.json",
+      "regra": "obras da lista \"obras\" com valor estimado e valor homologado no PNCP e com razão contra a conta do motor (ou seja: lidas e do tipo certo); razão = homologado ÷ estimado pela prefeitura",
+      "texto": "Nas licitações de muro, o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações). Serviço pequeno em casa costuma sair acima: tem visita, deslocamento e compra pequena de material.",
+      "fatores": {
+        "min": 0.787,
+        "mediana": 0.982,
+        "max": 1.0,
+        "n": 6
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/01618408000194/2026/10",
+          "municipio": "Porto Real",
+          "uf": "RJ",
+          "estimado": 488539.35,
+          "homologado": 483400.0,
+          "razao": 0.989
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/10727655000110/2026/231",
+          "municipio": "Montes Claros",
+          "uf": "MG",
+          "estimado": 352233.86,
+          "homologado": 343181.45,
+          "razao": 0.974
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/13128897000185/2026/24",
+          "municipio": "Riachuelo",
+          "uf": "SE",
+          "estimado": 294071.46,
+          "homologado": 231500.0,
+          "razao": 0.787
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/18242792000176/2026/164",
+          "municipio": "Poço Fundo",
+          "uf": "MG",
+          "estimado": 96926.5,
+          "homologado": 96907.92,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/18242792000176/2026/186",
+          "municipio": "Poço Fundo",
+          "uf": "MG",
+          "estimado": 56566.96,
+          "homologado": 56302.25,
+          "razao": 0.995
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/15024029000180/2026/116",
+          "municipio": "São José dos Quatro Marcos",
+          "uf": "MT",
+          "estimado": 431302.91,
+          "homologado": 362000.0,
+          "razao": 0.839
+        }
+      ]
+    },
+    "licitacoes-calcada": {
+      "fonte": "dados/obras-reais-calcada.json",
+      "regra": "obras da lista \"obras\" com valor estimado e valor homologado no PNCP e com razão contra a conta do motor (ou seja: lidas e do tipo certo); razão = homologado ÷ estimado pela prefeitura",
+      "texto": "Nas licitações de calçada, o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações). Serviço pequeno em casa costuma sair acima: tem visita, deslocamento e compra pequena de material.",
+      "fatores": {
+        "min": 0.767,
+        "mediana": 0.812,
+        "max": 1.0,
+        "n": 6
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/04263331000175/2026/18",
+          "municipio": "Codajás",
+          "uf": "AM",
+          "estimado": 105340.79,
+          "homologado": 105000.0,
+          "razao": 0.997
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/87612941000164/2026/141",
+          "municipio": "Iraí",
+          "uf": "RS",
+          "estimado": 680552.56,
+          "homologado": 521950.0,
+          "razao": 0.767
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/24651200000172/2026/39",
+          "municipio": "Chapadão do Sul",
+          "uf": "MS",
+          "estimado": 247056.44,
+          "homologado": 202501.75,
+          "razao": 0.82
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/94704004000102/2026/83",
+          "municipio": "Barra Funda",
+          "uf": "RS",
+          "estimado": 27319.49,
+          "homologado": 27319.49,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/22541874000199/2026/84",
+          "municipio": "Monsenhor Paulo",
+          "uf": "MG",
+          "estimado": 392418.9,
+          "homologado": 310010.93,
+          "razao": 0.79
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/46634481000198/2025/411",
+          "municipio": "Porto Feliz",
+          "uf": "SP",
+          "estimado": 519474.39,
+          "homologado": 418349.0,
+          "razao": 0.805
+        }
+      ]
+    },
+    "licitacoes-galpao": {
+      "fonte": "dados/obras-reais-galpao.json",
+      "regra": "obras da lista \"obras\" sem motivo em \"fora\", com valor estimado e valor homologado no PNCP; razão = homologado ÷ estimado pela prefeitura",
+      "texto": "Nas licitações de galpão, o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações).",
+      "fatores": {
+        "min": 0.727,
+        "mediana": 0.799,
+        "max": 0.85,
+        "n": 9
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/01738772000198/2025/25",
+          "municipio": "Cavalcante",
+          "uf": "GO",
+          "estimado": 198451.67,
+          "homologado": 150000.0,
+          "razao": 0.756
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/24859316000100/2025/259",
+          "municipio": "Aparecida do Rio Doce",
+          "uf": "GO",
+          "estimado": 299962.12,
+          "homologado": 237038.0,
+          "razao": 0.79
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/37388295000125/2025/14",
+          "municipio": "Professor Jamil",
+          "uf": "GO",
+          "estimado": 240192.31,
+          "homologado": 191999.95,
+          "razao": 0.799
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/25223983000156/2025/21",
+          "municipio": "Montezuma",
+          "uf": "MG",
+          "estimado": 125195.8,
+          "homologado": 97652.72,
+          "razao": 0.78
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/93856862000100/2025/48",
+          "municipio": "Itapuca",
+          "uf": "RS",
+          "estimado": 568976.28,
+          "homologado": 460000.0,
+          "razao": 0.808
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/87613477000120/2024/382",
+          "municipio": "Erechim",
+          "uf": "RS",
+          "estimado": 293923.35,
+          "homologado": 245363.39,
+          "razao": 0.835
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/08838143000189/2025/33",
+          "municipio": "Porto Alegre",
+          "uf": "RS",
+          "estimado": 379211.14,
+          "homologado": 322329.47,
+          "razao": 0.85
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/25838855000117/2026/16",
+          "municipio": "Unaí",
+          "uf": "MG",
+          "estimado": 576921.54,
+          "homologado": 489673.47,
+          "razao": 0.849
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/50122571000177/2025/526",
+          "municipio": "Itatiba",
+          "uf": "SP",
+          "estimado": 237150.39,
+          "homologado": 172500.0,
+          "razao": 0.727
+        }
+      ]
+    },
+    "sem-medida-telhado": {
+      "fonte": "dados/obras-reais-telhado.json",
+      "regra": "obras da lista \"obras\" com valor estimado e valor homologado no PNCP e com razão contra a conta do motor (ou seja: lidas e do tipo certo); razão = homologado ÷ estimado pela prefeitura",
+      "minimoParaMedir": 5,
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/01621714000180/2026/57",
+          "municipio": "Muitos Capões",
+          "uf": "RS",
+          "estimado": 369763.29,
+          "homologado": 369763.29,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/08742264000122/2025/156",
+          "municipio": "Queimadas",
+          "uf": "PB",
+          "estimado": 432426.55,
+          "homologado": 337292.71,
+          "razao": 0.78
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/75743377000130/2025/293",
+          "municipio": "Astorga",
+          "uf": "PR",
+          "estimado": 124885.81,
+          "homologado": 102500.0,
+          "razao": 0.821
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/18278069000147/2026/95",
+          "municipio": "Vazante",
+          "uf": "MG",
+          "estimado": 307574.07,
+          "homologado": 289119.59,
+          "razao": 0.94
+        }
+      ],
+      "texto": "Ainda sem faixa de mercado medida para telhado: só 4 licitações com o preço fechado conhecido (o mínimo para medir é 5). Serviço pequeno em casa costuma sair acima: tem visita, deslocamento e compra pequena de material.",
+      "textoPoucas": "Só {n} licitações de telhado com o preço fechado conhecido: ficaram entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%). É pouco para medir (o mínimo é 5): use só como ideia. Serviço pequeno em casa costuma sair acima: tem visita, deslocamento e compra pequena de material."
+    },
+    "sem-medida-fossa": {
+      "fonte": "dados/obras-reais-fossa.json",
+      "regra": "obras da lista \"obras\" com valor estimado e valor homologado no PNCP e com razão contra a conta do motor (ou seja: lidas e do tipo certo); razão = homologado ÷ estimado pela prefeitura",
+      "minimoParaMedir": 5,
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/10293074000117/2026/28",
+          "municipio": "Bom Jardim",
+          "uf": "PE",
+          "estimado": 703570.02,
+          "homologado": 703570.0,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/06553911000122/2025/26",
+          "municipio": "Domingos Mourão",
+          "uf": "PI",
+          "estimado": 1500000.0,
+          "homologado": 1390444.95,
+          "razao": 0.927
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/22680672000128/2024/15",
+          "municipio": "Coração de Jesus",
+          "uf": "MG",
+          "estimado": 219815.58,
+          "homologado": 213000.0,
+          "razao": 0.969
+        }
+      ],
+      "texto": "Ainda sem faixa de mercado medida para fossa: só 3 licitações com o preço fechado conhecido (o mínimo para medir é 5). Serviço pequeno em casa costuma sair acima: tem visita, deslocamento e compra pequena de material.",
+      "textoPoucas": "Só {n} licitações de fossa com o preço fechado conhecido: ficaram entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%). É pouco para medir (o mínimo é 5): use só como ideia. Serviço pequeno em casa costuma sair acima: tem visita, deslocamento e compra pequena de material."
+    },
+    "sem-medida-piscina": {
+      "fonte": "dados/obras-reais-piscina.json",
+      "regra": "obras da lista \"obras\" com valor estimado e valor homologado no PNCP e com razão contra a conta do motor (ou seja: lidas e do tipo certo); razão = homologado ÷ estimado pela prefeitura",
+      "minimoParaMedir": 5,
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/14801752000166/2026/83",
+          "municipio": "Goiandira",
+          "uf": "GO",
+          "estimado": 130216.07,
+          "homologado": 127303.46,
+          "razao": 0.978
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/04629283000196/2025/39",
+          "municipio": "Boa Vista do Ramos",
+          "uf": "AM",
+          "estimado": 315039.57,
+          "homologado": 300000.0,
+          "razao": 0.952
+        }
+      ],
+      "texto": "Ainda sem faixa de mercado medida para piscina: só 2 licitações com o preço fechado conhecido (o mínimo para medir é 5).",
+      "textoPoucas": "Só {n} licitações de piscina com o preço fechado conhecido: ficaram entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%). É pouco para medir (o mínimo é 5): use só como ideia."
+    },
+    "licitacoes-terraplenagem": {
+      "fonte": "dados/obras-reais-terraplenagem.json",
+      "regra": "todas as obras da lista \"obras\" com valor estimado e valor homologado no PNCP; razão = homologado ÷ estimado pela prefeitura",
+      "texto": "Nas licitações de terraplenagem, o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações).",
+      "fatores": {
+        "min": 0.602,
+        "mediana": 0.75,
+        "max": 0.98,
+        "n": 10
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/07551179000114/2025/73",
+          "municipio": "Quiterianópolis",
+          "uf": "CE",
+          "estimado": 438914.8,
+          "homologado": 395823.54,
+          "razao": 0.902
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/07551179000114/2025/50",
+          "municipio": "Quiterianópolis",
+          "uf": "CE",
+          "estimado": 532318.18,
+          "homologado": 399224.04,
+          "razao": 0.75
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/07655277000100/2025/137",
+          "municipio": "Milagres",
+          "uf": "CE",
+          "estimado": 122878.75,
+          "homologado": 92159.06,
+          "razao": 0.75
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/23555279000175/2025/226",
+          "municipio": "Chorozinho",
+          "uf": "CE",
+          "estimado": 116740.51,
+          "homologado": 114356.75,
+          "razao": 0.98
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/87488938000180/2026/87",
+          "municipio": "Dona Francisca",
+          "uf": "RS",
+          "estimado": 289999.0,
+          "homologado": 174500.0,
+          "razao": 0.602
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/07728421000182/2025/97",
+          "municipio": "Senador Pompeu",
+          "uf": "CE",
+          "estimado": 212083.67,
+          "homologado": 205655.18,
+          "razao": 0.97
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/17220203000196/2026/61",
+          "municipio": "Belo Horizonte",
+          "uf": "MG",
+          "estimado": 618870.58,
+          "homologado": 597676.4,
+          "razao": 0.966
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/13796073000183/2024/30",
+          "municipio": "Aratuípe",
+          "uf": "BA",
+          "estimado": 415670.52,
+          "homologado": 311752.89,
+          "razao": 0.75
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/13827027000102/2024/38",
+          "municipio": "São Felipe",
+          "uf": "BA",
+          "estimado": 1536334.86,
+          "homologado": 936999.96,
+          "razao": 0.61
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/29355454000167/2024/23",
+          "municipio": "Paudalho",
+          "uf": "PE",
+          "estimado": 290608.61,
+          "homologado": 193780.76,
+          "razao": 0.667
+        }
+      ]
+    },
+    "licitacoes-pintura": {
+      "fonte": "dados/obras-reais-pintura.json",
+      "regra": "todas as obras da lista \"obras\" com valor estimado e valor homologado no PNCP; razão = homologado ÷ estimado pela prefeitura",
+      "texto": "Nas licitações de pintura, o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações). São poucos casos (menos de 5): use só como ideia.",
+      "fatores": {
+        "min": 0.75,
+        "mediana": 0.75,
+        "max": 0.898,
+        "n": 3
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/49123521000125/2026/43",
+          "municipio": "Carmo do Rio Verde",
+          "uf": "GO",
+          "estimado": 204902.33,
+          "homologado": 153676.75,
+          "razao": 0.75
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/88084942000146/2025/519",
+          "municipio": "Pinheiro Machado",
+          "uf": "RS",
+          "estimado": 227050.21,
+          "homologado": 170287.61,
+          "razao": 0.75
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/10725387000105/2025/23",
+          "municipio": "Sanharó",
+          "uf": "PE",
+          "estimado": 31185.55,
+          "homologado": 28000.03,
+          "razao": 0.898
+        }
+      ]
     },
     "licitacoes-poco": {
-      "texto": "Nas licitações, o preço fechado ficou entre {min}% e {max}% do estimado (mediana {med}%, {n} casos).",
+      "fonte": "dados/obras-reais-poco.json",
+      "regra": "todas as obras da lista \"obras\" com valor estimado e valor homologado no PNCP; razão = homologado ÷ estimado pela prefeitura",
+      "texto": "Nas licitações de poço, o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações). São poucos casos (menos de 5): use só como ideia.",
       "fatores": {
         "min": 0.541,
         "mediana": 0.685,
         "max": 0.951,
         "n": 4
-      }
-    },
-    "licitacoes-reservatorio": {
-      "texto": "Nas licitações, o preço fechado ficou entre {min}% e {max}% do estimado (mediana {med}%, {n} casos).",
-      "fatores": {
-        "min": 0.648,
-        "mediana": 0.984,
-        "max": 1.0,
-        "n": 20
-      }
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/18307512000160/2026/95",
+          "municipio": "Virginópolis",
+          "uf": "MG",
+          "estimado": 68825.93,
+          "homologado": 53500.0,
+          "razao": 0.777
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/82939232000174/2026/365",
+          "municipio": "Campos Novos",
+          "uf": "SC",
+          "estimado": 72763.82,
+          "homologado": 39388.75,
+          "razao": 0.541
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/03507498000171/2026/122",
+          "municipio": "Aripuanã",
+          "uf": "MT",
+          "estimado": 49861.41,
+          "homologado": 47411.41,
+          "razao": 0.951
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/52561214000130/2026/220",
+          "municipio": "Mogi das Cruzes",
+          "uf": "SP",
+          "estimado": 129693.73,
+          "homologado": 76999.99,
+          "razao": 0.594
+        }
+      ]
     },
     "licitacoes-solar": {
-      "texto": "Nas licitações, o preço fechado ficou entre {min}% e {max}% do estimado (mediana {med}%, {n} casos).",
+      "fonte": "dados/obras-reais-solar.json",
+      "regra": "todas as obras da lista \"obras\" com valor estimado e valor homologado no PNCP; razão = homologado ÷ estimado pela prefeitura",
+      "texto": "Nas licitações de energia solar, o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações).",
       "fatores": {
         "min": 0.854,
         "mediana": 0.936,
         "max": 1.0,
         "n": 8
-      }
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/08017662000186/2026/4",
+          "municipio": "Soledade",
+          "uf": "RS",
+          "estimado": 34089.0,
+          "homologado": 34089.0,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/01447812000142/2026/22",
+          "municipio": "Peixe",
+          "uf": "TO",
+          "estimado": 91324.0,
+          "homologado": 78811.37,
+          "razao": 0.863
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/01975051000100/2026/6",
+          "municipio": "Dom Aquino",
+          "uf": "MT",
+          "estimado": 74399.69,
+          "homologado": 69900.0,
+          "razao": 0.94
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/08349037000131/2026/43",
+          "municipio": "Rafael Godeiro",
+          "uf": "RN",
+          "estimado": 130700.0,
+          "homologado": 124100.0,
+          "razao": 0.95
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/48031918000124/2026/2090",
+          "municipio": "Sorocaba",
+          "uf": "SP",
+          "estimado": 138252.24,
+          "homologado": 118126.0,
+          "razao": 0.854
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/00394502000144/2026/10773",
+          "municipio": "Olinda",
+          "uf": "PE",
+          "estimado": 254923.07,
+          "homologado": 224332.3,
+          "razao": 0.88
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/38520680000147/2026/21",
+          "municipio": "Capitólio",
+          "uf": "MG",
+          "estimado": 64159.74,
+          "homologado": 59800.0,
+          "razao": 0.932
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/06748321000155/2026/21",
+          "municipio": "Acopiara",
+          "uf": "CE",
+          "estimado": 118541.61,
+          "homologado": 117870.0,
+          "razao": 0.994
+        }
+      ]
     },
-    "licitacoes-terraplenagem": {
-      "texto": "Nas licitações, o preço fechado ficou entre {min}% e {max}% do estimado (mediana {med}%, {n} casos).",
+    "licitacoes-reservatorio": {
+      "fonte": "dados/obras-reais-reservatorio.json",
+      "regra": "uma razão por licitação: mediana de (preço fechado ÷ preço estimado) das unidades de reservatório com os dois valores, nas listas \"obras\" e \"foraDaConta\" (as 2 de \"foraDaConta\" ficaram fora da conta só porque o preço inclui a base)",
+      "texto": "Nas licitações de caixa d'água metálica, o preço fechado ficou entre {min}% e {max}% do valor estimado pela prefeitura (mediana {med}%, {n} licitações).",
       "fatores": {
-        "min": 0.545,
-        "mediana": 0.75,
-        "max": 0.98,
-        "n": 12
-      }
+        "min": 0.648,
+        "mediana": 0.957,
+        "max": 1.0,
+        "n": 14
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/05196530000170/2026/45",
+          "municipio": "Tomé-Açu",
+          "uf": "PA",
+          "unidades": 5,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/03155926000144/2026/126",
+          "municipio": "Dourados",
+          "uf": "MS",
+          "unidades": 2,
+          "razao": 0.754
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/45965982000194/2026/231",
+          "municipio": "Paraúna",
+          "uf": "GO",
+          "unidades": 1,
+          "razao": 0.89
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/64614449000122/2026/4233",
+          "municipio": "Tarumã",
+          "uf": "SP",
+          "unidades": 1,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/00394452000103/2026/24182",
+          "municipio": "Porto Velho",
+          "uf": "RO",
+          "unidades": 2,
+          "razao": 0.962
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/76950021000130/2026/108",
+          "municipio": "Fênix",
+          "uf": "PR",
+          "unidades": 1,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/24850216000104/2026/717",
+          "municipio": "Matrinchã",
+          "uf": "GO",
+          "unidades": 1,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/18291385000159/2026/194",
+          "municipio": "Nova Serrana",
+          "uf": "MG",
+          "unidades": 1,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/01740505000155/2026/164",
+          "municipio": "Damianópolis",
+          "uf": "GO",
+          "unidades": 1,
+          "razao": 0.92
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/06190522000180/2026/159",
+          "municipio": "Rio Verde",
+          "uf": "GO",
+          "unidades": 1,
+          "razao": 0.753
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/15251461000104/2026/11",
+          "municipio": "Três Barras",
+          "uf": "SC",
+          "unidades": 1,
+          "razao": 1.0
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/49576614000105/2026/50",
+          "municipio": "Penápolis",
+          "uf": "SP",
+          "unidades": 1,
+          "razao": 0.648
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/45279635000108/2026/645",
+          "municipio": "Atibaia",
+          "uf": "SP",
+          "unidades": 1,
+          "razao": 0.952
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/95589255000148/2026/116",
+          "municipio": "Boa Esperança do Iguaçu",
+          "uf": "PR",
+          "unidades": 1,
+          "razao": 0.841
+        }
+      ]
     },
-    "licitacoes-pintura": {
-      "texto": "Nas licitações, o preço fechado ficou entre {min}% e {max}% do estimado (mediana {med}%, {n} casos).",
+    "licitacoes-casas": {
+      "fonte": "dados/obras-reais-casas.json",
+      "regra": "preço fechado ÷ conta deste motor, obra por obra = (homologado ÷ estimado pela prefeitura, em mercado.obras) × (estimado levado a 11/2026 ÷ conta do motor, em conferencia.obras). Só obras que estão nas duas listas e dentro da conferência.",
+      "texto": "Em licitações reais de casas, o preço fechado com a construtora ficou entre {min}% e {max}% desta referência oficial (mediana {med}%, {n} licitações): a prefeitura já orça um pouco abaixo dela e a construtora ainda dá desconto.",
       "fatores": {
-        "min": 0.645,
-        "mediana": 0.75,
-        "max": 0.898,
-        "n": 4
-      }
+        "min": 0.667,
+        "mediana": 0.821,
+        "max": 0.92,
+        "n": 7
+      },
+      "casos": [
+        {
+          "pncp": "https://pncp.gov.br/app/editais/07673114000141/2026/18",
+          "municipio": "Varjota",
+          "uf": "CE",
+          "homologadoSobreEstimado": 0.98,
+          "estimadoSobreMotor": 0.838,
+          "razao": 0.821
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/18431155000148/2026/55",
+          "municipio": "Monte Alegre de Minas",
+          "uf": "MG",
+          "homologadoSobreEstimado": 0.97,
+          "estimadoSobreMotor": 0.939,
+          "razao": 0.911
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/46476131000140/2025/699",
+          "municipio": "Presidente Venceslau",
+          "uf": "SP",
+          "homologadoSobreEstimado": 0.898,
+          "estimadoSobreMotor": 0.904,
+          "razao": 0.812
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/87613170000120/2026/58",
+          "municipio": "Braga",
+          "uf": "RS",
+          "homologadoSobreEstimado": 0.914,
+          "estimadoSobreMotor": 0.911,
+          "razao": 0.833
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/92454826000149/2026/14",
+          "municipio": "Pouso Novo",
+          "uf": "RS",
+          "homologadoSobreEstimado": 0.773,
+          "estimadoSobreMotor": 0.962,
+          "razao": 0.744
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/94577632000166/2026/102",
+          "municipio": "Sinimbu",
+          "uf": "RS",
+          "homologadoSobreEstimado": 0.86,
+          "estimadoSobreMotor": 1.07,
+          "razao": 0.92
+        },
+        {
+          "pncp": "https://pncp.gov.br/app/editais/07673114000141/2026/6",
+          "municipio": "Varjota",
+          "uf": "CE",
+          "homologadoSobreEstimado": 0.76,
+          "estimadoSobreMotor": 0.877,
+          "razao": 0.667
+        }
+      ]
+    },
+    "servico-pequeno": {
+      "texto": "Ainda sem faixa de mercado medida para serviço avulso: não há licitação de um serviço só. Serviço pequeno costuma sair acima da tabela: tem visita, deslocamento e compra pequena de material."
+    },
+    "nenhum": {
+      "texto": "Ainda sem faixa de mercado medida."
     }
   }
 }

@@ -29,6 +29,7 @@
  ],
  "obras": [
   {
+   "id": "01614602000100-1-000055_2026",
    "municipio": "Berizal",
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/01614602000100/2026/55",
@@ -105,6 +106,7 @@
    "razaoDepoisDoAjuste": 1.524
   },
   {
+   "id": "27167436000126-1-000089_2026",
    "municipio": "Boa Esperança",
    "uf": "ES",
    "pncp": "https://pncp.gov.br/app/editais/27167436000126/2026/89",
@@ -132,6 +134,7 @@
    "razaoDepoisDoAjuste": 0.685
   },
   {
+   "id": "88379763000136-1-000142_2026",
    "municipio": "Igrejinha",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/88379763000136/2026/142",
@@ -158,6 +161,7 @@
    "razaoDepoisDoAjuste": 0.707
   },
   {
+   "id": "91338558000137-1-000109_2026",
    "municipio": "Glorinha",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/91338558000137/2026/109",
@@ -202,6 +206,7 @@
    "razaoDepoisDoAjuste": 0.857
   },
   {
+   "id": "46634259000195-1-000231_2026",
    "municipio": "Capão Bonito",
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/46634259000195/2026/231",
@@ -229,6 +234,7 @@
    "razaoDepoisDoAjuste": 1.191
   },
   {
+   "id": "08017662000186-1-000004_2026",
    "municipio": "Soledade",
    "uf": "RS",
    "pncp": "https://pncp.gov.br/app/editais/08017662000186/2026/4",
@@ -255,6 +261,7 @@
    "razaoDepoisDoAjuste": 0.64
   },
   {
+   "id": "01447812000142-1-000022_2026",
    "municipio": "Peixe",
    "uf": "TO",
    "pncp": "https://pncp.gov.br/app/editais/01447812000142/2026/22",
@@ -283,6 +290,7 @@
    "razaoDepoisDoAjuste": 1.068
   },
   {
+   "id": "01975051000100-1-000006_2026",
    "municipio": "Dom Aquino",
    "uf": "MT",
    "pncp": "https://pncp.gov.br/app/editais/01975051000100/2026/6",
@@ -311,6 +319,7 @@
    "razaoDepoisDoAjuste": 1.017
   },
   {
+   "id": "08349037000131-1-000043_2026",
    "municipio": "Rafael Godeiro",
    "uf": "RN",
    "pncp": "https://pncp.gov.br/app/editais/08349037000131/2026/43",
@@ -339,6 +348,7 @@
    "razaoDepoisDoAjuste": 0.771
   },
   {
+   "id": "01612622000133-1-000111_2026",
    "municipio": "Betânia do Piauí",
    "uf": "PI",
    "pncp": "https://pncp.gov.br/app/editais/01612622000133/2026/111",
@@ -401,6 +411,7 @@
    "razaoDepoisDoAjuste": 0.913
   },
   {
+   "id": "48031918000124-1-002090_2026",
    "municipio": "Sorocaba",
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/48031918000124/2026/2090",
@@ -428,6 +439,7 @@
    "razaoDepoisDoAjuste": 1.0
   },
   {
+   "id": "00394502000144-1-010773_2026",
    "municipio": "Olinda",
    "uf": "PE",
    "pncp": "https://pncp.gov.br/app/editais/00394502000144/2026/10773",
@@ -456,6 +468,7 @@
    "razaoDepoisDoAjuste": 1.165
   },
   {
+   "id": "75741330000137-1-000357_2026",
    "municipio": "Ivaiporã",
    "uf": "PR",
    "pncp": "https://pncp.gov.br/app/editais/75741330000137/2026/357",
@@ -486,6 +499,7 @@
    "razaoDepoisDoAjuste": 1.232
   },
   {
+   "id": "38520680000147-1-000021_2026",
    "municipio": "Capitólio",
    "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/38520680000147/2026/21",
@@ -513,6 +527,7 @@
    "razaoDepoisDoAjuste": 0.877
   },
   {
+   "id": "44918712000160-1-000040_2026",
    "municipio": "Panorama",
    "uf": "SP",
    "pncp": "https://pncp.gov.br/app/editais/44918712000160/2026/40",
@@ -551,6 +566,7 @@
    "razaoDepoisDoAjuste": 1.033
   },
   {
+   "id": "06748321000155-1-000021_2026",
    "municipio": "Acopiara",
    "uf": "CE",
    "pncp": "https://pncp.gov.br/app/editais/06748321000155/2026/21",
@@ -579,6 +595,7 @@
    "foraDaConferencia": "razão 2.047 acima de 1.694 (Q3 + 1,5×IQR)"
   },
   {
+   "id": "00237362000109-1-000021_2026",
    "municipio": "Ananás",
    "uf": "TO",
    "pncp": "https://pncp.gov.br/app/editais/00237362000109/2026/21",

@@ -24,16 +24,23 @@ export function conferir() {
     const motor = (r.composicao.direto * adm * (1 + bdi)) / 100;
     const real = e.valorAtualizado ? e.valorAtualizado / o.unidades : null;
     linhas.push({ id: o.id, municipio: o.municipio, uf: o.uf, mesBase: e.mesBase, fatorIbge: e.fatorIbge, bdiUsado: Math.round(bdi * 10000) / 100,
-      porCasaPNCPAtualizado: real && Math.round(real), porCasaMotor: Math.round(motor), razao: real && Math.round((real / motor) * 1000) / 1000, fora: e.fora || null });
+      porCasaPNCPAtualizado: real && Math.round(real), porCasaMotor: Math.round(motor), razao: real && Math.round((real / motor) * 1000) / 1000,
+      // fica fora da margem a obra que a esteira tirou (fora) e a que o arquivo de obras marca com motivo (foraDaConferencia)
+      fora: e.fora || o.foraDaConferencia || null });
   }
   const dentro = linhas.filter((l) => !l.fora);
   const med = mediana(dentro.map((l) => l.razao));
   const norm = dentro.map((l) => l.razao / med);
+  const menor = Math.min(...dentro.map((l) => l.razao));
+  const maior = Math.max(...dentro.map((l) => l.razao));
+  const mil = (x) => Math.round(x * 1000) / 1000;
   return {
-    explica: 'Para cada licitação lida pela esteira (dados/esteira-casa.json): valor da planilha levado a 2026-11 pelo custo do m² do estado (IBGE), por casa, dividido pela conta do motor (mesmo estado, mesma área, padrão popular, BDI medido na própria planilha). Mesma data dos dois lados. Obra fora (planilha não lida inteira, estimado não publicado, R$/m² fora da faixa de Tukey) não entra, com o motivo. Em volta da mediana, a casa mais barata e a mais cara dão a margem que sobra com tudo respondido.',
-    medianaRazao: Math.round(med * 1000) / 1000,
-    abaixo: Math.round((1 - Math.min(...norm)) * 1000) / 1000,
-    acima: Math.round((Math.max(...norm) - 1) * 1000) / 1000,
+    explica: 'Para cada licitação lida pela esteira (dados/esteira-casa.json): valor da planilha levado a 2026-11 pelo custo do m² do estado (IBGE), por casa, dividido pela conta do motor (mesmo estado, mesma área, padrão popular, BDI medido na própria planilha). Mesma data dos dois lados. Obra fora (planilha não lida inteira, estimado não publicado, R$/m² fora da faixa de Tukey, ou marcada com foraDaConferencia no arquivo de obras) não entra, com o motivo. "abaixo" e "acima" são a distância da casa mais barata e da mais cara até a MEDIANA das razões. O motor mostra a conta cheia (não a mediana), então ele traz essa margem para a conta: de mediana x (1 - abaixo) a mediana x (1 + acima), que é o mesmo que "emVoltaDaConta".',
+    medianaRazao: mil(med),
+    abaixo: mil(1 - Math.min(...norm)),
+    acima: mil(Math.max(...norm) - 1),
+    // a mesma margem vista da conta do motor: a casa mais barata e a mais cara, em vezes a conta
+    emVoltaDaConta: { menorRazao: mil(menor), maiorRazao: mil(maior), abaixo: mil(Math.max(0, 1 - menor)), acima: mil(Math.max(0, maior - 1)) },
     n: dentro.length,
     obras: linhas,
   };

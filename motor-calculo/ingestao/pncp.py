@@ -7,19 +7,31 @@
 # id = "<cnpj>-1-<seq>_<ano>" (o mesmo formato de dados/obras-reais-casas.json)
 import json, os, re, subprocess, sys, time, urllib.parse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from arquivos import gravar_json
+
 BASE = 'https://www.pncp.gov.br'  # sem "www." o certificado do servidor não confere
 LIMITE_ARQUIVO = 80_000_000
 
 
-def _get(url, destino=None, tentativas=3):
+def endereco_seguro(url):
+    """O endereço vem da resposta da API (dado de fora). Só vale https://, sem espaço nem caractere de controle.
+    Assim um valor começando com "-" não vira opção do curl e "file://" não copia arquivo deste computador."""
+    if not isinstance(url, str) or not re.fullmatch(r'https://[^\s\x00-\x1f]+', url):
+        raise ValueError(f'endereço recusado (só https): {str(url)[:120]!r}')
+    return url
+
+
+def _get(url, destino=None, tentativas=3, pausa=2):
+    endereco_seguro(url)
     for t in range(tentativas):
-        cmd = ['curl', '-sS', '-L', '--max-time', '180', '--max-filesize', str(LIMITE_ARQUIVO)]
+        cmd = ['curl', '-sS', '-L', '--proto', '=https', '--proto-redir', '=https', '--max-time', '180', '--max-filesize', str(LIMITE_ARQUIVO)]
         if destino:
             cmd += ['-o', destino, '-w', '%{http_code}']
-        r = subprocess.run(cmd + [url], capture_output=True, text=True)
+        r = subprocess.run(cmd + ['--', url], capture_output=True, text=True)  # "--": depois dele nada é opção
         if r.returncode == 0:
             return r.stdout
-        time.sleep(2 * (t + 1))
+        time.sleep(pausa * (t + 1))
     raise RuntimeError(f'falhou: {url}: {r.stderr.strip()[:200]}')
 
 
@@ -69,23 +81,40 @@ def baixar(id_, pasta_base, filtro=INTERESSA):
     pasta = os.path.join(pasta_base, id_)
     os.makedirs(pasta, exist_ok=True)
     c = compra(id_)
-    json.dump(c, open(os.path.join(pasta, 'compra.json'), 'w'), ensure_ascii=False, indent=1)
+    gravar_json(os.path.join(pasta, 'compra.json'), c, indent=1)
     arqs = arquivos(id_)
-    json.dump(arqs, open(os.path.join(pasta, 'arquivos.json'), 'w'), ensure_ascii=False, indent=1)
-    baixados = []
+    gravar_json(os.path.join(pasta, 'arquivos.json'), arqs, indent=1)
+    baixados, falhas = [], []
     for i, a in enumerate(arqs):
         titulo = a.get('titulo') or ''
         if not filtro.search(titulo) or NAO.search(titulo):
             continue
         destino = os.path.join(pasta, f'arq{i}')
         if not os.path.exists(destino):
-            codigo = _get(a['url'], destino)
-            if codigo != '200':
-                if os.path.exists(destino):
-                    os.remove(destino)
+            # baixa para "arqN.parte" e só vira "arqN" quando veio inteiro (resposta 200 e dentro do limite):
+            # download cortado no meio nunca é reaproveitado como arquivo inteiro na rodada seguinte
+            parte = destino + '.parte'
+            motivo = None
+            try:
+                codigo = _get(a.get('url'), parte)
+                if codigo != '200':
+                    motivo = f'resposta {codigo}'
+                elif not os.path.exists(parte):
+                    motivo = 'nada foi gravado'
+                elif os.path.getsize(parte) > LIMITE_ARQUIVO:
+                    motivo = f'arquivo maior que o limite de {LIMITE_ARQUIVO // 1_000_000} MB'
+            except (RuntimeError, ValueError) as e:
+                motivo = str(e)[:200]
+            if motivo:
+                if os.path.exists(parte):
+                    os.remove(parte)
+                falhas.append({'arq': f'arq{i}', 'titulo': titulo, 'url': a.get('url'), 'motivo': motivo})
                 continue
+            os.replace(parte, destino)
         baixados.append({'arq': f'arq{i}', 'titulo': titulo, 'url': a['url']})
-    json.dump(baixados, open(os.path.join(pasta, 'baixados.json'), 'w'), ensure_ascii=False, indent=1)
+    gravar_json(os.path.join(pasta, 'baixados.json'), baixados, indent=1)
+    # o que não veio fica escrito (anexo que falhou não some sem aviso)
+    gravar_json(os.path.join(pasta, 'falhas.json'), falhas, indent=1)
     return pasta, c, baixados
 
 

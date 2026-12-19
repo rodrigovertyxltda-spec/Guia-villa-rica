@@ -9,6 +9,7 @@
   "V0": 35,
   "tensaoSolo": 150,
   "inclinacao": 10,
+  "pilarTravadoMeiaAltura": true,
   "largura": 5,
   "comprimento": 8
  },
@@ -101,14 +102,34 @@
   "lado_meio_m": 0.8,
   "altura_m": 0.5,
   "concreto_m3": 1.92,
-  "aco_ca50_kg": 115
+  "aco_ca50_kg": 115,
+  "como_ler": "lado, concreto_m3 e aco_ca50_kg deste nível são da sapata só pela carga para baixo. A fundação que também segura o vento puxando para cima está em com_arrancamento: é esse o número para orçamento.",
+  "o_que_manda": "arrancamento do vento",
+  "arrancamento_borda_kN": 9.5,
+  "arrancamento_meio_kN": 0,
+  "com_arrancamento": {
+   "lado_borda_m": 0.87,
+   "lado_meio_m": 0.8,
+   "altura_m": 0.5,
+   "concreto_m3": 2.27,
+   "aco_ca50_kg": 136
+  },
+  "sapata_carga_vertical": {
+   "lado_borda_m": 0.8,
+   "lado_meio_m": 0.8,
+   "concreto_m3": 1.92,
+   "aco_ca50_kg": 115
+  }
  },
  "avisos": [
   "Pré-dimensionamento para orçamento. Antes de comprar ou montar, um engenheiro faz o projeto e assina a ART.",
+  "A força do vento foi calculada com um fator de terreno fixo (0,9), igual para qualquer altura. Em campo aberto e em obra alta o vento pega mais forte: o engenheiro ajusta esse fator.",
   "Policarbonato é um sistema próprio (terças mais próximas, perfil de fixação). Não misturar com telha de aço na mesma conta.",
+  "Pilar de aço: conferido para o vento na parede, o peso do telhado e para não ficar fino demais nos dois sentidos. A conta supõe um travamento a meia altura nos pilares das laterais (viga de fechamento ou contraventamento entre pilares). Sem esse travamento o pilar precisa ser mais grosso. É perfil de partida: o engenheiro confere.",
   "Fundação calculada com solo de 150 kPa. Sem sondagem esse número é chute: faça a sondagem.",
-  "O vento pode puxar a cobertura para cima: sapata e chumbadores precisam segurar esse arrancamento (o engenheiro confere).",
-  "Sistema escolhido: trelica (o mais leve dos três). Opções: trelica 15.23 kg/m², arco 15.38 kg/m², portico 16.46 kg/m²."
+  "O vento pode puxar a cobertura para cima (até 10 kN por pilar). Para segurar isso só com o peso do concreto, sem contar a terra por cima, a fundação precisa de 2,3 m³ de concreto; só pela carga para baixo seriam 1,9 m³. O engenheiro pode trocar por estaca, bloco mais fundo ou contar a terra, e confere os chumbadores.",
+  "A base do pilar foi considerada presa na fundação. A sapata ainda precisa ser conferida pelo engenheiro para esse esforço de giro (não entra nesta conta).",
+  "Sistema escolhido: treliça (o mais leve entre os comparados). Opções: treliça 15,23 kg/m², arco 15,51 kg/m², pórtico 16,46 kg/m²."
  ],
  "desenho3d": {
   "unidade": "m",
@@ -122,7 +143,8 @@
     "modulos": 1,
     "vao": 5,
     "alturaPilar": 2.8,
-    "flecha": 0.441
+    "flecha": 0.441,
+    "tirante": false
    },
    {
     "x": 4,
@@ -130,7 +152,8 @@
     "modulos": 1,
     "vao": 5,
     "alturaPilar": 2.8,
-    "flecha": 0.441
+    "flecha": 0.441,
+    "tirante": false
    },
    {
     "x": 8,
@@ -138,7 +161,8 @@
     "modulos": 1,
     "vao": 5,
     "alturaPilar": 2.8,
-    "flecha": 0.441
+    "flecha": 0.441,
+    "tirante": false
    }
   ],
   "pilares": [
@@ -146,37 +170,43 @@
     "x": 0,
     "y": 0,
     "altura": 2.8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 150 x 13"
    },
    {
     "x": 0,
     "y": 5,
     "altura": 2.8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 150 x 13"
    },
    {
     "x": 4,
     "y": 0,
     "altura": 2.8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 150 x 13"
    },
    {
     "x": 4,
     "y": 5,
     "altura": 2.8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 150 x 13"
    },
    {
     "x": 8,
     "y": 0,
     "altura": 2.8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 150 x 13"
    },
    {
     "x": 8,
     "y": 5,
     "altura": 2.8,
-    "material": "metal"
+    "material": "metal",
+    "perfil": "W 150 x 13"
    }
   ],
   "tercas": {

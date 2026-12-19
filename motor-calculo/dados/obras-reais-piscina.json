@@ -1042,8 +1042,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "03239019000183-1-000091_2026",
@@ -1076,17 +1078,17 @@
   },
   {
    "id": "03389126000198-1-000182_2025",
-   "municipio": null,
-   "uf": null,
+   "municipio": "Uberlândia",
+   "uf": "MG",
    "pncp": "https://pncp.gov.br/app/editais/03389126000198/2025/182",
    "arquivo": {
     "titulo": null,
     "url": null,
     "dentro": null
    },
-   "publicadoEm": "",
+   "publicadoEm": "2025-11-15",
    "mesSinapi": null,
-   "objeto": "",
+   "objeto": "Contratação de empresa especializada para construção de uma piscina na sede do 12º BBM - Patos de Minas/MG.",
    "medida": null,
    "medidaComo": null,
    "respostasMotor": null,
@@ -1100,8 +1102,11 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "consulta da compra no PNCP sem dados (município/valor nulos); não analisada",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "dadosDe": "busca do PNCP (município do órgão, objeto e data); a consulta da compra veio vazia, por isso não há valor estimado",
+   "motivoAntigo": "consulta da compra no PNCP sem dados (município/valor nulos); não analisada",
+   "lida": false
   },
   {
    "id": "03389126000198-1-000192_2025",
@@ -1129,8 +1134,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "04279238000159-1-000232_2026",
@@ -1158,8 +1165,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "04513362000137-1-000061_2025",
@@ -1187,8 +1196,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "06376974000150-1-000038_2026",
@@ -1216,8 +1227,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "08153462000150-1-000153_2026",
@@ -1245,8 +1258,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "09125444000128-1-000028_2026",
@@ -1303,8 +1318,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "11598317000198-1-000004_2026",
@@ -1332,8 +1349,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "12200275000158-1-000025_2026",
@@ -1390,8 +1409,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "14193993000170-1-000001_2026",
@@ -1419,8 +1440,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "14795093000100-1-000007_2024",
@@ -1477,8 +1500,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "18457267000178-1-000029_2024",
@@ -1506,8 +1531,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "19770288000101-1-000076_2026",
@@ -1535,8 +1562,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "29993840000184-1-000034_2026",
@@ -1593,22 +1622,24 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "43939047000128-1-000030_2026",
-   "municipio": null,
-   "uf": null,
+   "municipio": "Buriti de Goiás",
+   "uf": "GO",
    "pncp": "https://pncp.gov.br/app/editais/43939047000128/2026/30",
    "arquivo": {
     "titulo": null,
     "url": null,
     "dentro": null
    },
-   "publicadoEm": "",
+   "publicadoEm": "2026-11-18",
    "mesSinapi": null,
-   "objeto": "",
+   "objeto": "Constitui objeto da presente licitação a Contratação de empresa especializada de engenharia para execução de obra destinada à construção de piscina monolítica em concreto e a construção de banheiros, vestiários e cobertura da piscina na Escola Municipal Laura Cândida de Jesus, localizada no Município de Buriti de Goiás/GO, visando atender às necessidades da Secretaria Municipal de Educação, com recursos oriundos do Processo nº 202600005009917 e do FUNDEB, conforme condições, especificações, projetos, planilhas, cronograma físico-financeiro e demais documentos constantes do Termo de Referência e seus anexos.",
    "medida": null,
    "medidaComo": null,
    "respostasMotor": null,
@@ -1622,8 +1653,11 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "consulta da compra no PNCP sem dados (município/valor nulos); não analisada",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "dadosDe": "busca do PNCP (município do órgão, objeto e data); a consulta da compra veio vazia, por isso não há valor estimado",
+   "motivoAntigo": "consulta da compra no PNCP sem dados (município/valor nulos); não analisada",
+   "lida": false
   },
   {
    "id": "45093663000136-1-000023_2024",
@@ -1651,8 +1685,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "45318466000178-1-000127_2026",
@@ -1709,8 +1745,10 @@
    "motorDireto": null,
    "razao": null,
    "linhas": [],
-   "fora": "baixada, não analisada a fundo (falta de tempo); sem número usado",
-   "notas": null
+   "fora": "não lida: os arquivos foram baixados, mas ninguém conferiu a planilha. Não entra em nenhuma conta. Não é defeito da obra: é trabalho por fazer.",
+   "notas": null,
+   "motivoAntigo": "baixada, não analisada a fundo (falta de tempo); sem número usado",
+   "lida": false
   },
   {
    "id": "45732377000173-1-000135_2024",
@@ -1828,5 +1866,12 @@
    "fora": "obra grande/semiolímpica ou com edificação junto (> R$ 500 mil); não comparável com o motor (máx. 25 x 12 m) e não analisada",
    "notas": null
   }
- ]
+ ],
+ "contagem": {
+  "obras": 38,
+  "naConta": 5,
+  "foraComMotivoDaObra": 15,
+  "naoLidas": 18,
+  "explica": "naoLidas = obras baixadas e ainda não conferidas (campo lida = false). Como a conta usa só 5 de 38, as que entraram podem ser as mais fáceis de ler; a margem pode mudar quando as outras forem lidas."
+ }
 }
