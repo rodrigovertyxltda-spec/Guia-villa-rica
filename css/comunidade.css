@@ -937,6 +937,12 @@ body:has(.barra-comunidade:not([hidden])) .avisos:not(.avisos-no-alto) {
 
 /* ───────── Agora na obra (visor das histórias) ───────── */
 .leve-agora { display: flex; flex-direction: column; }
+/* Sombra no alto: o nome e as barras ficam legíveis mesmo em foto clara (parede, céu, reboco). */
+.leve-agora::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 150px; z-index: 2; pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), transparent);
+}
+.leve-agora-autor, .leve-agora .leve-botao-icone { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
 .leve-agora-barras { display: flex; gap: 4px; padding: calc(var(--e2) + var(--cima-seguro)) var(--e3) 0; position: relative; z-index: 3; }
 .leve-agora-barra { flex: 1 1 0; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.35); overflow: hidden; }
 .leve-agora-barra i { display: block; height: 100%; background: #fff; }
@@ -1055,9 +1061,9 @@ body:has(.leve-videos) .barra.barra-comunidade .esp-barra-item[aria-current='pag
 .leve-lista small { margin-left: auto; }
 
 /* ───────── perfil em grade ───────── */
-.leve-perfil { display: grid; gap: var(--e3); }
+.leve-perfil { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e3); }
 .leve-perfil > * { margin-top: 0; }
-.leve-perfil-cabeca { display: grid; gap: var(--e3); }
+.leve-perfil-cabeca { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e3); }
 .leve-perfil-linha { display: flex; align-items: center; gap: var(--e4); }
 .leve-perfil-linha .esp-av-grande { width: 84px; height: 84px; }
 .leve-perfil-nomes { display: grid; gap: 2px; min-width: 0; }
@@ -1066,7 +1072,11 @@ body:has(.leve-videos) .barra.barra-comunidade .esp-barra-item[aria-current='pag
 .leve-perfil-numeros { color: var(--texto); font-weight: 700; }
 .leve-perfil-selos { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .leve-perfil-bio { margin: 0; overflow-wrap: anywhere; }
-.leve-perfil-botoes { display: flex; gap: var(--e2); }
+.leve-perfil-botoes { display: flex; gap: var(--e2); min-width: 0; }
+/* Celular pequeno (360 px): os dois botões e o "mais" cabem na linha; o texto encolhe antes de empurrar a tela. */
+.leve-perfil-botoes .leve-botao { padding: 0 var(--e3); flex: 1 1 auto; }
+.leve-perfil-botoes .leve-botao span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) { .leve-perfil-botoes .leve-botao .ic-leve { display: none; } }
 .leve-abas { display: flex; border-bottom: 1px solid var(--linha); margin: 0 calc(-1 * var(--e4)); }
 .leve-aba {
   flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px;
