@@ -188,3 +188,12 @@ test('avulso: quantidade multiplica o kit; opção errada dá erro', () => {
 test('respostas não dadas não geram alerta para o engenheiro', () => {
   assert.deepEqual(e.estimar({ opcao: 'ampliacao', uf: 'GO', entradas: { area: 15 } }).revisarEngenheiro, []);
 });
+
+test('telhado "só trocar as telhas" não cobra madeira nova em nenhuma telha', () => {
+  const madeira = ['92539', '92543', '92548', '92558', '102233'];
+  for (const telhado of ['ceramica', 'concreto', 'fibrocimento', 'termoacustica']) {
+    const r = e.estimar({ opcao: 'telhado', uf: 'GO', entradas: { area: 60 }, respostas: { telhado, estrutura: 'aproveita' } });
+    const sobrou = r.linhas.filter((l) => madeira.includes(l.cod)).map((l) => l.cod);
+    assert.deepEqual(sobrou, [], telhado);
+  }
+});
