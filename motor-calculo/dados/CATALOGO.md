@@ -13,6 +13,8 @@ Todo número tem fonte e data. Nada vem de memória. Obra de Villa Rica não ent
 | `obras-reais-telhado.json` | 15 licitações de troca/reforma de telhado (8 na conta; 3 fora da conferência e 4 fora da leitura, todos com motivo): partes, BDI, mês, razão contra o motor | PNCP + IBGE | 12/2026 |
 | `obras-reais-piscina.json` | 38 licitações de piscina (5 na conta, 33 fora com motivo): medidas, quantidades por m², filtro, bomba, revestimento, razão antes e depois da correção | PNCP + IBGE | 12/2026 |
 | `obras-reais-fossa.json` | 31 licitações de fossa e sumidouro (6 com razão, 2 fora da conferência, 25 fora com motivo; 230 conjuntos): pessoas, material, filtro, razão | PNCP + IBGE | 12/2026 |
+| `obras-reais-muro.json` | 29 licitações de muro (10 na conta, 3 fora da conferência, 16 fora com motivo): aço, concreto, pilar, reboco por metro, razão antes e depois | PNCP + IBGE | 12/2026 |
+| `obras-reais-calcada.json` | 33 licitações de calçada (10 na conta, 1 fora da conferência, 22 fora com motivo): piso, espessura, base, tátil, meio-fio, razão antes e depois | PNCP + IBGE | 12/2026 |
 | `obras-reais-pncp.json` | Coberturas e galpões públicos: kg de aço por m² | PNCP (linha da planilha e link) | 12/2026 |
 | `opcoes.json` | As 9 opções de obra: perguntas, efeitos e serviços | Composições SINAPI; regras medidas nas obras acima | 12/2026 |
 | `servicos-avulsos.json` | Serviço avulso (tomada, porta...) como kit de composições | SINAPI | 11/2026 |

@@ -1,0 +1,1980 @@
+{
+ "versao": "2026-12-19",
+ "explica": "Licitações reais de calcada (PNCP, 2025-2026). razao = serviço real (com BDI) levado a 11/2026 pelo IBGE ÷ conta do motor (SINAPI 11/2026, mesma UF, mesmas respostas) com o mesmo BDI. Rodado depois das correções de 19/12/2026. Cada número tem o link do edital, o arquivo e as linhas da planilha.",
+ "conferencia": {
+  "n": 10,
+  "nFora": 1,
+  "mediana": 1.019,
+  "q1": 0.929,
+  "q3": 1.0442,
+  "min": 0.829,
+  "max": 1.091,
+  "fora": {
+   "Monsenhor Paulo|concreto": "razão 1.312 acima de 1.223 (Q3 + 1,5×IQR)"
+  },
+  "incerteza": {
+   "abaixo": 0.19,
+   "acima": 0.1
+  }
+ },
+ "obras": [
+  {
+   "id": "04263331000175-1-000018_2026",
+   "municipio": "Codajás",
+   "uf": "AM",
+   "pncp": "https://pncp.gov.br/app/editais/04263331000175/2026/18",
+   "arquivo": [
+    {
+     "titulo": "180123_editais_1775590522.zip",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/04263331000175/compras/2026/18/arquivos/1"
+    }
+   ],
+   "arquivoInterno": "zip do edital > planilha orçamentária (arq0_0)",
+   "publicadoEm": "2026-04-07",
+   "mesSinapi": "SINAPI 02/2026 (AM)",
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NA CONSTRUÇÃO DE CALÇADA EM CONCRETO ARMADO EM FRENTE À SECRETARIA MUNICIPAL DE EDUCAÇÃO E À ESCOLA JANETH, CONFORME ESPECIFICAÇÕES CONSTANTES NESTE TERMO DE REFERÊNCIA",
+   "medida": {
+    "valor": 354.92,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: lona 97113 = 354,92 m²; concreto 28,39 m³ (8 cm); tela Q-92 525 kg",
+   "respostasMotor": {
+    "tipo": "concreto"
+   },
+   "bdiPct": 28.82,
+   "valorEstimado": 105340.79,
+   "valorHomologado": 105000.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "3.1",
+     "cod": "94342",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 70.984,
+     "porUnidade": 0.2,
+     "categoria": "reaterro",
+     "desc": "ATERRO MANUAL DE VALAS COM AREIA PARA ATERRO. AF_08/2023"
+    },
+    {
+     "item": "3.2",
+     "cod": "97113",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 354.92,
+     "porUnidade": 1.0,
+     "categoria": null,
+     "desc": "APLICAÇÃO DE LONA PLÁSTICA PARA EXECUÇÃO DE PAVIMENTOS DE CONCRETO. AF_08/2026"
+    },
+    {
+     "item": "3.3",
+     "cod": "97086",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 7.312,
+     "porUnidade": 0.0206,
+     "categoria": "forma",
+     "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FORMA PARA RADIER, PISO DE CONCRETO OU LAJE SOBRE SOLO, EM MADEIRA SERRADA, 4 UTIL"
+    },
+    {
+     "item": "3.4",
+     "cod": "97088",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 525.2816,
+     "porUnidade": 1.48,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO PARA EXECUÇÃO DE RADIER, PISO DE CONCRETO OU LAJE SOBRE SOLO, COM USO DE TELA Q-92. AF_07/2026"
+    },
+    {
+     "item": "3.5",
+     "cod": "102482",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 28.3936,
+     "porUnidade": 0.08,
+     "categoria": "concreto",
+     "desc": "CONCRETO FCK = 25MPA, TRAÇO 1:2,2:2,5 (EM MASSA SECA DE CIMENTO/ AREIA MÉDIA/ SEIXO ROLADO) - PREPARO MECÂNICO COM BETON"
+    },
+    {
+     "item": "3.6",
+     "cod": "103670",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 28.39,
+     "porUnidade": 0.08,
+     "categoria": "concreto",
+     "desc": "LANÇAMENTO COM USO DE BALDES, ADENSAMENTO E ACABAMENTO DE CONCRETO EM ESTRUTURAS. AF_02/2022"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 1.48,
+    "concreto": 0.08,
+    "forma": 0.0206,
+    "reaterro": 0.2
+   },
+   "valorDoServico": 61142.71,
+   "valorDoServicoComo": "itens 3.1–3.6 (aterro de areia, lona, forma, tela Q-92, concreto 25 MPa + lançamento) × (1+BDI); fora: administração (1), placa (2), grelha de canaleta 85,5 m (3.7)",
+   "fora": null,
+   "nota": null,
+   "razao": 1.053,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.997,
+   "razaoAntesDaCorrecao": 1.708,
+   "mesBase": "2026-02",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0465,
+   "bdiUsado": 28.82,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Codajás",
+    "entradas": {
+     "area": 354.92,
+     "meiofio": 0
+    },
+    "respostas": {
+     "tipo": "concreto-garagem"
+    },
+    "direto": 47183
+   },
+   "chave": "Codajás|concreto-garagem"
+  },
+  {
+   "id": "87612941000164-1-000141_2026",
+   "municipio": "Iraí",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87612941000164/2026/141",
+   "arquivo": [
+    {
+     "titulo": "Planilha_Or_ament_ria.pdf",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87612941000164/compras/2026/141/arquivos/2"
+    }
+   ],
+   "arquivoInterno": "planilha orçamentária (arq1)",
+   "publicadoEm": "2026-05-07",
+   "mesSinapi": "SINAPI 12/2025 desonerado (RS)",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA PARA CONSTRUÇÃO DE CALÇADAS COM EXECUÇÃO DE OBRAS DE PAISAGISMO PARA EMBELEZAMENTO E MELHORIA DO ACESSO PRINCIPAL AO MUNICÍPIO, conforme plano de ação 09032025-076088  em conformidade com os projetos demais especificações",
+   "medida": {
+    "valor": 1905.46,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: intertravado sextavado 92393 1.400,09 m² + podotátil 505,37 m²; meio-fio 94274 3.066,19 m",
+   "respostasMotor": {
+    "tipo": "intertravado"
+   },
+   "bdiPct": 26.21,
+   "valorEstimado": 680552.56,
+   "valorHomologado": 521950.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "1.2.1",
+     "cod": "94274",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 658.1,
+     "porUnidade": 0.3454,
+     "categoria": "meiofio",
+     "desc": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO CURVO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 100X15X13X30 CM (COM"
+    },
+    {
+     "item": "1.2.2",
+     "cod": "92393",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 286.19,
+     "porUnidade": 0.1502,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO SEXTAVADO DE 25 X 25 CM, ESPESSURA 6 CM. AF_10/2022"
+    },
+    {
+     "item": "1.2.3",
+     "cod": null,
+     "base": "COMPOSI",
+     "un": "M2",
+     "qtd": 109.44,
+     "porUnidade": 0.0574,
+     "categoria": "tatil",
+     "desc": "Composição PISO PODOTÁTIL DE ALERTA OU DIRECIONAL, DE CONCRETO, ASSENTADO SOBRE ARGAMASSA SEXTAVADO DE X CM, ESPESSURA C"
+    },
+    {
+     "item": "1.3.1",
+     "cod": "94274",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 659.96,
+     "porUnidade": 0.3464,
+     "categoria": "meiofio",
+     "desc": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO CURVO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 100X15X13X30 CM (COM"
+    },
+    {
+     "item": "1.3.2",
+     "cod": "92393",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 305.07,
+     "porUnidade": 0.1601,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO SEXTAVADO DE 25 X 25 CM, ESPESSURA 6 CM. AF_10/2022"
+    },
+    {
+     "item": "1.3.3",
+     "cod": null,
+     "base": "COMPOSI",
+     "un": "M2",
+     "qtd": 108.64,
+     "porUnidade": 0.057,
+     "categoria": "tatil",
+     "desc": "Composição PISO PODOTÁTIL DE ALERTA OU DIRECIONAL, DE CONCRETO, ASSENTADO SOBRE ARGAMASSA SEXTAVADO DE X CM, ESPESSURA C"
+    },
+    {
+     "item": "1.4.1",
+     "cod": "94274",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 1377.5,
+     "porUnidade": 0.7229,
+     "categoria": "meiofio",
+     "desc": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO CURVO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 100X15X13X30 CM (COM"
+    },
+    {
+     "item": "1.4.2",
+     "cod": "92393",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 635.45,
+     "porUnidade": 0.3335,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO SEXTAVADO DE 25 X 25 CM, ESPESSURA 6 CM. AF_10/2022"
+    },
+    {
+     "item": "1.4.3",
+     "cod": null,
+     "base": "COMPOSI",
+     "un": "M2",
+     "qtd": 228.28,
+     "porUnidade": 0.1198,
+     "categoria": "tatil",
+     "desc": "Composição PISO PODOTÁTIL DE ALERTA OU DIRECIONAL, DE CONCRETO, ASSENTADO SOBRE ARGAMASSA SEXTAVADO DE X CM, ESPESSURA C"
+    },
+    {
+     "item": "1.5.1",
+     "cod": "94274",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 111.26,
+     "porUnidade": 0.0584,
+     "categoria": "meiofio",
+     "desc": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO CURVO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 100X15X13X30 CM (COM"
+    },
+    {
+     "item": "1.5.2",
+     "cod": "92393",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 52.35,
+     "porUnidade": 0.0275,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO SEXTAVADO DE 25 X 25 CM, ESPESSURA 6 CM. AF_10/2022"
+    },
+    {
+     "item": "1.5.3",
+     "cod": null,
+     "base": "COMPOSI",
+     "un": "M2",
+     "qtd": 17.12,
+     "porUnidade": 0.009,
+     "categoria": "tatil",
+     "desc": "Composição PISO PODOTÁTIL DE ALERTA OU DIRECIONAL, DE CONCRETO, ASSENTADO SOBRE ARGAMASSA SEXTAVADO DE X CM, ESPESSURA C"
+    },
+    {
+     "item": "1.6.1",
+     "cod": "94274",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 259.37,
+     "porUnidade": 0.1361,
+     "categoria": "meiofio",
+     "desc": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO CURVO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 100X15X13X30 CM (COM"
+    },
+    {
+     "item": "1.6.2",
+     "cod": "92393",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 121.03,
+     "porUnidade": 0.0635,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO SEXTAVADO DE 25 X 25 CM, ESPESSURA 6 CM. AF_10/2022"
+    },
+    {
+     "item": "1.6.3",
+     "cod": null,
+     "base": "COMPOSI",
+     "un": "M2",
+     "qtd": 41.89,
+     "porUnidade": 0.022,
+     "categoria": "tatil",
+     "desc": "Composição PISO PODOTÁTIL DE ALERTA OU DIRECIONAL, DE CONCRETO, ASSENTADO SOBRE ARGAMASSA SEXTAVADO DE X CM, ESPESSURA C"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "intertravado": 0.7348,
+    "meiofio": 1.6092,
+    "tatil": 0.2652
+   },
+   "valorDoServico": 438700.62,
+   "valorDoServicoComo": "meio-fio, intertravado sextavado e podotátil das 5 ruas × (1+BDI); fora: placa, terra vegetal e árvores, drenagem (1.7)",
+   "fora": null,
+   "nota": null,
+   "razao": 0.941,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.767,
+   "razaoAntesDaCorrecao": 1.21,
+   "mesBase": "2025-12",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0624,
+   "bdiUsado": 26.21,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Iraí",
+    "entradas": {
+     "area": 1905.46,
+     "meiofio": 3066.19,
+     "tatil": 505
+    },
+    "respostas": {
+     "tipo": "intertravado"
+    },
+    "direto": 392454
+   },
+   "chave": "Iraí|intertravado"
+  },
+  {
+   "id": "89971758000180-1-000588_2026",
+   "municipio": "São Miguel das Missões",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/89971758000180/2026/588",
+   "arquivo": [
+    {
+     "titulo": "63915335675914234932539_ORCAMENTO",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/89971758000180/compras/2026/588/arquivos/6"
+    }
+   ],
+   "arquivoInterno": "planilha orçamentária (arq5)",
+   "publicadoEm": "2026-05-25",
+   "mesSinapi": "SINAPI 12/2025 desonerado (RS)",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PELO REGIME DE EMPREITADA GLOBAL PARA CONSTRUÇÃO DE CALÇADA NA EMEF EDUARDO DAMIÃO, CONFORME PROJETOS E MEMORIAL DESCRITIVO EM ANEXO.",
+   "medida": {
+    "valor": 215.93,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: intertravado 92397 215,93 m², lastro de brita 21,59 m³ (10 cm)",
+   "respostasMotor": {
+    "tipo": "intertravado"
+   },
+   "bdiPct": 27.78,
+   "valorEstimado": 53055.57,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "1.5.1",
+     "cod": "96624",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 21.59,
+     "porUnidade": 0.1,
+     "categoria": "lastro",
+     "desc": "LASTRO COM MATERIAL GRANULAR (PEDRA BRITADA N.2), APLICADO EM PISOS OU LAJES SOBRE SOLO, ESPESSURA DE *10 CM*. AF_01/202"
+    },
+    {
+     "item": "1.5.2",
+     "cod": "97084",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 215.93,
+     "porUnidade": 1.0,
+     "categoria": "pisoConcretoM2",
+     "desc": "COMPACTAÇÃO MECÂNICA DE SOLO PARA EXECUÇÃO DE RADIER, PISO DE CONCRETO OU LAJE SOBRE SOLO, COM COMPACTADOR DE SOLOS TIPO"
+    },
+    {
+     "item": "1.5.4",
+     "cod": "92397",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 215.93,
+     "porUnidade": 1.0,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO RETANGULAR COR NATURAL DE 20 X 10 CM, ESPESSURA 6 CM. AF_10/2022"
+    },
+    {
+     "item": "1.5.5",
+     "cod": null,
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 4.31,
+     "porUnidade": 0.02,
+     "categoria": "baseM3",
+     "desc": "SINAPI-I AREIA FINA - POSTO JAZIDA/FORNECEDOR (RETIRADO NA JAZIDA, SEM TRANSPORTE) AF_10/"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "baseM3": 0.02,
+    "intertravado": 1.0,
+    "lastro": 0.1,
+    "pisoConcretoM2": 1.0
+   },
+   "valorDoServico": 25301.67,
+   "valorDoServicoComo": "item 1.5 sem o dreno (lastro de brita, compactação, intertravado, areia) × (1+BDI); fora: demolição, piso cerâmico, canteiro, mureta-banco, grama sintética, dreno",
+   "fora": null,
+   "nota": null,
+   "razao": 0.925,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 1.266,
+   "mesBase": "2025-12",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0624,
+   "bdiUsado": 27.78,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "São Miguel das Missões",
+    "entradas": {
+     "area": 215.93,
+     "meiofio": 0
+    },
+    "respostas": {
+     "tipo": "intertravado",
+     "brita": "sim"
+    },
+    "direto": 22742
+   },
+   "chave": "São Miguel das Missões|intertravado"
+  },
+  {
+   "id": "10877412000168-1-000307_2026",
+   "municipio": "Mossoró",
+   "uf": "RN",
+   "pncp": "https://pncp.gov.br/app/editais/10877412000168/2026/307",
+   "arquivo": [
+    {
+     "titulo": "PROJETO BASICO_Planilha_Memorial Descritivo_outros.pdf",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/10877412000168/compras/2026/307/arquivos/5"
+    },
+    {
+     "titulo": "Concorrencia 60.2026 - 158365.zip",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/10877412000168/compras/2026/307/arquivos/1"
+    }
+   ],
+   "arquivoInterno": "PROJETO BASICO_Planilha_Memorial Descritivo_outros.pdf (planilha, 1º orçamento = R$ 241.357,01, valor estimado); mesma planilha dentro do zip da concorrência",
+   "publicadoEm": "2026-10-16",
+   "mesSinapi": "SINAPI 10/2025 + SEINFRA (RN), desonerado",
+   "objeto": "Contratação de empresa para execução da construção de calçada externa (lateral direita, fundos, lateral esquerda) do IFRN/Campus Mossoró.",
+   "medida": {
+    "valor": 2136.5,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: piso cimentado 101749 (4 cm) 2.136,5 m²; meio-fio 94273 263 m (cabeçalho diz área 1.796,50 m²)",
+   "respostasMotor": {
+    "tipo": "concreto"
+   },
+   "bdiPct": 28.82,
+   "valorEstimado": 241357.01,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "5.1",
+     "cod": "103328",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 75.0,
+     "porUnidade": 0.0351,
+     "categoria": "alvCeramica",
+     "desc": "ALVENARIA DE VEDAÇÃO DE BLOCOS CERÂMICOS FURADOS NA HORIZONTAL DE 9X19X19 CM (ESPESSURA 9 CM) E ARGAMASSA DE ASSENTAMENT"
+    },
+    {
+     "item": "5.2",
+     "cod": "4592",
+     "base": "SEINFRA",
+     "un": "M3",
+     "qtd": 2.4,
+     "porUnidade": 0.0011,
+     "categoria": "embasamentoPedra",
+     "desc": "C4592 SEINFRA ALVENARIA DE EMBASAMENTO EM TIJOLO CERÂMICO FURADO C/ ARGAMASSA CIMENTO E AREIA : CM (ESPESSURA CM) E ARGA"
+    },
+    {
+     "item": "6.1",
+     "cod": "101749",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 2136.5,
+     "porUnidade": 1.0,
+     "categoria": "pisoConcretoM2",
+     "desc": "PISO CIMENTADO, TRAÇO 1:5 (CIMENTO E AREIA), ACABAMENTO LISO, ESPESSURA 4,0 CM, PREPARO MECÂNICO DA ARGAMASSA. AF_02/202"
+    },
+    {
+     "item": "6.2",
+     "cod": "94273",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 263.0,
+     "porUnidade": 0.1231,
+     "categoria": "meiofio",
+     "desc": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO RETO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 100X15X13X30 CM (COMP"
+    },
+    {
+     "item": "6.3",
+     "cod": "87529",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 333.25,
+     "porUnidade": 0.156,
+     "categoria": "reboco",
+     "desc": "MASSA ÚNICA, EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO, APLICADA MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM ÁREA "
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "alvCeramica": 0.0351,
+    "embasamentoPedra": 0.0011,
+    "meiofio": 0.1231,
+    "pisoConcretoM2": 1.0,
+    "reboco": 0.156
+   },
+   "valorDoServico": 188338.62,
+   "valorDoServicoComo": "itens 5 (mureta de contenção da calçada + embasamento) e 6 (piso cimentado, meio-fio, reboco da mureta) × (1+BDI); fora: administração, entulho, limpeza e corte/aterro 898 m³",
+   "fora": null,
+   "nota": "piso é cimentado de argamassa 4 cm, não concreto 7 cm",
+   "razao": 1.091,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 0.913,
+   "mesBase": "2025-10",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0875,
+   "bdiUsado": 28.82,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Mossoró",
+    "entradas": {
+     "area": 2136.5,
+     "meiofio": 263
+    },
+    "respostas": {
+     "tipo": "concreto"
+    },
+    "direto": 145699
+   },
+   "chave": "Mossoró|concreto"
+  },
+  {
+   "id": "75425314000135-1-000271_2026",
+   "municipio": "Santa Terezinha de Itaipu",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75425314000135/2026/271",
+   "arquivo": [
+    {
+     "titulo": "1  Fase Inicial Pags 001 a 195",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/75425314000135/compras/2026/271/arquivos/5"
+    }
+   ],
+   "arquivoInterno": "planilha orçamentária (arq4, 2º bloco)",
+   "publicadoEm": "2026-11-25",
+   "mesSinapi": "SINAPI 04/2026 não desonerado + DER-PR (PR)",
+   "objeto": "CONTRATACAO DE EMPRESA ESPECIALIZADA PARA EXECUCAO DE CONSTRUCAO E REVITALIZACAO DE CALCADAS NO BAIRRO REGIAO DOS CONJUNTOS NO MUNICIPIO DE SANTA TEREZINHA DE ITAIPU.",
+   "medida": {
+    "valor": 2111.88,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: intertravado 92396 1.659,01 + drenante 79,62 + tátil 373,25 m²; guia 94279 934,61 m e meio-fio 80x25x8 942,69 m",
+   "respostasMotor": {
+    "tipo": "intertravado"
+   },
+   "bdiPct": 23.42,
+   "valorEstimado": 505293.56,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "1.2.0.1",
+     "cod": "520100",
+     "base": "COMPOSI",
+     "un": "M3",
+     "qtd": 224.83,
+     "porUnidade": 0.1065,
+     "categoria": "reaterro",
+     "desc": "DER/PRC 520100H Aterro c/ mat. de jazida (Escav 1º CAT+transp+compact) - Passeio Regularização, conformação e compactaçã"
+    },
+    {
+     "item": "1.2.0.2",
+     "cod": "520100",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 31.63,
+     "porUnidade": 0.015,
+     "categoria": "escavacao",
+     "desc": "DER/PRC 520100B Escavação, Carga e Transp. 1ª Cat. Regularização, conformação e compactação de leito p/ assentamento de"
+    },
+    {
+     "item": "1.2.0.3",
+     "cod": "401160",
+     "base": "DER",
+     "un": "M2",
+     "qtd": 2248.04,
+     "porUnidade": 1.0645,
+     "categoria": "forma",
+     "desc": "DER/PRC Regularização, conformação e compactação de leito p/ assentamento de calçadas/lajotas/blocos"
+    },
+    {
+     "item": "1.4.0.1",
+     "cod": "92396",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 1659.01,
+     "porUnidade": 0.7856,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PASSEIO EM PISO INTERTRAVADO, COM BLOCO RETANGULAR COR NATURAL DE 20 X 10 CM, ESPESSURA 6 CM. AF_10/2022"
+    },
+    {
+     "item": "1.4.0.2",
+     "cod": null,
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 79.62,
+     "porUnidade": 0.0377,
+     "categoria": "intertravado",
+     "desc": "Composição EXECUÇÃO DE PISO INTERTRAVADO PAVER, DRENANTE 40X40X6CM AF_10/ ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO RETO"
+    },
+    {
+     "item": "1.4.0.3",
+     "cod": "94279",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 934.61,
+     "porUnidade": 0.4425,
+     "categoria": "meiofio",
+     "desc": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO RETO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 39X6,5X6,5X19 CM (COM"
+    },
+    {
+     "item": "1.4.0.4",
+     "cod": "834908",
+     "base": "DER",
+     "un": "M2",
+     "qtd": 373.25,
+     "porUnidade": 0.1767,
+     "categoria": "tatil",
+     "desc": "DER-PR FORNECIMENTO E ASSENTAMENTO DE PISO TÁTIL DE CONCRETO ALERTA/DIRECIONAL 20X20CM AF_01/ ASSENTAMENTO DE MEIO FIO P"
+    },
+    {
+     "item": "1.4.0.5",
+     "cod": null,
+     "base": "COMPOSI",
+     "un": "M",
+     "qtd": 942.69,
+     "porUnidade": 0.4464,
+     "categoria": "meiofio",
+     "desc": "Composição ASSENTAMENTO DE MEIO FIO PRÉ-MOLDADO 80X25X8, INCLUSIVE MATERIAL ALERTA/DIRECIONAL 20X20CM READEQUAÇÃO DE BOC"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "escavacao": 0.015,
+    "forma": 1.0645,
+    "intertravado": 0.8233,
+    "meiofio": 0.8889,
+    "reaterro": 0.1065,
+    "tatil": 0.1767
+   },
+   "valorDoServico": 365175.58,
+   "valorDoServicoComo": "1.2 (aterro e regularização) + 1.4 sem boca de lobo (1.4.0.6) × (1+BDI); fora: demolições, muretas, iluminação, paisagismo",
+   "fora": null,
+   "nota": null,
+   "razao": 1.027,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 1.466,
+   "mesBase": "2026-04",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0401,
+   "bdiUsado": 23.42,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Santa Terezinha de Itaipu",
+    "entradas": {
+     "area": 2111.88,
+     "meiofio": 942.69,
+     "tatil": 373
+    },
+    "respostas": {
+     "tipo": "intertravado"
+    },
+    "direto": 299571
+   },
+   "chave": "Santa Terezinha de Itaipu|intertravado"
+  },
+  {
+   "id": "24651200000172-1-000039_2026",
+   "municipio": "Chapadão do Sul",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/24651200000172/2026/39",
+   "arquivo": [
+    {
+     "titulo": "6.4__Oramento_Sinttico",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/24651200000172/compras/2026/39/arquivos/14"
+    }
+   ],
+   "arquivoInterno": "6.4 Orçamento Sintético (3 residenciais)",
+   "publicadoEm": "2026-04-14",
+   "mesSinapi": "SINAPI 01/2026 não desonerado + AGESUL (MS)",
+   "objeto": "ontratação de empresa especializada em Execução de passeio público/calçada com\r\nacessibilidade do Residencial Araras I. II e III (Agehab/FGTS), em atendimento a Secretaria de Obras, Transporte e Serviços Públicos.",
+   "medida": {
+    "valor": 1908.77,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: passeio 94992 (6 cm) 1.011,08+408,21+251,12 m² + tátil 81,80 m² + 2.505 placas 25x25 (156,56 m²)",
+   "respostasMotor": {
+    "tipo": "concreto"
+   },
+   "bdiPct": 26.4,
+   "valorEstimado": 247056.44,
+   "valorHomologado": 202501.75,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "1.2",
+     "cod": "100576",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 1331.7,
+     "porUnidade": 0.6977,
+     "categoria": "regulariz",
+     "desc": "REGULARIZAÇÃO E COMPACTAÇÃO DE SUBLEITO DE SOLO PREDOMINANTEMENTE ARGILOSO, PARA OBRAS DE CONSTRUÇÃO DE PAVIMENTOS. AF_0"
+    },
+    {
+     "item": "2.1",
+     "cod": "94992",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 1011.08,
+     "porUnidade": 0.5297,
+     "categoria": "pisoConcretoM2",
+     "desc": "EXECUÇÃO DE PASSEIO (CALÇADA) OU PISO DE CONCRETO COM CONCRETO MOLDADO IN LOCO, C20, FEITO EM OBRA, ACABAMENTO CONVENCIO"
+    },
+    {
+     "item": "2.2",
+     "cod": null,
+     "base": null,
+     "un": "UN",
+     "qtd": 2505.0,
+     "porUnidade": 1.3124,
+     "categoria": null,
+     "desc": "AGESUL PISO TATIL, ALERTA EM PLACA CIMENTICIA 25X25X2,5CM, ASSENTADO COM ARGAMASSA TRACO : JUNTA ,5M COM TRACO : CONVENC"
+    },
+    {
+     "item": "1.2",
+     "cod": "100576",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 537.86,
+     "porUnidade": 0.2818,
+     "categoria": "regulariz",
+     "desc": "REGULARIZAÇÃO E COMPACTAÇÃO DE SUBLEITO DE SOLO PREDOMINANTEMENTE ARGILOSO, PARA OBRAS DE CONSTRUÇÃO DE PAVIMENTOS. AF_0"
+    },
+    {
+     "item": "2.1",
+     "cod": "94992",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 408.21,
+     "porUnidade": 0.2139,
+     "categoria": "pisoConcretoM2",
+     "desc": "EXECUÇÃO DE PASSEIO (CALÇADA) OU PISO DE CONCRETO COM CONCRETO MOLDADO IN LOCO, C20, FEITO EM OBRA, ACABAMENTO CONVENCIO"
+    },
+    {
+     "item": "2.3",
+     "cod": "104658",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 53.49,
+     "porUnidade": 0.028,
+     "categoria": "tatil",
+     "desc": "PISO PODOTÁTIL DE ALERTA OU DIRECIONAL, DE CONCRETO, ASSENTADO SOBRE ARGAMASSA. AF_03/2024"
+    },
+    {
+     "item": "1.2",
+     "cod": "100576",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 285.62,
+     "porUnidade": 0.1496,
+     "categoria": "regulariz",
+     "desc": "REGULARIZAÇÃO E COMPACTAÇÃO DE SUBLEITO DE SOLO PREDOMINANTEMENTE ARGILOSO, PARA OBRAS DE CONSTRUÇÃO DE PAVIMENTOS. AF_0"
+    },
+    {
+     "item": "2.1",
+     "cod": "94992",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 251.12,
+     "porUnidade": 0.1316,
+     "categoria": "pisoConcretoM2",
+     "desc": "EXECUÇÃO DE PASSEIO (CALÇADA) OU PISO DE CONCRETO COM CONCRETO MOLDADO IN LOCO, C20, FEITO EM OBRA, ACABAMENTO CONVENCIO"
+    },
+    {
+     "item": "2.3",
+     "cod": "104658",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 28.31,
+     "porUnidade": 0.0148,
+     "categoria": "tatil",
+     "desc": "PISO PODOTÁTIL DE ALERTA OU DIRECIONAL, DE CONCRETO, ASSENTADO SOBRE ARGAMASSA. AF_03/2024"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "pisoConcretoM2": 0.8751,
+    "regulariz": 1.1291,
+    "tatil": 0.0429
+   },
+   "valorDoServico": 222223.18,
+   "valorDoServicoComo": "regularização do subleito + passeio + tátil dos 3 residenciais × (1+BDI); fora: limpeza de vegetação, lavagem, árvores",
+   "fora": null,
+   "nota": null,
+   "razao": 1.011,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.82,
+   "razaoAntesDaCorrecao": 1.503,
+   "mesBase": "2026-01",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0578,
+   "bdiUsado": 26.4,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Chapadão do Sul",
+    "entradas": {
+     "area": 1908.77,
+     "meiofio": 0,
+     "tatil": 76
+    },
+    "respostas": {
+     "tipo": "concreto-armado"
+    },
+    "direto": 183936
+   },
+   "chave": "Chapadão do Sul|concreto-armado"
+  },
+  {
+   "id": "37344413000101-1-000016_2026",
+   "municipio": "Jaú do Tocantins",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/37344413000101/2026/16",
+   "arquivo": [
+    {
+     "titulo": "PO-CALCADA NOVO HORIZONTE - ASS.pdf",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/37344413000101/compras/2026/16/arquivos/10"
+    }
+   ],
+   "arquivoInterno": "PO - planilha orçamentária",
+   "publicadoEm": "2026-12-18",
+   "mesSinapi": "SINAPI 04/2026 não desonerado (TO)",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM ENGENHARIA PARA A EXECUÇÃO DE OBRAS E SERVIÇOS DE REVITALIZAÇÃO, CONSTRUÇÃO, RECONSTRUÇÃO E ADEQUAÇÃO DE CALÇADAS E PASSEIOS PÚBLICOS, COM IMPLANTAÇÃO DE SOLUÇÕES DE ACESSIBILIDADE NO DISTRITO DE NOVO HORIZONTE, EM JAÚ DO TOCANTINS, EM ATENDIMENTO AO PLANO DE ",
+   "medida": {
+    "valor": 5357.63,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: compactação 5.357,63 m²; concreto 94990 267,88 m³ (5 cm); tátil 63,36 m²; meio-fio extrusado 94265 964,37 m",
+   "respostasMotor": {
+    "tipo": "concreto"
+   },
+   "bdiPct": 24.18,
+   "valorEstimado": 524980.73,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "2.3.3",
+     "cod": "97084",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 5357.63,
+     "porUnidade": 1.0,
+     "categoria": "pisoConcretoM2",
+     "desc": "COMPACTAÇÃO MECÂNICA DE SOLO PARA EXECUÇÃO DE RADIER, PISO DE CONCRETO OU LAJE SOBRE SOLO, COM COMPACTADOR DE SOLOS TIPO"
+    },
+    {
+     "item": "2.3.4",
+     "cod": "94990",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 267.88,
+     "porUnidade": 0.05,
+     "categoria": "pisoConcretoM3",
+     "desc": "EXECUÇÃO DE PASSEIO (CALÇADA) OU PISO DE CONCRETO COM CONCRETO MOLDADO IN LOCO, C20, FEITO EM OBRA, ACABAMENTO CONVENCIO"
+    },
+    {
+     "item": "2.3.5",
+     "cod": null,
+     "base": "COMPOSI",
+     "un": "M2",
+     "qtd": 63.36,
+     "porUnidade": 0.0118,
+     "categoria": "tatil",
+     "desc": "Composição ARGAMASSA DE CIMENTO COLANTE REJUNTADO COM CIMENTO PISO EM LADRILHO HIDRAULICO 20X20CM ASSENTADO SOBRE COMUM "
+    },
+    {
+     "item": "2.3.6",
+     "cod": "94265",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 964.37,
+     "porUnidade": 0.18,
+     "categoria": "meiofio",
+     "desc": "GUIA (MEIO-FIO) CONCRETO, MOLDADA IN LOCO EM TRECHO RETO COM EXTRUSORA, 15 CM BASE X 30 CM ALTURA. AF_01/2024"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "meiofio": 0.18,
+    "pisoConcretoM2": 1.0,
+    "pisoConcretoM3": 0.05,
+    "tatil": 0.0118
+   },
+   "valorDoServico": 410801.13,
+   "valorDoServicoComo": "compactação, concreto, tátil e meio-fio × (1+BDI); fora: gerenciamento, limpeza, placa, carga e transporte de solo",
+   "fora": null,
+   "nota": null,
+   "razao": 0.829,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 0.744,
+   "mesBase": "2026-04",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0478,
+   "bdiUsado": 24.18,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Jaú do Tocantins",
+    "entradas": {
+     "area": 5357.63,
+     "meiofio": 964.37,
+     "tatil": 64
+    },
+    "respostas": {
+     "tipo": "concreto"
+    },
+    "direto": 418250
+   },
+   "chave": "Jaú do Tocantins|concreto"
+  },
+  {
+   "id": "94704004000102-1-000083_2026",
+   "municipio": "Barra Funda",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/94704004000102/2026/83",
+   "arquivo": [
+    {
+     "titulo": "PRD1_43_2026_8OPC",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/94704004000102/compras/2026/83/arquivos/9"
+    }
+   ],
+   "arquivoInterno": "PRD1_43_2026_8OPC (orçamento)",
+   "publicadoEm": "2026-09-15",
+   "mesSinapi": "SINAPI 07/2026 desonerado (RS)",
+   "objeto": "“Contratação de empresa, sob o regime de empreitada por preço global, compreendendo material e mão de obra, para a execução de passeio público em PAVER retangular de concreto, abrangendo área aproximada de 204,91 m², bem como execução de aproximadamente 89 metros lineares de meio-fio em concreto pré",
+   "medida": {
+    "valor": 204.91,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: 92396 60,74+144,17 m²; meio-fio 94275 17+72 m",
+   "respostasMotor": {
+    "tipo": "intertravado"
+   },
+   "bdiPct": 21.0,
+   "valorEstimado": 27319.49,
+   "valorHomologado": 27319.49,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "6.1.1",
+     "cod": "100576",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 60.74,
+     "porUnidade": 0.2964,
+     "categoria": "regulariz",
+     "desc": "REGULARIZAÇÃO E COMPACTAÇÃO DE SUBLEITO DE SOLO PREDOMINANTEMENTE ARGILOSO, PARA OBRAS DE CONSTRUÇÃO DE PAVIMENTOS. AF_0"
+    },
+    {
+     "item": "6.1.2",
+     "cod": "92396",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 60.74,
+     "porUnidade": 0.2964,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PASSEIO EM PISO INTERTRAVADO, COM BLOCO RETANGULAR COR NATURAL DE 20 X 10 CM, ESPESSURA 6 CM. AF_10/2022"
+    },
+    {
+     "item": "6.1.3",
+     "cod": "94275",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 17.0,
+     "porUnidade": 0.083,
+     "categoria": "meiofio",
+     "desc": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO RETO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 100X15X13X20 CM (COMP"
+    },
+    {
+     "item": "6.2.1",
+     "cod": "100576",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 144.17,
+     "porUnidade": 0.7036,
+     "categoria": "regulariz",
+     "desc": "REGULARIZAÇÃO E COMPACTAÇÃO DE SUBLEITO DE SOLO PREDOMINANTEMENTE ARGILOSO, PARA OBRAS DE CONSTRUÇÃO DE PAVIMENTOS. AF_0"
+    },
+    {
+     "item": "6.2.2",
+     "cod": "92396",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 144.17,
+     "porUnidade": 0.7036,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PASSEIO EM PISO INTERTRAVADO, COM BLOCO RETANGULAR COR NATURAL DE 20 X 10 CM, ESPESSURA 6 CM. AF_10/2022"
+    },
+    {
+     "item": "6.2.3",
+     "cod": "94275",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 72.0,
+     "porUnidade": 0.3514,
+     "categoria": "meiofio",
+     "desc": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO RETO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 100X15X13X20 CM (COMP"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "intertravado": 1.0,
+    "meiofio": 0.4343,
+    "regulariz": 1.0
+   },
+   "valorDoServico": 27319.49,
+   "valorDoServicoComo": "orçamento inteiro (regularização, intertravado, meio-fio) × (1+BDI)",
+   "fora": null,
+   "nota": null,
+   "razao": 1.042,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 1.0,
+   "razaoAntesDaCorrecao": 1.178,
+   "mesBase": "2026-07",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0178,
+   "bdiUsado": 21.0,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Barra Funda",
+    "entradas": {
+     "area": 204.91,
+     "meiofio": 89
+    },
+    "respostas": {
+     "tipo": "intertravado"
+    },
+    "direto": 22055
+   },
+   "chave": "Barra Funda|intertravado"
+  },
+  {
+   "id": "22541874000199-1-000084_2026",
+   "municipio": "Monsenhor Paulo",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/22541874000199/2026/84",
+   "arquivo": [
+    {
+     "titulo": "Planilha_orcamentaria_-_passeio_e_alambrado.pdf.pdf",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/22541874000199/compras/2026/84/arquivos/1"
+    },
+    {
+     "titulo": "Calculo_BDI.pdf.pdf",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/22541874000199/compras/2026/84/arquivos/10"
+    }
+   ],
+   "arquivoInterno": "Planilha orçamentária - passeio e alambrado; Cálculo BDI",
+   "publicadoEm": "2026-10-15",
+   "mesSinapi": "SICOR-MG Sul 01/2026",
+   "objeto": "Contratação de empresa especializada na prestação de serviços de execução de passeio/calçada, rampa acessível e fechamento com alambrado do Parque de Exposições, através da Secretaria de Obras e Serviços Públicos do município de Monsenhor Paulo, Estado de Minas Gerais.",
+   "medida": {
+    "valor": 1170,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: SICOR ED-51145 passeio de concreto 1.170 m² + 6 rampas",
+   "respostasMotor": {
+    "tipo": "concreto"
+   },
+   "bdiPct": 20.8,
+   "valorEstimado": 392418.9,
+   "valorHomologado": 310010.93,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "1.1",
+     "cod": "51145",
+     "base": null,
+     "un": "M2",
+     "qtd": 1170.0,
+     "porUnidade": 1.0,
+     "categoria": "pisoConcretoM2",
+     "desc": "SICOR ED- PASSEIOS DE CONCRETO E = CM, FCK = MPA, JUNTA SECA RAMPA PARA ACESSO DE DEFICIENTE, EM CONCRETO SIMPLES S/ BDI"
+    },
+    {
+     "item": "1.2",
+     "cod": "51148",
+     "base": null,
+     "un": "UN",
+     "qtd": 6.0,
+     "porUnidade": 0.0051,
+     "categoria": "rampa",
+     "desc": "SICOR ED- FCK = MPA, DESEMPENADA, COM PINTURA INDICATIVA, RAMPA PARA ACESSO DE DEFICIENTE, EM CONCRETO SIMPLES DEMÃOS"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "pisoConcretoM2": 1.0,
+    "rampa": 0.0051
+   },
+   "valorDoServico": 107893.29,
+   "valorDoServicoComo": "item 1 (passeio + rampas) × (1+BDI); fora: gradil/baldrame 460 m (item 2)",
+   "fora": null,
+   "nota": null,
+   "razao": 1.312,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.79,
+   "razaoAntesDaCorrecao": 1.162,
+   "mesBase": "2026-01",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0187,
+   "bdiUsado": 20.8,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Monsenhor Paulo",
+    "entradas": {
+     "area": 1170,
+     "meiofio": 0
+    },
+    "respostas": {
+     "tipo": "concreto"
+    },
+    "direto": 69331
+   },
+   "chave": "Monsenhor Paulo|concreto",
+   "foraDaConferencia": "razão 1.312 acima de 1.223 (Q3 + 1,5×IQR): passeio SICOR com 6 rampas de acessibilidade, que o motor não tem"
+  },
+  {
+   "id": "13332525000176-1-000342_2026",
+   "municipio": "Senhor do Bonfim",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13332525000176/2026/342",
+   "arquivo": [
+    {
+     "titulo": "390 2026",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/13332525000176/compras/2026/342/arquivos/1"
+    }
+   ],
+   "arquivoInterno": "processo de dispensa 390/2026 (planilha do contratado)",
+   "publicadoEm": "2026-07-31",
+   "mesSinapi": "sem base declarada (preço de mercado)",
+   "objeto": "Contratação de empresa de engenharia civil, para serviços de 580M² de Passeio de Piso Intertravado, Paisagismo, Pintura, Lixeira e Bancos na construção da Quadra Sintetica no povoado de Lutanda no municipio de Pindobaçu-Ba, conforme contrato com o CDS.",
+   "medida": {
+    "valor": 945.39,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: passeio intertravado 20x10 6 cm 945,39 m² (objeto fala 580 m²)",
+   "respostasMotor": {
+    "tipo": "intertravado"
+   },
+   "bdiPct": null,
+   "valorEstimado": 120200.8,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "1.1",
+     "cod": null,
+     "base": null,
+     "un": "M2",
+     "qtd": 945.39,
+     "porUnidade": 1.0,
+     "categoria": "intertravado",
+     "desc": "EXECUÇÃO DE PASSEIO EM PISO INTERTRAVADO, COM BLOCO RETANGULAR 20X 10CM, ESPESSURA CM. AF / PAVIMENTAÇÃO AO REDOR PAISAG"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "intertravado": 1.0
+   },
+   "valorDoServico": 101421.44,
+   "valorDoServicoComo": "item 1.1 (945,39 m² × R$ 107,28, preço final com BDI); motor comparado com BDI padrão",
+   "fora": null,
+   "nota": "dispensa com preço de mercado, BDI não informado; razão usa BDI padrão 26,21%",
+   "razao": 0.879,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 1.021,
+   "mesBase": "2026-04",
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "fatorIbge": 1.0267,
+   "bdiUsado": 26.21,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Senhor do Bonfim",
+    "entradas": {
+     "area": 945.39,
+     "meiofio": 0
+    },
+    "respostas": {
+     "tipo": "intertravado"
+    },
+    "direto": 93896
+   },
+   "chave": "Senhor do Bonfim|intertravado"
+  },
+  {
+   "id": "46634481000198-1-000411_2025",
+   "municipio": "Porto Feliz",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46634481000198/2025/411",
+   "arquivo": [
+    {
+     "titulo": "4  Anexo VIII  Planilha Orcamentaria",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46634481000198/compras/2025/411/arquivos/7"
+    }
+   ],
+   "arquivoInterno": "4 Anexo VIII Planilha Orçamentária",
+   "publicadoEm": "2025-12-16",
+   "mesSinapi": "SINAPI 06/2025 + CDHU 198 (SP)",
+   "objeto": "CONTRATACAO DE EMPRESA PARA EXECUCAO DE SERVICOS DE REVITALIZACAO DE CALCADAS  ACESSIBILIDADE UNIVERSAL E SEGURANCA VIARIA.",
+   "medida": {
+    "valor": 1045.86,
+    "unidade": "m2"
+   },
+   "medidaComo": "planilha: 92396 990 m² + pedra portuguesa 20,16 m² + rampas 35,70 m²; meio-fio 94273 405 m",
+   "respostasMotor": {
+    "tipo": "intertravado"
+   },
+   "bdiPct": 23.0,
+   "valorEstimado": 519474.39,
+   "valorHomologado": 418349.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "04.1",
+     "cod": "94273",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 405,
+     "porUnidade": 0.3872,
+     "categoria": "meiofio",
+     "desc": "meio-fio 100x15x13x30 R$ 50,63"
+    },
+    {
+     "item": "04.2",
+     "cod": "92396",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 990,
+     "porUnidade": 0.9466,
+     "categoria": "intertravado",
+     "desc": "passeio intertravado 20x10 R$ 109,59"
+    },
+    {
+     "item": "04.3",
+     "cod": "101090",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 20.16,
+     "porUnidade": 0.0193,
+     "categoria": "pedraPortuguesa",
+     "desc": "pedra portuguesa R$ 238,22"
+    },
+    {
+     "item": "04.4",
+     "cod": "105004",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 35.7,
+     "porUnidade": 0.0341,
+     "categoria": "rampa",
+     "desc": "rampa de acessibilidade com podotátil R$ 134,87"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "intertravado": 0.9466,
+    "meiofio": 0.3872,
+    "pedraPortuguesa": 0.0193,
+    "rampa": 0.0341
+   },
+   "valorDoServico": 170498.45,
+   "valorDoServicoComo": "04.1–04.4 sem BDI = 138.616,63 × 1,23 (texto do PDF tem qtd antes da unidade; lido à mão); fora: tapume, sinalização viária, demolição, parklets, CBUQ, limpeza",
+   "fora": null,
+   "nota": null,
+   "razao": 1.045,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.805,
+   "razaoAntesDaCorrecao": 1.12,
+   "mesBase": "2025-06",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.072,
+   "bdiUsado": 23.0,
+   "motorNovo": {
+    "op": "calcada",
+    "municipio": "Porto Feliz",
+    "entradas": {
+     "area": 1045.86,
+     "meiofio": 405
+    },
+    "respostas": {
+     "tipo": "intertravado"
+    },
+    "direto": 142231
+   },
+   "chave": "Porto Feliz|intertravado"
+  },
+  {
+   "id": "46634051000176-1-000145_2026",
+   "municipio": "Votorantim",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46634051000176/2026/145",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-09-11",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada de engenharia para execução de obra de revitalização, construção e adequação para acessibilidade de calçadas e passeios públicos nos bairros Barra Funda e Jardim Fornazari",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 567867.99,
+   "valorHomologado": 435854.4,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "rampas e adequações pontuais em vários pontos (não é calçada com área contínua)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.768
+  },
+  {
+   "id": "87612537000190-1-000043_2026",
+   "municipio": "Passo Fundo",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87612537000190/2026/43",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-03-12",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa especializada para a execução de cercamento e passeio público na Escola Municipal de Educação Infantil Nossa Senhora das Graças, com o fornecimento dos materiais e da mão de obra necessários.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 513110.64,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "cercamento com gradil + passeio de basalto irregular; escopo misto, sem separar a calçada",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "00509968000148-1-001920_2026",
+   "municipio": "Curitiba",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/00509968000148/2026/1920",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-06-19",
+   "mesSinapi": null,
+   "objeto": " Execução de obra de adequação do passeio público do FT de Maringá.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 64862.33,
+   "valorHomologado": 64862.33,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "sem arquivo no PNCP",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 1.0
+  },
+  {
+   "id": "05149083000107-1-000165_2025",
+   "municipio": "Bonito",
+   "uf": "PA",
+   "pncp": "https://pncp.gov.br/app/editais/05149083000107/2025/165",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2025-12-30",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE OBRA E SERVIÇOS DE ENGENHARIA PARA EXECUÇÃO DE 300 (TREZENTOS) METROS LINEARES DE CALÇADA NA AVENIDA RUTH PASSARINHO, INCLUINDO MEIO-FIO E SARJETA, NO MUNICÍPIO DE BONITO/PA. \r\n",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 115716.68,
+   "valorHomologado": 114595.61,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "sem arquivo no PNCP",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.99
+  },
+  {
+   "id": "14414077000112-1-000006_2026",
+   "municipio": "Nova Venécia",
+   "uf": "ES",
+   "pncp": "https://pncp.gov.br/app/editais/14414077000112/2026/6",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-05-14",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DE SERVIÇOS DE  DEQUAÇÃO DA CALÇADA NO ENTORNO DO IMÓVEL DO ABRIGO CASA LAR.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 47219.5,
+   "valorHomologado": 47141.8,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "sem arquivo no PNCP",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.998
+  },
+  {
+   "id": "79151312000156-1-000142_2026",
+   "municipio": "Maringá",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/79151312000156/2026/142",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-03-05",
+   "mesSinapi": null,
+   "objeto": "CONTRATAR EMPRESA PARA A CONFECÇÃO DE 134 METROS QUADRADOS DE CALÇADA COM 5 CM DE ESPESSURA NO FAZENDA CAU/CCA ATRAVÉS DO CONTRATA MAIS BRASIL.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 9300.0,
+   "valorHomologado": 9300.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "sem arquivo no PNCP (134 m², 5 cm, R$ 9.300)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 1.0
+  },
+  {
+   "id": "02186336000116-1-000050_2026",
+   "municipio": "Palestina",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/02186336000116/2026/50",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-09-11",
+   "mesSinapi": null,
+   "objeto": " CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NA PRESTAÇÃO DE SERVIÇOS DE CONSTRUÇÃO CIVIL PARA A EXECUÇÃO DE 509,08 M² DE CALÇADA (PASSEIO PÚBLICO) COM RAMPA DE ACESSO PARA VEÍCULOS",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 19280.56,
+   "valorHomologado": 16641.56,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "dispensa: só ato e TR (509,08 m²), sem planilha com preços",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.863
+  },
+  {
+   "id": "03165607000110-1-000089_2026",
+   "municipio": "Curitiba",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/03165607000110/2026/89",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-07-02",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para a execução de serviços de adequação de calçada do Edifício do Servidor, com fornecimento integral de materiais, equipamentos, ferramentas e mão de obra necessários à perfeita execução dos serviços.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 8750.0,
+   "valorHomologado": 8750.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "só TR; adequação pequena (R$ 8.750)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 1.0
+  },
+  {
+   "id": "03439239000150-1-000103_2025",
+   "municipio": "Barra do Garças",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/03439239000150/2025/103",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-01-12",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A REVITALIZAÇÃO E CONSTRUÇÃO DE CALÇADAS DA AV. DAS ÁGUAS QUENTES, NO MUNICÍPIO DE BARRA DO GARÇAS - MT.\t",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 1109125.34,
+   "valorHomologado": 1106209.26,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "só edital e TR, sem planilha (avenida, R$ 1,1 mi)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.997
+  },
+  {
+   "id": "08290223000142-1-000109_2026",
+   "municipio": "Pureza",
+   "uf": "RN",
+   "pncp": "https://pncp.gov.br/app/editais/08290223000142/2026/109",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-07-15",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa para implantação de passeio público no lado esquerdo da via 2ª etapa/fase (sentido CENTRO – OLHO D`ÁGUA).",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 555243.04,
+   "valorHomologado": 549690.6,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "só edital, sem planilha",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.99
+  },
+  {
+   "id": "13982608000100-1-000072_2026",
+   "municipio": "Candiba",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13982608000100/2026/72",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-08-21",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para execução de calçada visando à ampliação da via de acesso à entrada da cidade de Candiba - BA.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 50517.17,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "só ratificação da dispensa",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "25063959000105-1-000019_2026",
+   "municipio": "Campos Lindos",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/25063959000105/2026/19",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-11-16",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA PRESTAÇÃO DE SERVIÇOS DE ENGENHARIA CIVIL, PARA CONSTRUÇÃO DE PASSEIOS PÚBLICOS/CALÇADAS NA CIDADE DE CAMPOS LINDOS, REFERENTE AO PLANO DE AÇÃO 09032021/2021",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 206056.45,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "só edital, sem planilha",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "25105339000183-1-000023_2026",
+   "municipio": "Teresina de Goiás",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/25105339000183/2026/23",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-05-05",
+   "mesSinapi": null,
+   "objeto": "[LICITANET] - CONTRATAÇAO DE EMPRESA ESPECIALIZADA EM OBRAS E SERVIÇOS DE ENGENHARIA PARA EXECUÇAO NA FORMA DE EMPREITADA GLOBAL PARA CONSTRUÇÃO DE CALÇADA",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 32752.92,
+   "valorHomologado": 29000.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "zip sem planilha legível",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.885
+  },
+  {
+   "id": "27165711000172-1-000212_2025",
+   "municipio": "Rio Novo do Sul",
+   "uf": "ES",
+   "pncp": "https://pncp.gov.br/app/editais/27165711000172/2025/212",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-02-23",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM SERVIÇOS DE ENGENHARIA PARA EXECUÇÃO DE OBRA DE CONSTRUÇÃO DE CALÇADA E DO PONTO DE ÔNIBUS NO BAIRRO QUARTEIRÃO DE SANTANA, NO MUNICÍPIO DE RIO NOVO DO SUL/ES, COM FORNECIMENTO DE TODOS OS MATERIAIS, FERRAMENTAS, EQUIPAMENTOS E MÃO DE OBRA ESPECIALIZADA, CONFO",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 188749.86,
+   "valorHomologado": 150999.88,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "só edital; inclui ponto de ônibus",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.8
+  },
+  {
+   "id": "28842189000189-1-000030_2026",
+   "municipio": "Baixo Guandu",
+   "uf": "ES",
+   "pncp": "https://pncp.gov.br/app/editais/28842189000189/2026/30",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-04-30",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada em arquitetura e/ou engenharia para execução do serviço de construção de calçada em frente ao Batalhão, município de Baixo Guandu - ES, com emprego de mão de obra, insumo, materiais e equipamentos de acordo com a planilha orçamentária, memorial descritivo, cronog",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 51867.56,
+   "valorHomologado": 39500.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "processo de dispensa sem planilha",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.762
+  },
+  {
+   "id": "37465200000120-1-000016_2026",
+   "municipio": "Canabrava do Norte",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/37465200000120/2026/16",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-05-04",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para a execução de construção de passeio público (calçadas) e rampas de acessibilidade",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 136402.58,
+   "valorHomologado": 107500.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "só edital, sem planilha",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.788
+  },
+  {
+   "id": "45299104000187-1-000023_2026",
+   "municipio": "Batatais",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45299104000187/2026/23",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-02-24",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA FORNECIMENTO DE MATERIAL, MÃO DE OBRA E DIREÇÃO TÉCNICA PARA EXECUÇÃO DE PASSEIO PÚBLICO E NIVELAMENTO DE POÇOS DE VISITA NOS BAIRROS VILA MARIA E VILA CRUZEIRO",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 70412.45,
+   "valorHomologado": 62783.18,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "passeio junto com poços de visita e recape; sem planilha separável",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.892
+  },
+  {
+   "id": "46584982000107-1-000002_2026",
+   "municipio": "Petrolina de Goiás",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/46584982000107/2026/2",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-01-29",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA CONSTRUÇÃO DA CALÇADA LATERAL DO GINÁSIO DE ESPORTES MUNICIPAL JONES GONÇALVES FERREIRA, CONFORME PLANILHA ORÇAMENTÁRIA, MEMORIAL DESCRITIVO, ESPECIFICAÇÕES TÉCNICAS E DEMAIS DOCUMENTOS QUE INTEGRAM O PROCESSO, CONTEMPLANDO SERVIÇOS DE INFRAESTRUTURA, CONTEN",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 34803.55,
+   "valorHomologado": 34803.55,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "projeto básico sem planilha com preços",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 1.0
+  },
+  {
+   "id": "48031918000124-1-004768_2025",
+   "municipio": "Rio Claro",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/48031918000124/2025/4768",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2025-12-09",
+   "mesSinapi": null,
+   "objeto": "Construção de calçada em concreto",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 20741.46,
+   "valorHomologado": 20741.46,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "só um PDF sem planilha",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 1.0
+  },
+  {
+   "id": "75741330000137-1-000289_2026",
+   "municipio": "Ivaiporã",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75741330000137/2026/289",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-09-02",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A PRESTAÇÃO DE SERVIÇO DE CALÇADA DE PAVER DE 4 CM, 6 CM E 8 CM.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 1843539.0,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "registro de preços de paver (R$ 1,84 mi), sem obra medida",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "76178029000120-1-000060_2026",
+   "municipio": "Inácio Martins",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/76178029000120/2026/60",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-07-28",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA PAVIMENTAÇÃO DE CALÇADAS EM PAVER, CONFORME ESPECIFICAÇÕES CONSTANTES NA PASTA TÉCNICA.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 1948658.49,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "programa de calçadas em 10 ruas (R$ 1,95 mi), planilha por rua; não consolidei",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "87612792000133-1-000065_2026",
+   "municipio": "Tucunduva",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87612792000133/2026/65",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-07-01",
+   "mesSinapi": null,
+   "objeto": "Dispensa de Licitação nº 23/2026 - Contratação de empresa especializada para execução de calçada no Estádio Municipal Danilo João Ordakowski, nos termos do artigo 75, inciso I, da Lei 14.133/2021.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 11203.41,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "dispensa de R$ 11.203; planilha incompleta (3 linhas)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  }
+ ]
+}

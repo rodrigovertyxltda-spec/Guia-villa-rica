@@ -1,0 +1,2833 @@
+{
+ "versao": "2026-12-19",
+ "explica": "Licitações reais de muro (PNCP, 2025-2026). razao = serviço real (com BDI) levado a 11/2026 pelo IBGE ÷ conta do motor (SINAPI 11/2026, mesma UF, mesmas respostas) com o mesmo BDI. Rodado depois das correções de 19/12/2026. Cada número tem o link do edital, o arquivo e as linhas da planilha.",
+ "conferencia": {
+  "n": 10,
+  "nFora": 3,
+  "mediana": 1.008,
+  "q1": 0.944,
+  "q3": 1.0742,
+  "min": 0.893,
+  "max": 1.154,
+  "fora": {
+   "Cristalina|muro-bloco-concreto": "razão 0.592 abaixo de 0.6955 (Q1 − 1,5×IQR)",
+   "Cristalina|alambrado": "razão 1.36 acima de 1.34 (Q3 + 1,5×IQR)",
+   "Campinas|muro-bloco-concreto": "razão 2.206 acima de 1.34 (Q3 + 1,5×IQR)"
+  },
+  "incerteza": {
+   "abaixo": 0.12,
+   "acima": 0.15
+  }
+ },
+ "obras": [
+  {
+   "id": "01138122000101-1-000124_2026",
+   "municipio": "Cristalina",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01138122000101/2026/124",
+   "arquivo": [
+    {
+     "titulo": "PROJETOS_E_OUTROS.zip",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01138122000101/compras/2026/124/arquivos/2"
+    }
+   ],
+   "arquivoInterno": "PROJETOS_E_OUTROS.zip > orçamento (AGETOP/GOINFRA 08/2026 + SINAPI 10/2026 GO)",
+   "publicadoEm": "2026-12-08",
+   "mesSinapi": "SINAPI 10/2026 + AGETOP 08/2026 (GO)",
+   "objeto": "[Portal de Compras Públicas] - CONSTRUÇÃO DE MURO NA ESCOLA MUNICIPAL MANOEL GONÇALVES, LOCALIZADA NA BR 251, KM 32, BAIRRO ALPHAVILLE, DISTRITO DE CAMPOS LINDOS, SETOR SIGMA QI4, ÁREA ESPECIAL, CRISTALINA-GO",
+   "medida": {
+    "valor": 215.55,
+    "unidade": "m",
+    "altura": 2.1
+   },
+   "medidaComo": "edital: 'perímetro de 215,55 metros lineares em blocos de concreto, com altura de 2,10 metros'",
+   "respostasMotor": {
+    "tipo": "muro-bloco-concreto",
+    "acabamento": "sem"
+   },
+   "bdiPct": 21.67,
+   "valorEstimado": 146387.91,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "2.1",
+     "cod": "52004",
+     "base": "AGETOP",
+     "un": "KG",
+     "qtd": 707.82,
+     "porUnidade": 3.2838,
+     "categoria": "aco",
+     "desc": "ACO CA- - MM ( / \") - (OBRAS CIVIS) AGETOP CIVIL AGETOP"
+    },
+    {
+     "item": "2.2",
+     "cod": "52014",
+     "base": "AGETOP",
+     "un": "KG",
+     "qtd": 324.94,
+     "porUnidade": 1.5075,
+     "categoria": "aco",
+     "desc": "ACO CA- - MM - (OBRAS CIVIS) AGETOP CIVIL CIVIL TRELICA NERVURADA (ESPACADOR) ALTURA = MM,"
+    },
+    {
+     "item": "2.3",
+     "cod": "42407",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 203.2,
+     "porUnidade": 0.9427,
+     "categoria": null,
+     "desc": "TRELICA NERVURADA (ESPACADOR), ALTURA = 120,0 MM, DIAMETRO DOS BANZOS INFERIORES E SUPERIOR = 6,0 MM, DIAMETRO DA DIAGON"
+    },
+    {
+     "item": "2.4",
+     "cod": "60191",
+     "base": "AGETOP",
+     "un": "M2",
+     "qtd": 26.01,
+     "porUnidade": 0.1207,
+     "categoria": "forma",
+     "desc": "FORMA DE TABUA CINTA BALDRAME U= VEZES AGETOP CIVIL DIAMETRO DA DIAGONAL = MM AGETOP PREPARO COM BETONEIRA E TRANSPORTE "
+    },
+    {
+     "item": "2.5",
+     "cod": "51017",
+     "base": "AGETOP",
+     "un": "M3",
+     "qtd": 22.39,
+     "porUnidade": 0.1039,
+     "categoria": "concreto",
+     "desc": "AGETOP PREPARO COM BETONEIRA E TRANSPORTE MANUAL DE CIVIL CONCRETO FCK= MPA - (O.C.) CIVIL AGETOP LANÇAMENTO/APLICAÇÃO/A"
+    },
+    {
+     "item": "2.6",
+     "cod": "60801",
+     "base": "AGETOP",
+     "un": "M3",
+     "qtd": 22.39,
+     "porUnidade": 0.1039,
+     "categoria": "concreto",
+     "desc": "AGETOP LANÇAMENTO/APLICAÇÃO/ADENSAMENTO MANUAL DE CIVIL CONCRETO - (OBRAS CIVIS) CIVIL CONCRETO FCK= MPA - (O.C.) AGETOP"
+    },
+    {
+     "item": "2.7",
+     "cod": "60160",
+     "base": "AGETOP",
+     "un": "M2",
+     "qtd": 1.47,
+     "porUnidade": 0.0068,
+     "categoria": null,
+     "desc": "EPS MM PARA JUNTA DILATAÇÃO AGETOP CIVIL CIVIL CONCRETO - (OBRAS CIVIS)"
+    },
+    {
+     "item": "3.1",
+     "cod": "120903",
+     "base": "AGETOP",
+     "un": "M2",
+     "qtd": 137.95,
+     "porUnidade": 0.64,
+     "categoria": "impermeab",
+     "desc": "AGETOP IMPERMEABILIZACAO DE VIGAS BALDRAMES COM EMULSÃO CIVIL ASFÁLTICA A BASE D'ÁGUA ( DEMÃOS)"
+    },
+    {
+     "item": "4.1",
+     "cod": "100122",
+     "base": "AGETOP",
+     "un": "M2",
+     "qtd": 343.43,
+     "porUnidade": 1.5933,
+     "categoria": "alvBlocoConcreto",
+     "desc": "AGETOP ALVENARIA DE VEDAÇÃO COM BLOCOS DE CONCRETO 14X19X39 CIVIL CM - CLASSE C - ARG. (1CI AGETOP CORTINA CANALETA CONC"
+    },
+    {
+     "item": "4.2",
+     "cod": "110106",
+     "base": "AGETOP",
+     "un": "M2",
+     "qtd": 38.52,
+     "porUnidade": 0.1787,
+     "categoria": "alvBlocoConcreto",
+     "desc": "AGETOP CORTINA CANALETA CONCRETO 14X19X19 PARA SER CHEIA CIVIL CONCRETO ARMADO ( ,0568M3/M2) - EXCLUSO O CONCRETO CIVIL "
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 4.7913,
+    "alvBlocoConcreto": 1.772,
+    "concreto": 0.1039,
+    "forma": 0.1207,
+    "impermeab": 0.64
+   },
+   "valorDoServico": 90632.87,
+   "valorDoServicoComo": "itens 2 a 4 (estrutura, impermeabilização, alvenaria) × (1+BDI); fora: canteiro, portões, concertina, demolição do alambrado",
+   "fora": null,
+   "nota": null,
+   "razao": 0.592,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 0.779,
+   "mesBase": "2026-10",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0004,
+   "bdiUsado": 21.67,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Cristalina",
+    "entradas": {
+     "comprimento": 215.55,
+     "altura": 2.1
+    },
+    "respostas": {
+     "tipo": "muro-bloco-concreto",
+     "acabamento": "sem"
+    },
+    "direto": 125905
+   },
+   "chave": "Cristalina|muro-bloco-concreto",
+   "foraDaConferencia": "razão 0.592 abaixo de 0.6955 (Q1 − 1,5×IQR): muro de bloco aparente orçado com composições AGETOP próprias, bem mais baratas que as do SINAPI"
+  },
+  {
+   "id": "01138122000101-1-000123_2026",
+   "municipio": "Cristalina",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/01138122000101/2026/123",
+   "arquivo": [
+    {
+     "titulo": "PROJETOS_V_LIDOS.zip",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01138122000101/compras/2026/123/arquivos/6"
+    }
+   ],
+   "arquivoInterno": "PROJETOS_V_LIDOS.zip > orçamento",
+   "publicadoEm": "2026-12-08",
+   "mesSinapi": "SINAPI 10/2026 + AGETOP 07/2026 (GO)",
+   "objeto": "[Portal de Compras Públicas] - CONSTRUÇÃO DO MURO DE FECHAMENTO EM ALAMBRADO DO CEMITÉRIO MUNICIPAL DE CAMPOS LINDOS, LOCALIZADO NO SETOR S, RUA 07 COM A RUA 08, BAIRRO MARAJÓ, DISTRITO DE CAMPOS LINDOS, MUNICÍPIO DE CRISTALINA  GO",
+   "medida": {
+    "valor": 442.42,
+    "unidade": "m",
+    "altura": 2.0
+   },
+   "medidaComo": "edital: 'Muro em alambrado, com perímetro de 442,42 m'; alambrado de 2,00 m",
+   "respostasMotor": {
+    "tipo": "alambrado"
+   },
+   "bdiPct": 21.67,
+   "valorEstimado": 182904.53,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "1.2",
+     "cod": "40101",
+     "base": "GOINFRA",
+     "un": "M3",
+     "qtd": 30.3,
+     "porUnidade": 0.0685,
+     "categoria": "escavacao",
+     "desc": "AGETOP CIVIL ESCAVACAO MANUAL DE VALAS < MTS. (OBRAS CIVIS) CAVALETES DE MADEIRA DE LEI (VIGOTAS 6X12CM) - PADRÃO GOINFR"
+    },
+    {
+     "item": "1.3",
+     "cod": "40902",
+     "base": "AGETOP",
+     "un": "M3",
+     "qtd": 20.2,
+     "porUnidade": 0.0457,
+     "categoria": "reaterro",
+     "desc": "AGETOP CIVIL REATERRO COM APILOAMENTO"
+    },
+    {
+     "item": "2.5",
+     "cod": "270702",
+     "base": "AGETOP",
+     "un": "M",
+     "qtd": 442.42,
+     "porUnidade": 1.0,
+     "categoria": "alambrado",
+     "desc": "AGETOP CIVIL ALAMBRADO COM POSTE DE CONCRETO E CINTA ARMADA PADRÃO GOINFRA FECHAMENTO DE ALAMBRADO E ESTRUTURA PORTÃO"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "alambrado": 1.0,
+    "escavacao": 0.0685,
+    "reaterro": 0.0457
+   },
+   "valorDoServico": 135279.38,
+   "valorDoServicoComo": "escavação, reaterro e alambrado (AGETOP 270702, poste de concreto e cinta armada) × (1+BDI); fora: demolição do muro de placas, canteiro, portões, administração",
+   "fora": null,
+   "nota": null,
+   "razao": 1.36,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 1.36,
+   "mesBase": "2026-10",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0004,
+   "bdiUsado": 21.67,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Cristalina",
+    "entradas": {
+     "comprimento": 442.42
+    },
+    "respostas": {
+     "tipo": "alambrado"
+    },
+    "direto": 81768
+   },
+   "chave": "Cristalina|alambrado",
+   "foraDaConferencia": "razão 1.36 acima de 1.34 (Q3 + 1,5×IQR): única obra de alambrado; a composição AGETOP 270702 inclui mureta e cinta (fica de referência, sem conta)"
+  },
+  {
+   "id": "01618408000194-1-000010_2026",
+   "municipio": "Porto Real",
+   "uf": "RJ",
+   "pncp": "https://pncp.gov.br/app/editais/01618408000194/2026/10",
+   "arquivo": [
+    {
+     "titulo": "Anexos_do_Edital_CE_n_022026",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01618408000194/compras/2026/10/arquivos/2"
+    }
+   ],
+   "arquivoInterno": "Anexos_do_Edital > planilha orçamentária (EMOP 09/2026 + SINAPI)",
+   "publicadoEm": "2026-11-09",
+   "mesSinapi": "EMOP 09/2026 + SINAPI (RJ)",
+   "objeto": "Contratação de empresa de engenharia para a execução do fechamento do perímetro da Obra da Nova Sede deste Parlamento Municipal com a construção de Muro Frontal e dos Fundos com Grade e Portão, para atender as necessidades da CMPR",
+   "medida": {
+    "valor": 206,
+    "unidade": "m",
+    "altura": 2.2
+   },
+   "medidaComo": "edital: 'Muro nos fundos com extensão de 206 m', bloco de concreto aparente de 2,00 m + chapim = 2,20 m; só o grupo 02 (muro dos fundos)",
+   "respostasMotor": {
+    "tipo": "muro-bloco-concreto",
+    "acabamento": "sem"
+   },
+   "bdiPct": 17.77,
+   "valorEstimado": 488539.35,
+   "valorHomologado": 483400.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "2.1",
+     "cod": "104918",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 1217,
+     "porUnidade": 5.9078,
+     "categoria": "aco",
+     "desc": "armação sapata/baldrame CA-50 8 mm (montagem)"
+    },
+    {
+     "item": "2.2",
+     "cod": "11.009.0072-1",
+     "base": "EMOP",
+     "un": "KG",
+     "qtd": 1740,
+     "porUnidade": 8.4466,
+     "categoria": "aco",
+     "desc": "barra CA-50 8 a 12,5 mm fornecimento"
+    },
+    {
+     "item": "2.3",
+     "cod": "11.011.0030-1",
+     "base": "EMOP",
+     "un": "KG",
+     "qtd": 1740,
+     "porUnidade": 8.4466,
+     "categoria": null,
+     "desc": "corte, dobra e colocação da mesma armadura (repete o 2.2)"
+    },
+    {
+     "item": "2.4",
+     "cod": "11.001.0010-0",
+     "base": "EMOP",
+     "un": "M3",
+     "qtd": 38,
+     "porUnidade": 0.1845,
+     "categoria": "concreto",
+     "desc": "concreto 35 MPa (só material)"
+    },
+    {
+     "item": "2.5",
+     "cod": "12.005.0030-A",
+     "base": "EMOP",
+     "un": "M2",
+     "qtd": 412,
+     "porUnidade": 2.0,
+     "categoria": "alvBlocoConcreto",
+     "desc": "alvenaria bloco de concreto 15x20x40"
+    },
+    {
+     "item": "2.6",
+     "cod": "11.013.0006-0",
+     "base": "EMOP",
+     "un": "M",
+     "qtd": 206,
+     "porUnidade": 1.0,
+     "categoria": null,
+     "desc": "chapim de concreto armado 22x10"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 14.3544,
+    "alvBlocoConcreto": 2.0,
+    "concreto": 0.1845
+   },
+   "valorDoServico": 149244.53,
+   "valorDoServicoComo": "grupo 02 (muro dos fundos, R$ 126.725,42 sem BDI) × 1,1777; fora: muro da frente com grade (grupos 03 e 04), portão, canteiro",
+   "fora": null,
+   "nota": "planilha em formato 1,217.00 (vírgula de milhar): lida à mão. O aço aparece duas vezes (SINAPI 104918 montagem + EMOP fornecimento + EMOP corte/dobra): 14,4 kg/m de armação é muito acima das outras obras.",
+   "razao": 0.965,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.989,
+   "razaoAntesDaCorrecao": 1.294,
+   "mesBase": "2026-09",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0005,
+   "bdiUsado": 17.77,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Porto Real",
+    "entradas": {
+     "comprimento": 206,
+     "altura": 2.2
+    },
+    "respostas": {
+     "tipo": "muro-bloco-concreto",
+     "acabamento": "sem"
+    },
+    "direto": 131336
+   },
+   "chave": "Porto Real|muro-bloco-concreto"
+  },
+  {
+   "id": "10727655000110-1-000231_2026",
+   "municipio": "Montes Claros",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/10727655000110/2026/231",
+   "arquivo": [
+    {
+     "titulo": "Anexo Concorrencia 290_2026 Obra de Muro IFNMG Pirapora.zip",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/10727655000110/compras/2026/231/arquivos/1"
+    }
+   ],
+   "arquivoInterno": "Anexo IV - Orc_Sintetico___Muro___Desonerado_ass.pdf (dentro do zip)",
+   "publicadoEm": "2026-11-19",
+   "mesSinapi": "SINAPI 09/2026 + SETOP (MG)",
+   "objeto": "Construção do muro de fechamento da área do refeitório do IFNMG - Campus Pirapora",
+   "medida": {
+    "valor": 126.25,
+    "unidade": "m",
+    "altura": 3.0
+   },
+   "medidaComo": "memória de cálculo: 'Perimetro do muro (m) 126,25'; muro 378,75 m² (altura 3,00 m)",
+   "respostasMotor": {
+    "tipo": "muro-bloco-concreto",
+    "acabamento": "pintado-2"
+   },
+   "bdiPct": 23.4,
+   "valorEstimado": 352233.86,
+   "valorHomologado": 343181.45,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "4.2",
+     "cod": "93358",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 18.94,
+     "porUnidade": 0.15,
+     "categoria": "escavacao",
+     "desc": "ESCAVAÇÃO MANUAL DE VALA. AF_09/2024"
+    },
+    {
+     "item": "4.3",
+     "cod": "96521",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 9.7,
+     "porUnidade": 0.0768,
+     "categoria": "escavacao",
+     "desc": "ESCAVAÇÃO MECANIZADA PARA BLOCO DE COROAMENTO OU SAPATA COM RETROESCAVADEIRA (INCLUINDO ESCAVAÇÃO PARA COLOCAÇÃO DE FÔRM"
+    },
+    {
+     "item": "4.4",
+     "cod": "93382",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 16.84,
+     "porUnidade": 0.1334,
+     "categoria": "reaterro",
+     "desc": "REATERRO MANUAL DE VALAS, COM COMPACTADOR DE SOLOS DE PERCUSSÃO. AF_08/2023"
+    },
+    {
+     "item": "5.1",
+     "cod": "101173",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 132.0,
+     "porUnidade": 1.0455,
+     "categoria": "estaca",
+     "desc": "ESTACA BROCA DE CONCRETO, DIÂMETRO DE 20CM, ESCAVAÇÃO MANUAL COM TRADO CONCHA, COM ARMADURA DE ARRANQUE. AF_05/2020"
+    },
+    {
+     "item": "5.2",
+     "cod": "95601",
+     "base": "SINAPI",
+     "un": "UN",
+     "qtd": 44.0,
+     "porUnidade": 0.3485,
+     "categoria": null,
+     "desc": "ARRASAMENTO MECANICO DE ESTACA DE CONCRETO ARMADO, DIAMETROS DE ATÉ 40 CM. AF_10/2026"
+    },
+    {
+     "item": "5.3",
+     "cod": "94968",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 1.05,
+     "porUnidade": 0.0083,
+     "categoria": "lastro",
+     "desc": "CONCRETO MAGRO PARA LASTRO, TRAÇO 1:4,5:4,5 (EM MASSA SECA DE CIMENTO/ AREIA MÉDIA/ BRITA 1) - PREPARO MECÂNICO COM BETO"
+    },
+    {
+     "item": "5.4",
+     "cod": "96534",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 39.6,
+     "porUnidade": 0.3137,
+     "categoria": "forma",
+     "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA BLOCO DE COROAMENTO, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/"
+    },
+    {
+     "item": "5.5",
+     "cod": "96536",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 94.12,
+     "porUnidade": 0.7455,
+     "categoria": "forma",
+     "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA VIGA BALDRAME, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/2024"
+    },
+    {
+     "item": "5.6",
+     "cod": "92443",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 105.6,
+     "porUnidade": 0.8364,
+     "categoria": "forma",
+     "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA "
+    },
+    {
+     "item": "5.7",
+     "cod": "92467",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 87.06,
+     "porUnidade": 0.6896,
+     "categoria": "forma",
+     "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO COM GARFO DE MADEIRA, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA PLAST"
+    },
+    {
+     "item": "5.8",
+     "cod": "96543",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 81.7,
+     "porUnidade": 0.6471,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-60 DE 5 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "5.9",
+     "cod": "104918",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 195.3,
+     "porUnidade": 1.5469,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 8 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "5.10",
+     "cod": "104916",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 123.2,
+     "porUnidade": 0.9758,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-60 DE 5 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "5.11",
+     "cod": "104108",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 411.3,
+     "porUnidade": 3.2578,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA DE CONCRETO ARMADO EMBUTIDA EM ALVENARIA DE VEDAÇÃO UTILIZANDO AÇO CA-50 DE 10,0 M"
+    },
+    {
+     "item": "5.12",
+     "cod": "104109",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 220.4,
+     "porUnidade": 1.7457,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA DE CONCRETO ARMADO EMBUTIDA EM ALVENARIA DE VEDAÇÃO UTILIZANDO AÇO CA-50 DE 8,0 MM"
+    },
+    {
+     "item": "5.13",
+     "cod": "104111",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 242.9,
+     "porUnidade": 1.924,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA DE CONCRETO ARMADO EMBUTIDA EM ALVENARIA DE VEDAÇÃO UTILIZANDO AÇO CA-60 DE 5,0 MM"
+    },
+    {
+     "item": "5.14",
+     "cod": "96555",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 11.8,
+     "porUnidade": 0.0935,
+     "categoria": "concreto",
+     "desc": "CONCRETAGEM DE BLOCO DE COROAMENTO OU VIGA BALDRAME, FCK 30 MPA, COM USO DE JERICA - LANÇAMENTO, ADENSAMENTO E ACABAMENT"
+    },
+    {
+     "item": "5.15",
+     "cod": "103669",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 5.28,
+     "porUnidade": 0.0418,
+     "categoria": "concreto",
+     "desc": "CONCRETAGEM DE PILARES, FCK = 25 MPA, COM USO DE BALDES - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_02/2022"
+    },
+    {
+     "item": "5.16",
+     "cod": "103682",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 4.94,
+     "porUnidade": 0.0391,
+     "categoria": "concreto",
+     "desc": "CONCRETAGEM DE VIGAS E LAJES, FCK=25 MPA, PARA QUALQUER TIPO DE LAJE COM BALDES EM EDIFICAÇÃO TÉRREA - LANÇAMENTO, ADENS"
+    },
+    {
+     "item": "6.1",
+     "cod": "98555",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 132.24,
+     "porUnidade": 1.0474,
+     "categoria": "pintura",
+     "desc": "IMPERMEABILIZAÇÃO DE SUPERFÍCIE COM ARGAMASSA POLIMÉRICA / MEMBRANA ACRÍLICA, 3 DEMÃOS. AF_09/2023"
+    },
+    {
+     "item": "7.1",
+     "cod": "103318",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 314.48,
+     "porUnidade": 2.4909,
+     "categoria": "alvBlocoConcreto",
+     "desc": "ALVENARIA DE VEDAÇÃO DE BLOCOS VAZADOS DE CONCRETO DE 14X19X39 CM (ESPESSURA 14 CM) E ARGAMASSA DE ASSENTAMENTO COM PREP"
+    },
+    {
+     "item": "7.2",
+     "cod": "2020",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 154.75,
+     "porUnidade": 1.2257,
+     "categoria": null,
+     "desc": "SINAPI CHAPIM (RUFO CAPA) EM AÇO GALVANIZADO, CORTE AF_11/ PREPARO EM BETONEIRA. AF_12/"
+    },
+    {
+     "item": "8.1",
+     "cod": "87893",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 723.54,
+     "porUnidade": 5.731,
+     "categoria": "chapisco",
+     "desc": "CHAPISCO APLICADO EM ALVENARIA (SEM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAM"
+    },
+    {
+     "item": "8.2",
+     "cod": "87775",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 723.54,
+     "porUnidade": 5.731,
+     "categoria": "reboco",
+     "desc": "EMBOÇO OU MASSA ÚNICA EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADA MANUALMENTE EM PANOS DE F"
+    },
+    {
+     "item": "11.1",
+     "cod": "88485",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 882.54,
+     "porUnidade": 6.9904,
+     "categoria": "selador",
+     "desc": "FUNDO SELADOR ACRÍLICO, APLICAÇÃO MANUAL EM PAREDE, UMA DEMÃO. AF_04/2023"
+    },
+    {
+     "item": "11.2",
+     "cod": "104641",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 882.54,
+     "porUnidade": 6.9904,
+     "categoria": "pintura",
+     "desc": "PINTURA LÁTEX ACRÍLICA ECONÔMICA, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 10.0974,
+    "alvBlocoConcreto": 2.4909,
+    "chapisco": 5.731,
+    "concreto": 0.1744,
+    "escavacao": 0.2269,
+    "estaca": 1.0455,
+    "forma": 2.5852,
+    "lastro": 0.0083,
+    "pintura": 8.0379,
+    "reaterro": 0.1334,
+    "reboco": 5.731,
+    "selador": 6.9904
+   },
+   "valorDoServico": 231340.03,
+   "valorDoServicoComo": "movimento de terra da vala, estacas, fundação, estrutura, alvenaria, chapim, chapisco/emboço e pintura × (1+BDI); fora: administração, placa, demolição, aterro geral do terreno (312 m³), calçada, meio-fio, portões",
+   "fora": null,
+   "nota": null,
+   "razao": 1.154,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.974,
+   "razaoAntesDaCorrecao": 1.489,
+   "mesBase": "2026-09",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0014,
+   "bdiUsado": 23.4,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Montes Claros",
+    "entradas": {
+     "comprimento": 126.25,
+     "altura": 3
+    },
+    "respostas": {
+     "tipo": "muro-bloco-concreto",
+     "acabamento": "pintado-2",
+     "chao": "fraco"
+    },
+    "direto": 162688
+   },
+   "chave": "Montes Claros|muro-bloco-concreto"
+  },
+  {
+   "id": "13099205000118-1-000038_2026",
+   "municipio": "Tomar do Geru",
+   "uf": "SE",
+   "pncp": "https://pncp.gov.br/app/editais/13099205000118/2026/38",
+   "arquivo": [
+    {
+     "titulo": "PO_de_Custos.pdf",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/13099205000118/compras/2026/38/arquivos/9"
+    }
+   ],
+   "arquivoInterno": "PO_de_Custos.pdf",
+   "publicadoEm": "2026-11-12",
+   "mesSinapi": "ORSE/SINAPI 07/2026 (SE)",
+   "objeto": "Contratação de empresa especializada na área de engenharia para execução de obra de construção de fechamento perimetral por meio de muro em alvenaria na Escola Municipal de Ensino Fundamental Dona Maria Viana da Costa, localizada no Município de Tomar do Geru/SE, incluindo o fornecimento de mão de o",
+   "medida": {
+    "valor": 130.5,
+    "unidade": "m",
+    "altura": 1.64
+   },
+   "medidaComo": "locação do muro = 130,50 m (item 01.01.001); altura = alvenaria 214 m² ÷ 130,5 m = 1,64 m (o edital não diz a altura)",
+   "respostasMotor": {
+    "tipo": "muro-tijolo",
+    "acabamento": "reboco-2"
+   },
+   "bdiPct": 25.0,
+   "valorEstimado": 87414.4,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "01.01.001",
+     "cod": "4816",
+     "base": "SCO",
+     "un": "M",
+     "qtd": 130.5,
+     "porUnidade": 1.0,
+     "categoria": null,
+     "desc": "/ORSE Locação de muro, inclusive execução de gabarito de madei SERVIÇOS PREELIMINARES ra COONSTRUÇÃO DO MURO DA ESCOLA S"
+    },
+    {
+     "item": "01.03.001",
+     "cod": "103669",
+     "base": "ORSE",
+     "un": "M3",
+     "qtd": 7.44,
+     "porUnidade": 0.057,
+     "categoria": "concreto",
+     "desc": "CONCRETAGEM DE PILARES, FCK = 25 MPA, COM USO DE BALDES - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_02/2022"
+    },
+    {
+     "item": "01.03.002",
+     "cod": "92435",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 57.2,
+     "porUnidade": 0.4383,
+     "categoria": "forma",
+     "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA "
+    },
+    {
+     "item": "01.03.003",
+     "cod": "96542",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 69.94,
+     "porUnidade": 0.5359,
+     "categoria": "forma",
+     "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA VIGA BALDRAME, EM CHAPA DE MADEIRA COMPENSADA RESINADA, E=17 MM, 4 UTIL"
+    },
+    {
+     "item": "01.03.004",
+     "cod": "92768",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 114.7,
+     "porUnidade": 0.8789,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE LAJE DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-60 DE 5,0 MM - MONTAGEM. AF_06/2022"
+    },
+    {
+     "item": "01.03.005",
+     "cod": "92762",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 952.79,
+     "porUnidade": 7.3011,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-50 DE 10,0 MM - MONTAGEM. AF_06/"
+    },
+    {
+     "item": "01.04.001",
+     "cod": "151",
+     "base": "ORSE",
+     "un": "M2",
+     "qtd": 214.0,
+     "porUnidade": 1.6398,
+     "categoria": "alvCeramica",
+     "desc": "/ORSE Alvenaria bloco cerâmico vedação, 9x19x24cm, e=9cm, com ELEVAÇÃO argamassa t5 - : : (cimento/cal/areia) junta=1cm "
+    },
+    {
+     "item": "01.05.001",
+     "cod": "3310",
+     "base": "ORSE",
+     "un": "M2",
+     "qtd": 428.0,
+     "porUnidade": 3.2797,
+     "categoria": "chapisco",
+     "desc": "/ORSE Chapisco em parede com argamassa traço t1 - : (cimento REVESTIMENTO / areia) - Revisado / v."
+    },
+    {
+     "item": "01.05.002",
+     "cod": "3314",
+     "base": "ORSE",
+     "un": "M2",
+     "qtd": 428.0,
+     "porUnidade": 3.2797,
+     "categoria": "reboco",
+     "desc": "/ORSE Reboco ou emboço interno, de parede, com argamassa traço / areia) - Revisado / t6 - : : (cimento / cal / areia) es"
+    },
+    {
+     "item": "01.06.001",
+     "cod": "2290",
+     "base": "ORSE",
+     "un": "M2",
+     "qtd": 214.0,
+     "porUnidade": 1.6398,
+     "categoria": "pintura",
+     "desc": "/ORSE Pintura para exteriores, sobre paredes, com lixamento, a PINTURA plicação de demão de líquido selador acrílico e d"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 8.18,
+    "alvCeramica": 1.6398,
+    "chapisco": 3.2797,
+    "concreto": 0.057,
+    "forma": 0.9743,
+    "pintura": 1.6398,
+    "reboco": 3.2797
+   },
+   "valorDoServico": 83555.88,
+   "valorDoServicoComo": "locação, estrutura, alvenaria, chapisco/reboco 2 faces e pintura 1 face × 1,25; fora: placa, demolição, limpeza",
+   "fora": null,
+   "nota": "pintura só numa face (214 m²); o motor não tem 'rebocado 2 lados e pintado 1'",
+   "razao": 1.014,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 0.999,
+   "mesBase": "2026-07",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0154,
+   "bdiUsado": 25.0,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Tomar do Geru",
+    "entradas": {
+     "comprimento": 130.5,
+     "altura": 1.64
+    },
+    "respostas": {
+     "tipo": "muro-tijolo",
+     "acabamento": "reboco-2"
+    },
+    "direto": 66943
+   },
+   "chave": "Tomar do Geru|muro-tijolo"
+  },
+  {
+   "id": "13128897000185-1-000024_2026",
+   "municipio": "Riachuelo",
+   "uf": "SE",
+   "pncp": "https://pncp.gov.br/app/editais/13128897000185/2026/24",
+   "arquivo": [
+    {
+     "titulo": "Planilha_de_Custo_Muro_Cemit._Pov._Bela_Vista.pdf",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/13128897000185/compras/2026/24/arquivos/10"
+    }
+   ],
+   "arquivoInterno": "Planilha_de_Custo_Muro_Cemit._Pov._Bela_Vista.pdf",
+   "publicadoEm": "2026-07-23",
+   "mesSinapi": "ORSE 12/2025 (SE)",
+   "objeto": "[Portal de Compras Públicas] - Contratação de uma empresa especializada para prestação de serviço de engenharia, para Construção de muro de fechamento e proteção do Cemitério do Quilombo Quebra Chifre, localizado no Município de Riachuelo/SE.",
+   "medida": {
+    "valor": 197.58,
+    "unidade": "m",
+    "altura": 1.48
+   },
+   "medidaComo": "locação do muro = 197,58 m; altura = muro 293,01 m² ÷ 197,58 = 1,48 m",
+   "respostasMotor": {
+    "tipo": "muro-tijolo",
+    "acabamento": "pintado-2"
+   },
+   "bdiPct": 26.24,
+   "valorEstimado": 294071.46,
+   "valorHomologado": 231500.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "01.02.002",
+     "cod": "4816",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 197.58,
+     "porUnidade": 1.0,
+     "categoria": null,
+     "desc": "/ORSE Locação de muro, inclusive execução de gabarito de madei ra SERVIÇOS PRELIMINARES MURO PERIMETRAL"
+    },
+    {
+     "item": "01.03.001.001",
+     "cod": "140",
+     "base": "ORSE",
+     "un": "KG",
+     "qtd": 232.4,
+     "porUnidade": 1.1762,
+     "categoria": null,
+     "desc": "IMPERMEABILIZANTE FLEXIVEL BRANCO DE BASE ACRILICA PARA COBERTURAS"
+    },
+    {
+     "item": "01.03.001.002",
+     "cod": "141",
+     "base": "ORSE",
+     "un": "KG",
+     "qtd": 39.0,
+     "porUnidade": 0.1974,
+     "categoria": "aco",
+     "desc": "/ORSE Aço CA - Ø a ,5mm, inclusive corte, dobragem, mo struturas e fundações - R1 ntagem e colocacao de ferragens nas fo"
+    },
+    {
+     "item": "01.03.001.003",
+     "cod": "116",
+     "base": "ORSE",
+     "un": "M2",
+     "qtd": 40.22,
+     "porUnidade": 0.2036,
+     "categoria": "forma",
+     "desc": "/ORSE Forma Plana para estruturas, em compensado resinado de truturas e fundações - R1 2mm, usos, inclusive escoramento "
+    },
+    {
+     "item": "01.03.001.004",
+     "cod": "98",
+     "base": "ORSE",
+     "un": "M3",
+     "qtd": 3.24,
+     "porUnidade": 0.0164,
+     "categoria": "concreto",
+     "desc": "/ORSE Concreto simples usinado fck=25mpa, bombeado, lançado e 2mm, usos, inclusive escoramento - Revisada adensado em su"
+    },
+    {
+     "item": "01.03.002.001",
+     "cod": "11146",
+     "base": "ORSE",
+     "un": "M2",
+     "qtd": 293.01,
+     "porUnidade": 1.483,
+     "categoria": "alvCeramica",
+     "desc": "/ORSE Muro em alvenaria bloco cerâmico, e= ,09m, c/ alv de pe ELEVAÇÕES dra granítica, x ,60m, colunas (9x20cm) e cintam"
+    },
+    {
+     "item": "01.03.002.002",
+     "cod": "101161",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 3.0,
+     "porUnidade": 0.0152,
+     "categoria": "alvBlocoConcreto",
+     "desc": "ALVENARIA DE VEDAÇÃO COM ELEMENTO VAZADO DE CONCRETO (COBOGÓ) DE 7X50X50CM E ARGAMASSA DE ASSENTAMENTO COM PREPARO EM BE"
+    },
+    {
+     "item": "01.03.003.001",
+     "cod": "2292",
+     "base": "ORSE",
+     "un": "M2",
+     "qtd": 586.02,
+     "porUnidade": 2.966,
+     "categoria": "pintura",
+     "desc": "/ORSE Pintura para exteriores, sobre paredes, com lixamento, a PINTURAS plicação de demão de líquido selador acrílico, d"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 0.1974,
+    "alvBlocoConcreto": 0.0152,
+    "alvCeramica": 1.483,
+    "concreto": 0.0164,
+    "forma": 0.2036,
+    "pintura": 2.966
+   },
+   "valorDoServico": 129431.83,
+   "valorDoServicoComo": "locação + grupo 01.03 (estrutura do pórtico, muro ORSE 11146 com embasamento de pedra, pilaretes a cada 3 m, chapisco e reboco; pintura 2 faces) × 1,2624; fora: tapume, encarregado, portão, elétrica, calçada, paisagismo, letreiro",
+   "fora": null,
+   "nota": "muro numa composição só (ORSE 11146: bloco cerâmico 9 cm, embasamento de pedra 0,35x0,60, colunas 9x20 a cada 3 m, cintas, chapisco e reboco); não dá para separar concreto e aço",
+   "razao": 1.066,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.787,
+   "razaoAntesDaCorrecao": 0.999,
+   "mesBase": "2025-12",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0664,
+   "bdiUsado": 26.24,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Riachuelo",
+    "entradas": {
+     "comprimento": 197.58,
+     "altura": 1.48
+    },
+    "respostas": {
+     "tipo": "muro-tijolo",
+     "acabamento": "pintado-2"
+    },
+    "direto": 102595
+   },
+   "chave": "Riachuelo|muro-tijolo"
+  },
+  {
+   "id": "46068425000133-1-000042_2027",
+   "municipio": "Campinas",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46068425000133/2027/42",
+   "arquivo": [
+    {
+     "titulo": "Documentos.zip",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46068425000133/compras/2027/42/arquivos/1"
+    }
+   ],
+   "arquivoInterno": "Documentos.zip > Orçamentária - Muros de Divisa - Rv 01 (xlsx)",
+   "publicadoEm": "2026-12-04",
+   "mesSinapi": "SINAPI 08/2026 + CPOS/CDHU 08/2026 (SP)",
+   "objeto": "CONSTRUÇÃO DE MUROS PARCIAIS DE DIVISA EM ALVENARIA DE BLOCO ESTRUTURAL, NO LIMITE TERRITORIAL COM O CONDOMÍNIO ALPHAVILLE, EM CAMPINAS/SP",
+   "medida": {
+    "valor": 32.8,
+    "unidade": "m",
+    "altura": 3.0
+   },
+   "medidaComo": "memorial: 'extensão de 32,80 metros lineares e altura de 3,00 metros' (2 muros de 16,40 m)",
+   "respostasMotor": {
+    "tipo": "muro-bloco-concreto",
+    "acabamento": "sem"
+   },
+   "bdiPct": 22.12,
+   "valorEstimado": 126356.22,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "3.1",
+     "cod": "99059",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 36.8,
+     "porUnidade": 1.122,
+     "categoria": null,
+     "desc": "LOCAÇÃO CONVENCIONAL DE OBRA, UTILIZANDO GABARITO DE TÁBUAS CORRIDAS PONTALETADAS A CADA 2,00M - 2 UTILIZAÇÕES. AF_03/20"
+    },
+    {
+     "item": "3.2",
+     "cod": "99061",
+     "base": "SINAPI",
+     "un": "UN",
+     "qtd": 4.0,
+     "porUnidade": 0.122,
+     "categoria": null,
+     "desc": "LOCAÇÃO COM CAVALETE COM ALTURA DE 0,50 M - 2 UTILIZAÇÕES. AF_03/2024"
+    },
+    {
+     "item": "3.3",
+     "cod": null,
+     "base": "PRÓPRIO",
+     "un": "UN",
+     "qtd": 42.0,
+     "porUnidade": 1.2805,
+     "categoria": null,
+     "desc": "MARCAÇÃO DE PONTOS EM GABARITO OU CAVALETE, COM USO DE ESTAÇÃO TOTAL - (Baseado no Código 105010 da SINAPI)."
+    },
+    {
+     "item": "4.1",
+     "cod": null,
+     "base": "PRÓPRIO",
+     "un": "M",
+     "qtd": 48.0,
+     "porUnidade": 1.4634,
+     "categoria": "estaca",
+     "desc": "ESTACA BROCA DE CONCRETO, DIÂMETRO DE 25CM, CONCRETO 25 MPA. ESCAVAÇÃO MANUAL COM TRADO CONCHA, COM ARMADURA DE ARRANQUE"
+    },
+    {
+     "item": "4.2",
+     "cod": "95577",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 87.2,
+     "porUnidade": 2.6585,
+     "categoria": null,
+     "desc": "MONTAGEM DE ARMADURA DE ESTACAS, DIÂMETRO = 10,0 MM. AF_08/2026_PS"
+    },
+    {
+     "item": "4.3",
+     "cod": "95583",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 38.016,
+     "porUnidade": 1.159,
+     "categoria": null,
+     "desc": "MONTAGEM DE ARMADURA TRANSVERSAL DE ESTACAS DE SEÇÃO CIRCULAR, DIÂMETRO = 5,0 MM. AF_08/2026_PS"
+    },
+    {
+     "item": "4.4",
+     "cod": "95601",
+     "base": "SINAPI",
+     "un": "UN",
+     "qtd": 16.0,
+     "porUnidade": 0.4878,
+     "categoria": null,
+     "desc": "ARRASAMENTO MECANICO DE ESTACA DE CONCRETO ARMADO, DIAMETROS DE ATÉ 40 CM. AF_10/2026"
+    },
+    {
+     "item": "5.1",
+     "cod": "96523",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 3.276,
+     "porUnidade": 0.0999,
+     "categoria": "escavacao",
+     "desc": "ESCAVAÇÃO MANUAL PARA BLOCO DE COROAMENTO OU SAPATA (INCLUINDO ESCAVAÇÃO PARA COLOCAÇÃO DE FÔRMAS). AF_01/2024"
+    },
+    {
+     "item": "5.2",
+     "cod": "96534",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 13.2,
+     "porUnidade": 0.4024,
+     "categoria": "forma",
+     "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA BLOCO DE COROAMENTO, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/"
+    },
+    {
+     "item": "5.3",
+     "cod": "96616",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 0.384,
+     "porUnidade": 0.0117,
+     "categoria": "lastro",
+     "desc": "LASTRO DE CONCRETO MAGRO, APLICADO EM BLOCOS DE COROAMENTO OU SAPATAS. AF_01/2024"
+    },
+    {
+     "item": "5.4",
+     "cod": "96546",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 132.86,
+     "porUnidade": 4.0506,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-50 DE 10 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "5.5",
+     "cod": "94971",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 1.08,
+     "porUnidade": 0.0329,
+     "categoria": "concreto",
+     "desc": "CONCRETO FCK = 25MPA, TRAÇO 1:2,3:2,7 (EM MASSA SECA DE CIMENTO/ AREIA MÉDIA/ BRITA 1) - PREPARO MECÂNICO COM BETONEIRA "
+    },
+    {
+     "item": "5.6",
+     "cod": "93382",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 1.76,
+     "porUnidade": 0.0537,
+     "categoria": "reaterro",
+     "desc": "REATERRO MANUAL DE VALAS, COM COMPACTADOR DE SOLOS DE PERCUSSÃO. AF_08/2023"
+    },
+    {
+     "item": "5.7",
+     "cod": "06.12.020",
+     "base": "CPOS/CDHU",
+     "un": "M3",
+     "qtd": 0.24,
+     "porUnidade": 0.0073,
+     "categoria": "reaterro",
+     "desc": "Aterro manual apiloado de área maço de 30 kg."
+    },
+    {
+     "item": "5.8",
+     "cod": "98555",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 16.8,
+     "porUnidade": 0.5122,
+     "categoria": "pintura",
+     "desc": "IMPERMEABILIZAÇÃO DE SUPERFÍCIE COM ARGAMASSA POLIMÉRICA / MEMBRANA ACRÍLICA, 3 DEMÃOS. AF_09/2023"
+    },
+    {
+     "item": "6.1",
+     "cod": "96525",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 5.1792,
+     "porUnidade": 0.1579,
+     "categoria": "escavacao",
+     "desc": "ESCAVAÇÃO MECANIZADA PARA VIGA BALDRAME OU SAPATA CORRIDA COM MINI-ESCAVADEIRA (INCLUINDO ESCAVAÇÃO PARA COLOCAÇÃO DE FÔ"
+    },
+    {
+     "item": "6.2",
+     "cod": "96536",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 43.16,
+     "porUnidade": 1.3159,
+     "categoria": "forma",
+     "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA VIGA BALDRAME, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/2024"
+    },
+    {
+     "item": "6.3",
+     "cod": "94968",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 1.27488,
+     "porUnidade": 0.0389,
+     "categoria": "lastro",
+     "desc": "CONCRETO MAGRO PARA LASTRO, TRAÇO 1:4,5:4,5 (EM MASSA SECA DE CIMENTO/ AREIA MÉDIA/ BRITA 1) - PREPARO MECÂNICO COM BETO"
+    },
+    {
+     "item": "6.4",
+     "cod": "104919",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 156.73,
+     "porUnidade": 4.7784,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 10 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "6.5",
+     "cod": "104916",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 43.4,
+     "porUnidade": 1.3232,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-60 DE 5 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "6.6",
+     "cod": "94971",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 4.7808,
+     "porUnidade": 0.1458,
+     "categoria": "concreto",
+     "desc": "CONCRETO FCK = 25MPA, TRAÇO 1:2,3:2,7 (EM MASSA SECA DE CIMENTO/ AREIA MÉDIA/ BRITA 1) - PREPARO MECÂNICO COM BETONEIRA "
+    },
+    {
+     "item": "6.7",
+     "cod": "93382",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 5.312,
+     "porUnidade": 0.162,
+     "categoria": "reaterro",
+     "desc": "REATERRO MANUAL DE VALAS, COM COMPACTADOR DE SOLOS DE PERCUSSÃO. AF_08/2023"
+    },
+    {
+     "item": "6.8",
+     "cod": "06.12.020",
+     "base": "CPOS/CDHU",
+     "un": "M3",
+     "qtd": 0.83,
+     "porUnidade": 0.0253,
+     "categoria": "reaterro",
+     "desc": "Aterro manual apiloado com maço de 30 kg."
+    },
+    {
+     "item": "6.9",
+     "cod": "98555",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 63.26,
+     "porUnidade": 1.9287,
+     "categoria": "pintura",
+     "desc": "IMPERMEABILIZAÇÃO DE SUPERFÍCIE COM ARGAMASSA POLIMÉRICA / MEMBRANA ACRÍLICA, 3 DEMÃOS. AF_09/2023"
+    },
+    {
+     "item": "7.1",
+     "cod": "14.11.271",
+     "base": "CPOS/CDHU",
+     "un": "M2",
+     "qtd": 99.7,
+     "porUnidade": 3.0396,
+     "categoria": "alvBlocoConcreto",
+     "desc": "Alvenaria de Bloco e Canaleta de concreto estrutural 19 cm - classe A."
+    },
+    {
+     "item": "7.2",
+     "cod": "89993",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 2.09,
+     "porUnidade": 0.0637,
+     "categoria": null,
+     "desc": "GRAUTEAMENTO VERTICAL EM ALVENARIA ESTRUTURAL, FGK = 20 MPA. AF_06/2026"
+    },
+    {
+     "item": "7.3",
+     "cod": "89994",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 5.36,
+     "porUnidade": 0.1634,
+     "categoria": null,
+     "desc": "GRAUTEAMENTO DE CINTA INTERMEDIÁRIA OU DE CONTRAVERGA EM ALVENARIA ESTRUTURAL, FGK = 20 MPA. AF_06/2026"
+    },
+    {
+     "item": "7.4",
+     "cod": "89996",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 131.23,
+     "porUnidade": 4.0009,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO VERTICAL DE ALVENARIA ESTRUTURAL; DIÂMETRO DE 10,0 MM. AF_06/2026"
+    },
+    {
+     "item": "7.5",
+     "cod": "10.01.040",
+     "base": "CPOS/CDHU",
+     "un": "KG",
+     "qtd": 168.6,
+     "porUnidade": 5.1402,
+     "categoria": "aco",
+     "desc": "\"ARMAÇÃO HORIZONTAL DE ALVENARIA ESTRUTURAL"
+    },
+    {
+     "item": "8.1",
+     "cod": "11.20.050",
+     "base": "CPOS/CDHU",
+     "un": "M",
+     "qtd": 6.0,
+     "porUnidade": 0.1829,
+     "categoria": null,
+     "desc": "Corte de junta de dilatação, com serra de disco diamantado para pisos."
+    },
+    {
+     "item": "8.2",
+     "cod": "32.07.226",
+     "base": "CPOS/CDHU",
+     "un": "M",
+     "qtd": 12.0,
+     "porUnidade": 0.3659,
+     "categoria": null,
+     "desc": "Selante elástico monocomponente a base de poliuretano (PU) para juntas de dilatação."
+    },
+    {
+     "item": "9.1",
+     "cod": "101979",
+     "base": "SINAPI",
+     "un": "M",
+     "qtd": 33.2,
+     "porUnidade": 1.0122,
+     "categoria": null,
+     "desc": "CHAPIM (RUFO CAPA) EM AÇO GALVANIZADO."
+    },
+    {
+     "item": "9.2",
+     "cod": "33.11.050",
+     "base": "CPOS/CDHU",
+     "un": "M2",
+     "qtd": 16.6,
+     "porUnidade": 0.5061,
+     "categoria": null,
+     "desc": "Fornecimento e aplicação de fundo preparador tipo Galvite, ou similar, e posterior pintura em tinta esmalte acrílico, mí"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 19.2933,
+    "alvBlocoConcreto": 3.0396,
+    "concreto": 0.3253,
+    "escavacao": 0.2578,
+    "estaca": 1.4634,
+    "forma": 1.7183,
+    "lastro": 0.0506,
+    "pintura": 2.4409,
+    "reaterro": 0.2482
+   },
+   "valorDoServico": 77952.34,
+   "valorDoServicoComo": "grupos 3 a 9 com BDI, somados da planilha (locação, estacas, blocos, baldrame, alvenaria estrutural grauteada, juntas, chapim); fora: canteiro, demolição, drenagem, calçada, limpeza, administração local",
+   "fora": null,
+   "nota": "alvenaria ESTRUTURAL de bloco 19 cm grauteada sobre estacas (muro de 3 m): concreto = estacas 2,36 + blocos 1,08 + baldrame 4,78 + graute 7,45 m³ (ajustado à mão: a planilha separa mão de obra e material em colunas)",
+   "razao": 2.206,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 3.344,
+   "mesBase": "2026-08",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0055,
+   "bdiUsado": 22.12,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Campinas",
+    "entradas": {
+     "comprimento": 32.8,
+     "altura": 3
+    },
+    "respostas": {
+     "tipo": "muro-bloco-concreto",
+     "acabamento": "sem",
+     "chao": "fraco"
+    },
+    "direto": 29099
+   },
+   "chave": "Campinas|muro-bloco-concreto",
+   "foraDaConferencia": "razão 2.206 acima de 1.34 (Q3 + 1,5×IQR): alvenaria estrutural com estacas e muro curto (32,8 m): obra de contenção, não muro comum"
+  },
+  {
+   "id": "18242792000176-1-000164_2026",
+   "municipio": "Poço Fundo",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18242792000176/2026/164",
+   "arquivo": [
+    {
+     "titulo": "MURO_DA_CRECHE.rar.pdf",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18242792000176/compras/2026/164/arquivos/1"
+    }
+   ],
+   "arquivoInterno": "MURO_DA_CRECHE.rar > PLANILHA ORÇAMENTÁRIA E CRONOGRAMA.xlsx",
+   "publicadoEm": "2026-09-18",
+   "mesSinapi": "SINAPI 07/2026 + SETOP/SICOR 04/2026 (MG)",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM PRESTAÇÃO DE SERVIÇOS PARA CONSTRUÇÃO DO MURO DE FECHAMENTO NA CRECHE MUNICIPAL, CONFORME DESCRITO NO EDITAL",
+   "medida": {
+    "valor": 107.85,
+    "unidade": "m",
+    "altura": 2.2
+   },
+   "medidaComo": "planilha: SICOR ED-50396 'muro divisório em bloco de concreto aparente, esp. 15 cm, altura 220 cm' = 107,85 m",
+   "respostasMotor": {
+    "tipo": "muro-bloco-concreto",
+    "acabamento": "sem"
+   },
+   "bdiPct": 25.36,
+   "valorEstimado": 96926.5,
+   "valorHomologado": 96907.92,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "1.1",
+     "cod": "ED-50396",
+     "base": "SICOR/MG",
+     "un": "M",
+     "qtd": 107.85,
+     "porUnidade": 1.0,
+     "categoria": null,
+     "desc": "muro de bloco de concreto aparente 15 cm, h 2,20, sapata 50x55, escavação e pingadeira (composição por metro)"
+    },
+    {
+     "item": "1.4",
+     "cod": "ED-48391",
+     "base": "SICOR/MG",
+     "un": "M",
+     "qtd": 215.7,
+     "porUnidade": 2.0,
+     "categoria": null,
+     "desc": "cinta de amarração com canaleta U (2 por metro de muro)"
+    },
+    {
+     "item": "1.5",
+     "cod": "89998",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 133.08,
+     "porUnidade": 1.2339,
+     "categoria": "aco",
+     "desc": "armação de cinta 10 mm"
+    },
+    {
+     "item": "1.6",
+     "cod": "ED-8494",
+     "base": "SICOR/MG",
+     "un": "M3",
+     "qtd": 4.31,
+     "porUnidade": 0.04,
+     "categoria": "concreto",
+     "desc": "concreto 20 MPa preparado em obra (cintas)"
+    },
+    {
+     "item": "1.7",
+     "cod": "ED-49812",
+     "base": "SICOR/MG",
+     "un": "M3",
+     "qtd": 3.99,
+     "porUnidade": 0.037,
+     "categoria": "lastro",
+     "desc": "lastro de concreto magro"
+    },
+    {
+     "item": "1.8",
+     "cod": "92762",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 115.99,
+     "porUnidade": 1.0755,
+     "categoria": "aco",
+     "desc": "arranques CA-50 10 mm"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 2.3094,
+    "concreto": 0.04,
+    "lastro": 0.037
+   },
+   "valorDoServico": 78056.76,
+   "valorDoServicoComo": "total da planilha (preços já com BDI) menos rufo (R$ 13.356,25) e remoção de cerca (R$ 5.513,49)",
+   "fora": null,
+   "nota": "o grosso do muro vem numa composição por metro (SICOR ED-50396); concreto e aço listados são só os complementos (cintas e arranques)",
+   "razao": 1.002,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 1.0,
+   "razaoAntesDaCorrecao": 1.313,
+   "mesBase": "2026-07",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0045,
+   "bdiUsado": 25.36,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Poço Fundo",
+    "entradas": {
+     "comprimento": 107.85,
+     "altura": 2.2
+    },
+    "respostas": {
+     "tipo": "muro-bloco-concreto",
+     "acabamento": "sem"
+    },
+    "direto": 62425
+   },
+   "chave": "Poço Fundo|muro-bloco-concreto"
+  },
+  {
+   "id": "18242792000176-1-000186_2026",
+   "municipio": "Poço Fundo",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18242792000176/2026/186",
+   "arquivo": [
+    {
+     "titulo": "MURO_ALMOXARIFADO.rar.pdf",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18242792000176/compras/2026/186/arquivos/3"
+    }
+   ],
+   "arquivoInterno": "MURO_ALMOXARIFADO.rar > PLANILHA ORÇAMENTÁRIA E CRONOGRAMA.xlsx",
+   "publicadoEm": "2026-11-12",
+   "mesSinapi": "SINAPI 09/2026 + SETOP/SICOR 07/2026 (MG)",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DA OBRA DE CONSTRUÇÃO DE MURO DE FECHAMENTO NO ALMOXARIFADO MUNICIPAL, CONFORME DESCRITO NO EDITAL E SEUS ANEXOS",
+   "medida": {
+    "valor": 72.41,
+    "unidade": "m",
+    "altura": 2.2
+   },
+   "medidaComo": "planilha: SICOR ED-50396 muro de bloco de concreto aparente h 220 cm = 72,41 m",
+   "respostasMotor": {
+    "tipo": "muro-bloco-concreto",
+    "acabamento": "sem"
+   },
+   "bdiPct": 25.34,
+   "valorEstimado": 56566.96,
+   "valorHomologado": 56302.25,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "1.1",
+     "cod": "ED-50396",
+     "base": "SICOR/MG",
+     "un": "M",
+     "qtd": 72.41,
+     "porUnidade": 1.0,
+     "categoria": null,
+     "desc": "muro de bloco de concreto aparente 15 cm, h 2,20 (composição por metro)"
+    },
+    {
+     "item": "1.2",
+     "cod": "ED-48391",
+     "base": "SICOR/MG",
+     "un": "M",
+     "qtd": 144.82,
+     "porUnidade": 2.0,
+     "categoria": null,
+     "desc": "cinta de amarração canaleta U"
+    },
+    {
+     "item": "1.3",
+     "cod": "89998",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 89.35,
+     "porUnidade": 1.2339,
+     "categoria": "aco",
+     "desc": "armação de cinta 10 mm"
+    },
+    {
+     "item": "1.4",
+     "cod": "ED-8494",
+     "base": "SICOR/MG",
+     "un": "M3",
+     "qtd": 5.4,
+     "porUnidade": 0.0746,
+     "categoria": "concreto",
+     "desc": "concreto 20 MPa"
+    },
+    {
+     "item": "1.5",
+     "cod": "104108",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 222.12,
+     "porUnidade": 3.0675,
+     "categoria": "aco",
+     "desc": "arranques e estacas CA-50 10 mm"
+    },
+    {
+     "item": "1.6",
+     "cod": "104111",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 68.37,
+     "porUnidade": 0.9442,
+     "categoria": "aco",
+     "desc": "arranques e estacas CA-60 5 mm"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 5.2457,
+    "concreto": 0.0746
+   },
+   "valorDoServico": 56566.96,
+   "valorDoServicoComo": "total da planilha (preços já com BDI; a linha de remoção de cerca está sem quantidade)",
+   "fora": null,
+   "nota": null,
+   "razao": 1.077,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.995,
+   "razaoAntesDaCorrecao": 1.414,
+   "mesBase": "2026-09",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0014,
+   "bdiUsado": 25.34,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Poço Fundo",
+    "entradas": {
+     "comprimento": 72.41,
+     "altura": 2.2
+    },
+    "respostas": {
+     "tipo": "muro-bloco-concreto",
+     "acabamento": "sem"
+    },
+    "direto": 41972
+   },
+   "chave": "Poço Fundo|muro-bloco-concreto"
+  },
+  {
+   "id": "18017376000174-1-000137_2026",
+   "municipio": "Mirabela",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18017376000174/2026/137",
+   "arquivo": [
+    {
+     "titulo": "NOVO_CEMIT_RIO.zip",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18017376000174/compras/2026/137/arquivos/2"
+    }
+   ],
+   "arquivoInterno": "NOVO_CEMITÉRIO.zip > PLANILHA FECHAMENTO DO NOVO CEMITÉRIO (xlsx)",
+   "publicadoEm": "2026-10-19",
+   "mesSinapi": "SINAPI 04/2026 + SETOP Norte 04/2026 (MG)",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA DE ENGENHARIA PARA A CONSTRUÇÃO DO FECHAMENTO DA ÁREA DO NOVO CEMITÉRIO MURO FRONTAL EM ALVENARIA E FECHAMENTO LATERAL E DE FUNDOS COM TAPUME COM TELHA GALVANIZADA E CONSTRUÇÃO DE EDIFICAÇÃO DE APOIO, COMPOSTA POR SALA E DOIS BANHEI",
+   "medida": {
+    "valor": 166,
+    "unidade": "m",
+    "altura": 2.3
+   },
+   "medidaComo": "memória de cálculo: 'Comprimento do muro (m) 166', 'Altura da alvenaria (m) 2,3', pilares a cada 3 m",
+   "respostasMotor": {
+    "tipo": "muro-tijolo",
+    "acabamento": "pintado-2"
+   },
+   "bdiPct": 26.68,
+   "valorEstimado": 302671.77,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "10.1",
+     "cod": "51107",
+     "base": null,
+     "un": "M3",
+     "qtd": 26.56,
+     "porUnidade": 0.16,
+     "categoria": "escavacao",
+     "desc": "Muro da faixada ED- ESCAVAÇÃO MANUAL DE VALA COM PROFUNDIDADE MENOR OUIGUAL A ,5M, INCLUSIVE DESCARGA LATERAL Muro da en"
+    },
+    {
+     "item": "10.2",
+     "cod": "51093",
+     "base": null,
+     "un": "M2",
+     "qtd": 66.4,
+     "porUnidade": 0.4,
+     "categoria": "regulariz",
+     "desc": "Muro da faixada ED- APILOAMENTO MANUAL EM FUNDO DE VALA COM SOQUETE, EXCLUSIVE ESCAVAÇÃO Muro da entrada"
+    },
+    {
+     "item": "10.3",
+     "cod": "49812",
+     "base": "SCO",
+     "un": "M3",
+     "qtd": 3.32,
+     "porUnidade": 0.02,
+     "categoria": "lastro",
+     "desc": "Muro da faixada ED- LASTRO DE CONCRETO MAGRO, INCLUSIVE TRANSPORTE, LANÇAMENTO E ADENSAMENTO"
+    },
+    {
+     "item": "10.4",
+     "cod": "567",
+     "base": "SCO",
+     "un": "M3",
+     "qtd": 17.18,
+     "porUnidade": 0.1035,
+     "categoria": "concreto",
+     "desc": "Muro da faixada RO- Concreto confeccionado em betoneira e lançamento manual com fck = MPa - areia e brita comerciais (Ex"
+    },
+    {
+     "item": "10.5",
+     "cod": "31576",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 132.8,
+     "porUnidade": 0.8,
+     "categoria": "forma",
+     "desc": "Muro da faixada ED- FÔRMA E DESFORMA PARA VIGA DE MADEIRA COM TÁBUA E SARRAFO, REAPROVEITAMENTO (5X) EXCLUSIVE ESCORAMEN"
+    },
+    {
+     "item": "10.6",
+     "cod": "31568",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 100.8,
+     "porUnidade": 0.6072,
+     "categoria": "forma",
+     "desc": "Muro da faixada ED- FÔRMA E DESFORMA PARA PILAR DE MADEIRA COM TÁBUA E SARRAFO, REAPROVEITAMENTO (5X) EXCLUSIVE ESCORAME"
+    },
+    {
+     "item": "10.7",
+     "cod": "48298",
+     "base": "SCO",
+     "un": "KG",
+     "qtd": 1295.452,
+     "porUnidade": 7.8039,
+     "categoria": "aco",
+     "desc": "Muro da faixada ED- CORTE, DOBRA E MONTAGEM DE AÇO CA- / INCLUSIVE ESPAÇADOR"
+    },
+    {
+     "item": "10.8",
+     "cod": "48232",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 349.6,
+     "porUnidade": 2.106,
+     "categoria": "alvCeramica",
+     "desc": "Muro da faixada ED- ALVENARIA DE VEDAÇÃO COM TIJOLO CERÂMICO FURADO, ESP. 14CM, PARA REVESTIMENTO, INCLUSIVE ARGAMASSA P"
+    },
+    {
+     "item": "10.9",
+     "cod": "50727",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 699.2,
+     "porUnidade": 4.212,
+     "categoria": "chapisco",
+     "desc": "Muro da faixada ED- CHAPISCO COM ARGAMASSA, TRAÇO : (CIMENTO E AREIA) ESP. 5MM, APLICADO EM ALVENARIA/ESTRUTURA DE CONCR"
+    },
+    {
+     "item": "10.10",
+     "cod": "50761",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 699.2,
+     "porUnidade": 4.212,
+     "categoria": "reboco",
+     "desc": "Muro da faixada ED- REBOCO COM ARGAMASSA, TRAÇO : : (CIMENTO, CAL E AREIA) ESP. 20MM, APLICAÇÃO MANUAL, INCLUSIVE ARGAMA"
+    },
+    {
+     "item": "10.11",
+     "cod": "50451",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 699.2,
+     "porUnidade": 4.212,
+     "categoria": null,
+     "desc": "Muro da faixada ED- PINTURA ACRÍLICA EM PAREDE, DUAS ( ) DEMÃOS, COM APLICAÇÃO MANUAL, EXCLUSIVE SELADOR ACRÍLICO E MASS"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 7.8039,
+    "alvCeramica": 2.106,
+    "chapisco": 4.212,
+    "concreto": 0.1035,
+    "escavacao": 0.16,
+    "forma": 1.4072,
+    "lastro": 0.02,
+    "pintura": 4.212,
+    "reboco": 4.212,
+    "regulariz": 0.4
+   },
+   "valorDoServico": 156664.42,
+   "valorDoServicoComo": "grupo 10 'Muro da entrada' × 1,2668; fora: sala e banheiros, tapume do fechamento, portões",
+   "fora": null,
+   "nota": null,
+   "razao": 0.937,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 0.927,
+   "mesBase": "2026-04",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.011,
+   "bdiUsado": 26.68,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Mirabela",
+    "entradas": {
+     "comprimento": 166,
+     "altura": 2.3
+    },
+    "respostas": {
+     "tipo": "muro-tijolo",
+     "acabamento": "pintado-2"
+    },
+    "direto": 133472
+   },
+   "chave": "Mirabela|muro-tijolo"
+  },
+  {
+   "id": "15024029000180-1-000116_2026",
+   "municipio": "São José dos Quatro Marcos",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/15024029000180/2026/116",
+   "arquivo": [
+    {
+     "titulo": "206062_editais_1793039852.zip",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/15024029000180/compras/2026/116/arquivos/3"
+    }
+   ],
+   "arquivoInterno": "206062_editais_1793039852.zip > 12646-2026-1 PLANILHA ORÇAMENTÁRIA (aba Orçam.)",
+   "publicadoEm": "2026-10-26",
+   "mesSinapi": "SINAPI 06/2026 (MT)",
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA DO RAMO DA CONSTRUÇÃO CIVIL PARA A EXECUÇÃO DA OBRA DE CONSTRUÇÃO DO MURO DO NOVO CEMITÉRIO MUNICIPAL DE SÃO JOSÉ DOS QUATRO MARCOS – MT",
+   "medida": {
+    "valor": 808,
+    "unidade": "m",
+    "altura": 2.2
+   },
+   "medidaComo": "memória de cálculo: baldrame '808*0,3*0,2', 268 pilares (1 a cada 3,0 m); alvenaria 1.777,60 m² ÷ 808 = 2,20 m",
+   "respostasMotor": {
+    "tipo": "muro-tijolo",
+    "acabamento": "sem"
+   },
+   "bdiPct": 18.93,
+   "valorEstimado": 431302.91,
+   "valorHomologado": 362000.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "2.1",
+     "cod": "102302",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 53.51,
+     "porUnidade": 0.0662,
+     "categoria": "escavacao",
+     "desc": "ESCAVAÇÃO MECANIZADA DE VALA COM PROF. ATÉ 1,5 M (MÉDIA MONTANTE E JUSANTE/UMA COMPOSIÇÃO POR TRECHO), RETROESCAV. (0,26"
+    },
+    {
+     "item": "3.1.1",
+     "cod": "104918",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 1276.64,
+     "porUnidade": 1.58,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 8 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "3.1.2",
+     "cod": "104916",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 528.84,
+     "porUnidade": 0.6545,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-60 DE 5 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "3.1.3",
+     "cod": "96542",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 404.0,
+     "porUnidade": 0.5,
+     "categoria": "forma",
+     "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA VIGA BALDRAME, EM CHAPA DE MADEIRA COMPENSADA RESINADA, E=17 MM, 4 UTIL"
+    },
+    {
+     "item": "3.1.4",
+     "cod": "96555",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 48.48,
+     "porUnidade": 0.06,
+     "categoria": "concreto",
+     "desc": "CONCRETAGEM DE BLOCO DE COROAMENTO OU VIGA BALDRAME, FCK 30 MPA, COM USO DE JERICA - LANÇAMENTO, ADENSAMENTO E ACABAMENT"
+    },
+    {
+     "item": "3.2.1",
+     "cod": "92761",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 1143.29,
+     "porUnidade": 1.415,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-50 DE 8,0 MM - MONTAGEM. AF_06/2"
+    },
+    {
+     "item": "3.2.2",
+     "cod": "92759",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 362.16,
+     "porUnidade": 0.4482,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-60 DE 5,0 MM - MONTAGEM. AF_06/2"
+    },
+    {
+     "item": "3.2.3",
+     "cod": "92443",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 402.0,
+     "porUnidade": 0.4975,
+     "categoria": "forma",
+     "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA "
+    },
+    {
+     "item": "3.2.4",
+     "cod": "103669",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 27.14,
+     "porUnidade": 0.0336,
+     "categoria": "concreto",
+     "desc": "CONCRETAGEM DE PILARES, FCK = 25 MPA, COM USO DE BALDES - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_02/2022"
+    },
+    {
+     "item": "4.1",
+     "cod": "103357",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 1777.6,
+     "porUnidade": 2.2,
+     "categoria": "alvCeramica",
+     "desc": "ALVENARIA DE VEDAÇÃO DE BLOCOS CERÂMICOS FURADOS NA HORIZONTAL DE 9X19X29 CM (ESPESSURA 9 CM) E ARGAMASSA DE ASSENTAMENT"
+    },
+    {
+     "item": "4.2",
+     "cod": "87894",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 3555.2,
+     "porUnidade": 4.4,
+     "categoria": "chapisco",
+     "desc": "CHAPISCO APLICADO EM ALVENARIA (SEM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAM"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 4.0977,
+    "alvCeramica": 2.2,
+    "chapisco": 4.4,
+    "concreto": 0.0936,
+    "escavacao": 0.0662,
+    "forma": 0.9975
+   },
+   "valorDoServico": 423874.83,
+   "valorDoServicoComo": "tudo menos a placa × 1,1893",
+   "fora": null,
+   "nota": "só chapisco nas 2 faces (3.555 m²), sem reboco: o motor não tem 'só chapisco'; rodado como 'sem reboco'",
+   "razao": 0.893,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": 0.839,
+   "razaoAntesDaCorrecao": 0.92,
+   "mesBase": "2026-06",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.0453,
+   "bdiUsado": 18.93,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "São José dos Quatro Marcos",
+    "entradas": {
+     "comprimento": 808,
+     "altura": 2.2
+    },
+    "respostas": {
+     "tipo": "muro-tijolo",
+     "acabamento": "chapisco-2"
+    },
+    "direto": 417292
+   },
+   "chave": "São José dos Quatro Marcos|muro-tijolo"
+  },
+  {
+   "id": "06738132000100-1-000072_2026",
+   "municipio": "Caririaçu",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/06738132000100/2026/72",
+   "arquivo": [
+    {
+     "titulo": "ANEXO I.2 - PROJETO BASICO, MEM. DESCRITIVO, MEM. DE CALCULO E ESPEC. TECNICAS",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/06738132000100/compras/2026/72/arquivos/5"
+    }
+   ],
+   "arquivoInterno": "ANEXO I.2 - PROJETO BÁSICO... (orçamento e memória de cálculo)",
+   "publicadoEm": "2026-12-01",
+   "mesSinapi": "SEINFRA 028 + SINAPI 09/2026 (CE)",
+   "objeto": "Contratação de empresa especializada em engenharia civil para a construção de muro de fechamento no terreno destinado à Creche Proinfância Tipo 2 (Padrão FNDE), localizado na Rua Projetada, Bairro Paraíso, na Sede do Município de Caririaçu/CE.",
+   "medida": {
+    "valor": 399.96,
+    "unidade": "m",
+    "altura": 2.2
+   },
+   "medidaComo": "memória de cálculo (PDF escaneado): locação 399,96 m × 1,5; alvenaria 343,56 m × 2,20 = 755,83 m². Comprimento lido do OCR: conferir",
+   "respostasMotor": {
+    "tipo": "muro-bloco-concreto",
+    "acabamento": "sem"
+   },
+   "bdiPct": 20.7,
+   "valorEstimado": 345917.36,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "2.1",
+     "cod": "1630",
+     "base": "SEINFRA",
+     "un": "M3",
+     "qtd": 599.94,
+     "porUnidade": 1.5,
+     "categoria": null,
+     "desc": "C1630 LOCAÇÃO DA OBRA - EXECUÇÃO DE GABARITO SEINFRA MUROS DE CONTORNO DO TERRENO"
+    },
+    {
+     "item": "2.2",
+     "cod": "2024",
+     "base": "SEINFRA",
+     "un": "M3",
+     "qtd": 195.67,
+     "porUnidade": 0.4892,
+     "categoria": "escavacao",
+     "desc": "ESCAVAÇÃO MANUAL DE VALA. AF / SINAPI MUROS DE CONTORNO DO TERRENO FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA BLOC"
+    },
+    {
+     "item": "2.3",
+     "cod": "54",
+     "base": "SEINFRA",
+     "un": "M3",
+     "qtd": 21.69,
+     "porUnidade": 0.0542,
+     "categoria": "embasamentoPedra",
+     "desc": "C0054 ALVENARIA DE EMBASAMENTO DE PEDRA ARGAMASSADA SEINFRA FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA BLOCO DE"
+    },
+    {
+     "item": "2.4",
+     "cod": "96534",
+     "base": "SEINFRA",
+     "un": "M2",
+     "qtd": 23.74,
+     "porUnidade": 0.0594,
+     "categoria": "forma",
+     "desc": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA BLOCO DE COROAMENTO, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/"
+    },
+    {
+     "item": "2.5",
+     "cod": "94962",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 7.74,
+     "porUnidade": 0.0194,
+     "categoria": "baseM3",
+     "desc": "CIMENTO/AREIA MÉDIA/ BRITA ) - PREPARO MECÂNICO COM BETONEIRA SINAPI CONCRETO MAGRO PARA LASTRO. TRAÇO : : (EM MASSA SEC"
+    },
+    {
+     "item": "2.6",
+     "cod": "96557",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 55.97,
+     "porUnidade": 0.1399,
+     "categoria": "concreto",
+     "desc": "CONCRETAGEM DE BLOCO DE COROAMENTO OU VIGA BALDRAME, FCK 30 MPA, COM USO DE BOMBA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO"
+    },
+    {
+     "item": null,
+     "cod": "96543",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 1141.21,
+     "porUnidade": 2.8533,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-60 DE 5 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "2.8",
+     "cod": "96544",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 517.44,
+     "porUnidade": 1.2937,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-50 DE 6,3 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "2.9",
+     "cod": "96545",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 641.69,
+     "porUnidade": 1.6044,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-50 DE 8 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "2.10",
+     "cod": "96546",
+     "base": "SINAPI",
+     "un": "KG",
+     "qtd": 2274.75,
+     "porUnidade": 5.6874,
+     "categoria": "aco",
+     "desc": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-50 DE 10 MM - MONTAGEM. AF_01/2024"
+    },
+    {
+     "item": "2.11",
+     "cod": "46",
+     "base": "SEINFRA",
+     "un": "M2",
+     "qtd": 69.75,
+     "porUnidade": 0.1744,
+     "categoria": null,
+     "desc": "SEINFRA ALVENARIA DE BLOCO CERÂMICO FURADO (19x19x39)cm C/ARGAMASSA MISTA DE CAL HIDRATADA ESP= cm AF / ALVENARIA DE BLO"
+    },
+    {
+     "item": "2.12",
+     "cod": "3744",
+     "base": "SEINFRA",
+     "un": "M2",
+     "qtd": 755.83,
+     "porUnidade": 1.8898,
+     "categoria": "alvBlocoConcreto",
+     "desc": "C3744 SEINFRA ALVENARIA DE BLOCO DE CONCRETO (14x19x39)cm C/ARGAMASSA MISTA DE CAL HIDRATADA ESP= cm MISTA DE CAL HIDRAT"
+    },
+    {
+     "item": "2.13",
+     "cod": "103672",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 11.83,
+     "porUnidade": 0.0296,
+     "categoria": "concreto",
+     "desc": "CONCRETAGEM DE PILARES, FCK = 25 MPA, COM USO DE BOMBA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO. AF_02/2022_PS"
+    },
+    {
+     "item": null,
+     "cod": "93382",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 113.82,
+     "porUnidade": 0.2846,
+     "categoria": "reaterro",
+     "desc": "REATERRO MANUAL DE VALAS, COM COMPACTADOR DE SOLOS DE PERCUSSÃO. AF_08/2023"
+    },
+    {
+     "item": null,
+     "cod": "92423",
+     "base": "SINAPI",
+     "un": "M2",
+     "qtd": 32.85,
+     "porUnidade": 0.0821,
+     "categoria": "forma",
+     "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA "
+    },
+    {
+     "item": "2.17",
+     "cod": "103675",
+     "base": "SINAPI",
+     "un": "M3",
+     "qtd": 16.04,
+     "porUnidade": 0.0401,
+     "categoria": "concreto",
+     "desc": "CONCRETAGEM DE VIGAS E LAJES, FCK=25 MPA, PARA LAJES MACIÇAS OU NERVURADAS COM USO DE BOMBA - LANÇAMENTO, ADENSAMENTO E "
+    },
+    {
+     "item": "2.16",
+     "cod": "92460",
+     "base": "SCO",
+     "un": "M2",
+     "qtd": 44.56,
+     "porUnidade": 0.1114,
+     "categoria": "forma",
+     "desc": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO METÁLICO, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA RESINADA, 6 UTILI"
+    }
+   ],
+   "quantidadesPorUnidade": {
+    "aco": 11.4389,
+    "alvBlocoConcreto": 1.8898,
+    "baseM3": 0.0194,
+    "concreto": 0.2096,
+    "embasamentoPedra": 0.0542,
+    "escavacao": 0.4892,
+    "forma": 0.2529,
+    "reaterro": 0.2846
+   },
+   "valorDoServico": 317411.87,
+   "valorDoServicoComo": "grupo 2 (muro) menos portões × 1,207; fora: demolição do muro existente",
+   "fora": null,
+   "nota": "fundação pesada: sapatas com concreto 30 MPa (56 m³) e embasamento de pedra; aço 4.575 kg",
+   "razao": 1.098,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 1.447,
+   "mesBase": "2026-09",
+   "mesBaseComo": "planilha",
+   "fatorIbge": 1.004,
+   "bdiUsado": 20.7,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Caririaçu",
+    "entradas": {
+     "comprimento": 399.96,
+     "altura": 2.2
+    },
+    "respostas": {
+     "tipo": "muro-bloco-concreto",
+     "acabamento": "sem"
+    },
+    "direto": 240485
+   },
+   "chave": "Caririaçu|muro-bloco-concreto"
+  },
+  {
+   "id": "18554147000199-1-000110_2026",
+   "municipio": "Piraúba",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18554147000199/2026/110",
+   "arquivo": [
+    {
+     "titulo": "compras_18554147000199_70_2026",
+     "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/18554147000199/compras/2026/110/arquivos/1"
+    }
+   ],
+   "arquivoInterno": "edital (Termo de Referência, tabela de serviços SETOP)",
+   "publicadoEm": "2026-08-03",
+   "mesSinapi": "SETOP (MG), mês não informado",
+   "objeto": "EXECUÇÃO DOS SERVIÇOS DE CONSTRUÇÃO DO MURO DO CEMITÉRIO MUNICIPAL.",
+   "medida": {
+    "valor": 230,
+    "unidade": "m",
+    "altura": 2.03
+   },
+   "medidaComo": "TR: 'muro divisório de tijolo furado altura 180 cm' 100 m + 'altura 220 cm' 130 m; altura média ponderada 2,03 m",
+   "respostasMotor": {
+    "tipo": "muro-tijolo",
+    "acabamento": "pintado-2"
+   },
+   "bdiPct": null,
+   "valorEstimado": 199597.5,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [
+    {
+     "item": "0003",
+     "cod": "0858",
+     "base": "SETOP",
+     "un": "M",
+     "qtd": 100,
+     "porUnidade": 0.4348,
+     "categoria": null,
+     "desc": "muro tijolo furado h 1,80, pilaretes 16x9 a cada 2,50 m, sapata 30x20, rebocado e pintado"
+    },
+    {
+     "item": "0004",
+     "cod": "0859",
+     "base": "SETOP",
+     "un": "M",
+     "qtd": 130,
+     "porUnidade": 0.5652,
+     "categoria": null,
+     "desc": "muro tijolo furado h 2,20, pilaretes 16x9 a cada 2,50 m, sapata 30x20, rebocado e pintado"
+    }
+   ],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": 181716.2,
+   "valorDoServicoComo": "itens 0003 e 0004 (preço por metro do TR; a soma das linhas bate com o valor estimado, então o BDI está embutido); fora: placa, demolição, portão",
+   "fora": null,
+   "nota": "BDI não informado: razão calculada com o BDI padrão do motor (22,23%) como se o preço fosse sem BDI; se o preço já tem BDI, a razão real é a mesma conta (o valor é final)",
+   "razao": 0.902,
+   "razaoBase": "valorDoServico",
+   "homologadoSobreEstimado": null,
+   "razaoAntesDaCorrecao": 0.892,
+   "mesBase": "2026-05",
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "fatorIbge": 1.0107,
+   "bdiUsado": 22.23,
+   "motorNovo": {
+    "op": "muro",
+    "municipio": "Piraúba",
+    "entradas": {
+     "comprimento": 230,
+     "altura": 2.03
+    },
+    "respostas": {
+     "tipo": "muro-tijolo",
+     "acabamento": "pintado-2"
+    },
+    "direto": 166639
+   },
+   "chave": "Piraúba|muro-tijolo"
+  },
+  {
+   "id": "32504706000187-1-000116_2026",
+   "municipio": "Volta Redonda",
+   "uf": "RJ",
+   "pncp": "https://pncp.gov.br/app/editais/32504706000187/2026/116",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-10-15",
+   "mesSinapi": null,
+   "objeto": "CONSTRUÇÃO DE MURO FRONTAL EM ALVENARIA - BAIRRO BELO HORIZONTE",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 44311.72,
+   "valorHomologado": 29875.29,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "reconstrução de 9,6 m de muro frontal (demolição, mistura de bloco de concreto e tijolo, concreto armado R$ 3.054/m³): pequena demais e fora do padrão",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.674
+  },
+  {
+   "id": "12511093000106-1-000043_2026",
+   "municipio": "Santa Luzia do Paruá",
+   "uf": "MA",
+   "pncp": "https://pncp.gov.br/app/editais/12511093000106/2026/43",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-09-30",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA\nEXECUÇÃO DE OBRA: CONSTRUÇÃO DO MURO DO CEMITÉRIO BOM JESUS NO\nMUNICÍPIO DE SANTA LUZIA DO PARUÁ/MA",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 951646.29,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "muro de cemitério dentro de obra maior (R$ 951 mil, muro R$ 739 mil) com quantidades redondas (1.000 m² de alvenaria, 2.000 m² de reboco) e sem comprimento nem altura no edital",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "13332525000176-1-000957_2026",
+   "municipio": "Senhor do Bonfim",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13332525000176/2026/957",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-10-16",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada em engenharia civil, para prestação de serviços de construção de Muro da Escola Genesio Bispo, no povoado de Cariacá, no municipio de Senhor do Bonfim-Ba, conforme contrato com o CDS.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 125715.4,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "muro de escola com reboco de muro existente (997 m² de reboco para 260 m² de alvenaria nova) e sem comprimento informado: só parte do serviço é muro novo",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "46377800000127-1-004697_2026",
+   "municipio": "Ribeirão Preto",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46377800000127/2026/4697",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-10-26",
+   "mesSinapi": null,
+   "objeto": "A CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM SERVIÇOS PARA CONSTRUÇÃO DE MURO PERIMETRAL, COM A CONSTRUÇÃO DE MURO DE 2,30 METROS DE ALTURA COM 190 METROS LINEARES DESTINADO A CIRCUNDAR A ESTAÇÃO DE\nBOMBEIROS, DO 3º SUBGRUPAMENTO DE BOMBEIROS NO MUNICÍPIO DE TAQUARITINGA/SP, SENDO CONSTRUÍDO EM BLOCOS ",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 0.0,
+   "valorHomologado": null,
+   "situacao": "Revogada",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "licitação revogada (valor 0 no PNCP); planilha CDHU com mão de obra e material em colunas separadas. Quantidades de referência: 190 m × 2,30 m, 437 m² de bloco de concreto, 28,6 m³ de concreto (0,15 m³/m), 1.767 kg de aço (9,3 kg/m), 256 m de broca",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "87455531000157-1-000454_2026",
+   "municipio": "Pelotas",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87455531000157/2026/454",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-12-14",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DE OBRAS NO MURO DA UBS BARRO DURO - SMS",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 14784.24,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "muro frontal curto (cerca de 10 m) sem comprimento e altura explícitos; R$ 14,8 mil",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "08782146000148-1-000352_2026",
+   "municipio": "Dona Inês",
+   "uf": "PB",
+   "pncp": "https://pncp.gov.br/app/editais/08782146000148/2026/352",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-08-13",
+   "mesSinapi": null,
+   "objeto": "[Portal de Compras Públicas] - Contratação de empresa especializada em engenharia para execução da construção do muro da Escola Municipal Governador Antônio Mariz",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 98848.66,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "planilha escaneada ilegível (OCR quebrado)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "01266058000144-1-000173_2026",
+   "municipio": "Buritis",
+   "uf": "RO",
+   "pncp": "https://pncp.gov.br/app/editais/01266058000144/2026/173",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-12-07",
+   "mesSinapi": null,
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NA EXECUÇÃO DE OBRAS PARA A \nCONTRUÇÃO DO MURO NA UBS EVANDOR JOSE DA SILVA SETOR 04. ",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 109556.37,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "inclui reboco e pintura de muro existente (219,89 m² de reboco para 88,76 m² de alvenaria nova) e o comprimento do muro novo não aparece no texto",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "15410665000140-1-000035_2026",
+   "municipio": "Selvíria",
+   "uf": "MS",
+   "pncp": "https://pncp.gov.br/app/editais/15410665000140/2026/35",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-11-10",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada para execução de obra de construção de muro no prédio do Centro Administrativo Fabiano Alves de Melo, no Município de Selviria/MS.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 123790.6,
+   "valorHomologado": 113050.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "dispensa sem planilha publicada (só TR/ETP): 170 m × 1,80 m de bloco cerâmico, R$ 123.790,60 (homologado R$ 113.050)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.913
+  },
+  {
+   "id": "03238987000175-1-000111_2026",
+   "municipio": "Marcelândia",
+   "uf": "MT",
+   "pncp": "https://pncp.gov.br/app/editais/03238987000175/2026/111",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-11-12",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM ENGENHARIA CIVIL PARA EXECUÇÃO DA OBRA DE CONSTRUÇÃO DO MURO DO CEMITÉRIO MUNICIPAL DE MARCELÂNDIA – MT, COM FORNECIMENTO DE MATERIAIS E MÃO DE OBRA.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 241908.69,
+   "valorHomologado": 181420.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "edital sem planilha no PNCP: 172,95 m, 345,90 m² (h 2,00), reboco 2 faces; R$ 241.908,69 (homologado R$ 181.420)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.75
+  },
+  {
+   "id": "08942610000116-1-000083_2026",
+   "municipio": "Brasília",
+   "uf": "DF",
+   "pncp": "https://pncp.gov.br/app/editais/08942610000116/2026/83",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-07-23",
+   "mesSinapi": null,
+   "objeto": "Contratação de empresa especializada em engenharia civil para execução de obra de construção de muro perimetral de alvenaria em estrutura de concreto incluindo a construção de 03 edificações para guaritas de vigilância, no Núcleo de Custódia da Polícia Militar do Distrito Federal — NCPM.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 907959.14,
+   "valorHomologado": 680969.36,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "inclui 3 guaritas e a planilha não está em texto: 185,40 m × 3,00 m de bloco de concreto, R$ 907.959,14",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.75
+  },
+  {
+   "id": "18338244000144-1-000095_2026",
+   "municipio": "Rio Novo",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/18338244000144/2026/95",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-09-11",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA VISANDO A EXECUÇÃO DE OBRA DE CONSTRUÇÃO DO MURO DE FECHAMENTO DA CRECHE LOCALIZADA NO BAIRRO NOSSA SENHORA APARECIDA NO MUNICÍPIO DE RIO NOVO, conforme condições e especificações dispostas neste Edital.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 268611.12,
+   "valorHomologado": 265618.0,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "edital sem planilha no PNCP: 126,90 m × 3,50 m, R$ 268.611,12",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.989
+  },
+  {
+   "id": "02070548000133-1-000047_2026",
+   "municipio": "Guaraí",
+   "uf": "TO",
+   "pncp": "https://pncp.gov.br/app/editais/02070548000133/2026/47",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-10-28",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM CONSTRUÇÃO CIVIL PARA CONSTRUÇÃO DO MURO DO NOVO CEMITÉRIO MUNICIPAL DE GUARAÍ, LOCALIZADO ÀS MARGENS DA RODOVIA TO-336, PERÍMETRO URBANO",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 304094.96,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "edital sem planilha; mistura cerca de mourão (645 m) e alvenaria (227 m²)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "95952230000167-1-000113_2026",
+   "municipio": "Braço do Trombudo",
+   "uf": "SC",
+   "pncp": "https://pncp.gov.br/app/editais/95952230000167/2026/113",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-08-13",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA EXECUÇÃO DO MURO DE FECHAMENTO DA ESCOLA NUCLEADA CLARA STÜVE REFERENTE AOS ITENS DO PROJETO, ORÇAMENTO, MEMORIAL DESCRITIVO E CRONOGRAMA FÍSICO-FINANCEIRO, COM FORNECIMENTO DE TODO MATERIAL E MÃO DE OBRA NECESSÁRIA DE ACORDO COM O QUE SE ENCONTRA DEFINIDO N",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 386594.08,
+   "valorHomologado": 309899.99,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "muro de divisa/contenção (587,60 m²): contenção fica fora",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.802
+  },
+  {
+   "id": "45227337000174-1-000055_2026",
+   "municipio": "Cajuru",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/45227337000174/2026/55",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-08-24",
+   "mesSinapi": null,
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA INSTALAÇÃO DE ALAMBRADO COM TODOS OS MATERIAIS E MÃO DE OBRA.",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 65835.0,
+   "valorHomologado": 65765.62,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "alambrado de 416 m sem planilha no PNCP (R$ 65.835; homologado R$ 65.765,62)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": 0.999
+  },
+  {
+   "id": "48031918000124-1-002810_2026",
+   "municipio": "Ilha Solteira",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/48031918000124/2026/2810",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-10-09",
+   "mesSinapi": null,
+   "objeto": "Construção e instalação de aproximadamente 650 (seiscentos e cinquenta) metros lineares de cerca tipo alambrado no Pomar/FEPE UNESP Ilha Solteira",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 103166.66,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "alambrado de 650 m × 2,30 m sem planilha no PNCP (R$ 103.166,66)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  },
+  {
+   "id": "75234757000149-1-001799_2026",
+   "municipio": "Curitiba",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/75234757000149/2026/1799",
+   "arquivo": [],
+   "arquivoInterno": null,
+   "publicadoEm": "2026-10-07",
+   "mesSinapi": null,
+   "objeto": "contratação de empresa especializada na prestação de serviço de instalação de cerca de alambrado com material incluso, sendo 900 metros lineares com 2.20 metros de altura, no entorno da Estação de Pesquisa Xambrê , conforme especificações técnicas e quantitativos do Termo de Referência",
+   "medida": null,
+   "medidaComo": null,
+   "respostasMotor": null,
+   "bdiPct": null,
+   "valorEstimado": 232002.34,
+   "valorHomologado": null,
+   "situacao": "Divulgada no PNCP",
+   "linhas": [],
+   "quantidadesPorUnidade": {},
+   "valorDoServico": null,
+   "valorDoServicoComo": null,
+   "fora": "alambrado de 900 m × 2,20 m sem planilha no PNCP (R$ 232.002,34)",
+   "nota": null,
+   "motorDireto": null,
+   "motorLinhas": null,
+   "razao": null,
+   "razaoBase": null,
+   "homologadoSobreEstimado": null
+  }
+ ]
+}

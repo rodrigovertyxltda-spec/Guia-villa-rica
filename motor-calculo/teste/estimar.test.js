@@ -247,3 +247,31 @@ test('fossa: acima do maior sumidouro usa um só (não multiplica) e a de alvena
   const a = e.estimar({ opcao: 'fossa', uf: 'MG', entradas: { pessoas: 5 }, respostas: { material: 'alvenaria' } });
   assert.ok(a.linhas.find((l) => l.cod === '98082').fonte.includes('× 0.55'));
 });
+
+test('muro e calçada: as licitações reais na conta caem dentro da faixa medida em volta da mediana', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const op of ['muro', 'calcada']) {
+    const b = JSON.parse(readFileSync(new URL(`../dados/obras-reais-${op}.json`, import.meta.url), 'utf8'));
+    const inc = dados.opcoes.opcoes.find((o) => o.id === op).incerteza;
+    const med = b.conferencia.mediana;
+    const dentro = b.obras.filter((o) => o.razao != null && !o.fora && !o.foraDaConferencia);
+    assert.equal(dentro.length, b.conferencia.n, op);
+    for (const o of dentro) assert.ok(o.razao >= med * (1 - inc.abaixo) - 0.005 && o.razao <= med * (1 + inc.acima) + 0.005, `${op} ${o.municipio} ${o.razao}`);
+  }
+});
+
+test('calçada: intertravado de passeio, base regularizada, tátil e concreto armado por m²', () => {
+  const c = (r, en = {}) => e.estimar({ opcao: 'calcada', uf: 'GO', entradas: { area: 100, ...en }, respostas: r }).linhas.map((l) => l.cod);
+  assert.ok(c({ tipo: 'intertravado' }).includes('92396') && !c({ tipo: 'intertravado' }).includes('92397'));
+  assert.ok(c({ tipo: 'concreto' }).includes('100576'));
+  assert.ok(c({ tipo: 'concreto-armado' }).includes('94992'));
+  assert.ok(c({ tipo: 'concreto' }, { tatil: 10 }).includes('104658'));
+  assert.ok(!c({ tipo: 'concreto' }).includes('104658'));
+});
+
+test('muro: bloco de concreto leva cinta e impermeabilização; chão fraco põe broca', () => {
+  const m = (r) => e.estimar({ opcao: 'muro', uf: 'GO', entradas: { comprimento: 30, altura: 2 }, respostas: r }).linhas.map((l) => l.cod);
+  assert.ok(m({ tipo: 'muro-bloco-concreto' }).includes('98557'));
+  assert.ok(m({ tipo: 'muro-tijolo', chao: 'fraco' }).includes('101175'));
+  assert.ok(!m({ tipo: 'muro-tijolo' }).includes('101175'));
+});

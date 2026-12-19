@@ -1714,8 +1714,8 @@
    "mercado": "servico-pequeno",
    "incerteza": {
     "abaixo": 0.12,
-    "acima": 0.18,
-    "explica": "Viga baldrame 15 x 30 cm numa vala de 30 x 40 cm (0,045 m³ de concreto por metro) e pilarete 15 x 15 cm a cada 3 m, com 4 barras de 8 mm (1,6 kg/m): regra de geometria, sem obra real medida."
+    "acima": 0.15,
+    "explica": "Conferido em 10 licitações reais de muro (GO, RJ, MG, SE, MT, CE) levadas a 11/2026 pelo IBGE (dados/obras-reais-muro.json): em volta da mediana (1,01), a mais barata ficou 12% abaixo e a mais cara 15% acima. 3 ficaram fora, com o motivo. Alambrado só tem 1 obra real (1,36 vez a conta)."
    },
    "entradas": [
     {
@@ -1762,12 +1762,12 @@
           },
           {
            "cod": "96536",
-           "qtd": "comprimento*0.6",
+           "qtd": "comprimento*0.8",
            "etapa": "fundacao"
           },
           {
            "cod": "104918",
-           "qtd": "comprimento*1.6",
+           "qtd": "comprimento*3.2",
            "etapa": "fundacao"
           },
           {
@@ -1777,7 +1777,7 @@
           },
           {
            "cod": "96555",
-           "qtd": "comprimento*0.045",
+           "qtd": "comprimento*0.06",
            "etapa": "fundacao"
           },
           {
@@ -1804,11 +1804,32 @@
            "cod": "103318",
            "qtd": "comprimento*altura",
            "etapa": "alvenaria"
+          },
+          {
+           "cod": "103669",
+           "qtd": "comprimento*0.0225",
+           "etapa": "estrutura"
+          },
+          {
+           "cod": "92761",
+           "qtd": "comprimento*1.6",
+           "etapa": "estrutura"
+          },
+          {
+           "cod": "92427",
+           "qtd": "comprimento*0.3",
+           "etapa": "estrutura"
+          },
+          {
+           "cod": "98557",
+           "qtd": "comprimento*0.64",
+           "etapa": "fundacao"
           }
          ]
         }
        ],
-       "revisarEngenheiro": true
+       "revisarEngenheiro": true,
+       "nota": "Bloco de concreto: baldrame 15x40, cinta de amarração no topo e impermeabilização do baldrame, como nas licitações reais (dados/obras-reais-muro.json)."
       },
       {
        "id": "muro-tijolo",
@@ -1923,6 +1944,22 @@
        "efeitos": []
       },
       {
+       "id": "chapisco-2",
+       "texto": "Só chapiscado dos dois lados",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "87894",
+           "qtd": "comprimento*altura*2",
+           "etapa": "revestimento"
+          }
+         ]
+        }
+       ]
+      },
+      {
        "id": "reboco-1",
        "texto": "Rebocado de um lado",
        "efeitos": [
@@ -1938,6 +1975,37 @@
            "cod": "87792",
            "qtd": "comprimento*altura",
            "etapa": "revestimento"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "pintado-1",
+       "texto": "Rebocado e pintado de um lado",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "87894",
+           "qtd": "comprimento*altura",
+           "etapa": "revestimento"
+          },
+          {
+           "cod": "87792",
+           "qtd": "comprimento*altura",
+           "etapa": "revestimento"
+          },
+          {
+           "cod": "88415",
+           "qtd": "comprimento*altura",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "104642",
+           "qtd": "comprimento*altura",
+           "etapa": "pintura"
           }
          ]
         }
@@ -1994,6 +2062,42 @@
          ]
         }
        ]
+      }
+     ]
+    },
+    {
+     "id": "chao",
+     "texto": "O chão é firme?",
+     "padrao": "firme",
+     "so": {
+      "tipo": [
+       "muro-bloco-concreto",
+       "muro-tijolo"
+      ]
+     },
+     "ajuda": "Em aterro, brejo ou terra que afunda, o muro precisa de broca (estaca) embaixo.",
+     "opcoes": [
+      {
+       "id": "firme",
+       "texto": "Firme",
+       "efeitos": []
+      },
+      {
+       "id": "fraco",
+       "texto": "Fraco ou aterrado (precisa de broca)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "101175",
+           "qtd": "comprimento*1.2",
+           "etapa": "fundacao"
+          }
+         ]
+        }
+       ],
+       "revisarEngenheiro": true
       }
      ]
     }
@@ -2180,9 +2284,9 @@
    "administracaoLocal": false,
    "mercado": "servico-pequeno",
    "incerteza": {
-    "abaixo": 0.1,
-    "acima": 0.12,
-    "explica": "Composições oficiais por m²; a variação vem do preparo do chão."
+    "abaixo": 0.19,
+    "acima": 0.1,
+    "explica": "Conferido em 10 licitações reais de calçada (AM, RS, RN, PR, MS, TO, BA, SP) levadas a 11/2026 pelo IBGE (dados/obras-reais-calcada.json): em volta da mediana (1,02), a mais barata ficou 19% abaixo e a mais cara 7% acima (margem de cima mínima de 10%). 1 ficou fora, com o motivo."
    },
    "entradas": [
     {
@@ -2191,7 +2295,7 @@
      "unidade": "m²",
      "obrigatoria": true,
      "min": 1,
-     "max": 5000
+     "max": 20000
     },
     {
      "id": "meiofio",
@@ -2200,13 +2304,33 @@
      "obrigatoria": false,
      "padrao": 0,
      "min": 0,
-     "max": 2000
+     "max": 5000
+    },
+    {
+     "id": "tatil",
+     "texto": "Metros quadrados de piso tátil (0 se não tiver)",
+     "unidade": "m²",
+     "obrigatoria": false,
+     "padrao": 0,
+     "min": 0,
+     "max": 5000,
+     "ajuda": "Calçada de rua costuma ter a faixa de piso tátil para pessoas cegas."
     }
    ],
    "linhas": [
     {
      "cod": "94275",
      "qtd": "meiofio",
+     "etapa": "externos"
+    },
+    {
+     "cod": "100576",
+     "qtd": "area",
+     "etapa": "externos"
+    },
+    {
+     "cod": "104658",
+     "qtd": "tatil",
      "etapa": "externos"
     }
    ],
@@ -2218,14 +2342,30 @@
      "opcoes": [
       {
        "id": "concreto",
-       "texto": "Concreto desempenado (7 cm)",
+       "texto": "Concreto simples (6 cm)",
        "efeitos": [
         {
          "tipo": "somar",
          "linhas": [
           {
            "cod": "94990",
-           "qtd": "area*0.07",
+           "qtd": "area*0.06",
+           "etapa": "externos"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "concreto-armado",
+       "texto": "Concreto com tela (6 cm)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "94992",
+           "qtd": "area",
            "etapa": "externos"
           }
          ]
@@ -2240,7 +2380,7 @@
          "tipo": "somar",
          "linhas": [
           {
-           "cod": "92397",
+           "cod": "92396",
            "qtd": "area",
            "etapa": "externos"
           }
@@ -2250,14 +2390,43 @@
       },
       {
        "id": "concreto-garagem",
-       "texto": "Concreto para carro (10 cm)",
+       "texto": "Concreto para carro (8 cm com tela)",
        "efeitos": [
         {
          "tipo": "somar",
          "linhas": [
           {
-           "cod": "94990",
-           "qtd": "area*0.10",
+           "cod": "94994",
+           "qtd": "area",
+           "etapa": "externos"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "brita",
+     "texto": "Vai ter base de brita embaixo?",
+     "padrao": "nao",
+     "ajuda": "Terreno úmido ou que vai receber peso pede uma camada de brita.",
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não",
+       "efeitos": []
+      },
+      {
+       "id": "sim",
+       "texto": "Sim (10 cm)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "96624",
+           "qtd": "area*0.1",
            "etapa": "externos"
           }
          ]
