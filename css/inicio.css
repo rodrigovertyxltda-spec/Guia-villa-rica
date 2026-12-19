@@ -1843,7 +1843,7 @@ body:has(.app.com-barra-zap) .avisos:not(.avisos-no-alto) {
 }
 .painel-link:focus-visible { outline-offset: -3px; }
 .painel-texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.painel-minimo .painel-nome { font-size: 19px; -webkit-line-clamp: 1; line-clamp: 1; }
+.painel-minimo .painel-nome { font-size: 19px; -webkit-line-clamp: 2; line-clamp: 2; }
 .painel-tipo { font-size: 13.5px; color: var(--texto-2); line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .painel-agora { font-size: 14px; font-weight: 650; color: var(--texto); line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* A linha da estimativa ("Estimativa pronta: preço, planta e prazo") quebra em vez de cortar: em 360 px, com o botão de trocar ao lado, ela não cabia. */

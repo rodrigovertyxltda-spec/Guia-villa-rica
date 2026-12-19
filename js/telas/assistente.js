@@ -62,7 +62,7 @@ export const TEXTOS = Object.freeze({
   voltar: 'Voltar para onde eu estava',
   assuntos: 'Assuntos',
   buscar: 'Procure a sua dúvida',
-  exemploDaBusca: 'Ex.: medir a parede, só a área de lazer',
+  exemploDaBusca: 'Ex.: área de lazer',
   nadaNaBusca: 'Nada com essas palavras. Tente outras ou veja a lista.',
   semAssunto: 'Não achei esse assunto.',
   semBanco: 'Não deu para abrir as respostas do app agora. Feche e abra o app de novo.',

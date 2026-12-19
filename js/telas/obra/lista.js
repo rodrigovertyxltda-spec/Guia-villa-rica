@@ -181,8 +181,8 @@ export async function renderLista(ctx, obraId) {
       ${maisLinhas(achados.length - quantos, 'busca')}`;
   }
 
-  const opcoesDeLocal = [{ valor: '', rotulo: 'Todos os locais' }, ...locais.map((l) => ({ valor: l.id, rotulo: l.nome || 'Local sem nome' }))];
-  const opcoesDeEtapa = () => [{ valor: '', rotulo: 'Todas as etapas' }, ...etapasDoLocal().map((e) => ({ valor: e.id, rotulo: f.local ? (e.nome || 'Etapa') : nomeDaEtapa(e, mapaDeLocais) }))];
+  const opcoesDeLocal = [{ valor: '', rotulo: 'Todos' }, ...locais.map((l) => ({ valor: l.id, rotulo: l.nome || 'Local sem nome' }))];
+  const opcoesDeEtapa = () => [{ valor: '', rotulo: 'Todas' }, ...etapasDoLocal().map((e) => ({ valor: e.id, rotulo: f.local ? (e.nome || 'Etapa') : nomeDaEtapa(e, mapaDeLocais) }))];
   const select = (nome, rotuloDoCampo, opcoes, valor) => html`<div class="campo">
     <label class="campo-rotulo" for="filtro-${nome}">${rotuloDoCampo}</label>
     <select class="entrada" id="filtro-${nome}" name="${nome}" data-mudou="filtro">${opcoes.map((o) => html`<option value="${o.valor}"${o.valor === valor ? cru(' selected') : ''}>${o.rotulo}</option>`)}</select>

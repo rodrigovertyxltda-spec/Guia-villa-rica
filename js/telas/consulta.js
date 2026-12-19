@@ -127,7 +127,7 @@ async function renderConsulta(ctx, obraId) {
     <form class="consulta-form" data-acao="consultar" role="search" novalidate data-voz-grupo>
       <label class="campo-rotulo" for="pergunta-da-obra">O que você quer saber da obra?</label>
       <div class="consulta-linha">
-        <input class="entrada" id="pergunta-da-obra" name="pergunta" type="search" value="${pergunta}" autocomplete="off" enterkeyhint="search" maxlength="120" placeholder="Ex.: sapata, telha, piso">
+        <input class="entrada" id="pergunta-da-obra" name="pergunta" type="search" value="${pergunta}" autocomplete="off" enterkeyhint="search" maxlength="120" placeholder="Ex.: telha">
         ${botaoDoMicrofone('pergunta-da-obra')}
         ${botao({ rotulo: 'Consultar', envia: true })}
       </div>
