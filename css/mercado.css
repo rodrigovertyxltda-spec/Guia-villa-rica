@@ -238,3 +238,6 @@ button.mkt-cal-dia { min-height: 44px; cursor: pointer; font-family: inherit; }
 /* Os turnos do profissional cabem numa linha: dia, manhã, tarde. */
 .mkt-dia.mkt-turnos { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); border-bottom: 0; padding-bottom: 0; }
 .mkt-dia.mkt-turnos > :first-child { grid-column: auto; }
+
+/* Celular pequeno (360 px): as duas abas do Interage dividem a largura, sem uma sair pela borda. */
+[data-interage] > .abas .aba { flex: 1 1 0; min-width: 0; padding: 0 var(--e2); white-space: normal; line-height: 1.15; text-align: center; }

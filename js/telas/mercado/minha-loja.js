@@ -204,7 +204,7 @@ export async function renderItens(ctx) {
       ${campo({ rotulo: 'Item', nome: 'nome', exemplo: 'Ex.: Cimento CP II 50 kg' })}
       <div class="grade-2">
         ${campo({ rotulo: 'Unidade', nome: 'unidade', exemplo: 'saco, m³, un' })}
-        ${campo({ rotulo: 'Tipo', nome: 'categoria', tipo: 'select', valor: '', opcoes: [{ valor: '', rotulo: 'O app escolhe' }, ...regras.CATEGORIAS_DE_LOJA.map((c) => ({ valor: c.id, rotulo: c.nome }))] })}
+        ${campo({ rotulo: 'Tipo', nome: 'categoria', tipo: 'select', valor: '', opcoes: [{ valor: '', rotulo: 'Automático' }, ...regras.CATEGORIAS_DE_LOJA.map((c) => ({ valor: c.id, rotulo: c.nome }))] })}
       </div>
       ${campo({ rotulo: 'Observação (opcional)', nome: 'obs', exemplo: 'Ex.: marca X ou Y' })}
       <div class="lado">${botao({ rotulo: 'Pôr foto (opcional)', acao: 'foto', tipo: 'texto', icone: 'camera' })}${botao({ rotulo: 'Pôr na lista', envia: true, icone: 'mais' })}</div>
