@@ -15,6 +15,8 @@
 // - duvidaParaIA(texto, pessoas, { banco }): a dúvida sem dado de pessoa (filtrarTexto de js/nucleo/ia-validar.js e,
 //   por cima, endereço em maiúscula ou minúscula, valor pago por extenso ou com "mil" e nome de fora).
 // - conferirBanco(json): os problemas do banco (para os testes e para quem edita o arquivo).
+// - fonteOficial(endereco): a fonte de um assunto de orientação geral vale (https em site oficial)? Assunto com
+//   `orientacao` dá o nome dos papéis da obra com fonte e "Confirme" em cada resposta (pedido do dono, 19/12/2026).
 // Puro: sem tela, sem banco de dados, sem rede, sem relógio. Roda também no Node.
 
 import { COMANDOS, comandoDaChave } from '../comandos.js';
@@ -55,6 +57,19 @@ export const MAXIMO_DE_RESULTADOS = 3;
 export const FRASES_DA_RESPOSTA = Object.freeze({ minimo: 2, maximo: 4 });
 /** Perguntas comuns de cada assunto. */
 export const PERGUNTAS_POR_ASSUNTO = Object.freeze({ minimo: 3, maximo: 5 });
+/**
+ * Assuntos de orientação geral (pedido do dono, 19/12/2026: "o Seu Zé informando as questões difíceis: documentação,
+ * parte tributária, parte ambiental, importância do engenheiro e do arquiteto"). O texto é do próprio app, com a fonte
+ * oficial de cada fato (campo `fontes`), e nunca diz o que vale com certeza para o caso da pessoa.
+ * Fontes só de site oficial: o endereço termina num destes domínios.
+ */
+export const DOMINIOS_DAS_FONTES = Object.freeze(['gov.br', 'confea.org.br']);
+/** Quantas fontes um assunto guarda. */
+export const FONTES_MAXIMAS = 8;
+/** A linha que a tela põe junto da resposta de um assunto de orientação. */
+export const ORIENTACAO_GERAL = 'Orientação geral, não é consulta jurídica nem contábil. As regras mudam de cidade para cidade.';
+/** A frase que a conferência põe no fim da resposta da IA num assunto de orientação, quando ela não manda confirmar. */
+export const CONFIRME_NA_ORIENTACAO = 'Confirme na prefeitura, com o contador ou com o profissional da obra.';
 
 const CHAVE = /^[a-z0-9-]{1,40}$/;
 const CAMPO = /^[a-zA-Z]{1,40}$/;
@@ -138,6 +153,36 @@ function limparVariante(bruta, caminhos) {
   return Object.freeze(v);
 }
 
+const DATA_DA_LEITURA = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * A fonte vale com https, sem usuário nem porta, num domínio de DOMINIOS_DAS_FONTES. O campo se chama `endereco`, como
+ * em dados/fontes.json (a trava de dados dos testes só deixa endereço de site nesse campo).
+ */
+export function fonteOficial(url) {
+  if (typeof url !== 'string' || url.length > 400) return false;
+  let u = null;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+  const host = u.hostname.toLowerCase();
+  return DOMINIOS_DAS_FONTES.some((d) => host === d || host.endsWith(`.${d}`));
+}
+
+function limparFontes(lista) {
+  const saida = [];
+  for (const f of Array.isArray(lista) ? lista.slice(0, FONTES_MAXIMAS) : []) {
+    if (!objeto(f) || !fonteOficial(f.endereco) || typeof f.lidoEm !== 'string' || !DATA_DA_LEITURA.test(f.lidoEm)) continue;
+    const titulo = texto(f.titulo, 160);
+    if (!titulo) continue;
+    saida.push(Object.freeze({ titulo, endereco: f.endereco, lidoEm: f.lidoEm, como: f.como === 'busca' ? 'busca' : 'pagina' }));
+  }
+  return Object.freeze(saida);
+}
+
 function limparPerguntas(lista, caminhos) {
   const saida = [];
   for (const p of Array.isArray(lista) ? lista.slice(0, 10) : []) {
@@ -197,6 +242,8 @@ export function prepararBanco(json) {
       palavras: Object.freeze(palavras),
       frases: Object.freeze(frases.map((f) => Object.freeze(f))),
       depoisDaJuncao: limparVariante(a.depoisDaJuncao, caminhos),
+      orientacao: a.orientacao === true,
+      fontes: limparFontes(a.fontes),
       ordem: assuntos.length,
     });
     assuntos.push(assunto);
@@ -293,6 +340,8 @@ export function ajudaDe(chave, banco, opcoes = {}) {
     relacionados: a.relacionados.filter((c) => b.porChave.has(c)).slice(0, MAXIMO_DE_RELACIONADOS).map((c) => ({ chave: c, titulo: b.porChave.get(c).titulo })),
     contexto: [...a.contexto],
     fases: [...(a.fases || [])],
+    orientacao: a.orientacao === true,
+    fontes: (a.fontes || []).map((f) => ({ ...f })),
     juncao,
     espera: [...espera],
   };
@@ -790,11 +839,23 @@ const PROIBIDAS_NO_BANCO = [
   [/<|>/u, 'marcação'],
   [/https?:|www\.|\.com\b/iu, 'endereço de site'],
   [/\b(lei|leis|norma|normas|nbr|abnt|decreto|portaria|obrigat[oó]ri[oa]s?|prazos?|multas?|exig\w*|alvar[aá]s?|licen[cç]as?|habite-se|aprova[cç][aã]o\s+(?:na|da|pela)\s+prefeitura)\b/iu, 'lei, norma, prazo ou obrigação'],
+  // "alvará" com acento: o \b do JavaScript não vê o fim da palavra depois do "á" (achado de 19/12/2026)
+  [/\balvar[aá]s?(?![\p{L}\p{N}])/iu, 'lei, norma, prazo ou obrigação'],
   [/\b(recomendo|recomendamos|sugiro|sugerimos|aconselho|indico|indicamos|prefira|opte)\b/iu, 'recomendação'],
 ];
 
-function conferirTexto(t, onde, problemas) {
-  for (const [padrao, nome] of PROIBIDAS_NO_BANCO) if (padrao.test(t)) problemas.push(`${onde}: ${nome}`);
+// Na orientação geral o app dá o nome dos papéis (alvará, licença, habite-se, ART, RRT, CNO), mas continua sem dizer
+// que algo é obrigatório, proibido ou dispensado, sem multa, sem alíquota e sem citar artigo no texto (a fonte fica
+// no campo `fontes`). Número só com "pode mudar".
+const PROIBIDAS_NA_ORIENTACAO = [
+  ...PROIBIDAS_NO_BANCO.filter(([, nome]) => nome !== 'lei, norma, prazo ou obrigação'),
+  [/\b(lei|leis|norma|normas|nbr|abnt|decreto|portaria|resolu[cç][aã]o|legisla\w*|obrigat[oó]ri\w*|proibid\w*|prazos?|multas?|exig\w*|al[ií]quotas?|isen[tç]\w*|dispensad\w*)\b/iu, 'lei, norma, prazo ou obrigação'],
+];
+
+function conferirTexto(t, onde, problemas, orientacao = false) {
+  for (const [padrao, nome] of orientacao ? PROIBIDAS_NA_ORIENTACAO : PROIBIDAS_NO_BANCO) if (padrao.test(t)) problemas.push(`${onde}: ${nome}`);
+  if (orientacao && /\d/.test(t) && !/pode mudar/i.test(t) && !onde.endsWith('(título)')) problemas.push(`${onde}: número sem "pode mudar"`);
+  if (orientacao && !onde.endsWith('(título)') && !/\bconfirme\b/iu.test(t)) problemas.push(`${onde}: orientação sem "Confirme"`);
   if (t.includes(NOME)) problemas.push(`${onde}: o nome do app escrito à mão`);
   if (PALAVRAS_DE_ESTRUTURA.test(t) && !t.includes(CONFIRME_COM_O_ENGENHEIRO)) problemas.push(`${onde}: estrutura sem "${CONFIRME_COM_O_ENGENHEIRO}"`);
 }
@@ -837,10 +898,15 @@ export function conferirBanco(json) {
       if (lugares.has(lugar)) problemas.push(`${onde}: lugar ${lugar} já é de ${lugares.get(lugar)}`);
       else lugares.set(lugar, onde);
     }
-    conferirTexto(a.titulo, `${onde} (título)`, problemas);
-    conferirTexto(a.resposta, `${onde} (resposta)`, problemas);
+    const orientacao = a.orientacao;
+    if (bruto.orientacao !== undefined && typeof bruto.orientacao !== 'boolean') problemas.push(`${onde}: orientacao tem de ser true ou false`);
+    if (Array.isArray(bruto.fontes) && bruto.fontes.length !== a.fontes.length) problemas.push(`${onde}: fonte sem título, sem data ou fora de site oficial`);
+    if (orientacao && !a.fontes.length) problemas.push(`${onde}: orientação sem fonte`);
+    if (orientacao && (a.depoisDaJuncao || a.perguntas.some((p) => p.depoisDaJuncao))) problemas.push(`${onde}: orientação com depoisDaJuncao`);
+    conferirTexto(a.titulo, `${onde} (título)`, problemas, orientacao);
+    conferirTexto(a.resposta, `${onde} (resposta)`, problemas, orientacao);
     const conferirPerguntas = (lista, prefixo) => lista.forEach((p, j) => {
-      conferirTexto(p.resposta, `${prefixo} pergunta ${j + 1}`, problemas);
+      conferirTexto(p.resposta, `${prefixo} pergunta ${j + 1}`, problemas, orientacao);
       if (p.irPara && !destinoValido(p.irPara)) problemas.push(`${prefixo} pergunta ${j + 1}: irPara ${p.irPara} não existe`);
       if (p.depoisDaJuncao) {
         if (p.depoisDaJuncao.resposta) conferirTexto(p.depoisDaJuncao.resposta, `${prefixo} pergunta ${j + 1} (junção)`, problemas);

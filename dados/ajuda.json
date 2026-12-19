@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "observacao": "Banco de respostas do assistente de dúvidas (pedido do dono, 06/12/2026). Cada assunto tem uma chave estável, o título, a resposta curta do próprio app (funciona sem internet), as perguntas comuns com resposta curta e, quando houver, irPara: a chave de uma função de js/comandos.js ou de um destino abaixo. Regra do dono: o banco de dados e a métrica do app fazem as contas; o app e a IA explicam, não sugerem. Sem preço, sem número de custo, sem recomendar material, loja ou profissional.",
-  "campos": "assuntos[]: chave, novidade? (o assunto só vale com esta novidade do app ligada: estimativaPrimeiro), titulo, resposta (2 a 4 frases), perguntas[] (3 a 5: pergunta, resposta, irPara?, depoisDaJuncao?), irPara?, lugares[] (onde fica o botão de dúvida: um lugar da calculadora 'calc-*' ou a chave de uma função de js/comandos.js), relacionados[] (outros assuntos), contexto[] (o que pode ir para a IA junto da dúvida: tipo, medidas, padrao, lazer), palavras[] (o jeito que a pessoa fala, sem acento), depoisDaJuncao? ({caminho, resposta?, perguntas?, irPara?}: o texto que vale quando o caminho novo estiver ligado), fases[]? (quando o assunto vira a \"Dica do dia\": comeco = obra em 0%, meio, fim). destinos: os lugares que não estão em js/comandos.js, cada um com o caminho que precisa estar ligado. caminhosLigados: os caminhos novos que já existem nesta cópia (a junção liga).",
+  "campos": "assuntos[]: chave, novidade? (o assunto só vale com esta novidade do app ligada: estimativaPrimeiro), titulo, resposta (2 a 4 frases), perguntas[] (3 a 5: pergunta, resposta, irPara?, depoisDaJuncao?), irPara?, lugares[] (onde fica o botão de dúvida: um lugar da calculadora 'calc-*' ou a chave de uma função de js/comandos.js), relacionados[] (outros assuntos), contexto[] (o que pode ir para a IA junto da dúvida: tipo, medidas, padrao, lazer), palavras[] (o jeito que a pessoa fala, sem acento), depoisDaJuncao? ({caminho, resposta?, perguntas?, irPara?}: o texto que vale quando o caminho novo estiver ligado), fases[]? (quando o assunto vira a \"Dica do dia\": comeco = obra em 0%, meio, fim). destinos: os lugares que não estão em js/comandos.js, cada um com o caminho que precisa estar ligado. caminhosLigados: os caminhos novos que já existem nesta cópia (a junção liga). orientacao? (true: assunto de orientação geral sobre papéis, impostos, meio ambiente e profissionais da obra; pedido do dono, 19/12/2026) e fontes[]? ({titulo, endereco, lidoEm, como?}: de onde veio cada fato, só de site oficial; como: pagina ou busca). Assunto de orientação pode dar o nome dos papéis (alvará, habite-se, ART, RRT, CNO), sempre com fonte e com \"Confirme\" em cada resposta; número só com \"pode mudar\"; nunca diz que é obrigatório para o caso da pessoa.",
   "caminhos": {
     "so-uma-area": "O caminho \"Só uma área\" da calculadora (ligado na junção do MVP, etapa B).",
     "medir": "A tela \"Medir pela foto\", rota medir (ligado na junção do MVP, etapa B)."
@@ -475,7 +475,7 @@
       ],
       "irPara": "pessoas",
       "lugares": [],
-      "relacionados": ["orcamento-previo"],
+      "relacionados": ["orcamento-previo", "engenheiro-e-arquiteto", "documentos-da-obra"],
       "contexto": [],
       "palavras": [
         "so o profissional", "o que o profissional faz", "o que o engenheiro faz", "engenheiro", "arquiteto", "precisa de engenheiro",
@@ -1089,6 +1089,14 @@
         {
           "pergunta": "A IA está desligada. E agora?",
           "resposta": "As respostas do app continuam aqui, sem internet. A IA só funciona quando o app está aberto dentro do Claude."
+        },
+        {
+          "pergunta": "Posso perguntar coisa simples?",
+          "resposta": "Pode, sim: pergunta boba não existe. Do que é um prego até a dúvida mais técnica, o Seu Zé explica do jeito que a gente fala, sem rir de ninguém."
+        },
+        {
+          "pergunta": "E documento, imposto e meio ambiente?",
+          "resposta": "O Seu Zé explica o que é cada papel, quem emite e para que serve, como orientação geral. O que vale para o seu caso, a prefeitura, o contador e o profissional da obra confirmam."
         }
       ],
       "lugares": ["assistente"],
@@ -1096,7 +1104,650 @@
       "contexto": [],
       "palavras": [
         "seu ze", "quem e o seu ze", "assistente", "ajuda", "duvida", "tirar duvida", "como funciona o assistente", "ia", "inteligencia artificial",
-        "perguntar para a ia", "a ia da preco", "o que vai para a ia", "ia desligada"
+        "perguntar para a ia", "a ia da preco", "o que vai para a ia", "ia desligada", "pergunta boba", "tenho vergonha de perguntar"
+      ]
+    },
+    {
+      "chave": "documentos-da-obra",
+      "orientacao": true,
+      "titulo": "Os papéis de uma obra",
+      "resposta": "Uma obra costuma juntar papéis em três lugares: na prefeitura (projeto aprovado, alvará e, no fim, habite-se), no conselho do profissional (ART no CREA ou RRT no CAU) e na Receita Federal (CNO e, no fim, a certidão da obra). Depois, o cartório anota a construção na matrícula do imóvel: é a averbação. O que vale para a sua obra muda de cidade para cidade. Isto é orientação geral: confirme na prefeitura, com o engenheiro ou o arquiteto e com o contador.",
+      "perguntas": [
+        {
+          "pergunta": "Qual papel vem primeiro?",
+          "resposta": "Em geral, o projeto vem antes e passa pela prefeitura, que dá o alvará. O profissional registra a ART ou o RRT antes de começar o serviço dele. A ordem da sua cidade, confirme na prefeitura."
+        },
+        {
+          "pergunta": "O que é averbação?",
+          "resposta": "É a anotação da construção na matrícula do imóvel, no cartório de registro de imóveis. Assim a matrícula mostra o que foi construído. O cartório costuma pedir o habite-se e a certidão da obra da Receita. Confirme no cartório da sua cidade."
+        },
+        {
+          "pergunta": "E se a obra já está pronta e sem papel?",
+          "resposta": "Existe a regularização: a prefeitura tem o caminho dela para obra já feita, e a Receita Federal tem o caminho dela pelo CNO e pelo Sero. Cada prefeitura tem as próprias regras. Confirme na prefeitura e com o contador."
+        },
+        {
+          "pergunta": "Reforma pequena também tem papel?",
+          "resposta": "Depende da cidade e do tamanho do serviço: cada prefeitura tem as próprias regras para reforma. Confirme na prefeitura antes de começar."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "alvara-e-habite-se",
+        "cno-e-inss-da-obra",
+        "engenheiro-e-arquiteto"
+      ],
+      "contexto": [],
+      "palavras": [
+        "documento da obra",
+        "documentos da obra",
+        "papel da obra",
+        "papelada",
+        "documentacao da obra",
+        "que documento preciso",
+        "regularizar obra",
+        "regularizacao",
+        "averbacao",
+        "averbar",
+        "matricula do imovel",
+        "cartorio",
+        "obra sem documento",
+        "legalizar obra",
+        "legalizar a casa"
+      ],
+      "fontes": [
+        {
+          "titulo": "Receita Federal: como regularizar a minha obra (perguntas frequentes)",
+          "endereco": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/perguntas-frequentes/construcao-civil/construcao-civil/regularizacao-da-obra-sero-cnd/como-regularizar-a-minha-obra",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 6.015/1973 (Registros Públicos): art. 167, II, 4 (averbação da edificação)",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/leis/l6015compilada.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 6.496/1977 (ART): arts. 1º e 2º",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/leis/l6496.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 12.378/2010 (Arquitetura e Urbanismo): art. 2º e art. 45 (RRT)",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12378.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Receita Federal: inscrever ou atualizar cadastro de obra (CNO)",
+          "endereco": "https://www.gov.br/pt-br/servicos/inscrever-ou-atualizar-cadastro-de-obra-de-construcao-civil",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Receita Federal: emitir certidão de regularidade fiscal de obra",
+          "endereco": "https://www.gov.br/pt-br/servicos/emitir-certidao-de-regularidade-fiscal-de-obra",
+          "lidoEm": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "chave": "alvara-e-habite-se",
+      "orientacao": true,
+      "titulo": "Alvará e habite-se",
+      "resposta": "O alvará de construção é a licença da prefeitura para a obra, e o habite-se é o certificado da prefeitura de que a obra terminou conforme o projeto aprovado. Os dois saem da prefeitura da cidade da obra, e cada cidade tem o seu jeito e às vezes outro nome. A Receita Federal e o cartório também usam esses papéis. Confirme na prefeitura o que vale para a sua obra.",
+      "perguntas": [
+        {
+          "pergunta": "Habite-se é a mesma coisa que certificado de conclusão?",
+          "resposta": "Em muitas cidades, sim: habite-se é o nome popular do certificado de conclusão de obra. Ele pode ser total, da obra toda, ou parcial, de uma parte pronta. Confirme o nome e o tipo na prefeitura."
+        },
+        {
+          "pergunta": "Para que serve o habite-se?",
+          "resposta": "Ele mostra que a obra terminou conforme o projeto aprovado. Ele costuma ser pedido para averbar a construção no cartório e em financiamento. Confirme na prefeitura e no cartório."
+        },
+        {
+          "pergunta": "A obra saiu diferente do projeto. E agora?",
+          "resposta": "Há prefeituras que pedem a regularização do que mudou antes de dar o habite-se. Quem prepara isso é o engenheiro ou o arquiteto. Confirme na prefeitura e com o profissional da obra."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "documentos-da-obra",
+        "engenheiro-e-arquiteto"
+      ],
+      "contexto": [],
+      "palavras": [
+        "alvara",
+        "alvara de construcao",
+        "licenca de construcao",
+        "licenca da prefeitura",
+        "habite se",
+        "habite-se",
+        "certificado de conclusao",
+        "aprovar projeto",
+        "projeto aprovado",
+        "prefeitura"
+      ],
+      "fontes": [
+        {
+          "titulo": "Receita Federal: como regularizar a minha obra (perguntas frequentes)",
+          "endereco": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/perguntas-frequentes/construcao-civil/construcao-civil/regularizacao-da-obra-sero-cnd/como-regularizar-a-minha-obra",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Receita Federal: Manual do Sero, versão 3.0 (itens 1, 2, 6, 8.6, 19.5, 21.5 e 29)",
+          "endereco": "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/manuais/manual-do-sero/manual-do-sero.pdf",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Cartas de serviço de prefeituras sobre o habite-se (certificado de conclusão de obra), lidas pelo trecho da busca",
+          "endereco": "https://www.araraquara.sp.gov.br/governo/secretarias/desenvolvimento-urbano/documentos/habite-se-ou-certidao-de-conclusao-de-obra",
+          "lidoEm": "2026-12-19",
+          "como": "busca"
+        }
+      ]
+    },
+    {
+      "chave": "cno-e-inss-da-obra",
+      "orientacao": true,
+      "titulo": "CNO e o INSS da obra",
+      "resposta": "O CNO é o cadastro da obra na Receita Federal, feito pela internet no portal de serviços do governo federal, e o serviço é gratuito. Quem cuida dele é o dono da obra, o proprietário ou a construtora contratada por empreitada total. A Receita fala em fazer o cadastro em até 30 dias do começo da obra; isso pode mudar, confirme na Receita ou com o contador.",
+      "perguntas": [
+        {
+          "pergunta": "O que é o INSS da obra?",
+          "resposta": "É a contribuição ao INSS ligada à mão de obra usada na construção. No fim, a Receita faz essa conta pelo Sero, o serviço de aferição de obras. Obra de pessoa física passa pela aferição indireta. Confirme com o contador."
+        },
+        {
+          "pergunta": "Mão de obra e material: por que separar?",
+          "resposta": "A contribuição da obra é sobre a mão de obra, não sobre o material. No Sero, notas de alguns materiais, como pré-moldado e concreto usinado, entram de um jeito próprio na conta. Guarde notas fiscais, recibos e contratos, porque a Receita pode pedir para conferir. Confirme com o contador."
+        },
+        {
+          "pergunta": "Casa pequena feita pela família entra no CNO?",
+          "resposta": "A Receita descreve um caso de casa popular que fica fora do CNO: obra de pessoa física sem outro imóvel, casa de uma família só, para morar, de até 70 m², do tipo popular e feita sem mão de obra remunerada. Todas essas condições valem juntas. Isso pode mudar: confirme com o contador ou na Receita."
+        },
+        {
+          "pergunta": "O que é a certidão da obra?",
+          "resposta": "É a certidão da Receita que mostra que as contribuições da obra estão em dia. Ela sai depois do CNO, da aferição no Sero e do DARF, quando há o que recolher. Ela serve para averbar a construção no cartório. Confirme com o contador."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "iss-e-nota-fiscal",
+        "documentos-da-obra"
+      ],
+      "contexto": [],
+      "palavras": [
+        "cno",
+        "cadastro da obra",
+        "cadastro nacional de obras",
+        "inss da obra",
+        "inss de obra",
+        "receita federal",
+        "sero",
+        "afericao",
+        "cnd da obra",
+        "certidao da obra",
+        "certidao negativa",
+        "darf",
+        "imposto da obra",
+        "tributo da obra",
+        "parte tributaria",
+        "mao de obra e material"
+      ],
+      "fontes": [
+        {
+          "titulo": "Receita Federal: inscrever ou atualizar cadastro de obra (CNO)",
+          "endereco": "https://www.gov.br/pt-br/servicos/inscrever-ou-atualizar-cadastro-de-obra-de-construcao-civil",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Receita Federal: aferição de obras (Sero)",
+          "endereco": "https://www.gov.br/receitafederal/pt-br/assuntos/construcao-civil/sero",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Receita Federal: Manual do Sero, versão 3.0 (itens 1, 2, 6, 8.6, 19.5, 21.5 e 29)",
+          "endereco": "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/manuais/manual-do-sero/manual-do-sero.pdf",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Receita Federal: emitir certidão de regularidade fiscal de obra",
+          "endereco": "https://www.gov.br/pt-br/servicos/emitir-certidao-de-regularidade-fiscal-de-obra",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Receita Federal: como regularizar a minha obra (perguntas frequentes)",
+          "endereco": "https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/perguntas-frequentes/construcao-civil/construcao-civil/regularizacao-da-obra-sero-cnd/como-regularizar-a-minha-obra",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 8.212/1991: art. 47, II (documento da obra na averbação)",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
+          "lidoEm": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "chave": "iss-e-nota-fiscal",
+      "orientacao": true,
+      "titulo": "ISS, nota fiscal e recibo",
+      "resposta": "O ISS é o imposto dos municípios sobre serviços, e obra de construção civil está na lista desses serviços. O material que o prestador fornece pode ficar fora da conta do ISS, por isso ajuda a nota mostrar o que é serviço e o que é material. Cada cidade tem as próprias regras de ISS. Confirme com o contador e na prefeitura.",
+      "perguntas": [
+        {
+          "pergunta": "Nota fiscal ou recibo, faz diferença?",
+          "resposta": "Os dois mostram o que foi feito e por quem. A Receita cita contrato, nota fiscal de serviço, recibo e comprovante de pagamento como papéis que provam a obra. Guarde tudo junto e em ordem. Confirme com o contador."
+        },
+        {
+          "pergunta": "Quem cobra o ISS?",
+          "resposta": "O ISS é dos municípios e do Distrito Federal. Por isso as regras mudam de cidade para cidade. Confirme com o contador ou na prefeitura."
+        },
+        {
+          "pergunta": "Quem acerta o ISS, eu ou o prestador?",
+          "resposta": "Depende das regras da cidade e do tipo de serviço. Confirme com o contador antes de começar o serviço."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "cno-e-inss-da-obra",
+        "documentos-da-obra"
+      ],
+      "contexto": [],
+      "palavras": [
+        "iss",
+        "imposto sobre servico",
+        "nota fiscal",
+        "nota fiscal ou recibo",
+        "recibo",
+        "nota de servico",
+        "nota de material",
+        "imposto da prefeitura",
+        "parte tributaria",
+        "tributo"
+      ],
+      "fontes": [
+        {
+          "titulo": "Lei Complementar 116/2003 (ISS): art. 1º, art. 7º § 2º, I, e item 7.02 da lista",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Receita Federal: Manual do Sero, versão 3.0 (itens 1, 2, 6, 8.6, 19.5, 21.5 e 29)",
+          "endereco": "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/manuais/manual-do-sero/manual-do-sero.pdf",
+          "lidoEm": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "chave": "entulho-e-cacamba",
+      "orientacao": true,
+      "titulo": "Entulho e caçamba",
+      "resposta": "Entulho é o resíduo da construção civil: o que sobra de obra, reforma, conserto e demolição, até a terra da escavação. Ele não vai para rio, córrego ou mar, não fica jogado a céu aberto e não é queimado a céu aberto. Onde descartar e como pedir caçamba muda de cidade para cidade. Confirme na prefeitura.",
+      "perguntas": [
+        {
+          "pergunta": "O entulho tem tipos?",
+          "resposta": "Tem. O Conama, conselho nacional do meio ambiente, separa em classes: na classe A ficam tijolo, concreto, argamassa e cerâmica, que podem virar agregado reciclado; na B, plástico, papel, metal, vidro, madeira e gesso; na D, os perigosos, como tinta, solvente, óleo e telha com amianto. Separar ajuda a reciclar. Confirme na prefeitura como ela recolhe cada tipo."
+        },
+        {
+          "pergunta": "Posso juntar entulho com o lixo de casa?",
+          "resposta": "Entulho tem destino próprio, separado do lixo de casa. Cada cidade organiza a coleta do seu jeito. Confirme na prefeitura."
+        },
+        {
+          "pergunta": "E a construtora?",
+          "resposta": "As empresas de construção civil fazem um plano de gerenciamento dos resíduos, conforme as regras dos órgãos ambientais. Confirme com o engenheiro da obra."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "licenca-ambiental-e-arvore",
+        "documentos-da-obra"
+      ],
+      "contexto": [],
+      "palavras": [
+        "entulho",
+        "cacamba",
+        "descarte de entulho",
+        "residuo de obra",
+        "residuos da construcao",
+        "conama",
+        "onde jogar entulho",
+        "jogar entulho",
+        "reciclar entulho",
+        "parte ambiental",
+        "meio ambiente"
+      ],
+      "fontes": [
+        {
+          "titulo": "Lei 12.305/2010 (resíduos sólidos): art. 13, I, h, art. 20, III, e art. 47",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12305.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Resolução Conama 307/2002, com as mudanças de 2004 e 2011 (classes dos resíduos), lida pelo trecho da busca",
+          "endereco": "https://conama.mma.gov.br/?option=com_sisconama&task=arquivo.download&id=305",
+          "lidoEm": "2026-12-19",
+          "como": "busca"
+        }
+      ]
+    },
+    {
+      "chave": "licenca-ambiental-e-arvore",
+      "orientacao": true,
+      "titulo": "Meio ambiente: licença, árvore e APP",
+      "resposta": "Licenciamento ambiental é o caminho em que o órgão ambiental autoriza atividade que usa recurso natural ou pode poluir; quando o impacto é local, quem cuida é o município. Se cabe para a sua obra depende do tamanho, do lugar e das regras do estado e da cidade. Antes de cortar ou podar árvore, confirme na prefeitura ou no órgão ambiental: mexer em vegetação pode depender de autorização deles.",
+      "perguntas": [
+        {
+          "pergunta": "O que é APP?",
+          "resposta": "APP é área de preservação permanente: área protegida, com mata ou sem, que guarda a água, o solo e a vida. Beira de rio e de córrego costuma ser APP. Mexer em APP só acontece em casos especiais, como utilidade pública, interesse social ou baixo impacto. Confirme no órgão ambiental."
+        },
+        {
+          "pergunta": "A árvore está no meu terreno. Posso cortar?",
+          "resposta": "Corte e poda de árvore podem depender de autorização da prefeitura ou do órgão ambiental, mesmo no terreno da pessoa. As regras mudam de cidade para cidade. Confirme na prefeitura antes de mexer."
+        },
+        {
+          "pergunta": "Obra perto de rio muda alguma coisa?",
+          "resposta": "Pode mudar: a beira de rio e de córrego pode ser área protegida, a APP. Confirme no órgão ambiental e na prefeitura antes de começar."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "entulho-e-cacamba",
+        "documentos-da-obra"
+      ],
+      "contexto": [],
+      "palavras": [
+        "licenca ambiental",
+        "licenciamento ambiental",
+        "cortar arvore",
+        "posso cortar arvore",
+        "cortar arvore do quintal",
+        "autorizacao para cortar arvore",
+        "podar arvore",
+        "poda de arvore",
+        "arvore no terreno",
+        "supressao de vegetacao",
+        "app",
+        "area de preservacao",
+        "beira de rio",
+        "beira de corrego",
+        "parte ambiental",
+        "meio ambiente",
+        "orgao ambiental"
+      ],
+      "fontes": [
+        {
+          "titulo": "Lei Complementar 140/2011: art. 2º, I, e art. 9º, XIV e XV (licenciamento e vegetação)",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp140.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 12.651/2012 (vegetação nativa): art. 3º, II, art. 4º e art. 8º (APP)",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12651.htm",
+          "lidoEm": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "chave": "engenheiro-e-arquiteto",
+      "orientacao": true,
+      "titulo": "Engenheiro e arquiteto",
+      "resposta": "Engenheiro e arquiteto têm registro no conselho: o engenheiro no CREA e o arquiteto no CAU. Os dois fazem projeto, acompanham a obra e registram a responsabilidade técnica: a ART no CREA e o RRT no CAU. Projeto e laudo só têm valor jurídico quando quem assina é profissional habilitado. Confirme o registro do profissional no conselho dele.",
+      "perguntas": [
+        {
+          "pergunta": "Qual a diferença entre ART e RRT?",
+          "resposta": "As duas dizem quem é o responsável técnico pelo serviço. A ART é do sistema do CREA, de engenharia e agronomia; o RRT é do CAU, de arquitetura e urbanismo. Confirme com o profissional qual ele vai registrar."
+        },
+        {
+          "pergunta": "Para que serve a ART para quem contrata?",
+          "resposta": "Ela mostra quem é o profissional habilitado que responde pelo serviço. O profissional registra a ART antes de começar, no CREA do lugar da obra. Guarde a via assinada junto dos papéis da obra. Confirme com o engenheiro."
+        },
+        {
+          "pergunta": "Generalista ou especialista: qual a diferença?",
+          "resposta": "O engenheiro civil e o arquiteto olham a obra inteira. Partes como o cálculo da estrutura, a elétrica e a hidráulica podem ter projeto próprio, feito por quem tem atribuição para isso. Cada profissional só assina o que o registro dele permite. Confirme com o engenheiro."
+        },
+        {
+          "pergunta": "Precisa de engenheiro em obra pequena?",
+          "resposta": "Depende do tamanho, da cidade e do que vai ser feito. Mexer em viga, pilar, laje ou fundação é assunto de profissional habilitado, como o engenheiro. Confirme com o engenheiro."
+        },
+        {
+          "pergunta": "O que é a placa da obra?",
+          "resposta": "É a placa na frente da obra com o nome de quem fez o projeto e de quem responde pela execução. Ela fica visível para quem passa durante a obra. Confirme com o engenheiro ou o arquiteto da obra."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "tecnico-e-oficios",
+        "documentos-da-obra"
+      ],
+      "contexto": [],
+      "palavras": [
+        "engenheiro",
+        "arquiteto",
+        "precisa de engenheiro",
+        "preciso de engenheiro",
+        "precisa de arquiteto",
+        "preciso de arquiteto",
+        "art",
+        "rrt",
+        "o que e art",
+        "o que e rrt",
+        "diferenca entre art e rrt",
+        "crea",
+        "cau",
+        "responsabilidade tecnica",
+        "responsavel tecnico",
+        "quem assina o projeto",
+        "placa da obra",
+        "importancia do engenheiro",
+        "importancia do arquiteto",
+        "especialista",
+        "generalista"
+      ],
+      "fontes": [
+        {
+          "titulo": "Lei 5.194/1966 (engenharia): arts. 7º, 13, 14 e 16",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/leis/l5194.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 6.496/1977 (ART): arts. 1º e 2º",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/leis/l6496.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Confea: Anotação de Responsabilidade Técnica (ART)",
+          "endereco": "https://www.confea.org.br/servicos-prestados/anotacao-de-responsabilidade-tecnica-art",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 12.378/2010 (Arquitetura e Urbanismo): art. 2º e art. 45 (RRT)",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12378.htm",
+          "lidoEm": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "chave": "tecnico-e-oficios",
+      "orientacao": true,
+      "titulo": "Técnico, pedreiro, eletricista e encanador",
+      "resposta": "Os técnicos industriais têm conselho próprio, o CFT, com os regionais CRT, e registram a responsabilidade no TRT. Pedreiro, eletricista, encanador e pintor fazem o serviço com as mãos e com a experiência. Quando a obra pede responsabilidade técnica, quem assina é o profissional com registro no CREA, no CAU ou no CRT. Confirme com o engenheiro ou o arquiteto da obra.",
+      "perguntas": [
+        {
+          "pergunta": "Quem faz o quê na obra?",
+          "resposta": "O pedreiro levanta parede, assenta piso e reboca; o servente ajuda; o mestre de obras organiza a turma. O eletricista cuida dos fios e tomadas, e o encanador, dos canos de água e esgoto. Confirme com o engenheiro o que cada um faz na sua obra."
+        },
+        {
+          "pergunta": "O que é TRT?",
+          "resposta": "É o termo em que o técnico industrial registra a responsabilidade pelo serviço, no conselho dele. Faz o mesmo papel da ART do engenheiro e do RRT do arquiteto. Confirme com o técnico."
+        },
+        {
+          "pergunta": "O eletricista assina projeto?",
+          "resposta": "Projeto com responsabilidade técnica é assinado por quem tem registro no conselho e atribuição para aquilo. O que vale para a sua obra muda com o tamanho e com a cidade. Confirme com o engenheiro."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "engenheiro-e-arquiteto",
+        "documentos-da-obra"
+      ],
+      "contexto": [],
+      "palavras": [
+        "tecnico",
+        "tecnico de edificacoes",
+        "trt",
+        "cft",
+        "crt",
+        "pedreiro",
+        "eletricista",
+        "encanador",
+        "mestre de obras",
+        "servente",
+        "quem faz o que",
+        "profissional da obra",
+        "profissional geral"
+      ],
+      "fontes": [
+        {
+          "titulo": "Lei 13.639/2018 (técnicos industriais, CFT e CRT): arts. 1º e 16 (TRT)",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13639.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 5.194/1966 (engenharia): arts. 7º, 13, 14 e 16",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/leis/l5194.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 6.496/1977 (ART): arts. 1º e 2º",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/leis/l6496.htm",
+          "lidoEm": "2026-12-19"
+        },
+        {
+          "titulo": "Lei 12.378/2010 (Arquitetura e Urbanismo): art. 2º e art. 45 (RRT)",
+          "endereco": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12378.htm",
+          "lidoEm": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "chave": "medidas-basicas",
+      "titulo": "Metro, centímetro, m² e m³",
+      "resposta": "O metro é a medida de comprimento: 1 metro tem 100 centímetros, e 1 centímetro tem 10 milímetros. Metro quadrado (m²) é área, o chão ou a parede: largura vezes comprimento. Metro cúbico (m³) é volume, o que cabe dentro: largura vezes comprimento vezes altura. Pergunta boba não existe: medida confunde muita gente no começo.",
+      "perguntas": [
+        {
+          "pergunta": "Como passo de centímetro para metro?",
+          "resposta": "Divida por 100: 250 centímetros são 2,50 metros. De metro para centímetro, multiplique por 100: 3 metros são 300 centímetros."
+        },
+        {
+          "pergunta": "Quantos litros tem 1 m³?",
+          "resposta": "1 m³ tem 1.000 litros. Uma caixa de 1 m de largura, 1 m de comprimento e 1 m de altura guarda 1.000 litros de água."
+        },
+        {
+          "pergunta": "O que é milímetro?",
+          "resposta": "É a menor marquinha da trena: 10 milímetros fazem 1 centímetro. Cano, piso e azulejo às vezes vêm com a medida em milímetro."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "largura-comprimento-altura",
+        "medir-trena"
+      ],
+      "contexto": [],
+      "palavras": [
+        "metro quadrado",
+        "o que e metro quadrado",
+        "o que e metro cubico",
+        "metro cubico",
+        "o que e metro",
+        "centimetro para metro",
+        "metro para centimetro",
+        "quantos centimetro tem metro",
+        "milimetro",
+        "m2",
+        "m3",
+        "litros em metro cubico",
+        "unidade de medida"
+      ],
+      "fontes": [
+        {
+          "titulo": "Inmetro: Sistema Internacional de Unidades (SI), tradução da 9ª edição (metro, litro e prefixos), lida pelo trecho da busca",
+          "endereco": "https://www.gov.br/inmetro/pt-br/assuntos/metrologia-cientifica/documentos-tecnicos-em-metrologia/si_versao_final.pdf",
+          "lidoEm": "2026-12-19",
+          "como": "busca"
+        }
+      ]
+    },
+    {
+      "chave": "largura-comprimento-altura",
+      "titulo": "Largura, comprimento e altura",
+      "resposta": "Comprimento é o lado maior, largura é o lado menor e altura vai do chão para cima. Num cômodo de 3 por 4, a largura é 3 metros e o comprimento é 4 metros. Para a conta da área, tanto faz a ordem: 3 vezes 4 dá 12 metros quadrados. Ninguém nasce sabendo, e aqui ninguém ri de pergunta.",
+      "perguntas": [
+        {
+          "pergunta": "E profundidade?",
+          "resposta": "É a medida para baixo, como na piscina ou numa vala. Mede-se da borda até o fundo."
+        },
+        {
+          "pergunta": "O que é pé-direito?",
+          "resposta": "É a altura de dentro do cômodo, do piso até o teto. Mede-se com a trena, em pé, do chão até o forro."
+        },
+        {
+          "pergunta": "E espessura?",
+          "resposta": "É a grossura: quanto uma parede, um piso ou uma placa tem de um lado ao outro. Em obra, ela vem quase sempre em centímetro."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "medidas-basicas",
+        "medir-trena"
+      ],
+      "contexto": [],
+      "palavras": [
+        "largura",
+        "comprimento",
+        "largura e comprimento",
+        "diferenca entre largura e comprimento",
+        "o que e largura",
+        "o que e comprimento",
+        "profundidade",
+        "pe direito",
+        "espessura",
+        "grossura"
+      ]
+    },
+    {
+      "chave": "ferramentas-basicas",
+      "titulo": "Ferramentas básicas da obra",
+      "resposta": "A trena mede; o nível mostra se está reto deitado; o prumo mostra se está reto em pé; o esquadro confere o canto de 90 graus. A colher de pedreiro espalha a massa, e o martelo bate o prego. Prego é a haste de metal com cabeça que prende uma madeira na outra. Quem está começando pode perguntar o nome de tudo, sem vergonha nenhuma.",
+      "perguntas": [
+        {
+          "pergunta": "Nível e prumo são a mesma coisa?",
+          "resposta": "Não. O nível confere a linha deitada, como o piso e a fiada de tijolo. O prumo confere a linha em pé, como a parede e o batente."
+        },
+        {
+          "pergunta": "O que é EPI?",
+          "resposta": "É o equipamento de proteção individual: capacete, luva, óculos e bota, por exemplo. Ele protege quem trabalha na obra."
+        },
+        {
+          "pergunta": "O que é massa na obra?",
+          "resposta": "É a mistura que liga e cobre: a argamassa assenta o tijolo e faz o reboco, e o concreto é a mistura de cimento, areia e brita. As medidas da mistura quem passa é o engenheiro ou o mestre de obras."
+        }
+      ],
+      "lugares": [],
+      "relacionados": [
+        "medidas-basicas",
+        "tecnico-e-oficios"
+      ],
+      "contexto": [],
+      "palavras": [
+        "ferramenta",
+        "ferramentas",
+        "o que e prego",
+        "prego",
+        "martelo",
+        "nivel",
+        "prumo",
+        "esquadro",
+        "colher de pedreiro",
+        "epi",
+        "o que e argamassa",
+        "o que e reboco",
+        "iniciante",
+        "nao sei nada de obra"
       ]
     }
   ]

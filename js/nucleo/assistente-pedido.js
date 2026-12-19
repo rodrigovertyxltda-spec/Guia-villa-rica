@@ -18,7 +18,7 @@
 import { COMANDOS } from '../comandos.js';
 import { duvidaParaIA, vocabularioDoApp, prepararBanco } from './ajuda.js';
 import { REMOVIDO } from './ia-validar.js';
-import { REGRAS_PARA_A_IA, FORMATO_DA_RESPOSTA, DESTINOS_SO_DO_APP } from './assistente-validar.js';
+import { regrasParaAIA, FORMATO_DA_RESPOSTA, DESTINOS_SO_DO_APP } from './assistente-validar.js';
 
 /** Tamanho máximo da dúvida (o campo da tela tem o mesmo limite). */
 export const DUVIDA_MAXIMA = 500;
@@ -353,17 +353,19 @@ export function linhasDoContexto(contexto) {
 
 /**
  * O texto para a IA: as regras do dono (REGRAS_PARA_A_IA de js/nucleo/assistente-validar.js, as mesmas que a
- * conferência cobra), o assunto, a resposta do app, o contexto mínimo, a lista fechada de destinos, as perguntas
- * anteriores e a dúvida (tudo de fora entre as marcas de dado).
+ * conferência cobra; num assunto de orientação geral, com a regra da orientação no lugar da de lei e prazo), o
+ * assunto, a resposta do app, o contexto mínimo, a lista fechada de destinos, as perguntas anteriores e a dúvida (tudo
+ * de fora entre as marcas de dado).
  * @param {{titulo: string, respostaDoApp: string, pergunta: string, anteriores?: string[], contexto?: object,
- *   funcoes?: Array<{chave: string, nome: string}>}} o pergunta e anteriores já filtradas; contexto já o mínimo
+ *   funcoes?: Array<{chave: string, nome: string}>, orientacao?: boolean}} o pergunta e anteriores já filtradas;
+ *   contexto já o mínimo; orientacao: o assunto é de orientação geral (dados/ajuda.json)
  */
 export function textoParaDuvida(o) {
   const funcoes = funcoesParaIA(o.funcoes);
   const contexto = linhasDoContexto(o.contexto);
   const anteriores = (Array.isArray(o.anteriores) ? o.anteriores : []).map((p) => emLinhaSo(p, 300)).filter(Boolean).slice(-PERGUNTAS_ANTERIORES);
   return [
-    ...REGRAS_PARA_A_IA,
+    ...regrasParaAIA(o.orientacao === true),
     '"irPara": a chave de UM dos destinos da lista abaixo, escrita exatamente como está, só quando a resposta leva a pessoa para lá; senão null.',
     `Assunto: ${emLinhaSo(o.titulo, 120)}`,
     `O que o app já explica sobre o assunto: <dado>${emLinhaSo(o.respostaDoApp, 800)}</dado>`,
@@ -454,5 +456,6 @@ export function textoDoPedido(pedido, fontes = {}) {
     anteriores,
     contexto: modelo ? { ...p.contexto, nomeDoTipo: modelo.nome } : p.contexto,
     funcoes,
+    ...(assunto.orientacao === true ? { orientacao: true } : {}),
   });
 }

@@ -16,7 +16,7 @@
 // js/nucleo/assistente-validar.js). Todo texto de dado e toda resposta da IA entram como TEXTO (html`` escapa).
 // Nada é gravado no banco: a conversa e o que está escrito no campo ficam só na memória desta visita.
 
-import { ASSISTENTE, ASSISTENTE_E_IA } from '../marca.js';
+import { ASSISTENTE, ASSISTENTE_E_IA, ASSISTENTE_LEMA } from '../marca.js';
 import * as ajuda from '../nucleo/ajuda.js';
 import * as assistente from '../servicos/assistente.js';
 import * as bases from '../bases.js';
@@ -38,6 +38,11 @@ export const TEXTOS = Object.freeze({
   sobre: 'Dúvida sobre',
   doApp: 'Resposta do app',
   quemE: ASSISTENTE_E_IA,
+  lema: ASSISTENTE_LEMA,
+  orientacao: ajuda.ORIENTACAO_GERAL,
+  fontes: 'De onde veio',
+  lidaEm: 'lida em',
+  peloResumoDaBusca: 'pelo resumo da busca',
   comuns: 'Perguntas comuns',
   irPara: 'Ir para lá',
   abre: 'Abre:',
@@ -145,6 +150,11 @@ const ICONE_DO_ASSUNTO = Object.freeze({
   'medir-parede': 'esquadro', 'medir-piso': 'plantaComRegua', 'medir-lazer': 'tipoPiscina', 'medir-terreno': 'tipoArea',
   tijolos: 'tijolos', compras: 'sacoDeCimento', 'material-do-mes': 'caixaDePapelao', equipe: 'turma', fotos: 'camera',
   fechamento: 'folhinha', assistente: 'balaoPergunta',
+  // orientação geral e iniciante (pedido do dono, 19/12/2026)
+  'documentos-da-obra': 'pasta', 'alvara-e-habite-se': 'carimbo', 'cno-e-inss-da-obra': 'notaComClipe', 'iss-e-nota-fiscal': 'notaFiscal',
+  'entulho-e-cacamba': 'carrinhoDeMao', 'licenca-ambiental-e-arvore': 'folha', 'engenheiro-e-arquiteto': 'capacete',
+  'tecnico-e-oficios': 'caixaDeFerramentas', 'medidas-basicas': 'trena', 'largura-comprimento-altura': 'plantaComRegua',
+  'ferramentas-basicas': 'martelo',
 });
 
 function iconeDoAssunto(chave) {
@@ -405,7 +415,7 @@ function focarCalculadoraQuandoAbrir(sobre = '') {
 
 /** Quem responde: o Seu Zé, com a linha que diz que ele é a IA do app (não é uma pessoa). */
 function apresentacao() {
-  return html`<div class="assist-quem" data-quem-responde><img class="assist-quem-foto" src="img/assistente/seu-ze.svg" width="64" height="64" alt="" decoding="async"><p><strong>${ASSISTENTE}</strong><span>${TEXTOS.quemE}</span></p></div>`;
+  return html`<div class="assist-quem" data-quem-responde><img class="assist-quem-foto" src="img/assistente/seu-ze.svg" width="64" height="64" alt="" decoding="async"><p><strong>${ASSISTENTE}</strong><span>${TEXTOS.quemE}</span><span class="assist-lema" data-lema>${TEXTOS.lema}</span></p></div>`;
 }
 
 function cabeca(assunto) {
@@ -418,10 +428,30 @@ function cabeca(assunto) {
   </header>`;
 }
 
+/** dd/mm/aaaa de uma data aaaa-mm-dd (a data em que a fonte foi lida). */
+function dataDaFonte(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+/**
+ * Assunto de orientação geral (documentos, impostos, meio ambiente, profissionais): a linha "Orientação geral" e, num
+ * "De onde veio" fechado, as fontes oficiais com a data em que foram lidas. O endereço entra como texto, sem link.
+ */
+function blocoDaOrientacao(assunto) {
+  const fontes = Array.isArray(assunto.fontes) ? assunto.fontes : [];
+  if (!assunto.orientacao && !fontes.length) return '';
+  return html`${assunto.orientacao ? html`<p class="assist-linha" data-orientacao>${TEXTOS.orientacao}</p>` : ''}
+    ${fontes.length ? html`<details class="assist-fontes" data-fontes><summary>${TEXTOS.fontes}</summary><ul>
+      ${fontes.map((f) => html`<li data-fonte>${f.titulo}, ${TEXTOS.lidaEm} ${dataDaFonte(f.lidoEm)}${f.como === 'busca' ? html` (${TEXTOS.peloResumoDaBusca})` : ''}<br><span class="assist-fonte-endereco">${f.endereco}</span></li>`)}
+    </ul></details>` : ''}`;
+}
+
 function blocoDoApp(assunto, c, banco, volta) {
   return html`<section class="cartao assist-app" data-resposta-do-app aria-labelledby="assist-app-titulo">
     <h3 class="assist-resposta-topo" id="assist-app-titulo">${TEXTOS.doApp}</h3>
     <p class="assist-texto" data-texto-do-app>${assunto.resposta}</p>
+    ${blocoDaOrientacao(assunto)}
     ${botaoIrPara(destinoDoIrPara(assunto.irPara, c, banco), volta)}
   </section>`;
 }

@@ -18,6 +18,12 @@ export const COMPLEMENTO = 'o app da obra';
  */
 export const ASSISTENTE = 'Seu Zé';
 
+/**
+ * O lema do Seu Zé (pedido do dono, 19/12/2026: "com a tecnologia até ele se aperfeiçoou para transmitir numa linguagem
+ * mais brasileira as coisas menos compreendidas de uma obra"). Vai no pedido para a IA e na tela de dúvidas.
+ */
+export const ASSISTENTE_LEMA = 'Com a tecnologia até eu aprendi coisa nova: agora explico obra do jeito que a gente fala.';
+
 /** A linha que fica embaixo do nome dele, na tela de dúvidas. */
 export const ASSISTENTE_E_IA = 'Assistente do app, feito com inteligência artificial. Não é uma pessoa.';
 
