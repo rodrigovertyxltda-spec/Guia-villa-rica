@@ -32,7 +32,7 @@
  "opcoes": [
   {
    "id": "casa",
-   "titulo": "Casa",
+   "titulo": "Casa nova",
    "absorve": [
     "casa térrea",
     "sobrado",
@@ -1338,7 +1338,7 @@
   },
   {
    "id": "telhado",
-   "titulo": "Telhado e cobertura",
+   "titulo": "Telhado",
    "absorve": [
     "telhado",
     "troca de telhado",
@@ -2166,7 +2166,7 @@
   },
   {
    "id": "calcada",
-   "titulo": "Calçada e piso externo",
+   "titulo": "Calçada e piso",
    "absorve": [
     "calçada",
     "passeio",

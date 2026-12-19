@@ -78,7 +78,7 @@ A margem que sobra no fim é medida (-8% / +18%, mais a variação do BDI entre 
 
 ## 4. Proposta de tela (sugestão; a tela é sua)
 
-1. **O que você vai fazer?** 9 cartões grandes (Casa, Ampliação, Reforma, Telhado e cobertura, Galpão, Muro e cerca, Piscina, Calçada e piso externo, Fossa e esgoto) + um 10º: **Serviço avulso**.
+1. **O que você vai fazer?** 9 cartões grandes (Casa nova, Ampliação, Reforma, Telhado, Galpão, Muro e cerca, Piscina, Calçada e piso, Fossa e esgoto) + um 10º: **Serviço avulso**. Vêm aí 3 cartões novos: Poço artesiano, Caixa d'água metálica e Energia solar.
 2. **Medidas**: os campos de `entradas`. Estado vem do perfil.
 3. **Resultado na hora**, já com a primeira faixa:
    - número grande: `referencia.provavel`;
