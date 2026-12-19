@@ -6,17 +6,17 @@
  "referencia": {
   "min": 14820497,
   "provavel": 16521455,
-  "max": 20909697
+  "max": 20379028
  },
  "porM2": {
   "min": 269464,
   "provavel": 300390,
-  "max": 380176
+  "max": 370528
  },
  "mercado": {
   "min": 11263578,
   "provavel": 14836267,
-  "max": 20491503,
+  "max": 19971447,
   "texto": "Em licitações reais de casas, o preço fechado ficou entre 76% e 98% da referência oficial (mediana 90%, 7 licitações)."
  },
  "composicao": {
@@ -30,7 +30,7 @@
   "rotulo": "Estimativa inicial",
   "faixaPct": {
    "abaixo": 10,
-   "acima": 27
+   "acima": 23
   },
   "proxima": {
    "id": "telhado",

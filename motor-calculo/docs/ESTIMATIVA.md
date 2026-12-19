@@ -70,11 +70,11 @@ Exemplo completo em `exemplos/estimativa-casa-go-55m2.json`.
 
 | Respostas | Termômetro | Faixa |
 |---|---|---|
-| só a área | 25% | -10% / +25% |
-| + telhado | 43% | -8% / +25% |
-| + padrão, esgoto, forro, banheiros, andares | 100% | -8% / +24% |
+| só a área | 25% | -10% / +21% |
+| + telhado | 43% | -8% / +21% |
+| + padrão, esgoto, forro, banheiros, andares | 100% | -8% / +18% |
 
-A margem que sobra no fim é medida (-8% / +22%, mais a variação do BDI entre construtoras): é o quanto 8 licitações reais variaram em volta da conta do motor (ver `dados/obras-reais-casas.json`, campo `conferencia`). Não é chute.
+A margem que sobra no fim é medida (-8% / +18%, mais a variação do BDI entre construtoras): é o quanto 9 licitações reais, todas levadas ao mesmo mês pelo IBGE, variaram em volta da conta do motor (ver `dados/obras-reais-casas.json`, campo `conferencia`). Não é chute.
 
 ## 4. Proposta de tela (sugestão; a tela é sua)
 

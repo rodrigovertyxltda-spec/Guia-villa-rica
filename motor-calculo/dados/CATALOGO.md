@@ -1,0 +1,18 @@
+# Catálogo do banco de dados
+
+Todo número tem fonte e data. Nada vem de memória. Obra de Villa Rica não entra.
+
+| Arquivo | O que é | Fonte | Data |
+|---|---|---|---|
+| `sinapi-2026-11.json` | 250 composições SINAPI usadas pelo motor, preço por UF, sem desoneração | Caixa, relatório de composições | 11/2026 |
+| `ibge-custo-m2.json` | Custo médio do m² por UF (total, material, mão de obra, variação em 12 meses), mensal | IBGE, SIDRA tabela 2296 | 01/2016 – 11/2026 |
+| `casa-referencia.json` | Quantidades da casa de referência (53,86 m²) | Planilha da licitação de Monte Alegre de Minas (MG), PNCP 18431155000148/2026/55 | 2026 |
+| `obras-reais-casas.json` | Licitações de casa popular: área, unidades, valor estimado e homologado. `conferencia` = motor × real na mesma data | PNCP (link em cada obra) | baixado em 12/2026 |
+| `esteira-casa.json` | Saída da esteira para casa: R$/m² atualizado, etapas, serviços por m², motivo de cada obra fora | PNCP + IBGE, por `ingestao/` | 12/2026 |
+| `obras-reais-pncp.json` | Coberturas e galpões públicos: kg de aço por m² | PNCP (linha da planilha e link) | 12/2026 |
+| `opcoes.json` | As 9 opções de obra: perguntas, efeitos e serviços | Composições SINAPI; regras medidas nas obras acima | 12/2026 |
+| `servicos-avulsos.json` | Serviço avulso (tomada, porta...) como kit de composições | SINAPI | 11/2026 |
+| `perfis-w.json` | Perfis W (dimensões e massa) | Catálogo público de fabricante nacional, NBR 15980 | 12/2026 |
+| `constantes.json` | Cargas, telhas, flechas e fundação para o pré-dimensionamento | Valores de partida do pré-dimensionamento; os marcados `conferir` vão para o engenheiro (`docs/RELATORIO-ENGENHEIRO.md`) | 12/2026 |
+
+Para atualizar: `docs/ESTEIRA.md`.

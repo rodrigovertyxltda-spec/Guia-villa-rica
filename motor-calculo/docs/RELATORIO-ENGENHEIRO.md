@@ -44,7 +44,7 @@ Todos os valores estão em `dados/constantes.json`. Os que precisam de confirma�
 
 Método: quantidades de obra real × preço SINAPI 11/2026 do estado + administração local (casa) + BDI. Detalhes em `docs/ESTIMATIVA.md`.
 
-**Casa.** Quantidades da planilha da licitação de 20 casas (53,86 m²) de Monte Alegre de Minas (MG), PNCP 18431155000148/2026/55. Conferida contra 8 licitações do mesmo projeto: a conta do motor fica dentro de -8% / +22% em volta da mediana (`dados/obras-reais-casas.json`, `conferencia`). A mediana é 0,876 porque as licitações usaram tabelas de meses anteriores; a atualização de preço medida em 4 delas foi de 1,06 a 1,19.
+**Casa.** Quantidades da planilha da licitação de 20 casas (53,86 m²) de Monte Alegre de Minas (MG), PNCP 18431155000148/2026/55. Conferida contra 9 licitações de casa popular lidas pela esteira (`dados/esteira-casa.json`), com cada valor levado a 11/2026 pelo custo do m² do estado (IBGE) e o BDI medido na própria planilha: a conta do motor fica dentro de -8% / +18% em volta da mediana (`dados/obras-reais-casas.json`, `conferencia`). A mediana é 0,911: na mesma data, as prefeituras orçam cerca de 9% abaixo da conta cheia do SINAPI (itens com quantidade menor que a casa de referência e preços próprios). Guiratinga (MT) ficou fora: R$ 3.949/m², acima da faixa de Tukey (R$ 3.734).
 
 Pontos que **não são medidos** (marcados `revisarEngenheiro` na saída):
 

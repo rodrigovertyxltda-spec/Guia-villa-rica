@@ -68,4 +68,6 @@ r.desenho3d; // pórticos, pilares, terças, telha
 - `docs/ESTIMATIVA.md` — estimativa: como ligar, termômetro, proposta de tela.
 - `docs/INTEGRACAO.md` — para o Luiz encaixar no app.
 - `docs/RELATORIO-ENGENHEIRO.md` — para o engenheiro revisar o método.
+- `docs/ESTEIRA.md` e `ingestao/` — como obras reais do PNCP entram no banco (captura, extração, fragmentação, análise com IBGE).
+- `dados/CATALOGO.md` — cada arquivo de dados com fonte e data.
 - `exemplos/` — saídas de exemplo.

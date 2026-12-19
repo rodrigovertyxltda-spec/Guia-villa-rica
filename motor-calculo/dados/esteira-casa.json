@@ -1,0 +1,2935 @@
+{
+ "opcao": "casa",
+ "mesAtualizado": "2026-11",
+ "explica": "Licitações reais do PNCP lidas pela esteira (ingestao/). Valores levados ao mês do motor pelo custo do m² do estado (IBGE). Mediana e quartis; obra fora do padrão sai com o motivo.",
+ "porMedidaAtualizado": {
+  "n": 9,
+  "nFora": 1,
+  "mediana": 2957.08,
+  "q1": 2768.09,
+  "q3": 2999.96,
+  "min": 2453.38,
+  "max": 3391.41,
+  "fora": {
+   "03347127000170-1-000074_2026": "R$ por medida 3949 acima de 3734 (Q3 + 1,5×IQR)"
+  }
+ },
+ "etapas": {
+  "cobertura": {
+   "mediana": 0.1895,
+   "n": 9
+  },
+  "esquadrias": {
+   "mediana": 0.0947,
+   "n": 9
+  },
+  "piso": {
+   "mediana": 0.0928,
+   "n": 9
+  },
+  "revestimento": {
+   "mediana": 0.0907,
+   "n": 9
+  },
+  "estrutura": {
+   "mediana": 0.0834,
+   "n": 9
+  },
+  "hidraulica": {
+   "mediana": 0.0811,
+   "n": 9
+  },
+  "alvenaria": {
+   "mediana": 0.0802,
+   "n": 9
+  },
+  "eletrica": {
+   "mediana": 0.0704,
+   "n": 9
+  },
+  "fundacao": {
+   "mediana": 0.0556,
+   "n": 9
+  },
+  "administracao": {
+   "mediana": 0.0467,
+   "n": 4
+  },
+  "pintura": {
+   "mediana": 0.0334,
+   "n": 9
+  },
+  "forro": {
+   "mediana": 0.0223,
+   "n": 9
+  },
+  "impermeabilizacao": {
+   "mediana": 0.0218,
+   "n": 9
+  },
+  "loucas": {
+   "mediana": 0.0197,
+   "n": 9
+  },
+  "preliminares": {
+   "mediana": 0.0112,
+   "n": 9
+  },
+  "outros": {
+   "mediana": 0.0086,
+   "n": 6
+  },
+  "externos": {
+   "mediana": 0.0081,
+   "n": 9
+  },
+  "limpeza": {
+   "mediana": 0.0044,
+   "n": 8
+  }
+ },
+ "servicos": {
+  "100322": {
+   "un": "M3",
+   "desc": "",
+   "etapa": "piso",
+   "medianaPorMedida": 0.100074,
+   "min": 0.100074,
+   "max": 0.100074,
+   "nObras": 6
+  },
+  "100860": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "loucas",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 8
+  },
+  "101493": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 5
+  },
+  "101560": {
+   "un": "M",
+   "desc": "AÉREA DE DISTRIBUIÇÃO DE ENERGIA ELÉTRICA DE BAIXA TENSÃO -",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.154103,
+   "min": 0.154103,
+   "max": 0.154103,
+   "nObras": 3
+  },
+  "101616": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.086892,
+   "min": 0.086892,
+   "max": 0.086892,
+   "nObras": 6
+  },
+  "101873": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 4
+  },
+  "101884": {
+   "un": "M",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.480876,
+   "min": 0.480876,
+   "max": 0.63498,
+   "nObras": 9
+  },
+  "101963": {
+   "un": "M2",
+   "desc": "CERÂMICA, VIGOTA CONVENCIONAL, ALTURA TOTAL DA LAJE",
+   "etapa": "piso",
+   "medianaPorMedida": 0.10713,
+   "min": 0.10713,
+   "max": 0.10713,
+   "nObras": 9
+  },
+  "101965": {
+   "un": "M",
+   "desc": "",
+   "etapa": "esquadrias",
+   "medianaPorMedida": 0.120683,
+   "min": 0.115113,
+   "max": 0.120683,
+   "nObras": 9
+  },
+  "102193": {
+   "un": "M2",
+   "desc": "LIXAMENTO DE MADEIRA PARA APLICAÇÃO DE FUNDO OU PINTURA. AF_01/2021",
+   "etapa": "pintura",
+   "medianaPorMedida": 0.3899,
+   "min": 0.256777,
+   "max": 0.3899,
+   "nObras": 9
+  },
+  "102198": {
+   "un": "M2",
+   "desc": "102198_ADP-01 COMPOSIÇÃO PINTURA FUNDO NIVELADOR ACRÍLICO BRANCO EM MADEIRA. AF_01/2021",
+   "etapa": "pintura",
+   "medianaPorMedida": 0.3899,
+   "min": 0.256777,
+   "max": 0.3899,
+   "nObras": 5
+  },
+  "102219": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "pintura",
+   "medianaPorMedida": 0.3899,
+   "min": 0.256777,
+   "max": 0.3899,
+   "nObras": 9
+  },
+  "102233": {
+   "un": "M2",
+   "desc": "PINTURA IMUNIZANTE PARA MADEIRA, 1 DEMÃO. AF_01/2021",
+   "etapa": "cobertura",
+   "medianaPorMedida": 1.927219,
+   "min": 1.927219,
+   "max": 1.927219,
+   "nObras": 9
+  },
+  "102591": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "102593": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 9
+  },
+  "102605": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "103328": {
+   "un": "M2",
+   "desc": "DE 9X19X19 CM (ESPESSURA 9 CM) E ARGAMASSA DE ASSENTAMENTO COM",
+   "etapa": "alvenaria",
+   "medianaPorMedida": 1.606016,
+   "min": 1.606016,
+   "max": 2.223357,
+   "nObras": 8
+  },
+  "103669": {
+   "un": "M3",
+   "desc": "103669_ADP-01 COMPOSIÇÃO",
+   "etapa": "estrutura",
+   "medianaPorMedida": 0.023765,
+   "min": 0.023765,
+   "max": 0.023765,
+   "nObras": 6
+  },
+  "103682": {
+   "un": "M3",
+   "desc": "103682_ADP-01 COMPOSIÇÃO COM BALDES EM EDIFICAÇÃO TÉRREA - LANÇAMENTO, ADENSAMENTO E",
+   "etapa": "estrutura",
+   "medianaPorMedida": 0.033049,
+   "min": 0.033049,
+   "max": 0.033049,
+   "nObras": 6
+  },
+  "103689": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "preliminares",
+   "medianaPorMedida": 0.006016,
+   "min": 0.003008,
+   "max": 0.007427,
+   "nObras": 9
+  },
+  "103782": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.129967,
+   "min": 0.129967,
+   "max": 0.129967,
+   "nObras": 9
+  },
+  "103953": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 9
+  },
+  "104326": {
+   "un": "UN",
+   "desc": "INSTALADO EM RAMAL DE DESCARGA OU EM RAMAL DE ESGOTO SANITÁRIO.",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "104327": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 8
+  },
+  "104345": {
+   "un": "UN",
+   "desc": "100 X 50 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "104348": {
+   "un": "UN",
+   "desc": "JUNTA SOLDÁVEL, FORNECIDO E INSTALADO EM PRUMADA DE ESGOTO",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "104640": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "pintura",
+   "medianaPorMedida": 0.082436,
+   "min": 0.082436,
+   "max": 0.082436,
+   "nObras": 9
+  },
+  "104642": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "pintura",
+   "medianaPorMedida": 3.219644,
+   "min": 3.219644,
+   "max": 3.738396,
+   "nObras": 9
+  },
+  "104737": {
+   "un": "M3",
+   "desc": "REATERRO MANUAL DE VALAS, COM PLACA VIBRATÓRIA. AF_08/2023",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.055514,
+   "min": 0.055514,
+   "max": 0.191237,
+   "nObras": 3
+  },
+  "104916": {
+   "un": "KG",
+   "desc": "",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.961753,
+   "min": 0.723543,
+   "max": 0.961753,
+   "nObras": 6
+  },
+  "104917": {
+   "un": "KG",
+   "desc": "",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.638684,
+   "min": 0.143706,
+   "max": 0.638693,
+   "nObras": 5
+  },
+  "104918": {
+   "un": "KG",
+   "desc": "",
+   "etapa": "fundacao",
+   "medianaPorMedida": 1.492759,
+   "min": 0.80078,
+   "max": 1.493502,
+   "nObras": 6
+  },
+  "104919": {
+   "un": "KG",
+   "desc": "",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.941329,
+   "min": 0.941329,
+   "max": 3.63795,
+   "nObras": 4
+  },
+  "104958": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.60453,
+   "min": 0.60453,
+   "max": 0.60453,
+   "nObras": 8
+  },
+  "104994": {
+   "un": "UN",
+   "desc": "104994_ADP-01 COMPOSIÇÃO",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 5
+  },
+  "105022": {
+   "un": "M",
+   "desc": "",
+   "etapa": "estrutura",
+   "medianaPorMedida": 0.30078,
+   "min": 0.30078,
+   "max": 0.30078,
+   "nObras": 3
+  },
+  "105024": {
+   "un": "M",
+   "desc": "VERGA MOLDADA IN LOCO EM CONCRETO, ESPESSURA DE *10* CM. AF_03/2024",
+   "etapa": "estrutura",
+   "medianaPorMedida": 0.30078,
+   "min": 0.30078,
+   "max": 0.30078,
+   "nObras": 5
+  },
+  "105030": {
+   "un": "M",
+   "desc": "",
+   "etapa": "estrutura",
+   "medianaPorMedida": 0.170813,
+   "min": 0.170813,
+   "max": 0.170813,
+   "nObras": 6
+  },
+  "105812": {
+   "un": "M",
+   "desc": "GUARNIÇÃO DE ALUMÍNIO. AF_11/2024",
+   "etapa": "esquadrias",
+   "medianaPorMedida": 0.802079,
+   "min": 0.802079,
+   "max": 0.802079,
+   "nObras": 4
+  },
+  "86885": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "loucas",
+   "medianaPorMedida": 0.074267,
+   "min": 0.074267,
+   "max": 0.074267,
+   "nObras": 9
+  },
+  "86925": {
+   "un": "UN",
+   "desc": "INCLUSO SIFÃO FLEXÍVEL EM PVC, VÁLVULA PLÁSTICA E TORNEIRA DE METAL",
+   "etapa": "loucas",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 8
+  },
+  "86931": {
+   "un": "UN",
+   "desc": "ENGATE FLEXÍVEL EM PLÁSTICO BRANCO, 1/2 X 40CM - FORNECIMENTO E",
+   "etapa": "loucas",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "86934": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "loucas",
+   "medianaPorMedida": 0.013368,
+   "min": 0.013368,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "86943": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "loucas",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "87246": {
+   "un": "M2",
+   "desc": "DIMENSÕES 35X35 CM APLICADA EM AMBIENTES DE ÁREA MENOR QUE 5 M2.",
+   "etapa": "piso",
+   "medianaPorMedida": 0.240995,
+   "min": 0.214631,
+   "max": 0.240995,
+   "nObras": 8
+  },
+  "87247": {
+   "un": "M2",
+   "desc": "DIMENSÕES 35X35 CM APLICADA EM AMBIENTES DE ÁREA ENTRE 5 M2 E 10 M2.",
+   "etapa": "piso",
+   "medianaPorMedida": 0.31192,
+   "min": 0.31192,
+   "max": 0.31192,
+   "nObras": 8
+  },
+  "87248": {
+   "un": "M2",
+   "desc": "DIMENSÕES 35X35 CM APLICADA EM AMBIENTES DE ÁREA MAIOR QUE 10 M2.",
+   "etapa": "piso",
+   "medianaPorMedida": 0.354623,
+   "min": 0.354623,
+   "max": 0.354623,
+   "nObras": 8
+  },
+  "87265": {
+   "un": "M2",
+   "desc": "ESMALTADA DE DIMENSÕES 20X20 CM APLICADAS NA ALTURA INTEIRA DAS",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.071296,
+   "min": 0.071296,
+   "max": 0.37876,
+   "nObras": 9
+  },
+  "87267": {
+   "un": "M2",
+   "desc": "ESMALTADA DE DIMENSÕES 20X20 CM APLICADAS A MEIA ALTURA DAS",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.364835,
+   "min": 0.187523,
+   "max": 0.364835,
+   "nObras": 9
+  },
+  "87545": {
+   "un": "M2",
+   "desc": "MANUALMENTE EM PAREDES INTERNAS, PARA AMBIENTES COM ÁREA MENOR",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.436131,
+   "min": 0.137579,
+   "max": 0.445043,
+   "nObras": 9
+  },
+  "87547": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "revestimento",
+   "medianaPorMedida": 1.486261,
+   "min": 1.486261,
+   "max": 1.486261,
+   "nObras": 8
+  },
+  "87630": {
+   "un": "M2",
+   "desc": "MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS SECAS SOBRE LAJE,",
+   "etapa": "piso",
+   "medianaPorMedida": 0.599054,
+   "min": 0.597661,
+   "max": 0.666543,
+   "nObras": 6
+  },
+  "87745": {
+   "un": "M2",
+   "desc": "MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS MOLHADAS SOBRE",
+   "etapa": "piso",
+   "medianaPorMedida": 0.280913,
+   "min": 0.214631,
+   "max": 0.280913,
+   "nObras": 6
+  },
+  "87775": {
+   "un": "M2",
+   "desc": "COM BETONEIRA 400 L, APLICADA MANUALMENTE EM PANOS DE FACHADA COM",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.563498,
+   "min": 0.563498,
+   "max": 0.780913,
+   "nObras": 9
+  },
+  "87792": {
+   "un": "M2",
+   "desc": "COM BETONEIRA 400 L, APLICADA MANUALMENTE EM PANOS CEGOS DE",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.565355,
+   "min": 0.563498,
+   "max": 0.902154,
+   "nObras": 9
+  },
+  "87878": {
+   "un": "M2",
+   "desc": "INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.630338,
+   "min": 0.505756,
+   "max": 0.630338,
+   "nObras": 5
+  },
+  "87879": {
+   "un": "M2",
+   "desc": "INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO",
+   "etapa": "revestimento",
+   "medianaPorMedida": 2.526922,
+   "min": 2.112885,
+   "max": 2.535834,
+   "nObras": 9
+  },
+  "87882": {
+   "un": "M2",
+   "desc": "PARA TEXTURA ACRÍLICA. ARGAMASSA TRAÇO 1:4 E EMULSÃO POLIMÉRICA",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.082436,
+   "min": 0.082436,
+   "max": 0.082436,
+   "nObras": 9
+  },
+  "87894": {
+   "un": "M2",
+   "desc": "DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.565355,
+   "min": 0.563498,
+   "max": 0.902154,
+   "nObras": 9
+  },
+  "87905": {
+   "un": "M2",
+   "desc": "DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.563498,
+   "min": 0.563498,
+   "max": 0.780913,
+   "nObras": 9
+  },
+  "88415": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "pintura",
+   "medianaPorMedida": 1.128853,
+   "min": 1.128853,
+   "max": 1.751392,
+   "nObras": 9
+  },
+  "88484": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "pintura",
+   "medianaPorMedida": 0.082436,
+   "min": 0.082436,
+   "max": 0.082436,
+   "nObras": 9
+  },
+  "88485": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "pintura",
+   "medianaPorMedida": 2.090791,
+   "min": 1.987003,
+   "max": 2.090791,
+   "nObras": 9
+  },
+  "88648": {
+   "un": "M",
+   "desc": "",
+   "etapa": "piso",
+   "medianaPorMedida": 0.71853,
+   "min": 0.691608,
+   "max": 0.855923,
+   "nObras": 9
+  },
+  "89353": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "89356": {
+   "un": "M",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.16153,
+   "min": 0.16153,
+   "max": 0.16153,
+   "nObras": 9
+  },
+  "89383": {
+   "un": "UN",
+   "desc": "25MM X 3/4, INSTALADO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.148533,
+   "min": 0.148533,
+   "max": 0.148533,
+   "nObras": 9
+  },
+  "89395": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.074267,
+   "min": 0.074267,
+   "max": 0.074267,
+   "nObras": 9
+  },
+  "89402": {
+   "un": "M",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.207018,
+   "min": 0.207018,
+   "max": 0.207018,
+   "nObras": 9
+  },
+  "89403": {
+   "un": "M",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.195878,
+   "min": 0.195878,
+   "max": 0.195878,
+   "nObras": 9
+  },
+  "89408": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.3342,
+   "min": 0.185667,
+   "max": 0.3342,
+   "nObras": 9
+  },
+  "89413": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.074267,
+   "min": 0.074267,
+   "max": 0.074267,
+   "nObras": 9
+  },
+  "89414": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "89440": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "89443": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.0557,
+   "min": 0.0557,
+   "max": 0.0557,
+   "nObras": 9
+  },
+  "89445": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "89446": {
+   "un": "M",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.15039,
+   "min": 0.15039,
+   "max": 0.15039,
+   "nObras": 9
+  },
+  "89707": {
+   "un": "UN",
+   "desc": "INSTALADA EM RAMAL DE DESCARGA OU EM RAMAL DE ESGOTO SANITÁRIO.",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "89711": {
+   "un": "M",
+   "desc": "INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO.",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.062198,
+   "min": 0.062198,
+   "max": 0.062198,
+   "nObras": 9
+  },
+  "89712": {
+   "un": "M",
+   "desc": "INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO.",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.189566,
+   "min": 0.189566,
+   "max": 0.189566,
+   "nObras": 9
+  },
+  "89714": {
+   "un": "M",
+   "desc": "INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO.",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.627553,
+   "min": 0.627553,
+   "max": 0.627553,
+   "nObras": 9
+  },
+  "89724": {
+   "un": "UN",
+   "desc": "SOLDÁVEL, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 9
+  },
+  "89726": {
+   "un": "UN",
+   "desc": "SOLDÁVEL, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.0557,
+   "min": 0.0557,
+   "max": 0.0557,
+   "nObras": 9
+  },
+  "89731": {
+   "un": "UN",
+   "desc": "ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.1671,
+   "min": 0.1671,
+   "max": 0.1671,
+   "nObras": 9
+  },
+  "89732": {
+   "un": "UN",
+   "desc": "ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 9
+  },
+  "89744": {
+   "un": "UN",
+   "desc": "ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "89784": {
+   "un": "UN",
+   "desc": "FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "89798": {
+   "un": "M",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.074267,
+   "min": 0.074267,
+   "max": 0.074267,
+   "nObras": 9
+  },
+  "89985": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "89987": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.0557,
+   "min": 0.0557,
+   "max": 0.0557,
+   "nObras": 9
+  },
+  "90373": {
+   "un": "UN",
+   "desc": "INSTALADO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.129967,
+   "min": 0.129967,
+   "max": 0.129967,
+   "nObras": 9
+  },
+  "90408": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "revestimento",
+   "medianaPorMedida": 0.082436,
+   "min": 0.082436,
+   "max": 0.082436,
+   "nObras": 8
+  },
+  "90447": {
+   "un": "M",
+   "desc": "",
+   "etapa": "alvenaria",
+   "medianaPorMedida": 1.082436,
+   "min": 1.082436,
+   "max": 1.082436,
+   "nObras": 9
+  },
+  "91314": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "esquadrias",
+   "medianaPorMedida": 0.0557,
+   "min": 0.0557,
+   "max": 0.0557,
+   "nObras": 8
+  },
+  "91341": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "esquadrias",
+   "medianaPorMedida": 0.062384,
+   "min": 0.062384,
+   "max": 0.093576,
+   "nObras": 8
+  },
+  "91834": {
+   "un": "M",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.829929,
+   "min": 0.817675,
+   "max": 0.829929,
+   "nObras": 9
+  },
+  "91845": {
+   "un": "M",
+   "desc": "CIRCUITOS TERMINAIS, INSTALADO EM LAJE - FORNECIMENTO E INSTALAÇÃO.",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.40958,
+   "min": 0.40958,
+   "max": 0.40958,
+   "nObras": 9
+  },
+  "91854": {
+   "un": "M",
+   "desc": "TERMINAIS, INSTALADO EM PAREDE - FORNECIMENTO E INSTALAÇÃO.",
+   "etapa": "eletrica",
+   "medianaPorMedida": 1.082436,
+   "min": 1.082436,
+   "max": 1.082436,
+   "nObras": 9
+  },
+  "91924": {
+   "un": "M",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 1.817675,
+   "min": 1.80078,
+   "max": 1.817675,
+   "nObras": 7
+  },
+  "91926": {
+   "un": "M",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 4.80505,
+   "min": 4.41515,
+   "max": 4.80505,
+   "nObras": 9
+  },
+  "91928": {
+   "un": "M",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.460453,
+   "min": 0.40104,
+   "max": 1.952098,
+   "nObras": 9
+  },
+  "91937": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.129967,
+   "min": 0.129967,
+   "max": 0.129967,
+   "nObras": 9
+  },
+  "91939": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 9
+  },
+  "91940": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.241367,
+   "min": 0.241367,
+   "max": 0.241367,
+   "nObras": 9
+  },
+  "91941": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.2228,
+   "min": 0.2228,
+   "max": 0.2228,
+   "nObras": 9
+  },
+  "91947": {
+   "un": "UN",
+   "desc": "91947_ADP-01 COMPOSIÇÃO M DO PISO) PARA PONTO ELÉTRICO - FORNECIMENTO E INSTALAÇÃO.",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 6
+  },
+  "91953": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.092833,
+   "min": 0.092833,
+   "max": 0.092833,
+   "nObras": 9
+  },
+  "91959": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "91985": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 8
+  },
+  "91987": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 8
+  },
+  "91993": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "91996": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.1114,
+   "min": 0.1114,
+   "max": 0.1114,
+   "nObras": 9
+  },
+  "92000": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.185667,
+   "min": 0.185667,
+   "max": 0.185667,
+   "nObras": 9
+  },
+  "92427": {
+   "un": "M2",
+   "desc": "ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA",
+   "etapa": "estrutura",
+   "medianaPorMedida": 0.267174,
+   "min": 0.267174,
+   "max": 0.267174,
+   "nObras": 8
+  },
+  "92463": {
+   "un": "M2",
+   "desc": "92463_ADP-01 COMPOSIÇÃO",
+   "etapa": "estrutura",
+   "medianaPorMedida": 0.458039,
+   "min": 0.07668,
+   "max": 0.458039,
+   "nObras": 8
+  },
+  "92539": {
+   "un": "M2",
+   "desc": "TELHADOS DE ATÉ 2 ÁGUAS PARA TELHA CERÂMICA CAPA-CANAL, INCLUSO",
+   "etapa": "cobertura",
+   "medianaPorMedida": 1.364463,
+   "min": 1.364463,
+   "max": 1.364463,
+   "nObras": 9
+  },
+  "92548": {
+   "un": "UN",
+   "desc": "APARELHADA, VÃO DE 6 M, PARA TELHA CERÂMICA OU DE CONCRETO, INCLUSO",
+   "etapa": "cobertura",
+   "medianaPorMedida": 0.074267,
+   "min": 0.074267,
+   "max": 0.074267,
+   "nObras": 9
+  },
+  "92759": {
+   "un": "KG",
+   "desc": "",
+   "etapa": "estrutura",
+   "medianaPorMedida": 1.307092,
+   "min": 1.307092,
+   "max": 1.428518,
+   "nObras": 9
+  },
+  "92760": {
+   "un": "KG",
+   "desc": "",
+   "etapa": "estrutura",
+   "medianaPorMedida": 0.2785,
+   "min": 0.2785,
+   "max": 0.443186,
+   "nObras": 9
+  },
+  "92761": {
+   "un": "KG",
+   "desc": "",
+   "etapa": "estrutura",
+   "medianaPorMedida": 1.212403,
+   "min": 1.212403,
+   "max": 1.733754,
+   "nObras": 9
+  },
+  "92762": {
+   "un": "KG",
+   "desc": "",
+   "etapa": "estrutura",
+   "medianaPorMedida": 1.589306,
+   "min": 1.589306,
+   "max": 2.120312,
+   "nObras": 9
+  },
+  "92769": {
+   "un": "KG",
+   "desc": "",
+   "etapa": "estrutura",
+   "medianaPorMedida": 6.721129,
+   "min": 6.721129,
+   "max": 6.721129,
+   "nObras": 3
+  },
+  "92980": {
+   "un": "M",
+   "desc": "",
+   "etapa": "outros",
+   "medianaPorMedida": 0.154103,
+   "min": 0.154103,
+   "max": 0.154103,
+   "nObras": 3
+  },
+  "93382": {
+   "un": "M3",
+   "desc": "",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.101931,
+   "min": 0.012625,
+   "max": 0.191237,
+   "nObras": 6
+  },
+  "93653": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.018567,
+   "max": 0.037133,
+   "nObras": 9
+  },
+  "93654": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 7
+  },
+  "93655": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 3
+  },
+  "93656": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 7
+  },
+  "93659": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 7
+  },
+  "93674": {
+   "un": "UN",
+   "desc": "DISJUNTOR BIPOLAR TIPO DR, CORRENTE NOMINAL DE 25A - FORNECIMENTO E INSTALAÇÃO. AF_10/2020",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 5
+  },
+  "94221": {
+   "un": "M",
+   "desc": "(CIMENTO, CAL E AREIA) PARA TELHADOS COM ATÉ 2 ÁGUAS, INCLUSO",
+   "etapa": "cobertura",
+   "medianaPorMedida": 0.197735,
+   "min": 0.197735,
+   "max": 0.197735,
+   "nObras": 9
+  },
+  "94232": {
+   "un": "UN",
+   "desc": "AMARRAÇÃO DE TELHAS CERÂMICAS OU DE CONCRETO. AF_07/2019",
+   "etapa": "cobertura",
+   "medianaPorMedida": 9.76606,
+   "min": 9.76606,
+   "max": 9.76606,
+   "nObras": 6
+  },
+  "94447": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "cobertura",
+   "medianaPorMedida": 1.364463,
+   "min": 1.364463,
+   "max": 1.364463,
+   "nObras": 6
+  },
+  "94490": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 9
+  },
+  "94569": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "esquadrias",
+   "medianaPorMedida": 0.008912,
+   "min": 0.008912,
+   "max": 0.008912,
+   "nObras": 9
+  },
+  "94570": {
+   "un": "M2",
+   "desc": "BRILHANTE, FIXAÇÃO COM PARAFUSO, SEM GUARNIÇÃO/ ALIZAR, DIMENSÕES",
+   "etapa": "esquadrias",
+   "medianaPorMedida": 0.048273,
+   "min": 0.048273,
+   "max": 0.048273,
+   "nObras": 8
+  },
+  "94572": {
+   "un": "M2",
+   "desc": "ACABAMENTO, FIXAÇÃO COM PARAFUSO, SEM GUARNIÇÃO/ ALIZAR, DIMENSÕES",
+   "etapa": "esquadrias",
+   "medianaPorMedida": 0.051987,
+   "min": 0.051987,
+   "max": 0.051987,
+   "nObras": 8
+  },
+  "94589": {
+   "un": "M",
+   "desc": "",
+   "etapa": "esquadrias",
+   "medianaPorMedida": 0.40104,
+   "min": 0.40104,
+   "max": 0.586706,
+   "nObras": 4
+  },
+  "94703": {
+   "un": "UN",
+   "desc": "3/4\", INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "94704": {
+   "un": "UN",
+   "desc": "INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 9
+  },
+  "94796": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "94990": {
+   "un": "M3",
+   "desc": "",
+   "etapa": "externos",
+   "medianaPorMedida": 0.02098,
+   "min": 0.02098,
+   "max": 0.02098,
+   "nObras": 5
+  },
+  "94991": {
+   "un": "M3",
+   "desc": "CONCRETO MOLDADO IN LOCO, USINADO C20, ACABAMENTO",
+   "etapa": "externos",
+   "medianaPorMedida": 0.034945,
+   "min": 0.02098,
+   "max": 0.053472,
+   "nObras": 4
+  },
+  "95241": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "piso",
+   "medianaPorMedida": 1.000186,
+   "min": 1.000186,
+   "max": 1.000186,
+   "nObras": 4
+  },
+  "95546": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "loucas",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 8
+  },
+  "96111": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "forro",
+   "medianaPorMedida": 0.666543,
+   "min": 0.666543,
+   "max": 0.666543,
+   "nObras": 9
+  },
+  "96521": {
+   "un": "M3",
+   "desc": "RETROESCAVADEIRA (INCLUINDO ESCAVAÇÃO PARA COLOCAÇÃO DE FÔRMAS).",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.162273,
+   "min": 0.040661,
+   "max": 0.23264,
+   "nObras": 9
+  },
+  "96527": {
+   "un": "M3",
+   "desc": "",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.101374,
+   "min": 0.078908,
+   "max": 0.101374,
+   "nObras": 6
+  },
+  "96536": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.530635,
+   "min": 0.492202,
+   "max": 0.530635,
+   "nObras": 5
+  },
+  "96555": {
+   "un": "M3",
+   "desc": "COMPOSIÇÃO COM USO DE JERICA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO.",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.035462,
+   "min": 0.035462,
+   "max": 0.035462,
+   "nObras": 3
+  },
+  "96556": {
+   "un": "M3",
+   "desc": "96556_ADP-01",
+   "etapa": "fundacao",
+   "medianaPorMedida": 0.026179,
+   "min": 0.026179,
+   "max": 0.026179,
+   "nObras": 3
+  },
+  "96619": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "piso",
+   "medianaPorMedida": 0.213702,
+   "min": 0.213702,
+   "max": 0.355551,
+   "nObras": 5
+  },
+  "97083": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "piso",
+   "medianaPorMedida": 1.057185,
+   "min": 1.057185,
+   "max": 1.057185,
+   "nObras": 3
+  },
+  "97084": {
+   "un": "M2",
+   "desc": "CONCRETO OU LAJE SOBRE SOLO, COM COMPACTADOR DE SOLOS TIPO PLACA",
+   "etapa": "piso",
+   "medianaPorMedida": 1.300037,
+   "min": 0.299851,
+   "max": 1.841255,
+   "nObras": 9
+  },
+  "97086": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "piso",
+   "medianaPorMedida": 0.12384,
+   "min": 0.12384,
+   "max": 0.12384,
+   "nObras": 3
+  },
+  "97087": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "piso",
+   "medianaPorMedida": 1.000186,
+   "min": 1.000186,
+   "max": 1.057185,
+   "nObras": 9
+  },
+  "97096": {
+   "un": "M3",
+   "desc": "",
+   "etapa": "piso",
+   "medianaPorMedida": 0.168585,
+   "min": 0.168585,
+   "max": 0.168585,
+   "nObras": 3
+  },
+  "97610": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "eletrica",
+   "medianaPorMedida": 0.129967,
+   "min": 0.129967,
+   "max": 0.129967,
+   "nObras": 7
+  },
+  "97741": {
+   "un": "UN",
+   "desc": "MM (3/4\"), PARA 1 MEDIDOR - FORNECIMENTO E INSTALAÇÃO (EXCLUSIVE",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 9
+  },
+  "97902": {
+   "un": "UN",
+   "desc": "CERÂMICOS MACIÇOS, DIMENSÕES INTERNAS: 0,6X0,6X0,6 M PARA REDE DE",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.092833,
+   "min": 0.092833,
+   "max": 0.092833,
+   "nObras": 8
+  },
+  "98107": {
+   "un": "UN",
+   "desc": "COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS = 0,2X0,4 M, ALTURA",
+   "etapa": "hidraulica",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 6
+  },
+  "98555": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "impermeabilizacao",
+   "medianaPorMedida": 0.587078,
+   "min": 0.587078,
+   "max": 0.630338,
+   "nObras": 4
+  },
+  "98557": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "impermeabilizacao",
+   "medianaPorMedida": 0.630338,
+   "min": 0.505756,
+   "max": 0.630338,
+   "nObras": 5
+  },
+  "98562": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "impermeabilizacao",
+   "medianaPorMedida": 0.630338,
+   "min": 0.505756,
+   "max": 0.630338,
+   "nObras": 5
+  },
+  "98695": {
+   "un": "M",
+   "desc": "SOLEIRA EM MÁRMORE, LARGURA 15 CM, ESPESSURA 2,0 CM. AF_09/2020",
+   "etapa": "piso",
+   "medianaPorMedida": 0.046788,
+   "min": 0.046788,
+   "max": 0.202377,
+   "nObras": 7
+  },
+  "99059": {
+   "un": "M",
+   "desc": "TÁBUAS CORRIDAS PONTALETADAS A CADA 2,00M - 2 UTILIZAÇÕES.",
+   "etapa": "preliminares",
+   "medianaPorMedida": 0.570739,
+   "min": 0.51801,
+   "max": 0.580765,
+   "nObras": 4
+  },
+  "99810": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "limpeza",
+   "medianaPorMedida": 0.881173,
+   "min": 0.881173,
+   "max": 0.881183,
+   "nObras": 7
+  },
+  "99811": {
+   "un": "M2",
+   "desc": "LIMPEZA DE CONTRAPISO COM VASSOURA A SECO. AF_04/2019",
+   "etapa": "limpeza",
+   "medianaPorMedida": 0.299851,
+   "min": 0.299851,
+   "max": 0.881173,
+   "nObras": 5
+  },
+  "99813": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "limpeza",
+   "medianaPorMedida": 0.295581,
+   "min": 0.295581,
+   "max": 0.547902,
+   "nObras": 7
+  },
+  "99816": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "limpeza",
+   "medianaPorMedida": 0.037133,
+   "min": 0.037133,
+   "max": 0.037133,
+   "nObras": 5
+  },
+  "99818": {
+   "un": "UN",
+   "desc": "",
+   "etapa": "limpeza",
+   "medianaPorMedida": 0.018567,
+   "min": 0.018567,
+   "max": 0.018567,
+   "nObras": 5
+  },
+  "99819": {
+   "un": "M2",
+   "desc": "LIMPEZA DE BANCADA DE PEDRA (MÁRMORE OU GRANITO). AF_04/2019",
+   "etapa": "limpeza",
+   "medianaPorMedida": 0.013368,
+   "min": 0.013368,
+   "max": 0.013368,
+   "nObras": 5
+  },
+  "99821": {
+   "un": "M2",
+   "desc": "",
+   "etapa": "limpeza",
+   "medianaPorMedida": 0.09172,
+   "min": 0.074267,
+   "max": 0.218344,
+   "nObras": 6
+  },
+  "99822": {
+   "un": "M2",
+   "desc": "LIMPEZA DE PORTA DE MADEIRA. AF_04/2019",
+   "etapa": "limpeza",
+   "medianaPorMedida": 0.31192,
+   "min": 0.187152,
+   "max": 0.31192,
+   "nObras": 5
+  },
+  "99826": {
+   "un": "M2",
+   "desc": "LIMPEZA DE FORRO REMOVÍVEL COM PANO ÚMIDO. AF_04/2019",
+   "etapa": "limpeza",
+   "medianaPorMedida": 0.666543,
+   "min": 0.666543,
+   "max": 0.666543,
+   "nObras": 6
+  },
+  "ADMINISTRAÇÃO LOCAL": {
+   "un": "UN",
+   "desc": "ADMINISTRAÇÃO LOCAL",
+   "etapa": "administracao",
+   "medianaPorMedida": 0.01114,
+   "min": 0.000928,
+   "max": 0.018567,
+   "nObras": 3
+  }
+ },
+ "homologadoSobreEstimado": {
+  "n": 7,
+  "nFora": 0,
+  "mediana": 0.8978,
+  "q1": 0.8162,
+  "q3": 0.942,
+  "min": 0.76,
+  "max": 0.9799,
+  "fora": {}
+ },
+ "obras": [
+  {
+   "id": "03347127000170-1-000074_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/03347127000170/2026/74",
+   "municipio": "Guiratinga",
+   "uf": "MT",
+   "objeto": "[LICITANET] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA CONSTRUIR 10 CASAS POPULARES A FIM DE ATENDER FAMÍLIAS EM VULNERABILIDADE SOCIAL DO MUNICÍPIO DE GUIRATINGA, COM FORNECIMENTO DE MATERIAIS E MÃO DE OBRA, DE ACORDO COM O CONVÊNIO Nº 22",
+   "publicadoEm": "2026-07-28",
+   "situacao": "Divulgada no PNCP",
+   "valorEstimado": 1601542.42,
+   "valorHomologado": null,
+   "razaoHomologado": null,
+   "planilha": {
+    "linhasLidas": 264,
+    "linhasConferidas": 264,
+    "totalConferido": 1599214.86,
+    "totalComBdi": 1599214.86,
+    "versoes": [
+     {
+      "linhas": 264,
+      "total": 1599214.86
+     }
+    ],
+    "cobertura": 0.9985,
+    "totaisDasLinhas": "comBdi",
+    "arquivo": "arq0.d/PLANILHAS, CRONOGRAMAS, PROJETOS E MEMORIAIS.zip.d/DOCUMENTOS/Planilha Orçamentaria.pdf.txt"
+   },
+   "bdi": {
+    "medido": 22.21,
+    "medidoEmLinhas": 264,
+    "declarado": 22.23,
+    "usado": 22.21
+   },
+   "mesBase": "2026-02",
+   "mesBaseComo": "planilha",
+   "desonerado": null,
+   "medida": 427.1,
+   "medidaComo": "10 casas de 42.71 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 1686417.55,
+   "fatorIbge": 1.0545,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 3948.53,
+   "fora": "valor por medida fora do padrão: R$ por medida 3949 acima de 3734 (Q3 + 1,5×IQR)",
+   "etapas": {
+    "estrutura": {
+     "valor": 216151.53,
+     "parte": 0.1352
+    },
+    "eletrica": {
+     "valor": 183807.79,
+     "parte": 0.1149
+    },
+    "hidraulica": {
+     "valor": 180211.78,
+     "parte": 0.1127
+    },
+    "cobertura": {
+     "valor": 160612.65,
+     "parte": 0.1004
+    },
+    "fundacao": {
+     "valor": 148911.86,
+     "parte": 0.0931
+    },
+    "revestimento": {
+     "valor": 125447.96,
+     "parte": 0.0784
+    },
+    "alvenaria": {
+     "valor": 115035.83,
+     "parte": 0.0719
+    },
+    "esquadrias": {
+     "valor": 105606.11,
+     "parte": 0.066
+    },
+    "preliminares": {
+     "valor": 100924.22,
+     "parte": 0.0631
+    },
+    "piso": {
+     "valor": 90057.79,
+     "parte": 0.0563
+    },
+    "pintura": {
+     "valor": 46501.65,
+     "parte": 0.0291
+    },
+    "administracao": {
+     "valor": 37457.06,
+     "parte": 0.0234
+    },
+    "forro": {
+     "valor": 33698.66,
+     "parte": 0.0211
+    },
+    "loucas": {
+     "valor": 24187.8,
+     "parte": 0.0151
+    },
+    "impermeabilizacao": {
+     "valor": 15822.09,
+     "parte": 0.0099
+    },
+    "externos": {
+     "valor": 12107.34,
+     "parte": 0.0076
+    },
+    "limpeza": {
+     "valor": 2672.74,
+     "parte": 0.0017
+    }
+   },
+   "nServicos": 210
+  },
+  {
+   "id": "04217786000154-1-000017_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/04217786000154/2026/17",
+   "municipio": "Governador Lindenberg",
+   "uf": "ES",
+   "objeto": "CONTRATAÇÃO DE EMPRESA DE ENGENHARIA ESPECIALIZADA PARA O FORNECIMENTO DE MÃO DE OBRA E MATERIAIS DESTINADOS À CONSTRUÇÃO DE 20 (VINTE) UNIDADES HABITACIONAIS NO BAIRRO NOVA BRASÍLIA, MUNICÍPIO DE GOVERNADOR LINDENBERG-ES.",
+   "publicadoEm": "2026-02-09",
+   "situacao": "Divulgada no PNCP",
+   "valorEstimado": 3240976.08,
+   "valorHomologado": null,
+   "razaoHomologado": null,
+   "planilha": {
+    "linhasLidas": 192,
+    "linhasConferidas": 192,
+    "totalConferido": 3240449.48,
+    "totalComBdi": 3240449.48,
+    "versoes": [
+     {
+      "linhas": 192,
+      "total": 3240449.48
+     }
+    ],
+    "cobertura": 0.9998,
+    "totaisDasLinhas": "comBdi",
+    "arquivo": "arq1.txt"
+   },
+   "bdi": {
+    "medido": 22.47,
+    "medidoEmLinhas": 192,
+    "declarado": 22.47,
+    "usado": 22.47
+   },
+   "mesBase": "2025-07",
+   "mesBaseComo": "planilha",
+   "desonerado": true,
+   "medida": 1077.2,
+   "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 3476724.67,
+   "fatorIbge": 1.0729,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 3227.56,
+   "fora": null,
+   "etapas": {
+    "cobertura": {
+     "valor": 468473.81,
+     "parte": 0.1446
+    },
+    "fundacao": {
+     "valor": 333096.23,
+     "parte": 0.1028
+    },
+    "revestimento": {
+     "valor": 318301.98,
+     "parte": 0.0982
+    },
+    "alvenaria": {
+     "valor": 308970.31,
+     "parte": 0.0953
+    },
+    "estrutura": {
+     "valor": 270370.1,
+     "parte": 0.0834
+    },
+    "piso": {
+     "valor": 265932.01,
+     "parte": 0.0821
+    },
+    "esquadrias": {
+     "valor": 265519.84,
+     "parte": 0.0819
+    },
+    "hidraulica": {
+     "valor": 212139.01,
+     "parte": 0.0655
+    },
+    "eletrica": {
+     "valor": 199933.91,
+     "parte": 0.0617
+    },
+    "administracao": {
+     "valor": 131352.99,
+     "parte": 0.0405
+    },
+    "pintura": {
+     "valor": 117074.61,
+     "parte": 0.0361
+    },
+    "outros": {
+     "valor": 84862.34,
+     "parte": 0.0262
+    },
+    "impermeabilizacao": {
+     "valor": 82967.01,
+     "parte": 0.0256
+    },
+    "loucas": {
+     "valor": 60245.06,
+     "parte": 0.0186
+    },
+    "forro": {
+     "valor": 55759.88,
+     "parte": 0.0172
+    },
+    "preliminares": {
+     "valor": 23452.58,
+     "parte": 0.0072
+    },
+    "externos": {
+     "valor": 22212.64,
+     "parte": 0.0069
+    },
+    "limpeza": {
+     "valor": 19785.17,
+     "parte": 0.0061
+    }
+   },
+   "nServicos": 180
+  },
+  {
+   "id": "07673114000141-1-000006_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/07673114000141/2026/6",
+   "municipio": "Varjota",
+   "uf": "CE",
+   "objeto": "Contratação de empresa especializada para executar obra de construção de 25 casas populares no município de Varjota - Ceará",
+   "publicadoEm": "2026-02-24",
+   "situacao": "Divulgada no PNCP",
+   "valorEstimado": 3262810.05,
+   "valorHomologado": 2479735.45,
+   "razaoHomologado": 0.76,
+   "planilha": {
+    "linhasLidas": 162,
+    "linhasConferidas": 162,
+    "totalConferido": 2508996.45,
+    "totalComBdi": 3147528.89,
+    "versoes": [
+     {
+      "linhas": 162,
+      "total": 2508996.45
+     },
+     {
+      "linhas": 149,
+      "total": 1950501.41
+     }
+    ],
+    "cobertura": 0.9647,
+    "totaisDasLinhas": "semBdi",
+    "arquivo": "arq4.txt"
+   },
+   "bdi": {
+    "medido": 25.45,
+    "medidoEmLinhas": 162,
+    "declarado": 25.45,
+    "usado": 25.45
+   },
+   "mesBase": "2025-11",
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "desonerado": null,
+   "medida": 1346.5,
+   "medidaComo": "25 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 3457072.97,
+   "fatorIbge": 1.0595,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 2567.45,
+   "fora": null,
+   "etapas": {
+    "cobertura": {
+     "valor": 475552.72,
+     "parte": 0.1895
+    },
+    "estrutura": {
+     "valor": 368333.32,
+     "parte": 0.1468
+    },
+    "piso": {
+     "valor": 285415.24,
+     "parte": 0.1138
+    },
+    "esquadrias": {
+     "valor": 237636.06,
+     "parte": 0.0947
+    },
+    "hidraulica": {
+     "valor": 237440.1,
+     "parte": 0.0946
+    },
+    "revestimento": {
+     "valor": 232453.46,
+     "parte": 0.0926
+    },
+    "alvenaria": {
+     "valor": 210003.55,
+     "parte": 0.0837
+    },
+    "eletrica": {
+     "valor": 180142.77,
+     "parte": 0.0718
+    },
+    "pintura": {
+     "valor": 87443.14,
+     "parte": 0.0349
+    },
+    "forro": {
+     "valor": 60222.25,
+     "parte": 0.024
+    },
+    "loucas": {
+     "valor": 45247.11,
+     "parte": 0.018
+    },
+    "impermeabilizacao": {
+     "valor": 29081.15,
+     "parte": 0.0116
+    },
+    "externos": {
+     "valor": 22396.32,
+     "parte": 0.0089
+    },
+    "fundacao": {
+     "valor": 13387.39,
+     "parte": 0.0053
+    },
+    "limpeza": {
+     "valor": 11751.2,
+     "parte": 0.0047
+    },
+    "outros": {
+     "valor": 9482.78,
+     "parte": 0.0038
+    },
+    "preliminares": {
+     "valor": 3007.89,
+     "parte": 0.0012
+    }
+   },
+   "nServicos": 154
+  },
+  {
+   "id": "07673114000141-1-000018_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/07673114000141/2026/18",
+   "municipio": "Varjota",
+   "uf": "CE",
+   "objeto": "Contratação de empresa especializada para executar obra de construção de 20 casas populares no município de Varjota - Ceará",
+   "publicadoEm": "2026-05-29",
+   "situacao": "Divulgada no PNCP",
+   "valorEstimado": 2539770.42,
+   "valorHomologado": 2488735.94,
+   "razaoHomologado": 0.9799,
+   "planilha": {
+    "linhasLidas": 150,
+    "linhasConferidas": 150,
+    "totalConferido": 1953509.3,
+    "totalComBdi": 2450671.66,
+    "versoes": [
+     {
+      "linhas": 150,
+      "total": 1953509.3
+     }
+    ],
+    "cobertura": 0.9649,
+    "totaisDasLinhas": "semBdi",
+    "arquivo": "arq2.txt"
+   },
+   "bdi": {
+    "medido": 25.45,
+    "medidoEmLinhas": 150,
+    "declarado": 25.45,
+    "usado": 25.45
+   },
+   "mesBase": "2026-02",
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "desonerado": null,
+   "medida": 1077.2,
+   "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 2642785.02,
+   "fatorIbge": 1.0406,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 2453.38,
+   "fora": null,
+   "etapas": {
+    "cobertura": {
+     "valor": 380442.17,
+     "parte": 0.1947
+    },
+    "estrutura": {
+     "valor": 294666.65,
+     "parte": 0.1508
+    },
+    "piso": {
+     "valor": 228332.17,
+     "parte": 0.1169
+    },
+    "esquadrias": {
+     "valor": 190108.85,
+     "parte": 0.0973
+    },
+    "revestimento": {
+     "valor": 185962.77,
+     "parte": 0.0952
+    },
+    "alvenaria": {
+     "valor": 168002.84,
+     "parte": 0.086
+    },
+    "hidraulica": {
+     "valor": 149314.26,
+     "parte": 0.0764
+    },
+    "eletrica": {
+     "valor": 144114.21,
+     "parte": 0.0738
+    },
+    "pintura": {
+     "valor": 69954.51,
+     "parte": 0.0358
+    },
+    "forro": {
+     "valor": 48177.8,
+     "parte": 0.0247
+    },
+    "loucas": {
+     "valor": 31947.09,
+     "parte": 0.0164
+    },
+    "impermeabilizacao": {
+     "valor": 23264.91,
+     "parte": 0.0119
+    },
+    "externos": {
+     "valor": 17917.05,
+     "parte": 0.0092
+    },
+    "fundacao": {
+     "valor": 10709.91,
+     "parte": 0.0055
+    },
+    "outros": {
+     "valor": 7586.22,
+     "parte": 0.0039
+    },
+    "preliminares": {
+     "valor": 3007.89,
+     "parte": 0.0015
+    }
+   },
+   "nServicos": 142
+  },
+  {
+   "id": "13752415000163-1-000004_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/13752415000163/2026/4",
+   "municipio": "Firmino Alves",
+   "uf": "BA",
+   "objeto": "[LICITANET] - OBRAS E SERVIÇOS DE ENGENHARIA (CONSTRUÇÃO DE CASAS POPULARES).",
+   "publicadoEm": "2026-02-26",
+   "situacao": "Revogada",
+   "valorEstimado": 0.0,
+   "valorHomologado": null,
+   "razaoHomologado": null,
+   "planilha": {
+    "linhasLidas": 0,
+    "linhasConferidas": 0,
+    "totalConferido": 0,
+    "totalComBdi": 0,
+    "versoes": null,
+    "cobertura": null,
+    "totaisDasLinhas": null,
+    "arquivo": null
+   },
+   "bdi": {
+    "medido": null,
+    "medidoEmLinhas": null,
+    "declarado": null,
+    "usado": null
+   },
+   "mesBase": "2025-11",
+   "mesBaseComo": "suposto: 3 meses antes da publicação",
+   "desonerado": null,
+   "medida": 1346.5,
+   "medidaComo": "25 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": null,
+   "fatorIbge": null,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": null,
+   "fora": "sem planilha legível",
+   "etapas": {},
+   "nServicos": 0
+  },
+  {
+   "id": "18431155000148-1-000055_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/18431155000148/2026/55",
+   "municipio": "Monte Alegre de Minas",
+   "uf": "MG",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA, PELO REGIME DE EMPREITADA GLOBAL, PARA A CONSTRUÇÃO DE UNIDADES HABITACIONAIS PARA PROVISÃO HABITACIONAL NO MUNICÍPIO DE MONTE ALEGRE DE MINAS.",
+   "publicadoEm": "2026-05-08",
+   "situacao": "Divulgada no PNCP",
+   "valorEstimado": 3014248.21,
+   "valorHomologado": 2923821.7,
+   "razaoHomologado": 0.97,
+   "planilha": {
+    "linhasLidas": 180,
+    "linhasConferidas": 180,
+    "totalConferido": 3014248.2,
+    "totalComBdi": 3014248.2,
+    "versoes": [
+     {
+      "linhas": 180,
+      "total": 3014248.2
+     }
+    ],
+    "cobertura": 1.0,
+    "totaisDasLinhas": "comBdi",
+    "arquivo": "arq3.txt"
+   },
+   "bdi": {
+    "medido": 25.61,
+    "medidoEmLinhas": 180,
+    "declarado": null,
+    "usado": 25.61
+   },
+   "mesBase": "2025-08",
+   "mesBaseComo": "planilha",
+   "desonerado": true,
+   "medida": 1077.2,
+   "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 3231556.28,
+   "fatorIbge": 1.0721,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 2999.96,
+   "fora": null,
+   "etapas": {
+    "cobertura": {
+     "valor": 610412.4,
+     "parte": 0.2025
+    },
+    "fundacao": {
+     "valor": 290328.0,
+     "parte": 0.0963
+    },
+    "piso": {
+     "valor": 272063.4,
+     "parte": 0.0903
+    },
+    "esquadrias": {
+     "valor": 255765.4,
+     "parte": 0.0849
+    },
+    "revestimento": {
+     "valor": 245664.8,
+     "parte": 0.0815
+    },
+    "estrutura": {
+     "valor": 223854.4,
+     "parte": 0.0743
+    },
+    "alvenaria": {
+     "valor": 217340.2,
+     "parte": 0.0721
+    },
+    "hidraulica": {
+     "valor": 200717.2,
+     "parte": 0.0666
+    },
+    "eletrica": {
+     "valor": 192828.64,
+     "parte": 0.064
+    },
+    "administracao": {
+     "valor": 159477.91,
+     "parte": 0.0529
+    },
+    "pintura": {
+     "valor": 88322.6,
+     "parte": 0.0293
+    },
+    "impermeabilizacao": {
+     "valor": 77324.6,
+     "parte": 0.0257
+    },
+    "loucas": {
+     "valor": 63969.0,
+     "parte": 0.0212
+    },
+    "forro": {
+     "valor": 53706.4,
+     "parte": 0.0178
+    },
+    "preliminares": {
+     "valor": 26369.25,
+     "parte": 0.0087
+    },
+    "externos": {
+     "valor": 23870.8,
+     "parte": 0.0079
+    },
+    "limpeza": {
+     "valor": 12233.2,
+     "parte": 0.0041
+    }
+   },
+   "nServicos": 169
+  },
+  {
+   "id": "46476131000140-1-000027_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/46476131000140/2026/27",
+   "municipio": "Presidente Venceslau",
+   "uf": "SP",
+   "objeto": "REGIME DE EMPREITADA POR PREÇO GLOBAL DO TIPO MENOR PREÇO PARA CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA CONSTRUÇÃO DE 40 UNIDADES HABITACIONAIS – PROGRAMA MORADIA DIGNA (GOVERNO FEDERAL) COM CONTRAPARTIDA FINANECIRA DO MUNICIPIO.",
+   "publicadoEm": "2026-02-06",
+   "situacao": "Divulgada no PNCP",
+   "valorEstimado": 5993111.5,
+   "valorHomologado": null,
+   "razaoHomologado": null,
+   "planilha": {
+    "linhasLidas": 169,
+    "linhasConferidas": 169,
+    "totalConferido": 5260754.48,
+    "totalComBdi": 5260754.48,
+    "versoes": [
+     {
+      "linhas": 169,
+      "total": 5260754.48
+     }
+    ],
+    "cobertura": 0.8778,
+    "totaisDasLinhas": "comBdi",
+    "arquivo": "arq13.txt"
+   },
+   "bdi": {
+    "medido": 25.28,
+    "medidoEmLinhas": 169,
+    "declarado": null,
+    "usado": 25.28
+   },
+   "mesBase": "2025-08",
+   "mesBaseComo": "planilha",
+   "desonerado": true,
+   "medida": 2154.4,
+   "medidaComo": "40 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 6382895.52,
+   "fatorIbge": 1.065,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 2962.73,
+   "fora": null,
+   "etapas": {
+    "cobertura": {
+     "valor": 1030471.8,
+     "parte": 0.1959
+    },
+    "piso": {
+     "valor": 514042.82,
+     "parte": 0.0977
+    },
+    "esquadrias": {
+     "valor": 510726.6,
+     "parte": 0.0971
+    },
+    "revestimento": {
+     "valor": 493061.8,
+     "parte": 0.0937
+    },
+    "alvenaria": {
+     "valor": 486139.0,
+     "parte": 0.0924
+    },
+    "eletrica": {
+     "valor": 429644.0,
+     "parte": 0.0817
+    },
+    "hidraulica": {
+     "valor": 414686.2,
+     "parte": 0.0788
+    },
+    "fundacao": {
+     "valor": 325671.6,
+     "parte": 0.0619
+    },
+    "estrutura": {
+     "valor": 272963.8,
+     "parte": 0.0519
+    },
+    "pintura": {
+     "valor": 179114.4,
+     "parte": 0.034
+    },
+    "impermeabilizacao": {
+     "valor": 133301.6,
+     "parte": 0.0253
+    },
+    "preliminares": {
+     "valor": 121875.97,
+     "parte": 0.0232
+    },
+    "forro": {
+     "valor": 117364.2,
+     "parte": 0.0223
+    },
+    "loucas": {
+     "valor": 112418.6,
+     "parte": 0.0214
+    },
+    "externos": {
+     "valor": 88973.29,
+     "parte": 0.0169
+    },
+    "limpeza": {
+     "valor": 30298.8,
+     "parte": 0.0058
+    }
+   },
+   "nServicos": 160
+  },
+  {
+   "id": "46476131000140-1-000699_2025",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/46476131000140/2025/699",
+   "municipio": "Presidente Venceslau",
+   "uf": "SP",
+   "objeto": "REGIME DE EMPREITADA POR PREÇO GLOBAL DO TIPO MENOR PREÇO PARA CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA CONSTRUÇÃO DE 20 UNIDADES HABITACIONAIS - PROGRAMA MORADIA DIGNA (GOVERNO FEDERAL) COM CONTRAPARTIDA FINANCEIRA DO MUNICIPIO.",
+   "publicadoEm": "2025-12-08",
+   "situacao": "Suspensa",
+   "valorEstimado": 2971564.16,
+   "valorHomologado": 2667800.0,
+   "razaoHomologado": 0.8978,
+   "planilha": {
+    "linhasLidas": 180,
+    "linhasConferidas": 180,
+    "totalConferido": 2912122.16,
+    "totalComBdi": 2912122.16,
+    "versoes": [
+     {
+      "linhas": 180,
+      "total": 2912122.16
+     }
+    ],
+    "cobertura": 0.98,
+    "totaisDasLinhas": "comBdi",
+    "arquivo": "arq3.txt"
+   },
+   "bdi": {
+    "medido": 25.28,
+    "medidoEmLinhas": 180,
+    "declarado": null,
+    "usado": 25.28
+   },
+   "mesBase": "2025-05",
+   "mesBaseComo": "planilha",
+   "desonerado": true,
+   "medida": 1077.2,
+   "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 3185363.37,
+   "fatorIbge": 1.0938,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 2957.08,
+   "fora": null,
+   "etapas": {
+    "cobertura": {
+     "valor": 470647.6,
+     "parte": 0.1616
+    },
+    "estrutura": {
+     "valor": 256822.0,
+     "parte": 0.0882
+    },
+    "piso": {
+     "valor": 244515.0,
+     "parte": 0.084
+    },
+    "esquadrias": {
+     "valor": 242494.4,
+     "parte": 0.0833
+    },
+    "hidraulica": {
+     "valor": 236240.8,
+     "parte": 0.0811
+    },
+    "revestimento": {
+     "valor": 233274.2,
+     "parte": 0.0801
+    },
+    "alvenaria": {
+     "valor": 230942.6,
+     "parte": 0.0793
+    },
+    "eletrica": {
+     "valor": 204929.0,
+     "parte": 0.0704
+    },
+    "administracao": {
+     "valor": 170841.8,
+     "parte": 0.0587
+    },
+    "fundacao": {
+     "valor": 161854.4,
+     "parte": 0.0556
+    },
+    "preliminares": {
+     "valor": 128096.36,
+     "parte": 0.044
+    },
+    "pintura": {
+     "valor": 97410.2,
+     "parte": 0.0334
+    },
+    "impermeabilizacao": {
+     "valor": 63447.4,
+     "parte": 0.0218
+    },
+    "forro": {
+     "valor": 54489.0,
+     "parte": 0.0187
+    },
+    "loucas": {
+     "valor": 53896.2,
+     "parte": 0.0185
+    },
+    "externos": {
+     "valor": 45504.0,
+     "parte": 0.0156
+    },
+    "limpeza": {
+     "valor": 14411.4,
+     "parte": 0.0049
+    },
+    "outros": {
+     "valor": 2305.8,
+     "parte": 0.0008
+    }
+   },
+   "nServicos": 169
+  },
+  {
+   "id": "63762041000135-1-000025_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/63762041000135/2026/25",
+   "municipio": "Corumbiara",
+   "uf": "RO",
+   "objeto": "[LICITANET] - Contratação de empresa especializada em Construção Civil, para Construção de Moradias Populares do Programa Minha Casa Minha Vida, com área total de construção de 1.077,40m² (20 und), local; Rua Afonso Pena, Setor 02, Quadras ",
+   "publicadoEm": "2026-05-22",
+   "situacao": "Anulada",
+   "valorEstimado": 0.0,
+   "valorHomologado": null,
+   "razaoHomologado": null,
+   "planilha": {
+    "linhasLidas": 184,
+    "linhasConferidas": 4,
+    "totalConferido": 9206.62,
+    "totalComBdi": 9206.62,
+    "versoes": [
+     {
+      "linhas": 184,
+      "total": 9206.62
+     }
+    ],
+    "cobertura": null,
+    "totaisDasLinhas": null,
+    "arquivo": "arq2.d/Anexos Concorrência 036-2026 - PROC. 1268-2026 - CONSTRUÇÃO DE CASAS POPULARES.rar.d/LICITAÇÃO CON. 036-2026 PROC. 1268-2026/001 - PLANILHA ORÇAMENTÁRIA.pdf.txt"
+   },
+   "bdi": {
+    "medido": null,
+    "medidoEmLinhas": null,
+    "declarado": 20.5,
+    "usado": 20.5
+   },
+   "mesBase": "2025-09",
+   "mesBaseComo": "planilha",
+   "desonerado": false,
+   "medida": 1131.06,
+   "medidaComo": "21 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 9841.51,
+   "fatorIbge": 1.069,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 8.7,
+   "fora": "valor estimado não publicado no PNCP: não dá para conferir se a planilha foi lida inteira",
+   "etapas": {
+    "loucas": {
+     "valor": 9206.62,
+     "parte": 1.0
+    }
+   },
+   "nServicos": 4
+  },
+  {
+   "id": "87613170000120-1-000058_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/87613170000120/2026/58",
+   "municipio": "Braga",
+   "uf": "RS",
+   "objeto": "Contratação de empresa especializada para construção de 20 (vinte) unidades habitacionais/moradias, através do Termo de Compromisso nº 996252/2025/MCIDADES/CAIXA, no âmbito do Programa Minha Casa Minha Vida – FNHIS Sub 50, com área total de",
+   "publicadoEm": "2026-06-15",
+   "situacao": "Divulgada no PNCP",
+   "valorEstimado": 2799996.24,
+   "valorHomologado": 2559193.69,
+   "razaoHomologado": 0.914,
+   "planilha": {
+    "linhasLidas": 162,
+    "linhasConferidas": 162,
+    "totalConferido": 2799996.23,
+    "totalComBdi": 2799996.23,
+    "versoes": [
+     {
+      "linhas": 162,
+      "total": 2799996.23
+     }
+    ],
+    "cobertura": 1.0,
+    "totaisDasLinhas": "comBdi",
+    "arquivo": "arq11.txt"
+   },
+   "bdi": {
+    "medido": 22.23,
+    "medidoEmLinhas": 162,
+    "declarado": null,
+    "usado": 22.23
+   },
+   "mesBase": "2025-08",
+   "mesBaseComo": "planilha",
+   "desonerado": false,
+   "medida": 1077.2,
+   "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 2981790.87,
+   "fatorIbge": 1.0649,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 2768.09,
+   "fora": null,
+   "etapas": {
+    "cobertura": {
+     "valor": 478597.68,
+     "parte": 0.1709
+    },
+    "esquadrias": {
+     "valor": 299853.9,
+     "parte": 0.1071
+    },
+    "fundacao": {
+     "valor": 275078.71,
+     "parte": 0.0982
+    },
+    "hidraulica": {
+     "valor": 255867.63,
+     "parte": 0.0914
+    },
+    "revestimento": {
+     "valor": 243330.81,
+     "parte": 0.0869
+    },
+    "piso": {
+     "valor": 241190.33,
+     "parte": 0.0861
+    },
+    "estrutura": {
+     "valor": 226703.71,
+     "parte": 0.081
+    },
+    "eletrica": {
+     "valor": 193737.48,
+     "parte": 0.0692
+    },
+    "alvenaria": {
+     "valor": 148338.42,
+     "parte": 0.053
+    },
+    "pintura": {
+     "valor": 83237.88,
+     "parte": 0.0297
+    },
+    "forro": {
+     "valor": 81492.06,
+     "parte": 0.0291
+    },
+    "administracao": {
+     "valor": 60791.0,
+     "parte": 0.0217
+    },
+    "preliminares": {
+     "valor": 59013.12,
+     "parte": 0.0211
+    },
+    "loucas": {
+     "valor": 55202.0,
+     "parte": 0.0197
+    },
+    "outros": {
+     "valor": 37344.0,
+     "parte": 0.0133
+    },
+    "impermeabilizacao": {
+     "valor": 28117.39,
+     "parte": 0.01
+    },
+    "externos": {
+     "valor": 21335.76,
+     "parte": 0.0076
+    },
+    "limpeza": {
+     "valor": 10764.35,
+     "parte": 0.0038
+    }
+   },
+   "nServicos": 160
+  },
+  {
+   "id": "92454826000149-1-000014_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/92454826000149/2026/14",
+   "municipio": "Pouso Novo",
+   "uf": "RS",
+   "objeto": "[Portal de Compras Públicas] - CONSTRUÇÃO DE CASAS POPULARES A SEREM EXECUTADAS NA SEDE DO MUNICÍPIO DE POUSO NOVO/RS",
+   "publicadoEm": "2026-01-20",
+   "situacao": "Divulgada no PNCP",
+   "valorEstimado": 2834715.71,
+   "valorHomologado": 2190000.0,
+   "razaoHomologado": 0.7726,
+   "planilha": {
+    "linhasLidas": 164,
+    "linhasConferidas": 164,
+    "totalConferido": 2585692.51,
+    "totalComBdi": 2585692.51,
+    "versoes": [
+     {
+      "linhas": 164,
+      "total": 2585692.51
+     }
+    ],
+    "cobertura": 0.9122,
+    "totaisDasLinhas": "comBdi",
+    "arquivo": "arq0.d/licitação/orçamento.pdf.txt"
+   },
+   "bdi": {
+    "medido": 20.34,
+    "medidoEmLinhas": 164,
+    "declarado": null,
+    "usado": 20.34
+   },
+   "mesBase": "2025-07",
+   "mesBaseComo": "planilha",
+   "desonerado": false,
+   "medida": 1077.2,
+   "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 3099016.54,
+   "fatorIbge": 1.0932,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 2876.92,
+   "fora": null,
+   "etapas": {
+    "cobertura": {
+     "valor": 509332.6,
+     "parte": 0.197
+    },
+    "hidraulica": {
+     "valor": 264634.8,
+     "parte": 0.1023
+    },
+    "piso": {
+     "valor": 239864.7,
+     "parte": 0.0928
+    },
+    "revestimento": {
+     "valor": 234508.6,
+     "parte": 0.0907
+    },
+    "alvenaria": {
+     "valor": 207467.2,
+     "parte": 0.0802
+    },
+    "eletrica": {
+     "valor": 189383.6,
+     "parte": 0.0732
+    },
+    "estrutura": {
+     "valor": 183267.6,
+     "parte": 0.0709
+    },
+    "esquadrias": {
+     "valor": 161155.2,
+     "parte": 0.0623
+    },
+    "fundacao": {
+     "valor": 135740.6,
+     "parte": 0.0525
+    },
+    "outros": {
+     "valor": 105432.8,
+     "parte": 0.0408
+    },
+    "pintura": {
+     "valor": 85429.4,
+     "parte": 0.033
+    },
+    "impermeabilizacao": {
+     "valor": 81004.8,
+     "parte": 0.0313
+    },
+    "forro": {
+     "valor": 67032.4,
+     "parte": 0.0259
+    },
+    "loucas": {
+     "valor": 63879.2,
+     "parte": 0.0247
+    },
+    "preliminares": {
+     "valor": 28968.21,
+     "parte": 0.0112
+    },
+    "externos": {
+     "valor": 20856.6,
+     "parte": 0.0081
+    },
+    "limpeza": {
+     "valor": 7734.2,
+     "parte": 0.003
+    }
+   },
+   "nServicos": 153
+  },
+  {
+   "id": "94577632000166-1-000102_2026",
+   "opcao": "casa",
+   "pncp": "https://pncp.gov.br/app/editais/94577632000166/2026/102",
+   "municipio": "Sinimbu",
+   "uf": "RS",
+   "objeto": "CONSTRUÇÃO DE UNIDADES HABITACIONAIS - CEF",
+   "publicadoEm": "2026-06-18",
+   "situacao": "Divulgada no PNCP",
+   "valorEstimado": 3485795.4,
+   "valorHomologado": 2996917.1,
+   "razaoHomologado": 0.8598,
+   "planilha": {
+    "linhasLidas": 165,
+    "linhasConferidas": 165,
+    "totalConferido": 3155967.21,
+    "totalComBdi": 3155967.21,
+    "versoes": [
+     {
+      "linhas": 165,
+      "total": 3155967.21
+     }
+    ],
+    "cobertura": 0.9054,
+    "totaisDasLinhas": "comBdi",
+    "arquivo": "arq4.d/PLANILHA ORÇAMENTÁRIA/Orçamento_Provisão Habitacional.pdf.txt"
+   },
+   "bdi": {
+    "medido": 27.5,
+    "medidoEmLinhas": 165,
+    "declarado": null,
+    "usado": 27.5
+   },
+   "mesBase": "2026-03",
+   "mesBaseComo": "planilha",
+   "desonerado": true,
+   "medida": 1077.2,
+   "medidaComo": "20 casas de 53.86 m² (dados/obras-reais-casas.json)",
+   "valorAtualizado": 3653228.31,
+   "fatorIbge": 1.048,
+   "mesAtualizado": "2026-11",
+   "porMedidaAtualizado": 3391.41,
+   "fora": null,
+   "etapas": {
+    "cobertura": {
+     "valor": 560766.0,
+     "parte": 0.1777
+    },
+    "hidraulica": {
+     "valor": 401012.6,
+     "parte": 0.1271
+    },
+    "esquadrias": {
+     "valor": 367079.2,
+     "parte": 0.1163
+    },
+    "estrutura": {
+     "valor": 362232.6,
+     "parte": 0.1148
+    },
+    "piso": {
+     "valor": 302857.6,
+     "parte": 0.096
+    },
+    "revestimento": {
+     "valor": 240029.6,
+     "parte": 0.0761
+    },
+    "alvenaria": {
+     "valor": 222469.0,
+     "parte": 0.0705
+    },
+    "preliminares": {
+     "valor": 212513.81,
+     "parte": 0.0673
+    },
+    "eletrica": {
+     "valor": 191100.0,
+     "parte": 0.0606
+    },
+    "pintura": {
+     "valor": 88084.4,
+     "parte": 0.0279
+    },
+    "loucas": {
+     "valor": 67346.6,
+     "parte": 0.0213
+    },
+    "forro": {
+     "valor": 66149.4,
+     "parte": 0.021
+    },
+    "impermeabilizacao": {
+     "valor": 27271.8,
+     "parte": 0.0086
+    },
+    "externos": {
+     "valor": 23668.0,
+     "parte": 0.0075
+    },
+    "fundacao": {
+     "valor": 13911.8,
+     "parte": 0.0044
+    },
+    "limpeza": {
+     "valor": 9474.8,
+     "parte": 0.003
+    }
+   },
+   "nServicos": 158
+  }
+ ]
+}
