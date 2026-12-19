@@ -24,6 +24,7 @@ O documento geral do projeto continua sendo o `PASSAGEM-para-o-Luiz.md`, na raiz
 10. Regras que não podem ser quebradas
 11. Onde está cada coisa e como testar
 12. Decisões do Rodrigo e o que está em espera
+13. Conferência no celular pequeno (360 px)
 
 ---
 
@@ -385,3 +386,32 @@ Decidido:
 
 Em espera:
 - Alerta de árvores protegidas pela câmera: em espera (só 5 espécies confirmadas até agora).
+
+---
+
+## 13. Conferência no celular pequeno (360 px)
+
+Conferido em 19/12/2026, no tema claro e no escuro, numa tela de 360 px de largura (celular pequeno):
+- o app inteiro: 85 telas;
+- o Interage: perfil, Agora na obra, publicar, comentar e Vídeos de obra;
+- Lojas e Profissionais perto de você: 71 passos do fluxo, do carrinho até o Recebi e a nota.
+
+Resultado: nenhuma tela passa da largura e nenhum erro no console.
+
+O que estava cortado e foi corrigido:
+
+| Onde | Antes | Agora | Arquivo |
+|---|---|---|---|
+| Perfil do Interage | página com 384 px, botão "⋯" cortado, "Acompanhando" cortado | cabeçalho e botões cabem; abaixo de 380 px os botões ficam sem ícone | `css/comunidade.css` |
+| Agora na obra | nome branco ilegível em foto clara | sombra escura no alto da foto e sombra no texto | `css/comunidade.css` |
+| Abas do Interage (Contatos e orçamentos) | "Meus contatos" cortado | as abas dividem a largura e quebram linha | `css/mercado.css` |
+| Cadastro da loja, campo Tipo | "O app escol…" | "Automático" | `js/telas/mercado/minha-loja.js` |
+| Início, cartão da obra | "Casa de..." | nome em até 2 linhas | `css/inicio.css` |
+| Lista de material, filtros | "Todos os locai", "Todas as etapa" | "Todos", "Todas" | `js/telas/obra/lista.js` |
+| Consultar a obra, exemplo do campo | "Ex.: sapata, telh" | "Ex.: telha" | `js/telas/consulta.js` |
+| Seu Zé, exemplo da busca | cortado | "Ex.: área de lazer" | `js/telas/assistente.js` |
+
+Fica de propósito com rolagem para o lado: a fila de chips de especialidade e a fila de abas de Compras.
+
+Para o servidor: nada muda no contrato. A conferência usou os nomes dos exemplos. Quando ligar o servidor, teste também com nomes bem compridos (loja, obra, profissional) num celular pequeno.
+
