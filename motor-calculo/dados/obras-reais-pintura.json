@@ -1,0 +1,878 @@
+{
+ "explica": "Licitações de pintura no PNCP (2025-2026), quase todas de prédio público (escola, posto, UBS). Conferência por m² pintado: custo real do pacote (preparo + acabamento, sem BDI), levado a 11/2026 pelo IBGE do estado, ÷ custo direto do motor por m² pintado no mesmo estado, com a mesma escolha de massa. Sem fator: a mediana ficou 0,95. As licitações abaixo de 0,7 passaram massa só em parte da parede (retoque); o motor passa na parede inteira. Também conferido: m² pintados por m² construído deram 4 a 4,8 nas 3 obras com área (o motor dá 4,2 em casa térrea com teto e fachada).",
+ "conferencia": {
+  "n": 13,
+  "mediana": 0.9491,
+  "q1": 0.6348,
+  "q3": 1.0208,
+  "min": 0.3998,
+  "max": 1.4025,
+  "fatorAplicado": 1,
+  "incerteza": {
+   "abaixo": 0.61,
+   "acima": 0.41
+  },
+  "fora": {}
+ },
+ "homologadoSobreEstimado": {
+  "min": 0.645,
+  "mediana": 0.75,
+  "max": 0.898,
+  "n": 4
+ },
+ "obras": [
+  {
+   "municipio": "Chupinguaia",
+   "uf": "RO",
+   "pncp": "https://pncp.gov.br/app/editais/01587887000129/2026/289",
+   "publicadoEm": "2026-12-16",
+   "objeto": "[LICITANET] - contratação de empresa especializada para execução de obras e serviços de engenharia destinados à pintura da Unidade Básica de Saúde Ataíde José da Silva – Porte I, localizada na Avenida J. Ribeiro, Lote 279-B, Distrito Novo P",
+   "predio": "UBS Porte I",
+   "arquivo": {
+    "titulo": "211544_editais_1797436009.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01587887000129/compras/2026/289/arquivos/2",
+    "lidoDe": [
+     "arq1_0_1.txt"
+    ],
+    "dentroDoZip": [
+     "ANEXOS/CURVA_ABC-1.pdf"
+    ]
+   },
+   "mesBase": "2026-05",
+   "fatorIbge": 1.0414,
+   "m2Pintados": 1686.79,
+   "areaConstruida": 352.13,
+   "areas": {
+    "paredeInterna": 0,
+    "paredeExterna": 0,
+    "paredeSemLado": 1646.24,
+    "barrado": 0,
+    "teto": 40.55,
+    "esquadriaMadeiraMetal": 196.56,
+    "piso": 87.55
+   },
+   "preparo": {
+    "massa": true,
+    "selador": true,
+    "lixamento": true,
+    "remocaoRaspagem": true,
+    "lavagemJato": false,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": null,
+    "acabParedeExterna": null,
+    "acabParedeSemLado": 14.32,
+    "acabTeto": 16.85,
+    "esquadria": 10.21,
+    "preparoPorM2Pintado": 15.02,
+    "pacotePorM2Pintado_semBdi": 29.4,
+    "pacotePorM2Pintado_comBdi": 35.64
+   },
+   "bdiPct": 21.25,
+   "valorEstimado": 99042.17,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 32.2,
+   "realPorM2Atualizado": 30.62,
+   "razao": 0.9508,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.9508,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Minaçu",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/02215275000178/2026/1199",
+   "publicadoEm": "2026-12-03",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA PRESTAÇÃO DE SERVIÇOS DE PINTURA NAS ESCOLAS CMEI NEUZA PARDINHO, CMEI REGIANE FERNANDES E ESCOLA MUNICIPAL WALTER BARBOSA, VISANDO ATENDER ÀS DEMANDAS DO FUNDO MUNICIPAL DE EDUCAÇÃO DE MINAÇU - GO.",
+   "predio": "escola/CMEI 1 de 3 (orçamento 1)",
+   "arquivo": {
+    "titulo": "ORAMENTO_CMEI_REGIANE_FERNANDES_2",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/02215275000178/compras/2026/1199/arquivos/2",
+    "lidoDe": [
+     "arq1.txt"
+    ],
+    "dentroDoZip": []
+   },
+   "mesBase": "2025-12",
+   "fatorIbge": 1.0925,
+   "m2Pintados": 3152.0,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 1474.0,
+    "paredeExterna": 1678.0,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 0,
+    "esquadriaMadeiraMetal": 0,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": false,
+    "lixamento": false,
+    "remocaoRaspagem": false,
+    "lavagemJato": false,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": 11.15,
+    "acabParedeExterna": 14.11,
+    "acabParedeSemLado": null,
+    "acabTeto": null,
+    "esquadria": null,
+    "preparoPorM2Pintado": 6.02,
+    "pacotePorM2Pintado_semBdi": 18.75,
+    "pacotePorM2Pintado_comBdi": 23.7
+   },
+   "bdiPct": 26.41,
+   "valorEstimado": 140700.9,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 32.26,
+   "realPorM2Atualizado": 20.48,
+   "razao": 0.6348,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.6348,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Minaçu",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/02215275000178/2026/1199",
+   "publicadoEm": "2026-12-03",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA PRESTAÇÃO DE SERVIÇOS DE PINTURA NAS ESCOLAS CMEI NEUZA PARDINHO, CMEI REGIANE FERNANDES E ESCOLA MUNICIPAL WALTER BARBOSA, VISANDO ATENDER ÀS DEMANDAS DO FUNDO MUNICIPAL DE EDUCAÇÃO DE MINAÇU - GO.",
+   "predio": "escola/CMEI 2 de 3 (orçamento 2)",
+   "arquivo": {
+    "titulo": "ORAMENTO_CMEI_NEUZA_PARDINHO_1",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/02215275000178/compras/2026/1199/arquivos/3",
+    "lidoDe": [
+     "arq2.txt"
+    ],
+    "dentroDoZip": []
+   },
+   "mesBase": "2025-12",
+   "fatorIbge": 1.0925,
+   "m2Pintados": 1798.0,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 460.0,
+    "paredeExterna": 1338.0,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 0,
+    "esquadriaMadeiraMetal": 0,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": false,
+    "lixamento": false,
+    "remocaoRaspagem": false,
+    "lavagemJato": false,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": 11.15,
+    "acabParedeExterna": 14.11,
+    "acabParedeSemLado": null,
+    "acabTeto": null,
+    "esquadria": null,
+    "preparoPorM2Pintado": 6.33,
+    "pacotePorM2Pintado_semBdi": 19.68,
+    "pacotePorM2Pintado_comBdi": 24.88
+   },
+   "bdiPct": 26.41,
+   "valorEstimado": 140700.9,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 32.26,
+   "realPorM2Atualizado": 21.5,
+   "razao": 0.6664,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.6664,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Minaçu",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/02215275000178/2026/1199",
+   "publicadoEm": "2026-12-03",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA PRESTAÇÃO DE SERVIÇOS DE PINTURA NAS ESCOLAS CMEI NEUZA PARDINHO, CMEI REGIANE FERNANDES E ESCOLA MUNICIPAL WALTER BARBOSA, VISANDO ATENDER ÀS DEMANDAS DO FUNDO MUNICIPAL DE EDUCAÇÃO DE MINAÇU - GO.",
+   "predio": "escola 3 de 3 (orçamento 3)",
+   "arquivo": {
+    "titulo": "ORAMENTO_ESCOLA__WALTER_BARBOSA_1",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/02215275000178/compras/2026/1199/arquivos/4",
+    "lidoDe": [
+     "arq3.txt"
+    ],
+    "dentroDoZip": []
+   },
+   "mesBase": "2025-12",
+   "fatorIbge": 1.0925,
+   "m2Pintados": 1390.25,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 1390.25,
+    "paredeExterna": 0,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 0,
+    "esquadriaMadeiraMetal": 0,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": false,
+    "lixamento": false,
+    "remocaoRaspagem": false,
+    "lavagemJato": false,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": 11.15,
+    "acabParedeExterna": null,
+    "acabParedeSemLado": null,
+    "acabTeto": null,
+    "esquadria": null,
+    "preparoPorM2Pintado": 0.66,
+    "pacotePorM2Pintado_semBdi": 11.81,
+    "pacotePorM2Pintado_comBdi": 14.93
+   },
+   "bdiPct": 26.41,
+   "valorEstimado": 140700.9,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 32.26,
+   "realPorM2Atualizado": 12.9,
+   "razao": 0.3998,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.3998,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Carmo do Rio Verde",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/49123521000125/2026/43",
+   "publicadoEm": "2026-07-10",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA PRESTAÇÃO DE SERVIÇOS EM REFORMA DE PINTURA INTERNA E EXTERNA NA ESCOLA MUNICIPAL O BOM PASTOR.",
+   "predio": "escola municipal (reforma 1.354,85 m²)",
+   "arquivo": {
+    "titulo": "Projeto_Bsico",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/49123521000125/compras/2026/43/arquivos/2",
+    "lidoDe": [
+     "arq1.txt"
+    ],
+    "dentroDoZip": []
+   },
+   "mesBase": "2026-02",
+   "fatorIbge": 1.0717,
+   "m2Pintados": 5419.76,
+   "areaConstruida": 1354.85,
+   "areas": {
+    "paredeInterna": 0,
+    "paredeExterna": 0,
+    "paredeSemLado": 4555.78,
+    "barrado": 863.98,
+    "teto": 0,
+    "esquadriaMadeiraMetal": 597.08,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": false,
+    "lixamento": false,
+    "remocaoRaspagem": true,
+    "lavagemJato": false,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": null,
+    "acabParedeExterna": null,
+    "acabParedeSemLado": 11.74,
+    "acabTeto": null,
+    "esquadria": 21.65,
+    "preparoPorM2Pintado": 4.43,
+    "pacotePorM2Pintado_semBdi": 17.19,
+    "pacotePorM2Pintado_comBdi": 22.38
+   },
+   "bdiPct": 30.2,
+   "valorEstimado": 204902.33,
+   "valorHomologado": 153676.75,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 32.26,
+   "realPorM2Atualizado": 18.42,
+   "razao": 0.5709,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.5709,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Quevedos",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/94444122000110/2026/96",
+   "publicadoEm": "2026-10-29",
+   "objeto": "[Portal de Compras Públicas] - CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A PRESTAÇÃO DE SERVIÇOS DE PINTURA INTERNA DA UNIDADE BÁSICA DE SAÚDE (UBS) E PINTURA EXTERNA DA SECRETARIA MUNICIPAL DE SAÚDE, COM FORNECIMENTO INTEGRAL DE MATERIAIS ",
+   "predio": "UBS (interna) + Secretaria de Saúde (externa)",
+   "arquivo": {
+    "titulo": "PLANILHA_OR_AMENT_RIA___PINTURA.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/94444122000110/compras/2026/96/arquivos/6",
+    "lidoDe": [
+     "arq5.txt"
+    ],
+    "dentroDoZip": []
+   },
+   "mesBase": "2026-01",
+   "fatorIbge": 1.0489,
+   "m2Pintados": 2335.23,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 1533.3,
+    "paredeExterna": 360.0,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 441.93,
+    "esquadriaMadeiraMetal": 0,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": false,
+    "selador": true,
+    "lixamento": false,
+    "remocaoRaspagem": false,
+    "lavagemJato": false,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": 13.96,
+    "acabParedeExterna": 16.87,
+    "acabParedeSemLado": null,
+    "acabTeto": 16.45,
+    "esquadria": null,
+    "preparoPorM2Pintado": 4.26,
+    "pacotePorM2Pintado_semBdi": 19.14,
+    "pacotePorM2Pintado_comBdi": 23.47
+   },
+   "bdiPct": 22.65,
+   "valorEstimado": 56881.15,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "boas"
+   },
+   "motorPorM2": 18.34,
+   "realPorM2Atualizado": 20.08,
+   "razao": 1.0951,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.0951,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Erechim",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87613477000120/2026/1098",
+   "publicadoEm": "2026-11-23",
+   "objeto": "Contratação de empresa especializada para execução de pintura e manutenções na Unidade Básica de Saúde Estevam Carraro, através da Secretaria Municipal de Saúde, com recursos da Emenda Impositiva Individual nº 104, Recursos da Portaria SES/",
+   "predio": "UBS (área construída ≈ 419 m²)",
+   "arquivo": {
+    "titulo": "Orçamento-base",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87613477000120/compras/2026/1098/arquivos/6",
+    "lidoDe": [
+     "arq5_0.txt"
+    ],
+    "dentroDoZip": [
+     "04 Planilha OrЗamentаria.pdf"
+    ]
+   },
+   "mesBase": "2025-12",
+   "fatorIbge": 1.0624,
+   "m2Pintados": 1862.0,
+   "areaConstruida": 418.96,
+   "areas": {
+    "paredeInterna": 1000.0,
+    "paredeExterna": 636.0,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 226.0,
+    "esquadriaMadeiraMetal": 396.0,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": true,
+    "lixamento": true,
+    "remocaoRaspagem": false,
+    "lavagemJato": true,
+    "fissuras": true,
+    "andaime": true
+   },
+   "precoM2": {
+    "acabParedeInterna": 24.68,
+    "acabParedeExterna": 17.17,
+    "acabParedeSemLado": null,
+    "acabTeto": 16.79,
+    "esquadria": 23.33,
+    "preparoPorM2Pintado": 9.01,
+    "pacotePorM2Pintado_semBdi": 30.17,
+    "pacotePorM2Pintado_comBdi": 36.32
+   },
+   "bdiPct": 20.4,
+   "valorEstimado": 105544.34,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 31.4,
+   "realPorM2Atualizado": 32.05,
+   "razao": 1.0208,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.0208,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Gramado Xavier",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/94577509000145/2026/34",
+   "publicadoEm": "2026-11-10",
+   "objeto": "[Portal de Compras Públicas] - REFORMA DA FACHADA E PINTURA NA UBS DA SEC. DE SAÚDE.",
+   "predio": "UBS",
+   "arquivo": {
+    "titulo": "4_-_PLANILHA_ORCAMENTARIA.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/94577509000145/compras/2026/34/arquivos/5",
+    "lidoDe": [
+     "arq4.txt"
+    ],
+    "dentroDoZip": []
+   },
+   "mesBase": "2026-02",
+   "fatorIbge": 1.0485,
+   "m2Pintados": 903.49,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 542.3,
+    "paredeExterna": 157.19,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 204.0,
+    "esquadriaMadeiraMetal": 0,
+    "piso": 82.0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": true,
+    "lixamento": true,
+    "remocaoRaspagem": false,
+    "lavagemJato": true,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": 13.8,
+    "acabParedeExterna": 20.63,
+    "acabParedeSemLado": null,
+    "acabTeto": 16.21,
+    "esquadria": null,
+    "preparoPorM2Pintado": 6.24,
+    "pacotePorM2Pintado_semBdi": 21.62,
+    "pacotePorM2Pintado_comBdi": 27.48
+   },
+   "bdiPct": 27.11,
+   "valorEstimado": 77734.77,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 31.4,
+   "realPorM2Atualizado": 22.67,
+   "razao": 0.7221,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.7221,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Perobal",
+   "uf": "PR",
+   "pncp": "https://pncp.gov.br/app/editais/01612444000140/2025/96",
+   "publicadoEm": "2025-10-09",
+   "objeto": "Contratação de empresa para prestação de serviços por empreitada por preço global, para execução de revitalização de pintura externa do CMEI - Cento Municipal de Educação Infantil  Recanto Feliz, com recursos próprios do Município de Peroba",
+   "predio": "CMEI (pintura externa de blocos)",
+   "arquivo": {
+    "titulo": "000-PROJETOS.zip",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/01612444000140/compras/2025/96/arquivos/7",
+    "lidoDe": [
+     "arq6_9.txt"
+    ],
+    "dentroDoZip": [
+     "000-PROJETOS/ORÇAMENTO.pdf"
+    ]
+   },
+   "mesBase": "2025-05",
+   "fatorIbge": 1.1076,
+   "m2Pintados": 580.72,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 0,
+    "paredeExterna": 580.72,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 0,
+    "esquadriaMadeiraMetal": 114.05,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": true,
+    "lixamento": true,
+    "remocaoRaspagem": true,
+    "lavagemJato": true,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": null,
+    "acabParedeExterna": 14.22,
+    "acabParedeSemLado": null,
+    "acabTeto": null,
+    "esquadria": 16.69,
+    "preparoPorM2Pintado": 32.73,
+    "pacotePorM2Pintado_semBdi": 46.95,
+    "pacotePorM2Pintado_comBdi": 58.16
+   },
+   "bdiPct": 23.88,
+   "valorEstimado": 42003.74,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 38.1,
+   "realPorM2Atualizado": 52.0,
+   "razao": 1.365,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.365,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Pederneiras",
+   "uf": "SP",
+   "pncp": "https://pncp.gov.br/app/editais/46189718000179/2026/334",
+   "publicadoEm": "2026-09-18",
+   "objeto": "Contrato tem por objeto a realização dos serviços de pintura externa do prédio do Posto de Saúde, localizado na Rua Eliazar Braga, nº N-184 – centro - Pederneiras/SP.",
+   "predio": "Posto de Saúde (fachada)",
+   "arquivo": {
+    "titulo": "Fase preparatoria",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/46189718000179/compras/2026/334/arquivos/2",
+    "lidoDe": [
+     "arq1_11.txt"
+    ],
+    "dentroDoZip": [
+     "Fase preparatoria/PLANILHA_ORCAMENTARIA.pdf"
+    ]
+   },
+   "mesBase": "2026-02",
+   "fatorIbge": 1.0412,
+   "m2Pintados": 689.23,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 0,
+    "paredeExterna": 689.23,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 0,
+    "esquadriaMadeiraMetal": 0,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": false,
+    "lixamento": false,
+    "remocaoRaspagem": false,
+    "lavagemJato": true,
+    "fissuras": false,
+    "andaime": true
+   },
+   "precoM2": {
+    "acabParedeInterna": null,
+    "acabParedeExterna": 32.83,
+    "acabParedeSemLado": null,
+    "acabTeto": null,
+    "esquadria": null,
+    "preparoPorM2Pintado": 15.43,
+    "pacotePorM2Pintado_semBdi": 48.26,
+    "pacotePorM2Pintado_comBdi": 58.4
+   },
+   "bdiPct": 21.0,
+   "valorEstimado": 59237.85,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 35.83,
+   "realPorM2Atualizado": 50.25,
+   "razao": 1.4025,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.4025,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Pinheiro Machado",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/88084942000146/2025/519",
+   "publicadoEm": "2025-12-11",
+   "objeto": "Execucao integral dos servicos de pintura interna e externa das edificacoes da Escola Municipal Avelino de Assis Brasil e da Escola Municipal Dois de Maio  incluindo ginasios de esportes  aberturas  corrimaos  paredes e tetos.",
+   "predio": "2 escolas municipais + ginásios",
+   "arquivo": {
+    "titulo": "02PLANILHAPINTURAESCOLASDANUBIOass",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/88084942000146/compras/2025/519/arquivos/4",
+    "lidoDe": [
+     "arq3.txt"
+    ],
+    "dentroDoZip": []
+   },
+   "mesBase": "2025-07",
+   "fatorIbge": 1.0932,
+   "m2Pintados": 7419.45,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 0,
+    "paredeExterna": 0,
+    "paredeSemLado": 6676.45,
+    "barrado": 0,
+    "teto": 743.0,
+    "esquadriaMadeiraMetal": 1946.25,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": false,
+    "lixamento": true,
+    "remocaoRaspagem": false,
+    "lavagemJato": true,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": null,
+    "acabParedeExterna": null,
+    "acabParedeSemLado": 10.07,
+    "acabTeto": 11.78,
+    "esquadria": 14.62,
+    "preparoPorM2Pintado": 3.33,
+    "pacotePorM2Pintado_semBdi": 13.57,
+    "pacotePorM2Pintado_comBdi": 17.22
+   },
+   "bdiPct": 26.86,
+   "valorEstimado": 227050.21,
+   "valorHomologado": 170287.61,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 31.4,
+   "realPorM2Atualizado": 14.84,
+   "razao": 0.4727,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.4727,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Caucaia",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/12768835000175/2026/20",
+   "publicadoEm": "2026-11-24",
+   "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA EM SERVIÇOS DE ENGENHARIA PARA EXECUÇÃO  DE PINTURA GERAL INTERNA NO CENTRO DE ESPECIALIZAÇÕES ODONTOLÓGICAS (CEO) NO MUNICÍPIO DE SÃO GONÇALO DO AMARANTE-CE, E SERVIÇOS DE ENGENHARIA PARA EXECUÇÃO DE PI",
+   "predio": "CEO – Centro de Especialidades Odontológicas (lote 1)",
+   "arquivo": {
+    "titulo": "Projeto Basico",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/12768835000175/compras/2026/20/arquivos/3",
+    "lidoDe": [
+     "arq2.txt"
+    ],
+    "dentroDoZip": []
+   },
+   "mesBase": "2026-10",
+   "fatorIbge": 1.0017,
+   "m2Pintados": 1363.21,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 1363.21,
+    "paredeExterna": 0,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 0,
+    "esquadriaMadeiraMetal": 90.3,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": false,
+    "lixamento": true,
+    "remocaoRaspagem": true,
+    "lavagemJato": false,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": 21.07,
+    "acabParedeExterna": null,
+    "acabParedeSemLado": null,
+    "acabTeto": null,
+    "esquadria": 33.6,
+    "preparoPorM2Pintado": 10.25,
+    "pacotePorM2Pintado_semBdi": 31.32,
+    "pacotePorM2Pintado_comBdi": 39.44
+   },
+   "bdiPct": 25.92,
+   "valorEstimado": 289063.65,
+   "valorHomologado": null,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 31.28,
+   "realPorM2Atualizado": 31.37,
+   "razao": 1.0029,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.0029,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Sanharó",
+   "uf": "PE",
+   "pncp": "https://pncp.gov.br/app/editais/10725387000105/2025/23",
+   "publicadoEm": "2025-05-05",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA PRESTAÇÃO DE SERVIÇOS DE PINTURA DO CENTRO DE REABILITAÇÃO DO MUNICÍPIO DE SANHARÓ, CONFORME ESPECIFICAÇÕES DO PROJETO BÁSICO",
+   "predio": "Centro de Reabilitação (saúde)",
+   "arquivo": {
+    "titulo": "Aviso de Contratacao Direta",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/10725387000105/compras/2025/23/arquivos/1",
+    "lidoDe": [
+     "arq0.txt"
+    ],
+    "dentroDoZip": []
+   },
+   "mesBase": "2025-01",
+   "fatorIbge": 1.1253,
+   "m2Pintados": 368.08,
+   "areaConstruida": null,
+   "areas": {
+    "paredeInterna": 244.5,
+    "paredeExterna": 0,
+    "paredeSemLado": 0,
+    "barrado": 0,
+    "teto": 123.58,
+    "esquadriaMadeiraMetal": 5.85,
+    "piso": 0
+   },
+   "preparo": {
+    "massa": true,
+    "selador": false,
+    "lixamento": true,
+    "remocaoRaspagem": false,
+    "lavagemJato": false,
+    "fissuras": false,
+    "andaime": false
+   },
+   "precoM2": {
+    "acabParedeInterna": 13.73,
+    "acabParedeExterna": null,
+    "acabParedeSemLado": null,
+    "acabTeto": 16.14,
+    "esquadria": 52.16,
+    "preparoPorM2Pintado": 11.45,
+    "pacotePorM2Pintado_semBdi": 25.99,
+    "pacotePorM2Pintado_comBdi": 31.93
+   },
+   "bdiPct": 22.88,
+   "valorEstimado": 31185.55,
+   "valorHomologado": 28000.03,
+   "respostasMotor": {
+    "onde": "ambas",
+    "teto": "sim",
+    "tinta": "standard",
+    "preparo": "massa"
+   },
+   "motorPorM2": 30.82,
+   "realPorM2Atualizado": 29.25,
+   "razao": 0.9491,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.9491,
+   "foraDaConferencia": null
+  }
+ ],
+ "foraDaConta": [
+  {
+   "municipio": "Teresina de Goiás",
+   "uf": "GO",
+   "pncp": "https://pncp.gov.br/app/editais/06088420000158/2026/6",
+   "motivo": "planilha só de mão de obra (material fornecido pela prefeitura)"
+  },
+  {
+   "municipio": "Ministro Andreazza",
+   "uf": "RO",
+   "pncp": "https://pncp.gov.br/app/editais/63762074000185/2026/166",
+   "motivo": "planilha atípica: 1.808 m² de pintura 'sobre superfície metálica' (epóxi/acrílica) numa UBS de 338 m², provavelmente usada no lugar de parede; não dá para separar parede interna/externa"
+  },
+  {
+   "municipio": "Capão Bonito do Sul",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/04215971000100/2026/90",
+   "motivo": "planilha sem o preço sem BDI por m² separado (só o pacote com BDI)"
+  },
+  {
+   "municipio": "Senhor do Bonfim",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13332525000176/2026/726",
+   "motivo": "planilha sem o preço sem BDI por m² separado (só o pacote com BDI)"
+  }
+ ]
+}

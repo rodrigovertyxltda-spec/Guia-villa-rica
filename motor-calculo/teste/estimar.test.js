@@ -335,9 +335,24 @@ test('terraplenagem: volumes iguais aos da ferramenta de nível; sobra e falta d
   const baixa = x({ como: 'baixar' }, { area: 300, desnivel: 1, dmt: 5 });
   assert.equal(q(baixa, '101134'), 150); // área x desnível / 2
   assert.ok(Math.abs(q(baixa, '95875') - 150 * 1.25 * 5) < 0.01);
-  const sobe = x({ como: 'subir' });
-  assert.equal(q(sobe, '104738'), 150);
+  // subir: terra comprada ou de perto, preço medido nas licitações (com frete e compactação)
+  const sobe = x({ como: 'subir', terra: 'comprar' });
+  const perto = x({ como: 'subir', terra: 'perto' });
+  assert.equal(q(sobe, 'R:aterro-terra-comprada'), 150);
+  assert.equal(q(perto, 'R:aterro-jazida'), 150);
+  assert.ok(sobe.referencia.provavel > perto.referencia.provavel);
   assert.ok(sobe.referencia.provavel > baixa.referencia.provavel && baixa.referencia.provavel > meio.referencia.provavel);
+  // o frete da máquina entra sempre, uma vez, e não recebe o fator de lote pequeno
+  const mob = meio.linhas.find((l) => l.cod === 'R:terra-mobilizacao');
+  assert.ok(mob && mob.qtd === 1 && !mob.fonte.includes('×'));
+  // lote pequeno: fator medido nas linhas da tabela e aviso; lote grande sem fator
+  assert.ok(meio.linhas.find((l) => l.cod === '101114').fonte.includes('× 1.78'));
+  assert.ok(meio.avisos.some((a) => a.includes('Lote pequeno')));
+  const grande = x({ como: 'meio' }, { area: 5000, desnivel: 1 });
+  assert.ok(!grande.linhas.find((l) => l.cod === '101114').fonte.includes('×') && !grande.avisos.some((a) => a.includes('Lote pequeno')));
+  // distância do bota-fora só aparece quando sobra terra
+  assert.deepEqual(e.formulario('terraplenagem', { como: 'meio' }).entradas.map((y) => y.id), ['area', 'desnivel']);
+  assert.ok(e.formulario('terraplenagem', { como: 'baixar' }).entradas.some((y) => y.id === 'dmt'));
   const pedra = x({ como: 'meio', solo: 'pedra' });
   assert.ok(q(pedra, '101119') === 75 && q(pedra, '101114') === 0 && pedra.revisarEngenheiro.length > 0);
   assert.ok(x({ limpeza: 'arvores' }).avisos.some((a) => a.includes('autorização')));
@@ -345,7 +360,7 @@ test('terraplenagem: volumes iguais aos da ferramenta de nível; sobra e falta d
   assert.ok(alto.avisos.some((a) => a.includes('arrimo')) && alto.revisarEngenheiro.length > 0);
   assert.ok(!meio.avisos.some((a) => a.includes('arrimo')));
   const plano = x({ como: 'meio', limpeza: 'limpo' }, { area: 300, desnivel: 0 });
-  assert.deepEqual([...new Set(plano.linhas.map((l) => l.cod))], ['100576']);
+  assert.deepEqual([...new Set(plano.linhas.map((l) => l.cod))], ['R:terra-mobilizacao']);
 });
 
 test('pintura: parede pela área do chão, teto opcional, tinta, massa, fachada, grade e sobrado', () => {
@@ -412,4 +427,29 @@ test('formulário só pede a medida que a resposta usa (consumo só na fotovolta
   assert.deepEqual(ids({ tipo: 'aquecedor' }), []);
   assert.deepEqual(ids({ tipo: 'fotovoltaica' }), ['consumo']);
   assert.deepEqual(ids({}), ['consumo']);
+});
+
+test('terraplenagem: conferida em licitações reais, cada uma com link, e mercado medido', async () => {
+  const { readFileSync } = await import('node:fs');
+  const conf = JSON.parse(readFileSync(new URL('../dados/obras-reais-terraplenagem.json', import.meta.url), 'utf8'));
+  const dentro = conf.obras.filter((b) => !b.foraDaConferencia).map((b) => b.razaoDepoisDoAjuste);
+  assert.ok(dentro.length >= 10);
+  const inc = dados.opcoes.opcoes.find((y) => y.id === 'terraplenagem').incerteza;
+  for (const r of dentro) assert.ok(r >= 1 - inc.abaixo - 0.01 && r <= 1 + inc.acima + 0.01, String(r));
+  for (const b of conf.obras) assert.match(b.pncp, /^https:\/\/pncp\.gov\.br\/app\/editais\//);
+  for (const b of conf.foraDaConta) assert.ok(b.motivo && b.pncp, b.pasta);
+  const r = e.estimar({ opcao: 'terraplenagem', uf: 'GO', entradas: { area: 300, desnivel: 1 }, respostas: {} });
+  assert.ok(r.referencia.min > 0 && r.mercado.provavel < r.referencia.provavel);
+});
+
+test('pintura: conferida por m² pintado em orçamentos reais, cada um com link', async () => {
+  const { readFileSync } = await import('node:fs');
+  const conf = JSON.parse(readFileSync(new URL('../dados/obras-reais-pintura.json', import.meta.url), 'utf8'));
+  const inc = dados.opcoes.opcoes.find((y) => y.id === 'pintura').incerteza;
+  const dentro = conf.obras.filter((b) => !b.foraDaConferencia).map((b) => b.razaoDepoisDoAjuste);
+  assert.ok(dentro.length >= 10);
+  for (const r of dentro) assert.ok(r >= 1 - inc.abaixo - 0.01 && r <= 1 + inc.acima + 0.01, String(r));
+  for (const b of [...conf.obras, ...conf.foraDaConta]) assert.match(b.pncp, /^https:\/\/pncp\.gov\.br\/app\/editais\//);
+  const r = e.estimar({ opcao: 'pintura', uf: 'GO', entradas: { area: 60 }, respostas: {} });
+  assert.ok(r.referencia.min > 0 && r.mercado.provavel < r.referencia.provavel);
 });

@@ -232,6 +232,14 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
         linhas.push(linhaNova(cod, n, 'hidraulica', { nota: notaF, ...extraF }));
       }
     }
+    // fator medido que depende do tamanho (ex.: terraplenagem de lote pequeno sai mais caro por m³ nas licitações)
+    for (const fx of op.fatoresMedidos || []) {
+      if (ent[fx.entrada] != null && ent[fx.entrada] <= fx.ate) {
+        linhas = linhas.map((l) => ((fx.exceto || []).includes(l.cod) ? l : { ...l, fatorMedido: { fator: (l.fatorMedido ? l.fatorMedido.fator : 1) * fx.fator, n: fx.n, explica: fx.explica } }));
+        if (fx.aviso) avisos.push(fx.aviso);
+        if (fx.incerteza) incMedido.push(fx.incerteza);
+      }
+    }
     linhas = linhas.filter((l) => l.qtd > 1e-9);
     return { linhas, avisos, ctx, incMedido };
   }
@@ -403,7 +411,7 @@ export function criarEstimador({ opcoes, avulsos, sinapi, casa, obras, cobertura
       const valor = l.qtd * v.unit;
       porEtapa[l.etapa] = (porEtapa[l.etapa] || 0) + valor;
       return { cod: l.cod, desc: l.desc, un: l.un, etapa: l.etapa, qtd: Math.round(l.qtd * 1000) / 1000, unitario: v.unit, valor: centavos(valor),
-        fonte: l.cod.startsWith('R:') ? `medido em ${real(l.cod).n} licitações reais (PNCP), preço nacional` : v.planilha ? 'planilha da obra de referência, corrigida para o estado' : `SINAPI ${sinapi.mes} ${uf}${v.faltou ? ' (sem preço no estado: mediana do país)' : ''}${l.fatorMedido ? ` × ${l.fatorMedido.fator} medido em ${l.fatorMedido.n} licitações reais` : ''}`,
+        fonte: l.cod.startsWith('R:') ? `medido em ${real(l.cod).n} licitações reais (PNCP), preço nacional${l.fatorMedido ? ` × ${l.fatorMedido.fator} medido em ${l.fatorMedido.n} licitações reais` : ''}` : v.planilha ? 'planilha da obra de referência, corrigida para o estado' : `SINAPI ${sinapi.mes} ${uf}${v.faltou ? ' (sem preço no estado: mediana do país)' : ''}${l.fatorMedido ? ` × ${l.fatorMedido.fator} medido em ${l.fatorMedido.n} licitações reais` : ''}`,
         ...(l.nota ? { nota: l.nota } : {}) };
     });
     if (op.administracaoLocal) porEtapa.administracao = T - T / fatorAdm;

@@ -1,0 +1,776 @@
+{
+ "explica": "Licitações de terraplenagem no PNCP (2024-2026). Razão = valor real do serviço sem BDI (corte, bota-fora, aterro, limpeza e mobilização; sem placa e administração), levado a 11/2026 pelo IBGE do estado, ÷ custo direto do motor com as mesmas medidas e respostas. Lote até 3.000 m² recebe o fator medido (fora o frete da máquina). Os preços de aterro com terra comprada, de jazida e o frete da máquina vêm destas mesmas obras (dados/precos-reais.json).",
+ "conferencia": {
+  "n": 11,
+  "mediana": 1.0045,
+  "q1": 0.7445,
+  "q3": 1.0789,
+  "min": 0.5786,
+  "max": 1.2911,
+  "fatorLotePequeno": 1.78,
+  "incerteza": {
+   "abaixo": 0.43,
+   "acima": 0.29
+  },
+  "fora": {
+   "Quiterianópolis (subir)": "razao 1.923 acima de 1.662 (Q3 + 1,5×IQR)"
+  }
+ },
+ "homologadoSobreEstimado": {
+  "min": 0.545,
+  "mediana": 0.75,
+  "max": 0.98,
+  "n": 12
+ },
+ "obras": [
+  {
+   "municipio": "Jaicós",
+   "uf": "PI",
+   "pncp": "https://pncp.gov.br/app/editais/06553762000100/2026/29",
+   "publicadoEm": "2026-04-23",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO DE TERRAPLANAGEM DE TERRENO ACIDENTADO, NO MUNICÍPIO DE JAICÓS-PI.",
+   "arquivo": {
+    "titulo": "EDITAL",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/06553762000100/compras/2026/29/arquivos/1",
+    "lidoDe": "arq0_0.txt"
+   },
+   "mesBase": "2026-01",
+   "fatorIbge": 1.0218,
+   "medida": {
+    "area_m2": 2840.44,
+    "corte_m3": 908.94,
+    "aterro_m3": 908.94,
+    "botaFora_m3": 0,
+    "dmt_km": 1,
+    "desnivelEquivalente_m": 1.28
+   },
+   "comprouTerra": "não (corte e aterro compensados no lote; transporte interno 1.090,73 t·km)",
+   "entradasMotor": {
+    "area": 2840.44,
+    "desnivel": 1.28,
+    "dmt": 1
+   },
+   "respostasMotor": {
+    "como": "meio",
+    "limpeza": "mato",
+    "solo": "terra"
+   },
+   "bdiPct": 27.51,
+   "valorEstimado": 65126.75,
+   "valorHomologado": null,
+   "realSemBdi": 43579.96,
+   "realAtualizado": 44529.61,
+   "motorDireto": 21253.25,
+   "mobilizacao": {
+    "semBdi": 2967.83,
+    "comBdi": 3784.28,
+    "pctDoServico": 5.8
+   },
+   "razao": 2.0952,
+   "fatorAplicado": 1.78,
+   "razaoDepoisDoAjuste": 1.2573,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Quiterianópolis",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07551179000114/2025/73",
+   "publicadoEm": "2025-09-23",
+   "objeto": "EXECUÇÃO DE SERVIÇOS DE TERRAPLANAGEM DE TERRENO PARA CONSTRUÇÃO DE UM HOSPITAL NA SEDE DO MUNICÍPIO DE QUITERIANÓPOLIS - CE",
+   "arquivo": {
+    "titulo": "ANEXO III - PROJETO ENGENHARIA - TERRAPLANAGEM",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/07551179000114/compras/2025/73/arquivos/4",
+    "lidoDe": "arq3.txt"
+   },
+   "mesBase": "2025-04",
+   "fatorIbge": 1.1155,
+   "medida": {
+    "area_m2": 6599.73,
+    "corte_m3": 1832.45,
+    "aterro_m3": 9821.58,
+    "botaFora_m3": 0,
+    "dmt_km": 1.5,
+    "desnivelEquivalente_m": 2.976
+   },
+   "comprouTerra": "jazida/empréstimo 7.989,13 m³ a DMT 1,5 km (sem linha de compra/indenização)",
+   "entradasMotor": {
+    "area": 6599.73,
+    "desnivel": 2.976,
+    "dmt": 1.5
+   },
+   "respostasMotor": {
+    "como": "subir",
+    "limpeza": "mato",
+    "solo": "terra",
+    "terra": "perto"
+   },
+   "bdiPct": 31.13,
+   "valorEstimado": 438914.8,
+   "valorHomologado": 395823.54,
+   "realSemBdi": 305332.52,
+   "realAtualizado": 340609.62,
+   "motorDireto": 177119.29,
+   "mobilizacao": {
+    "semBdi": 12196.38,
+    "comBdi": 15993.12,
+    "pctDoServico": 3.6
+   },
+   "razao": 1.9231,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.9231,
+   "foraDaConferencia": "razao 1.923 acima de 1.662 (Q3 + 1,5×IQR)"
+  },
+  {
+   "municipio": "Quiterianópolis",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07551179000114/2025/50",
+   "publicadoEm": "2025-07-11",
+   "objeto": "EXECUÇÃO DE SERVIÇOS DE TERRAPLANAGEM PARA CONSTRUÇÃO DE ESCOLA NA SEDE DO MUNICÍPIO DE QUITERIANÓPOLIS - CE",
+   "arquivo": {
+    "titulo": "PROJETO DE ENGENHARIA - EXECUÇÃO DE SERVIÇOS DE TERRAPLANAGEM",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/07551179000114/compras/2025/50/arquivos/4",
+    "lidoDe": "arq3.txt"
+   },
+   "mesBase": "2025-04",
+   "fatorIbge": 1.1155,
+   "medida": {
+    "area_m2": 17798.45,
+    "corte_m3": 20868.86,
+    "aterro_m3": 9444.69,
+    "botaFora_m3": 11424.17,
+    "dmt_km": 2.5,
+    "desnivelEquivalente_m": 2.345
+   },
+   "comprouTerra": "não",
+   "entradasMotor": {
+    "area": 17798.45,
+    "desnivel": 2.345,
+    "dmt": 2.5
+   },
+   "respostasMotor": {
+    "como": "baixar",
+    "limpeza": "mato",
+    "solo": "terra"
+   },
+   "bdiPct": 26.75,
+   "valorEstimado": 532318.18,
+   "valorHomologado": 399224.04,
+   "realSemBdi": 419994.84,
+   "realAtualizado": 468519.65,
+   "motorDireto": 579412.9,
+   "mobilizacao": {
+    "semBdi": 12196.38,
+    "comBdi": 15458.92,
+    "pctDoServico": 2.9
+   },
+   "razao": 0.8086,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.8086,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Milagres",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07655277000100/2025/137",
+   "publicadoEm": "2025-08-20",
+   "objeto": "CONTRATAÇÃO DE PESSOA JURÍDICA PARA PRESTAÇÃO DE SERVIÇOS DE ATERRO, COMPACTAÇÃO E NIVELAMENTO DE TERRENO PARA CONSTRUÇÃO DE ARENINHA.",
+   "arquivo": {
+    "titulo": "EDITAL",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/07655277000100/compras/2025/137/arquivos/1",
+    "lidoDe": "arq0.txt (OCR do edital escaneado)"
+   },
+   "mesBase": "2025-05",
+   "fatorIbge": 1.1087,
+   "medida": {
+    "area_m2": 1482.04,
+    "corte_m3": 0,
+    "aterro_m3": 648.39,
+    "botaFora_m3": 0,
+    "dmt_km": 4.5,
+    "desnivelEquivalente_m": 0.875
+   },
+   "comprouTerra": "sim: aterro c/ material de aquisição C0328 (inclui areia vermelha R$ 70/m³ × 1,1)",
+   "entradasMotor": {
+    "area": 1482.04,
+    "desnivel": 0.875,
+    "dmt": 4.5
+   },
+   "respostasMotor": {
+    "como": "subir",
+    "limpeza": "mato",
+    "solo": "terra",
+    "terra": "comprar"
+   },
+   "bdiPct": 32.78,
+   "valorEstimado": 122878.75,
+   "valorHomologado": 92159.06,
+   "realSemBdi": 90229.97,
+   "realAtualizado": 100035.96,
+   "motorDireto": 57307.2,
+   "mobilizacao": null,
+   "razao": 1.7456,
+   "fatorAplicado": 1.78,
+   "razaoDepoisDoAjuste": 1.0045,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Chorozinho",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/23555279000175/2025/226",
+   "publicadoEm": "2025-11-26",
+   "objeto": "CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO DOS SERVIÇOS DE TERRAPLANAGEM PARA IMPLANTAÇÃO DE UMA CRECHE TIPO 1 – FNDE, NO MUNÍCIPIO DE CHOROZINHO-CE, ATRAVÉS DA SECRETARIA DE EDUCAÇÃO.",
+   "arquivo": {
+    "titulo": "ANEXO I A - PROJETO ENGENHARIA",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/23555279000175/compras/2025/226/arquivos/4",
+    "lidoDe": "arq3.txt"
+   },
+   "mesBase": "2025-08",
+   "fatorIbge": 1.0755,
+   "medida": {
+    "area_m2": 3474.83,
+    "corte_m3": 0,
+    "aterro_m3": 2084.9,
+    "botaFora_m3": 0,
+    "dmt_km": 1,
+    "desnivelEquivalente_m": 1.2
+   },
+   "comprouTerra": "sim: jazida com indenização C2840 (R$ 1,94/m³ c/ BDI)",
+   "entradasMotor": {
+    "area": 3474.83,
+    "desnivel": 1.2,
+    "dmt": 1
+   },
+   "respostasMotor": {
+    "como": "subir",
+    "limpeza": "limpo",
+    "solo": "terra",
+    "terra": "comprar"
+   },
+   "bdiPct": 23.47,
+   "valorEstimado": 116740.51,
+   "valorHomologado": 114356.75,
+   "realSemBdi": 93564.68,
+   "realAtualizado": 100631.13,
+   "motorDireto": 173932.57,
+   "mobilizacao": null,
+   "razao": 0.5786,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.5786,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Amarante",
+   "uf": "PI",
+   "pncp": "https://pncp.gov.br/app/editais/06554802000120/2025/30",
+   "publicadoEm": "2025-06-18",
+   "objeto": "Contratação de empresa de engenharia no ramo de construção civil, para execução dos serviços de terraplenagem do terreno destinado a construção de uma escola de 13 (treze) salas de aula de tempo integral na zona urbana do município de Amara",
+   "arquivo": {
+    "titulo": "06_ORCAMENTO_TERRAPLENAGEM_VALIDO",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/06554802000120/compras/2025/30/arquivos/6",
+    "lidoDe": "arq5.txt"
+   },
+   "mesBase": "2025-03",
+   "fatorIbge": 1.0818,
+   "medida": {
+    "area_m2": 10636.7,
+    "corte_m3": 0,
+    "aterro_m3": 8798.66,
+    "botaFora_m3": 0,
+    "dmt_km": 1.7,
+    "desnivelEquivalente_m": 1.654
+   },
+   "comprouTerra": "jazida DMT 1,70 km (limpeza e expurgo da jazida; sem indenização)",
+   "entradasMotor": {
+    "area": 10636.7,
+    "desnivel": 1.654,
+    "dmt": 1.7
+   },
+   "respostasMotor": {
+    "como": "subir",
+    "limpeza": "mato",
+    "solo": "terra",
+    "terra": "perto"
+   },
+   "bdiPct": 20.97,
+   "valorEstimado": 202661.3,
+   "valorHomologado": null,
+   "realSemBdi": 160112.98,
+   "realAtualizado": 173217.21,
+   "motorDireto": 161999.92,
+   "mobilizacao": null,
+   "razao": 1.0692,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.0692,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Dona Francisca",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/87488938000180/2026/87",
+   "publicadoEm": "2026-09-18",
+   "objeto": "Contratação de empresa para realização do serviço de TERRAPLANAGEM BRUTA para a infraestrutura do terreno com a área de 12.470,00 m², cuja a finalidade é destinada a construção de 25 unidades habitacionais do Programa Minha Casa, Minha Vida",
+   "arquivo": {
+    "titulo": "PREGAO ELETRONICO 19-2026 - Terraplagem.rar",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/87488938000180/compras/2026/87/arquivos/1",
+    "lidoDe": "rar > Manifestação técnica - Terraplanagem bruta.pdf"
+   },
+   "mesBase": "2026-06",
+   "fatorIbge": 1.0367,
+   "medida": {
+    "area_m2": 12470,
+    "corte_m3": 12131.31,
+    "aterro_m3": 15164.14,
+    "botaFora_m3": 0,
+    "dmt_km": 1,
+    "desnivelEquivalente_m": 3.891
+   },
+   "comprouTerra": "não",
+   "entradasMotor": {
+    "area": 12470,
+    "desnivel": 3.891,
+    "dmt": 1
+   },
+   "respostasMotor": {
+    "como": "meio",
+    "limpeza": "limpo",
+    "solo": "terra"
+   },
+   "bdiPct": 24.18,
+   "valorEstimado": 289999.0,
+   "valorHomologado": 174500.0,
+   "realSemBdi": 233531.16,
+   "realAtualizado": 242104.75,
+   "motorDireto": 222409.91,
+   "mobilizacao": null,
+   "razao": 1.0886,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.0886,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Senador Pompeu",
+   "uf": "CE",
+   "pncp": "https://pncp.gov.br/app/editais/07728421000182/2025/97",
+   "publicadoEm": "2025-10-31",
+   "objeto": "SERVIÇOS DE TERRAPLANAGEM PARA CONSTRUÇÃO DE CRECHE PADRÃO FNDE, DE RESPONSABILIDADE DA SECRETARIA DE EDUCAÇÃO, CULTURA E DESPORTO DO MUNICÍPIO DE SENADOR POMPEU-CE",
+   "arquivo": {
+    "titulo": "00_-_PROJETO_BASICO_-_TERRAPLENAGEM_CRECHE_",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/07728421000182/compras/2025/97/arquivos/5",
+    "lidoDe": "arq4.txt"
+   },
+   "mesBase": "2025-07",
+   "fatorIbge": 1.08,
+   "medida": {
+    "area_m2": 9594.46,
+    "corte_m3": 0,
+    "aterro_m3": 9594.46,
+    "botaFora_m3": 0,
+    "dmt_km": 3.8,
+    "desnivelEquivalente_m": 2.0
+   },
+   "comprouTerra": "jazida DMT 3,8 km (escavação 11.993,08 m³ na jazida; densidade 2,3 t/m³)",
+   "entradasMotor": {
+    "area": 9594.46,
+    "desnivel": 2.0,
+    "dmt": 3.8
+   },
+   "respostasMotor": {
+    "como": "subir",
+    "limpeza": "mato",
+    "solo": "terra",
+    "terra": "perto"
+   },
+   "bdiPct": 27.07,
+   "valorEstimado": 212083.67,
+   "valorHomologado": 205655.18,
+   "realSemBdi": 165424.07,
+   "realAtualizado": 178661.62,
+   "motorDireto": 175412.54,
+   "mobilizacao": null,
+   "razao": 1.0185,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.0185,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Belo Horizonte",
+   "uf": "MG",
+   "pncp": "https://pncp.gov.br/app/editais/17220203000196/2026/61",
+   "publicadoEm": "2026-05-19",
+   "objeto": "O objeto da presente licitação é a contratação de serviços de engenharia de terraplanagem e cercamento de lote  na Unidade de Varginha do CEFET-MG, conforme condições, quantidades e exigências estabelecidas neste Edital e  seus anexos.",
+   "arquivo": {
+    "titulo": "15301505900232026000",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/17220203000196/compras/2026/61/arquivos/1",
+    "lidoDe": "zip > EDITAL 23_2026_COMPLETO PARA PUBLICAR.pdf (planilha, item 3)"
+   },
+   "mesBase": "2026-03",
+   "fatorIbge": 1.0125,
+   "medida": {
+    "area_m2": 2800,
+    "corte_m3": 1500,
+    "aterro_m3": 525,
+    "botaFora_m3": 1000,
+    "dmt_km": 1,
+    "desnivelEquivalente_m": 1.071
+   },
+   "comprouTerra": "não",
+   "entradasMotor": {
+    "area": 2800,
+    "desnivel": 1.071,
+    "dmt": 1
+   },
+   "respostasMotor": {
+    "como": "baixar",
+    "limpeza": "mato",
+    "solo": "terra"
+   },
+   "bdiPct": 25,
+   "valorEstimado": 618870.58,
+   "valorHomologado": 597676.4,
+   "realSemBdi": 59931.24,
+   "realAtualizado": 60682.62,
+   "motorDireto": 35511.91,
+   "mobilizacao": null,
+   "razao": 1.7088,
+   "fatorAplicado": 1.78,
+   "razaoDepoisDoAjuste": 0.9981,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Aratuípe",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13796073000183/2024/30",
+   "publicadoEm": "2024-08-07",
+   "objeto": "Contratação de empresa especializada em engenharia para a execução de serviços de execução de terraplanagem para implantação de escola, padrão FNDE, com 13 salas, no município de Aratuípe/BA, na sede do município de Aratuípe/BA, mediante co",
+   "arquivo": {
+    "titulo": "98334503900022024000",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/13796073000183/compras/2024/30/arquivos/1",
+    "lidoDe": "zip > arq0_0_2.txt (planilha orçamentária)"
+   },
+   "mesBase": "2024-05",
+   "fatorIbge": 1.1613,
+   "medida": {
+    "area_m2": 7545.6,
+    "corte_m3": 17698.39,
+    "aterro_m3": 102.36,
+    "botaFora_m3": 17596.03,
+    "dmt_km": 2.5,
+    "desnivelEquivalente_m": 4.691
+   },
+   "comprouTerra": "não",
+   "entradasMotor": {
+    "area": 7545.6,
+    "desnivel": 4.691,
+    "dmt": 2.5
+   },
+   "respostasMotor": {
+    "como": "baixar",
+    "limpeza": "mato",
+    "solo": "terra"
+   },
+   "bdiPct": 20.73,
+   "valorEstimado": 415670.52,
+   "valorHomologado": 311752.89,
+   "realSemBdi": 277035.73,
+   "realAtualizado": 321722.1,
+   "motorDireto": 472815.19,
+   "mobilizacao": null,
+   "razao": 0.6804,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 0.6804,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "São Felipe",
+   "uf": "BA",
+   "pncp": "https://pncp.gov.br/app/editais/13827027000102/2024/38",
+   "publicadoEm": "2024-09-26",
+   "objeto": "EXECUÇÃO DE TERRAPLANAGEM PARA IMPLANTAÇÃO DE ESCOLA, PADRÃO FNDE, COM 12 SALAS, CONVÊNIO 231/2022, NO MUNICÍPIO DE SÃO FELIPE/BA.",
+   "arquivo": {
+    "titulo": "Edital-13827027000102-1056407.pdf",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/13827027000102/compras/2024/38/arquivos/1",
+    "lidoDe": "arq0.txt (Edital-13827027000102-1056407.pdf)"
+   },
+   "mesBase": "2024-06",
+   "fatorIbge": 1.1592,
+   "medida": {
+    "area_m2": 12775.3,
+    "corte_m3": 135.78,
+    "aterro_m3": 12789.2,
+    "botaFora_m3": 0,
+    "dmt_km": 15.6,
+    "desnivelEquivalente_m": 2.002
+   },
+   "comprouTerra": "sim: SINAPI 6077 argila/barro retirado na jazida 12.605,90 m³ a R$ 37,35 (R$ 43,56 c/ BDI insumo)",
+   "entradasMotor": {
+    "area": 12775.3,
+    "desnivel": 2.002,
+    "dmt": 15.6
+   },
+   "respostasMotor": {
+    "como": "subir",
+    "limpeza": "mato",
+    "solo": "terra",
+    "terra": "comprar"
+   },
+   "bdiPct": 23.76,
+   "valorEstimado": 1536334.86,
+   "valorHomologado": 936999.96,
+   "realSemBdi": 1181056.37,
+   "realAtualizado": 1369042.12,
+   "motorDireto": 1060404.64,
+   "mobilizacao": null,
+   "razao": 1.2911,
+   "fatorAplicado": 1,
+   "razaoDepoisDoAjuste": 1.2911,
+   "foraDaConferencia": null
+  },
+  {
+   "municipio": "Paudalho",
+   "uf": "PE",
+   "pncp": "https://pncp.gov.br/app/editais/29355454000167/2024/23",
+   "publicadoEm": "2024-10-22",
+   "objeto": "Contratação De Empresa De Engenharia Para Execução De Terraplanagem E Drenagem Da Creche Asa Branca No Município De Paudalho/PE.",
+   "arquivo": {
+    "titulo": "92785505900212024000",
+    "url": "https://www.pncp.gov.br/pncp-api/v1/orgaos/29355454000167/compras/2024/23/arquivos/1",
+    "lidoDe": "zip > PLANILHA ORÇAMENTÁRIA (VANTAJOSA).pdf (arq0_0_13.txt)"
+   },
+   "mesBase": "2024-03",
+   "fatorIbge": 1.1468,
+   "medida": {
+    "area_m2": 2445,
+    "corte_m3": 944.74,
+    "aterro_m3": 2176.21,
+    "botaFora_m3": 944.74,
+    "dmt_km": 7.2,
+    "desnivelEquivalente_m": 1.78
+   },
+   "comprouTerra": "sim: SINAPI 6079 argila retirada na jazida 2.176,21 m³ a R$ 36,51",
+   "entradasMotor": {
+    "area": 2445,
+    "desnivel": 1.78,
+    "dmt": 7.2
+   },
+   "respostasMotor": {
+    "como": "subir",
+    "limpeza": "limpo",
+    "solo": "terra",
+    "terra": "comprar"
+   },
+   "bdiPct": 19.61,
+   "valorEstimado": 290608.61,
+   "valorHomologado": 193780.76,
+   "realSemBdi": 182968.65,
+   "realAtualizado": 209819.36,
+   "motorDireto": 181401.57,
+   "mobilizacao": null,
+   "razao": 1.1567,
+   "fatorAplicado": 1.78,
+   "razaoDepoisDoAjuste": 0.6547,
+   "foraDaConferencia": null
+  }
+ ],
+ "somenteNosPrecos": [
+  {
+   "municipio": "Cantagalo",
+   "uf": "RJ",
+   "pncp": "https://pncp.gov.br/app/editais/28645794000160/2025/79",
+   "motivo": "desnível equivalente de 16 m, acima do máximo de 10 m do motor"
+  },
+  {
+   "municipio": "Ijuí",
+   "uf": "RS",
+   "pncp": "https://pncp.gov.br/app/editais/90738196000109/2024/1044",
+   "motivo": "sem a área do terreno"
+  }
+ ],
+ "foraDaConta": [
+  {
+   "pasta": "39223581000166_2026_13",
+   "motivo": "só limpeza e espalhamento/compactação de aterro, 'sem fornecimento e transporte do material' (o motor, em 'subir', inclui o material); EMOP, BDI 22%",
+   "precos": "desmatamento 15.816,30 m² a R$ 0,66; espalhamento/compactação 17.447,37 m³ a R$ 3,00 (sem BDI); 45 árvores; administração R$ 8.782,49; orçamento sem BDI R$ 143.140,98",
+   "pncp": "https://pncp.gov.br/app/editais/39223581000166/2026/13"
+  },
+  {
+   "pasta": "13332525000176_2026_199",
+   "motivo": "só remoção de material orgânico e bota-fora (6.007 m³), não é terraplenagem completa",
+   "precos": "transporte 13.574,76 m³xkm a R$ 2,88 (proposta, BDI embutido)",
+   "pncp": "https://pncp.gov.br/app/editais/13332525000176/2026/199"
+  },
+  {
+   "pasta": "13332525000176_2026_339",
+   "motivo": "só compactação de aterro",
+   "precos": "compactação 8.520 m³ a R$ 14,67 (proposta, BDI embutido)",
+   "pncp": "https://pncp.gov.br/app/editais/13332525000176/2026/339"
+  },
+  {
+   "pasta": "01801612000146_2025_1082",
+   "motivo": "preço global sem planilha por linha",
+   "precos": "quantidades: 8.465 m³ de jazida, 104.501 t·km",
+   "pncp": "https://pncp.gov.br/app/editais/01801612000146/2025/1082"
+  },
+  {
+   "pasta": "13913371000106_2025_210",
+   "motivo": "proposta escaneada (OCR ilegível)",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/13913371000106/2025/210"
+  },
+  {
+   "pasta": "24082016000159_2025_504",
+   "motivo": "outro objeto: pavimento + alambrado",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/24082016000159/2025/504"
+  },
+  {
+   "pasta": "35264181000148_2024_1",
+   "motivo": "planilha ilegível; objeto é central de resíduos",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/35264181000148/2024/1"
+  },
+  {
+   "pasta": "93592384000160_2025_86",
+   "motivo": "preço global, sem planilha por linha",
+   "precos": "lote pequeno de 748 m²: 93,5 m³ de terra comprada + 17,4 m³ de entulho; estimado R$ 20.333,33, homologado R$ 16.000,00 (referência de lote pequeno)",
+   "pncp": "https://pncp.gov.br/app/editais/93592384000160/2025/86"
+  },
+  {
+   "pasta": "07443708000166_2025_6",
+   "motivo": "contratação por horas-máquina, sem volumes",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/07443708000166/2025/6"
+  },
+  {
+   "pasta": "83102756000179_2025_163",
+   "motivo": "drenagem; sem planilha",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/83102756000179/2025/163"
+  },
+  {
+   "pasta": "43206424000110_2024_524",
+   "motivo": "compra de terra em viagens, sem medida de terreno",
+   "precos": "23 viagens de terra × R$ 400 = R$ 9.200",
+   "pncp": "https://pncp.gov.br/app/editais/43206424000110/2024/524"
+  },
+  {
+   "pasta": "46248837000155_2025_218",
+   "motivo": "dispensa de R$ 3.840,30 sem detalhamento",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/46248837000155/2025/218"
+  },
+  {
+   "pasta": "02391654000119_2025_700",
+   "motivo": "só termo de autuação e justificativa (1 página cada), R$ 3.000, sem planilha",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/02391654000119/2025/700"
+  },
+  {
+   "pasta": "07533656000119_2025_175",
+   "motivo": "edital e TR sem planilha orçamentária no PNCP (só a parcela relevante: aterro c/ material de aquisição 4.438,69 m³)",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/07533656000119/2025/175"
+  },
+  {
+   "pasta": "63025530000104_2026_4680",
+   "motivo": "demolição + terraplenagem juntas, sem planilha por linha (TR: corte 345,91 m³, aterro 215,81 m³; total R$ 37.445,61)",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/63025530000104/2026/4680"
+  },
+  {
+   "pasta": "07963861000114_2026_20",
+   "motivo": "PDF escaneado sem texto",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/07963861000114/2026/20"
+  },
+  {
+   "pasta": "07387525000170_2026_21",
+   "motivo": "PDF escaneado sem texto / sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/07387525000170/2026/21"
+  },
+  {
+   "pasta": "08637373000180_2026_315",
+   "motivo": "PDF escaneado sem texto / sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/08637373000180/2026/315"
+  },
+  {
+   "pasta": "14147946000190_2026_185",
+   "motivo": "PDF escaneado sem texto / sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/14147946000190/2026/185"
+  },
+  {
+   "pasta": "08999716000156_2025_5",
+   "motivo": "PDF escaneado sem texto / sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/08999716000156/2025/5"
+  },
+  {
+   "pasta": "45742707000101_2026_17",
+   "motivo": "PDF escaneado sem texto / sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/45742707000101/2026/17"
+  },
+  {
+   "pasta": "07750478000188_2026_629",
+   "motivo": "sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/07750478000188/2026/629"
+  },
+  {
+   "pasta": "00394502000144_2026_18518",
+   "motivo": "sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/00394502000144/2026/18518"
+  },
+  {
+   "pasta": "07587983000153_2026_144",
+   "motivo": "PDF escaneado sem texto / sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/07587983000153/2026/144"
+  },
+  {
+   "pasta": "59154679000116_2026_7",
+   "motivo": "sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/59154679000116/2026/7"
+  },
+  {
+   "pasta": "82854670000130_2026_19",
+   "motivo": "preço global sem planilha",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/82854670000130/2026/19"
+  },
+  {
+   "pasta": "89814693000160_2025_434",
+   "motivo": "sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/89814693000160/2025/434"
+  },
+  {
+   "pasta": "07756646000142_2026_21",
+   "motivo": "sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/07756646000142/2026/21"
+  },
+  {
+   "pasta": "23563448000119_2026_95",
+   "motivo": "sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/23563448000119/2026/95"
+  },
+  {
+   "pasta": "23718356000160_2026_29",
+   "motivo": "sem planilha legível",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/23718356000160/2026/29"
+  },
+  {
+   "pasta": "10111631000131_2026_37",
+   "motivo": "nenhum arquivo no PNCP",
+   "precos": null,
+   "pncp": "https://pncp.gov.br/app/editais/10111631000131/2026/37"
+  }
+ ]
+}

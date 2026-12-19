@@ -19,7 +19,9 @@ Todo número tem fonte e data. Nada vem de memória. Obra de Villa Rica não ent
 | `obras-reais-ampliacao.json` | 18 licitações de ampliação (15 na conta: salas, sanitários, cobertas, gourmet, cozinha) com a mesma conferência | PNCP + IBGE | 12/2026 |
 | `obras-reais-pncp.json` | Coberturas e galpões públicos: kg de aço por m² | PNCP (linha da planilha e link) | 12/2026 |
 | `opcoes.json` | As 14 opções de obra: perguntas, efeitos e serviços | Composições SINAPI; regras medidas nas obras acima | 12/2026 |
-| `precos-reais.json` | Preço medido em licitações (com BDI, nacional) para o que o SINAPI não tem: poço (fixo + metro, bomba), caixa d'água metálica de 5 a 50 mil litros, base, energia solar (fixo + kWp), instalação do aquecedor | PNCP; conta de cada item em `como` e as obras no arquivo de conferência | 12/2026 |
+| `precos-reais.json` | Preço medido em licitações (com BDI, nacional) para o que o SINAPI não tem: poço (fixo + metro, bomba), caixa d'água metálica de 5 a 50 mil litros, base, energia solar (fixo + kWp), instalação do aquecedor, aterro com terra comprada ou de jazida e frete da máquina de terraplenagem | PNCP; conta de cada item em `como` e as obras no arquivo de conferência | 12/2026 |
+| `obras-reais-terraplenagem.json` | 12 licitações de terraplenagem com razão (11 na conta, 1 fora da conferência), 3 só nos preços e 31 fora com motivo: medidas, terra comprada ou de jazida, mobilização, razão antes e depois do fator de lote pequeno | PNCP + IBGE | 12/2026 |
+| `obras-reais-pintura.json` | 13 orçamentos de pintura conferidos por m² pintado (preparo, acabamento, área pintada por m² construído) e 4 fora com motivo | PNCP + IBGE | 12/2026 |
 | `obras-reais-poco.json` | 12 licitações de poço artesiano na conta (2 fora da conferência): profundidade, bomba, razão antes e depois | PNCP + IBGE | 12/2026 |
 | `obras-reais-reservatorio.json` | 17 licitações de reservatório metálico (taça e tubular): litros, base, razão | PNCP + IBGE | 12/2026 |
 | `obras-reais-solar.json` | 15 licitações de usina fotovoltaica (2 fora da conferência) e o caso do aquecedor solar | PNCP + IBGE | 12/2026 |

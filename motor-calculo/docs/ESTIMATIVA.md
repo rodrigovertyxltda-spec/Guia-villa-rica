@@ -50,7 +50,7 @@ Exemplo completo em `exemplos/estimativa-casa-go-55m2.json`.
 |---|---|
 | `referencia.{min,provavel,max}` | **Referência oficial**: o preço pela tabela da Caixa do estado (SINAPI), com BDI de construtora. Não é teto: é o preço de obra pública. |
 | `porM2` | R$/m² (casa, ampliação, reforma, telhado, calçada) |
-| `mercado` | **Faixa de mercado**: na casa, quanto as construtoras fecharam de verdade em licitação (76% a 98% da referência). No poço, na caixa d'água e no solar, vem a faixa medida (preço fechado ÷ estimado nas licitações). Nas outras opções vem só `texto`. |
+| `mercado` | **Faixa de mercado**: na casa, quanto as construtoras fecharam de verdade em licitação (76% a 98% da referência). No poço, na caixa d'água, no solar, na terraplenagem e na pintura, vem a faixa medida (preço fechado ÷ estimado nas licitações). Nas outras opções vem só `texto`. |
 | `precisao.pct` | **Termômetro** de 25 a 100 |
 | `precisao.rotulo` | "Estimativa inicial" / "Estimativa boa" / "Estimativa afinada" |
 | `precisao.faixaPct` | quanto a faixa vai para baixo e para cima, em % |
@@ -91,7 +91,7 @@ A margem que sobra no fim é medida (-8% / +18%, mais a variação do BDI entre 
 4. A cada resposta, chamar `estimar` de novo e animar o termômetro e a faixa.
 5. Abaixo, duas caixas lado a lado:
    - **Referência oficial** (Caixa/SINAPI do estado, mês);
-   - **Faixa de mercado** (o que construtoras fecharam em licitação), na casa, no poço, na caixa d'água e no solar.
+   - **Faixa de mercado** (o que construtoras fecharam em licitação), na casa, no poço, na caixa d'água, no solar, na terraplenagem e na pintura.
 6. "Ver de onde vem" abre `etapas` (barras) e `linhas`.
 7. Rodapé: `fontes` e `avisos`.
 
