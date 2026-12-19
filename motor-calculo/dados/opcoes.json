@@ -3364,6 +3364,397 @@
    "avisos": [
     "Em terreno pequeno, o frete e a diária mínima da máquina podem pesar mais que o próprio serviço. Peça o preço fechado com a máquina posta no lote."
    ]
+  },
+  {
+   "id": "pintura",
+   "titulo": "Pintura",
+   "absorve": [
+    "pintura",
+    "pintar",
+    "pintor",
+    "tinta",
+    "massa corrida",
+    "textura",
+    "grafiato",
+    "repintar",
+    "fachada"
+   ],
+   "base": {
+    "tipo": "vazia"
+   },
+   "administracaoLocal": false,
+   "mercado": "servico-pequeno",
+   "incerteza": {
+    "abaixo": 0.2,
+    "acima": 0.35,
+    "explica": "Ainda sem conferência própria em licitações de pintura (em coleta no PNCP). A Reforma > Pintura, medida em 4 prédios públicos, saiu 1,9 vez a conta de casa; aqui fica a conta de casa com margem provisória."
+   },
+   "variaveis": {
+    "pedireito": 2.6,
+    "teto": 1
+   },
+   "contas": {
+    "paredeInt": "max(4*sqrt(area)*pedireito-1.7, area*2.09)",
+    "tetoM2": "area*teto",
+    "fachada": "4*sqrt(area/pavimentos)*pedireito*pavimentos*0.85"
+   },
+   "entradas": [
+    {
+     "id": "area",
+     "texto": "Qual a área da casa ou do cômodo (a área do chão)?",
+     "unidade": "m²",
+     "obrigatoria": true,
+     "min": 4,
+     "max": 5000,
+     "ajuda": "A conta da parede sai daqui: um cômodo de 3 x 4 = 12 m² tem uns 34 m² de parede."
+    },
+    {
+     "id": "pavimentos",
+     "texto": "Quantos andares?",
+     "unidade": "andares",
+     "obrigatoria": false,
+     "padrao": 1,
+     "min": 1,
+     "max": 4
+    },
+    {
+     "id": "grade",
+     "texto": "Grade, portão ou janela de ferro para pintar (0 se não tiver)",
+     "unidade": "m²",
+     "obrigatoria": false,
+     "padrao": 0,
+     "min": 0,
+     "max": 2000,
+     "ajuda": "Conte os dois lados: um portão de 3 x 2 m tem 12 m² para pintar."
+    }
+   ],
+   "linhas": [
+    {
+     "cod": "100717",
+     "qtd": "grade",
+     "etapa": "pintura"
+    },
+    {
+     "cod": "100758",
+     "qtd": "grade",
+     "etapa": "pintura"
+    }
+   ],
+   "perguntas": [
+    {
+     "id": "onde",
+     "texto": "O que vai pintar?",
+     "padrao": "interna",
+     "opcoes": [
+      {
+       "id": "interna",
+       "texto": "Por dentro (paredes e teto)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "88485",
+           "qtd": "paredeInt",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "104642",
+           "qtd": "paredeInt",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "88484",
+           "qtd": "tetoM2",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "104640",
+           "qtd": "tetoM2",
+           "etapa": "pintura"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "externa",
+       "texto": "Por fora (fachada e muros da casa)",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "88415",
+           "qtd": "fachada",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "95626",
+           "qtd": "fachada",
+           "etapa": "pintura"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "ambas",
+       "texto": "Por dentro e por fora",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "88485",
+           "qtd": "paredeInt",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "104642",
+           "qtd": "paredeInt",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "88484",
+           "qtd": "tetoM2",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "104640",
+           "qtd": "tetoM2",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "88415",
+           "qtd": "fachada",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "95626",
+           "qtd": "fachada",
+           "etapa": "pintura"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "teto",
+     "texto": "Pinta o teto também?",
+     "padrao": "sim",
+     "so": {
+      "onde": [
+       "interna",
+       "ambas"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "sim",
+       "texto": "Sim",
+       "efeitos": []
+      },
+      {
+       "id": "nao",
+       "texto": "Não, só as paredes",
+       "efeitos": [
+        {
+         "tipo": "variavel",
+         "nome": "teto",
+         "valor": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tinta",
+     "texto": "Qual tinta por dentro?",
+     "padrao": "standard",
+     "so": {
+      "onde": [
+       "interna",
+       "ambas"
+      ]
+     },
+     "ajuda": "A econômica cobre menos e suja mais fácil; a premium lava sem manchar.",
+     "opcoes": [
+      {
+       "id": "economica",
+       "texto": "Econômica",
+       "efeitos": [
+        {
+         "tipo": "trocar",
+         "de": [
+          "104642"
+         ],
+         "para": "104641"
+        },
+        {
+         "tipo": "trocar",
+         "de": [
+          "104640"
+         ],
+         "para": "104639"
+        }
+       ]
+      },
+      {
+       "id": "standard",
+       "texto": "Standard (a do meio)",
+       "efeitos": []
+      },
+      {
+       "id": "premium",
+       "texto": "Premium (lavável)",
+       "efeitos": [
+        {
+         "tipo": "trocar",
+         "de": [
+          "104642"
+         ],
+         "para": "88489"
+        },
+        {
+         "tipo": "trocar",
+         "de": [
+          "104640"
+         ],
+         "para": "88488"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "preparo",
+     "texto": "Como estão as paredes por dentro?",
+     "padrao": "boas",
+     "so": {
+      "onde": [
+       "interna",
+       "ambas"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "boas",
+       "texto": "Lisas, só pintar por cima",
+       "efeitos": []
+      },
+      {
+       "id": "massa",
+       "texto": "Com furo e falha: uma demão de massa e lixa",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "88495",
+           "qtd": "paredeInt",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "88494",
+           "qtd": "tetoM2",
+           "etapa": "pintura"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "massa2",
+       "texto": "Reboco cru ou muito estragado: duas demãos de massa",
+       "efeitos": [
+        {
+         "tipo": "somar",
+         "linhas": [
+          {
+           "cod": "88497",
+           "qtd": "paredeInt",
+           "etapa": "pintura"
+          },
+          {
+           "cod": "88496",
+           "qtd": "tetoM2",
+           "etapa": "pintura"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fachadaAcab",
+     "texto": "Como fica por fora?",
+     "padrao": "latex",
+     "so": {
+      "onde": [
+       "externa",
+       "ambas"
+      ]
+     },
+     "opcoes": [
+      {
+       "id": "latex",
+       "texto": "Tinta acrílica lisa",
+       "efeitos": []
+      },
+      {
+       "id": "textura",
+       "texto": "Textura (grafiato)",
+       "efeitos": [
+        {
+         "tipo": "trocar",
+         "de": [
+          "95626"
+         ],
+         "para": "88423"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "descascando",
+     "texto": "A tinta velha está descascando ou com mofo?",
+     "padrao": "nao",
+     "opcoes": [
+      {
+       "id": "nao",
+       "texto": "Não",
+       "efeitos": []
+      },
+      {
+       "id": "sim",
+       "texto": "Sim",
+       "efeitos": [],
+       "incertezaExtra": {
+        "abaixo": 0,
+        "acima": 0.25
+       },
+       "aviso": "Tinta solta precisa ser raspada e o mofo lavado com água sanitária antes. A tabela oficial não tem raspagem: o preço pode subir até um quarto."
+      }
+     ]
+    }
+   ],
+   "alertas": [
+    {
+     "entrada": "pavimentos",
+     "maiorQue": 1,
+     "incerteza": {
+      "abaixo": 0,
+      "acima": 0.15
+     },
+     "texto": "Pintura de fora em sobrado precisa de andaime ou balancim: não está nesta conta. Trabalho em altura pede cinto e ponto de ancoragem."
+    }
+   ],
+   "avisos": []
   }
  ],
  "mercados": {

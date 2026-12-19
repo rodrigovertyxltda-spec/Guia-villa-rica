@@ -18,7 +18,7 @@ Todo número tem fonte e data. Nada vem de memória. Obra de Villa Rica não ent
 | `obras-reais-reforma.json` | 52 licitações de reforma (30 na conta: banheiro, cozinha, piso, pintura, completa), quase todas de prédio público; razão com resposta casa e com o fator coletivo | PNCP + IBGE | 12/2026 |
 | `obras-reais-ampliacao.json` | 18 licitações de ampliação (15 na conta: salas, sanitários, cobertas, gourmet, cozinha) com a mesma conferência | PNCP + IBGE | 12/2026 |
 | `obras-reais-pncp.json` | Coberturas e galpões públicos: kg de aço por m² | PNCP (linha da planilha e link) | 12/2026 |
-| `opcoes.json` | As 10 opções de obra: perguntas, efeitos e serviços | Composições SINAPI; regras medidas nas obras acima | 12/2026 |
+| `opcoes.json` | As 11 opções de obra: perguntas, efeitos e serviços | Composições SINAPI; regras medidas nas obras acima | 12/2026 |
 | `servicos-avulsos.json` | Serviço avulso (tomada, porta...) como kit de composições | SINAPI | 11/2026 |
 | `perfis-w.json` | Perfis W (dimensões e massa) | Catálogo público de fabricante nacional, NBR 15980 | 12/2026 |
 | `constantes.json` | Cargas, telhas, flechas e fundação para o pré-dimensionamento | Valores de partida do pré-dimensionamento; os marcados `conferir` vão para o engenheiro (`docs/RELATORIO-ENGENHEIRO.md`) | 12/2026 |

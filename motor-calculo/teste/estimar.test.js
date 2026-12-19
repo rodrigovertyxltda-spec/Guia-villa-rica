@@ -7,11 +7,11 @@ import { conferir } from '../ferramentas/conferir-casas.mjs';
 const ENTRADAS = {
   casa: { area: 60 }, ampliacao: { area: 15 }, reforma: { area: 8 }, telhado: { area: 70 },
   galpao: { largura: 12, comprimento: 24 }, muro: { comprimento: 25 }, piscina: { comprimento: 6, largura: 3 },
-  calcada: { area: 30 }, fossa: { pessoas: 5 }, terraplenagem: { area: 300, desnivel: 1 },
+  calcada: { area: 30 }, fossa: { pessoas: 5 }, terraplenagem: { area: 300, desnivel: 1 }, pintura: { area: 60 },
 };
 
-test('as 10 opções dão preço nos 27 estados, com mínimo <= provável <= máximo', () => {
-  assert.equal(e.listarOpcoes().length, 10);
+test('as 11 opções dão preço nos 27 estados, com mínimo <= provável <= máximo', () => {
+  assert.equal(e.listarOpcoes().length, 11);
   for (const { id } of e.listarOpcoes()) {
     for (const uf of e.ufs) {
       const r = e.estimar({ opcao: id, uf, entradas: ENTRADAS[id] });
@@ -341,4 +341,25 @@ test('terraplenagem: volumes iguais aos da ferramenta de nível; sobra e falta d
   assert.ok(!meio.avisos.some((a) => a.includes('arrimo')));
   const plano = x({ como: 'meio', limpeza: 'limpo' }, { area: 300, desnivel: 0 });
   assert.deepEqual([...new Set(plano.linhas.map((l) => l.cod))], ['100576']);
+});
+
+test('pintura: parede pela área do chão, teto opcional, tinta, massa, fachada, grade e sobrado', () => {
+  const x = (r, ent = { area: 60 }) => e.estimar({ opcao: 'pintura', uf: 'GO', entradas: ent, respostas: r });
+  const q = (r, cod) => r.linhas.filter((l) => l.cod === cod).reduce((a, l) => a + l.qtd, 0);
+  const dentro = x({ onde: 'interna' });
+  assert.ok(Math.abs(q(dentro, '104642') - 60 * 2.09) < 0.01); // casa: paredes dos dois lados ~ 2,09 x área
+  assert.ok(Math.abs(q(x({ onde: 'interna' }, { area: 12 }), '104642') - (4 * Math.sqrt(12) * 2.6 - 1.7)) < 0.01); // cômodo: perímetro x pé-direito
+  assert.equal(q(dentro, '104640'), 60);
+  assert.equal(q(x({ onde: 'interna', teto: 'nao' }), '104640') + q(x({ onde: 'interna', teto: 'nao' }), '88484'), 0);
+  const prem = x({ onde: 'interna', tinta: 'premium' }), eco = x({ onde: 'interna', tinta: 'economica' });
+  assert.ok(prem.referencia.provavel > dentro.referencia.provavel && dentro.referencia.provavel > eco.referencia.provavel);
+  assert.ok(q(x({ onde: 'interna', preparo: 'massa2' }), '88497') > 0);
+  const fora = x({ onde: 'externa' });
+  assert.ok(q(fora, '95626') > 0 && q(fora, '104642') === 0);
+  assert.ok(q(x({ onde: 'externa', fachadaAcab: 'textura' }), '88423') > 0);
+  const ambas = x({ onde: 'ambas' });
+  assert.ok(Math.abs(ambas.composicao.direto - dentro.composicao.direto - fora.composicao.direto) < 5);
+  assert.equal(q(x({ onde: 'interna' }, { area: 60, grade: 12 }), '100758'), 12);
+  assert.ok(x({ onde: 'externa' }, { area: 120, pavimentos: 2 }).avisos.some((a) => a.includes('andaime')));
+  assert.ok(x({ descascando: 'sim' }).avisos.some((a) => a.includes('raspada')));
 });

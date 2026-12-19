@@ -1,4 +1,4 @@
-// Estimativa de custo das 10 opções de obra e do serviço avulso.
+// Estimativa de custo das 11 opções de obra e do serviço avulso.
 // Não lê arquivos: recebe os dados prontos (funciona no navegador e no Node).
 // Valores em centavos (inteiros). Toda linha vem de uma composição oficial do SINAPI.
 //
