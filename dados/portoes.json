@@ -1,0 +1,133 @@
+{
+  "versao": 1,
+  "aviso": "Tipos genéricos, para conversar com o serralheiro. Sem marca e sem preço.",
+  "cuidadosGerais": [
+    "Meça o vão livre: a largura entre os pilares e a altura até a viga ou o muro de cima. O portão é feito sob medida para esse vão.",
+    "Para carro, deixe folga dos lados para abrir a porta do carro e passar a pé.",
+    "Vai pôr motor agora ou depois? Avise o serralheiro antes: o portão precisa ser feito para aguentar o motor.",
+    "Veja para onde o portão abre: para dentro do lote é o mais comum. Abrir para a calçada atrapalha quem passa.",
+    "Ferro precisa de pintura de proteção contra ferrugem e de retoque de tempos em tempos, principalmente perto do mar."
+  ],
+  "portoes": [
+    {
+      "id": "basculante",
+      "ordem": 1,
+      "nome": "Basculante",
+      "oQueE": "Uma folha só que sobe inteira e fica deitada no alto, por dentro da garagem.",
+      "ondeServe": "Garagem com frente estreita, onde não sobra muro do lado para um portão de correr.",
+      "cuidados": [
+        "Precisa de altura livre acima do vão e de espaço por dentro para a folha deitar.",
+        "Na hora de subir, a parte de baixo avança um pouco para fora: o carro e as pessoas ficam longe.",
+        "Usa contrapeso ou mola. Com motor, o motor fica no alto, por dentro."
+      ]
+    },
+    {
+      "id": "de-correr",
+      "ordem": 2,
+      "nome": "De correr",
+      "oQueE": "A folha anda de lado num trilho no chão, colada ao muro.",
+      "ondeServe": "Garagem com muro livre do lado, do tamanho do portão. Bom para terreno plano.",
+      "cuidados": [
+        "Do lado para onde ele corre, o muro precisa estar livre e reto, sem pilar nem degrau no caminho.",
+        "O trilho no chão tem que ficar limpo e no nível: pedra e terra travam a roda.",
+        "Com motor, o motor fica no chão, ao lado do portão, numa base firme."
+      ]
+    },
+    {
+      "id": "de-abrir",
+      "ordem": 3,
+      "nome": "De abrir (2 folhas)",
+      "oQueE": "Duas folhas que giram em dobradiças nos pilares, como uma porta grande.",
+      "ondeServe": "Vão largo com espaço livre por dentro para as folhas abrirem.",
+      "cuidados": [
+        "Por dentro, o espaço do giro das folhas tem que ficar livre: carro parado ali impede de abrir.",
+        "Terreno que sobe para dentro atrapalha: a folha bate no chão.",
+        "Pilar e dobradiça precisam ser fortes para o peso de cada folha não deixar ela cair com o tempo."
+      ]
+    },
+    {
+      "id": "pivotante",
+      "ordem": 4,
+      "nome": "Pivotante",
+      "oQueE": "Uma folha grande que gira num eixo fora do meio, preso no chão e em cima.",
+      "ondeServe": "Entrada de pedestre ou de carro em fachada moderna, quando se quer uma peça só e lisa.",
+      "cuidados": [
+        "Precisa de espaço livre dos dois lados do eixo: uma parte gira para dentro e a outra para fora.",
+        "A folha é pesada: o eixo e a base no chão precisam ser bem firmes.",
+        "Vento forte empurra a folha aberta: tenha um jeito de travar."
+      ]
+    },
+    {
+      "id": "social",
+      "ordem": 5,
+      "nome": "Social (pedestre)",
+      "oQueE": "Portão do tamanho de uma porta, só para gente passar.",
+      "ondeServe": "Ao lado do portão do carro, para entrar a pé sem abrir o portão grande.",
+      "cuidados": [
+        "A largura costuma ser a de uma porta comum. Se vai passar carrinho de bebê ou cadeira de rodas, peça mais largo.",
+        "Combine a fechadura, a mola que fecha sozinha e o lugar do interfone.",
+        "Fica bonito no mesmo desenho do portão grande."
+      ]
+    },
+    {
+      "id": "gradil",
+      "ordem": 6,
+      "nome": "Gradil (grade)",
+      "oQueE": "Barras de metal com vão entre elas: dá para ver a casa através do portão.",
+      "ondeServe": "Quem quer ventilação, luz e ver a rua de dentro. Comum em muro baixo com grade em cima.",
+      "cuidados": [
+        "Não esconde nada: quem passa vê o quintal e a garagem.",
+        "Com criança pequena ou cachorro, peça barras mais juntas.",
+        "Pode ser de abrir, de correr ou basculante: a grade é o desenho, não o jeito de abrir."
+      ]
+    },
+    {
+      "id": "lambril",
+      "ordem": 7,
+      "nome": "Chapa lambril",
+      "oQueE": "Chapa de metal dobrada em faixas, fechada do começo ao fim.",
+      "ondeServe": "Quem quer privacidade: de fora não se vê a garagem.",
+      "cuidados": [
+        "Por ser fechado, o vento empurra como uma vela: o portão e o motor precisam aguentar.",
+        "Chapa fina amassa fácil. Pergunte a espessura ao serralheiro.",
+        "Escurece a garagem: se ela não tem janela, pense numa faixa vazada em cima."
+      ]
+    },
+    {
+      "id": "chapa-recortada",
+      "ordem": 8,
+      "nome": "Chapa com recorte",
+      "oQueE": "Chapa lisa com um desenho cortado nela: deixa passar um pouco de luz e de vento.",
+      "ondeServe": "Fachada que quer um portão diferente, meio fechado e meio vazado.",
+      "cuidados": [
+        "O desenho é feito sob medida: combine o desenho no papel antes do corte.",
+        "Recorte grande perto da fechadura deixa passar a mão: peça recorte pequeno nessa parte.",
+        "A beira cortada precisa de pintura caprichada para não enferrujar."
+      ]
+    },
+    {
+      "id": "madeira",
+      "ordem": 9,
+      "nome": "Madeira",
+      "oQueE": "Tábuas de madeira, quase sempre com uma estrutura de metal por dentro.",
+      "ondeServe": "Casa de estilo rústico, de campo ou contemporâneo com madeira na fachada.",
+      "cuidados": [
+        "Sol e chuva castigam a madeira: precisa de verniz, óleo ou tinta de tempos em tempos.",
+        "Estrutura de metal por dentro ajuda a folha a não empenar.",
+        "Peça madeira própria para área de fora, seca e tratada."
+      ]
+    },
+    {
+      "id": "vidro-aluminio",
+      "ordem": 10,
+      "nome": "Vidro com alumínio",
+      "oQueE": "Quadro de alumínio com vidro: claro, leve de ver e sem ferrugem.",
+      "ondeServe": "Entrada de pedestre ou fechamento de varanda e garagem coberta.",
+      "cuidados": [
+        "Em portão, use vidro de segurança: temperado ou laminado.",
+        "Não esconde nada, a não ser que o vidro seja fosco.",
+        "Na garagem, cuidado com batida de carro: um batente no chão ajuda."
+      ]
+    }
+  ]
+}

@@ -579,6 +579,13 @@ const DESENHOS = Object.freeze({
     xs: '<rect x="9.4" y="16.8" width="12" height="4.6" rx="1.4"/>',
     s: '<path d="M9.4 19.1H6.6v-3.4"/>',
   }),
+  portaoNaFoto: s('fotos', 'funcao', { // Portão na foto: a foto com o portão em perspectiva e dois cantos marcados
+    fs: '<rect x="2.6" y="2.6" width="18.8" height="13.8" rx="1.6"/>',
+    d: '<path d="M6.2 6.6l11.2-1.8v9.6H6.2z"/>',
+    sl: '<path d="M9.9 6v8.4M13.6 5.4v9M6.2 10.4l11.2-.8"/>',
+    xs: '<rect x="5.4" y="17.8" width="13.2" height="3.6" rx="1.2"/>',
+    k: '<circle cx="6.2" cy="6.6" r="1.4"/><circle cx="17.4" cy="4.8" r="1.4"/>',
+  }),
   fotoComMedida: s('fotos', 'funcao', { // Medir pela foto: a foto com os dois pontos marcados e a régua embaixo
     fs: '<rect x="2.6" y="2.6" width="18.8" height="13.8" rx="1.6"/>',
     d: '<rect x="4.8" y="4.8" width="14.4" height="9.4" rx=".4"/>',
@@ -644,6 +651,17 @@ const DESENHOS = Object.freeze({
     fs: '<path d="M3 21.4l1.8-9.2 7.4 7.4z"/>',
     s: '<path d="M8.5 15.9l2.6-2.6"/>',
     xs: '<path d="M10.8 11.2L19.4 2.6a1.7 1.7 0 0 1 2.4 2.4L13.2 13.6a1.7 1.7 0 0 1-2.4-2.4z"/>',
+  }),
+  frenteDeCasa: s('projetos', 'funcao', { // Fachadas de casa: a frente com a mureta reta e a garagem do lado
+    xs: '<rect x="2" y="4.6" width="12.8" height="2.4" rx=".6"/>',
+    fs: '<rect x="2.8" y="7" width="11.2" height="14.2" rx=".4"/><rect x="14" y="10.8" width="7.2" height="10.4" rx=".4"/>',
+    d: '<rect x="6.4" y="14.2" width="3.6" height="7"/>',
+    si: '<path d="M15.8 13.6h3.6M15.8 16h3.6M15.8 18.4h3.6"/>',
+  }),
+  portao: s('projetos', 'funcao', { // Modelos de portão: o portão de grade entre os dois pilares
+    fs: '<rect x="2.4" y="5" width="3.4" height="16.2" rx=".4"/><rect x="18.2" y="5" width="3.4" height="16.2" rx=".4"/>',
+    s: '<path d="M5.8 8.6h12.4v12.6H5.8z"/>',
+    sl: '<path d="M8.9 8.6v12.6M12 8.6v12.6M15.1 8.6v12.6M5.8 14.6h12.4"/>',
   }),
   arquitetura: s('projetos', 'funcao', { // Estilos de casa: a fachada com o frontão e as colunas
     xs: '<path d="M2.6 9L12 3.2 21.4 9z"/>',

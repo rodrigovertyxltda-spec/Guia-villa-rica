@@ -1,0 +1,273 @@
+/* Modelos de portão (js/telas/portoes.js) e Portão na foto (js/telas/portao-na-foto.js). Celular primeiro (360 px):
+   nada aqui tem largura fixa maior que a tela. Cores só pelas variáveis de css/base.css (temas claro e escuro); a cor
+   das amostras entra pelo estilo do elemento, no JS. A paleta reaproveita as classes de css/cor-parede.css. */
+
+/* ───────── catálogo ───────── */
+.port { min-width: 0; }
+.port-experimentar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-height: 44px;
+  padding: var(--e4);
+  border: 2px solid var(--sel-borda);
+  border-radius: var(--raio-m);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+  text-decoration: none;
+}
+.port-experimentar-titulo { font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
+.port-experimentar-sub { font-size: var(--letra-p); line-height: 1.35; color: var(--texto-2); }
+.port-lista { display: flex; flex-direction: column; gap: var(--e4); }
+.port-cartao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  box-shadow: var(--sombra-cartao);
+  scroll-margin-top: 80px;
+}
+.port-figura {
+  padding: var(--e2) var(--e2) 0;
+  background: var(--painel-2);
+  border-bottom: 1px solid var(--linha);
+}
+.port-desenho { display: block; width: 100%; height: auto; }
+.port-texto { display: flex; flex-direction: column; gap: var(--e2); padding: var(--e3) var(--e4) var(--e4); min-width: 0; }
+.port-cabeca { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e1) var(--e3); }
+.port-nome { margin: 0; font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+.port-abre {
+  padding: 2px var(--e2);
+  border-radius: 999px;
+  background: var(--painel-2);
+  color: var(--texto-2);
+  font-size: var(--letra-pp);
+  font-weight: 600;
+}
+.port-oquee, .port-onde { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.port-cuidados {
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-p);
+  background: var(--campo-fundo);
+}
+.port-cuidados > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 44px;
+  padding: 0 var(--e3);
+  font-weight: 700;
+  cursor: pointer;
+}
+.port-cuidados > ul, .port-gerais {
+  margin: 0;
+  padding: 0 var(--e3) var(--e3) calc(var(--e3) + 1.1em);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  line-height: 1.4;
+}
+.port-gerais { padding: 0 0 0 1.2em; }
+
+/* ───────── portão na foto: começo ───────── */
+.pnf { min-width: 0; }
+.pnf .nota { min-width: 0; }
+.pnf-como {
+  display: flex;
+  gap: var(--e3);
+  align-items: flex-start;
+  padding: var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.pnf-como > .icone { flex: none; width: 40px; height: 40px; }
+.pnf-passos { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--e2); }
+.pnf-origens { display: flex; flex-direction: column; gap: var(--e2); }
+.pnf-privado { margin: 0; }
+.pnf-atalhos { display: flex; flex-wrap: wrap; gap: var(--e2); }
+
+/* ───────── a dica ───────── */
+.pnf-dica {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.pnf-dica[data-estado='erro'] { color: var(--perigo); }
+
+/* ───────── a foto e os cantos ───────── */
+.pnf-palco {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--raio-m);
+  border: 1px solid var(--linha);
+  background: var(--painel-2);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pnf-palco[data-zoom='sim'] { touch-action: none; }
+.pnf-camada { position: relative; transform-origin: 0 0; }
+.pnf-tela { display: block; width: 100%; height: auto; }
+.pnf-linhas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.pnf-linhas[data-escondido='sim'] { display: none; }
+.pnf-linhas polygon {
+  fill: none;
+  stroke: var(--acao);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+.pnf-linhas[data-estado='erro'] polygon { stroke: var(--perigo); stroke-width: 3; stroke-dasharray: none; }
+.pnf-cantos { position: absolute; inset: 0; pointer-events: none; }
+.pnf-canto {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  display: grid;
+  place-items: center;
+}
+.pnf-canto[hidden] { display: none; }
+.pnf-canto[data-arrastando='sim'] { cursor: grabbing; }
+.pnf-canto-anel {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--acao);
+  background: var(--painel);
+  color: var(--texto);
+  box-shadow: 0 0 0 2px var(--painel), var(--sombra);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.pnf-canto:focus-visible { outline: none; }
+.pnf-canto:focus-visible .pnf-canto-anel,
+.pnf-canto[data-arrastando='sim'] .pnf-canto-anel {
+  background: var(--acao);
+  color: var(--sobre-acao);
+  box-shadow: 0 0 0 3px var(--foco), var(--sombra);
+}
+.pnf-lupa {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 3px solid var(--painel);
+  box-shadow: 0 0 0 2px var(--acao), var(--sombra);
+  pointer-events: none;
+}
+.pnf-lupa[hidden] { display: none; }
+.pnf-inteira {
+  position: absolute;
+  right: var(--e2);
+  bottom: var(--e2);
+  min-height: 44px;
+  padding: 0 var(--e3);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  font-weight: 700;
+}
+.pnf-inteira[hidden] { display: none; }
+.pnf-palco[data-antes='sim']::after {
+  content: 'Antes';
+  position: absolute;
+  left: var(--e2);
+  bottom: var(--e2);
+  padding: var(--e1) var(--e3);
+  border-radius: 999px;
+  background: var(--painel);
+  color: var(--texto);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* ───────── linhas de botões ───────── */
+.pnf-linha { display: flex; flex-wrap: wrap; gap: var(--e2); min-width: 0; }
+.pnf-linha > .botao { flex: 1 1 140px; min-height: 48px; min-width: 0; }
+.pnf-antes { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pnf-antes[aria-pressed='true'],
+.pnf-linha > .botao[aria-pressed='true'] {
+  border-color: var(--sel-borda);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+}
+.pnf-recomecar { align-self: flex-start; min-height: 44px; }
+
+.pnf-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+  padding: var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.pnf-titulo { margin: 0; font-size: 1.1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.pnf-agora { font-weight: 600; font-size: var(--letra-p); }
+.pnf-texto { margin: 0; line-height: 1.4; }
+
+/* ───────── os modelos ───────── */
+.pnf-modelos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--e2);
+}
+.pnf-modelo {
+  width: 100%;
+  min-height: 92px;
+  padding: var(--e2) var(--e1) var(--e1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e1);
+  border: 2px solid var(--linha);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+  color: var(--texto);
+  font-family: var(--fonte-rotulo);
+  cursor: pointer;
+}
+.pnf-modelo[aria-pressed='true'] {
+  border-color: var(--sel-borda);
+  background: var(--sel-fundo);
+  box-shadow: inset 0 0 0 2px var(--sel-borda);
+}
+.pnf-modelo-desenho { display: block; width: 100%; max-width: 92px; height: auto; aspect-ratio: 308 / 218; }
+.pnf-modelo-nome {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

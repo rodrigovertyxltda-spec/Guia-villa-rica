@@ -994,6 +994,146 @@
    ]
   }
  ],
+ "fachadas": [
+  {
+   "id": "terrea-simples",
+   "ordem": 1,
+   "nome": "Térrea simples",
+   "oQueE": "Jeito de casa muito comum no Brasil: um andar só, telhado de barro em duas águas com beiral e janelas de correr dos dois lados da porta.",
+   "materiais": [
+    "Bloco cerâmico ou de concreto, com reboco e pintura",
+    "Telha de barro ou de concreto",
+    "Janela e porta de alumínio ou de ferro",
+    "Calçada de cimento na frente"
+   ],
+   "desenho": {
+    "mostra": "a casa térrea com o telhado de duas águas, a porta no meio e duas janelas"
+   }
+  },
+  {
+   "id": "platibanda",
+   "ordem": 2,
+   "nome": "Térrea com platibanda",
+   "oQueE": "A frente sobe numa mureta reta, a platibanda, que esconde o telhado. A casa fica com cara de caixa, mais moderna.",
+   "materiais": [
+    "Reboco liso com pintura ou textura",
+    "Telha de fibrocimento ou de metal escondida atrás da mureta",
+    "Calha e rufo, as peças de chapa que levam a água da chuva",
+    "Faixa de pedra ou revestimento na frente"
+   ],
+   "dica": "Atrás da mureta a água da chuva precisa de caminho: calha e rufo bem feitos evitam infiltração.",
+   "desenho": {
+    "mostra": "a frente reta com a mureta, a faixa de pedra e a garagem com portão"
+   }
+  },
+  {
+   "id": "duas-aguas",
+   "ordem": 3,
+   "nome": "Telhado de 2 águas aparente",
+   "oQueE": "O telhado tem duas descidas e o triângulo do alto, o oitão, fica virado para a rua.",
+   "materiais": [
+    "Telha de barro",
+    "Beiral com a madeira do telhado à mostra",
+    "Oitão pintado ou com ripas",
+    "Janela com folhas de veneziana"
+   ],
+   "desenho": {
+    "mostra": "a casa com o triângulo do telhado na frente, o beiral e as janelas com venezianas"
+   }
+  },
+  {
+   "id": "quatro-aguas",
+   "ordem": 4,
+   "nome": "Telhado de 4 águas",
+   "oQueE": "O telhado desce para os quatro lados, com beiral em volta. Protege todas as paredes do sol e da chuva.",
+   "materiais": [
+    "Telha de barro ou de concreto",
+    "Forro de beiral em madeira ou PVC",
+    "Reboco pintado",
+    "Pedra ou cerâmica no pé da parede"
+   ],
+   "desenho": {
+    "mostra": "a casa com o telhado de quatro águas, o forro do beiral e a pedra embaixo"
+   }
+  },
+  {
+   "id": "sobrado",
+   "ordem": 5,
+   "nome": "Sobrado",
+   "oQueE": "Dois andares no mesmo terreno: embaixo a sala, a cozinha e a garagem; em cima os quartos, muitas vezes com sacada.",
+   "materiais": [
+    "Laje entre os andares",
+    "Guarda-corpo de vidro ou de ferro na sacada",
+    "Reboco com pintura ou textura",
+    "Portão de garagem de chapa ou de grade"
+   ],
+   "dica": "Subir um andar numa casa pronta mexe na estrutura: precisa de engenheiro antes de começar.",
+   "desenho": {
+    "mostra": "o sobrado com a sacada de vidro em cima e a garagem com portão embaixo"
+   }
+  },
+  {
+   "id": "contemporanea",
+   "ordem": 6,
+   "nome": "Contemporânea com volumes",
+   "oQueE": "Caixas de alturas diferentes encaixadas, com uma parte em madeira ou ripado e janelas grandes de vidro.",
+   "materiais": [
+    "Reboco liso branco ou cinza",
+    "Ripado de madeira ou de alumínio",
+    "Vidro grande com esquadria preta",
+    "Telhado escondido ou laje"
+   ],
+   "desenho": {
+    "mostra": "os dois volumes, o painel ripado de madeira e o vidro grande"
+   }
+  },
+  {
+   "id": "colonial-rustica",
+   "ordem": 7,
+   "nome": "Colonial ou rústica",
+   "oQueE": "Telhado de barro bem aparente, paredes claras e janelas com folhas de madeira pintadas de cor.",
+   "materiais": [
+    "Telha de barro de capa e canal",
+    "Janela e porta de madeira com folhas",
+    "Moldura em volta das janelas",
+    "Pedra ou tijolo à vista no pé da parede"
+   ],
+   "desenho": {
+    "mostra": "o telhado de barro com a beira, as janelas com folhas azuis, a porta em arco e o barrado de pedra"
+   }
+  },
+  {
+   "id": "com-varanda",
+   "ordem": 8,
+   "nome": "Com varanda na frente",
+   "oQueE": "Uma varanda coberta na frente da casa, com pilares, que dá sombra para a sala e lugar para sentar.",
+   "materiais": [
+    "Pilares de madeira, de alvenaria ou de metal",
+    "Piso antiderrapante na varanda",
+    "Telhado da varanda junto com o da casa",
+    "Mureta baixa ou guarda-corpo"
+   ],
+   "desenho": {
+    "mostra": "a varanda com quatro pilares de madeira, a mureta baixa e o telhado de barro"
+   }
+  },
+  {
+   "id": "frente-estreita",
+   "ordem": 9,
+   "nome": "Frente estreita (5 a 8 m)",
+   "oQueE": "Lote estreito: a casa ocupa a frente toda, com a garagem embaixo e os quartos em cima. A entrada a pé fica ao lado do portão.",
+   "materiais": [
+    "Portão de correr ou basculante, que cabem no vão estreito",
+    "Portão social ao lado",
+    "Janela larga em cima, com ripas para sombra",
+    "Pedra ou revestimento na faixa do meio"
+   ],
+   "dica": "Na esquina, a lateral também é frente: vale repetir nela o acabamento da fachada.",
+   "desenho": {
+    "mostra": "o sobrado estreito entre as casas vizinhas, com o portão da garagem e o portão social"
+   }
+  }
+ ],
  "glossario": [
   {
    "termo": "alpendre",

@@ -41,7 +41,7 @@ export const AREAS = Object.freeze([
   'inicio', 'entrar', 'obra', 'compras', 'mensagens', 'fotos', 'equipe', 'revisoes', 'pessoas',
   'fechamento', 'fiscal', 'documentos', 'vida', 'tijolos', 'casa', 'projetos', 'guias', 'consulta', 'cofre', 'mais', 'kit',
   'fontes', 'estilos', 'detalhar', 'assistente', 'boas-vindas', 'perfil', 'financiamento', 'termos', 'privacidade',
-  'rede', 'consulta-online', 'profissional', 'loja', 'nivel', 'cor-parede',
+  'rede', 'consulta-online', 'profissional', 'loja', 'nivel', 'cor-parede', 'portoes', 'portao-na-foto',
   // Prumo e crédito: as rotas existem sempre; as entradas (grupos e barra) só aparecem ligadas (js/telas/grupo.js).
   'prumo', 'credito',
   // O espaço da Comunidade: todas as rotas com parte 'comunidade'. Com a chave da instalação desligada o arquivo nem é

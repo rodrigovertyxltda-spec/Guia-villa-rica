@@ -1,7 +1,9 @@
 // Galeria de estilos de casa (dados/estilos.json): inspiração explicada, sem efeito no orçamento.
 // Rotas: 'estilos' (a galeria com o desenho e o nome de cada estilo e o filtro por região), 'estilos-<regiao>' (a
-// galeria já numa região) e 'estilo-<id>' (a ficha: essência, elementos, clima do Brasil, o que cabe em cada padrão,
-// a reforma, as palavras do glossário e as fontes da biblioteca).
+// galeria já numa região), 'estilo-<id>' (a ficha: essência, elementos, clima do Brasil, o que cabe em cada padrão,
+// a reforma, as palavras do glossário e as fontes da biblioteca) e 'fachadas' (pedido do dono, 19/12/2026: as frentes
+// de casa comum do Brasil, com desenho, o que caracteriza e os materiais; e os atalhos para os modelos de portão, o
+// "Portão na foto" e a "Cor da parede pela foto" na fachada). Os desenhos das fachadas são img/fachadas/<id>.svg.
 // A tela só explica: não escolhe estilo, não compara um com o outro e não dá preço. O banco é "exemplo, a revisar por
 // arquiteto" (selo no topo); o que ainda vem de memória sai marcado "a revisar". Os avisos de estrutura do padrão (do
 // banco revisado: telhado muito inclinado, varanda grande, laje em balanço, perto do mar…) saem na ficha, com o padrão
@@ -11,8 +13,9 @@
 // texto, nunca como HTML.
 
 import {
-  AVISO_ESTRUTURA, ELEMENTOS, LINHA_FIXA, aRevisar, avisosDoEstilo, citaEstrutura, contarPorRegiao, desenhoDoEstilo,
-  estiloDe, estilosDaRegiao, falaDeEstrutura, lerEstilos, regiaoDe, rotaDaRegiao, rotaDoEstilo, termosDoEstilo,
+  AVISO_ESTRUTURA, ELEMENTOS, LINHA_FIXA, ROTA_DAS_FACHADAS, aRevisar, avisosDoEstilo, citaEstrutura, contarPorRegiao,
+  desenhoDaFachada, desenhoDoEstilo, estiloDe, estilosDaRegiao, fachadaFalaDeEstrutura, falaDeEstrutura, lerEstilos,
+  regiaoDe, rotaDaRegiao, rotaDoEstilo, termosDoEstilo,
 } from '../nucleo/estilos.js';
 import { COMO_CONFERIDA, TIPOS, fonteDe, lerFontes, rotaDasFontes } from '../nucleo/fontes.js';
 import { PADROES } from '../nucleo/modelo.js';
@@ -143,6 +146,7 @@ async function renderGaleria(ctx, pedida = '') {
   ctx.mostrar(html`<div class="pilha" data-estilos>
     ${explica('Estilos de casa do Brasil e do mundo, com desenho e explicação em palavras simples.')}
     <div data-linha-fixa>${nota({ tipo: 'info', texto: LINHA_FIXA })}</div>
+    ${secao('Fachadas e portões', html`<div data-atalhos-da-frente>${lista(atalhosDaFrente(banco.fachadas.length))}</div>`)}
     ${pedida && !regiao ? html`<div data-regiao-desconhecida>${nota({ tipo: 'info', texto: 'Não achamos essa região. Aqui estão todos os estilos.' })}</div>` : ''}
     <div class="pilha-p">
       <div data-filtro-regiao>${abas({ itens, ativa: regiao || TODOS, acao: 'filtrar-regiao' })}</div>
@@ -165,6 +169,67 @@ async function renderGaleria(ctx, pedida = '') {
       linha.textContent = linhaDaContagem(banco, escolhida);
     },
   });
+}
+
+// ───────────────────────── fachadas de casa comum ─────────────────────────
+
+/** Os atalhos da frente da casa: as fachadas, os portões, o portão na foto e a cor da fachada. */
+function atalhosDaFrente(quantasFachadas, { comFachadas = true } = {}) {
+  return [
+    comFachadas && quantasFachadas ? { titulo: 'Fachadas de casa comum', sub: `${plural(quantasFachadas, 'modelo', 'modelos')} com desenho e materiais`, icone: 'frenteDeCasa', href: `#${ROTA_DAS_FACHADAS}`, dados: { atalho: 'fachadas' } } : null,
+    { titulo: 'Modelos de portão', sub: 'Tipos, onde serve e cuidados', icone: 'portao', href: '#portoes', dados: { atalho: 'portoes' } },
+    { titulo: 'Portão na foto', sub: 'Marque o vão na foto da sua casa e veja o portão', icone: 'portaoNaFoto', href: '#portao-na-foto', dados: { atalho: 'portao-na-foto' } },
+    { titulo: 'Cor da fachada pela foto', sub: 'Abra a foto da frente da casa e toque na fachada', icone: 'roloNaFoto', href: '#cor-parede', dados: { atalho: 'cor-parede' } },
+  ].filter(Boolean);
+}
+
+/** O desenho da fachada: figura com rótulo (o que o desenho mostra). O endereço vem do id já conferido. */
+function desenhoDeFachada(f) {
+  const arquivo = desenhoDaFachada(f.id);
+  if (!arquivo) return '';
+  return html`<svg class="fach-desenho" viewBox="0 0 320 190" width="100%" role="img" aria-label="${`Desenho: ${f.desenho.mostra}`}" data-desenho-da-fachada="${f.id}"><use href="${arquivo}#fachada"></use></svg>`;
+}
+
+function cartaoDaFachada(f) {
+  return html`<article class="fach-cartao" id="${`fachada-${f.id}`}" data-fachada="${f.id}" aria-labelledby="${`fach-nome-${f.id}`}">
+    <div class="fach-figura">${desenhoDeFachada(f)}</div>
+    <div class="fach-texto">
+      <h2 class="fach-nome" id="${`fach-nome-${f.id}`}">${f.nome}</h2>
+      <p class="fach-oquee">${f.oQueE}</p>
+      <h3 class="fach-subtitulo">Materiais comuns</h3>
+      <ul class="fach-materiais" data-materiais>${f.materiais.map((m) => html`<li>${m}</li>`)}</ul>
+      ${f.dica ? html`<p class="fach-dica mudo" data-dica>${f.dica}</p>` : ''}
+      ${fachadaFalaDeEstrutura(f) ? html`<div data-aviso-estrutura>${nota({ tipo: 'alerta', texto: AVISO_ESTRUTURA })}</div>` : ''}
+    </div>
+  </article>`;
+}
+
+const COMO_FUNCIONA_DAS_FACHADAS = [
+  'Cada fachada tem um desenho do próprio app, feito para mostrar o jeito da frente, não o projeto da sua casa.',
+  'Os materiais são os mais comuns em cada jeito de frente. Dá para trocar quase todos: converse com quem vai fazer.',
+  'Para ver na sua casa, use "Portão na foto" e "Cor da fachada pela foto": a foto fica só no seu aparelho.',
+];
+
+async function renderFachadas(ctx) {
+  let banco;
+  try {
+    banco = await lerArquivo();
+  } catch {
+    telaDeErro(ctx);
+    return;
+  }
+  ctx.mostrar(html`<div class="pilha fach" data-fachadas>
+    ${explica('Jeitos comuns de frente de casa no Brasil, com desenho e os materiais de cada um.')}
+    <div data-linha-fixa>${nota({ tipo: 'info', texto: LINHA_FIXA })}</div>
+    ${secao('Ver na sua casa', html`<div data-atalhos-da-frente>${lista(atalhosDaFrente(0, { comFachadas: false }))}</div>`)}
+    ${banco.fachadas.length
+    ? html`<div class="fach-lista" data-lista-de-fachadas>${banco.fachadas.map(cartaoDaFachada)}</div>`
+    : nota({ tipo: 'info', texto: 'As fachadas não abriram. Confira a internet e tente de novo.' })}
+    ${comoFunciona(html`<ul class="como-funciona-lista">${COMO_FUNCIONA_DAS_FACHADAS.map((t) => html`<li>${t}</li>`)}</ul>`)}
+    <div class="acoes-lado">
+      ${botao({ rotulo: 'Ver os estilos de casa', href: '#estilos', tipo: 'secundario', icone: 'arquitetura' })}
+    </div>
+  </div>`);
 }
 
 // ───────────────────────── ficha ─────────────────────────
@@ -288,4 +353,5 @@ export const rotas = [
   { padrao: /^estilos$/, titulo: 'Estilos de casa', simulado: false, exemplo: SELO_DA_TELA, render: (ctx) => renderGaleria(ctx, '') },
   { padrao: /^estilos-([a-z]+)$/, titulo: 'Estilos de casa', simulado: false, exemplo: SELO_DA_TELA, render: (ctx, regiao) => renderGaleria(ctx, regiao) },
   { padrao: /^estilo-([a-z0-9]+(?:-[a-z0-9]+)*)$/, titulo: 'Estilo de casa', simulado: false, exemplo: SELO_DA_TELA, render: renderFicha },
+  { padrao: /^fachadas$/, titulo: 'Fachadas de casa', simulado: false, exemplo: SELO_DA_TELA, render: renderFachadas },
 ];

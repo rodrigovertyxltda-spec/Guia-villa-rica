@@ -128,6 +128,10 @@ export const GRUPOS = Object.freeze([
       // Cor da parede pela foto (pedido do dono, 19/12/2026): toca na parede da foto e vê com outra cor, com a luz e a
       // sombra da foto. Abre sem obra; a foto não sai do aparelho (js/telas/cor-parede.js; contas em js/nucleo/cor-parede.js).
       f({ id: 'cor-parede', nome: 'Cor da parede pela foto', sub: 'Toque na parede e veja com outra cor', icone: 'roloNaFoto', rota: 'cor-parede', palavras: ['cor da parede', 'pintar parede', 'pintar a parede', 'simular cor', 'simular pintura', 'que cor fica'] }),
+      // Portão na foto (pedido do dono, 19/12/2026): marca os 4 cantos do vão na foto da frente da casa e vê o modelo
+      // de portão ali, em perspectiva, na cor escolhida. Abre sem obra; a foto não sai do aparelho
+      // (js/telas/portao-na-foto.js; contas em js/nucleo/portao-na-foto.js).
+      f({ id: 'portao-na-foto', nome: 'Portão na foto', sub: 'Marque o vão e veja o portão na frente da casa', icone: 'portaoNaFoto', rota: 'portao-na-foto', palavras: ['portao na foto', 'simular portao', 'ver o portao na foto', 'experimentar portao'] }),
       f({ id: 'medicoes', nome: 'Medições para confirmar', sub: 'O que ficou pronto, para pagar certo', icone: 'esquadro', sufixo: 'medicoes', soBarra: 'Fotos da obra: "Medições para confirmar"', palavras: ['medicao', 'medicoes', 'confirmar medicao'] }),
       f({ id: 'embutidos', nome: 'Canos e fios', sub: 'Fotos antes de fechar a parede', icone: 'tomada', sufixo: 'embutidos', principal: true, palavras: ['canos e fios', 'embutidos', 'canos', 'fiacao', 'encanamento'] }),
     ]),
@@ -151,6 +155,10 @@ export const GRUPOS = Object.freeze([
       f({ id: 'cronograma', nome: 'Cronograma', sub: 'As datas de cada etapa', icone: 'gantt', sufixo: 'cronograma', principal: true, palavras: ['cronograma', 'prazo', 'prazos', 'datas da obra'] }),
       f({ id: 'guias', nome: 'Guias', sub: 'Como fazer cada serviço', icone: 'colher', sufixo: 'guias', palavras: ['guia', 'guias', 'como fazer'] }),
       f({ id: 'estilos', nome: 'Estilos de casa', sub: 'Inspiração para conversar com o arquiteto', icone: 'arquitetura', rota: 'estilos', palavras: ['estilos de casa', 'estilo de casa', 'estilos', 'fachada'] }),
+      // Fachadas de casa comum e modelos de portão (pedido do dono, 19/12/2026): desenhos do próprio app, sem marca e
+      // sem preço (js/telas/estilos.js, rota 'fachadas'; js/telas/portoes.js, dados/portoes.json).
+      f({ id: 'fachadas', nome: 'Fachadas de casa', sub: 'Frentes de casa comum, com desenho e materiais', icone: 'frenteDeCasa', rota: 'fachadas', palavras: ['fachada de casa comum', 'frente da casa', 'fachada com platibanda'] }),
+      f({ id: 'portoes', nome: 'Modelos de portão', sub: 'Tipos, onde serve e cuidados', icone: 'portao', rota: 'portoes', palavras: ['portao', 'portoes', 'modelo de portao', 'modelos de portao', 'tipos de portao'] }),
     ]),
   }),
   Object.freeze({

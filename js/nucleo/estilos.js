@@ -162,6 +162,26 @@ function problemasDoVerbete(g) {
   return p;
 }
 
+// Campos de uma fachada de casa comum (a seção "Fachadas" da galeria).
+const CAMPOS_DA_FACHADA = Object.freeze(['id', 'ordem', 'nome', 'oQueE', 'materiais', 'dica', 'desenho']);
+
+/** Os problemas de uma fachada de casa comum (lista vazia: está boa). */
+function problemasDaFachada(f) {
+  if (!ehObjeto(f)) return ['fachada que não é objeto'];
+  const p = [];
+  if (typeof f.id !== 'string' || !ID.test(f.id) || f.id.length > 60) p.push(`id "${String(f.id)}" fora do formato`);
+  if (!Number.isInteger(f.ordem) || f.ordem < 1) p.push('ordem fora do formato');
+  if (!ehTexto(f.nome, 60)) p.push('nome vazio ou grande demais');
+  if (!ehTexto(f.oQueE, 300)) p.push('"oQueE" vazio ou grande demais');
+  if (!Array.isArray(f.materiais) || f.materiais.length < 2 || f.materiais.length > 6 || !f.materiais.every((m) => ehTexto(m, 120))) p.push('materiais fora do formato');
+  if (f.dica !== undefined && !ehTexto(f.dica, 200)) p.push('dica vazia ou grande demais');
+  if (!ehObjeto(f.desenho) || !ehTexto(f.desenho.mostra, 300)) p.push('desenho sem "mostra"');
+  for (const chave of Object.keys(f)) if (!CAMPOS_DA_FACHADA.includes(chave)) p.push(`campo ${chave} desconhecido`);
+  const textos = [f.nome, f.oQueE, f.dica, f.desenho && f.desenho.mostra, ...(Array.isArray(f.materiais) ? f.materiais : [])];
+  for (const t of textos) if (typeof t === 'string' && HTML_OU_SITE.test(t)) p.push('sinal de HTML ou endereço de site');
+  return p;
+}
+
 /**
  * Confere dados/estilos.json inteiro.
  * @param {unknown} arquivo
@@ -197,6 +217,19 @@ export function validarEstilos(arquivo) {
         ordens.add(s.ordem);
       }
     });
+  }
+  if (arquivo.fachadas !== undefined) {
+    if (!Array.isArray(arquivo.fachadas)) erros.push('fachadas fora do formato');
+    else {
+      const idsDasFachadas = new Set();
+      arquivo.fachadas.forEach((f, i) => {
+        for (const problema of problemasDaFachada(f)) erros.push(`fachada ${i + 1}: ${problema}`);
+        if (ehObjeto(f) && typeof f.id === 'string') {
+          if (idsDasFachadas.has(f.id)) erros.push(`fachada "${f.id}" repetida`);
+          idsDasFachadas.add(f.id);
+        }
+      });
+    }
   }
   const termos = new Set();
   if (!Array.isArray(arquivo.glossario)) erros.push('sem glossário');
@@ -242,7 +275,9 @@ function congelarEstilo(s) {
  * estilos na ordem do campo `ordem`, regiões só as que têm estilo.
  * @param {unknown} arquivo dados/estilos.json já lido
  * @returns {{regioes: ReadonlyArray<{id: string, nome: string}>, estilos: ReadonlyArray<object>,
- *   glossario: ReadonlyArray<{termo: string, oQueE: string, tambem: ReadonlyArray<string>}>}}
+ *   glossario: ReadonlyArray<{termo: string, oQueE: string, tambem: ReadonlyArray<string>}>,
+ *   fachadas: ReadonlyArray<{id: string, nome: string, oQueE: string, materiais: ReadonlyArray<string>, dica: string,
+ *   desenho: {mostra: string}}>}} fachadas: as frentes de casa comum (seção "Fachadas"), na ordem
  */
 export function lerEstilos(arquivo) {
   const a = ehObjeto(arquivo) ? arquivo : {};
@@ -269,7 +304,24 @@ export function lerEstilos(arquivo) {
     glossario.push(Object.freeze({ termo: g.termo, oQueE: g.oQueE, tambem: Object.freeze([...(g.tambem || [])]) }));
   }
   glossario.sort((x, y) => x.termo.localeCompare(y.termo, 'pt-BR'));
+  const fachadas = [];
+  const idsDasFachadas = new Set();
+  for (const f of Array.isArray(a.fachadas) ? a.fachadas : []) {
+    if (problemasDaFachada(f).length || idsDasFachadas.has(f.id)) continue;
+    idsDasFachadas.add(f.id);
+    fachadas.push(Object.freeze({
+      id: f.id,
+      ordem: f.ordem,
+      nome: f.nome,
+      oQueE: f.oQueE,
+      materiais: Object.freeze([...f.materiais]),
+      dica: typeof f.dica === 'string' ? f.dica : '',
+      desenho: Object.freeze({ mostra: f.desenho.mostra }),
+    }));
+  }
+  fachadas.sort((x, y) => x.ordem - y.ordem);
   return Object.freeze({
+    fachadas: Object.freeze(fachadas),
     regioes: Object.freeze(todasAsRegioes.filter((r) => estilos.some((s) => s.regiao === r.id))),
     estilos: Object.freeze(estilos),
     glossario: Object.freeze(glossario),
@@ -326,6 +378,24 @@ export function buscarEstilos(texto, banco) {
 /** O endereço do desenho do estilo, relativo à raiz do app (o mesmo para todo id válido; null para id estranho). */
 export function desenhoDoEstilo(id) {
   return typeof id === 'string' && ID.test(id) ? `img/estilos/${id}.svg` : null;
+}
+
+/** O endereço do desenho da fachada de casa comum, relativo à raiz do app (null para id estranho). */
+export function desenhoDaFachada(id) {
+  return typeof id === 'string' && ID.test(id) ? `img/fachadas/${id}.svg` : null;
+}
+
+/** A rota da seção de fachadas de casa comum. */
+export const ROTA_DAS_FACHADAS = 'fachadas';
+
+// Na fachada, só laje e estrutura pedem o aviso ("bloco de concreto" é material de parede, não estrutura nova).
+const ESTRUTURA_DA_FACHADA = /\b(?:lajes?|estrutur\w*|balanco|mezanino)\b/;
+
+/** A fachada cita laje ou mexe na estrutura? (A tela mostra o aviso do engenheiro.) */
+export function fachadaFalaDeEstrutura(fachada) {
+  if (!ehObjeto(fachada)) return false;
+  const texto = textoDeBusca([fachada.oQueE, fachada.dica, ...(fachada.materiais || [])].filter(Boolean).join(' '));
+  return ESTRUTURA_DA_FACHADA.test(texto);
 }
 
 // O estilo pela palavra da frase da barra ("casa estilo japonês", "casa japonesa", "chalé"): a lista FECHADA dos ids
