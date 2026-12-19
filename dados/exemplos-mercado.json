@@ -1,0 +1,187 @@
+{
+  "comoTrocarPorReais": [
+    "Exemplos para testar as Lojas perto de você e os Profissionais perto de você (pedido do dono, 19/12/2026).",
+    "São 5 lojas e 5 profissionais INVENTADOS, todos com exemplo: true (o app mostra o selo 'exemplo').",
+    "Nenhum tem telefone, CNPJ, CPF ou e-mail: o botão de WhatsApp de um exemplo só mostra o aviso de exemplo.",
+    "Os bairros são de Anápolis - GO e as coordenadas são APROXIMADAS (o meio do bairro), só para a distância e o raio funcionarem.",
+    "Para trocar por reais: apague as lojas e os profissionais daqui (deixe as listas vazias: \"lojas\": [] e \"profissionais\": []).",
+    "As lojas e os profissionais de verdade entram pelo próprio app ('Sou loja' e 'Sou profissional' > 'Onde e quando atendo') e, com o servidor, pela lista do servidor (docs/loja-servidor.md).",
+    "ocupadosDaquiA: dias ocupados contados a partir de hoje (0 = hoje, 1 = amanhã...), para a agenda de exemplo nunca ficar velha.",
+    "bairrosConhecidos: o meio aproximado de alguns bairros, para a pessoa escolher o bairro sem ligar a localização do celular."
+  ],
+  "exemplo": true,
+  "bairrosConhecidos": [
+    { "cidade": "Anápolis", "uf": "GO", "bairro": "Centro", "lat": -16.3267, "lng": -48.9528 },
+    { "cidade": "Anápolis", "uf": "GO", "bairro": "Jundiaí", "lat": -16.3405, "lng": -48.9438 },
+    { "cidade": "Anápolis", "uf": "GO", "bairro": "Jaiara", "lat": -16.2905, "lng": -48.9660 },
+    { "cidade": "Anápolis", "uf": "GO", "bairro": "Vila Santa Maria de Nazareth", "lat": -16.3105, "lng": -48.9330 },
+    { "cidade": "Anápolis", "uf": "GO", "bairro": "Setor Sul", "lat": -16.3440, "lng": -48.9590 }
+  ],
+  "lojas": [
+    {
+      "id": "exdepositocentro",
+      "nome": "Depósito Exemplo Centro",
+      "exemplo": true,
+      "categorias": ["basico", "ferragens"],
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Centro", "lat": -16.3267, "lng": -48.9528,
+      "horario": [null, ["07:00", "18:00"], ["07:00", "18:00"], ["07:00", "18:00"], ["07:00", "18:00"], ["07:00", "18:00"], ["07:00", "12:00"]],
+      "entrega": { "raioKm": 10, "bairros": [], "cidadeToda": false },
+      "prazo": "hoje",
+      "retira": true,
+      "taxa": "a combinar",
+      "itens": [
+        { "id": "i1", "nome": "Cimento CP II, saco de 50 kg", "unidade": "saco", "categoria": "basico" },
+        { "id": "i2", "nome": "Areia média", "unidade": "m³", "categoria": "basico" },
+        { "id": "i3", "nome": "Brita 1", "unidade": "m³", "categoria": "basico" },
+        { "id": "i4", "nome": "Tijolo baiano 9 furos", "unidade": "milheiro", "categoria": "basico" },
+        { "id": "i5", "nome": "Cal hidratada, saco de 20 kg", "unidade": "saco", "categoria": "basico" },
+        { "id": "i6", "nome": "Prego 17x27", "unidade": "kg", "categoria": "ferragens" },
+        { "id": "i7", "nome": "Arame recozido", "unidade": "kg", "categoria": "ferragens" },
+        { "id": "i8", "nome": "Vergalhão 3/8, barra de 12 m", "unidade": "barra", "categoria": "basico" }
+      ]
+    },
+    {
+      "id": "exhidroeletrica",
+      "nome": "Hidráulica e Elétrica Exemplo",
+      "exemplo": true,
+      "categorias": ["hidraulica", "eletrica"],
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Jundiaí", "lat": -16.3405, "lng": -48.9438,
+      "horario": [["08:00", "12:00"], ["08:00", "18:00"], ["08:00", "18:00"], ["08:00", "18:00"], ["08:00", "18:00"], ["08:00", "18:00"], ["08:00", "17:00"]],
+      "entrega": { "raioKm": null, "bairros": [], "cidadeToda": true },
+      "prazo": "1 a 2 dias",
+      "retira": true,
+      "taxa": "grátis acima de um valor combinado",
+      "itens": [
+        { "id": "i1", "nome": "Tubo de PVC 25 mm, barra de 6 m", "unidade": "barra", "categoria": "hidraulica" },
+        { "id": "i2", "nome": "Joelho de PVC 25 mm", "unidade": "un", "categoria": "hidraulica" },
+        { "id": "i3", "nome": "Fita veda-rosca", "unidade": "rolo", "categoria": "hidraulica" },
+        { "id": "i4", "nome": "Registro de gaveta 3/4", "unidade": "un", "categoria": "hidraulica" },
+        { "id": "i5", "nome": "Fio 2,5 mm, rolo de 100 m", "unidade": "rolo", "categoria": "eletrica" },
+        { "id": "i6", "nome": "Disjuntor 20 A", "unidade": "un", "categoria": "eletrica" },
+        { "id": "i7", "nome": "Tomada 10 A com placa", "unidade": "un", "categoria": "eletrica" },
+        { "id": "i8", "nome": "Caixa de luz 4x2", "unidade": "un", "categoria": "eletrica" }
+      ]
+    },
+    {
+      "id": "excasadastintas",
+      "nome": "Casa das Tintas Exemplo",
+      "exemplo": true,
+      "categorias": ["tintas", "acabamento"],
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Setor Sul", "lat": -16.3440, "lng": -48.9590,
+      "horario": [null, ["08:00", "18:00"], ["08:00", "18:00"], ["08:00", "18:00"], ["08:00", "18:00"], ["08:00", "18:00"], ["08:00", "13:00"]],
+      "entrega": { "raioKm": null, "bairros": ["Setor Sul", "Centro", "Jundiaí"], "cidadeToda": false },
+      "prazo": "1 dia",
+      "retira": true,
+      "taxa": "a combinar",
+      "itens": [
+        { "id": "i1", "nome": "Tinta acrílica branca, lata de 18 L", "unidade": "lata", "categoria": "tintas" },
+        { "id": "i2", "nome": "Massa corrida, balde de 25 kg", "unidade": "balde", "categoria": "tintas" },
+        { "id": "i3", "nome": "Selador acrílico, lata de 18 L", "unidade": "lata", "categoria": "tintas" },
+        { "id": "i4", "nome": "Rolo de lã 23 cm", "unidade": "un", "categoria": "tintas" },
+        { "id": "i5", "nome": "Lixa de parede 120", "unidade": "folha", "categoria": "tintas" },
+        { "id": "i6", "nome": "Fita crepe", "unidade": "rolo", "categoria": "tintas" },
+        { "id": "i7", "nome": "Argamassa colante AC-II, saco de 20 kg", "unidade": "saco", "categoria": "acabamento" },
+        { "id": "i8", "nome": "Rejunte", "unidade": "kg", "categoria": "acabamento" }
+      ]
+    },
+    {
+      "id": "exferragensjaiara",
+      "nome": "Ferragens Exemplo Jaiara",
+      "exemplo": true,
+      "categorias": ["ferragens"],
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Jaiara", "lat": -16.2905, "lng": -48.9660,
+      "horario": [null, ["07:30", "17:30"], ["07:30", "17:30"], ["07:30", "17:30"], ["07:30", "17:30"], ["07:30", "17:30"], ["07:30", "12:00"]],
+      "entrega": null,
+      "prazo": "hoje",
+      "retira": true,
+      "taxa": "",
+      "itens": [
+        { "id": "i1", "nome": "Parafuso 6 mm com bucha", "unidade": "pacote", "categoria": "ferragens" },
+        { "id": "i2", "nome": "Bucha 8 mm", "unidade": "pacote", "categoria": "ferragens" },
+        { "id": "i3", "nome": "Dobradiça de porta", "unidade": "un", "categoria": "ferragens" },
+        { "id": "i4", "nome": "Cadeado 40 mm", "unidade": "un", "categoria": "ferragens" },
+        { "id": "i5", "nome": "Disco de corte para ferro", "unidade": "un", "categoria": "ferragens" },
+        { "id": "i6", "nome": "Eletrodo de solda 2,5 mm", "unidade": "kg", "categoria": "ferragens" },
+        { "id": "i7", "nome": "Metalon 20x20, barra de 6 m", "unidade": "barra", "categoria": "ferragens" }
+      ]
+    },
+    {
+      "id": "exmadeireiranazare",
+      "nome": "Madeireira Exemplo Nazareth",
+      "exemplo": true,
+      "categorias": ["madeira"],
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Vila Santa Maria de Nazareth", "lat": -16.3105, "lng": -48.9330,
+      "horario": [null, ["07:00", "17:00"], ["07:00", "17:00"], ["07:00", "17:00"], ["07:00", "17:00"], ["07:00", "17:00"], ["07:00", "11:00"]],
+      "entrega": { "raioKm": 25, "bairros": [], "cidadeToda": false },
+      "prazo": "2 a 3 dias",
+      "retira": true,
+      "taxa": "a combinar",
+      "itens": [
+        { "id": "i1", "nome": "Telha cerâmica", "unidade": "milheiro", "categoria": "madeira" },
+        { "id": "i2", "nome": "Telha de fibrocimento 2,44 m", "unidade": "un", "categoria": "madeira" },
+        { "id": "i3", "nome": "Cumeeira", "unidade": "un", "categoria": "madeira" },
+        { "id": "i4", "nome": "Caibro 5x6", "unidade": "peça", "categoria": "madeira" },
+        { "id": "i5", "nome": "Ripa", "unidade": "dúzia", "categoria": "madeira" },
+        { "id": "i6", "nome": "Tábua de pinus 30 cm", "unidade": "peça", "categoria": "madeira" },
+        { "id": "i7", "nome": "Prego de telhado", "unidade": "kg", "categoria": "ferragens" }
+      ]
+    }
+  ],
+  "profissionais": [
+    {
+      "id": "expedreirocentro",
+      "nome": "Pedreiro Exemplo Centro",
+      "exemplo": true,
+      "servicos": [{ "profissao": "pedreiro", "raioKm": 30 }],
+      "online": false,
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Centro", "lat": -16.3267, "lng": -48.9528,
+      "sobre": "Alvenaria, reboco, contrapiso e pequenas reformas.",
+      "semana": { "1": ["manha", "tarde"], "2": ["manha", "tarde"], "3": ["manha", "tarde"], "4": ["manha", "tarde"], "5": ["manha", "tarde"], "6": ["manha"] },
+      "ocupadosDaquiA": [0, 1, 2, 3, 4]
+    },
+    {
+      "id": "exeletricistajundiai",
+      "nome": "Eletricista Exemplo Jundiaí",
+      "exemplo": true,
+      "servicos": [{ "profissao": "eletricista", "raioKm": 25 }],
+      "online": false,
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Jundiaí", "lat": -16.3405, "lng": -48.9438,
+      "sobre": "Instalação de casa nova, quadro de luz, troca de fiação.",
+      "semana": { "1": ["manha", "tarde"], "2": ["manha", "tarde"], "3": ["tarde"], "4": ["manha", "tarde"], "5": ["manha", "tarde"] },
+      "ocupadosDaquiA": [1, 3]
+    },
+    {
+      "id": "exencanadorjaiara",
+      "nome": "Encanador Exemplo Jaiara",
+      "exemplo": true,
+      "servicos": [{ "profissao": "encanador", "raioKm": 30 }],
+      "online": false,
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Jaiara", "lat": -16.2905, "lng": -48.9660,
+      "sobre": "Água fria e quente, esgoto, caixa d'água e vazamento.",
+      "semana": { "2": ["manha", "tarde"], "4": ["manha", "tarde"], "6": ["manha", "tarde"] },
+      "ocupadosDaquiA": [0, 2, 7, 9]
+    },
+    {
+      "id": "expintorsetorsul",
+      "nome": "Pintor Exemplo Setor Sul",
+      "exemplo": true,
+      "servicos": [{ "profissao": "pintor", "raioKm": 15 }],
+      "online": false,
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Setor Sul", "lat": -16.3440, "lng": -48.9590,
+      "sobre": "Pintura interna e externa, massa corrida e textura.",
+      "semana": { "1": ["manha", "tarde"], "2": ["manha", "tarde"], "3": ["manha", "tarde"], "4": ["manha", "tarde"], "5": ["manha", "tarde"], "6": ["manha", "tarde"] },
+      "ocupadosDaquiA": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    },
+    {
+      "id": "exengenheiranazare",
+      "nome": "Engenheira Exemplo Nazareth",
+      "exemplo": true,
+      "servicos": [{ "profissao": "engenheiro-civil", "raioKm": 100 }],
+      "online": true,
+      "cidade": "Anápolis", "uf": "GO", "bairro": "Vila Santa Maria de Nazareth", "lat": -16.3105, "lng": -48.9330,
+      "sobre": "Projeto de casa, laudo e acompanhamento de obra. Também atende online.",
+      "semana": { "1": ["tarde"], "3": ["tarde"], "5": ["manha"] },
+      "ocupadosDaquiA": [2]
+    }
+  ]
+}

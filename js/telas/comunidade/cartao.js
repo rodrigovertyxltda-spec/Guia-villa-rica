@@ -20,6 +20,9 @@ import { podeAgir, fraseDoErro } from './casca.js';
 import { carregarOficios, carregarListas, listasLidas, oficiosLidos } from './listas.js';
 // O mesmo "Bloquear {apelido}?" da conversa (um diálogo só para bloquear, em todo o espaço).
 import { perguntarBloqueio } from './denunciar.js';
+// Interage leve: ícones finos, vídeo, toque duplo, compartilhar e a tela cheia.
+import { ic, ehVideo, duracaoCurta, ligarToqueDuplo, estrelaNaMidia, textoDeAdmiraram, compartilhar } from './leve.js';
+import { abrirVisor } from './visor.js';
 
 const { html } = ui;
 
@@ -203,11 +206,15 @@ function fotosValidas(p) {
   return (Array.isArray(p && p.fotos) ? p.fotos : []).filter((f) => f && typeof f.id === 'string' && f.id);
 }
 
-/** Uma foto do cartão, que abre inteira ao tocar. */
+/**
+ * Uma foto (ou a capa de um vídeo) do cartão. Um toque abre em tela cheia (o vídeo abre em Vídeos de obra); dois
+ * toques admiram (ligarCartoes). O leitor de tela tem o botão "Admirar" logo embaixo.
+ */
 function fotoDoCartao(p, f, i, total, { papel = '' } = {}) {
   const alt = textoAlternativo(p, f, i + 1, total);
-  return html`<figure class="esp-pub-foto" data-esp-foto-n="${i + 1}">
-    <button class="esp-pub-foto-botao" type="button" data-acao="pub-foto" data-pub="${p.id}" data-n="${i}" aria-label="${alt}">${fotoDoServidor(f.id, { tamanho: 'grande', alt })}</button>
+  const video = ehVideo(f);
+  return html`<figure class="esp-pub-foto${video ? ' esp-pub-video' : ''}" data-esp-foto-n="${i + 1}">
+    <button class="esp-pub-foto-botao" type="button" data-leve-midia data-pub="${p.id}" data-n="${i}" aria-label="${video ? `${t('leve.video')}: ${alt}` : alt}">${fotoDoServidor(f.id, { tamanho: 'grande', alt })}${video ? html`<span class="leve-play" aria-hidden="true">${ic('tocar', { cheio: true })}<span>${duracaoCurta(f.video.duracao)}</span></span>` : ''}</button>
     ${papel ? html`<figcaption class="esp-pub-papel">${papel}</figcaption>` : ''}
   </figure>`;
 }
@@ -286,7 +293,8 @@ export function cartaoDePublicacao(p, o = {}) {
   const { eu = null, aberta = false, porque = false, quemMandouBem = false } = o;
   const autor = p.autor && typeof p.autor === 'object' && typeof p.autor.id === 'string' ? p.autor : null;
   const minha = ehMinha(p, eu);
-  const linhaDoAutor = [oficiosDe(autor), cidadeDe(p.cidade), haQuanto(p.publicadaEm)].filter(Boolean).join(' · ');
+  // Uma linha só, leve: ofício, o tipo, a cidade e quando (o tipo deixou de ser um bloco à parte).
+  const linhaDoAutor = [oficiosDe(autor), nomeDoTipo(p.tipo), cidadeDe(p.cidade), haQuanto(p.publicadaEm)].filter(Boolean).join(' · ');
   const selo = textoDoSelo(autor);
   const texto = typeof p.texto === 'string' ? p.texto.trim() : '';
   const longo = !aberta && (texto.length > TEXTO_LONGO || (texto.match(/\n/g) || []).length > 2);
@@ -294,39 +302,47 @@ export function cartaoDePublicacao(p, o = {}) {
   const meme = p.tipo === 'meme' && !fotos ? memeDeMolde(p) : '';
   const nComentarios = Number.isInteger(p.comentarios) && p.comentarios > 0 ? p.comentarios : 0;
   const curti = Boolean(p.eu && p.eu.curti);
-  const salvei = Boolean(p.eu && p.eu.salvei);
   const situacao = minha && typeof p.situacao === 'string' ? p.situacao : 'publicada';
   const publicada = situacao === 'publicada';
   const marcados = aberta && Array.isArray(p.marcados) ? p.marcados.filter((m) => m && typeof m.apelido === 'string' && m.apelido) : [];
   const motivo = minha && situacao === 'recusada' && typeof p.motivo === 'string' && temTexto(`recusa.${p.motivo}`) ? t(`recusa.${p.motivo}`) : '';
   const nomeDoAutor = autor ? html`<span class="esp-pub-apelido">${autor.apelido || ''}</span>` : '';
   const titulo = o.titulo === 'h2' ? html`<h2 class="esp-pub-nome">${nomeDoAutor}</h2>` : html`<h3 class="esp-pub-nome">${nomeDoAutor}</h3>`;
-  const comentar = html`${iconeDoEspaco('doisBaloes')}<span>${t('pub.comentar')}</span>${nComentarios ? html`<span class="esp-acao-n" aria-hidden="true">${nComentarios}</span>` : ''}`;
-  const menu = ui.botaoIcone({ rotulo: t('pub.mais'), icone: 'pontos', acao: 'pub-menu', dados: { pub: p.id } });
-  return html`<article class="esp-pub${aberta ? ' esp-pub-aberta' : ''}" data-esp-cartao="publicacao" data-esp-pub="${p.id}" data-tipo="${p.tipo || ''}" data-situacao="${situacao}" aria-label="${rotuloDoCartao(p)}">
+  const nAdmiraram = Number.isInteger(p.curtidas) ? p.curtidas : 0;
+  const menu = html`<button class="leve-botao-icone esp-pub-menu" type="button" data-acao="pub-menu" data-pub="${p.id}" aria-label="${t('pub.mais')}" title="${t('pub.mais')}">${ic('mais')}</button>`;
+  return html`<article class="esp-pub leve-pub${aberta ? ' esp-pub-aberta' : ''}" data-esp-cartao="publicacao" data-esp-pub="${p.id}" data-tipo="${p.tipo || ''}" data-situacao="${situacao}" aria-label="${rotuloDoCartao(p)}">
     <header class="esp-pub-topo">
       ${autor ? html`<a class="esp-pub-autor" href="#comunidade-perfil-${autor.id}">${avatarDe(autor)}<span class="esp-pub-quem">${titulo}<span class="esp-pub-linha">${linhaDoAutor}</span></span></a>` : ''}
       <div class="esp-pub-selos">${seloDeExemplo(p)}${selo ? ui.selo('confirmado', selo) : ''}${situacao === 'em-analise' ? ui.etiqueta(t('comum.emAnalise'), 'alerta') : ''}${situacao === 'recusada' ? ui.etiqueta(t('comum.recusada'), 'perigo') : ''}</div>
+      ${menu}
     </header>
-    <p class="esp-pub-tipo">${iconeDoEspaco(ICONE_DO_TIPO[p.tipo] || 'capacetesConversando')}<span>${nomeDoTipo(p.tipo)}</span></p>
     ${motivo ? html`<p class="esp-pub-motivo" data-esp-motivo>${t('eu.recusadaPor', { motivo })}</p>` : ''}
     ${minha && p.versaoNova ? html`<p class="esp-pub-motivo mudo" data-esp-versao-nova>${t('pub.mudarLinha')}</p>` : ''}
     ${p.etiqueta === 'nao-copie' ? html`<p class="esp-pub-naocopie" role="note" data-esp-nao-copie>${ui.icone('alerta')}<span>${t('pub.naoCopie')}</span></p>` : ''}
     ${fotos}${meme}
-    ${texto ? html`<p class="esp-pub-texto${longo ? ' esp-pub-texto-curto' : ''}" data-esp-texto>${texto}</p>` : ''}
+    ${publicada ? html`<div class="esp-pub-acoes leve-acoes">
+      <button class="leve-acao${curti ? ' leve-acao-acesa' : ''}" type="button" data-acao="pub-mandou-bem" data-pub="${p.id}" aria-pressed="${curti ? 'true' : 'false'}"${minha ? ui.cru(' disabled') : ''}>${ic('admirar', { cheio: curti })}<span>${curti ? t('leve.admirado') : t('leve.admirar')}</span></button>
+      ${aberta
+        ? html`<button class="leve-acao" type="button" data-acao="pub-comentar" data-pub="${p.id}" aria-label="${rotuloDeComentar(nComentarios)}">${ic('comentar')}<span>${t('leve.comentar')}</span></button>`
+        : html`<a class="leve-acao" href="#comunidade-publicacao-${p.id}" data-esp-comentar aria-label="${rotuloDeComentar(nComentarios)}">${ic('comentar')}<span>${t('leve.comentar')}</span></a>`}
+      <button class="leve-acao" type="button" data-acao="pub-compartilhar" data-pub="${p.id}">${ic('compartilhar')}<span>${t('leve.compartilhar')}</span></button>
+    </div>
+    <p class="leve-admiraram" data-leve-admiraram="${p.id}"${nAdmiraram > 0 ? '' : ui.cru(' hidden')}>${textoDeAdmiraram(nAdmiraram)}</p>` : ''}
+    ${!publicada && !aberta ? html`<a class="leve-acao" href="#comunidade-publicacao-${p.id}">${ui.icone('olho')}<span>${t('pub.abrir')}</span></a>` : ''}
+    ${texto ? html`<p class="esp-pub-texto${longo ? ' esp-pub-texto-curto' : ''}" data-esp-texto>${autor ? html`<b class="leve-legenda-autor">${autor.apelido || ''}</b> ` : ''}${texto}</p>` : ''}
     ${longo ? html`<button class="esp-pub-vermais" type="button" data-acao="pub-ver-mais">${t('comum.verMais')}</button>` : ''}
     ${linhaDoTipo(p)}
     ${marcados.length ? html`<p class="esp-pub-extra" data-esp-marcados>${t('cartao.com', { apelido: marcados.map((m) => m.apelido).join(', ') })}</p>` : ''}
-    <div class="esp-pub-acoes">
-      ${publicada && !minha ? html`<button class="esp-acao${curti ? ' esp-acao-acesa' : ''}" type="button" data-acao="pub-mandou-bem" data-pub="${p.id}" aria-pressed="${curti ? 'true' : 'false'}">${iconeDoEspaco('nivelCerto')}<span>${t('pub.mandouBem')}</span></button>` : ''}
-      ${publicada && aberta ? html`<button class="esp-acao" type="button" data-acao="pub-comentar" data-pub="${p.id}" aria-label="${rotuloDeComentar(nComentarios)}">${comentar}</button>` : ''}
-      ${publicada && !aberta ? html`<a class="esp-acao" href="#comunidade-publicacao-${p.id}" data-esp-comentar aria-label="${rotuloDeComentar(nComentarios)}">${comentar}</a>` : ''}
-      ${!publicada && !aberta ? html`<a class="esp-acao" href="#comunidade-publicacao-${p.id}">${ui.icone('olho')}<span>${t('pub.abrir')}</span></a>` : ''}
-      ${publicada && !minha ? html`<button class="esp-acao${salvei ? ' esp-acao-acesa' : ''}" type="button" data-acao="pub-guardar" data-pub="${p.id}" aria-pressed="${salvei ? 'true' : 'false'}">${ui.icone('bandeira')}<span>${salvei ? t('pub.guardado') : t('pub.guardar')}</span></button>` : ''}
-      ${menu}
-    </div>
-    ${minha && quemMandouBem && publicada ? html`<div class="esp-pub-autor-linha">${ui.botao({ rotulo: t('eu.quemMandouBem', { n: Number.isInteger(p.curtidas) ? p.curtidas : 0 }), acao: 'pub-quem-mandou-bem', tipo: 'texto', icone: 'lista', dados: { pub: p.id } })}</div>` : ''}
-    ${porque && !minha ? html`<button class="esp-pub-porque" type="button" data-acao="pub-porque" data-pub="${p.id}">${ui.icone('info')}<span>${t('inicio.porQue')}</span></button>` : ''}
+    ${minha && quemMandouBem && publicada ? html`<div class="esp-pub-autor-linha">${ui.botao({ rotulo: t('eu.quemMandouBem', { n: nAdmiraram }), acao: 'pub-quem-mandou-bem', tipo: 'texto', icone: 'lista', dados: { pub: p.id } })}</div>` : ''}
+    ${publicada && !aberta && nComentarios ? html`<a class="leve-ver-comentarios" href="#comunidade-publicacao-${p.id}">${nComentarios === 1 ? t('leve.verComentario') : t('leve.verComentarios', { n: nComentarios })}</a>` : ''}
+    ${publicada && !aberta ? html`<ul class="leve-comentarios-novos" role="list" data-leve-novos="${p.id}"></ul>
+    <form class="leve-comentar" data-acao="pub-comentar-rapido" data-pub="${p.id}" novalidate>
+      <label class="so-leitor" for="leve-c-${p.id}">${t('pub.escrever')}</label>
+      <input id="leve-c-${p.id}" name="texto" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="${t('leve.comenteAqui')}">
+      <button class="leve-botao-icone" type="submit" aria-label="${t('leve.enviar')}">${ic('enviar')}</button>
+      <p class="leve-comentar-erro" role="alert" data-leve-erro hidden></p>
+    </form>` : ''}
+    ${porque && !minha ? html`<span hidden data-esp-tem-porque></span>` : ''}
   </article>`;
 }
 
@@ -371,8 +387,15 @@ function ligarContadores(raiz) {
   }
 }
 
-/** A foto inteira, por cima de tudo, com "Aproximar". */
+/** As fotos e vídeos da publicação em tela cheia, passando de lado. */
 function abrirFotoInteira(p, i) {
+  const fotos = fotosValidas(p);
+  if (!fotos[i]) return;
+  abrirVisor(fotos.map((f, n) => ({ id: f.id, video: f.video || null, alt: textoAlternativo(p, f, n + 1, fotos.length) })), i);
+}
+
+/** A foto inteira numa folha, com "Aproximar" (o jeito de antes; fica para quem chamar direto). */
+export function abrirFotoNaFolha(p, i) {
   const fotos = fotosValidas(p);
   const f = fotos[i];
   if (!f) return;
@@ -552,6 +575,9 @@ function acender(botao, sim, { rotuloSim = null, rotuloNao = null } = {}) {
   if (!botao) return;
   botao.setAttribute('aria-pressed', sim ? 'true' : 'false');
   botao.classList.toggle('esp-acao-acesa', sim);
+  botao.classList.toggle('leve-acao-acesa', sim);
+  const desenho = botao.querySelector('.ic-leve');
+  if (desenho) desenho.classList.toggle('ic-leve-cheio', sim);
   const rotulo = botao.querySelector('span');
   if (rotulo && rotuloSim && rotuloNao) rotulo.textContent = sim ? rotuloSim : rotuloNao;
 }
@@ -574,14 +600,22 @@ async function guardar(p, aoMudar) {
   }
 }
 
-async function mandouBem(p, estado, aoMudar) {
+async function mandouBem(p, estado, aoMudar, { so = null } = {}) {
   if (!podeAgir(estado, 'mandouBem')) return;
-  const sim = !(p.eu && p.eu.curti);
+  const sim = so === null ? !(p.eu && p.eu.curti) : so;
+  // Toque duplo em quem já admirou: nada muda (o duplo só admira, nunca desfaz).
+  if (Boolean(p.eu && p.eu.curti) === sim) return;
   try {
     const r = await porta.mandouBem(p.id, sim);
     const curti = r && typeof r.curti === 'boolean' ? r.curti : sim;
+    const antes = Boolean(p.eu && p.eu.curti);
     p.eu = { ...(p.eu || {}), curti };
-    for (const b of botoesDa(p.id, 'pub-mandou-bem')) acender(b, curti);
+    if (Number.isInteger(p.curtidas) && antes !== curti) p.curtidas = Math.max(0, p.curtidas + (curti ? 1 : -1));
+    for (const b of botoesDa(p.id, 'pub-mandou-bem')) acender(b, curti, { rotuloSim: t('leve.admirado'), rotuloNao: t('leve.admirar') });
+    for (const l of document.querySelectorAll(`#tela [data-leve-admiraram="${p.id}"]`)) {
+      l.textContent = textoDeAdmiraram(p.curtidas);
+      l.hidden = !textoDeAdmiraram(p.curtidas);
+    }
     if (r && r.naFila) ui.aviso(t('estado.vaiQuandoVoltar'), { tipo: 'info' });
     if (aoMudar) aoMudar(p);
   } catch (erro) {
@@ -595,6 +629,7 @@ async function menuDaPublicacao(p, { eu, noInicio, aoSumir, aoMudar, aoBloquear 
   const salvei = Boolean(p.eu && p.eu.salvei);
   const opcoes = [];
   if (noInicio && !minha) opcoes.push({ valor: 'ver-menos', rotulo: t('inicio.verMenos'), icone: 'menos' });
+  if (noInicio && !minha && Array.isArray(p.porque) && p.porque.length) opcoes.push({ valor: 'porque', rotulo: t('inicio.porQue'), icone: 'info' });
   if (!minha) opcoes.push({ valor: 'guardar', rotulo: salvei ? t('pub.guardado') : t('pub.guardar'), icone: 'bandeira' });
   if (!minha && p.autor && typeof p.autor.id === 'string') opcoes.push({ valor: 'perfil', rotulo: t('pub.verPerfil'), icone: 'pessoa' });
   if (minha) {
@@ -624,7 +659,8 @@ async function menuDaPublicacao(p, { eu, noInicio, aoSumir, aoMudar, aoBloquear 
     if (aoSumir) aoSumir(p.id);
     return;
   }
-  if (escolha === 'guardar') await guardar(p, aoMudar);
+  if (escolha === 'porque') abrirPorque(p);
+  else if (escolha === 'guardar') await guardar(p, aoMudar);
   else if (escolha === 'perfil') location.hash = `#comunidade-perfil-${p.autor.id}`;
   else if (escolha === 'denunciar') location.hash = `#comunidade-denunciar-publicacao-${p.id}`;
   else if (escolha === 'mudar') location.hash = `#comunidade-editar-${p.id}`;
@@ -644,6 +680,23 @@ export function ligarCartoes(ctx, o) {
   const eu = estado && estado.perfil ? estado.perfil.id : null;
   const pub = (el) => (el && el.dataset && el.dataset.pub ? achar(el.dataset.pub) : null);
   cartoesNovos(ctx.raiz);
+  // A mídia do cartão: um toque abre (foto em tela cheia; vídeo em Vídeos de obra), dois toques admiram.
+  ligarToqueDuplo(ctx.raiz, '[data-leve-midia]', {
+    simples: (el) => {
+      const p = pub(el);
+      if (!p) return;
+      const n = Number(el.dataset.n) || 0;
+      const f = fotosValidas(p)[n];
+      if (f && ehVideo(f)) location.hash = `#comunidade-videos-${p.id}`;
+      else abrirFotoInteira(p, n);
+    },
+    duplo: (el) => {
+      const p = pub(el);
+      if (!p || ehMinha(p, eu) || (ehMinha(p, eu) === false && p.situacao && p.situacao !== 'publicada')) return;
+      estrelaNaMidia(el);
+      mandouBem(p, estado, o.aoMudar, { so: true });
+    },
+  });
   ctx.acoes({
     'pub-mandou-bem': (el) => {
       const p = pub(el);
@@ -667,6 +720,14 @@ export function ligarCartoes(ctx, o) {
       const p = pub(el);
       if (p) abrirFotoInteira(p, Number(el.dataset.n) || 0);
     },
+    'pub-compartilhar': (el) => {
+      const p = pub(el);
+      return p ? compartilhar(p) : null;
+    },
+    'pub-comentar-rapido': (form, evento, valores) => {
+      const p = pub(form);
+      return p ? comentarRapido(form, p, estado, valores) : null;
+    },
     'pub-ver-mais': (el) => {
       const cartao = el.closest('[data-esp-pub]');
       const texto = cartao && cartao.querySelector('[data-esp-texto]');
@@ -681,6 +742,43 @@ export function ligarCartoes(ctx, o) {
       if (o.aoComentar) o.aoComentar();
     },
   });
+}
+
+/**
+ * Comentar direto do cartão: o campo de uma linha embaixo da publicação. O mesmo filtro de contato e ofensa da tela
+ * da publicação roda antes; o comentário aparece na hora embaixo do cartão.
+ */
+async function comentarRapido(form, p, estado, valores) {
+  const campo = form.querySelector('input[name="texto"]');
+  const erro = form.querySelector('[data-leve-erro]');
+  const dizer = (frase) => {
+    if (!erro) return;
+    erro.textContent = frase;
+    erro.hidden = !frase;
+  };
+  const texto = String((valores && valores.texto) || '').trim();
+  if (!texto) {
+    if (campo) campo.focus();
+    return;
+  }
+  if (!podeAgir(estado, 'comentar')) return;
+  const achou = filtroDoTexto(texto, 'comentario');
+  if (achou) {
+    dizer(achou.marcas.length ? fraseDoMotivo(achou.marcas[0].motivo) : t('texto.trocar'));
+    return;
+  }
+  dizer('');
+  try {
+    const r = await porta.comentar(p.id, texto, null);
+    if (campo) campo.value = '';
+    const lista = document.querySelector(`#tela [data-leve-novos="${p.id}"]`);
+    if (lista) lista.insertAdjacentHTML('beforeend', String(html`<li class="leve-comentario-novo"><b>${t('pub.voce')}</b> <span>${texto}</span></li>`));
+    p.comentarios = (Number.isInteger(p.comentarios) ? p.comentarios : 0) + 1;
+    if (r && r.naFila) ui.aviso(t('estado.vaiQuandoVoltar'), { tipo: 'info' });
+  } catch (falha) {
+    const marcas = marcasDoServidor(falha, texto, 'texto');
+    dizer(marcas.length ? fraseDoMotivo(marcas[0].motivo) : fraseDoErro(falha));
+  }
 }
 
 /** Depois de pôr cartões novos na tela (Carregar mais): contadores e fotos. */
@@ -760,3 +858,6 @@ export function mostrarTrechos(lista, marcas) {
   lista.innerHTML = conteudo;
   lista.hidden = !conteudo;
 }
+
+/** Admirar (ou deixar de admirar) uma publicação: o mesmo do botão, para as telas leves (Vídeos de obra). */
+export { mandouBem as admirarPublicacao };

@@ -19,7 +19,7 @@ import { telaRevisar } from './comunidade/revisar.js';
 // Parte 5
 import { telaInicio } from './comunidade/inicio.js';
 import { telaPublicacao } from './comunidade/publicacao.js';
-import { telaPerfil, telaEu, telaEditarPerfil } from './comunidade/perfil.js';
+import { telaEditarPerfil } from './comunidade/perfil.js';
 import { telaProcurar } from './comunidade/procurar.js';
 import { telaAmigos } from './comunidade/amigos.js';
 import { telaGuardados } from './comunidade/guardados.js';
@@ -29,6 +29,10 @@ import { telaConversa } from './comunidade/conversa.js';
 import { telaAvisos } from './comunidade/avisos.js';
 import { telaDenunciar } from './comunidade/denunciar.js';
 import { telaMinhasDenuncias } from './comunidade/denuncias.js';
+// Interage leve (19/12/2026): publicar em dois toques, perfil em grade e Vídeos de obra.
+import { telaPublicarRapido } from './comunidade/rapido.js';
+import { telaPerfilLeve, telaEuLeve } from './comunidade/perfil-grade.js';
+import { telaVideos } from './comunidade/videos.js';
 
 /**
  * O id do servidor (16 letras e números) e o do rascunho no aparelho (mesmo formato). Só minúsculas, como todo endereço
@@ -88,17 +92,20 @@ export const rotas = [
   rota(/^comunidade$/, NOME_DO_ESPACO, telaInicio, { principal: true, barra: 'inicio' }),
   rota(/^comunidade-procurar$/, t('procurar.titulo'), telaProcurar, { principal: true, barra: 'procurar' }),
   rota(/^comunidade-conversas$/, t('conversas.titulo'), telaConversas, { principal: true, barra: 'conversas' }),
-  rota(/^comunidade-eu$/, t('barra.perfil'), telaEu, { principal: true, barra: 'perfil' }),
+  rota(/^comunidade-eu$/, t('barra.perfil'), telaEuLeve, { principal: true, barra: 'perfil' }),
+  rota(/^comunidade-videos$/, t('leve.videosDeObra'), (ctx) => telaVideos(ctx), { barra: 'videos' }),
+  rota(new RegExp(`^comunidade-videos-${ID}$`), t('leve.videosDeObra'), (ctx, id) => telaVideos(ctx, id), { barra: 'videos' }),
 
   // Publicar (parte 4)
-  rota(/^comunidade-publicar$/, t('barra.publicar'), telaPublicar, { barra: 'publicar' }),
+  rota(/^comunidade-publicar$/, t('barra.publicar'), telaPublicarRapido, { barra: 'publicar' }),
+  rota(/^comunidade-publicar-tipos$/, t('barra.publicar'), telaPublicar, { barra: 'publicar' }),
   rota(new RegExp(`^comunidade-publicar-${TIPO}$`), t('barra.publicar'), telaMontarPublicacao),
   rota(new RegExp(`^comunidade-revisar-${ID}$`), t('revisar.titulo'), telaRevisar),
   rota(new RegExp(`^comunidade-editar-${ID}$`), t('titulo.editarPublicacao'), telaEditarPublicacao),
 
   // Publicações, perfis, amigos e guardados (parte 5)
   rota(new RegExp(`^comunidade-publicacao-${ID}$`), t('titulo.publicacao'), telaPublicacao, { barra: null }),
-  rota(new RegExp(`^comunidade-perfil-${ID}$`), t('barra.perfil'), telaPerfil, { barra: null }),
+  rota(new RegExp(`^comunidade-perfil-${ID}$`), t('barra.perfil'), telaPerfilLeve, { barra: null }),
   rota(/^comunidade-eu-editar$/, t('eu.mudar'), telaEditarPerfil),
   rota(/^comunidade-amigos$/, t('amigos.titulo'), telaAmigos, { barra: 'perfil' }),
   rota(/^comunidade-guardados$/, t('guardados.titulo'), telaGuardados, { barra: 'perfil' }),

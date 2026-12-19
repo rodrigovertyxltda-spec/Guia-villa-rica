@@ -13,6 +13,9 @@
 //   profissional-trabalhos           "Meus trabalhos"
 //   profissional-publicar            publicar um trabalho
 //   profissional-trabalho-<id>       um trabalho, com a imagem para o status e para o feed
+//   profissional-atendimento         "Onde e quando atendo": serviços com raio, cidade, WhatsApp, agenda e dias ocupados
+//                                    (19/12/2026, js/telas/mercado/atendimento.js), e os pedidos de orçamento do WhatsApp
+//   profissional-resposta-<id>       responder o pedido de orçamento (valor, o que inclui, data, formas, sinal) e as etapas
 // A área do cliente usa 'profissional-<id>-perfil', '-orcamento', '-marcar' e '-trabalho-<id>' (js/telas/rede/comum.js):
 // nenhum endereço daqui casa com aqueles.
 //
@@ -27,6 +30,7 @@ import { cadastroDaConta } from './profissional/comum.js';
 import * as sessao from '../sessao.js';
 import { renderPedidos } from './profissional/pedidos.js';
 import { renderTrabalhos, renderTrabalhoNovo, renderTrabalho } from './profissional/trabalhos.js';
+import { renderAtendimento, renderRespostaDoProfissional } from './mercado/atendimento.js';
 
 // Fora do MVP: as rotas levam parte 'rede' e só abrem com a chave 'rede' da instalação ligada (js/instalacao.js).
 export const rotas = [
@@ -48,6 +52,8 @@ export const rotas = [
   { padrao: /^profissional-trabalhos$/, parte: 'rede', titulo: 'Meus trabalhos', simulado: true, exemplo: false, render: renderTrabalhos },
   { padrao: /^profissional-publicar$/, parte: 'rede', titulo: 'Publicar um trabalho', simulado: true, exemplo: false, render: renderTrabalhoNovo },
   { padrao: /^profissional-trabalho-([a-z0-9]+)$/, parte: 'rede', titulo: 'Trabalho', simulado: true, exemplo: false, render: renderTrabalho },
+  { padrao: /^profissional-atendimento$/, parte: 'rede', titulo: 'Onde e quando atendo', simulado: false, exemplo: false, render: renderAtendimento },
+  { padrao: /^profissional-resposta-([a-z0-9]+)$/, parte: 'rede', titulo: 'Pedido de orçamento', simulado: false, exemplo: false, render: (ctx, id) => renderRespostaDoProfissional(ctx, id) },
 ];
 
 /**

@@ -72,6 +72,16 @@ export async function acharConversa(id, { deNovo = false } = {}) {
   return vistas.get(id) || null;
 }
 
+// ───────────────────────── orçamentos e contatos de obra ─────────────────────────
+
+/**
+ * O atalho para "Orçamentos pedidos" e "Meus contatos" (lojas e profissionais salvos, js/telas/interage.js; pedido do
+ * dono, 19/12/2026: "sempre no Interage"). Fica no aparelho: não depende do servidor do espaço.
+ */
+function atalhoDosOrcamentos() {
+  return html`<a class="esp-conv-atalho" href="#interage" data-atalho-orcamentos>${ui.icone('orcamentoPedido')}<span><strong>Orçamentos e contatos de obra</strong><br><span class="pequeno">Lojas e profissionais que você salvou e os pedidos</span></span>${ui.icone('avancar')}</a>`;
+}
+
 // ───────────────────────── pedaços comuns das telas da parte 6 ─────────────────────────
 
 /**
@@ -239,6 +249,7 @@ export async function telaConversas(ctx) {
       : abasDaLista(aba, temPedido);
     g.mostrar(html`<section class="esp-tela pilha" data-esp-tela="conversas" data-esp-aba="${aba}">
       ${topo}
+      ${aba === 'conversas' ? atalhoDosOrcamentos() : ''}
       <div class="pilha" data-esp-conversas-lugar>${conteudoDaAba()}</div>
       ${aba === 'conversas' ? ui.botao({ rotulo: t('conversas.arquivadas'), acao: 'conv-aba', icone: 'caixaArquivo', tipo: 'texto', largo: true, dados: { id: 'arquivadas' } }) : ''}
     </section>`);

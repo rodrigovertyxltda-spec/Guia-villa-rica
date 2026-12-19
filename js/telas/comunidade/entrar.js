@@ -604,6 +604,8 @@ function passoSoOlhar(ctx, mostrar, e) {
 // ───────────────────────── comunidade-eu-montar ─────────────────────────
 
 const PASSOS_DE_MONTAR = Object.freeze(['diretrizes', 'apelido', 'foto', 'oficio', 'oQueFaz', 'ofereco', 'revisar']);
+/** Os passos que ficam para depois (Editar perfil) ao montar o perfil pela primeira vez. */
+const PASSOS_PARA_DEPOIS = Object.freeze(['oQueFaz', 'ofereco']);
 
 const MOTIVOS_DO_APELIDO = Object.freeze({
   tamanho: 'entrar.apelidoTamanho',
@@ -676,7 +678,10 @@ export async function telaMontar(ctx) {
   const versoes = e.versoes || {};
   const aceites = e.aceites || {};
   const precisaDiretrizes = !(Number.isInteger(versoes.diretrizes) && aceites.diretrizes === versoes.diretrizes);
-  const passos = PASSOS_DE_MONTAR.filter((nome) => nome !== 'diretrizes' || precisaDiretrizes);
+  // Interage leve (19/12/2026): montar o perfil ficou curto (diretrizes, apelido, foto, ofício e pronto). "O que você
+  // faz" e "Ofereço serviço" ficam para "Editar perfil"; só voltam aqui quando a pessoa conserta um perfil recusado.
+  const passos = PASSOS_DE_MONTAR.filter((nome) => (nome !== 'diretrizes' || precisaDiretrizes)
+    && (modo === 'mudar' || !PASSOS_PARA_DEPOIS.includes(nome)));
   const topo = faixas(e);
   let i = 0;
   let urlDaPrevia = null;

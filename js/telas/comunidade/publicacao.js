@@ -19,7 +19,10 @@ import {
   conversarCom, apagarPublicacao, filtroDoTexto, marcasDoServidor, mostrarTrechos, ehMinha, carregarFotos,
 } from './cartao.js';
 
-const { html } = ui;
+const { html, cru } = ui;
+
+/** Respostas rápidas (Interage leve): um toque comenta só o emoji. */
+const EMOJIS = Object.freeze(['👏', '🔥', '💪', '👷', '✅', '😂']);
 
 /** A publicação que não aparece mais (apagada, tirada do ar, de quem bloqueou ou foi bloqueado). */
 const SAIU_DO_AR = new Set(['removida', 'apagada']);
@@ -119,7 +122,8 @@ export async function telaPublicacao(ctx, id) {
 
   const ferramentasDoAutor = () => {
     if (!minha) return '';
-    return html`<section class="esp-pub-ferramentas pilha" data-esp-ferramentas aria-label="${t('pub.mais')}">
+    // Leve: as ferramentas do dono ficam recolhidas numa linha só (abertas quando a publicação foi recusada).
+    return html`<details class="leve-dono"${situacao === 'recusada' ? cru(' open') : ''}><summary>${t('leve.opcoesDaPub')}</summary><section class="esp-pub-ferramentas pilha" data-esp-ferramentas aria-label="${t('pub.mais')}">
       ${situacao === 'recusada' ? html`
         ${ui.botao({ rotulo: t('eu.mudarEMandar'), href: `#comunidade-editar-${p.id}`, icone: 'lapis', largo: true, dados: PRINCIPAL })}
         ${ui.botao({ rotulo: t('eu.pedirRevisao'), href: '#comunidade-denuncias', tipo: 'secundario', largo: true })}` : html`
@@ -127,7 +131,7 @@ export async function telaPublicacao(ctx, id) {
         <p class="mudo pequeno">${t('pub.mudarLinha')}</p>`}
       ${publicada ? ui.botao({ rotulo: fechados ? t('pub.abrirComentarios') : t('pub.fecharComentarios'), acao: 'pub-fechar-comentarios', icone: 'cadeado', tipo: 'secundario', largo: true }) : ''}
       ${ui.botao({ rotulo: t('pub.apagar'), acao: 'pub-apagar', icone: 'lixeira', tipo: 'perigo', largo: true })}
-    </section>`;
+    </section></details>`;
   };
 
   const acoesDeQuemVe = () => {
@@ -149,6 +153,7 @@ export async function telaPublicacao(ctx, id) {
     return html`<form class="esp-comentar pilha" data-acao="comentar" novalidate data-esp-comentar>
       <p class="esp-respondendo" data-esp-respondendo hidden><span data-esp-respondendo-a></span>
         <button class="esp-respondendo-cancelar" type="button" data-acao="coment-cancelar-resposta">${t('comum.cancelar')}</button></p>
+      <div class="leve-emojis" role="group" aria-label="${t('leve.respostaRapida')}">${EMOJIS.map((e) => html`<button class="leve-emoji" type="button" data-acao="coment-rapido" data-texto="${e}" aria-label="${t('leve.respostaRapida')}: ${e}">${e}</button>`)}</div>
       <div class="esp-comentar-linha">
         ${campoComVoz({ rotulo: t('pub.escrever'), nome: 'texto', tipo: 'textarea', linhas: 2, maximo: TAMANHOS.comentario })}
         <button class="botao-icone esp-comentar-enviar" type="submit" aria-label="${t('pub.comentar')}" title="${t('pub.comentar')}" data-esp-comentar-enviar>${ui.icone('enviar')}</button>
@@ -217,7 +222,26 @@ export async function telaPublicacao(ctx, id) {
     aoBloquear: () => ctx.ir('comunidade'),
     aoComentar: focarNoCampo,
   });
+  // Enter manda o comentário (Shift + Enter pula linha).
+  const campoDoComentario = textarea();
+  if (campoDoComentario) {
+    campoDoComentario.setAttribute('enterkeyhint', 'send');
+    campoDoComentario.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        const form = campoDoComentario.closest('form');
+        if (form) form.requestSubmit();
+      }
+    });
+  }
   ctx.acoes({
+    'coment-rapido': (el) => {
+      const campo = textarea();
+      const form = campo && campo.closest('form');
+      if (!campo || !form) return;
+      campo.value = el.dataset.texto || '';
+      form.requestSubmit();
+    },
     'pub-conversar': () => {
       if (!podeAgir(estado, 'conversar')) return null;
       return conversarCom(autor, { publicacao: p.id });
@@ -326,7 +350,10 @@ export async function telaPublicacao(ctx, id) {
         respostaA = null;
         mostrarResposta();
         redesenharComentarios();
-        ui.aviso(r && r.naFila ? t('estado.vaiQuandoVoltar') : t('pub.comentarioPublicado'), { tipo: r && r.naFila ? 'info' : 'ok' });
+        // O comentário já aparece na lista: aviso só quando ele ainda espera a internet.
+        if (r && r.naFila) ui.aviso(t('estado.vaiQuandoVoltar'), { tipo: 'info' });
+        const ultimo = ctx.raiz.querySelector('[data-esp-comentarios-lugar] .esp-coment:last-of-type');
+        if (ultimo) ultimo.scrollIntoView({ block: 'nearest' });
       } catch (erro) {
         if (erro && erro.codigo === 'comentarios-fechados') {
           fechados = true;

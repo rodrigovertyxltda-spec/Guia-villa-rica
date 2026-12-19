@@ -75,6 +75,10 @@ export async function renderInicio(ctx) {
   });
 
   return html`<div class="pilha prof-inicio" data-prof-inicio data-com-cadastro>
+    ${secao('Onde e quando atendo', html`<div class="pilha-p" data-resumo-atendimento>
+      <p class="mudo pequeno">Raio de cada serviço, agenda, dias ocupados e os pedidos de orçamento que chegam no seu WhatsApp.</p>
+      ${botao({ rotulo: 'Onde e quando atendo', href: '#profissional-atendimento', icone: 'pino' })}
+    </div>`)}
     ${secao('Seu perfil, como o cliente vê', html`<div class="pilha-p">
       ${cartaoDoPerfil(perfil, { fotos: fotos.filter(Boolean) })}
       ${botao({ rotulo: 'Editar cadastro', href: '#profissional-cadastro', tipo: 'secundario', icone: 'lapis' })}

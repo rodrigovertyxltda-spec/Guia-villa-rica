@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "observacao": "Exemplos da demonstração sem servidor (desenho da Comunidade, 4.8 e 6). Tudo aqui é inventado e marcado com exemplo: true; aparece só sem servidor e com mostrarExemplos ligado. As fotos são desenhos (campo desenho, pelo nome); as datas são contadas para trás a partir de agora (publicadaHaDias, criadoHaDias, aprovadoHaDias).",
+  "observacao": "Exemplos da demonstração sem servidor (desenho da Comunidade, 4.8 e 6). Tudo aqui é inventado e marcado com exemplo: true; aparece só sem servidor e com mostrarExemplos ligado. As fotos são desenhos (campo desenho, pelo nome); as datas são contadas para trás a partir de agora (publicadaHaDias, criadoHaDias, aprovadoHaDias). Interage leve (19/12/2026): os \"vídeos\" de exemplo são desenhos animados (campo video na foto), as histórias de \"Agora na obra\" (historias, criadoHaHoras, sempre dentro das 24 horas) e quem acompanha quem entre os perfis de exemplo (acompanham, pares [de, para]). Nada disso é gente de verdade.",
   "perfis": [
     {
       "id": "exemploperfil001",
@@ -503,6 +503,95 @@
       "situacao": "publicada",
       "etiqueta": null,
       "publicadaHaDias": 3
+    },
+    {
+      "id": "exemplopublic013",
+      "exemplo": true,
+      "autor": "exemploperfil001",
+      "tipo": "obra",
+      "texto": "Parede subindo no ritmo. Prumo e nível conferidos a cada fiada.",
+      "extra": {
+        "momento": "estrutura",
+        "lugar": "nao-da-para-saber"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploParedeSubindo",
+          "alt": "Desenho animado de uma parede subindo fiada por fiada",
+          "video": {
+            "duracao": 8
+          }
+        }
+      ],
+      "cidade": {
+        "codigo": "3509502",
+        "nome": "Campinas",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 1
+    },
+    {
+      "id": "exemplopublic014",
+      "exemplo": true,
+      "autor": "exemploperfil004",
+      "tipo": "obra",
+      "texto": "Escoramento pronto, agora é a vez da laje.",
+      "extra": {
+        "momento": "laje",
+        "lugar": "cliente-deixou"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploLajeAnimada",
+          "alt": "Desenho animado de escoras e laje",
+          "video": {
+            "duracao": 8
+          }
+        }
+      ],
+      "cidade": {
+        "codigo": "3549904",
+        "nome": "São José dos Campos",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 1
+    },
+    {
+      "id": "exemplopublic015",
+      "exemplo": true,
+      "autor": "exemploperfil006",
+      "tipo": "dia-a-dia",
+      "texto": "Primeira parede que levantei sozinho. Aprendendo todo dia.",
+      "extra": {
+        "pessoasNaFoto": "nao"
+      },
+      "fotos": [
+        {
+          "desenho": "exemploParedeSubindo",
+          "alt": "Desenho animado de uma parede subindo",
+          "video": {
+            "duracao": 8
+          }
+        }
+      ],
+      "cidade": {
+        "codigo": "3509502",
+        "nome": "Campinas",
+        "uf": "SP"
+      },
+      "marcados": [],
+      "visibilidade": "todos",
+      "situacao": "publicada",
+      "etiqueta": null,
+      "publicadaHaDias": 2
     }
   ],
   "comentarios": [
@@ -562,5 +651,78 @@
         }
       ]
     }
+  ],
+  "historias": [
+    {
+      "id": "exemplohistor001",
+      "exemplo": true,
+      "autor": "exemploperfil001",
+      "desenho": "exemploParedeDurante",
+      "texto": "Reboco de hoje",
+      "criadoHaHoras": 2
+    },
+    {
+      "id": "exemplohistor002",
+      "exemplo": true,
+      "autor": "exemploperfil001",
+      "desenho": "exemploParedeSubindo",
+      "video": true,
+      "texto": "Subindo a parede",
+      "criadoHaHoras": 1
+    },
+    {
+      "id": "exemplohistor003",
+      "exemplo": true,
+      "autor": "exemploperfil002",
+      "desenho": "exemploParedeDepois",
+      "texto": "Pintura entregue",
+      "criadoHaHoras": 5
+    },
+    {
+      "id": "exemplohistor004",
+      "exemplo": true,
+      "autor": "exemploperfil004",
+      "desenho": "exemploLaje",
+      "texto": "Laje batida",
+      "criadoHaHoras": 9
+    },
+    {
+      "id": "exemplohistor005",
+      "exemplo": true,
+      "autor": "exemploperfil005",
+      "desenho": "exemploPisoBanheiro",
+      "texto": "Piso no esquadro",
+      "criadoHaHoras": 14
+    }
+  ],
+  "acompanham": [
+    [
+      "exemploperfil002",
+      "exemploperfil001"
+    ],
+    [
+      "exemploperfil004",
+      "exemploperfil001"
+    ],
+    [
+      "exemploperfil006",
+      "exemploperfil001"
+    ],
+    [
+      "exemploperfil001",
+      "exemploperfil004"
+    ],
+    [
+      "exemploperfil006",
+      "exemploperfil004"
+    ],
+    [
+      "exemploperfil003",
+      "exemploperfil002"
+    ],
+    [
+      "exemploperfil005",
+      "exemploperfil002"
+    ]
   ]
 }

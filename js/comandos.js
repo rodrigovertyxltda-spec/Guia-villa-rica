@@ -43,8 +43,8 @@ const SINONIMOS = Object.freeze({
   quantitativos: ['quantitativos', 'quantitativo', 'quantidades do projeto', 'levantamento de quantidades', 'quantidade do projeto'],
   'quantidades-pela-planta': ['quantidades pela planta', 'atualizar quantidades', 'atualizar as quantidades', 'recalcular pela planta', 'medir pela planta', 'atualizar a lista pela planta', 'quantidade de parede', 'quantidade de piso', 'metragem de parede', 'metragem de piso', 'quanto de parede', 'quanto de piso'],
   // Loja do app (chave 'loja')
-  'comprar-material': ['comprar material', 'comprar na loja', 'comprar cimento', 'comprar areia', 'comprar bloco', 'comprar brita', 'comprar tinta', 'comprar piso', 'comprar fio', 'comprar cano', 'comprar geladeira', 'comprar fogao', 'comprar eletrodomestico', 'comprar a lista da obra', 'comprar a lista', 'comprar esta lista', 'comprar o material da obra', 'loja do app', 'carrinho', 'meu carrinho'],
-  'pedidos-da-loja': ['meus pedidos', 'meus pedidos na loja', 'pedidos na loja', 'minhas compras na loja', 'acompanhar compra', 'acompanhar a compra', 'cade minha compra', 'recebi a compra'],
+  'comprar-material': ['lojas perto', 'loja perto', 'lojas perto de mim', 'loja perto de mim', 'pedir material na loja', 'pedir material perto', 'pedir material no whatsapp', 'orcamento de material', 'orcamento na loja', 'pedir orcamento na loja', 'deposito perto', 'loja de material perto', 'comprar material', 'comprar na loja', 'comprar cimento', 'comprar areia', 'comprar bloco', 'comprar brita', 'comprar tinta', 'comprar piso', 'comprar fio', 'comprar cano', 'comprar geladeira', 'comprar fogao', 'comprar eletrodomestico', 'comprar a lista da obra', 'comprar a lista', 'comprar esta lista', 'comprar o material da obra', 'loja do app', 'carrinho', 'meu carrinho'],
+  'pedidos-da-loja': ['meus contatos', 'meus contatos de obra', 'contatos salvos', 'lojas salvas', 'profissionais salvos', 'meus orcamentos', 'orcamentos pedidos', 'orcamentos que pedi', 'acompanhar orcamento', 'resposta da loja no app', 'meus pedidos', 'meus pedidos na loja', 'pedidos na loja', 'minhas compras na loja', 'acompanhar compra', 'acompanhar a compra', 'cade minha compra', 'recebi a compra'],
   'sou-loja': ['sou loja', 'tenho uma loja', 'cadastrar minha loja', 'cadastrar a minha loja', 'cadastro de loja', 'minha loja', 'vender no app', 'vender pelo app', 'estoque da loja', 'meu estoque', 'cadastrar estoque', 'pedidos recebidos', 'meus repasses', 'repasse da loja'],
   // Equipe
   equipe: ['ver a equipe', 'minha equipe', 'equipe da obra', 'pedreiro', 'pedreiros', 'servente', 'serventes', 'funcionarios', 'funcionario', 'trabalhadores', 'mao de obra', 'quem trabalha', 'turma da obra', 'pessoal da obra', 'empreiteiro', 'diarista', 'diaristas', 'ajudante', 'ajudantes', 'mestre de obras', 'meu pagamento', 'quanto vou receber', 'quanto tenho para receber', 'minha diaria', 'cheguei', 'marcar meu dia'],
@@ -166,14 +166,14 @@ const SINONIMOS = Object.freeze({
   // Rede de profissionais (Marco 6). "preciso de um eletricista", "quero falar com um arquiteto": a busca da rede, com o
   // texto (frasesDaRede, abaixo). "chamar o arquiteto" continua sendo convidar para a obra; "cadastrar pedreiro" e
   // "contratei", a equipe.
-  profissionais: ['achar profissional', 'procurar profissional', 'buscar profissional', 'contratar profissional', 'rede de profissionais', 'profissionais da rede', 'indicacao de profissional', 'preciso de um profissional', 'lista de profissionais'],
+  profissionais: ['profissionais perto', 'profissional perto', 'profissionais perto de mim', 'orcamento de pedreiro', 'orcamento de eletricista', 'orcamento de encanador', 'orcamento de pintor', 'orcamento de serralheiro', 'orcamento de profissional perto', 'achar profissional', 'procurar profissional', 'buscar profissional', 'contratar profissional', 'rede de profissionais', 'profissionais da rede', 'indicacao de profissional', 'preciso de um profissional', 'lista de profissionais'],
   'minhas-consultas': ['minhas consultas', 'consulta online', 'consultas online', 'consulta marcada', 'consultas marcadas', 'videochamada', 'chamada de video', 'consulta por video', 'consultoria online', 'sala da consulta'],
   'pedidos-de-orcamento': ['meus pedidos de orcamento', 'pedidos de orcamento', 'pedido de orcamento', 'orcamento de profissional', 'orcamento do profissional', 'resposta do orcamento', 'respostas dos orcamentos'],
   'sou-profissional': ['sou profissional', 'trabalho com obra', 'cadastro de profissional', 'meu cadastro de profissional', 'perfil profissional', 'meu perfil de profissional', 'meus recebimentos', 'receber clientes', 'minha agenda de consultas', 'pedidos que recebi', 'meus trabalhos', 'sacar recebimentos',
     // Conferência do Marco 6 (uso 5): o jeito que o profissional fala para se cadastrar (antes, caía em criar obra).
     'me cadastrar como profissional', 'quero me cadastrar', 'me cadastrar no app', 'trabalhar pelo app', 'trabalhar com o app', 'oferecer meu servico',
     'oferecer meus servicos', 'oferecer servico', 'aparecer para os clientes', 'aparecer para clientes', 'conseguir clientes', 'arrumar clientes',
-    'divulgar meu trabalho', 'anunciar meu servico', 'pegar servico pelo app'],
+    'divulgar meu trabalho', 'anunciar meu servico', 'pegar servico pelo app', 'onde e quando atendo', 'raio de atendimento', 'minha agenda de servico', 'marcar dia ocupado'],
 });
 
 // Palavras de js/grupos.js que ficam com outra entrada (mais certa).

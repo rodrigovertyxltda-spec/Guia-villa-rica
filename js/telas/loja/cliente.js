@@ -298,7 +298,7 @@ export async function renderProduto(ctx, lojaId, itemId) {
 
 // ───────────────────────── Comprar esta lista ─────────────────────────
 
-async function linhasDaFonte(obraId, fonte) {
+export async function linhasDaFonte(obraId, fonte) {
   if (fonte === 'compras') {
     const pedidos = await dados.listar('pedidos', { obra: obraId });
     return pedidos.filter((p) => !p.removido && ['pedido', 'cotando'].includes(p.situacao))

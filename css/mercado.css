@@ -1,0 +1,240 @@
+/* Lojas e profissionais perto de você, o "Sou loja", o "Onde e quando atendo" e o Interage (pedido do dono,
+   19/12/2026). Só as variáveis de base.css: vale nos temas claro e escuro. Nada corta texto até 360 px; todo toque
+   tem pelo menos 44 px. */
+
+.mkt { min-width: 0; }
+.mkt p { margin: 0; }
+.mkt h2, .mkt h3 { margin: 0; }
+
+/* ───────── onde a pessoa está ───────── */
+.mkt-lugar {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+}
+.mkt-lugar > .icone, .mkt-lugar > svg { flex: none; width: 24px; height: 24px; color: var(--acento); }
+.mkt-lugar-texto { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mkt-ou { text-align: center; }
+
+/* ───────── chips (filtros e ordem) ───────── */
+.mkt-chips { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.mkt-chip { white-space: normal; max-width: 100%; min-height: var(--alvo); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.mkt-chip[aria-pressed='true'] { border-color: var(--acento); background: var(--sel-fundo); color: var(--sel-texto); }
+.mkt-chip-ordem { font-weight: 600; }
+.mkt-chip:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+.mkt-busca { display: flex; align-items: flex-end; gap: var(--e2); }
+.mkt-busca .campo { flex: 1; min-width: 0; margin: 0; }
+
+.mkt-faixa {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--alvo);
+  padding: var(--e3);
+  border-radius: var(--raio-m);
+  background: var(--sel-fundo);
+  color: var(--sel-texto);
+  text-decoration: none;
+}
+.mkt-faixa > span { flex: 1; }
+
+/* ───────── a lista de lojas (cartões como no iFood) ───────── */
+.mkt-lojas, .mkt-itens, .mkt-pros, .mkt-contatos, .mkt-lista-obra, .mkt-itens-resposta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.mkt-lista-obra li { padding: var(--e1) 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
+.mkt-loja {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 72px;
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--texto);
+  text-decoration: none;
+}
+a.mkt-loja:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.mkt-loja > svg:last-child, .mkt-loja > .icone:last-child { flex: none; width: 20px; height: 20px; color: var(--texto-2); }
+.mkt-loja-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.mkt-loja-nome { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); }
+.mkt-loja-escolha .botao { align-self: flex-start; margin-top: var(--e1); }
+
+.mkt-logo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--raio-m);
+  object-fit: cover;
+  background: var(--painel-2);
+}
+.mkt-logo-letras {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--acao-texto);
+  border: 1px solid var(--linha);
+}
+
+.mkt-horario[data-aberta='true'] { color: var(--ok); font-weight: 600; }
+.mkt-horario[data-aberta='false'] { color: var(--texto-2); }
+.mkt-entrega { font-weight: 600; }
+.mkt-entrega-ok { color: var(--ok); }
+.mkt-entrega-fora { color: var(--perigo); }
+.mkt-entrega-talvez { color: var(--alerta); }
+
+/* ───────── a página da loja ───────── */
+.mkt-cabeca { display: flex; align-items: center; gap: var(--e3); }
+.mkt-cabeca .mkt-logo { width: 64px; height: 64px; }
+.mkt-cabeca-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.mkt-fatos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e2); }
+.mkt-fatos li { display: flex; align-items: flex-start; gap: var(--e2); }
+.mkt-fatos li > svg { flex: none; width: 20px; height: 20px; color: var(--texto-2); margin-top: 2px; }
+.mkt-fatos li[data-aberta='true'] { color: var(--ok); font-weight: 600; }
+
+.mkt-item {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 56px;
+  padding: var(--e2) 0;
+  border-bottom: 1px solid var(--linha);
+}
+.mkt-item-foto { flex: none; width: 48px; height: 48px; border-radius: var(--raio-p); object-fit: cover; }
+.mkt-item-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.mkt-por { flex: none; min-height: 44px; padding: 0 var(--e3); }
+.mkt-passo { flex: none; display: inline-flex; align-items: center; gap: var(--e1); }
+.mkt-passo-q { min-width: 2ch; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mkt-qtd { flex: none; width: 84px; }
+.mkt-qtd .entrada { width: 100%; min-height: 44px; text-align: center; }
+
+.mkt-mensagem {
+  margin: 0;
+  padding: var(--e3);
+  border-radius: var(--raio-p);
+  background: var(--painel-2);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--letra-p);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mkt-entrega-escolha { border: 1px solid var(--linha); border-radius: var(--raio-m); padding: var(--e3); margin: 0; display: flex; flex-direction: column; gap: var(--e2); }
+.mkt-entrega-escolha legend { font-weight: 700; padding: 0 var(--e1); }
+
+/* ───────── cadastro da loja e do profissional ───────── */
+.mkt fieldset { border: 1px solid var(--linha); border-radius: var(--raio-m); padding: var(--e3); margin: 0; min-width: 0; }
+.mkt legend { font-weight: 700; padding: 0 var(--e1); }
+.mkt-marcas { display: flex; flex-direction: column; gap: var(--e1); }
+/* O dia em cima, "abre" e "fecha" embaixo: o campo de hora precisa de largura para "18:00" ou "06:00 PM" inteiro. */
+.mkt-dia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--e1) var(--e2); padding-bottom: var(--e2); border-bottom: 1px solid var(--linha); }
+.mkt-dia > :first-child { grid-column: 1 / -1; }
+.mkt-dia:last-child { border-bottom: 0; padding-bottom: 0; }
+.mkt-dia .entrada { min-height: 44px; width: 100%; }
+.mkt-dia .campo { margin: 0; }
+.mkt-horario-dias, .mkt-semana { display: flex; flex-direction: column; gap: var(--e2); }
+.mkt-servico { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; gap: var(--e2); padding-bottom: var(--e2); border-bottom: 1px solid var(--linha); }
+.mkt-servico .campo { margin: 0; }
+
+/* ───────── profissionais ───────── */
+.mkt-pro { display: flex; flex-direction: column; gap: var(--e1); padding: var(--e3); overflow-wrap: anywhere; }
+.mkt-pro .avatar { width: 36px; height: 36px; font-size: 0.8rem; }
+
+/* O calendário pequeno do mês */
+.mkt-cal { display: flex; flex-direction: column; gap: var(--e2); }
+.mkt-cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mkt-cal-cab { text-align: center; font-size: var(--letra-pp); color: var(--texto-2); font-weight: 700; }
+.mkt-cal-dia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border-radius: var(--raio-p);
+  border: 1px solid transparent;
+  font-size: var(--letra-p);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  color: var(--texto);
+}
+button.mkt-cal-dia { min-height: 44px; cursor: pointer; font-family: inherit; }
+.mkt-cal-livre { background: var(--nota-ok-fundo); color: var(--ok); font-weight: 700; }
+.mkt-cal-ocupado { background: var(--nota-perigo-fundo); color: var(--perigo); text-decoration: line-through; }
+.mkt-cal-fechado { color: var(--texto-2); }
+.mkt-cal-passado { color: var(--texto-exemplo); }
+.mkt-cal-hoje { border-color: var(--acento); }
+.mkt-cal-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); color: var(--texto-2); }
+.mkt-cal-legenda .mkt-cal-dia { width: 14px; min-height: 14px; height: 14px; }
+
+/* ───────── o pedido ───────── */
+.mkt-tempo { list-style: none; margin: 0; padding: 0 0 0 var(--e4); border-left: 3px solid var(--linha); display: flex; flex-direction: column; gap: var(--e2); }
+.mkt-tempo li { position: relative; overflow-wrap: anywhere; }
+.mkt-tempo li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--e4) - 8px);
+  top: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--painel);
+  border: 2px solid var(--borda-leve);
+}
+.mkt-tempo-feito::before { background: var(--ok) !important; border-color: var(--ok) !important; }
+.mkt-resposta { padding: var(--e3); border-radius: var(--raio-m); background: var(--painel); border: 1px solid var(--linha); }
+.mkt-itens-resposta li { flex-wrap: nowrap; align-items: baseline; gap: var(--e2); }
+.mkt-itens-resposta li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mkt-itens-resposta li > span:last-child { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mkt-simulacao { padding: var(--e3); border: 2px dashed var(--borda-leve); border-radius: var(--raio-m); display: flex; flex-direction: column; gap: var(--e2); }
+.mkt-nota { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.mkt-nota-op { display: inline-flex; }
+.mkt-nota-op input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.mkt-nota-op span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--borda);
+  font-weight: 800;
+  cursor: pointer;
+}
+.mkt-nota-op input:checked + span { background: var(--acao); border-color: var(--acao); color: var(--sobre-acao); }
+.mkt-nota-op input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+/* ───────── Interage: contatos ───────── */
+.mkt-contato { display: flex; flex-direction: column; gap: var(--e2); padding: var(--e3); border: 1px solid var(--linha); border-radius: var(--raio-m); background: var(--painel); }
+
+/* O atalho na lista de conversas do espaço Interage */
+.esp-conv-atalho {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--alvo);
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--painel);
+  color: var(--texto);
+  text-decoration: none;
+}
+.esp-conv-atalho > span { flex: 1; min-width: 0; }
+.esp-conv-atalho > svg { flex: none; width: 22px; height: 22px; }
+
+/* Os turnos do profissional cabem numa linha: dia, manhã, tarde. */
+.mkt-dia.mkt-turnos { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); border-bottom: 0; padding-bottom: 0; }
+.mkt-dia.mkt-turnos > :first-child { grid-column: auto; }

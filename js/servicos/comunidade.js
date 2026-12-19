@@ -796,6 +796,77 @@ export function urlDaFoto(id, tamanho) {
   });
 }
 
+// ───────────────────────── Interage leve: vídeo, Agora na obra, Vídeos de obra, Acompanhar ─────────────────────────
+
+/** Endereço blob: do vídeo (guardado no aparelho como as fotos; na demonstração, do banco do aparelho). */
+export function urlDoVideo(id) {
+  return fazer(async (m) => {
+    conferirId(id);
+    if (typeof m.video !== 'function') throw new ErroDaComunidade('nao-encontrado', 404, null);
+    if (m.demonstracao) return imagens.criarUrl(await m.video(id));
+    return imagens.urlDaFoto(id, 'video', (i) => m.video(i), agora());
+  });
+}
+
+/** Manda uma mídia (foto ou vídeo) já preparada pela tela. Devolve o id da mídia. */
+function enviarMidia(m, uso, x) {
+  if (x && x.video) return m.enviarVideo({ uso, video: x.video, grande: x.grande, mini: x.mini, largura: x.largura, altura: x.altura, duracao: x.duracao });
+  return m.enviarFoto({ uso, grande: x.grande, mini: x.mini, largura: x.largura, altura: x.altura });
+}
+
+/**
+ * Publicar em dois toques (escolher a mídia, legenda opcional, Publicar): manda as mídias e cria a publicação com uma
+ * chave só (tocar duas vezes não publica duas vezes). O servidor confere tudo como sempre (filtro, fotos, forma).
+ * @param {{tipo: string, texto?: string, extra?: object, cidade?: object|null, midias: object[], conferiFotos: boolean}} d
+ */
+export const publicarRapido = (d) => fazer((m) => comChave(`rapido|${(d && d.assinatura) || ''}`, async (chave) => {
+  const midias = Array.isArray(d && d.midias) ? d.midias : [];
+  const fotos = [];
+  for (const x of midias) fotos.push({ midia: await enviarMidia(m, 'publicacao', x) });
+  const json = await m.criarPublicacao({
+    tipo: d.tipo, texto: typeof d.texto === 'string' ? d.texto : '', extra: ehObjeto(d.extra) ? d.extra : {}, fotos,
+    cidade: d.cidade ?? null, marcados: [], visibilidade: 'todos', conferiFotos: d.conferiFotos === true, chave,
+  });
+  const criada = json && json.publicacao;
+  if (criada && criada.situacao === 'recusada') {
+    throw new ErroDaComunidade('publicacao-recusada', 422, { erro: 'publicacao-recusada', motivo: typeof criada.motivo === 'string' ? criada.motivo : null, campos: [] });
+  }
+  return json;
+}));
+
+/** As regras curtinhas antes da primeira publicação já foram vistas neste aparelho (por esta conta)? */
+export async function regrasRapidasVistas() {
+  try {
+    const a = await guarda.aparelho();
+    return a.regrasRapidas === true;
+  } catch {
+    return false;
+  }
+}
+export async function marcarRegrasRapidas() {
+  try {
+    await guarda.mudarAparelho({ regrasRapidas: true });
+  } catch { /* sem guardar: mostra de novo na próxima vez, nada além disso */ }
+}
+
+/** "Agora na obra": as histórias de 24 horas, por pessoa (`{ grupos }`). */
+export const historias = () => fazer((m) => m.historias());
+/** Cria uma história (foto ou vídeo e um texto curto). Some sozinha em 24 horas. */
+export const criarHistoria = (d) => fazer((m) => comChave(`historia|${(d && d.assinatura) || ''}`, async (chave) => {
+  const midia = await enviarMidia(m, 'historia', d);
+  return m.criarHistoria({ midia, texto: typeof d.texto === 'string' ? d.texto : '', chave });
+}));
+export const verHistoria = (id) => fazer((m) => m.verHistoria(conferirId(id)));
+export const quemViuHistoria = (id) => fazer((m) => m.quemViuHistoria(conferirId(id)));
+export const apagarHistoria = (id) => fazer((m) => m.apagarHistoria(conferirId(id)));
+export const admirarHistoria = (id, sim) => fazer((m) => m.admirarHistoria(conferirId(id), Boolean(sim)));
+/** "Vídeos de obra": as publicações com vídeo. */
+export const videos = (cursor) => fazer((m) => m.videos(conferirCursor(cursor)));
+/** "Acompanhar" um perfil (só admirar o trabalho; sem pedido nem aceite). */
+export const acompanhar = (id, sim) => fazer((m) => m.acompanhar(conferirId(id), Boolean(sim)));
+/** As listas do meu perfil: 'me-acompanham' ou 'acompanho'. */
+export const acompanhamentos = (lista, cursor) => fazer((m) => m.acompanhamentos(lista, conferirCursor(cursor)));
+
 // ───────────────────────── rascunhos (só no aparelho) ─────────────────────────
 
 /** Os rascunhos desta conta neste aparelho (do mais novo ao mais velho), sem os bytes das fotos. */

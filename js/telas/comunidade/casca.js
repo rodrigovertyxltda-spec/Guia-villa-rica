@@ -11,6 +11,7 @@ import { passoDaEntrada, passoDaIdade, podeConfirmarIdade } from '../../nucleo/c
 import { t, temTexto } from './textos.js';
 import { iconeDoEspaco } from './icones.js';
 import { baixarMeusDados, apagarMeuPerfil } from './config.js';
+import { ic } from './leve.js';
 
 const { html, cru } = ui;
 
@@ -109,13 +110,16 @@ function esconderAvisos() {
 
 // ───────────────────────── barra de baixo ─────────────────────────
 
-/** Os 5 botões da barra, na ordem (Publicar por último, sem destaque). */
+/**
+ * Os 5 botões da barra (Interage leve, 19/12/2026): Início, Vídeos de obra, Publicar no meio (o "+", em destaque),
+ * Conversas e Perfil. Procurar ficou na lupa do alto do Início. Ícones de linha fina (js/telas/comunidade/leve.js).
+ */
 export const BOTOES_DA_BARRA = Object.freeze([
-  Object.freeze({ id: 'inicio', rota: 'comunidade', icone: 'capacetesConversando', texto: 'barra.inicio' }),
-  Object.freeze({ id: 'procurar', rota: 'comunidade-procurar', icone: 'mapaDaCidade', texto: 'barra.procurar' }),
-  Object.freeze({ id: 'conversas', rota: 'comunidade-conversas', icone: 'doisBaloes', texto: 'barra.conversas' }),
-  Object.freeze({ id: 'perfil', rota: 'comunidade-eu', icone: 'retratoDeCapacete', texto: 'barra.perfil' }),
-  Object.freeze({ id: 'publicar', rota: 'comunidade-publicar', icone: 'celularFotografando', texto: 'barra.publicar' }),
+  Object.freeze({ id: 'inicio', rota: 'comunidade', icone: 'inicio', texto: 'barra.inicio' }),
+  Object.freeze({ id: 'videos', rota: 'comunidade-videos', icone: 'video', texto: 'leve.abaVideos' }),
+  Object.freeze({ id: 'publicar', rota: 'comunidade-publicar', icone: 'novo', texto: 'barra.publicar' }),
+  Object.freeze({ id: 'conversas', rota: 'comunidade-conversas', icone: 'conversas', texto: 'barra.conversas' }),
+  Object.freeze({ id: 'perfil', rota: 'comunidade-eu', icone: 'pessoa', texto: 'barra.perfil' }),
 ]);
 
 // O que acende o pontinho de Conversas (2.4: "quando há mensagem ou pedido novo"), o último que se soube: vem do
@@ -139,16 +143,17 @@ function leitorDasConversas(n) {
 /**
  * O `barraDeBaixo` das rotas com barra (o app chama uma vez por tela). O pontinho de Conversas já sai aceso ou apagado
  * pelo último que se soube; a guarda da tela confere de novo pelo /estado.
- * @param {'inicio'|'procurar'|'conversas'|'perfil'|'publicar'|null} ativa o botão da tela (null: nenhum)
+ * @param {'inicio'|'videos'|'conversas'|'perfil'|'publicar'|null} ativa o botão da tela (null: nenhum; 'procurar' acende o Início)
  */
 export function barraDoEspaco(ativa) {
   return (barra) => {
     const n = conversasNovas;
     const acesa = n.mensagem || n.pedido;
+    if (ativa === 'procurar') ativa = 'inicio';
     barra.className = 'barra barra-comunidade';
     barra.setAttribute('aria-label', t('barra.nome'));
-    barra.innerHTML = html`<div class="esp-barra">${BOTOES_DA_BARRA.map((b) => html`<a class="esp-barra-item" href="#${b.rota}" data-esp-barra="${b.id}"${b.id === ativa ? cru(' aria-current="page"') : ''}>
-      <span class="esp-barra-icone">${iconeDoEspaco(b.icone)}${b.id === 'conversas' ? html`<span class="esp-pontinho" data-esp-conversas${acesa ? '' : cru(' hidden')}></span>` : ''}</span>
+    barra.innerHTML = html`<div class="esp-barra leve-barra">${BOTOES_DA_BARRA.map((b) => html`<a class="esp-barra-item${b.id === 'publicar' ? ' leve-barra-mais' : ''}" href="#${b.rota}" data-esp-barra="${b.id}"${b.id === ativa ? cru(' aria-current="page"') : ''}>
+      <span class="esp-barra-icone">${ic(b.icone)}${b.id === 'conversas' ? html`<span class="esp-pontinho" data-esp-conversas${acesa ? '' : cru(' hidden')}></span>` : ''}</span>
       <span class="esp-barra-rotulo">${t(b.texto)}</span>${b.id === 'conversas' ? html`<span class="so-leitor" data-esp-conversas-leitor${acesa ? '' : cru(' hidden')}>, ${leitorDasConversas(n)}</span>` : ''}
     </a>`)}</div>`.toString();
   };

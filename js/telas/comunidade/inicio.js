@@ -13,6 +13,9 @@ import { t } from './textos.js';
 import { iconeDoEspaco } from './icones.js';
 import { abrirComGuarda, mostrarErro, fraseDoErro, podeAgir, faixas, PRINCIPAL } from './casca.js';
 import { cartaoDePublicacao, cartaoDePerfil, ligarCartoes, cartoesNovos, carregarOficios, carregarListas } from './cartao.js';
+// Interage leve: "Agora na obra" no alto, "Para você" e "Vídeos de obra", e o atalho de contatos e orçamentos.
+import { faixaDeHistorias, ligarHistorias } from './historias.js';
+import { ic, atalhoDeContatos, ligarAtalhoDeContatos } from './leve.js';
 
 const { html } = ui;
 
@@ -138,7 +141,14 @@ export async function telaInicio(ctx) {
   // Sem internet: a porta devolveu a cópia guardada; a faixa só entra se a guarda ainda não pôs.
   const faixaDaCopia = r && r.semInternet === true && !estado.semInternet ? faixas({ semInternet: true }) : '';
 
-  g.mostrar(html`${faixaDaCopia}<section class="esp-tela esp-inicio pilha" data-esp-tela="inicio" data-esp-filtro="${filtroAtual}">
+  g.mostrar(html`${faixaDaCopia}<section class="esp-tela esp-inicio leve-inicio pilha" data-esp-tela="inicio" data-esp-filtro="${filtroAtual}">
+    ${faixaDeHistorias()}
+    <nav class="leve-topo-inicio" aria-label="${t('leve.paraVoce')}">
+      <a class="leve-modo" href="#comunidade" aria-current="page">${t('leve.paraVoce')}</a>
+      <a class="leve-modo" href="#comunidade-videos">${ic('video')}<span>${t('leve.videosDeObra')}</span></a>
+      <a class="leve-botao-icone leve-topo-lupa" href="#comunidade-procurar" aria-label="${t('leve.procurar')}" title="${t('leve.procurar')}">${ic('lupa')}</a>
+    </nav>
+    ${atalhoDeContatos()}
     ${chipsDosFiltros()}
     ${minhasNovas.length ? html`<section class="esp-minhas-novas pilha" data-esp-minhas-novas aria-labelledby="esp-minhas-titulo">
       <h2 id="esp-minhas-titulo" class="esp-sub">${t('inicio.minhasNovas')}</h2>
@@ -159,6 +169,9 @@ export async function telaInicio(ctx) {
     ${comecando ? blocoComecando(quemJaEsta) : ''}
     <p class="so-leitor" role="status" aria-live="polite" data-esp-anuncio></p>
   </section>`);
+
+  ligarAtalhoDeContatos(ctx.raiz);
+  ligarHistorias(ctx, estado).catch(() => {});
 
   if (subirAoAbrir) {
     subirAoAbrir = false;
@@ -265,7 +278,7 @@ export async function telaInicio(ctx) {
       ctx.atualizar();
     },
     'inicio-publicar': () => {
-      if (podeAgir(estado, 'publicar')) ctx.ir('comunidade-publicar-trabalho');
+      if (podeAgir(estado, 'publicar')) ctx.ir('comunidade-publicar');
     },
     'inicio-chamar': () => {
       if (podeAgir(estado, 'convidar')) ctx.ir('comunidade-convites');

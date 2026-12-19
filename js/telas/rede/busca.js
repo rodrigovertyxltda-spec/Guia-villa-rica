@@ -11,6 +11,8 @@ import {
 } from '../../nucleo/profissionais.js';
 import { html, botao, vazio, escolher, secao } from '../../ui.js';
 import { campoComVoz } from '../voz.js';
+// A busca nova (Profissionais perto de você) é a que abre em 'profissionais': o texto vai para ela também.
+import * as perto from '../mercado/profissionais.js';
 import {
   ROTA_DOS_PEDIDOS, ROTA_DAS_CONSULTAS, garantirEstilo, lerBase, cadastrosDoAparelho, rotaDoPerfil, nomesDasProfissoes,
   nomeDaProfissao, lugarDe, textoCurtoDaConsulta, textoDaNota, seloDoCadastro, etiquetaOnline, linhaDeSimulacao,
@@ -42,12 +44,14 @@ export function limparBusca() {
  * @param {string} texto
  */
 export function buscarPelaBarra(texto) {
+  perto.buscarPelaBarra(texto);
   limparBusca();
   daBarra = String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
 }
 
 /** Deixa um texto pronto para a busca (a barra de baixo da primeira tela pode usar). Só texto. */
 export function buscarPor(texto) {
+  perto.buscarPor(texto);
   limparBusca();
   filtro.texto = String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
 }

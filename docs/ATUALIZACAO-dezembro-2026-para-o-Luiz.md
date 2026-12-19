@@ -1,0 +1,384 @@
+# Já deu Obra — o que mudou em dezembro de 2026 (para o Luiz)
+
+Escrito em 19/12/2026 para o Luiz Felipe (VLR SISTEMAS E TECNOLOGIA LTDA) levar ao jadeuobra.com.br.
+
+O app de referência é o link de teste: https://rodrigovertyxltda-spec.github.io/Guia-villa-rica/
+
+O código está no GitHub, repositório `rodrigovertyxltda-spec/Guia-villa-rica`, ramo `main`.
+
+O documento geral do projeto continua sendo o `PASSAGEM-para-o-Luiz.md`, na raiz. Este aqui junta **só o que foi combinado e feito agora**, na ordem em que você vai precisar.
+
+---
+
+## Sumário
+
+1. Resumo em 1 minuto
+2. Motor de cálculo (estimativa das 14 abas)
+3. Ferramentas novas
+4. O que saiu: "Medir com foto"
+5. Seu Zé mentor
+6. Menu "Mais" enxuto (de 37 para 10 itens)
+7. Lojas no jeito delivery e profissionais com agenda e raio
+8. Interage novo (perfil em grade, Agora na obra, Vídeos de obra)
+9. O que o servidor precisa fazer
+10. Regras que não podem ser quebradas
+11. Onde está cada coisa e como testar
+12. Decisões que ainda estão com o Rodrigo
+
+---
+
+## 1. Resumo em 1 minuto
+
+| Parte | O que muda no jadeuobra.com.br |
+|---|---|
+| Motor de cálculo | Entrar com as 14 abas + Serviço avulso. Cada aba dá **dois valores**: o de referência oficial (SINAPI 11/2026, por estado) e a **faixa de mercado** medida em licitações reais (PNCP). O **termômetro de precisão** estreita a faixa conforme a pessoa responde mais perguntas. |
+| Ferramentas | Entram: Nível do terreno, Cor da parede pela foto, Fachadas de casa, Modelos de portão e Portão na foto. |
+| Medir com foto | **Sai** do menu e do app. |
+| Seu Zé | Vira mentor: explica papéis, impostos, meio ambiente, profissionais e ajuda o iniciante. |
+| Menu Mais | Sai de 37 itens para 10 (tabela na seção 6). |
+| Lojas e profissionais | Lojas perto, carrinho **sem preço**, pedido no WhatsApp da loja; profissionais com raio e agenda; tudo acompanhado no Interage até o "Recebi" ou o "Concluído". O app **não processa pagamento**. |
+| Interage | Perfil em grade, histórias de 24 h ("Agora na obra"), "Vídeos de obra", publicar em 2 toques, comentário na hora. Botão **Acompanhar**; curtir vira **Admirar**. |
+
+---
+
+## 2. Motor de cálculo
+
+**Onde está:** pasta `motor-calculo/`, um pacote separado com `package.json` próprio.
+
+**Testes:** `cd motor-calculo && npm test`. Hoje: 53 passam, 0 falham, e os testes em Python estão OK.
+
+### 2.1 As abas
+
+Casa nova, Ampliação, Reforma, Telhado, Galpão, Muro e cerca, Piscina, Calçada e piso, Fossa e esgoto, Terraplenagem, Pintura, Poço artesiano, Caixa d'água metálica e Energia solar, mais o **Serviço avulso**.
+
+- **Caixa d'água metálica:** estima 5, 10, 15, 20, 30 e 50 mil litros. Acima disso, o app manda procurar um profissional.
+- **Terraplenagem:** recebe os volumes da ferramenta Nível do terreno.
+
+### 2.2 De onde vêm os números
+
+- **SINAPI 11/2026**, por estado. O recorte usado tem 287 composições, em `motor-calculo/dados/sinapi-2026-11.json`.
+- **Obras reais** de licitações públicas (PNCP), cada uma com fonte, link e data.
+  - Ficam em `motor-calculo/dados/obras-reais-*.json`: casas, ampliação, reforma, telhado, galpão, muro, calçada, piscina, fossa, terraplenagem, pintura, poço, reservatório e solar.
+  - Os valores são atualizados pelo índice do IBGE até 11/2026.
+  - Os casos fora da curva são retirados, sempre com o motivo escrito.
+- **Nenhuma obra do Complexo Villa Rica** entra no motor. Foi decisão do Rodrigo: só obra real com fonte.
+- **Preço medido** (`dados/precos-reais.json`): o valor já vem com BDI, e o motor divide pelo BDI. A linha mostra "medido em N licitações reais (PNCP)".
+
+### 2.3 Os dois valores e o termômetro
+
+- **Referência oficial:** a conta pelo SINAPI do estado.
+- **Faixa de mercado:** o que as licitações realmente fecharam. Exemplo de texto: "Nas licitações, o preço fechado ficou entre 54% e 98% do estimado (mediana 75%, 12 casos)."
+- **Termômetro de precisão:** a faixa começa larga e fecha conforme a pessoa responde. Pedido do Rodrigo: "quanto mais informação, mais perto do custo".
+- **Formulário:** o `formulario()` só pede a medida que a resposta usa. Por exemplo, o consumo de energia só aparece se a pessoa escolher fotovoltaica.
+
+### 2.4 Como ligar no site
+
+| Arquivo | O que tem |
+|---|---|
+| `motor-calculo/docs/ESTIMATIVA.md` | As funções `estimar`/`formulario`, o termômetro e a proposta de tela |
+| `motor-calculo/docs/INTEGRACAO.md` | Cobertura e galpão em aço (vão até 300 m, metálica separada de policarbonato, 3D da estrutura) |
+| `motor-calculo/docs/RELATORIO-ENGENHEIRO.md` | As perguntas para o engenheiro revisar |
+| `motor-calculo/dados/CATALOGO.md` | O que é cada arquivo do banco |
+
+---
+
+## 3. Ferramentas novas
+
+| Ferramenta | Rota no app | Arquivos | O que faz |
+|---|---|---|---|
+| Nível do terreno | `#nivel` | `js/telas/nivel.js`, `js/nucleo/nivel.js`, `css/nivel.css` | Mostra o desnível do lote e a terra que se tira ou se põe. Mede de 3 jeitos: digitando, com o celular deitado numa tábua ou com mangueira de nível. |
+| Cor da parede pela foto | `#cor-parede` | `js/telas/cor-parede.js`, `js/nucleo/cor-parede.js`, `css/cor-parede.css` | A pessoa toca na parede da foto e vê outra cor, mantendo a luz e a sombra. A foto não sai do celular. As cores usam nomes genéricos, sem marca de tinta. |
+| Fachadas de casa | dentro de `#estilos` e de Projetos | `img/fachadas/*.svg` (9), `dados/estilos.json` (chave `fachadas`) | 9 modelos: térrea, platibanda, 2 águas, 4 águas, sobrado, contemporânea, colonial, com varanda e frente estreita. |
+| Modelos de portão | `#portoes` | `js/telas/portoes.js`, `js/nucleo/portoes.js`, `dados/portoes.json`, `css/portoes.css` | 10 tipos, sem marca e sem preço, com "Antes de encomendar". |
+| Portão na foto | `#portao-na-foto` | `js/telas/portao-na-foto.js`, `js/nucleo/portao-na-foto.js` | A pessoa marca os 4 cantos do vão e o portão aparece em perspectiva. A conta de perspectiva está em `js/nucleo/medir-foto.js`, que **fica no app**. |
+
+Os textos das fachadas e dos portões levam o selo "exemplo". Vale uma revisão de arquiteto e de serralheiro.
+
+---
+
+## 4. O que saiu: "Medir com foto"
+
+Decisão do Rodrigo: "tira, todo celular tem" (os celulares já vêm com régua de medida).
+
+- **Saíram do app:**
+  - a tela;
+  - o item do menu;
+  - a dica na barra e a opção no "Anexar";
+  - o botão "Medir" da galeria;
+  - os pontos de dúvida.
+- **O Seu Zé** agora responde: "O app não mede pela foto. Meça com a trena e ponha na calculadora."
+- **No jadeuobra.com.br:** tirar o item **"Medir com uma foto"** do menu Mais.
+
+---
+
+## 5. Seu Zé mentor
+
+- **Lema:** "Com a tecnologia até eu aprendi coisa nova: agora explico obra do jeito que a gente fala."
+- **Assuntos novos (11):**
+  - documentação da obra;
+  - impostos e tributos;
+  - meio ambiente;
+  - quando chamar engenheiro ou arquiteto;
+  - papel de cada profissional;
+  - dúvidas de iniciante (medida, centímetro, nomes de material).
+- **Fontes:** 8 desses assuntos são orientação geral com fontes e sempre terminam com "confirme na prefeitura / com o contador / com o engenheiro".
+- **Tom:** humor leve, trata todo mundo igual, do iniciante ao engenheiro.
+- **Sempre marcado como IA.** Nunca se passa por uma pessoa.
+- **Arquivos:** `dados/ajuda.json`, `js/nucleo/ajuda.js`, `js/nucleo/assistente-validar.js`, `js/telas/assistente.js`, `js/marca.js`.
+
+---
+
+## 6. Menu "Mais" enxuto (de 37 para 10)
+
+Hoje o menu Mais do jadeuobra.com.br tem 37 itens numa lista só. No app de teste, as funções ficam em grupos.
+
+**Proposta do Rodrigo:**
+
+| Fica no Mais | O que entra dentro |
+|---|---|
+| Minhas obras | Cômodos, Datas, Resumo completo, Terminar a obra, Garantias da casa (passam para dentro da obra) |
+| Fazer outra estimativa | — |
+| Compras | Pedir material, Lista de material, Pedidos e preços, Guardar o preço de uma loja, Lojas onde eu compro, Mensagens das lojas, **Lojas perto de você** (seção 7) |
+| Equipe | Chamar alguém para a obra, Bater o ponto, Pagar a equipe, **Profissionais perto de você** (seção 7) |
+| Gastos e notas | Relatório de gastos, Notas fiscais |
+| Projeto | Desenhos do projeto, Medir pela planta, Fachadas e cortes, Ideias de casa, Modelos de portão |
+| Fotos e ferramentas | Tirar foto, Fotos de canos e fios, Nível do terreno, Cor da parede, Portão na foto |
+| Financiar a obra | — |
+| Seu Zé (IA) | — |
+| Tijolos e conta | Tijolos, Meus dados, Avisos, Ajustes, Privacidade, Regras de uso, Sair, **Excluir minha conta** |
+
+**Saem do menu:**
+- **Medir com uma foto:** saiu do app.
+- **Procurar dentro da obra:** a busca do alto já faz isso.
+- **Quanto custa cada passo** e **Quanta gente eu preciso:** vão para dentro da obra / Passos.
+- **De onde vêm os preços:** vira um link "de onde vem esse valor?" no resultado da estimativa.
+
+**Atenção:**
+- **Excluir minha conta** precisa continuar fácil de achar. As lojas de aplicativos e a LGPD pedem isso.
+- **"Serralheiro"** aparece no menu de vocês e não sabemos o que é. Se for o perfil profissional, deve ir para Meus dados.
+
+---
+
+## 7. Lojas no jeito delivery e profissionais com agenda e raio
+
+O contrato completo está em **`docs/loja-servidor.md`**.
+
+### 7.1 Lojas perto de você
+
+- **Cartão da loja:**
+  - distância;
+  - "Entrega no seu bairro", "Fora da área de entrega" ou "Retira na loja";
+  - aberta ou fechada, e o horário em que abre ou fecha;
+  - prazo de entrega;
+  - taxa "a combinar".
+- **Ordem:** perto primeiro, entrega hoje ou aberta agora.
+- **Filtros:** Básico, Hidráulica, Elétrica, Acabamento, Tintas, Ferragens, Madeira e telhado.
+- **Localização:** a cidade e o bairro do perfil, ou "Usar minha localização". O GPS só é usado com o toque da pessoa, e a coordenada **fica no aparelho**.
+- **Itens sem preço:** nome, unidade, categoria e foto opcional.
+
+### 7.2 Fluxo do pedido na loja
+
+1. O cliente monta o carrinho sem preço, com observação, e escolhe **Entregar** (vão só o bairro e a cidade) ou **Vou retirar**.
+2. **"Pedir orçamento no WhatsApp"** abre o WhatsApp da loja com a mensagem pronta. O pedido nasce no Interage como **Enviado**.
+3. **A loja responde:** preço de cada item, total, taxa de entrega, prazo, formas de pagamento e validade.
+4. **O cliente decide:** Aceita, Recusa ou Pede ajuste.
+5. **Pagamento combinado:** o cliente marca como vai pagar e se já pagou. O pagamento é **direto com a loja, fora do app**.
+6. **A loja marca** "Saiu para entrega" ou "Pronto para retirar".
+7. **O cliente marca "Recebi"** e pode lançar a compra nos gastos da obra.
+
+O pedido pode ser cancelado até o passo 6.
+
+### 7.3 Profissionais perto de você
+
+- **Raio sugerido por serviço** (o profissional pode mudar):
+
+| Serviço | Raio sugerido |
+|---|---|
+| Pedreiro, pintor, eletricista, encanador, gesseiro, azulejista | 30 km |
+| Serralheiro, marceneiro, vidraceiro | 40 km |
+| Terraplenagem | 80 km |
+| Poço artesiano, energia solar | 150 km |
+| Arquiteto e engenheiro | 100 km + "atende online" |
+
+- **Agenda:** dias da semana e turnos (manhã/tarde), as datas ocupadas num calendário do mês e a "próxima data livre".
+- **Busca:** mostra só quem atende o local do cliente (a distância tem que estar dentro do raio daquele serviço). Tem o filtro "livre no dia".
+
+### 7.4 Fluxo do pedido para o profissional
+
+1. **O cliente pede o orçamento** (WhatsApp + Interage "Enviado").
+2. **O profissional responde:**
+   - valor (pelo serviço, por diária ou por m²);
+   - o que está incluído;
+   - data de começar (o app sugere a próxima data livre);
+   - formas de pagamento;
+   - se cobra sinal.
+3. **O cliente aceita.** A data entra **ocupada** na agenda do profissional.
+4. **Pagamento combinado:** sinal ou parcelas, fora do app.
+5. **O profissional marca** "Serviço começou" e, depois, "Serviço terminado".
+6. **O cliente conclui** e dá uma **nota de 1 a 5** com comentário. A nota só é liberada depois de concluído.
+
+### 7.5 Interage: Contatos e orçamentos
+
+- **Adicionar:** em qualquer loja ou profissional, guarda o contato. Pedir orçamento já adiciona.
+- **No Interage:** tem o atalho **"Contatos e orçamentos"**, que mostra os contatos salvos e os pedidos com a linha do tempo de cada um.
+
+### 7.6 Exemplos para testar
+
+- **Quantidade:** 5 lojas e 5 profissionais, em Anápolis-GO, em bairros diferentes.
+- **Tudo num arquivo:** `dados/exemplos-mercado.json`, que se troca fácil pelos cadastros reais. O começo do arquivo explica como.
+- **Lojas:** cada uma tem um **mix pequeno**, de 6 a 8 itens, misturando material grande e miúdo, sem preço.
+- **Marcação:** todos levam o selo **"exemplo"** e não têm telefone, CNPJ, CPF ou e-mail. O botão de WhatsApp só mostra o aviso "Isto é um exemplo".
+- **Sem servidor:** os exemplos **respondem sozinhos** em uns 4 segundos, com o selo "resposta simulada". O botão "Avançar (simulação)" passa as etapas do lado da loja ou do profissional.
+
+### 7.7 Arquivos
+
+| Tipo | Arquivos |
+|---|---|
+| Novos | `js/nucleo/mercado.js` (regras), `js/servicos/mercado.js` (o que fica no aparelho), `js/telas/mercado/` (`comum`, `lojas`, `minha-loja`, `interage`, `profissionais`, `atendimento`), `js/telas/interage.js`, `css/mercado.css` |
+| Mudados | `js/telas/loja.js` (as rotas de sempre abrem as telas novas; o checkout antigo com Tijolos e Pix ficou no código, mas **ninguém chega nele**), `js/telas/rede.js`, `js/telas/rede/busca.js`, `js/telas/profissional.js` |
+| Coleções no aparelho | `contatosSalvos` e `orcamentosPedidos` |
+
+---
+
+## 8. Interage novo
+
+O contrato está em **`docs/comunidade-interage-leve.md`**.
+
+### 8.1 Palavras (decididas pelo Rodrigo)
+
+| Em outros apps | No Já deu Obra |
+|---|---|
+| Seguir | **Acompanhar** / **Acompanhando** |
+| Seguidores / seguindo | **seguidores** / **seguindo** (pode mostrar o número) |
+| Curtir | **Admirar** ("Admirado", "N admiraram") |
+| Stories | **Agora na obra** (some em 24 h) |
+| Vídeos curtos | **Vídeos de obra** |
+
+- **Proibido:** a palavra **"acompanhante"**, porque tem sentido ruim.
+- **Sem rótulo de relação:** não usar "Parceiros de obra" nem nenhum selo de quem se acompanha. Acompanhar é só admirar o trabalho do outro.
+- **Ações embaixo de cada postagem:** **Admirar**, **Comentar** e **Compartilhar**.
+- **Sem copiar:** a inspiração vem dos jeitos de usar comuns às redes sociais. Nada de nome, ícone, cor ou tela igual a Instagram, WhatsApp ou TikTok.
+
+### 8.2 O que mudou
+
+- **Perfil em grade:**
+  - cabeçalho com "N obras · N seguidores · N seguindo";
+  - botões Acompanhar e Mensagem, e "⋯" com denunciar e bloquear;
+  - abas **Obras**, **Pessoal** e (no próprio perfil) **Salvos**;
+  - grade de 3 colunas, com marca de vídeo, que abre em tela cheia.
+- **Agora na obra:**
+  - bolinhas no alto;
+  - foto ou vídeo com texto curto;
+  - tela cheia com barras de progresso;
+  - some em 24 h;
+  - "Visto por" só o dono vê.
+- **Vídeos de obra:** feed vertical em tela cheia, sem som automático, com vídeos de até 60 s e 40 MB.
+- **Publicar em 2 toques:** escolher a mídia e publicar. As regras aparecem uma vez só, curtas, na primeira publicação.
+- **Comentário rápido:**
+  - campo sempre visível, e o comentário aparece na hora;
+  - emojis rápidos;
+  - dois toques na mídia admiram.
+- **Barra de baixo do Interage:** Início, Vídeos, "+", Conversas, Perfil.
+- **Segurança:** continua, mas discreta.
+  - Denunciar e bloquear ficam no "⋯".
+  - O filtro de golpe e de contato (telefone, Pix) e a idade mínima continuam.
+  - A moderação do servidor não muda.
+
+### 8.3 Arquivos
+
+| Tipo | Arquivos |
+|---|---|
+| Novos | `js/telas/comunidade/leve.js`, `visor.js`, `historias.js`, `videos.js`, `rapido.js` e `perfil-grade.js` |
+| Mudados | `js/servicos/comunidade*`, `js/telas/comunidade/*` (cartão, casca, início, publicação, entrar, textos), `css/comunidade.css` (seção "Interage leve") e `dados/comunidade-exemplo.json` |
+
+---
+
+## 9. O que o servidor precisa fazer
+
+Hoje tudo roda **no aparelho**, em modo demonstração. Para funcionar entre aparelhos:
+
+### 9.1 Pedidos (lojas e profissionais)
+
+- **Levar o pedido e a resposta de um aparelho para o outro.** Estados, campos e "quem pode mudar cada etapa" estão em `docs/loja-servidor.md`.
+- **Loja com vários vendedores:** fila da loja, e o **primeiro vendedor que responder assume** o pedido. Até o servidor existir, cada loja usa **um WhatsApp** (o WhatsApp Business, aberto no celular de cada vendedor).
+- **Não receber, guardar nem repassar dinheiro** neste fluxo.
+- **Não guardar a coordenada do cliente.** A coordenada da loja e do profissional é pública, porque eles mesmos a informam.
+- **Nota de 1 a 5:** só depois do pedido "Concluído", e só de quem fez o pedido.
+
+### 9.2 Interage
+
+- **Vídeo:** `/midias/:id/video`.
+- **Agora na obra:** `/historias*`, com `expiraEm` de 24 h e **apagar de verdade** quando expirar.
+- **Vídeos de obra:** `GET /videos`.
+- **Acompanhar:** `/perfis/:id/acompanho` e `/eu/acompanhamentos`.
+- **Perfil:** os números do perfil e a relação `acompanho`.
+- **Abas do perfil:** `obras|pessoal|videos`.
+- **Admirar:** o número aparece para todos.
+- **Detalhes:** `docs/comunidade-interage-leve.md`.
+
+### 9.3 Motor
+
+- **No navegador:** trocar o `fs` do motor por `fetch` ou `import json` (`motor-calculo/docs/INTEGRACAO.md`, "Cuidados").
+- **Vento:** o motor usa 40 m/s e avisa, até chegar a tabela por cidade.
+
+---
+
+## 10. Regras que não podem ser quebradas
+
+1. **Pagamento desligado:** o app não processa pagamento até o Rodrigo dizer que está "rodando 100%". Pedido e orçamento vão só até "pagamento combinado".
+2. **Exemplos sempre marcados:** selo "exemplo", sem telefone, CPF, CNPJ ou e-mail que pareça real. Nunca apresentar pessoa ou loja fictícia como real.
+3. **Dados pessoais:**
+   - localização opcional, e ela fica no aparelho;
+   - endereço completo nunca vai na mensagem automática;
+   - nada de CPF, renda ou dado de banco nas telas de crédito.
+4. **Seu Zé:** sempre identificado como IA. Assunto de lei, imposto ou meio ambiente é sempre "orientação geral, confirme com o profissional".
+5. **Marcas:** nenhuma logo de banco ou fabricante. Cores de tinta com nome genérico. A marca Constrular só aparece no link do GitHub.
+6. **Motor:** só obra real com fonte, link e data. Nenhuma obra do Villa Rica. Nenhum número "de cabeça".
+7. **Arquivos protegidos:** `data.json`, `fin.enc.json`, `cmp.enc.json` e `dl/`. Não mexer nem tentar abrir.
+8. **Senhas:** só por telefone, nunca por escrito.
+9. **Fotos e aprendizado:** só com autorização da pessoa, anonimizados e com revisão de advogado.
+
+---
+
+## 11. Onde está cada coisa e como testar
+
+| Assunto | Onde |
+|---|---|
+| App (estático) | raiz do repo: `index.html`, `js/`, `css/`, `dados/`, `img/`, `sw.js`, `precache.json` |
+| Motor de cálculo | `motor-calculo/` (`npm test`) |
+| Contrato de lojas e profissionais | `docs/loja-servidor.md` |
+| Contrato do Interage | `docs/comunidade-interage-leve.md` |
+| Documento geral | `PASSAGEM-para-o-Luiz.md` |
+| Exemplos de lojas e profissionais | `dados/exemplos-mercado.json` |
+
+**Rodar em casa:** na raiz, `python3 -m http.server 8765` e abrir `http://localhost:8765/`.
+
+**Cache do app:** quando mudar arquivo, troque a `versao` em `precache.json` e a `VERSAO` em `sw.js` (as duas iguais) e coloque os arquivos novos na lista do `precache.json`.
+
+**Roteiro rápido de teste no link:**
+
+1. **Início:** fazer uma estimativa de Casa nova e ver os dois valores e o termômetro.
+2. **Grupo Fotos:** abrir Nível do terreno, Cor da parede e Portão na foto.
+3. **Lojas perto de você:**
+   - montar o carrinho;
+   - pedir o orçamento;
+   - esperar a resposta simulada;
+   - Aceitar, marcar o Pagamento combinado, Avançar (simulação) e marcar Recebi.
+4. **Profissionais perto de você:** pedir orçamento ao pedreiro, aceitar, ver a data na agenda, concluir e dar a nota.
+5. **Interage:**
+   - ver Agora na obra;
+   - publicar uma foto;
+   - comentar;
+   - Admirar;
+   - abrir o perfil;
+   - Acompanhar;
+   - Vídeos de obra.
+
+---
+
+## 12. Decisões que ainda estão com o Rodrigo
+
+- "Pedir material" na barra: continua abrindo o pedido da obra (sugestão: botão "Pedir numa loja perto" ali dentro).
+- Um WhatsApp por loja até o rodízio do servidor: confirmar.
+- Raios sugeridos por serviço: confirmar.
+- Alerta de árvores protegidas pela câmera: em espera (só 5 espécies confirmadas até agora).

@@ -470,7 +470,15 @@ export const COLECOES_DA_REDE = Object.freeze([
  */
 export const COLECOES_DO_ENXOVAL = Object.freeze(['enxovais']);
 
-/** Todas as coleções do app: as 26 da base, a do ponto, a da cotação anexada, as do pacote, as do cofre, as novas, as da rede e a do enxoval. */
+/**
+ * O Interage das lojas e dos profissionais perto de você (19/12/2026, js/servicos/mercado.js): os contatos salvos
+ * (lojas e profissionais) e os pedidos de orçamento com as etapas. São da pessoa, não da obra: ficam no aparelho e no
+ * backup e NÃO vão na sincronização (dados.naoSincroniza), como as da rede. O servidor que levar o pedido de um
+ * aparelho ao outro segue docs/loja-servidor.md.
+ */
+export const COLECOES_DO_INTERAGE = Object.freeze(['contatosSalvos', 'orcamentosPedidos']);
+
+/** Todas as coleções do app: as 26 da base, a do ponto, a da cotação anexada, as do pacote, as do cofre, as novas, as da rede, a do enxoval e as do Interage. */
 export const COLECOES = Object.freeze([
   'contas', 'casas', 'obras', 'membros', 'locais', 'etapas', 'itens', 'revisoes', 'pedidos',
   'cotacoes', 'propostas', 'compras', 'fornecedores', 'fotos', 'equipe', 'combinados', 'presencas',
@@ -485,6 +493,7 @@ export const COLECOES = Object.freeze([
   ...COLECOES_NOVAS,
   ...COLECOES_DA_REDE,
   ...COLECOES_DO_ENXOVAL,
+  ...COLECOES_DO_INTERAGE,
 ]);
 
 /** Coleções com dados de pessoas: nesta entrega não saem do aparelho pela sincronização. */
@@ -496,7 +505,7 @@ export const COLECOES_DE_PESSOAS = Object.freeze([
  * Coleções que não pertencem a uma obra só (as do cofre são da casa; um fato pode valer para várias obras; as da rede
  * são da pessoa: um pedido de orçamento pode citar uma obra, mas não é dela).
  */
-export const COLECOES_SEM_OBRA = Object.freeze(['contas', 'casas', 'obras', 'tijolos', 'fatos', ...COLECOES_DO_COFRE, ...COLECOES_DA_REDE, ...COLECOES_DO_ENXOVAL]);
+export const COLECOES_SEM_OBRA = Object.freeze(['contas', 'casas', 'obras', 'tijolos', 'fatos', ...COLECOES_DO_COFRE, ...COLECOES_DA_REDE, ...COLECOES_DO_ENXOVAL, ...COLECOES_DO_INTERAGE]);
 
 export const PERFIS = Object.freeze(['construir', 'profissional']);
 export const PLANOS = Object.freeze(['nenhum', 'inicial', 'maior']);

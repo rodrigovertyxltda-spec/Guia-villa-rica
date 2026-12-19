@@ -36,6 +36,21 @@ export const TIPOS_DE_FOTO = Object.freeze(['image/jpeg', 'image/png', 'image/we
 
 const TEMPO_DA_FOTO = 120000;
 
+/** Vídeo curto (Interage leve, 19/12/2026): até 60 s e 40 MB, nos tipos que o celular grava. */
+export const MAXIMO_DO_VIDEO = 40 * 1024 * 1024;
+export const DURACAO_MAXIMA_DO_VIDEO = 60;
+export const TIPOS_DE_VIDEO = Object.freeze(['video/mp4', 'video/webm', 'video/quicktime']);
+const TEMPO_DO_VIDEO = 300000;
+
+/** Confere um vídeo antes de mandar (tipo, tamanho e duração). */
+export function conferirVideo(blob, duracao) {
+  if (!ehBlob(blob) || !blob.size) throw new ErroDaComunidade('video-invalido', 422, { motivo: 'sem-video' });
+  const tipo = String(blob.type || '').split(';')[0];
+  if (!TIPOS_DE_VIDEO.includes(tipo)) throw new ErroDaComunidade('video-invalido', 422, { motivo: 'tipo' });
+  if (blob.size > MAXIMO_DO_VIDEO) throw new ErroDaComunidade('video-invalido', 422, { motivo: 'grande' });
+  if (!Number.isFinite(duracao) || duracao <= 0 || duracao > DURACAO_MAXIMA_DO_VIDEO + 1) throw new ErroDaComunidade('video-invalido', 422, { motivo: 'longo' });
+}
+
 function consulta(parametros) {
   const partes = [];
   for (const [nome, valor] of Object.entries(parametros || {})) {
@@ -197,6 +212,30 @@ export function criarMioloDoServidor(ctx) {
       }
       return id;
     },
+    /**
+     * Vídeo curto: cria a mídia com `video: { duracao }`, manda a capa (grande e mini, JPEG, como a foto) e o vídeo
+     * (PUT /midias/:id/video). Devolve o id. Falhou no meio: apaga a mídia criada.
+     */
+    async enviarVideo({ uso, video, grande, mini, largura, altura, duracao }) {
+      conferirVideo(video, duracao);
+      conferirBlobDaFoto(grande, MAXIMOS_DA_FOTO.grande);
+      conferirBlobDaFoto(mini, MAXIMOS_DA_FOTO.mini);
+      const segundos = Math.max(1, Math.round(duracao));
+      const criada = await pedir(`${P}/midias`, json('POST', { uso, largura, altura, video: { duracao: segundos } }));
+      const id = criada && typeof criada.id === 'string' ? criada.id : null;
+      if (!id || !FORMATO_DO_ID.test(id)) throw new ErroDaComunidade('recusou', 0, null);
+      try {
+        await pedir(`${P}/midias/${id}/grande`, { metodo: 'PUT', corpo: grande, tipo: grande.type, tempoMaximo: TEMPO_DA_FOTO });
+        await pedir(`${P}/midias/${id}/mini`, { metodo: 'PUT', corpo: mini, tipo: mini.type, tempoMaximo: TEMPO_DA_FOTO });
+        await pedir(`${P}/midias/${id}/video`, { metodo: 'PUT', corpo: video, tipo: String(video.type).split(';')[0], tempoMaximo: TEMPO_DO_VIDEO });
+      } catch (falha) {
+        await pedir(`${P}/midias/${id}`, { metodo: 'DELETE' }).catch(() => {});
+        throw falha;
+      }
+      return id;
+    },
+    video: (id) => pedir(`${P}/midias/${id}/video`, { bytes: true, tempoMaximo: TEMPO_DO_VIDEO }),
+
     /** DELETE /midias/:id: apaga uma mídia minha que não está em uso (5.4). */
     apagarFoto: (id) => pedir(`${P}/midias/${id}`, { metodo: 'DELETE' }),
     foto: (id, tamanho) => pedir(`${P}/midias/${id}/${tamanho}`, { bytes: true, tempoMaximo: TEMPO_DA_FOTO }),
@@ -261,6 +300,17 @@ export function criarMioloDoServidor(ctx) {
     marcarLida: (id, ate) => ouFila('lida', `${P}/conversas/${id}/lida`, 'POST', { ate }, { ok: true }),
     preferenciasDaConversa: (id, d) => pedir(`${P}/conversas/${id}/preferencias`, json('PUT', so(d, ['silenciada', 'arquivada']))),
     apagarMensagem: (id, para) => pedir(`${P}/mensagens/${id}${consulta({ para })}`, { metodo: 'DELETE' }),
+
+    // ───────── Agora na obra (histórias de 24 h), Vídeos de obra e Acompanhar ─────────
+    historias: () => pedir(`${P}/historias`),
+    criarHistoria: (corpo) => pedir(`${P}/historias`, json('POST', so(corpo, ['midia', 'texto', 'chave']))),
+    verHistoria: (id) => pedir(`${P}/historias/${id}/visto`, { metodo: 'POST' }),
+    quemViuHistoria: (id) => pedir(`${P}/historias/${id}/vistos`),
+    apagarHistoria: (id) => pedir(`${P}/historias/${id}`, { metodo: 'DELETE' }),
+    admirarHistoria: (id, sim) => pedir(`${P}/historias/${id}/admirado`, { metodo: sim ? 'PUT' : 'DELETE' }),
+    videos: (cursor) => pedir(`${P}/videos${consulta({ cursor })}`),
+    acompanhar: (id, sim) => pedir(`${P}/perfis/${id}/acompanho`, { metodo: sim ? 'PUT' : 'DELETE' }),
+    acompanhamentos: (lista, cursor) => pedir(`${P}/eu/acompanhamentos${consulta({ lista, cursor })}`),
 
     // ───────── segurança, avisos e IA ─────────
     bloqueios: () => pedir(`${P}/bloqueios`),

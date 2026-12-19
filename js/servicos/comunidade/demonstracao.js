@@ -24,7 +24,7 @@
 
 import * as guarda from './guarda.js';
 import { ErroDaComunidade } from './erro.js';
-import { criarMioloDoServidor, conferirBlobDaFoto, CAMINHO, FORMATO_DO_ID, MAXIMOS_DA_FOTO, MAXIMO_DA_FOTO_DA_IA, TIPOS_DE_FOTO } from './servidor.js';
+import { criarMioloDoServidor, conferirBlobDaFoto, CAMINHO, FORMATO_DO_ID, MAXIMOS_DA_FOTO, MAXIMO_DA_FOTO_DA_IA, TIPOS_DE_FOTO, TIPOS_DE_VIDEO, MAXIMO_DO_VIDEO, DURACAO_MAXIMA_DO_VIDEO } from './servidor.js';
 import * as tempo from '../../tempo.js';
 import * as comum from '../../nucleo/comunidade-comum.js';
 import * as filtro from '../../nucleo/comunidade-filtro.js';
@@ -71,6 +71,10 @@ export function avisosDaDemonstracao(texto) {
 }
 
 const PARTE = 'demonstracao';
+/** As abas do perfil (Interage leve: obras, pessoal e vídeos; trabalhos e tudo continuam valendo). */
+const ABAS_DO_PERFIL = Object.freeze(['trabalhos', 'tudo', 'obras', 'pessoal', 'videos']);
+/** Os tipos que entram em "Obras". */
+const TIPOS_DE_OBRA = Object.freeze(['servico', 'trabalho', 'obra']);
 const ID_DO_ESTADO = 'estado';
 const VERSAO_DO_ESTADO = 1;
 const DIA_MS = 86400000;
@@ -83,7 +87,10 @@ const HORAS_DA_CHAVE = 24;
 /** O arquivo de "Baixar o que eu publiquei" fica "preparando" este tempo depois do pedido (no servidor, demora mais). */
 const PREPARA_EXPORTACAO_MS = 2000;
 const HORAS_DA_EXPORTACAO_MS = 24 * 60 * 60 * 1000;
-const USOS_DA_FOTO = Object.freeze(['perfil', 'publicacao', 'mensagem']);
+const USOS_DA_FOTO = Object.freeze(['perfil', 'publicacao', 'mensagem', 'historia']);
+/** "Agora na obra": a história some 24 horas depois de criada. */
+const HISTORIA_VALE_MS = DIA_MS;
+const HORA_MS = 3600000;
 const TAMANHOS_DA_FOTO = Object.freeze(['grande', 'mini']);
 const ASSUNTOS_DO_CONTATO = Object.freeze(['idade', 'decisao', 'conta', 'outro']);
 const SINAIS = Object.freeze(['visto', 'ver-menos-autor', 'ver-menos-tipo']);
@@ -212,6 +219,39 @@ export function desenhoDeExemplo(nome) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="1600" height="1200">${f.join('')}</svg>`;
 }
 
+/**
+ * O "vídeo" de exemplo da demonstração: um desenho animado (SVG com animação, sem gente e sem som) da parede subindo
+ * fiada por fiada. Entra no lugar do vídeo só nos exemplos; o vídeo de verdade de quem publica é um vídeo mesmo.
+ */
+export function animacaoDeExemplo(nome) {
+  const n = String(nome || '').toLowerCase();
+  const c = { fundo: corDoApp('--painel-2'), parede: corDoApp('--fiada'), junta: corDoApp('--fiada-junta'), traco: corDoApp('--texto-2'), acento: corDoApp('--trena') };
+  const f = [`<rect width="90" height="160" fill="${c.fundo}"/>`];
+  const fiadas = 10;
+  const ciclo = 8;
+  if (n.includes('laje')) {
+    for (let i = 0; i < 6; i += 1) {
+      const x = 8 + i * 13;
+      f.push(`<rect x="${x}" y="60" width="9" height="80" fill="${c.traco}" fill-opacity="0.5"><animate attributeName="height" values="0;80;80" keyTimes="0;${(0.1 + i * 0.08).toFixed(2)};1" dur="${ciclo}s" repeatCount="indefinite"/></rect>`);
+    }
+    f.push(`<rect x="4" y="48" width="82" height="12" fill="${c.parede}"><animate attributeName="width" values="0;0;82;82" keyTimes="0;0.6;0.85;1" dur="${ciclo}s" repeatCount="indefinite"/></rect>`);
+  } else {
+    for (let r = 0; r < fiadas; r += 1) {
+      const y = 140 - r * 11;
+      const ini = (r / fiadas) * 0.8;
+      for (let x = r % 2 ? -10 : 0; x < 90; x += 22) {
+        const xi = Math.max(x, 4);
+        const w = Math.min(x + 20, 86) - xi;
+        if (w < 3) continue;
+        f.push(`<rect x="${xi}" y="${y}" width="${w}" height="9" rx="1" fill="${c.parede}" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${ini.toFixed(2)};${Math.min(0.99, ini + 0.06).toFixed(2)};1" dur="${ciclo}s" repeatCount="indefinite"/></rect>`);
+      }
+    }
+    f.push(`<rect x="0" y="150" width="90" height="10" fill="${c.junta}"/>`);
+    f.push(`<rect x="34" y="20" width="22" height="6" rx="2" fill="${c.acento}"><animate attributeName="y" values="140;30;140" dur="${ciclo}s" repeatCount="indefinite"/></rect>`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 160" width="900" height="1600">${f.join('')}</svg>`;
+}
+
 // ───────────────────────── os exemplos ─────────────────────────
 
 function prepararExemplos(json) {
@@ -222,11 +262,16 @@ function prepararExemplos(json) {
     perfis.set(p.id, p);
   }
   const fotos = new Map();
+  const animacoes = new Map();
   const publicacoes = lista(json.publicacoes).map((p, i) => {
     if (!ehObjeto(p) || p.exemplo !== true || !ehId(p.id) || !perfis.has(p.autor)) throw new Error('publicação de exemplo');
     const suas = lista(p.fotos).map((foto, j) => {
       const id = `exemploFoto${String(i + 1).padStart(3, '0')}${String(j + 1).padStart(2, '0')}`;
       fotos.set(id, String(foto.desenho || ''));
+      if (ehObjeto(foto.video)) {
+        animacoes.set(id, String(foto.desenho || ''));
+        return { id, papel: null, alt: texto(foto.alt), largura: 900, altura: 1600, video: { duracao: Number(foto.video.duracao) || 8 } };
+      }
       return { id, papel: foto.papel ?? null, alt: texto(foto.alt), largura: 1600, altura: 1200 };
     });
     return { ...p, fotos: suas, marcados: [], comentariosFechados: false };
@@ -236,7 +281,17 @@ function prepararExemplos(json) {
     return { ...c, situacao: 'publicado' };
   });
   const conversas = lista(json.conversas).filter((c) => ehObjeto(c) && c.exemplo === true && ehId(c.id) && perfis.has(c.com));
-  return { perfis, publicacoes, comentarios, conversas, fotos };
+  // "Agora na obra" de exemplo: a hora é contada a partir de agora (sempre dentro das 24 horas).
+  const historias = lista(json.historias).map((h, i) => {
+    if (!ehObjeto(h) || h.exemplo !== true || !ehId(h.id) || !perfis.has(h.autor)) throw new Error('história de exemplo');
+    const midia = `exemploHistMidia${String(i + 1).padStart(3, '0')}`.slice(-16);
+    fotos.set(midia, String(h.desenho || ''));
+    if (h.video === true) animacoes.set(midia, String(h.desenho || ''));
+    return { id: h.id, autor: h.autor, midia, video: h.video === true, texto: texto(h.texto), criadoHaHoras: Number(h.criadoHaHoras) || 1, exemplo: true };
+  });
+  // Quem acompanha quem entre os perfis de exemplo (os números do perfil contam só isto e o que a pessoa fez aqui).
+  const acompanham = lista(json.acompanham).filter((x) => Array.isArray(x) && perfis.has(x[0]) && perfis.has(x[1]) && x[0] !== x[1]);
+  return { perfis, publicacoes, comentarios, conversas, fotos, animacoes, historias, acompanham };
 }
 
 // ───────────────────────── o miolo ─────────────────────────
@@ -541,13 +596,15 @@ export async function criarMioloDaDemonstracao(ctx) {
       tipo: p.tipo,
       texto: texto(p.texto),
       extra: { ...(ehObjeto(p.extra) ? p.extra : {}) },
-      fotos: lista(p.fotos).map((f) => ({ id: f.id, papel: f.papel ?? null, alt: texto(f.alt), largura: f.largura ?? 1600, altura: f.altura ?? 1200 })),
+      fotos: lista(p.fotos).map((f) => ({ id: f.id, papel: f.papel ?? null, alt: texto(f.alt), largura: f.largura ?? 1600, altura: f.altura ?? 1200, ...(ehObjeto(f.video) ? { video: { duracao: Number(f.video.duracao) || 1 } } : {}) })),
       cidade: ehObjeto(p.cidade) ? { ...p.cidade } : null,
       marcados: lista(p.marcados).filter((m) => m.situacao === 'aceito').map((m) => perfilPorId(st, m.perfil)).filter(Boolean).map(curto),
       publicadaEm: p.publicadaEm ?? null,
       etiqueta: p.etiqueta ?? null,
       comentarios: comentariosDe(st, p).filter((c) => c.situacao === 'publicado').length,
       eu: { curti: st.curtidas.includes(p.id), salvei: st.salvos.includes(p.id) },
+      // "Admirar" (a curtida): o número de verdade. Na demonstração conta só a minha: nada de exemplo inventado.
+      curtidas: st.curtidas.includes(p.id) ? 1 : 0,
     };
     if (porque) saida.porque = porque;
     if (p.exemplo === true) saida.exemplo = true;
@@ -725,6 +782,97 @@ export async function criarMioloDaDemonstracao(ctx) {
       throw naoEncontrado();
     }
     return r;
+  }
+
+  // ───────── Interage leve: abas do perfil, Acompanhar e Agora na obra ─────────
+
+  /** A publicação entra na aba? obras: serviço, serviço feito e obra; pessoal: os outros tipos; videos: com vídeo. */
+  function daAba(x, aba) {
+    if (!aba || aba === 'tudo') return true;
+    if (aba === 'trabalhos' || aba === 'obras') return TIPOS_DE_OBRA.includes(x.tipo);
+    if (aba === 'pessoal') return !TIPOS_DE_OBRA.includes(x.tipo);
+    if (aba === 'videos') return lista(x.fotos).some((f) => ehObjeto(f.video));
+    return false;
+  }
+  function acompanhoLista(st) {
+    if (!Array.isArray(st.acompanho)) st.acompanho = [];
+    return st.acompanho;
+  }
+  /** Quem acompanha o perfil (os pares de exemplo e eu). */
+  function quemAcompanha(st, id) {
+    const ids = EX.acompanham.filter(([, para]) => para === id).map(([de]) => de);
+    if (eu(st) && id !== eu(st) && acompanhoLista(st).includes(id)) ids.push(eu(st));
+    return ids.filter((x) => !bloqueado(st, x));
+  }
+  /** Quem o perfil acompanha. */
+  function quemEleAcompanha(st, id) {
+    if (id === eu(st)) return acompanhoLista(st).slice();
+    return EX.acompanham.filter(([de]) => de === id).map(([, para]) => para);
+  }
+  function historiasDeExemplo() {
+    return EX.historias.map((h) => {
+      const criado = agoraMs() - h.criadoHaHoras * HORA_MS;
+      return { id: h.id, autor: h.autor, midia: h.midia, video: h.video ? { duracao: 8 } : null, texto: h.texto, criadoEm: iso(criado), expiraEm: iso(criado + HISTORIA_VALE_MS), exemplo: true, vistos: [] };
+    });
+  }
+  function historiasDe(st) {
+    if (!ehObjeto(st.historias)) st.historias = {};
+    const t = agoraMs();
+    // Passou de 24 horas: some (a mídia fica sem uso e sai junto).
+    for (const [id, h] of Object.entries(st.historias)) {
+      if (Date.parse(h.expiraEm) <= t) {
+        delete st.historias[id];
+        if (st.midias[h.midia]) st.midias[h.midia].emUso = false;
+      }
+    }
+    return [...historiasDeExemplo(), ...Object.values(st.historias)].filter((h) => Date.parse(h.expiraEm) > t);
+  }
+  function historiaVisivel(st, id) {
+    const h = historiasDe(st).find((x) => x.id === id);
+    if (!h) return null;
+    if (h.autor !== eu(st) && (bloqueado(st, h.autor) || !perfilVisivel(st, h.autor))) return null;
+    return h;
+  }
+  function historiaPara(st, h) {
+    const m = h.exemplo ? null : st.midias[h.midia];
+    const video = h.video || (m && m.video) || null;
+    const saida = {
+      id: h.id, midia: { id: h.midia, ...(video ? { video: { duracao: video.duracao } } : {}) }, texto: texto(h.texto),
+      criadoEm: h.criadoEm, expiraEm: h.expiraEm, visto: h.autor === eu(st) || lista(st.historiasVistas).includes(h.id),
+      admirado: lista(st.historiasAdmiradas).includes(h.id),
+    };
+    if (h.exemplo) saida.exemplo = true;
+    if (h.autor === eu(st)) saida.vistos = lista(h.vistos).length;
+    return saida;
+  }
+  /** As histórias por pessoa: a minha primeiro; depois quem tem coisa nova; as já vistas por último. */
+  function gruposDeHistorias(st) {
+    const porAutor = new Map();
+    for (const h of historiasDe(st)) {
+      if (h.autor !== eu(st) && (bloqueado(st, h.autor) || !perfilVisivel(st, h.autor))) continue;
+      if (!porAutor.has(h.autor)) porAutor.set(h.autor, []);
+      porAutor.get(h.autor).push(h);
+    }
+    const grupos = [...porAutor.entries()].map(([autor, hs]) => {
+      const itens = hs.sort((a, b) => Date.parse(a.criadoEm) - Date.parse(b.criadoEm)).map((h) => historiaPara(st, h));
+      const p = perfilPorId(st, autor);
+      return { autor: p ? curto(p) : null, minha: autor === eu(st), itens, todasVistas: itens.every((i) => i.visto) };
+    }).filter((g) => g.autor);
+    return grupos.sort((a, b) => (b.minha - a.minha) || (a.todasVistas - b.todasVistas)
+      || (Date.parse(b.itens[b.itens.length - 1].criadoEm) - Date.parse(a.itens[a.itens.length - 1].criadoEm)));
+  }
+  function criarHistoria(st, c) {
+    const m = ehId(c.midia) ? st.midias[c.midia] : null;
+    if (!m || m.uso !== 'historia' || !m.prontos.includes('grande') || !m.prontos.includes('mini') || (m.video && !m.prontos.includes('video'))) throw falha(422, 'imagem-invalida', { campos: [{ campo: 'midia', motivo: 'midia' }] });
+    const t = comum.aparar(texto(c.texto));
+    if (comum.tamanho(t) > tipos.TAMANHOS.legenda) throw invalido('texto', 'longo');
+    if (t) conferirTextos([['texto', t, 'comentario']], 'comentario');
+    const criado = agoraMs();
+    const h = { id: novoId(), autor: eu(st), midia: c.midia, texto: t, criadoEm: iso(criado), expiraEm: iso(criado + HISTORIA_VALE_MS), vistos: [] };
+    m.emUso = true;
+    historiasDe(st);
+    st.historias[h.id] = h;
+    return ok({ historia: historiaPara(st, h) }, 201);
   }
 
   // ───────── fotos ─────────
@@ -981,10 +1129,10 @@ export async function criarMioloDaDemonstracao(ctx) {
         const p = perfilVisivel(st, id);
         if (!p || (p.soOlhar === true && p.id !== eu(st))) throw naoEncontrado();
         if (r2 === 'publicacoes') {
-          if (q.aba !== undefined && !['trabalhos', 'tudo'].includes(q.aba)) throw pedidoMalFeito('aba');
+          if (q.aba !== undefined && !ABAS_DO_PERFIL.includes(q.aba)) throw pedidoMalFeito('aba');
           const daPessoa = todasAsPublicacoes(st)
             .filter((x) => x.autor === id && (x.situacao === 'publicada' || id === eu(st)) && publicacaoVisivel(st, x.id))
-            .filter((x) => q.aba !== 'trabalhos' || ['trabalho', 'servico', 'obra'].includes(x.tipo))
+            .filter((x) => daAba(x, q.aba))
             .sort(maisNovaPrimeiro);
           const { pagina, cursor } = paginar(daPessoa, q.cursor);
           // soAmigos (rodada 1, achado 19; pedido à junção para a 5.2/5.4): a pessoa mostra as publicações só para
@@ -1008,11 +1156,31 @@ export async function criarMioloDaDemonstracao(ctx) {
           },
         });
         if (p.exemplo === true) publico.exemplo = true;
+        // Interage leve: os números do trabalho e de quem acompanha (contados aqui, nunca inventados) e o "Acompanhar".
+        const daPessoa = publicadasVisiveis(st).filter((x) => x.autor === id);
+        publico.numeros = {
+          obras: daPessoa.filter((x) => daAba(x, 'obras')).length,
+          videos: daPessoa.filter((x) => daAba(x, 'videos')).length,
+          seguidores: quemAcompanha(st, id).length,
+          seguindo: quemEleAcompanha(st, id).length,
+        };
+        publico.relacao = { ...(publico.relacao || {}), acompanho: acompanhoLista(st).includes(id) };
         return ok(publico);
       }
       case 'PUT perfis':
       case 'DELETE perfis': {
         const id = id1();
+        if (r2 === 'acompanho') {
+          travas(st, { nivel: 'olhar' });
+          const minhaLista = acompanhoLista(st);
+          if (metodo === 'PUT') {
+            if (!perfilVisivel(st, id) || id === eu(st)) throw naoEncontrado();
+            if (!minhaLista.includes(id)) minhaLista.push(id);
+          } else {
+            st.acompanho = minhaLista.filter((x) => x !== id);
+          }
+          return ok({ acompanho: metodo === 'PUT' });
+        }
         if (r2 !== 'guardado') throw naoEncontrado();
         travas(st, { nivel: 'olhar' });
         if (metodo === 'PUT') {
@@ -1025,6 +1193,14 @@ export async function criarMioloDaDemonstracao(ctx) {
       }
 
       case 'GET eu': {
+        if (r1 === 'acompanhamentos') {
+          travas(st, { nivel: 'olhar' });
+          if (!['me-acompanham', 'acompanho'].includes(q.lista)) throw pedidoMalFeito('lista');
+          const ids = q.lista === 'acompanho' ? acompanhoLista(st) : quemAcompanha(st, eu(st));
+          const perfis = ids.map((x) => perfilVisivel(st, x)).filter(Boolean).map(curto);
+          const { pagina, cursor } = paginar(perfis, q.cursor);
+          return ok({ itens: pagina, cursor });
+        }
         if (r1 === 'publicacoes') {
           travas(st, { nivel: 'perfil' });
           if (q.situacao !== undefined && !['publicada', 'em-analise', 'recusada'].includes(q.situacao)) throw pedidoMalFeito('situacao');
@@ -1169,13 +1345,26 @@ export async function criarMioloDaDemonstracao(ctx) {
         if (!USOS_DA_FOTO.includes(c.uso)) throw invalido('uso');
         if (st.perfil.soOlhar === true && c.uso !== 'perfil') throw falha(403, 'perfil-incompleto');
         if (!comum.ehInteiro(c.largura, 1, 10000) || !comum.ehInteiro(c.altura, 1, 10000)) throw invalido('largura');
+        let video = null;
+        if (c.video !== undefined && c.video !== null) {
+          if (!ehObjeto(c.video) || !comum.ehInteiro(c.video.duracao, 1, DURACAO_MAXIMA_DO_VIDEO + 1)) throw invalido('video', 'longo');
+          if (!['publicacao', 'historia'].includes(c.uso)) throw invalido('uso');
+          video = { duracao: c.video.duracao };
+        }
         const id = novoId();
-        st.midias[id] = { uso: c.uso, largura: c.largura, altura: c.altura, prontos: [], criadoEm: iso() };
+        st.midias[id] = { uso: c.uso, largura: c.largura, altura: c.altura, prontos: [], criadoEm: iso(), ...(video ? { video } : {}) };
         return ok({ id, maximos: { ...MAXIMOS_DA_FOTO } }, 201);
       }
       case 'PUT midias': {
         const id = id1();
         const m = st.midias[id];
+        if (m && m.video && r2 === 'video') {
+          if (typeof Blob === 'undefined' || !(corpo instanceof Blob) || !TIPOS_DE_VIDEO.includes(String(corpo.type).split(';')[0])) throw falha(415, 'tipo-de-conteudo');
+          if (!corpo.size || corpo.size > MAXIMO_DO_VIDEO) throw falha(422, 'video-invalido');
+          await guarda.gravar(PARTE, { id: chaveDaFoto(id, 'video'), blob: corpo });
+          if (!m.prontos.includes('video')) m.prontos.push('video');
+          return ok({ ok: true, bytes: corpo.size });
+        }
         if (!m || !TAMANHOS_DA_FOTO.includes(r2)) throw naoEncontrado();
         if (typeof Blob === 'undefined' || !(corpo instanceof Blob) || !TIPOS_DE_FOTO.includes(corpo.type)) throw falha(415, 'tipo-de-conteudo');
         if (!corpo.size || corpo.size > MAXIMOS_DA_FOTO[r2]) throw falha(422, 'imagem-invalida');
@@ -1186,8 +1375,19 @@ export async function criarMioloDaDemonstracao(ctx) {
       }
       case 'GET midias': {
         const id = id1();
+        if (r2 === 'video') {
+          travas(st, { nivel: 'olhar' });
+          if (EX.animacoes.has(id)) return { ok: true, status: 200, json: null, blob: new Blob([animacaoDeExemplo(EX.animacoes.get(id))], { type: 'image/svg+xml' }) };
+          if (!st.midias[id] || !st.midias[id].video) throw naoEncontrado();
+          const doc = await guarda.ler(PARTE, chaveDaFoto(id, 'video'));
+          if (!doc || !doc.blob) throw naoEncontrado();
+          return { ok: true, status: 200, json: null, blob: doc.blob };
+        }
         if (!TAMANHOS_DA_FOTO.includes(r2)) throw naoEncontrado();
         travas(st, { nivel: 'olhar' });
+        if (EX.animacoes.has(id)) {
+          return { ok: true, status: 200, json: null, blob: new Blob([animacaoDeExemplo(EX.animacoes.get(id))], { type: 'image/svg+xml' }) };
+        }
         if (EX.fotos.has(id)) {
           return { ok: true, status: 200, json: null, blob: new Blob([desenhoDeExemplo(EX.fotos.get(id))], { type: 'image/svg+xml' }) };
         }
@@ -1203,6 +1403,61 @@ export async function criarMioloDaDemonstracao(ctx) {
         if (m.emUso) throw falha(409, 'campo-invalido');
         await apagarFotos(st, [id]);
         return ok({ ok: true });
+      }
+
+      // ───── Agora na obra (histórias de 24 h) ─────
+      case 'GET historias': {
+        travas(st, { nivel: 'olhar' });
+        if (r1 !== undefined && r2 === 'vistos') {
+          const h = historiasDe(st).find((x) => x.id === id1());
+          if (!h || h.autor !== eu(st)) throw naoEncontrado();
+          return ok({ itens: lista(h.vistos).map((v) => ({ perfil: perfilPorId(st, v.perfil) ? curto(perfilPorId(st, v.perfil)) : null, em: v.em })).filter((v) => v.perfil) });
+        }
+        if (r1 !== undefined) throw naoEncontrado();
+        return ok({ grupos: gruposDeHistorias(st) });
+      }
+      case 'POST historias': {
+        if (r1 === undefined) {
+          travas(st, { nivel: 'perfil', aceite: true });
+          return idempotente(st, c.chave, () => criarHistoria(st, c));
+        }
+        const id = id1();
+        if (r2 !== 'visto') throw naoEncontrado();
+        travas(st, { nivel: 'olhar' });
+        const h = historiaVisivel(st, id);
+        if (!h) throw naoEncontrado();
+        st.historiasVistas = lista(st.historiasVistas).filter((x) => x !== id).concat(id).slice(-300);
+        return ok({ ok: true });
+      }
+      case 'PUT historias': {
+        const id = id1();
+        if (r2 !== 'admirado') throw naoEncontrado();
+        travas(st, { nivel: 'perfil' });
+        if (!historiaVisivel(st, id)) throw naoEncontrado();
+        st.historiasAdmiradas = lista(st.historiasAdmiradas).filter((x) => x !== id).concat(id).slice(-300);
+        return ok({ admirado: true });
+      }
+      case 'DELETE historias': {
+        const id = id1();
+        if (r2 === 'admirado') {
+          travas(st, { nivel: 'perfil' });
+          st.historiasAdmiradas = lista(st.historiasAdmiradas).filter((x) => x !== id);
+          return ok({ admirado: false });
+        }
+        travas(st, { nivel: 'perfil' });
+        const h = historiasDe(st).find((x) => x.id === id);
+        if (!h || h.autor !== eu(st)) throw naoEncontrado();
+        delete st.historias[id];
+        await apagarFotos(st, [h.midia]);
+        return ok({ ok: true });
+      }
+
+      // ───── Vídeos de obra (as publicações com vídeo, a mais nova primeiro) ─────
+      case 'GET videos': {
+        travas(st, { nivel: 'olhar' });
+        const comVideo = publicadasVisiveis(st).filter((x) => daAba(x, 'videos')).sort(maisNovaPrimeiro);
+        const { pagina, cursor } = paginar(comVideo, q.cursor, 10);
+        return ok({ itens: pagina.map((x) => publicacaoPara(st, x)), cursor });
       }
 
       // ───── publicações e comentários ─────
@@ -1630,8 +1885,8 @@ export async function criarMioloDaDemonstracao(ctx) {
     return forma.fotos.map((f, i) => {
       const idDaMidia = f.midia ?? f.id;
       const m = ehId(idDaMidia) ? st.midias[idDaMidia] : null;
-      if (!m || m.uso !== 'publicacao' || !m.prontos.includes('grande') || !m.prontos.includes('mini')) throw falha(422, 'imagem-invalida', { campos: [{ campo: `fotos.${i}`, motivo: 'midia' }] });
-      return { id: idDaMidia, papel: f.papel ?? null, alt: comum.aparar(texto(f.alt)), largura: m.largura, altura: m.altura };
+      if (!m || m.uso !== 'publicacao' || !m.prontos.includes('grande') || !m.prontos.includes('mini') || (m.video && !m.prontos.includes('video'))) throw falha(422, 'imagem-invalida', { campos: [{ campo: `fotos.${i}`, motivo: 'midia' }] });
+      return { id: idDaMidia, papel: f.papel ?? null, alt: comum.aparar(texto(f.alt)), largura: m.largura, altura: m.altura, ...(m.video ? { video: { ...m.video } } : {}) };
     });
   }
 
