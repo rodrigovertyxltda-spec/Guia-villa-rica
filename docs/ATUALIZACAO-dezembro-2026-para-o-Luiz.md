@@ -23,7 +23,7 @@ O documento geral do projeto continua sendo o `PASSAGEM-para-o-Luiz.md`, na raiz
 9. O que o servidor precisa fazer
 10. Regras que não podem ser quebradas
 11. Onde está cada coisa e como testar
-12. Decisões que ainda estão com o Rodrigo
+12. Decisões do Rodrigo e o que está em espera
 
 ---
 
@@ -376,9 +376,12 @@ Hoje tudo roda **no aparelho**, em modo demonstração. Para funcionar entre apa
 
 ---
 
-## 12. Decisões que ainda estão com o Rodrigo
+## 12. Decisões do Rodrigo (19/12/2026) e o que ainda está em espera
 
-- "Pedir material" na barra: continua abrindo o pedido da obra (sugestão: botão "Pedir numa loja perto" ali dentro).
-- Um WhatsApp por loja até o rodízio do servidor: confirmar.
-- Raios sugeridos por serviço: confirmar.
+Decidido:
+- "Pedir material" na barra continua abrindo o pedido da obra. Lá dentro, no fim da tela, tem o botão "Pedir numa loja perto", que abre Lojas perto de você (`js/telas/compras/pedidos.js`, só com a chave `loja` ligada).
+- Um WhatsApp por loja (WhatsApp Business dividido pelos vendedores) até o servidor fazer o rodízio de vendedores.
+- Raios aprovados: 30 km pedreiro, pintor, eletricista e encanador; 40 km serralheiro; 80 km terraplenagem; 150 km poço e energia solar; 100 km + atendimento online para engenheiro e arquiteto.
+
+Em espera:
 - Alerta de árvores protegidas pela câmera: em espera (só 5 espécies confirmadas até agora).

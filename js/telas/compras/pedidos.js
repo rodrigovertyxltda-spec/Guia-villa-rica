@@ -13,6 +13,7 @@ import {
 } from '../../ui.js';
 import { somarDias } from '../../nucleo/datas.js';
 import { vale } from '../../nucleo/modelo.js';
+import { parteLigada } from '../../instalacao.js';
 import { lerQuantidade } from '../../nucleo/dinheiro.js';
 import {
   novoPedido, encaminharPedido, visaoDeQuemPediu, cancelarPedido, cotacaoSemPedidosCancelados, cotacoesSemResposta,
@@ -613,6 +614,10 @@ async function renderPedir(ctx, _obra, itemId) {
       ${locais.length ? campo({ tipo: 'select', nome: 'local', rotulo: 'Onde vai ser usado', valor: r.local, opcoes: [{ valor: '', rotulo: 'Não sei / vários' }, ...locais.filter(vale).map((l) => ({ valor: l.id, rotulo: l.nome || 'Local' }))] }) : ''}
       ${botao({ rotulo: 'Mandar pedido', envia: true, largo: true, icone: 'enviar' })}
     </form>
+    ${parteLigada('loja') ? html`<div class="pilha-p" data-pedir-na-loja-perto>
+      <p class="mudo pequeno">Prefere pedir direto a uma loja do bairro? Monte o carrinho e peça o orçamento no WhatsApp dela.</p>
+      ${botao({ rotulo: 'Pedir numa loja perto', href: '#loja', icone: 'loja', tipo: 'secundario', largo: true })}
+    </div>` : ''}
   </div>`;
 }
 
