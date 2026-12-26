@@ -21,10 +21,8 @@
   @keyframes ap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .wrap{max-width:560px;margin:0 auto;padding:0 18px}
 
-  /* Cabeçalho / hero */
   .hero{position:relative;padding:40px 18px 30px;text-align:center;
-    background:radial-gradient(120% 90% at 50% 0%,var(--fundo2),var(--fundo) 75%);
-    border-bottom:1px solid var(--borda)}
+    background:radial-gradient(120% 90% at 50% 0%,var(--fundo2),var(--fundo) 75%);border-bottom:1px solid var(--borda)}
   .selo{display:inline-flex;gap:7px;align-items:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
     color:var(--fundo);background:linear-gradient(90deg,var(--nude),var(--dourado));padding:5px 13px;border-radius:999px;font-weight:700;margin-bottom:16px}
   .hero h1{font-size:27px;line-height:1.15}
@@ -44,22 +42,18 @@
 
   .card{background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sombra)}
   .card h3{font-size:16px;margin-bottom:4px}
-  .card .preco{color:var(--dourado);font-weight:700}
+  .card .preco{color:var(--dourado);font-weight:700;white-space:nowrap}
   .card p{font-size:13.5px;color:var(--nude-claro);opacity:.85}
   .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
   .mini{font-size:12px;color:var(--nude);opacity:.8}
 
-  /* galeria */
   .galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-  .foto{aspect-ratio:1;border-radius:12px;background:
-    linear-gradient(135deg,rgba(216,179,119,.25),rgba(217,167,160,.18));
+  .foto{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,rgba(216,179,119,.25),rgba(217,167,160,.18));
     border:1px solid var(--borda);display:flex;align-items:center;justify-content:center;color:var(--nude);font-size:22px;overflow:hidden}
   .foto img{width:100%;height:100%;object-fit:cover}
 
-  /* formulários */
   label{display:block;font-size:12.5px;color:var(--nude-claro);margin:12px 0 5px;letter-spacing:.03em}
-  input,select,textarea{width:100%;background:#1f1711;border:1px solid var(--borda);border-radius:11px;
-    color:var(--creme);padding:12px 13px;font-size:15px;font-family:inherit}
+  input,select,textarea{width:100%;background:#1f1711;border:1px solid var(--borda);border-radius:11px;color:var(--creme);padding:12px 13px;font-size:15px;font-family:inherit}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--nude)}
   .grade2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .horarios{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
@@ -71,27 +65,30 @@
   .aviso.ok{background:rgba(127,200,160,.12);border:1px solid rgba(127,200,160,.4);color:var(--ok)}
   .aviso.info{background:rgba(216,179,119,.1);border:1px solid var(--borda);color:var(--nude-claro)}
 
-  /* barra inferior */
-  nav.barra{position:fixed;bottom:0;left:0;right:0;background:rgba(23,17,13,.96);backdrop-filter:blur(10px);
-    border-top:1px solid var(--borda);display:flex;z-index:50}
+  nav.barra{position:fixed;bottom:0;left:0;right:0;background:rgba(23,17,13,.96);backdrop-filter:blur(10px);border-top:1px solid var(--borda);display:flex;z-index:50}
   nav.barra button{flex:1;background:none;border:none;color:var(--nude);padding:9px 2px 10px;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.6}
   nav.barra button.on{opacity:1;color:var(--creme)}
   nav.barra .ic{font-size:19px}
 
   .lista-vazia{text-align:center;padding:30px 10px;color:var(--nude-claro);opacity:.6;font-size:14px}
   .chip{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(216,179,119,.15);color:var(--dourado);margin-left:6px}
-  .chip.pend{background:rgba(216,179,119,.15);color:var(--dourado)}
   .chip.feito{background:rgba(127,200,160,.15);color:var(--ok)}
   .chip.canc{background:rgba(224,138,130,.15);color:var(--erro)}
-  .linhabtn{display:flex;gap:8px;margin-top:10px}
-  .linhabtn button{flex:1;border:1px solid var(--borda);background:#1f1711;color:var(--creme);border-radius:9px;padding:8px;font-size:12.5px}
+  .linhabtn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .linhabtn button{flex:1;min-width:70px;border:1px solid var(--borda);background:#1f1711;color:var(--creme);border-radius:9px;padding:8px;font-size:12.5px}
   .rodape{text-align:center;padding:26px 10px 10px;font-size:11px;color:var(--nude);opacity:.45;letter-spacing:.06em}
   .pin{letter-spacing:.4em;text-align:center;font-size:22px}
+  .linhas{display:grid;gap:7px;margin-top:8px;font-size:14px}
+  .linhas>div{display:flex;justify-content:space-between}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+  .modal-bg.on{display:flex}
+  .modal{background:var(--cartao);border:1px solid var(--borda);border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:88vh;overflow:auto}
+  .modal h3{margin-bottom:4px;font-size:18px}
 </style>
 </head>
 <body>
 
-<!-- ======= INÍCIO ======= -->
+<!-- INÍCIO -->
 <section id="inicio" class="tela ativa">
   <div class="hero">
     <div class="selo">✨ Casa das Sobrancelhas</div>
@@ -108,43 +105,33 @@
     <h2 class="sec">Galeria</h2>
     <p class="nota" id="notaGaleria">Trabalhos em breve — as fotos entram aqui.</p>
     <div class="galeria" id="galeria"></div>
-
     <h2 class="sec">Nossos serviços</h2>
     <div id="serviosInicio"></div>
     <button class="btn ouro cheia" onclick="ir('agendar')" style="margin-top:4px">Quero agendar</button>
-
     <h2 class="sec">Cursos</h2>
     <div id="cursosInicio"></div>
   </div>
   <div class="rodape">Casa das Sobrancelhas · Eliane Caixeta · Luziânia-GO</div>
 </section>
 
-<!-- ======= SERVIÇOS ======= -->
+<!-- SERVIÇOS -->
 <section id="servicos" class="tela">
-  <div class="wrap">
-    <h2 class="sec">Serviços</h2>
-    <p class="nota">Toque em um serviço para agendar.</p>
-    <div id="listaServicos"></div>
-  </div>
+  <div class="wrap"><h2 class="sec">Serviços</h2><p class="nota">Toque em um serviço para agendar.</p><div id="listaServicos"></div></div>
 </section>
 
-<!-- ======= AGENDAR ======= -->
+<!-- AGENDAR -->
 <section id="agendar" class="tela">
   <div class="wrap">
     <h2 class="sec">Agendar horário</h2>
     <div id="formAgendar">
-      <label>Serviço</label>
-      <select id="agServico"></select>
+      <label>Serviço</label><select id="agServico"></select>
       <div class="grade2">
         <div><label>Data</label><input type="date" id="agData"></div>
         <div><label>Seu nome</label><input type="text" id="agNome" placeholder="Nome completo"></div>
       </div>
-      <label>Horário</label>
-      <div class="horarios" id="agHorarios"></div>
-      <label>WhatsApp (com DDD)</label>
-      <input type="tel" id="agWhats" placeholder="Ex.: 61 90000-0000" inputmode="numeric">
-      <label>Observação (opcional)</label>
-      <textarea id="agObs" rows="2" placeholder="Alguma preferência?"></textarea>
+      <label>Horário</label><div class="horarios" id="agHorarios"></div>
+      <label>WhatsApp (com DDD)</label><input type="tel" id="agWhats" placeholder="Ex.: 61 90000-0000" inputmode="numeric">
+      <label>Observação (opcional)</label><textarea id="agObs" rows="2" placeholder="Alguma preferência?"></textarea>
       <div id="agAviso"></div>
       <button class="btn ouro cheia" style="margin-top:14px" onclick="confirmarAgendamento()">Confirmar agendamento</button>
     </div>
@@ -152,16 +139,12 @@
   </div>
 </section>
 
-<!-- ======= CURSOS ======= -->
+<!-- CURSOS -->
 <section id="cursos" class="tela">
-  <div class="wrap">
-    <h2 class="sec">Cursos</h2>
-    <p class="nota">Aprenda com a Eliane. Aulas presenciais e sala online.</p>
-    <div id="listaCursos"></div>
-  </div>
+  <div class="wrap"><h2 class="sec">Cursos</h2><p class="nota">Aprenda com a Eliane. Aulas presenciais e sala online.</p><div id="listaCursos"></div></div>
 </section>
 
-<!-- ======= ADMIN ======= -->
+<!-- ADMIN -->
 <section id="admin" class="tela">
   <div class="wrap">
     <div id="adminLogin">
@@ -174,12 +157,29 @@
     </div>
 
     <div id="adminPainel" style="display:none">
-      <h2 class="sec">Gerenciamento</h2>
-
-      <div class="card">
-        <div class="card-top"><h3>📅 Agendamentos</h3><span class="mini" id="contAg"></span></div>
-      </div>
+      <h2 class="sec">Agendamentos</h2>
+      <p class="mini" id="contAg" style="margin-bottom:8px"></p>
       <div id="adminAgendamentos"></div>
+
+      <h2 class="sec">💰 Financeiro</h2>
+      <div class="card">
+        <label>Mês</label><input type="month" id="finMes" onchange="renderFinanceiro()">
+        <div id="finResumo"></div>
+        <div class="linhabtn" style="margin-top:12px">
+          <button onclick="registrarVenda()">＋ Lançar venda</button>
+          <button onclick="addDespesa()">－ Lançar despesa</button>
+        </div>
+      </div>
+      <h3 style="margin:10px 0 6px;font-size:15px">Comissões a pagar</h3>
+      <div id="finComissoes"></div>
+      <h3 style="margin:16px 0 6px;font-size:15px">Entradas do mês</h3>
+      <div id="finEntradas"></div>
+      <h3 style="margin:16px 0 6px;font-size:15px">Despesas do mês</h3>
+      <div id="finDespesas"></div>
+
+      <h2 class="sec">Funcionárias</h2>
+      <div id="adminFuncionarios"></div>
+      <button class="btn linha cheia" onclick="editarFuncionario()">+ Nova funcionária</button>
 
       <h2 class="sec">Serviços</h2>
       <div id="adminServicos"></div>
@@ -200,6 +200,15 @@
         <label>Profissional</label><input id="cfgProf">
         <label>Instagram (link)</label><input id="cfgInsta">
         <label>WhatsApp (só números, com DDD)</label><input id="cfgWhats" placeholder="5561900000000">
+        <div style="margin-top:12px;font-size:12.5px;color:var(--nude-claro)">Taxas de cartão (%) — ajuste conforme sua maquininha:</div>
+        <div class="grade2">
+          <div><label>Débito</label><input id="cfgTxDeb" inputmode="decimal"></div>
+          <div><label>Crédito à vista</label><input id="cfgTxCred" inputmode="decimal"></div>
+        </div>
+        <div class="grade2">
+          <div><label>Crédito parcelado</label><input id="cfgTxParc" inputmode="decimal"></div>
+          <div><label>Pix</label><input id="cfgTxPix" inputmode="decimal"></div>
+        </div>
         <label>Nova senha (deixe em branco pra manter)</label><input id="cfgPin" type="password" inputmode="numeric">
         <button class="btn ouro cheia" style="margin-top:14px" onclick="salvarConfig()">Salvar configurações</button>
       </div>
@@ -209,7 +218,6 @@
   </div>
 </section>
 
-<!-- ======= BARRA ======= -->
 <nav class="barra">
   <button data-t="inicio" class="on" onclick="ir('inicio')"><span class="ic">🏠</span>Início</button>
   <button data-t="servicos" onclick="ir('servicos')"><span class="ic">💅</span>Serviços</button>
@@ -218,29 +226,41 @@
   <button data-t="admin" onclick="ir('admin')"><span class="ic">⚙️</span>Eliane</button>
 </nav>
 
+<div id="modal" class="modal-bg" onclick="if(event.target===this)fecharModal()">
+  <div class="modal"><h3 id="modalTit"></h3><div id="modalCorpo"></div></div>
+</div>
+
 <script>
-/* ---------- Dados (localStorage) ---------- */
 const CHAVE='casasobrancelhas_v1';
 const PADRAO={
-  config:{nome:'Casa das Sobrancelhas',prof:'Eliane Caixeta',
-    insta:'https://instagram.com/casadassobrancelhasluziania',whats:'',pin:'1234'},
+  config:{nome:'Casa das Sobrancelhas',prof:'Eliane Caixeta',insta:'https://instagram.com/casadassobrancelhasluziania',whats:'',pin:'1234'},
   servicos:[
     {id:1,nome:'Design de sobrancelhas',desc:'Design com henna ou natural.',preco:'A combinar',dur:40},
     {id:2,nome:'Micropigmentação de sobrancelhas',desc:'Fio a fio ou esfumado.',preco:'A combinar',dur:120},
     {id:3,nome:'Lash / cílios',desc:'Volume e alongamento.',preco:'A combinar',dur:90}
   ],
-  cursos:[
-    {id:1,nome:'Curso de Micropigmentação',desc:'Do básico ao avançado.',preco:'A combinar',sala:'',material:''}
-  ],
+  cursos:[{id:1,nome:'Curso de Micropigmentação',desc:'Do básico ao avançado.',preco:'A combinar',sala:'',material:''}],
   galeria:[],
-  agendamentos:[]
+  agendamentos:[],
+  funcionarios:[{id:1,nome:'Eliane Caixeta',funcao:'Micropigmentadora',comissao:100}],
+  lancamentos:[],
+  despesas:[],
+  taxas:{dinheiro:0,pix:0,debito:1.5,credito:3.5,credito_parc:4.5}
 };
 let D=carregar();
+['servicos','cursos','galeria','agendamentos','funcionarios','lancamentos','despesas'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[];});
+if(!D.config)D.config=JSON.parse(JSON.stringify(PADRAO.config));
+if(!D.taxas)D.taxas=JSON.parse(JSON.stringify(PADRAO.taxas));
+if(!D.funcionarios.length)D.funcionarios=[{id:1,nome:D.config.prof||'Profissional',funcao:'Profissional',comissao:100}];
 function carregar(){try{const r=localStorage.getItem(CHAVE);if(r)return JSON.parse(r);}catch(e){}return JSON.parse(JSON.stringify(PADRAO));}
 function salvar(){localStorage.setItem(CHAVE,JSON.stringify(D));}
-function novoId(lista){return lista.reduce((m,x)=>Math.max(m,x.id),0)+1;}
+function novoId(l){return l.reduce((m,x)=>Math.max(m,x.id),0)+1;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function r$(n){return 'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function numBR(v){return parseFloat(String(v==null?'':v).replace(/\./g,'').replace(',','.'))||0;}
+function dataBr(d){return d?d.split('-').reverse().join('/'):'';}
+function mesAtual(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');}
 
-/* ---------- Navegação ---------- */
 function ir(t){
   document.querySelectorAll('.tela').forEach(s=>s.classList.remove('ativa'));
   document.getElementById(t).classList.add('ativa');
@@ -249,183 +269,129 @@ function ir(t){
   if(t==='agendar')montarAgendar();
 }
 
-/* ---------- Início ---------- */
+/* Início */
 function renderInicio(){
   document.getElementById('nomeTopo').textContent=D.config.nome;
   document.getElementById('profTopo').textContent=D.config.prof;
   if(D.config.insta)document.getElementById('linkInsta').href=D.config.insta;
-  // galeria
   const g=document.getElementById('galeria');
-  if(D.galeria.length){
-    document.getElementById('notaGaleria').style.display='none';
-    g.innerHTML=D.galeria.map(f=>`<div class="foto"><img src="${f}" alt="trabalho" onerror="this.parentNode.innerHTML='✨'"></div>`).join('');
-  }else{
-    g.innerHTML=Array(6).fill('<div class="foto">✨</div>').join('');
-  }
-  // serviços resumo
+  if(D.galeria.length){document.getElementById('notaGaleria').style.display='none';
+    g.innerHTML=D.galeria.map(f=>`<div class="foto"><img src="${esc(f)}" alt="trabalho" onerror="this.parentNode.innerHTML='✨'"></div>`).join('');}
+  else g.innerHTML=Array(6).fill('<div class="foto">✨</div>').join('');
   document.getElementById('serviosInicio').innerHTML=D.servicos.map(s=>`
-    <div class="card" onclick="agendarCom(${s.id})">
-      <div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div>
-      <p>${esc(s.desc||'')}</p></div>`).join('');
-  // cursos resumo
-  const ci=document.getElementById('cursosInicio');
-  ci.innerHTML=D.cursos.length?D.cursos.map(c=>`
-    <div class="card" onclick="ir('cursos')">
-      <div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${esc(c.preco)}</span></div>
-      <p>${esc(c.desc||'')}</p></div>`).join(''):'<p class="nota">Em breve.</p>';
+    <div class="card" onclick="agendarCom(${s.id})"><div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div><p>${esc(s.desc||'')}</p></div>`).join('');
+  document.getElementById('cursosInicio').innerHTML=D.cursos.length?D.cursos.map(c=>`
+    <div class="card" onclick="ir('cursos')"><div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${esc(c.preco)}</span></div><p>${esc(c.desc||'')}</p></div>`).join(''):'<p class="nota">Em breve.</p>';
 }
-
-/* ---------- Serviços ---------- */
+/* Serviços */
 function renderServicos(){
   document.getElementById('listaServicos').innerHTML=D.servicos.map(s=>`
-    <div class="card" onclick="agendarCom(${s.id})">
-      <div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div>
-      <p>${esc(s.desc||'')}</p>
-      <p class="mini">⏱ ${s.dur||'—'} min · toque para agendar</p></div>`).join('');
+    <div class="card" onclick="agendarCom(${s.id})"><div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div>
+    <p>${esc(s.desc||'')}</p><p class="mini">⏱ ${s.dur||'—'} min · toque para agendar</p></div>`).join('');
 }
-function agendarCom(id){agPreSel=id;ir('agendar');}
 let agPreSel=null;
-
-/* ---------- Agendar ---------- */
+function agendarCom(id){agPreSel=id;ir('agendar');}
+/* Agendar */
 function montarAgendar(){
   document.getElementById('agFeito').innerHTML='';
   document.getElementById('formAgendar').style.display='block';
   const sel=document.getElementById('agServico');
   sel.innerHTML=D.servicos.map(s=>`<option value="${s.id}">${esc(s.nome)} — ${esc(s.preco)}</option>`).join('');
   if(agPreSel)sel.value=agPreSel;
-  const hoje=new Date();hoje.setDate(hoje.getDate());
-  const dd=document.getElementById('agData');
-  dd.min=hoje.toISOString().slice(0,10);
-  if(!dd.value)dd.value=hoje.toISOString().slice(0,10);
-  dd.onchange=montarHorarios;montarHorarios();
+  const dd=document.getElementById('agData');const hoje=new Date().toISOString().slice(0,10);
+  dd.min=hoje;if(!dd.value)dd.value=hoje;dd.onchange=montarHorarios;montarHorarios();
 }
+let horaSel=null;
 function montarHorarios(){
   const base=['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
   const data=document.getElementById('agData').value;
-  const ocupados=D.agendamentos.filter(a=>a.data===data&&a.status!=='Cancelado').map(a=>a.hora);
-  document.getElementById('agHorarios').innerHTML=base.map(h=>
-    `<div class="hr ${ocupados.includes(h)?'off':''}" onclick="selHora(this,'${h}')">${h}</div>`).join('');
+  const ocup=D.agendamentos.filter(a=>a.data===data&&a.status!=='Cancelado').map(a=>a.hora);
+  document.getElementById('agHorarios').innerHTML=base.map(h=>`<div class="hr ${ocup.includes(h)?'off':''}" onclick="selHora(this,'${h}')">${h}</div>`).join('');
   horaSel=null;
 }
-let horaSel=null;
 function selHora(el,h){document.querySelectorAll('#agHorarios .hr').forEach(x=>x.classList.remove('on'));el.classList.add('on');horaSel=h;}
 function confirmarAgendamento(){
   const s=D.servicos.find(x=>x.id==document.getElementById('agServico').value);
-  const data=document.getElementById('agData').value;
-  const nome=document.getElementById('agNome').value.trim();
-  const whats=document.getElementById('agWhats').value.trim();
-  const obs=document.getElementById('agObs').value.trim();
+  const data=document.getElementById('agData').value,nome=document.getElementById('agNome').value.trim();
+  const whats=document.getElementById('agWhats').value.trim(),obs=document.getElementById('agObs').value.trim();
   const av=document.getElementById('agAviso');
-  if(!data||!horaSel||!nome||!whats){av.innerHTML='<div class="aviso info">Preencha serviço, data, horário, nome e WhatsApp.</div>';return;}
-  const ag={id:novoId(D.agendamentos),servico:s.nome,data,hora:horaSel,nome,whats,obs,status:'Pendente',criado:new Date().toISOString()};
-  D.agendamentos.push(ag);salvar();
+  if(!s||!data||!horaSel||!nome||!whats){av.innerHTML='<div class="aviso info">Preencha serviço, data, horário, nome e WhatsApp.</div>';return;}
+  D.agendamentos.push({id:novoId(D.agendamentos),servico:s.nome,data,hora:horaSel,nome,whats,obs,status:'Pendente',criado:new Date().toISOString()});
+  salvar();
   document.getElementById('formAgendar').style.display='none';
-  const dataBr=data.split('-').reverse().join('/');
-  const msg=`Olá! Quero confirmar meu agendamento:%0A%0A*${s.nome}*%0AData: ${dataBr}%0AHorário: ${horaSel}%0ANome: ${nome}${obs?'%0AObs: '+encodeURIComponent(obs):''}`;
-  const waBtn=D.config.whats?`<a class="btn ouro cheia" style="margin-top:12px" href="https://wa.me/${D.config.whats.replace(/\D/g,'')}?text=${msg}" target="_blank" rel="noopener">Enviar no WhatsApp</a>`:'<div class="aviso info">A profissional ainda não cadastrou o WhatsApp. Seu horário ficou guardado.</div>';
-  document.getElementById('agFeito').innerHTML=`
-    <div class="aviso ok">✅ Agendamento registrado!</div>
-    <div class="card"><h3>${esc(s.nome)}</h3>
-      <p class="mini">📅 ${dataBr} · 🕐 ${horaSel}</p>
-      <p class="mini">👤 ${esc(nome)}</p></div>
-    ${waBtn}
-    <button class="btn linha cheia" style="margin-top:8px" onclick="ir('inicio')">Voltar ao início</button>`;
+  const msg=`Olá! Quero confirmar meu agendamento:%0A%0A*${encodeURIComponent(s.nome)}*%0AData: ${dataBr(data)}%0AHorário: ${horaSel}%0ANome: ${encodeURIComponent(nome)}${obs?'%0AObs: '+encodeURIComponent(obs):''}`;
+  const wa=D.config.whats?`<a class="btn ouro cheia" style="margin-top:12px" href="https://wa.me/${D.config.whats.replace(/\D/g,'')}?text=${msg}" target="_blank" rel="noopener">Enviar no WhatsApp</a>`:'<div class="aviso info">A profissional ainda não cadastrou o WhatsApp. Seu horário ficou guardado.</div>';
+  document.getElementById('agFeito').innerHTML=`<div class="aviso ok">✅ Agendamento registrado!</div>
+    <div class="card"><h3>${esc(s.nome)}</h3><p class="mini">📅 ${dataBr(data)} · 🕐 ${horaSel}</p><p class="mini">👤 ${esc(nome)}</p></div>
+    ${wa}<button class="btn linha cheia" style="margin-top:8px" onclick="ir('inicio')">Voltar ao início</button>`;
   agPreSel=null;
 }
-
-/* ---------- Cursos ---------- */
+/* Cursos */
 function renderCursos(){
   const l=document.getElementById('listaCursos');
-  if(!D.cursos.length){l.innerHTML='<p class="lista-vazia">Nenhum curso no momento.</p>';return;}
-  l.innerHTML=D.cursos.map(c=>`
-    <div class="card">
-      <div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${esc(c.preco)}</span></div>
-      <p>${esc(c.desc||'')}</p>
+  l.innerHTML=D.cursos.length?D.cursos.map(c=>`
+    <div class="card"><div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${esc(c.preco)}</span></div><p>${esc(c.desc||'')}</p>
       <div class="linhabtn">
         ${c.sala?`<button onclick="window.open('${esc(c.sala)}','_blank')">▶ Entrar na sala online</button>`:'<button style="opacity:.5" disabled>Sala em breve</button>'}
         ${c.material?`<button onclick="window.open('${esc(c.material)}','_blank')">📄 Materiais</button>`:''}
       </div>
-      <button class="btn ouro cheia" style="margin-top:8px" onclick="inscreverCurso('${esc(c.nome)}')">Quero me inscrever</button>
-    </div>`).join('');
+      <button class="btn ouro cheia" style="margin-top:8px" onclick="inscrever('${esc(c.nome)}')">Quero me inscrever</button></div>`).join(''):'<p class="lista-vazia">Nenhum curso no momento.</p>';
 }
-function inscreverCurso(nome){
-  if(D.config.whats){
-    const msg=`Olá! Tenho interesse no curso *${nome}*. Pode me passar mais informações?`;
-    window.open(`https://wa.me/${D.config.whats.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank');
-  }else alert('Entre em contato pelo Instagram para se inscrever.');
+function inscrever(nome){
+  if(D.config.whats)window.open(`https://wa.me/${D.config.whats.replace(/\D/g,'')}?text=${encodeURIComponent('Olá! Tenho interesse no curso '+nome+'. Pode me passar mais informações?')}`,'_blank');
+  else alert('Entre em contato pelo Instagram para se inscrever.');
 }
-
-/* ---------- Admin ---------- */
+/* Admin */
 let logado=false;
 function entrarAdmin(){
-  const p=document.getElementById('pinInput').value;
-  if(p===D.config.pin){logado=true;document.getElementById('adminLogin').style.display='none';
-    document.getElementById('adminPainel').style.display='block';renderAdmin();}
+  if(document.getElementById('pinInput').value===D.config.pin){logado=true;
+    document.getElementById('adminLogin').style.display='none';document.getElementById('adminPainel').style.display='block';renderAdmin();}
   else document.getElementById('pinAviso').innerHTML='<div class="aviso info">Senha incorreta.</div>';
 }
-function sairAdmin(){logado=false;document.getElementById('adminLogin').style.display='block';
-  document.getElementById('adminPainel').style.display='none';document.getElementById('pinInput').value='';document.getElementById('pinAviso').innerHTML='';}
+function sairAdmin(){logado=false;document.getElementById('adminLogin').style.display='block';document.getElementById('adminPainel').style.display='none';document.getElementById('pinInput').value='';document.getElementById('pinAviso').innerHTML='';}
 function renderAdmin(){
   const ags=[...D.agendamentos].sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
-  const pend=ags.filter(a=>a.status==='Pendente').length;
-  document.getElementById('contAg').textContent=`${ags.length} no total · ${pend} pendentes`;
-  const cont=document.getElementById('adminAgendamentos');
-  cont.innerHTML=ags.length?ags.map(a=>{
-    const cl=a.status==='Feito'?'feito':a.status==='Cancelado'?'canc':'pend';
-    const dataBr=a.data.split('-').reverse().join('/');
-    return `<div class="card">
-      <div class="card-top"><h3>${esc(a.nome)}<span class="chip ${cl}">${a.status}</span></h3></div>
-      <p class="mini">${esc(a.servico)} · 📅 ${dataBr} 🕐 ${a.hora}</p>
-      <p class="mini">📱 ${esc(a.whats)}${a.obs?' · '+esc(a.obs):''}</p>
-      <div class="linhabtn">
-        <button onclick="statusAg(${a.id},'Feito')">✓ Feito</button>
-        <button onclick="statusAg(${a.id},'Cancelado')">✕ Cancelar</button>
-        ${D.config.whats?`<button onclick="window.open('https://wa.me/${D.config.whats.replace(/\\D/g,'')}','_blank')">WhatsApp</button>`:''}
-        <button onclick="excluirAg(${a.id})">🗑</button>
-      </div></div>`;}).join(''):'<p class="lista-vazia">Nenhum agendamento ainda.</p>';
-  // serviços
+  document.getElementById('contAg').textContent=`${ags.length} no total · ${ags.filter(a=>a.status==='Pendente').length} pendentes`;
+  document.getElementById('adminAgendamentos').innerHTML=ags.length?ags.map(a=>{
+    const cl=a.status==='Feito'?'feito':a.status==='Cancelado'?'canc':'';
+    return `<div class="card"><div class="card-top"><h3>${esc(a.nome)}<span class="chip ${cl}">${a.status}</span></h3></div>
+      <p class="mini">${esc(a.servico)} · 📅 ${dataBr(a.data)} 🕐 ${a.hora}</p><p class="mini">📱 ${esc(a.whats)}${a.obs?' · '+esc(a.obs):''}</p>
+      <div class="linhabtn"><button onclick="statusAg(${a.id},'Feito')">✓ Finalizar + $</button><button onclick="statusAg(${a.id},'Cancelado')">✕ Cancelar</button><button onclick="excluirAg(${a.id})">🗑</button></div></div>`;}).join(''):'<p class="lista-vazia">Nenhum agendamento ainda.</p>';
   document.getElementById('adminServicos').innerHTML=D.servicos.map(s=>`
     <div class="card"><div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div>
       <div class="linhabtn"><button onclick="editarServico(${s.id})">Editar</button><button onclick="excluirServico(${s.id})">Excluir</button></div></div>`).join('');
-  // cursos
   document.getElementById('adminCursos').innerHTML=D.cursos.map(c=>`
     <div class="card"><div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${esc(c.preco)}</span></div>
       <p class="mini">${c.sala?'Sala online ✓':'Sem sala'} ${c.material?'· Materiais ✓':''}</p>
       <div class="linhabtn"><button onclick="editarCurso(${c.id})">Editar</button><button onclick="excluirCurso(${c.id})">Excluir</button></div></div>`).join('');
-  // galeria
   document.getElementById('adminGaleria').innerHTML=D.galeria.length?D.galeria.map((f,i)=>`
-    <div class="card"><p class="mini" style="word-break:break-all">${esc(f)}</p>
-      <div class="linhabtn"><button onclick="excluirFoto(${i})">Remover</button></div></div>`).join(''):'<p class="nota">Nenhuma foto ainda.</p>';
-  // config
-  document.getElementById('cfgNome').value=D.config.nome;
-  document.getElementById('cfgProf').value=D.config.prof;
-  document.getElementById('cfgInsta').value=D.config.insta;
-  document.getElementById('cfgWhats').value=D.config.whats;
+    <div class="card"><p class="mini" style="word-break:break-all">${esc(f)}</p><div class="linhabtn"><button onclick="excluirFoto(${i})">Remover</button></div></div>`).join(''):'<p class="nota">Nenhuma foto ainda.</p>';
+  renderFuncionarios();
+  if(!document.getElementById('finMes').value)document.getElementById('finMes').value=mesAtual();
+  renderFinanceiro();
+  document.getElementById('cfgNome').value=D.config.nome;document.getElementById('cfgProf').value=D.config.prof;
+  document.getElementById('cfgInsta').value=D.config.insta;document.getElementById('cfgWhats').value=D.config.whats;
+  document.getElementById('cfgTxDeb').value=D.taxas.debito;document.getElementById('cfgTxCred').value=D.taxas.credito;
+  document.getElementById('cfgTxParc').value=D.taxas.credito_parc;document.getElementById('cfgTxPix').value=D.taxas.pix;
 }
-function statusAg(id,st){const a=D.agendamentos.find(x=>x.id===id);if(a){a.status=st;salvar();renderAdmin();}}
+function statusAg(id,st){const a=D.agendamentos.find(x=>x.id===id);if(!a)return;if(st==='Feito'){registrarVenda(id);return;}a.status=st;salvar();renderAdmin();}
 function excluirAg(id){if(confirm('Excluir este agendamento?')){D.agendamentos=D.agendamentos.filter(x=>x.id!==id);salvar();renderAdmin();}}
-function editarServico(id){
-  const s=id?D.servicos.find(x=>x.id===id):null;
+function editarServico(id){const s=id?D.servicos.find(x=>x.id===id):null;
   const nome=prompt('Nome do serviço:',s?s.nome:'');if(nome===null)return;
   const desc=prompt('Descrição:',s?s.desc:'');if(desc===null)return;
   const preco=prompt('Preço (ex.: R$ 150 ou "A combinar"):',s?s.preco:'A combinar');if(preco===null)return;
   const dur=prompt('Duração em minutos:',s?s.dur:'60');if(dur===null)return;
-  if(s){s.nome=nome;s.desc=desc;s.preco=preco;s.dur=+dur||60;}
-  else D.servicos.push({id:novoId(D.servicos),nome,desc,preco,dur:+dur||60});
-  salvar();renderAdmin();
-}
+  if(s){s.nome=nome;s.desc=desc;s.preco=preco;s.dur=+dur||60;}else D.servicos.push({id:novoId(D.servicos),nome,desc,preco,dur:+dur||60});
+  salvar();renderAdmin();renderInicio();renderServicos();}
 function excluirServico(id){if(confirm('Excluir serviço?')){D.servicos=D.servicos.filter(x=>x.id!==id);salvar();renderAdmin();}}
-function editarCurso(id){
-  const c=id?D.cursos.find(x=>x.id===id):null;
+function editarCurso(id){const c=id?D.cursos.find(x=>x.id===id):null;
   const nome=prompt('Nome do curso:',c?c.nome:'');if(nome===null)return;
   const desc=prompt('Descrição:',c?c.desc:'');if(desc===null)return;
   const preco=prompt('Preço:',c?c.preco:'A combinar');if(preco===null)return;
-  const sala=prompt('Link da SALA ONLINE (YouTube, Meet, Zoom, etc. — deixe vazio se não tiver):',c?c.sala:'');if(sala===null)return;
+  const sala=prompt('Link da SALA ONLINE (Meet, Zoom, YouTube — vazio se não tiver):',c?c.sala:'');if(sala===null)return;
   const material=prompt('Link de MATERIAIS (Drive, PDF — opcional):',c?c.material:'');if(material===null)return;
-  if(c){c.nome=nome;c.desc=desc;c.preco=preco;c.sala=sala;c.material=material;}
-  else D.cursos.push({id:novoId(D.cursos),nome,desc,preco,sala,material});
-  salvar();renderAdmin();
-}
+  if(c){c.nome=nome;c.desc=desc;c.preco=preco;c.sala=sala;c.material=material;}else D.cursos.push({id:novoId(D.cursos),nome,desc,preco,sala,material});
+  salvar();renderAdmin();renderCursos();renderInicio();}
 function excluirCurso(id){if(confirm('Excluir curso?')){D.cursos=D.cursos.filter(x=>x.id!==id);salvar();renderAdmin();}}
 function addFoto(){const l=prompt('Cole o link da foto (https://...):','');if(l){D.galeria.push(l.trim());salvar();renderAdmin();renderInicio();}}
 function excluirFoto(i){D.galeria.splice(i,1);salvar();renderAdmin();renderInicio();}
@@ -434,12 +400,96 @@ function salvarConfig(){
   D.config.prof=document.getElementById('cfgProf').value.trim();
   D.config.insta=document.getElementById('cfgInsta').value.trim();
   D.config.whats=document.getElementById('cfgWhats').value.trim();
+  D.taxas.debito=numBR(document.getElementById('cfgTxDeb').value);
+  D.taxas.credito=numBR(document.getElementById('cfgTxCred').value);
+  D.taxas.credito_parc=numBR(document.getElementById('cfgTxParc').value);
+  D.taxas.pix=numBR(document.getElementById('cfgTxPix').value);
   const np=document.getElementById('cfgPin').value.trim();if(np)D.config.pin=np;
+  document.getElementById('cfgPin').value='';
   salvar();renderTudo();alert('Configurações salvas!');
 }
-
-/* ---------- util ---------- */
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+/* Funcionárias */
+function renderFuncionarios(){
+  document.getElementById('adminFuncionarios').innerHTML=D.funcionarios.map(f=>`
+    <div class="card"><div class="card-top"><h3>${esc(f.nome)}</h3><span class="preco">${f.comissao}%</span></div>
+      <p class="mini">${esc(f.funcao||'')}</p>
+      <div class="linhabtn"><button onclick="editarFuncionario(${f.id})">Editar</button><button onclick="excluirFuncionario(${f.id})">Excluir</button></div></div>`).join('')||'<p class="nota">Nenhuma cadastrada.</p>';
+}
+function editarFuncionario(id){const f=id?D.funcionarios.find(x=>x.id===id):null;
+  const nome=prompt('Nome:',f?f.nome:'');if(nome===null)return;
+  const funcao=prompt('Função:',f?f.funcao:'');if(funcao===null)return;
+  const com=prompt('Comissão (%):',f?f.comissao:'50');if(com===null)return;
+  if(f){f.nome=nome;f.funcao=funcao;f.comissao=+com||0;}else D.funcionarios.push({id:novoId(D.funcionarios),nome,funcao,comissao:+com||0});
+  salvar();renderAdmin();}
+function excluirFuncionario(id){if(confirm('Excluir funcionária?')){D.funcionarios=D.funcionarios.filter(x=>x.id!==id);salvar();renderAdmin();}}
+/* Modal + venda */
+function abrirModal(t,html){document.getElementById('modalTit').textContent=t;document.getElementById('modalCorpo').innerHTML=html;document.getElementById('modal').classList.add('on');}
+function fecharModal(){document.getElementById('modal').classList.remove('on');}
+function registrarVenda(agId){
+  const ag=agId?D.agendamentos.find(x=>x.id===agId):null;
+  const opForma=[['dinheiro','Dinheiro'],['pix','Pix'],['debito','Débito'],['credito','Crédito à vista'],['credito_parc','Crédito parcelado']].map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('');
+  const opFunc=D.funcionarios.map(f=>`<option value="${f.id}">${esc(f.nome)} (${f.comissao}%)</option>`).join('');
+  abrirModal(ag?'Finalizar atendimento':'Lançar venda',`
+    <label>Descrição</label><input id="vDesc" value="${ag?esc(ag.servico):''}" placeholder="Serviço/produto">
+    <label>Valor recebido (R$)</label><input id="vValor" inputmode="decimal" placeholder="0,00">
+    <label>Forma de pagamento</label><select id="vForma">${opForma}</select>
+    <label>Profissional (comissão)</label><select id="vFunc">${opFunc}</select>
+    <label>Data</label><input type="date" id="vData" value="${ag?ag.data:new Date().toISOString().slice(0,10)}">
+    <div id="vAviso"></div>
+    <div class="linhabtn" style="margin-top:14px">
+      <button class="btn linha" onclick="fecharModal()">Cancelar</button>
+      <button class="btn ouro" onclick="salvarVenda(${agId||'null'})">Salvar</button></div>`);
+}
+function salvarVenda(agId){
+  const valor=numBR(document.getElementById('vValor').value);
+  if(valor<=0){document.getElementById('vAviso').innerHTML='<div class="aviso info">Informe o valor.</div>';return;}
+  const forma=document.getElementById('vForma').value,funcId=+document.getElementById('vFunc').value;
+  const data=document.getElementById('vData').value,desc=document.getElementById('vDesc').value.trim();
+  const func=D.funcionarios.find(f=>f.id===funcId);
+  const taxaPct=+(D.taxas[forma]||0),taxaValor=+(valor*taxaPct/100).toFixed(2),liquido=+(valor-taxaValor).toFixed(2);
+  const comPct=func?+func.comissao:0,comValor=+(valor*comPct/100).toFixed(2);
+  D.lancamentos.push({id:novoId(D.lancamentos),data,desc,valor,forma,taxaPct,taxaValor,liquido,funcId,funcNome:func?func.nome:'',comPct,comValor,comPaga:false,origem:agId?'agendamento':'avulso'});
+  if(agId){const a=D.agendamentos.find(x=>x.id===agId);if(a)a.status='Feito';}
+  salvar();fecharModal();renderAdmin();
+}
+function addDespesa(){
+  const desc=prompt('Descrição da despesa:','');if(!desc)return;
+  const v=prompt('Valor (R$):','');if(v===null)return;
+  const data=prompt('Data (AAAA-MM-DD):',new Date().toISOString().slice(0,10));if(!data)return;
+  D.despesas.push({id:novoId(D.despesas),desc,valor:numBR(v),data});salvar();renderAdmin();
+}
+function excluirDespesa(id){if(confirm('Excluir despesa?')){D.despesas=D.despesas.filter(x=>x.id!==id);salvar();renderAdmin();}}
+function excluirLanc(id){if(confirm('Excluir entrada?')){D.lancamentos=D.lancamentos.filter(x=>x.id!==id);salvar();renderAdmin();}}
+function formaNome(f){return {dinheiro:'Dinheiro',pix:'Pix',debito:'Débito',credito:'Crédito',credito_parc:'Crédito parc.'}[f]||f;}
+function pagarComissoes(ids){ids.forEach(id=>{const l=D.lancamentos.find(x=>x.id===id);if(l)l.comPaga=true;});salvar();renderAdmin();}
+/* Financeiro */
+function renderFinanceiro(){
+  const mes=document.getElementById('finMes').value||mesAtual();
+  const ent=D.lancamentos.filter(l=>String(l.data).slice(0,7)===mes);
+  const desp=D.despesas.filter(d=>String(d.data).slice(0,7)===mes);
+  const bruto=ent.reduce((s,l)=>s+l.valor,0),taxas=ent.reduce((s,l)=>s+l.taxaValor,0);
+  const comiss=ent.reduce((s,l)=>s+l.comValor,0),despTot=desp.reduce((s,d)=>s+d.valor,0);
+  const lucro=bruto-taxas-comiss-despTot;
+  document.getElementById('finResumo').innerHTML=`<div class="linhas">
+    <div><span>Faturamento bruto</span><b>${r$(bruto)}</b></div>
+    <div style="color:var(--erro)"><span>− Taxas de cartão</span><span>${r$(taxas)}</span></div>
+    <div style="color:var(--erro)"><span>− Comissões</span><span>${r$(comiss)}</span></div>
+    <div style="color:var(--erro)"><span>− Despesas</span><span>${r$(despTot)}</span></div>
+    <div style="border-top:1px solid var(--borda);padding-top:7px;font-size:16px"><span>Lucro líquido</span><b style="color:${lucro>=0?'var(--ok)':'var(--erro)'}">${r$(lucro)}</b></div></div>`;
+  const porFunc={};
+  D.lancamentos.filter(l=>String(l.data).slice(0,7)===mes&&!l.comPaga&&l.comValor>0).forEach(l=>{(porFunc[l.funcId]=porFunc[l.funcId]||{nome:l.funcNome,total:0,ids:[]}).ids.push(l.id);porFunc[l.funcId].total+=l.comValor;});
+  const fc=Object.values(porFunc);
+  document.getElementById('finComissoes').innerHTML=fc.length?fc.map(f=>`
+    <div class="card"><div class="card-top"><h3>${esc(f.nome)}</h3><span class="preco">${r$(f.total)}</span></div>
+      <div class="linhabtn"><button onclick="pagarComissoes([${f.ids.join(',')}])">Marcar como paga</button></div></div>`).join(''):'<p class="nota">Nenhuma comissão pendente neste mês.</p>';
+  document.getElementById('finEntradas').innerHTML=ent.length?[...ent].reverse().map(l=>`
+    <div class="card"><div class="card-top"><h3>${esc(l.desc||'Venda')}</h3><span class="preco">${r$(l.valor)}</span></div>
+      <p class="mini">${dataBr(l.data)} · ${formaNome(l.forma)} · taxa ${r$(l.taxaValor)} · ${esc(l.funcNome||'')}${l.comPaga?' · comissão paga':''}</p>
+      <div class="linhabtn"><button onclick="excluirLanc(${l.id})">Excluir</button></div></div>`).join(''):'<p class="nota">Sem entradas neste mês.</p>';
+  document.getElementById('finDespesas').innerHTML=desp.length?[...desp].reverse().map(d=>`
+    <div class="card"><div class="card-top"><h3>${esc(d.desc)}</h3><span class="preco" style="color:var(--erro)">${r$(d.valor)}</span></div>
+      <p class="mini">${dataBr(d.data)}</p><div class="linhabtn"><button onclick="excluirDespesa(${d.id})">Excluir</button></div></div>`).join(''):'<p class="nota">Sem despesas neste mês.</p>';
+}
 function renderTudo(){renderInicio();renderServicos();renderCursos();if(logado)renderAdmin();}
 renderTudo();
 </script>
