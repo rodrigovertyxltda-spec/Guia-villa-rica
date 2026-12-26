@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#17110d">
+<meta name="description" content="Casa das Sobrancelhas · Eliane Caixeta — Micropigmentação e design de sobrancelhas em Luziânia-GO. Agende seu horário e conheça os cursos.">
 <title>Casa das Sobrancelhas — Eliane Caixeta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --fundo:#17110d; --fundo2:#241a13; --cartao:#2b2019; --borda:rgba(201,160,122,.22);
@@ -12,8 +17,8 @@
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--fundo);color:var(--creme);
-    line-height:1.5;padding-bottom:78px;min-height:100%}
+  body{font-family:'Jost','Segoe UI',system-ui,-apple-system,sans-serif;background:var(--fundo);color:var(--creme);
+    line-height:1.55;padding-bottom:78px;min-height:100%;font-weight:300}
   img{max-width:100%;display:block}
   button{font-family:inherit;cursor:pointer}
   .tela{display:none;animation:ap .35s ease both}
@@ -21,36 +26,54 @@
   @keyframes ap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .wrap{max-width:560px;margin:0 auto;padding:0 18px}
 
-  .hero{position:relative;padding:40px 18px 30px;text-align:center;
-    background:radial-gradient(120% 90% at 50% 0%,var(--fundo2),var(--fundo) 75%);border-bottom:1px solid var(--borda)}
-  .selo{display:inline-flex;gap:7px;align-items:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--fundo);background:linear-gradient(90deg,var(--nude),var(--dourado));padding:5px 13px;border-radius:999px;font-weight:700;margin-bottom:16px}
-  .hero h1{font-size:27px;line-height:1.15}
-  .hero .sub{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--nude);margin-top:8px}
-  .hero .cidade{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--nude-claro);opacity:.75;margin-top:6px}
-  .hero .prof{font-style:italic;color:var(--creme);opacity:.9;margin-top:10px;font-size:14px}
-  .acoes{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .hero{position:relative;padding:34px 18px 30px;text-align:center;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 0%,var(--fundo2),var(--fundo) 78%);border-bottom:1px solid var(--borda)}
+  .hero:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 12%,rgba(216,179,119,.14),transparent 70%);pointer-events:none}
+  .selo{position:relative;display:inline-flex;gap:7px;align-items:center;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--fundo);background:linear-gradient(90deg,var(--nude),var(--dourado));padding:5px 14px;border-radius:999px;font-weight:600;margin-bottom:18px}
+  .retrato{position:relative;width:132px;height:132px;margin:0 auto 18px;border-radius:50%;padding:4px;
+    background:linear-gradient(135deg,var(--dourado),var(--rosa));box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .retrato img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--fundo)}
+  .hero h1{position:relative;font-family:'Cormorant Garamond',Georgia,serif;font-size:34px;line-height:1.08;font-weight:600;letter-spacing:.01em}
+  .hero .sub{position:relative;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--nude);margin-top:9px}
+  .hero .cidade{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--nude-claro);opacity:.8;margin-top:8px}
+  .hero .prof{position:relative;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;color:var(--nude-claro);margin-top:6px;font-size:17px}
+  .acoes{position:relative;display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .diferenciais{position:relative;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .dif{display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.03);border:1px solid var(--borda);border-radius:13px;padding:11px 13px;min-width:92px}
+  .dif .e{font-size:19px}
+  .dif .t{font-size:11px;color:var(--nude-claro);letter-spacing:.03em;text-align:center}
   .btn{border:none;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
   .btn.ouro{background:linear-gradient(90deg,var(--nude-claro),var(--dourado));color:var(--fundo)}
   .btn.linha{background:transparent;border:1px solid var(--borda);color:var(--creme)}
   .btn.cheia{width:100%;justify-content:center;padding:15px}
   .btn:active{transform:scale(.98)}
 
-  h2.sec{font-size:19px;margin:26px 0 14px;display:flex;align-items:center;gap:9px}
-  h2.sec:before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(var(--nude),var(--dourado))}
-  .nota{font-size:12.5px;color:var(--nude-claro);opacity:.7;margin:-6px 0 14px}
+  h2.sec{font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;font-weight:600;margin:30px 0 6px;display:flex;align-items:center;gap:10px}
+  h2.sec:before{content:"";width:4px;height:22px;border-radius:3px;background:linear-gradient(var(--nude),var(--dourado))}
+  .subsec{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--nude);opacity:.8;margin:0 0 14px 14px}
+  .nota{font-size:12.5px;color:var(--nude-claro);opacity:.7;margin:-2px 0 14px}
 
-  .card{background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sombra)}
-  .card h3{font-size:16px;margin-bottom:4px}
+  .card{background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sombra);transition:transform .15s,border-color .15s}
+  .card[onclick]:active{transform:scale(.99)}
+  .card h3{font-size:16px;margin-bottom:4px;font-weight:500}
   .card .preco{color:var(--dourado);font-weight:700;white-space:nowrap}
   .card p{font-size:13.5px;color:var(--nude-claro);opacity:.85}
   .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
   .mini{font-size:12px;color:var(--nude);opacity:.8}
 
   .galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-  .foto{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,rgba(216,179,119,.25),rgba(217,167,160,.18));
-    border:1px solid var(--borda);display:flex;align-items:center;justify-content:center;color:var(--nude);font-size:22px;overflow:hidden}
-  .foto img{width:100%;height:100%;object-fit:cover}
+  .foto{aspect-ratio:3/4;border-radius:13px;background:linear-gradient(135deg,rgba(216,179,119,.25),rgba(217,167,160,.18));
+    border:1px solid var(--borda);display:flex;align-items:center;justify-content:center;color:var(--nude);font-size:22px;overflow:hidden;cursor:pointer;position:relative}
+  .foto img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+  .foto:active img{transform:scale(1.04)}
+  .lb{position:fixed;inset:0;background:rgba(10,7,5,.94);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:200;padding:20px;flex-direction:column;gap:14px}
+  .lb.on{display:flex}
+  .lb img{max-width:100%;max-height:78vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .lb .nav{display:flex;gap:30px;align-items:center}
+  .lb .nav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--borda);background:rgba(255,255,255,.06);color:var(--creme);font-size:20px}
+  .lb .fechar{position:absolute;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid var(--borda);background:rgba(255,255,255,.06);color:var(--creme);font-size:20px}
+  .lb .cont{font-size:12px;color:var(--nude);letter-spacing:.1em}
 
   label{display:block;font-size:12.5px;color:var(--nude-claro);margin:12px 0 5px;letter-spacing:.03em}
   input,select,textarea{width:100%;background:#1f1711;border:1px solid var(--borda);border-radius:11px;color:var(--creme);padding:12px 13px;font-size:15px;font-family:inherit}
@@ -76,7 +99,11 @@
   .chip.canc{background:rgba(224,138,130,.15);color:var(--erro)}
   .linhabtn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .linhabtn button{flex:1;min-width:70px;border:1px solid var(--borda);background:#1f1711;color:var(--creme);border-radius:9px;padding:8px;font-size:12.5px}
-  .rodape{text-align:center;padding:26px 10px 10px;font-size:11px;color:var(--nude);opacity:.45;letter-spacing:.06em}
+  .contato{margin:30px 0 4px;text-align:center;padding:24px 18px;border-top:1px solid var(--borda);border-bottom:1px solid var(--borda);background:radial-gradient(90% 100% at 50% 0%,rgba(216,179,119,.07),transparent)}
+  .contato .nm{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:600}
+  .contato .cc{font-size:12.5px;color:var(--nude-claro);opacity:.8;margin-top:4px}
+  .contato .links{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .rodape{text-align:center;padding:22px 10px 12px;font-size:11px;color:var(--nude);opacity:.5;letter-spacing:.06em}
   .pin{letter-spacing:.4em;text-align:center;font-size:22px}
   .linhas{display:grid;gap:7px;margin-top:8px;font-size:14px}
   .linhas>div{display:flex;justify-content:space-between}
@@ -97,24 +124,41 @@
 <section id="inicio" class="tela ativa">
   <div class="hero">
     <div class="selo">✨ Casa das Sobrancelhas</div>
+    <div class="retrato"><img id="retratoImg" src="fotos/foto-11.jpg" alt="Eliane Caixeta" onerror="this.parentNode.style.display='none'"></div>
     <h1 id="nomeTopo">Casa das Sobrancelhas</h1>
     <div class="sub">Micropigmentação &amp; Sobrancelhas</div>
-    <div class="cidade">Luziânia · GO</div>
+    <div class="cidade">📍 Luziânia · GO</div>
     <div class="prof" id="profTopo">Eliane Caixeta</div>
     <div class="acoes">
       <button class="btn ouro" onclick="ir('agendar')">📅 Agendar horário</button>
       <a class="btn linha" id="linkInsta" href="https://instagram.com/casadassobrancelhasluziania" target="_blank" rel="noopener">Instagram</a>
     </div>
+    <div class="diferenciais">
+      <div class="dif"><span class="e">✨</span><span class="t">Design &amp;<br>Micropigmentação</span></div>
+      <div class="dif"><span class="e">🎓</span><span class="t">Cursos &amp;<br>formação</span></div>
+      <div class="dif"><span class="e">💎</span><span class="t">Atendimento<br>personalizado</span></div>
+    </div>
   </div>
   <div class="wrap">
-    <h2 class="sec">Galeria</h2>
-    <p class="nota" id="notaGaleria">Trabalhos em breve — as fotos entram aqui.</p>
+    <h2 class="sec">Portfólio</h2>
+    <p class="subsec">Trabalhos da Eliane</p>
+    <p class="nota" id="notaGaleria" style="display:none">Trabalhos em breve — as fotos entram aqui.</p>
     <div class="galeria" id="galeria"></div>
-    <h2 class="sec">Nossos serviços</h2>
+    <h2 class="sec">Serviços</h2>
+    <p class="subsec">Toque para agendar</p>
     <div id="serviosInicio"></div>
-    <button class="btn ouro cheia" onclick="ir('agendar')" style="margin-top:4px">Quero agendar</button>
-    <h2 class="sec">Cursos</h2>
+    <button class="btn ouro cheia" onclick="ir('agendar')" style="margin-top:4px">Quero agendar meu horário</button>
+    <h2 class="sec">Cursos &amp; Formação</h2>
+    <p class="subsec">Aprenda com a Eliane</p>
     <div id="cursosInicio"></div>
+  </div>
+  <div class="contato">
+    <div class="nm" id="contNome">Casa das Sobrancelhas</div>
+    <div class="cc">Micropigmentação &amp; sobrancelhas · Luziânia-GO</div>
+    <div class="links">
+      <a class="btn ouro" id="contInsta" href="https://instagram.com/casadassobrancelhasluziania" target="_blank" rel="noopener">📷 Instagram</a>
+      <button class="btn linha" onclick="ir('agendar')">📅 Agendar</button>
+    </div>
   </div>
   <div class="rodape">Casa das Sobrancelhas · Eliane Caixeta · Luziânia-GO</div>
 </section>
@@ -244,6 +288,12 @@
   <div class="modal"><h3 id="modalTit"></h3><div id="modalCorpo"></div></div>
 </div>
 
+<div id="lb" class="lb" onclick="if(event.target===this)fecharLb()">
+  <button class="fechar" onclick="fecharLb()">✕</button>
+  <img id="lbImg" src="" alt="foto">
+  <div class="nav"><button onclick="lbNav(-1)">‹</button><span class="cont" id="lbCont"></span><button onclick="lbNav(1)">›</button></div>
+</div>
+
 <script>
 const CHAVE='casasobrancelhas_v1';
 const PADRAO={
@@ -290,11 +340,12 @@ function ir(t){
 function renderInicio(){
   document.getElementById('nomeTopo').textContent=D.config.nome;
   document.getElementById('profTopo').textContent=D.config.prof;
-  if(D.config.insta)document.getElementById('linkInsta').href=D.config.insta;
+  document.getElementById('contNome').textContent=D.config.nome;
+  if(D.config.insta){document.getElementById('linkInsta').href=D.config.insta;document.getElementById('contInsta').href=D.config.insta;}
   const g=document.getElementById('galeria');
   if(D.galeria.length){document.getElementById('notaGaleria').style.display='none';
-    g.innerHTML=D.galeria.map(f=>`<div class="foto"><img src="${esc(f)}" alt="trabalho" onerror="this.parentNode.innerHTML='✨'"></div>`).join('');}
-  else g.innerHTML=Array(6).fill('<div class="foto">✨</div>').join('');
+    g.innerHTML=D.galeria.map((f,i)=>`<div class="foto" onclick="abrirFoto(${i})"><img src="${esc(f)}" alt="trabalho" loading="lazy" onerror="this.parentNode.innerHTML='✨'"></div>`).join('');}
+  else{document.getElementById('notaGaleria').style.display='block';g.innerHTML=Array(6).fill('<div class="foto">✨</div>').join('');}
   document.getElementById('serviosInicio').innerHTML=D.servicos.map(s=>`
     <div class="card" onclick="agendarCom(${s.id})"><div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div><p>${esc(s.desc||'')}</p></div>`).join('');
   document.getElementById('cursosInicio').innerHTML=D.cursos.length?D.cursos.map(c=>`
@@ -584,6 +635,13 @@ function verFechamento(){
   </div>
   <div class="linhabtn" style="margin-top:14px"><button class="btn linha" onclick="fecharModal()">Fechar</button><button class="btn ouro" onclick="window.print()">🖨 Imprimir</button></div>`);
 }
+/* Lightbox da galeria */
+let lbIdx=0;
+function abrirFoto(i){lbIdx=i;mostrarFoto();document.getElementById('lb').classList.add('on');}
+function fecharLb(){document.getElementById('lb').classList.remove('on');}
+function lbNav(d){lbIdx=(lbIdx+d+D.galeria.length)%D.galeria.length;mostrarFoto();}
+function mostrarFoto(){document.getElementById('lbImg').src=D.galeria[lbIdx];document.getElementById('lbCont').textContent=(lbIdx+1)+' / '+D.galeria.length;}
+document.addEventListener('keydown',e=>{if(!document.getElementById('lb').classList.contains('on'))return;if(e.key==='Escape')fecharLb();if(e.key==='ArrowRight')lbNav(1);if(e.key==='ArrowLeft')lbNav(-1);});
 function renderTudo(){renderInicio();renderServicos();renderCursos();if(logado)renderAdmin();}
 renderTudo();
 </script>
