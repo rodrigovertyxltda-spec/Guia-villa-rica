@@ -63,6 +63,11 @@
   .selolanc{display:inline-block;font-size:11px;font-weight:700;color:var(--fundo);background:linear-gradient(135deg,#e8a04b,var(--dourado));padding:2px 8px;border-radius:999px}
   .bonuscurso{margin-top:10px;font-size:13px;line-height:1.5;color:var(--creme);background:rgba(216,179,119,.1);border:1px dashed rgba(216,179,119,.45);border-radius:12px;padding:10px 12px}
   .bonuscurso b{color:var(--dourado)}
+  .profs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .profc{background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:14px;text-align:center}
+  .profc img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;border-radius:12px;margin-bottom:10px}
+  .profc .pnome{font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--dourado);font-weight:600}
+  .profc .ppapel{font-size:12px;color:var(--nude-claro);margin-top:2px;line-height:1.35}
   .comofunciona{display:grid;gap:8px;margin:2px 0 6px}
   .passo3{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--creme);background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
   .passo3 .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--nude-claro),var(--dourado));color:var(--fundo);font-size:12px;font-weight:700;flex:none}
@@ -324,7 +329,21 @@
       <p>Aulas online com a Eliane ao vivo: ela abre a câmera e você entra na turma pelo navegador, sem instalar nada.</p>
       <button class="btn ouro cheia" style="margin-top:10px" onclick="ir('aula')">🎥 Entrar na sala de aula</button>
     </div>
-    <div id="listaCursos"></div></div>
+    <div id="listaCursos"></div>
+    <h2 class="sec" style="margin-top:22px">Quem vai te ensinar</h2>
+    <div class="profs">
+      <div class="profc">
+        <img src="fotos/foto-eliane.jpg" alt="Eliane Caixeta" loading="lazy" onerror="this.style.display='none'">
+        <div class="pnome">Eliane Caixeta</div>
+        <div class="ppapel">Técnica &amp; carreira na micropigmentação</div>
+      </div>
+      <div class="profc">
+        <img src="fotos/foto-rodrigo.jpg" alt="Rodrigo Rodrigues" loading="lazy" onerror="this.style.display='none'">
+        <div class="pnome">Rodrigo Rodrigues</div>
+        <div class="ppapel">Gestão financeira &amp; empresarial</div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- SALA DE AULA ONLINE -->
