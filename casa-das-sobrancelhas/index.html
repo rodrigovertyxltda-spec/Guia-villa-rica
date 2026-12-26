@@ -50,6 +50,15 @@
   .titulos{display:flex;flex-wrap:wrap;gap:6px}
   .titulos span{font-size:11.5px;padding:5px 10px;border-radius:999px;background:rgba(216,179,119,.12);border:1px solid rgba(216,179,119,.3);color:var(--creme)}
   .instaEli{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-weight:600;color:var(--dourado);text-decoration:none;border:1px solid rgba(216,179,119,.4);padding:8px 16px;border-radius:999px}
+  .renda{background:linear-gradient(160deg,rgba(216,179,119,.16),rgba(216,179,119,.05));border:1px solid rgba(216,179,119,.35);border-radius:18px;padding:20px 18px;margin:6px 0 18px;text-align:center}
+  .renda .rtag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.3px;color:var(--fundo);background:linear-gradient(135deg,var(--nude-claro),var(--dourado));padding:5px 12px;border-radius:999px}
+  .renda h3{font-family:'Cormorant Garamond',serif;font-size:27px;line-height:1.15;color:var(--dourado);margin:12px 0 8px}
+  .renda>p{font-size:14px;line-height:1.55;color:var(--creme);margin:0 auto;max-width:34em}
+  .renda b{color:var(--dourado);font-weight:600}
+  .rbens{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:14px 0}
+  .rbens span{font-size:12px;color:var(--creme);background:var(--cartao);border:1px solid var(--borda);border-radius:999px;padding:6px 12px}
+  .rfrase{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--nude-claro);margin:4px 0 16px!important}
+  .renda .btn{width:100%}
   .comofunciona{display:grid;gap:8px;margin:2px 0 6px}
   .passo3{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--creme);background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
   .passo3 .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--nude-claro),var(--dourado));color:var(--fundo);font-size:12px;font-weight:700;flex:none}
@@ -225,8 +234,10 @@
     <div class="sobre">
       <p>São <b>mais de 28 anos</b> dedicados às sobrancelhas e, há mais de 18 anos, à <b>micropigmentação</b> — com <b>mais de 13 mil procedimentos</b> realizados.</p>
       <p>Campeã <b>nacional em técnica cheia</b> (1º lugar) e em <b>microblading fio a fio</b>. Hoje é <b>jurada e palestrante</b> de micropigmentação, criadora do próprio congresso em Goiás e patrocinada por uma grande marca de pigmentos.</p>
+      <p>Como formadora, já <b>formou mais de 6 mil alunas</b> — e <b>cerca de 70% seguem atuando</b> na profissão, vivendo da técnica que aprenderam com ela.</p>
       <div class="titulos">
         <span>🏆 Campeã nacional</span>
+        <span>🎓 +6 mil alunas formadas</span>
         <span>⭐ Jurada &amp; palestrante</span>
         <span>🎤 Congresso próprio</span>
         <span>🤝 Patrocinada por marca de pigmentos</span>
@@ -241,6 +252,19 @@
     <p class="subsec">Toque para agendar</p>
     <div id="serviosInicio"></div>
     <button class="btn ouro cheia" onclick="ir('agendar')" style="margin-top:4px">Quero agendar meu horário</button>
+    <div class="renda">
+      <span class="rtag">💰 Uma nova profissão</span>
+      <h3>Transforme sobrancelhas em renda</h3>
+      <p>Não precisa de faculdade nem de anos de estudo. Com <b>pouco investimento</b> você aprende uma técnica que o mercado procura o ano inteiro — e já sai pronta pra atender e <b>faturar</b>.</p>
+      <div class="rbens">
+        <span>⏱️ Aprenda em poucos dias</span>
+        <span>🏠 Atenda de casa ou em salão</span>
+        <span>💼 Seja sua própria chefe</span>
+        <span>📈 Procura o ano todo</span>
+      </div>
+      <p class="rfrase">Enquanto você pensa, alguém já está atendendo. 💛</p>
+      <button class="btn ouro" onclick="ir('cursos')">Quero essa profissão</button>
+    </div>
     <h2 class="sec">Cursos &amp; Formação</h2>
     <p class="subsec">Aprenda com a Eliane</p>
     <div id="cursosInicio"></div>
