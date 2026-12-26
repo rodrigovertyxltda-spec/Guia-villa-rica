@@ -168,8 +168,10 @@
   <div class="contato">
     <div class="nm" id="contNome">Casa das Sobrancelhas</div>
     <div class="cc">Micropigmentação &amp; sobrancelhas · Luziânia-GO</div>
+    <div class="cc" style="margin-top:4px">⏰ Atendimento das 09h às 18h</div>
     <div class="links">
-      <a class="btn ouro" id="contInsta" href="https://instagram.com/casadassobrancelhasluziania" target="_blank" rel="noopener">📷 Instagram</a>
+      <a class="btn ouro" id="contZap" href="#" onclick="return abrirZap(event)">💬 Chamar no WhatsApp</a>
+      <a class="btn linha" id="contInsta" href="https://instagram.com/casadassobrancelhasluziania" target="_blank" rel="noopener">📷 Instagram</a>
       <button class="btn linha" onclick="ir('agendar')">📅 Agendar</button>
     </div>
   </div>
@@ -310,7 +312,7 @@
 <script>
 const CHAVE='casasobrancelhas_v1';
 const PADRAO={
-  config:{nome:'Casa das Sobrancelhas',prof:'Eliane Caixeta',insta:'https://instagram.com/casadassobrancelhasluziania',whats:'',pin:'1234'},
+  config:{nome:'Casa das Sobrancelhas',prof:'Eliane Caixeta',insta:'https://instagram.com/casadassobrancelhasluziania',whats:'556194160967',pin:'1234'},
   servicos:[
     {id:1,nome:'Design de sobrancelhas',desc:'Mapeamento e design com henna ou natural, realçando o olhar.',preco:'A combinar',dur:40,foto:'fotos/foto-13.jpg'},
     {id:2,nome:'Micropigmentação fio a fio',desc:'Técnica que desenha fio por fio, resultado natural e realista.',preco:'A combinar',dur:120,foto:'fotos/foto-14.jpg'},
@@ -334,6 +336,7 @@ if(!D.trabSeed){D.galeria=PADRAO.galeria.slice();D.servicos.forEach((s,i)=>{if(P
 if(!D.config)D.config=JSON.parse(JSON.stringify(PADRAO.config));
 if(!D.taxas)D.taxas=JSON.parse(JSON.stringify(PADRAO.taxas));
 if(!D.funcionarios.length)D.funcionarios=[{id:1,nome:D.config.prof||'Profissional',funcao:'Profissional',comissao:100}];
+if(!D.whatsSeed){if(!D.config.whats)D.config.whats=PADRAO.config.whats;D.whatsSeed=true;salvar();}
 function carregar(){try{const r=localStorage.getItem(CHAVE);if(r)return JSON.parse(r);}catch(e){}return JSON.parse(JSON.stringify(PADRAO));}
 function salvar(){localStorage.setItem(CHAVE,JSON.stringify(D));}
 function novoId(l){return l.reduce((m,x)=>Math.max(m,x.id),0)+1;}
@@ -661,6 +664,7 @@ function verFechamento(){
 }
 /* Lightbox */
 let lbLista=[],lbIdx=0;
+function abrirZap(e){if(e)e.preventDefault();const n=(D.config.whats||'').replace(/\D/g,'');if(n)window.open('https://wa.me/'+n+'?text='+encodeURIComponent('Olá! Vim pelo site da Casa das Sobrancelhas e quero agendar um horário.'),'_blank');else if(D.config.insta)window.open(D.config.insta,'_blank');return false;}
 function abrirFoto(i){lbLista=D.galeria;lbIdx=i;mostrarFoto();document.getElementById('lb').classList.add('on');}
 function abrirImg(src){lbLista=[src];lbIdx=0;mostrarFoto();document.getElementById('lb').classList.add('on');}
 function fecharLb(){document.getElementById('lb').classList.remove('on');}
