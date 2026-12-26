@@ -434,7 +434,7 @@ function confirmarAgendamento(){
   if(!D.clientes.some(c=>c.whats&&c.whats.replace(/\D/g,'')===whats.replace(/\D/g,'')))D.clientes.push({id:novoId(D.clientes),nome,whats,email,obs:''});
   salvar();enviarAoServidor(ag);
   document.getElementById('formAgendar').style.display='none';
-  const msg=`Olá! Quero confirmar meu agendamento:%0A%0A*${encodeURIComponent(s.nome)}*%0AData: ${dataBr(data)}%0AHorário: ${horaSel}%0ANome: ${encodeURIComponent(nome)}${obs?'%0AObs: '+encodeURIComponent(obs):''}`;
+  const msg=`Oi, Eliane! ✨ Acabei de marcar um horário pelo site:%0A%0A💅 *${encodeURIComponent(s.nome)}*%0A📅 ${dataBr(data)}%0A🕐 ${horaSel}%0A%0A👤 ${encodeURIComponent(nome)}%0A📱 ${encodeURIComponent(whats)}%0A✉️ ${encodeURIComponent(email)}${obs?'%0A📝 '+encodeURIComponent(obs):''}%0A%0APode confirmar pra mim? 💕`;
   const link=D.config.whats?`https://wa.me/${D.config.whats.replace(/\D/g,'')}?text=${msg}`:'';
   const wa=link?`<a class="btn ouro cheia" style="margin-top:12px" href="${link}" target="_blank" rel="noopener">Avisar no WhatsApp</a>`:'<div class="aviso info">A profissional ainda não cadastrou o WhatsApp. Seu horário ficou guardado.</div>';
   document.getElementById('agFeito').innerHTML=`<div class="aviso ok">✅ Horário marcado! A Eliane já recebeu na agenda.</div>
