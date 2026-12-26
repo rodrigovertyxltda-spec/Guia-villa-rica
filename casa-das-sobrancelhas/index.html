@@ -318,7 +318,7 @@ const PADRAO={
     {id:4,nome:'Lash / cílios',desc:'Volume e alongamento para um olhar marcante.',preco:'A combinar',dur:90,foto:'fotos/foto-16.jpg'}
   ],
   cursos:[{id:1,nome:'Formação em Micropigmentação de Sobrancelhas',desc:'Do fundamento à prática: teoria, técnica fio a fio e esfumado, biossegurança e atendimento. Presencial e com sala de aula online.',preco:'A combinar',sala:'',material:'',modulos:['Biossegurança, higienização e preparo da pele','Visagismo e mapeamento das sobrancelhas','Colorimetria e escolha de pigmentos','Técnica fio a fio — desenho dos fios','Técnica esfumado / sombreado','Anestésico, profundidade e implantação','Finalização, simetria e correções','Cicatrização, cuidados e retoque','Atendimento, precificação e captação de clientes']}],
-  galeria:['fotos/foto-01.jpg','fotos/foto-02.jpg','fotos/foto-03.jpg','fotos/foto-04.jpg','fotos/foto-05.jpg','fotos/foto-06.jpg','fotos/foto-07.jpg','fotos/foto-08.jpg','fotos/foto-09.jpg','fotos/foto-10.jpg','fotos/foto-11.jpg','fotos/foto-12.jpg'],
+  galeria:['fotos/trab-01.jpg','fotos/trab-02.jpg','fotos/trab-03.jpg','fotos/trab-04.jpg','fotos/trab-05.jpg','fotos/trab-06.jpg'],
   agendamentos:[],
   funcionarios:[{id:1,nome:'Eliane Caixeta',funcao:'Micropigmentadora',comissao:100}],
   lancamentos:[],
@@ -330,6 +330,7 @@ const PADRAO={
 let D=carregar();
 ['servicos','cursos','galeria','agendamentos','funcionarios','lancamentos','despesas','clientes','produtos'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[];});
 if(!D.fotosSeed && D.galeria.length===0){D.galeria=PADRAO.galeria.slice();D.fotosSeed=true;salvar();}
+if(!D.trabSeed){D.galeria=PADRAO.galeria.slice();D.servicos.forEach((s,i)=>{if(PADRAO.servicos[i])s.foto=PADRAO.servicos[i].foto;});D.trabSeed=true;salvar();}
 if(!D.config)D.config=JSON.parse(JSON.stringify(PADRAO.config));
 if(!D.taxas)D.taxas=JSON.parse(JSON.stringify(PADRAO.taxas));
 if(!D.funcionarios.length)D.funcionarios=[{id:1,nome:D.config.prof||'Profissional',funcao:'Profissional',comissao:100}];
