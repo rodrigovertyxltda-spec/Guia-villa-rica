@@ -39,6 +39,16 @@
   .hero .cidade{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--nude-claro);opacity:.8;margin-top:8px}
   .hero .prof{position:relative;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;color:var(--nude-claro);margin-top:6px;font-size:17px}
   .premio{position:relative;display:inline-block;margin-top:9px;font-size:11px;letter-spacing:.06em;padding:4px 12px;border-radius:999px;background:rgba(216,179,119,.14);border:1px solid rgba(216,179,119,.35);color:var(--dourado)}
+  .stats{display:flex;gap:8px;justify-content:center;margin:12px auto 0;max-width:420px}
+  .stats .st{flex:1;background:rgba(216,179,119,.08);border:1px solid rgba(216,179,119,.22);border-radius:14px;padding:9px 4px;text-align:center}
+  .stats .st b{display:block;font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1;color:var(--dourado)}
+  .stats .st span{display:block;margin-top:4px;font-size:10px;line-height:1.25;color:var(--nude-claro);letter-spacing:.02em}
+  .sobre{background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:16px;margin-bottom:8px}
+  .sobre p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--nude)}
+  .sobre p:last-of-type{margin-bottom:12px}
+  .sobre b{color:var(--dourado);font-weight:600}
+  .titulos{display:flex;flex-wrap:wrap;gap:6px}
+  .titulos span{font-size:11.5px;padding:5px 10px;border-radius:999px;background:rgba(216,179,119,.12);border:1px solid rgba(216,179,119,.3);color:var(--creme)}
   .comofunciona{display:grid;gap:8px;margin:2px 0 6px}
   .passo3{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--creme);background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
   .passo3 .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--nude-claro),var(--dourado));color:var(--fundo);font-size:12px;font-weight:700;flex:none}
@@ -188,7 +198,12 @@
     <div class="sub">Micropigmentação &amp; Sobrancelhas</div>
     <div class="cidade">📍 Luziânia · GO</div>
     <div class="prof" id="profTopo">Eliane Caixeta</div>
-    <div class="premio">🏆 Profissional premiada</div>
+    <div class="premio">🏆 Campeã nacional · jurada e palestrante</div>
+    <div class="stats">
+      <div class="st"><b>+28</b><span>anos com sobrancelhas</span></div>
+      <div class="st"><b>+13 mil</b><span>micropigmentações</span></div>
+      <div class="st"><b>1º lugar</b><span>nacional</span></div>
+    </div>
     <div class="acoes">
       <button class="btn ouro" onclick="ir('agendar')">📅 Agendar horário</button>
       <a class="btn linha" id="linkInsta" href="https://instagram.com/casadassobrancelhasluziania" target="_blank" rel="noopener">Instagram</a>
@@ -204,6 +219,17 @@
       <div class="passo3"><span class="n">1</span><span>Escolha o serviço e o horário</span></div>
       <div class="passo3"><span class="n">2</span><span>Preencha seus dados</span></div>
       <div class="passo3"><span class="n">3</span><span>Confirme pelo WhatsApp 💬</span></div>
+    </div>
+    <h2 class="sec">Sobre a Eliane</h2>
+    <div class="sobre">
+      <p>São <b>mais de 28 anos</b> dedicados às sobrancelhas e, há mais de 18 anos, à <b>micropigmentação</b> — com <b>mais de 13 mil procedimentos</b> realizados.</p>
+      <p>Campeã <b>nacional em técnica cheia</b> (1º lugar) e em <b>microblading fio a fio</b>. Hoje é <b>jurada e palestrante</b> de micropigmentação, criadora do próprio congresso em Goiás e patrocinada por uma grande marca de pigmentos.</p>
+      <div class="titulos">
+        <span>🏆 Campeã nacional</span>
+        <span>⭐ Jurada &amp; palestrante</span>
+        <span>🎤 Congresso próprio</span>
+        <span>🤝 Patrocinada por marca de pigmentos</span>
+      </div>
     </div>
     <h2 class="sec">Portfólio</h2>
     <p class="subsec">Trabalhos da Eliane</p>
