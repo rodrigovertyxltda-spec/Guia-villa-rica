@@ -253,7 +253,7 @@ const PADRAO={
     {id:2,nome:'Micropigmentação de sobrancelhas',desc:'Fio a fio ou esfumado.',preco:'A combinar',dur:120},
     {id:3,nome:'Lash / cílios',desc:'Volume e alongamento.',preco:'A combinar',dur:90}
   ],
-  cursos:[{id:1,nome:'Curso de Micropigmentação',desc:'Do básico ao avançado.',preco:'A combinar',sala:'',material:''}],
+  cursos:[{id:1,nome:'Formação em Micropigmentação de Sobrancelhas',desc:'Do fundamento à prática: teoria, técnica fio a fio e esfumado, biossegurança e atendimento. Presencial e com sala de aula online.',preco:'A combinar',sala:'',material:'',modulos:['Biossegurança, higienização e preparo da pele','Visagismo e mapeamento das sobrancelhas','Colorimetria e escolha de pigmentos','Técnica fio a fio — desenho dos fios','Técnica esfumado / sombreado','Anestésico, profundidade e implantação','Finalização, simetria e correções','Cicatrização, cuidados e retoque','Atendimento, precificação e captação de clientes']}],
   galeria:[],
   agendamentos:[],
   funcionarios:[{id:1,nome:'Eliane Caixeta',funcao:'Micropigmentadora',comissao:100}],
@@ -347,6 +347,7 @@ function renderCursos(){
   const l=document.getElementById('listaCursos');
   l.innerHTML=D.cursos.length?D.cursos.map(c=>`
     <div class="card"><div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${esc(c.preco)}</span></div><p>${esc(c.desc||'')}</p>
+      ${(c.modulos&&c.modulos.length)?`<p class="mini" style="margin-top:10px;color:var(--dourado);letter-spacing:.04em">O QUE VOCÊ VAI APRENDER</p><ul style="margin:6px 0 4px;padding-left:18px;font-size:13.5px;color:var(--nude-claro)">${c.modulos.map(m=>`<li style="margin:3px 0">${esc(m)}</li>`).join('')}</ul>`:''}
       <div class="linhabtn">
         ${c.sala?`<button onclick="window.open('${esc(c.sala)}','_blank')">▶ Entrar na sala online</button>`:'<button style="opacity:.5" disabled>Sala em breve</button>'}
         ${c.material?`<button onclick="window.open('${esc(c.material)}','_blank')">📄 Materiais</button>`:''}
@@ -406,7 +407,9 @@ function editarCurso(id){const c=id?D.cursos.find(x=>x.id===id):null;
   const preco=prompt('Preço:',c?c.preco:'A combinar');if(preco===null)return;
   const sala=prompt('Link da SALA ONLINE (Meet, Zoom, YouTube — vazio se não tiver):',c?c.sala:'');if(sala===null)return;
   const material=prompt('Link de MATERIAIS (Drive, PDF — opcional):',c?c.material:'');if(material===null)return;
-  if(c){c.nome=nome;c.desc=desc;c.preco=preco;c.sala=sala;c.material=material;}else D.cursos.push({id:novoId(D.cursos),nome,desc,preco,sala,material});
+  const mod=prompt('Módulos do curso (um por linha):',c&&c.modulos?c.modulos.join('\n'):'');if(mod===null)return;
+  const modulos=mod.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(c){c.nome=nome;c.desc=desc;c.preco=preco;c.sala=sala;c.material=material;c.modulos=modulos;}else D.cursos.push({id:novoId(D.cursos),nome,desc,preco,sala,material,modulos});
   salvar();renderAdmin();renderCursos();renderInicio();}
 function excluirCurso(id){if(confirm('Excluir curso?')){D.cursos=D.cursos.filter(x=>x.id!==id);salvar();renderAdmin();}}
 function addFoto(){const l=prompt('Cole o link da foto (https://...):','');if(l){D.galeria.push(l.trim());salvar();renderAdmin();renderInicio();}}
