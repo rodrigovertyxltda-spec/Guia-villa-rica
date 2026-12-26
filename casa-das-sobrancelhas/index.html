@@ -110,6 +110,12 @@
   .chip{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(216,179,119,.15);color:var(--dourado);margin-left:6px}
   .chip.feito{background:rgba(127,200,160,.15);color:var(--ok)}
   .chip.canc{background:rgba(224,138,130,.15);color:var(--erro)}
+  .chip.conf{background:rgba(216,179,119,.22);color:var(--dourado)}
+  .lembretes{background:rgba(216,179,119,.08);border:1px solid rgba(216,179,119,.3);border-radius:14px;padding:12px;margin-bottom:14px}
+  .lembrete{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--borda)}
+  .lembrete:first-of-type{border-top:0}
+  .lembrete.urg{color:var(--dourado)}
+  .lembrete .btn{padding:8px 14px;margin:0;width:auto;font-size:13px}
   .linhabtn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .linhabtn button{flex:1;min-width:70px;border:1px solid var(--borda);background:#1f1711;color:var(--creme);border-radius:9px;padding:8px;font-size:12.5px}
   .contato{margin:30px 0 4px;text-align:center;padding:24px 18px;border-top:1px solid var(--borda);border-bottom:1px solid var(--borda);background:radial-gradient(90% 100% at 50% 0%,rgba(216,179,119,.07),transparent)}
@@ -195,6 +201,7 @@
       </div>
       <label>Horário</label><div class="horarios" id="agHorarios"></div>
       <label>WhatsApp (com DDD)</label><input type="tel" id="agWhats" placeholder="Ex.: 61 90000-0000" inputmode="numeric">
+      <label>E-mail</label><input type="email" id="agEmail" placeholder="seu@email.com" autocomplete="email">
       <label>Observação (opcional)</label><textarea id="agObs" rows="2" placeholder="Alguma preferência?"></textarea>
       <div id="agAviso"></div>
       <button class="btn ouro cheia" style="margin-top:14px" onclick="confirmarAgendamento()">Confirmar agendamento</button>
@@ -223,6 +230,7 @@
     <div id="adminPainel" style="display:none">
       <h2 class="sec">Agendamentos</h2>
       <p class="mini" id="contAg" style="margin-bottom:8px"></p>
+      <button class="btn linha cheia" style="margin-bottom:12px" onclick="ativarLembretes()">🔔 Ativar lembretes neste aparelho</button>
       <div id="adminAgendamentos"></div>
 
       <h2 class="sec">💰 Financeiro</h2>
@@ -273,6 +281,8 @@
         <label>Profissional</label><input id="cfgProf">
         <label>Instagram (link)</label><input id="cfgInsta">
         <label>WhatsApp (só números, com DDD)</label><input id="cfgWhats" placeholder="5561900000000">
+        <label>Servidor (VPS) — opcional, deixe em branco se não tiver</label><input id="cfgServidor" placeholder="https://seuservidor.com.br">
+        <p class="mini" style="margin-top:4px;color:var(--nude-claro)">Com o servidor ligado, cada agendamento é enviado pra lá e o WhatsApp de lembrete pode ser disparado automático. Sem servidor, o app funciona normal (lembrete manual).</p>
         <div style="margin-top:12px;font-size:12.5px;color:var(--nude-claro)">Taxas de cartão (%) — ajuste conforme sua maquininha:</div>
         <div class="grade2">
           <div><label>Débito</label><input id="cfgTxDeb" inputmode="decimal"></div>
@@ -312,7 +322,7 @@
 <script>
 const CHAVE='casasobrancelhas_v1';
 const PADRAO={
-  config:{nome:'Casa das Sobrancelhas',prof:'Eliane Caixeta',insta:'https://instagram.com/casadassobrancelhasluziania',whats:'556194160967',pin:'1234'},
+  config:{nome:'Casa das Sobrancelhas',prof:'Eliane Caixeta',insta:'https://instagram.com/casadassobrancelhasluziania',whats:'556194160967',servidor:'',pin:'1234'},
   servicos:[
     {id:1,nome:'Design de sobrancelhas',desc:'Mapeamento e design com henna ou natural, realçando o olhar.',preco:'A combinar',dur:40,foto:'fotos/foto-13.jpg'},
     {id:2,nome:'Micropigmentação fio a fio',desc:'Técnica que desenha fio por fio, resultado natural e realista.',preco:'A combinar',dur:120,foto:'fotos/foto-14.jpg'},
@@ -404,21 +414,92 @@ function montarHorarios(){
   horaSel=null;
 }
 function selHora(el,h){document.querySelectorAll('#agHorarios .hr').forEach(x=>x.classList.remove('on'));el.classList.add('on');horaSel=h;}
+function emailOk(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
 function confirmarAgendamento(){
   const s=D.servicos.find(x=>x.id==document.getElementById('agServico').value);
   const data=document.getElementById('agData').value,nome=document.getElementById('agNome').value.trim();
-  const whats=document.getElementById('agWhats').value.trim(),obs=document.getElementById('agObs').value.trim();
+  const whats=document.getElementById('agWhats').value.trim(),email=document.getElementById('agEmail').value.trim(),obs=document.getElementById('agObs').value.trim();
   const av=document.getElementById('agAviso');
-  if(!s||!data||!horaSel||!nome||!whats){av.innerHTML='<div class="aviso info">Preencha serviço, data, horário, nome e WhatsApp.</div>';return;}
-  D.agendamentos.push({id:novoId(D.agendamentos),servico:s.nome,data,hora:horaSel,nome,whats,obs,status:'Pendente',criado:new Date().toISOString()});
-  salvar();
+  if(!s||!data||!horaSel||!nome||!whats||!email){av.innerHTML='<div class="aviso info">Preencha serviço, data, horário, nome, WhatsApp e e-mail.</div>';return;}
+  if((whats.replace(/\D/g,'')).length<10){av.innerHTML='<div class="aviso info">Confira o WhatsApp — coloque o DDD e o número completo.</div>';return;}
+  if(!emailOk(email)){av.innerHTML='<div class="aviso info">Confira o e-mail — parece incompleto.</div>';return;}
+  av.innerHTML='';
+  const ag={id:novoId(D.agendamentos),servico:s.nome,data,hora:horaSel,nome,whats,email,obs,status:'Pendente',criado:new Date().toISOString()};
+  D.agendamentos.push(ag);
+  if(!D.clientes.some(c=>c.whats&&c.whats.replace(/\D/g,'')===whats.replace(/\D/g,'')))D.clientes.push({id:novoId(D.clientes),nome,whats,email,obs:''});
+  salvar();enviarAoServidor(ag);
   document.getElementById('formAgendar').style.display='none';
   const msg=`Olá! Quero confirmar meu agendamento:%0A%0A*${encodeURIComponent(s.nome)}*%0AData: ${dataBr(data)}%0AHorário: ${horaSel}%0ANome: ${encodeURIComponent(nome)}${obs?'%0AObs: '+encodeURIComponent(obs):''}`;
-  const wa=D.config.whats?`<a class="btn ouro cheia" style="margin-top:12px" href="https://wa.me/${D.config.whats.replace(/\D/g,'')}?text=${msg}" target="_blank" rel="noopener">Enviar no WhatsApp</a>`:'<div class="aviso info">A profissional ainda não cadastrou o WhatsApp. Seu horário ficou guardado.</div>';
-  document.getElementById('agFeito').innerHTML=`<div class="aviso ok">✅ Agendamento registrado!</div>
+  const link=D.config.whats?`https://wa.me/${D.config.whats.replace(/\D/g,'')}?text=${msg}`:'';
+  const wa=link?`<a class="btn ouro cheia" style="margin-top:12px" href="${link}" target="_blank" rel="noopener">Avisar no WhatsApp</a>`:'<div class="aviso info">A profissional ainda não cadastrou o WhatsApp. Seu horário ficou guardado.</div>';
+  document.getElementById('agFeito').innerHTML=`<div class="aviso ok">✅ Horário marcado! A Eliane já recebeu na agenda.</div>
     <div class="card"><h3>${esc(s.nome)}</h3><p class="mini">📅 ${dataBr(data)} · 🕐 ${horaSel}</p><p class="mini">👤 ${esc(nome)}</p></div>
-    ${wa}<button class="btn linha cheia" style="margin-top:8px" onclick="ir('inicio')">Voltar ao início</button>`;
+    ${wa}
+    <button class="btn linha cheia" style="margin-top:8px" onclick="baixarIcs(${ag.id})">📅 Lembrar no meu celular (30 min antes)</button>
+    <button class="btn linha cheia" style="margin-top:8px" onclick="ir('inicio')">Voltar ao início</button>`;
+  if(link)window.open(link,'_blank');
   agPreSel=null;
+}
+/* Data+hora do agendamento como objeto Date local */
+function dataHoraAg(a){const[h,m]=(a.hora||'00:00').split(':');const d=new Date(a.data+'T00:00:00');d.setHours(+h||0,+m||0,0,0);return d;}
+/* Lembrete no calendário do celular (arquivo .ics com alarme 30 min antes) */
+function icsData(d){return d.getUTCFullYear()+pad2(d.getUTCMonth()+1)+pad2(d.getUTCDate())+'T'+pad2(d.getUTCHours())+pad2(d.getUTCMinutes())+'00Z';}
+function pad2(n){return(n<10?'0':'')+n;}
+function baixarIcs(id){
+  const a=D.agendamentos.find(x=>x.id===id);if(!a)return;
+  const ini=dataHoraAg(a),fim=new Date(ini.getTime()+60*60000);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Casa das Sobrancelhas//PT-BR','BEGIN:VEVENT',
+    'UID:'+id+'-casasob@'+location.host,'DTSTAMP:'+icsData(new Date()),'DTSTART:'+icsData(ini),'DTEND:'+icsData(fim),
+    'SUMMARY:'+(a.servico||'Horário')+' — Casa das Sobrancelhas','LOCATION:Casa das Sobrancelhas · Luziânia-GO',
+    'DESCRIPTION:Seu horário na Casa das Sobrancelhas com a Eliane.',
+    'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Seu horário é em 30 minutos','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([ics],{type:'text/calendar'}),url=URL.createObjectURL(blob),el=document.createElement('a');
+  el.href=url;el.download='horario-casa-das-sobrancelhas.ics';document.body.appendChild(el);el.click();el.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+/* Envia o agendamento pro servidor/VPS (quando configurado). Sem servidor, não faz nada. */
+function enviarAoServidor(ag){
+  const base=D.config&&D.config.servidor;if(!base)return;
+  try{
+    fetch(base+'/api/agendamentos',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({nome:ag.nome,whats:ag.whats,email:ag.email,servico:ag.servico,data:ag.data,hora:ag.hora,obs:ag.obs||'',origem:'site'})
+    }).then(r=>{if(r&&r.ok){ag.enviado=true;salvar();}}).catch(()=>{});
+  }catch(e){}
+}
+/* Próximos agendamentos ativos (hoje em diante, não cancelados/finalizados) */
+function proximosAgendamentos(){
+  const agora=new Date();
+  return D.agendamentos.filter(a=>a.status!=='Cancelado'&&a.status!=='Feito'&&dataHoraAg(a)>=new Date(agora.getTime()-15*60000))
+    .sort((a,b)=>dataHoraAg(a)-dataHoraAg(b)).slice(0,4);
+}
+/* Eliane avisa a cliente no WhatsApp (1 toque) */
+function lembrarCliente(id){
+  const a=D.agendamentos.find(x=>x.id===id);if(!a)return;
+  const n=a.whats?a.whats.replace(/\D/g,''):'';
+  if(!n){alert('Esta cliente não tem WhatsApp cadastrado.');return;}
+  const txt=`Oi ${a.nome}! 💕 Passando pra lembrar do seu horário na *Casa das Sobrancelhas*:%0A%0A*${encodeURIComponent(a.servico)}*%0A📅 ${dataBr(a.data)} · 🕐 ${a.hora}%0A%0ATe espero! Qualquer coisa me chama.`;
+  window.open('https://wa.me/'+n+'?text='+txt,'_blank');
+}
+/* Lembrete local no aparelho da Eliane (quando o app está aberto/instalado) */
+let lembretesTimers=[];
+function agendarLembretesLocais(){
+  lembretesTimers.forEach(t=>clearTimeout(t));lembretesTimers=[];
+  if(!('Notification'in window)||Notification.permission!=='granted')return;
+  const agora=Date.now();
+  D.agendamentos.filter(a=>a.status!=='Cancelado'&&a.status!=='Feito').forEach(a=>{
+    const quando=dataHoraAg(a).getTime()-30*60000, falta=quando-agora;
+    if(falta>0&&falta<6*60*60000){
+      lembretesTimers.push(setTimeout(()=>{try{new Notification('⏰ Em 30 min: '+a.nome,{body:a.servico+' às '+a.hora+' — toque pra avisar no WhatsApp'});}catch(e){}},falta));
+    }
+  });
+}
+function ativarLembretes(){
+  if(!('Notification'in window)){alert('Este aparelho não suporta lembretes do app. Use o lembrete pelo WhatsApp.');return;}
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){agendarLembretesLocais();alert('Lembretes ligados! Com o app aberto, você é avisada 30 min antes de cada horário.');}
+    else alert('Lembretes não foram liberados. Você ainda pode avisar a cliente pelo botão do WhatsApp.');
+  });
 }
 /* Cursos */
 function renderCursos(){
@@ -447,11 +528,18 @@ function sairAdmin(){logado=false;document.getElementById('adminLogin').style.di
 function renderAdmin(){
   const ags=[...D.agendamentos].sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
   document.getElementById('contAg').textContent=`${ags.length} no total · ${ags.filter(a=>a.status==='Pendente').length} pendentes`;
-  document.getElementById('adminAgendamentos').innerHTML=ags.length?ags.map(a=>{
-    const cl=a.status==='Feito'?'feito':a.status==='Cancelado'?'canc':'';
+  const prox=proximosAgendamentos();
+  const banner=prox.length?`<div class="lembretes"><p class="mini" style="color:var(--dourado);letter-spacing:.04em;margin-bottom:6px">⏰ PRÓXIMOS HORÁRIOS</p>${prox.map(a=>{
+      const min=Math.round((dataHoraAg(a)-new Date())/60000);const urg=min<=30;
+      return `<div class="lembrete ${urg?'urg':''}"><div><b>${esc(a.nome)}</b> · ${esc(a.servico)}<br><span class="mini">🕐 ${a.hora} · ${min<=0?'agora':'em '+min+' min'}</span></div>
+        <button class="btn ouro" onclick="lembrarCliente(${a.id})">💬 Lembrar</button></div>`;}).join('')}</div>`:'';
+  document.getElementById('adminAgendamentos').innerHTML=banner+(ags.length?ags.map(a=>{
+    const cl=a.status==='Feito'?'feito':a.status==='Cancelado'?'canc':a.status==='Confirmado'?'conf':'';
+    const n=a.whats?a.whats.replace(/\D/g,''):'';
     return `<div class="card"><div class="card-top"><h3>${esc(a.nome)}<span class="chip ${cl}">${a.status}</span></h3></div>
-      <p class="mini">${esc(a.servico)} · 📅 ${dataBr(a.data)} 🕐 ${a.hora}</p><p class="mini">📱 ${esc(a.whats)}${a.obs?' · '+esc(a.obs):''}</p>
-      <div class="linhabtn"><button onclick="statusAg(${a.id},'Feito')">✓ Finalizar + $</button><button onclick="statusAg(${a.id},'Cancelado')">✕ Cancelar</button><button onclick="excluirAg(${a.id})">🗑</button></div></div>`;}).join(''):'<p class="lista-vazia">Nenhum agendamento ainda.</p>';
+      <p class="mini">${esc(a.servico)} · 📅 ${dataBr(a.data)} 🕐 ${a.hora}</p>
+      <p class="mini">📱 ${esc(a.whats)}${a.email?' · ✉️ '+esc(a.email):''}${a.obs?' · '+esc(a.obs):''}</p>
+      <div class="linhabtn">${n?`<button onclick="lembrarCliente(${a.id})">💬 Avisar</button>`:''}${a.status==='Pendente'?`<button onclick="statusAg(${a.id},'Confirmado')">✓ Confirmar</button>`:''}<button onclick="statusAg(${a.id},'Feito')">✓ Finalizar + $</button><button onclick="statusAg(${a.id},'Cancelado')">✕ Cancelar</button><button onclick="excluirAg(${a.id})">🗑</button></div></div>`;}).join(''):'<p class="lista-vazia">Nenhum agendamento ainda.</p>');
   document.getElementById('adminServicos').innerHTML=D.servicos.map(s=>`
     <div class="card"><div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div>
       <div class="linhabtn"><button onclick="editarServico(${s.id})">Editar</button><button onclick="excluirServico(${s.id})">Excluir</button></div></div>`).join('');
@@ -466,6 +554,8 @@ function renderAdmin(){
   renderFinanceiro();
   document.getElementById('cfgNome').value=D.config.nome;document.getElementById('cfgProf').value=D.config.prof;
   document.getElementById('cfgInsta').value=D.config.insta;document.getElementById('cfgWhats').value=D.config.whats;
+  document.getElementById('cfgServidor').value=D.config.servidor||'';
+  agendarLembretesLocais();
   document.getElementById('cfgTxDeb').value=D.taxas.debito;document.getElementById('cfgTxCred').value=D.taxas.credito;
   document.getElementById('cfgTxParc').value=D.taxas.credito_parc;document.getElementById('cfgTxPix').value=D.taxas.pix;
 }
@@ -498,6 +588,7 @@ function salvarConfig(){
   D.config.prof=document.getElementById('cfgProf').value.trim();
   D.config.insta=document.getElementById('cfgInsta').value.trim();
   D.config.whats=document.getElementById('cfgWhats').value.trim();
+  D.config.servidor=document.getElementById('cfgServidor').value.trim().replace(/\/+$/,'');
   D.taxas.debito=numBR(document.getElementById('cfgTxDeb').value);
   D.taxas.credito=numBR(document.getElementById('cfgTxCred').value);
   D.taxas.credito_parc=numBR(document.getElementById('cfgTxParc').value);
