@@ -84,6 +84,11 @@
   .modal-bg.on{display:flex}
   .modal{background:var(--cartao);border:1px solid var(--borda);border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:88vh;overflow:auto}
   .modal h3{margin-bottom:4px;font-size:18px}
+  @media print{body{padding:0;background:#fff}nav.barra,section.tela{display:none!important}
+    #modal{position:static!important;display:block!important;background:#fff;color:#000;padding:0}
+    #modal .modal{box-shadow:none;border:none;max-height:none;background:#fff;color:#000}
+    #modal .modal h3,#modal .modal h4,#modal .modal span,#modal .modal b,#modal .modal div{color:#000!important}
+    #modal .linhabtn{display:none}}
 </style>
 </head>
 <body>
@@ -169,6 +174,7 @@
           <button onclick="registrarVenda()">＋ Lançar venda</button>
           <button onclick="addDespesa()">－ Lançar despesa</button>
         </div>
+        <button class="btn linha cheia" style="margin-top:10px" onclick="verFechamento()">📄 Fechamento do mês (imprimir)</button>
       </div>
       <h3 style="margin:10px 0 6px;font-size:15px">Comissões a pagar</h3>
       <div id="finComissoes"></div>
@@ -180,6 +186,14 @@
       <h2 class="sec">Funcionárias</h2>
       <div id="adminFuncionarios"></div>
       <button class="btn linha cheia" onclick="editarFuncionario()">+ Nova funcionária</button>
+
+      <h2 class="sec">Clientes</h2>
+      <div id="adminClientes"></div>
+      <button class="btn linha cheia" onclick="editarCliente()">+ Novo cliente</button>
+
+      <h2 class="sec">Estoque de produtos</h2>
+      <div id="adminEstoque"></div>
+      <button class="btn linha cheia" onclick="editarProduto()">+ Novo produto</button>
 
       <h2 class="sec">Serviços</h2>
       <div id="adminServicos"></div>
@@ -245,10 +259,12 @@ const PADRAO={
   funcionarios:[{id:1,nome:'Eliane Caixeta',funcao:'Micropigmentadora',comissao:100}],
   lancamentos:[],
   despesas:[],
+  clientes:[],
+  produtos:[],
   taxas:{dinheiro:0,pix:0,debito:1.5,credito:3.5,credito_parc:4.5}
 };
 let D=carregar();
-['servicos','cursos','galeria','agendamentos','funcionarios','lancamentos','despesas'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[];});
+['servicos','cursos','galeria','agendamentos','funcionarios','lancamentos','despesas','clientes','produtos'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[];});
 if(!D.config)D.config=JSON.parse(JSON.stringify(PADRAO.config));
 if(!D.taxas)D.taxas=JSON.parse(JSON.stringify(PADRAO.taxas));
 if(!D.funcionarios.length)D.funcionarios=[{id:1,nome:D.config.prof||'Profissional',funcao:'Profissional',comissao:100}];
@@ -366,7 +382,7 @@ function renderAdmin(){
       <div class="linhabtn"><button onclick="editarCurso(${c.id})">Editar</button><button onclick="excluirCurso(${c.id})">Excluir</button></div></div>`).join('');
   document.getElementById('adminGaleria').innerHTML=D.galeria.length?D.galeria.map((f,i)=>`
     <div class="card"><p class="mini" style="word-break:break-all">${esc(f)}</p><div class="linhabtn"><button onclick="excluirFoto(${i})">Remover</button></div></div>`).join(''):'<p class="nota">Nenhuma foto ainda.</p>';
-  renderFuncionarios();
+  renderFuncionarios();renderClientes();renderEstoque();
   if(!document.getElementById('finMes').value)document.getElementById('finMes').value=mesAtual();
   renderFinanceiro();
   document.getElementById('cfgNome').value=D.config.nome;document.getElementById('cfgProf').value=D.config.prof;
@@ -429,8 +445,13 @@ function registrarVenda(agId){
   const ag=agId?D.agendamentos.find(x=>x.id===agId):null;
   const opForma=[['dinheiro','Dinheiro'],['pix','Pix'],['debito','Débito'],['credito','Crédito à vista'],['credito_parc','Crédito parcelado']].map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('');
   const opFunc=D.funcionarios.map(f=>`<option value="${f.id}">${esc(f.nome)} (${f.comissao}%)</option>`).join('');
+  const opCli='<option value="">— sem cliente —</option>'+D.clientes.map(c=>`<option value="${esc(c.nome)}"${ag&&ag.nome===c.nome?' selected':''}>${esc(c.nome)}</option>`).join('')+(ag&&!D.clientes.some(c=>c.nome===ag.nome)?`<option value="${esc(ag.nome)}" selected>${esc(ag.nome)} (novo)</option>`:'');
+  const opProd='<option value="">— nenhum —</option>'+D.produtos.map(p=>`<option value="${p.id}" data-preco="${p.preco||0}">${esc(p.nome)} (estoque ${p.qtd})</option>`).join('');
   abrirModal(ag?'Finalizar atendimento':'Lançar venda',`
+    <label>Cliente</label><select id="vCli">${opCli}</select>
     <label>Descrição</label><input id="vDesc" value="${ag?esc(ag.servico):''}" placeholder="Serviço/produto">
+    <label>Produto do estoque (opcional — baixa 1 unidade)</label>
+    <select id="vProd" onchange="var o=this.options[this.selectedIndex];if(o.value){document.getElementById('vDesc').value=o.textContent.replace(/ \\(estoque.*/,'');if(!document.getElementById('vValor').value)document.getElementById('vValor').value=String(o.dataset.preco).replace('.',',');}">${opProd}</select>
     <label>Valor recebido (R$)</label><input id="vValor" inputmode="decimal" placeholder="0,00">
     <label>Forma de pagamento</label><select id="vForma">${opForma}</select>
     <label>Profissional (comissão)</label><select id="vFunc">${opFunc}</select>
@@ -445,10 +466,14 @@ function salvarVenda(agId){
   if(valor<=0){document.getElementById('vAviso').innerHTML='<div class="aviso info">Informe o valor.</div>';return;}
   const forma=document.getElementById('vForma').value,funcId=+document.getElementById('vFunc').value;
   const data=document.getElementById('vData').value,desc=document.getElementById('vDesc').value.trim();
+  const cliente=document.getElementById('vCli').value.trim();
+  const prodId=+document.getElementById('vProd').value||0;
   const func=D.funcionarios.find(f=>f.id===funcId);
   const taxaPct=+(D.taxas[forma]||0),taxaValor=+(valor*taxaPct/100).toFixed(2),liquido=+(valor-taxaValor).toFixed(2);
   const comPct=func?+func.comissao:0,comValor=+(valor*comPct/100).toFixed(2);
-  D.lancamentos.push({id:novoId(D.lancamentos),data,desc,valor,forma,taxaPct,taxaValor,liquido,funcId,funcNome:func?func.nome:'',comPct,comValor,comPaga:false,origem:agId?'agendamento':'avulso'});
+  if(prodId){const p=D.produtos.find(x=>x.id===prodId);if(p)p.qtd=Math.max(0,(+p.qtd||0)-1);}
+  if(cliente&&!D.clientes.some(c=>c.nome===cliente))D.clientes.push({id:novoId(D.clientes),nome:cliente,whats:'',obs:''});
+  D.lancamentos.push({id:novoId(D.lancamentos),data,desc,valor,forma,taxaPct,taxaValor,liquido,funcId,funcNome:func?func.nome:'',comPct,comValor,comPaga:false,cliente,prodId,origem:agId?'agendamento':'avulso'});
   if(agId){const a=D.agendamentos.find(x=>x.id===agId);if(a)a.status='Feito';}
   salvar();fecharModal();renderAdmin();
 }
@@ -489,6 +514,71 @@ function renderFinanceiro(){
   document.getElementById('finDespesas').innerHTML=desp.length?[...desp].reverse().map(d=>`
     <div class="card"><div class="card-top"><h3>${esc(d.desc)}</h3><span class="preco" style="color:var(--erro)">${r$(d.valor)}</span></div>
       <p class="mini">${dataBr(d.data)}</p><div class="linhabtn"><button onclick="excluirDespesa(${d.id})">Excluir</button></div></div>`).join(''):'<p class="nota">Sem despesas neste mês.</p>';
+}
+/* Clientes */
+function renderClientes(){
+  const el=document.getElementById('adminClientes');
+  el.innerHTML=D.clientes.length?D.clientes.map(c=>{
+    const at=D.lancamentos.filter(l=>l.cliente===c.nome).length,ag=D.agendamentos.filter(a=>a.nome===c.nome).length;
+    return `<div class="card"><div class="card-top"><h3>${esc(c.nome)}</h3><span class="mini">${at} atend. · ${ag} agend.</span></div>
+      ${c.whats?`<p class="mini">📱 ${esc(c.whats)}</p>`:''}${c.obs?`<p class="mini">${esc(c.obs)}</p>`:''}
+      <div class="linhabtn"><button onclick="editarCliente(${c.id})">Editar</button>${c.whats?`<button onclick="window.open('https://wa.me/'+'${c.whats.replace(/\D/g,'')}','_blank')">WhatsApp</button>`:''}<button onclick="excluirCliente(${c.id})">Excluir</button></div></div>`;}).join(''):'<p class="nota">Nenhum cliente ainda. Entram sozinhos ao lançar uma venda.</p>';
+}
+function editarCliente(id){const c=id?D.clientes.find(x=>x.id===id):null;
+  const nome=prompt('Nome do cliente:',c?c.nome:'');if(nome===null||!nome.trim())return;
+  const whats=prompt('WhatsApp (com DDD):',c?c.whats:'');if(whats===null)return;
+  const obs=prompt('Observações (preferências, alergias, etc.):',c?c.obs:'');if(obs===null)return;
+  if(c){c.nome=nome.trim();c.whats=whats;c.obs=obs;}else D.clientes.push({id:novoId(D.clientes),nome:nome.trim(),whats,obs});
+  salvar();renderAdmin();}
+function excluirCliente(id){if(confirm('Excluir cliente?')){D.clientes=D.clientes.filter(x=>x.id!==id);salvar();renderAdmin();}}
+/* Estoque */
+function renderEstoque(){
+  const el=document.getElementById('adminEstoque');
+  const baixo=D.produtos.filter(p=>(+p.qtd||0)<=(+p.min||0));
+  const alerta=baixo.length?`<div class="aviso info">⚠ ${baixo.length} produto(s) no estoque mínimo: ${baixo.map(p=>esc(p.nome)).join(', ')}</div>`:'';
+  el.innerHTML=alerta+(D.produtos.length?D.produtos.map(p=>{
+    const low=(+p.qtd||0)<=(+p.min||0);
+    return `<div class="card"><div class="card-top"><h3>${esc(p.nome)}</h3><span class="preco" style="${low?'color:var(--erro)':''}">${p.qtd} un.</span></div>
+      <p class="mini">mín. ${p.min||0} · custo ${r$(p.custo||0)} · venda ${r$(p.preco||0)}</p>
+      <div class="linhabtn"><button onclick="movEstoque(${p.id},1)">＋ Entrada</button><button onclick="movEstoque(${p.id},-1)">－ Saída</button><button onclick="editarProduto(${p.id})">Editar</button><button onclick="excluirProduto(${p.id})">🗑</button></div></div>`;}).join(''):'<p class="nota">Nenhum produto cadastrado.</p>');
+}
+function editarProduto(id){const p=id?D.produtos.find(x=>x.id===id):null;
+  const nome=prompt('Nome do produto:',p?p.nome:'');if(nome===null||!nome.trim())return;
+  const qtd=prompt('Quantidade em estoque:',p?p.qtd:'0');if(qtd===null)return;
+  const min=prompt('Estoque mínimo (dispara alerta):',p?p.min:'1');if(min===null)return;
+  const custo=prompt('Custo (R$):',p?p.custo:'0');if(custo===null)return;
+  const preco=prompt('Preço de venda (R$):',p?p.preco:'0');if(preco===null)return;
+  if(p){p.nome=nome.trim();p.qtd=+qtd||0;p.min=+min||0;p.custo=numBR(custo);p.preco=numBR(preco);}
+  else D.produtos.push({id:novoId(D.produtos),nome:nome.trim(),qtd:+qtd||0,min:+min||0,custo:numBR(custo),preco:numBR(preco)});
+  salvar();renderAdmin();}
+function movEstoque(id,d){const p=D.produtos.find(x=>x.id===id);if(!p)return;const n=prompt((d>0?'Entrada':'Saída')+' de quantas unidades?','1');if(n===null)return;p.qtd=Math.max(0,(+p.qtd||0)+d*(+n||0));salvar();renderAdmin();}
+function excluirProduto(id){if(confirm('Excluir produto?')){D.produtos=D.produtos.filter(x=>x.id!==id);salvar();renderAdmin();}}
+/* Fechamento do mês */
+function verFechamento(){
+  const mes=document.getElementById('finMes').value||mesAtual();
+  const ent=D.lancamentos.filter(l=>String(l.data).slice(0,7)===mes),desp=D.despesas.filter(d=>String(d.data).slice(0,7)===mes);
+  const bruto=ent.reduce((s,l)=>s+l.valor,0),taxas=ent.reduce((s,l)=>s+l.taxaValor,0);
+  const comiss=ent.reduce((s,l)=>s+l.comValor,0),despTot=desp.reduce((s,d)=>s+d.valor,0),lucro=bruto-taxas-comiss-despTot;
+  const porForma={};ent.forEach(l=>porForma[l.forma]=(porForma[l.forma]||0)+l.valor);
+  const porFunc={};ent.forEach(l=>{if(l.comValor>0)porFunc[l.funcNome]=(porFunc[l.funcNome]||0)+l.comValor;});
+  const [a,m]=mes.split('-');const nomeMes=['','janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+m]||m;
+  const linha=(t,v,cor)=>`<div style="display:flex;justify-content:space-between;padding:3px 0${cor?';color:'+cor:''}"><span>${t}</span><span>${v}</span></div>`;
+  abrirModal('Fechamento — '+nomeMes+'/'+a,`<div style="font-size:14px">
+    <h3 style="margin:6px 0">${esc(D.config.nome)}</h3>
+    ${linha('Atendimentos/vendas',String(ent.length))}
+    <div style="border-top:1px solid var(--borda);margin:8px 0"></div>
+    ${linha('Faturamento bruto','<b>'+r$(bruto)+'</b>')}
+    ${linha('− Taxas de cartão',r$(taxas),'var(--erro)')}
+    ${linha('− Comissões',r$(comiss),'var(--erro)')}
+    ${linha('− Despesas',r$(despTot),'var(--erro)')}
+    <div style="border-top:1px solid var(--borda);margin:8px 0"></div>
+    ${linha('Lucro líquido','<b>'+r$(lucro)+'</b>',lucro>=0?'var(--ok)':'var(--erro)')}
+    <h4 style="margin:14px 0 4px">Por forma de pagamento</h4>
+    ${Object.keys(porForma).length?Object.entries(porForma).map(([f,v])=>linha(formaNome(f),r$(v))).join(''):'<p class="mini">—</p>'}
+    <h4 style="margin:14px 0 4px">Comissões por profissional</h4>
+    ${Object.keys(porFunc).length?Object.entries(porFunc).map(([n,v])=>linha(esc(n),r$(v))).join(''):'<p class="mini">—</p>'}
+  </div>
+  <div class="linhabtn" style="margin-top:14px"><button class="btn linha" onclick="fecharModal()">Fechar</button><button class="btn ouro" onclick="window.print()">🖨 Imprimir</button></div>`);
 }
 function renderTudo(){renderInicio();renderServicos();renderCursos();if(logado)renderAdmin();}
 renderTudo();
