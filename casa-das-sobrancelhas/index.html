@@ -46,6 +46,29 @@
   .voltar{background:none;border:none;color:var(--nude-claro);font-size:13.5px;padding:4px 0;margin-bottom:4px}
   #aulaFrame{width:100%;height:68vh;min-height:420px;border-radius:14px;overflow:hidden;border:1px solid var(--borda);background:#000}
   #aulaFrame iframe{width:100%;height:100%;border:0;display:block}
+  .subtabs{display:flex;gap:6px;margin:10px 0 14px;overflow-x:auto}
+  .subtabs button{flex:1;min-width:max-content;background:var(--cartao);border:1px solid var(--borda);color:var(--nude-claro);border-radius:10px;padding:9px 10px;font-size:13px;white-space:nowrap}
+  .subtabs button.on{background:linear-gradient(135deg,var(--nude-claro),var(--dourado));color:var(--fundo);border-color:transparent;font-weight:600}
+  .subtela{display:none}
+  .subtela.on{display:block}
+  .progx{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .progx-top{display:flex;justify-content:space-between;font-size:13px;color:var(--nude-claro);margin-bottom:6px}
+  .barra-prog{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .barra-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--nude-claro),var(--dourado))}
+  .modtit{font-size:13px;letter-spacing:.05em;color:var(--dourado);margin:14px 0 6px;text-transform:uppercase}
+  .aula-card{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+  .aula-card.feita{border-color:rgba(216,179,119,.4)}
+  .aula-info{display:flex;align-items:center;gap:11px;flex:1;min-width:0;cursor:pointer}
+  .aula-ic{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(216,179,119,.14);color:var(--dourado);font-size:14px}
+  .aula-card.feita .aula-ic{background:var(--dourado);color:var(--fundo)}
+  .aula-tit{font-size:13.5px;color:var(--creme);line-height:1.3}
+  .chk{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--nude-claro);white-space:nowrap}
+  .chk input{width:16px;height:16px;accent-color:var(--dourado)}
+  .playerbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+  .playerbox iframe,.playerbox video{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .venda{border-color:rgba(216,179,119,.5);background:linear-gradient(180deg,rgba(216,179,119,.1),var(--cartao))}
+  .venda .quando{font-size:13px;color:var(--dourado);margin:4px 0}
+  .linkbtn{background:none;border:none;color:var(--dourado);text-decoration:underline;font-size:12px;padding:0;cursor:pointer}
   .acoes{position:relative;display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
   .diferenciais{position:relative;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
   .dif{display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.03);border:1px solid var(--borda);border-radius:13px;padding:11px 13px;min-width:92px}
@@ -248,23 +271,50 @@
     <div id="listaCursos"></div></div>
 </section>
 
-<!-- SALA DE AULA AO VIVO -->
+<!-- SALA DE AULA ONLINE -->
 <section id="aula" class="tela">
   <div class="wrap">
     <button class="voltar" onclick="ir('cursos')">‹ Voltar pros cursos</button>
-    <h2 class="sec">Sala de aula ao vivo</h2>
-    <p class="nota">A professora abre a câmera e você entra na aula. Funciona pelo navegador — sem instalar nada.</p>
-    <div id="aulaEntrada" class="card">
-      <label>Seu nome</label>
-      <input id="aulaNome" placeholder="Como você quer aparecer na aula">
-      <button class="btn ouro cheia" style="margin-top:12px" onclick="entrarAula(false)">🎥 Entrar na aula</button>
-      <p class="mini" style="margin-top:10px;color:var(--nude-claro)">O navegador vai pedir permissão de câmera e microfone — toque em <b>Permitir</b>. Se a sala ainda não estiver aberta, é só esperar a professora entrar.</p>
+    <h2 class="sec">Sala de aula online</h2>
+    <div id="alunoBox"></div>
+    <div id="progressoAluno"></div>
+    <div class="subtabs">
+      <button data-st="vivo" class="on" onclick="salaTab('vivo')">🔴 Ao vivo</button>
+      <button data-st="aulas" onclick="salaTab('aulas')">🎬 Aulas</button>
+      <button data-st="materiais" onclick="salaTab('materiais')">📄 Materiais</button>
+      <button data-st="avisos" onclick="salaTab('avisos')">📣 Avisos</button>
     </div>
-    <div id="aulaPalco" style="display:none">
-      <div id="aulaFrame"></div>
-      <button class="btn linha cheia" style="margin-top:10px" onclick="sairAula()">Sair da aula</button>
+
+    <div id="st-vivo" class="subtela on">
+      <div id="proximasAulas"></div>
+      <div id="aulaEntrada" class="card aovivo">
+        <h3 style="margin:0 0 4px">Entrar na sala ao vivo</h3>
+        <label>Seu nome</label>
+        <input id="aulaNome" placeholder="Como você quer aparecer na aula">
+        <button class="btn ouro cheia" style="margin-top:12px" onclick="entrarAula(false)">🎥 Entrar na aula ao vivo</button>
+        <p class="mini" style="margin-top:10px;color:var(--nude-claro)">O navegador vai pedir permissão de câmera e microfone — toque em <b>Permitir</b>. Se a sala ainda não estiver aberta, é só esperar a professora entrar. Lá dentro dá pra <b>compartilhar a tela</b> e usar o chat.</p>
+      </div>
+      <div id="aulaPalco" style="display:none">
+        <div id="aulaFrame"></div>
+        <button class="btn linha cheia" style="margin-top:10px" onclick="sairAula()">Sair da aula</button>
+      </div>
+      <div id="aulaFalha" style="display:none"></div>
     </div>
-    <div id="aulaFalha" style="display:none"></div>
+
+    <div id="st-aulas" class="subtela">
+      <p class="nota">Aulas gravadas pra assistir quando quiser. Marque as que concluir.</p>
+      <div id="listaAulas"></div>
+    </div>
+
+    <div id="st-materiais" class="subtela">
+      <p class="nota">Apostilas e materiais pra baixar.</p>
+      <div id="listaMateriais"></div>
+    </div>
+
+    <div id="st-avisos" class="subtela">
+      <p class="nota">Recados da professora pra turma.</p>
+      <div id="listaAvisos"></div>
+    </div>
   </div>
 </section>
 
@@ -324,15 +374,31 @@
       <div id="adminCursos"></div>
       <button class="btn linha cheia" onclick="editarCurso()">+ Novo curso</button>
 
-      <div class="card aovivo" style="margin-top:12px">
-        <h3 style="margin:0 0 4px">🔴 Sala de aula ao vivo</h3>
-        <p class="mini">Você abre a sala e os alunos entram pelo site. Entre primeiro pra ser a moderadora.</p>
+      <h2 class="sec">Sala de aula online</h2>
+      <div class="card aovivo">
+        <h3 style="margin:0 0 4px">🔴 Abrir a sala ao vivo</h3>
+        <p class="mini">Entre primeiro pra ser a moderadora. Lá dentro dá pra compartilhar a tela e, no 🔒, pôr senha.</p>
         <div class="linhabtn" style="margin-top:8px">
           <button onclick="entrarComoProfessora()">🎥 Abrir a sala</button>
           <button onclick="copiarLinkAula()">🔗 Copiar link do aluno</button>
         </div>
-        <p class="mini" style="margin-top:8px;color:var(--nude-claro)">Dentro da sala, no cadeado 🔒 você pode pôr senha e liberar quem entra. Mande o link pros alunos no dia da aula.</p>
       </div>
+      <h3 style="margin:14px 0 6px;font-size:15px">Aulas ao vivo (pra vender)</h3>
+      <p class="mini" style="margin-bottom:8px;color:var(--nude-claro)">Marque a aula do dia com data, hora e preço. Ela aparece no site e você divulga o link.</p>
+      <div id="adminAulasVivo"></div>
+      <button class="btn linha cheia" onclick="editarAulaVivo()">+ Nova aula ao vivo</button>
+
+      <h3 style="margin:16px 0 6px;font-size:15px">Aulas gravadas</h3>
+      <div id="adminAulasGrav"></div>
+      <button class="btn linha cheia" onclick="editarAulaGrav()">+ Nova aula gravada</button>
+
+      <h3 style="margin:16px 0 6px;font-size:15px">Materiais pra baixar</h3>
+      <div id="adminMateriais"></div>
+      <button class="btn linha cheia" onclick="addMaterial()">+ Adicionar material</button>
+
+      <h3 style="margin:16px 0 6px;font-size:15px">Avisos pra turma</h3>
+      <div id="adminAvisos"></div>
+      <button class="btn linha cheia" onclick="addAviso()">+ Novo aviso</button>
 
       <h2 class="sec">Galeria de fotos</h2>
       <p class="nota">Cole o link de uma foto (ou envie pro Rodrigo adicionar).</p>
@@ -394,6 +460,20 @@ const PADRAO={
     {id:4,nome:'Lash / cílios',desc:'Volume e alongamento para um olhar marcante.',preco:'A combinar',dur:90,foto:'fotos/foto-16.jpg'}
   ],
   cursos:[{id:1,nome:'Formação em Micropigmentação de Sobrancelhas',desc:'Do fundamento à prática: teoria, técnica fio a fio e esfumado, biossegurança e atendimento. Presencial e com sala de aula online.',preco:'A combinar',sala:'',material:'',modulos:['Biossegurança, higienização e preparo da pele','Visagismo e mapeamento das sobrancelhas','Colorimetria e escolha de pigmentos','Técnica fio a fio — desenho dos fios','Técnica esfumado / sombreado','Anestésico, profundidade e implantação','Finalização, simetria e correções','Cicatrização, cuidados e retoque','Atendimento, precificação e captação de clientes']}],
+  aulasAoVivo:[{id:1,tema:'Aula ao vivo: Design de sobrancelhas na prática',data:'',hora:'',preco:'A combinar',desc:'Aula online ao vivo com a Eliane. Tire dúvidas em tempo real.'}],
+  aulasGravadas:[
+    {id:1,modulo:'1. Fundamentos',titulo:'Biossegurança, higienização e preparo da pele',dur:'',video:'',material:''},
+    {id:2,modulo:'1. Fundamentos',titulo:'Visagismo e mapeamento das sobrancelhas',dur:'',video:'',material:''},
+    {id:3,modulo:'1. Fundamentos',titulo:'Colorimetria e escolha de pigmentos',dur:'',video:'',material:''},
+    {id:4,modulo:'2. Técnica',titulo:'Técnica fio a fio — desenho dos fios',dur:'',video:'',material:''},
+    {id:5,modulo:'2. Técnica',titulo:'Técnica esfumado / sombreado',dur:'',video:'',material:''},
+    {id:6,modulo:'2. Técnica',titulo:'Anestésico, profundidade e implantação',dur:'',video:'',material:''},
+    {id:7,modulo:'3. Prática e atendimento',titulo:'Finalização, simetria e correções',dur:'',video:'',material:''},
+    {id:8,modulo:'3. Prática e atendimento',titulo:'Cicatrização, cuidados e retoque',dur:'',video:'',material:''},
+    {id:9,modulo:'3. Prática e atendimento',titulo:'Atendimento, precificação e captação de clientes',dur:'',video:'',material:''}
+  ],
+  materiais:[],
+  avisos:[],
   galeria:['fotos/trab-01.jpg','fotos/trab-02.jpg','fotos/trab-03.jpg','fotos/trab-04.jpg','fotos/trab-05.jpg','fotos/trab-06.jpg'],
   agendamentos:[],
   funcionarios:[{id:1,nome:'Eliane Caixeta',funcao:'Micropigmentadora',comissao:100}],
@@ -404,7 +484,7 @@ const PADRAO={
   taxas:{dinheiro:0,pix:0,debito:1.5,credito:3.5,credito_parc:4.5}
 };
 let D=carregar();
-['servicos','cursos','galeria','agendamentos','funcionarios','lancamentos','despesas','clientes','produtos'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[];});
+['servicos','cursos','galeria','agendamentos','funcionarios','lancamentos','despesas','clientes','produtos','aulasAoVivo','aulasGravadas','materiais','avisos'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[];});
 if(!D.fotosSeed && D.galeria.length===0){D.galeria=PADRAO.galeria.slice();D.fotosSeed=true;salvar();}
 if(!D.trabSeed){D.galeria=PADRAO.galeria.slice();D.servicos.forEach((s,i)=>{if(PADRAO.servicos[i])s.foto=PADRAO.servicos[i].foto;});D.trabSeed=true;salvar();}
 if(!D.config)D.config=JSON.parse(JSON.stringify(PADRAO.config));
@@ -427,7 +507,7 @@ function ir(t){
   document.querySelectorAll('nav.barra button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   window.scrollTo(0,0);
   if(t==='agendar')montarAgendar();
-  if(t==='aula'){const campo=document.getElementById('aulaNome');const n=(()=>{try{return localStorage.getItem('casa_aluno_nome');}catch(e){return null;}})();if(campo&&n&&!campo.value)campo.value=n;}
+  if(t==='aula')renderSalaCompleta();
 }
 
 /* Início */
@@ -441,8 +521,10 @@ function renderInicio(){
     g.innerHTML=D.galeria.map((f,i)=>`<div class="foto" onclick="abrirFoto(${i})"><img src="${esc(f)}" alt="trabalho" loading="lazy" onerror="this.parentNode.innerHTML='✨'"></div>`).join('');}
   else{document.getElementById('notaGaleria').style.display='block';g.innerHTML=Array(6).fill('<div class="foto">✨</div>').join('');}
   document.getElementById('serviosInicio').innerHTML='<div class="catalogo">'+D.servicos.map(catServico).join('')+'</div>';
-  document.getElementById('cursosInicio').innerHTML=D.cursos.length?D.cursos.map(c=>`
-    <div class="card" onclick="ir('cursos')"><div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${esc(c.preco)}</span></div><p>${esc(c.desc||'')}</p></div>`).join(''):'<p class="nota">Em breve.</p>';
+  const pv=D.aulasAoVivo[0];
+  const bannerVenda=pv?`<div class="card venda" onclick="ir('aula')" style="cursor:pointer"><div class="card-top"><h3 style="font-size:15px">🔴 ${esc(pv.tema)}</h3><span class="preco">${esc(pv.preco||'')}</span></div><div class="quando">🗓 ${esc(fmtQuando(pv))}</div><p class="mini" style="margin-top:4px;color:var(--dourado)">Toque pra garantir sua vaga →</p></div>`:'';
+  document.getElementById('cursosInicio').innerHTML=bannerVenda+(D.cursos.length?D.cursos.map(c=>`
+    <div class="card" onclick="ir('cursos')"><div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${esc(c.preco)}</span></div><p>${esc(c.desc||'')}</p></div>`).join(''):(bannerVenda?'':'<p class="nota">Em breve.</p>'));
 }
 /* Serviços — catálogo com amostra */
 function catServico(s){
@@ -658,6 +740,168 @@ function copiarLinkAula(){
     navigator.clipboard.writeText(l).then(()=>alert('Link copiado! Mande pros alunos:\n'+l),()=>prompt('Copie o link do aluno:',l));
   }else prompt('Copie o link do aluno:',l);
 }
+/* Sala completa — abas, progresso, aulas, materiais, avisos, certificado */
+function renderSalaCompleta(){
+  renderAlunoBox();renderProgresso();renderProximasAulas();salaTab('vivo');
+  const campo=document.getElementById('aulaNome');
+  const n=nomeAluno();if(campo&&n&&!campo.value)campo.value=n;
+}
+function nomeAluno(){try{return localStorage.getItem('casa_aluno_nome')||'';}catch(e){return '';}}
+function renderAlunoBox(){
+  const box=document.getElementById('alunoBox');if(!box)return;
+  const n=nomeAluno();
+  box.innerHTML=n?`<p class="mini" style="margin-bottom:10px">Olá, <b>${esc(n)}</b>! <button class="linkbtn" onclick="trocarNomeAluno()">trocar nome</button></p>`:'';
+}
+function trocarNomeAluno(){const n=prompt('Seu nome:',nomeAluno());if(n!==null){try{localStorage.setItem('casa_aluno_nome',n.trim());}catch(e){}renderAlunoBox();const c=document.getElementById('aulaNome');if(c)c.value=n.trim();}}
+function salaTab(t){
+  document.querySelectorAll('#aula .subtela').forEach(s=>s.classList.remove('on'));
+  const el=document.getElementById('st-'+t);if(el)el.classList.add('on');
+  document.querySelectorAll('#aula .subtabs button').forEach(b=>b.classList.toggle('on',b.dataset.st===t));
+  if(t==='aulas')renderSalaAulas();
+  if(t==='materiais')renderSalaMateriais();
+  if(t==='avisos')renderSalaAvisos();
+}
+/* Progresso do aluno (neste aparelho) */
+function progIds(){try{return JSON.parse(localStorage.getItem('casa_progresso')||'[]');}catch(e){return [];}}
+function progSalvar(a){try{localStorage.setItem('casa_progresso',JSON.stringify(a));}catch(e){}}
+function aulaConcluida(id){return progIds().indexOf(id)>=0;}
+function marcarAula(id,on){let a=progIds();if(on){if(a.indexOf(id)<0)a.push(id);}else a=a.filter(x=>x!==id);progSalvar(a);renderSalaAulas();renderProgresso();}
+function renderProgresso(){
+  const box=document.getElementById('progressoAluno');if(!box)return;
+  const total=D.aulasGravadas.length,feitas=D.aulasGravadas.filter(a=>aulaConcluida(a.id)).length;
+  if(!total){box.innerHTML='';return;}
+  const pct=Math.round(feitas/total*100);
+  box.innerHTML=`<div class="progx"><div class="progx-top"><span>Seu progresso no curso</span><span>${feitas}/${total}</span></div>
+    <div class="barra-prog"><i style="width:${pct}%"></i></div>
+    ${feitas>=total?`<button class="btn ouro cheia" style="margin-top:10px" onclick="gerarCertificado()">🎓 Baixar meu certificado</button>`:''}</div>`;
+}
+/* Vídeo: YouTube, Vimeo ou link direto */
+function embedVideo(url){
+  url=String(url||'').trim();let m;
+  if(m=url.match(/(?:youtube\.com\/.*[?&]v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([\w-]{11})/))return {tipo:'iframe',src:'https://www.youtube.com/embed/'+m[1]};
+  if(m=url.match(/vimeo\.com\/(?:video\/)?(\d+)/))return {tipo:'iframe',src:'https://player.vimeo.com/video/'+m[1]};
+  if(/\.(mp4|webm|ogg)(\?|$)/i.test(url))return {tipo:'video',src:url};
+  if(url)return {tipo:'link',src:url};
+  return null;
+}
+function renderSalaAulas(){
+  const l=document.getElementById('listaAulas');if(!l)return;
+  if(!D.aulasGravadas.length){l.innerHTML='<p class="lista-vazia">As aulas gravadas entram aqui em breve.</p>';return;}
+  const mods=[];D.aulasGravadas.forEach(a=>{const m=a.modulo||'Aulas';if(mods.indexOf(m)<0)mods.push(m);});
+  l.innerHTML=mods.map(mod=>`<p class="modtit">${esc(mod)}</p>`+D.aulasGravadas.filter(a=>(a.modulo||'Aulas')===mod).map(a=>{
+    const feita=aulaConcluida(a.id),temV=!!embedVideo(a.video);
+    return `<div class="aula-card ${feita?'feita':''}">
+      <div class="aula-info" ${temV?`onclick="abrirAula(${a.id})"`:''}>
+        <span class="aula-ic">${feita?'✓':(temV?'▶':'🔒')}</span>
+        <div><div class="aula-tit">${esc(a.titulo)}</div>${a.dur?`<div class="mini">${esc(a.dur)}</div>`:(temV?'':'<div class="mini">Em breve</div>')}</div>
+      </div>
+      <label class="chk"><input type="checkbox" ${feita?'checked':''} onchange="marcarAula(${a.id},this.checked)">concluí</label>
+    </div>`;}).join('')).join('');
+}
+function abrirAula(id){
+  const a=D.aulasGravadas.find(x=>x.id===id);if(!a)return;const v=embedVideo(a.video);let corpo='';
+  if(v&&v.tipo==='iframe')corpo=`<div class="playerbox"><iframe src="${esc(v.src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+  else if(v&&v.tipo==='video')corpo=`<div class="playerbox"><video src="${esc(v.src)}" controls playsinline></video></div>`;
+  else if(v&&v.tipo==='link')corpo=`<p class="nota">Esta aula abre em outro site.</p><button class="btn ouro cheia" onclick="window.open('${esc(a.video)}','_blank')">Abrir aula</button>`;
+  else corpo='<p class="nota">Aula em breve.</p>';
+  if(a.material)corpo+=`<button class="btn linha cheia" style="margin-top:10px" onclick="window.open('${esc(a.material)}','_blank')">📄 Material desta aula</button>`;
+  corpo+=`<button class="btn ${aulaConcluida(id)?'linha':'ouro'} cheia" style="margin-top:10px" onclick="marcarAula(${id},${aulaConcluida(id)?'false':'true'});fecharModal()">${aulaConcluida(id)?'Desmarcar como concluída':'Marcar como concluída'}</button>`;
+  abrirModal(a.titulo,corpo);
+}
+function renderSalaMateriais(){
+  const l=document.getElementById('listaMateriais');if(!l)return;
+  const daAula=D.aulasGravadas.filter(a=>a.material).map(a=>({titulo:a.titulo,link:a.material}));
+  const todos=D.materiais.concat(daAula);
+  l.innerHTML=todos.length?todos.map(m=>`<div class="card"><div class="card-top"><h3 style="font-size:14.5px">${esc(m.titulo)}</h3></div><button class="btn linha cheia" style="margin-top:6px" onclick="window.open('${esc(m.link)}','_blank')">⬇ Abrir / Baixar</button></div>`).join(''):'<p class="lista-vazia">Materiais e apostilas entram aqui.</p>';
+}
+function renderSalaAvisos(){
+  const l=document.getElementById('listaAvisos');if(!l)return;
+  l.innerHTML=D.avisos.length?D.avisos.slice().reverse().map(a=>`<div class="card"><p style="font-size:14px;color:var(--creme)">${esc(a.texto)}</p><div class="mini" style="color:var(--nude-claro);margin-top:4px">${esc(a.data||'')}</div></div>`).join(''):'<p class="lista-vazia">Nenhum aviso por enquanto.</p>';
+}
+/* Aulas ao vivo agendadas (formato de venda) */
+function fmtQuando(a){if(!a.data)return 'Data a definir';let s=dataBr(a.data);if(a.hora)s+=' às '+a.hora;return s;}
+function renderProximasAulas(){
+  const box=document.getElementById('proximasAulas');if(!box)return;
+  if(!D.aulasAoVivo.length){box.innerHTML='';return;}
+  box.innerHTML=D.aulasAoVivo.map(a=>`<div class="card venda">
+    <div class="card-top"><h3 style="font-size:16px">${esc(a.tema)}</h3><span class="preco">${esc(a.preco||'')}</span></div>
+    <div class="quando">🗓 ${esc(fmtQuando(a))}</div>
+    ${a.desc?`<p>${esc(a.desc)}</p>`:''}
+    <div class="linhabtn" style="margin-top:8px">
+      <button class="ouro" onclick="venderAula(${a.id})">💬 Quero participar</button>
+      <button onclick="compartilharAula(${a.id})">🔗 Compartilhar</button>
+    </div></div>`).join('');
+}
+function venderAula(id){
+  const a=D.aulasAoVivo.find(x=>x.id===id);if(!a)return;
+  const txt='Oi, Eliane! ✨ Quero participar da aula online:%0A%0A📚 '+encodeURIComponent(a.tema)+'%0A🗓 '+encodeURIComponent(fmtQuando(a))+(a.preco?'%0A💰 '+encodeURIComponent(a.preco):'')+'%0A%0AComo faço pra garantir minha vaga? 💕';
+  if(D.config.whats)window.open('https://wa.me/'+D.config.whats.replace(/\D/g,'')+'?text='+txt,'_blank');
+  else alert('Entre em contato pelo Instagram pra participar.');
+}
+function compartilharAula(id){
+  const a=D.aulasAoVivo.find(x=>x.id===id);if(!a)return;const link=linkAula();
+  const msg='✨ Aula online ao vivo com '+(D.config.prof||'Eliane Caixeta')+'\n\n📚 '+a.tema+'\n🗓 '+fmtQuando(a)+(a.preco?'\n💰 '+a.preco:'')+'\n\nGaranta sua vaga: '+link;
+  if(navigator.share){navigator.share({title:a.tema,text:msg}).catch(()=>{});}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(()=>alert('Texto de divulgação copiado! Cole no WhatsApp/Instagram:\n\n'+msg),()=>prompt('Copie:',msg));}
+  else prompt('Copie o texto de divulgação:',msg);
+}
+function gerarCertificado(){
+  const nome=nomeAluno()||prompt('Seu nome completo para o certificado:','');if(!nome)return;
+  const curso=(D.cursos[0]&&D.cursos[0].nome)||'Formação em Micropigmentação de Sobrancelhas';
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  const w=window.open('','_blank');if(!w){alert('Permita abrir uma nova aba pra ver o certificado.');return;}
+  const html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificado</title><style>'+
+    'body{font-family:Georgia,serif;margin:0;background:#2a211c}'+
+    '.c{width:1000px;max-width:94%;margin:24px auto;background:#fff;border:10px solid #d8b377;padding:48px;text-align:center;box-sizing:border-box}'+
+    'h1{font-size:38px;letter-spacing:.1em;margin:10px 0;color:#9a7b3f}'+
+    '.nome{font-size:32px;margin:24px 0;border-bottom:2px solid #d8b377;display:inline-block;padding:0 20px 8px;color:#2a211c}'+
+    'p{font-size:17px;color:#444;line-height:1.6}.ass{margin-top:44px;font-size:15px;color:#555}'+
+    '@media print{.noprint{display:none}}</style></head><body><div class="c">'+
+    '<div style="font-size:14px;letter-spacing:.3em;color:#b89a5e">CERTIFICADO</div>'+
+    '<h1>CASA DAS SOBRANCELHAS</h1><p>Certificamos que</p>'+
+    '<div class="nome">'+esc(nome)+'</div>'+
+    '<p>concluiu o curso<br><b>'+esc(curso)+'</b><br>com '+D.aulasGravadas.length+' aulas.</p>'+
+    '<p class="ass">'+esc(D.config.prof||'Eliane Caixeta')+' · Luziânia-GO · '+hoje+'</p>'+
+    '<button class="noprint" onclick="window.print()" style="margin-top:28px;padding:12px 24px;font-size:16px;background:#d8b377;border:none;border-radius:8px;cursor:pointer">Imprimir / Salvar PDF</button>'+
+    '</div></body></html>';
+  w.document.write(html);w.document.close();
+}
+/* Gestão da sala (admin) */
+function renderAdminSala(){
+  const av=document.getElementById('adminAulasVivo');
+  if(av)av.innerHTML=D.aulasAoVivo.length?D.aulasAoVivo.map(a=>`<div class="card"><div class="card-top"><h3 style="font-size:14.5px">${esc(a.tema)}</h3><span class="preco">${esc(a.preco||'')}</span></div><p class="mini">🗓 ${esc(fmtQuando(a))}</p><div class="linhabtn"><button onclick="compartilharAula(${a.id})">🔗 Divulgar</button><button onclick="editarAulaVivo(${a.id})">Editar</button><button onclick="excluirAulaVivo(${a.id})">Excluir</button></div></div>`).join(''):'<p class="nota">Nenhuma aula ao vivo marcada.</p>';
+  const ag=document.getElementById('adminAulasGrav');
+  if(ag){const mg={},ord=[];D.aulasGravadas.forEach(a=>{const m=a.modulo||'Aulas';if(!mg[m]){mg[m]=[];ord.push(m);}mg[m].push(a);});
+    ag.innerHTML=D.aulasGravadas.length?ord.map(m=>`<p class="mini" style="color:var(--dourado);margin:8px 0 4px">${esc(m)}</p>`+mg[m].map(a=>`<div class="card"><div class="card-top"><h3 style="font-size:13.5px">${esc(a.titulo)}</h3><span class="preco">${a.video?'🎬':'—'}</span></div><div class="linhabtn"><button onclick="editarAulaGrav(${a.id})">Editar</button><button onclick="excluirAulaGrav(${a.id})">Excluir</button></div></div>`).join('')).join(''):'<p class="nota">Nenhuma aula gravada.</p>';}
+  const am=document.getElementById('adminMateriais');
+  if(am)am.innerHTML=D.materiais.length?D.materiais.map((m,i)=>`<div class="card"><p class="mini"><b>${esc(m.titulo)}</b><br><span style="word-break:break-all;color:var(--nude-claro)">${esc(m.link)}</span></p><div class="linhabtn"><button onclick="excluirMaterial(${i})">Remover</button></div></div>`).join(''):'<p class="nota">Nenhum material.</p>';
+  const aa=document.getElementById('adminAvisos');
+  if(aa)aa.innerHTML=D.avisos.length?D.avisos.slice().reverse().map(a=>`<div class="card"><p class="mini">${esc(a.texto)}<br><span style="color:var(--nude-claro)">${esc(a.data||'')}</span></p><div class="linhabtn"><button onclick="excluirAviso(${a.id})">Remover</button></div></div>`).join(''):'<p class="nota">Nenhum aviso.</p>';
+}
+function editarAulaVivo(id){const a=id?D.aulasAoVivo.find(x=>x.id===id):null;
+  const tema=prompt('Tema da aula (ex.: Aula ao vivo: Design na prática):',a?a.tema:'');if(tema===null||!tema.trim())return;
+  const data=prompt('Data no formato AAAA-MM-DD — vazio se ainda não definiu:',a?a.data:'');if(data===null)return;
+  const hora=prompt('Horário (ex.: 19:30):',a?a.hora:'');if(hora===null)return;
+  const preco=prompt('Preço (ex.: R$ 49 ou A combinar):',a?a.preco:'A combinar');if(preco===null)return;
+  const desc=prompt('Descrição curta:',a?a.desc:'');if(desc===null)return;
+  if(a){a.tema=tema.trim();a.data=data.trim();a.hora=hora.trim();a.preco=preco.trim();a.desc=desc.trim();}
+  else D.aulasAoVivo.push({id:novoId(D.aulasAoVivo),tema:tema.trim(),data:data.trim(),hora:hora.trim(),preco:preco.trim(),desc:desc.trim()});
+  salvar();renderAdminSala();renderInicio();}
+function excluirAulaVivo(id){if(confirm('Excluir esta aula ao vivo?')){D.aulasAoVivo=D.aulasAoVivo.filter(x=>x.id!==id);salvar();renderAdminSala();renderInicio();}}
+function editarAulaGrav(id){const a=id?D.aulasGravadas.find(x=>x.id===id):null;
+  const modulo=prompt('Módulo (ex.: 1. Fundamentos):',a?a.modulo:'');if(modulo===null)return;
+  const titulo=prompt('Título da aula:',a?a.titulo:'');if(titulo===null||!titulo.trim())return;
+  const video=prompt('Link do vídeo (YouTube, Vimeo ou link direto) — vazio = em breve:',a?a.video:'');if(video===null)return;
+  const dur=prompt('Duração (ex.: 12 min) — opcional:',a?a.dur:'');if(dur===null)return;
+  const material=prompt('Link do material desta aula (PDF) — opcional:',a?a.material:'');if(material===null)return;
+  if(a){a.modulo=modulo.trim();a.titulo=titulo.trim();a.video=video.trim();a.dur=dur.trim();a.material=material.trim();}
+  else D.aulasGravadas.push({id:novoId(D.aulasGravadas),modulo:modulo.trim(),titulo:titulo.trim(),video:video.trim(),dur:dur.trim(),material:material.trim()});
+  salvar();renderAdminSala();}
+function excluirAulaGrav(id){if(confirm('Excluir esta aula?')){D.aulasGravadas=D.aulasGravadas.filter(x=>x.id!==id);salvar();renderAdminSala();}}
+function addMaterial(){const titulo=prompt('Nome do material (ex.: Apostila Módulo 1):','');if(!titulo||!titulo.trim())return;const link=prompt('Link do arquivo (PDF, Google Drive, etc.):','');if(!link||!link.trim())return;D.materiais.push({titulo:titulo.trim(),link:link.trim()});salvar();renderAdminSala();}
+function excluirMaterial(i){if(confirm('Remover material?')){D.materiais.splice(i,1);salvar();renderAdminSala();}}
+function addAviso(){const texto=prompt('Escreva o aviso pra turma:','');if(!texto||!texto.trim())return;D.avisos.push({id:novoId(D.avisos),texto:texto.trim(),data:new Date().toLocaleDateString('pt-BR')});salvar();renderAdminSala();}
+function excluirAviso(id){if(confirm('Remover aviso?')){D.avisos=D.avisos.filter(x=>x.id!==id);salvar();renderAdminSala();}}
 /* Admin */
 let logado=false;
 function entrarAdmin(){
@@ -690,7 +934,7 @@ function renderAdmin(){
       <div class="linhabtn"><button onclick="editarCurso(${c.id})">Editar</button><button onclick="excluirCurso(${c.id})">Excluir</button></div></div>`).join('');
   document.getElementById('adminGaleria').innerHTML=D.galeria.length?D.galeria.map((f,i)=>`
     <div class="card"><p class="mini" style="word-break:break-all">${esc(f)}</p><div class="linhabtn"><button onclick="excluirFoto(${i})">Remover</button></div></div>`).join(''):'<p class="nota">Nenhuma foto ainda.</p>';
-  renderFuncionarios();renderClientes();renderEstoque();
+  renderFuncionarios();renderClientes();renderEstoque();renderAdminSala();
   if(!document.getElementById('finMes').value)document.getElementById('finMes').value=mesAtual();
   renderFinanceiro();
   document.getElementById('cfgNome').value=D.config.nome;document.getElementById('cfgProf').value=D.config.prof;
