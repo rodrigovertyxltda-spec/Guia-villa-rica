@@ -92,6 +92,11 @@
   input,select,textarea{width:100%;background:#1f1711;border:1px solid var(--borda);border-radius:11px;color:var(--creme);padding:12px 13px;font-size:15px;font-family:inherit}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--nude)}
   .grade2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .passo{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:15px;font-weight:600;color:var(--nude-claro)}
+  .passo:first-child{margin-top:4px}
+  .passo .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--nude-claro),var(--dourado));color:var(--fundo);font-size:13px;font-weight:700;flex:none}
+  .resumoag{margin-top:14px;border-color:var(--dourado);background:rgba(216,179,119,.08)}
+  .resumoag h3{margin:2px 0}
   .horarios{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
   .hr{padding:10px 0;text-align:center;border:1px solid var(--borda);border-radius:10px;font-size:14px;background:#1f1711}
   .hr.on{background:linear-gradient(90deg,var(--nude-claro),var(--dourado));color:var(--fundo);font-weight:700;border-color:transparent}
@@ -198,17 +203,21 @@
   <div class="wrap">
     <h2 class="sec">Agendar horário</h2>
     <div id="formAgendar">
-      <label>Serviço</label><select id="agServico"></select>
-      <div class="grade2">
-        <div><label>Data</label><input type="date" id="agData"></div>
-        <div><label>Seu nome</label><input type="text" id="agNome" placeholder="Nome completo"></div>
-      </div>
-      <label>Horário</label><div class="horarios" id="agHorarios"></div>
+      <p class="passo"><span class="num">1</span> Escolha o serviço</p>
+      <select id="agServico" onchange="resumoAg()"></select>
+      <p class="passo"><span class="num">2</span> Escolha o dia</p>
+      <input type="date" id="agData">
+      <p class="passo"><span class="num">3</span> Escolha o horário</p>
+      <div class="horarios" id="agHorarios"></div>
+      <p class="passo"><span class="num">4</span> Seus dados</p>
+      <label>Seu nome</label><input type="text" id="agNome" placeholder="Nome completo" autocomplete="name">
       <label>WhatsApp (com DDD)</label><input type="tel" id="agWhats" placeholder="Ex.: 61 90000-0000" inputmode="numeric">
       <label>E-mail</label><input type="email" id="agEmail" placeholder="seu@email.com" autocomplete="email">
       <label>Observação (opcional)</label><textarea id="agObs" rows="2" placeholder="Alguma preferência?"></textarea>
+      <div id="agResumo"></div>
       <div id="agAviso"></div>
-      <button class="btn ouro cheia" style="margin-top:14px" onclick="confirmarAgendamento()">Confirmar agendamento</button>
+      <button class="btn ouro cheia" style="margin-top:6px" onclick="confirmarAgendamento()">Confirmar agendamento</button>
+      <p class="mini" style="text-align:center;margin-top:8px">Depois de confirmar, abre o WhatsApp da Eliane pra avisar. 💬</p>
     </div>
     <div id="agFeito"></div>
   </div>
@@ -408,17 +417,31 @@ function montarAgendar(){
   sel.innerHTML=D.servicos.map(s=>`<option value="${s.id}">${esc(s.nome)} — ${esc(s.preco)}</option>`).join('');
   if(agPreSel)sel.value=agPreSel;
   const dd=document.getElementById('agData');const hoje=new Date().toISOString().slice(0,10);
-  dd.min=hoje;if(!dd.value)dd.value=hoje;dd.onchange=montarHorarios;montarHorarios();
+  dd.min=hoje;if(!dd.value)dd.value=hoje;dd.onchange=montarHorarios;montarHorarios();resumoAg();
 }
 let horaSel=null;
 function montarHorarios(){
   const base=['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
   const data=document.getElementById('agData').value;
   const ocup=D.agendamentos.filter(a=>a.data===data&&a.status!=='Cancelado').map(a=>a.hora);
-  document.getElementById('agHorarios').innerHTML=base.map(h=>`<div class="hr ${ocup.includes(h)?'off':''}" onclick="selHora(this,'${h}')">${h}</div>`).join('');
-  horaSel=null;
+  const agora=new Date();const ehHoje=data===agora.toISOString().slice(0,10);
+  const passou=h=>{if(!ehHoje)return false;const[hh,mm]=h.split(':');const d=new Date();d.setHours(+hh,+mm,0,0);return d<=agora;};
+  const livres=base.filter(h=>!ocup.includes(h)&&!passou(h));
+  const box=document.getElementById('agHorarios');
+  if(!livres.length){box.innerHTML='<p class="nota" style="grid-column:1/-1">Esse dia está cheio. Escolha outra data. 💛</p>';horaSel=null;resumoAg();return;}
+  box.innerHTML=base.map(h=>{const off=ocup.includes(h)||passou(h);return `<div class="hr ${off?'off':''}" onclick="${off?'':`selHora(this,'${h}')`}">${h}</div>`;}).join('');
+  horaSel=null;resumoAg();
 }
-function selHora(el,h){document.querySelectorAll('#agHorarios .hr').forEach(x=>x.classList.remove('on'));el.classList.add('on');horaSel=h;}
+function selHora(el,h){document.querySelectorAll('#agHorarios .hr').forEach(x=>x.classList.remove('on'));el.classList.add('on');horaSel=h;resumoAg();}
+/* Resumo ao vivo do que a cliente está marcando */
+function resumoAg(){
+  const el=document.getElementById('agResumo');if(!el)return;
+  const s=D.servicos.find(x=>x.id==document.getElementById('agServico').value);
+  const data=document.getElementById('agData').value;
+  if(!s||!data||!horaSel){el.innerHTML='';return;}
+  el.innerHTML=`<div class="card resumoag"><p class="mini">Você está marcando:</p>
+    <h3>${esc(s.nome)}</h3><p class="mini">📅 ${dataBr(data)} · 🕐 ${horaSel}${s.preco?' · 💵 '+esc(s.preco):''}</p></div>`;
+}
 function emailOk(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
 function confirmarAgendamento(){
   const s=D.servicos.find(x=>x.id==document.getElementById('agServico').value);
