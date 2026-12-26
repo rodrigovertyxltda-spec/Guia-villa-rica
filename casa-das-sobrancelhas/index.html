@@ -62,6 +62,19 @@
   .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
   .mini{font-size:12px;color:var(--nude);opacity:.8}
 
+  .catalogo{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:6px}
+  .cat{background:var(--cartao);border:1px solid var(--borda);border-radius:18px;overflow:hidden;box-shadow:var(--sombra)}
+  .cat .capa{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,rgba(216,179,119,.2),rgba(217,167,160,.14));cursor:pointer}
+  .cat .capa img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+  .cat .capa:active img{transform:scale(1.04)}
+  .cat .capa .vazio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--nude)}
+  .cat .capa .tag{position:absolute;top:10px;left:10px;font-size:11px;letter-spacing:.06em;background:rgba(23,17,13,.82);color:var(--dourado);border:1px solid var(--borda);padding:4px 11px;border-radius:999px}
+  .cat .capa .lupa{position:absolute;bottom:10px;right:10px;font-size:12px;background:rgba(23,17,13,.8);color:var(--creme);border-radius:999px;padding:4px 10px}
+  .cat .corpo{padding:14px 16px 16px}
+  .cat .corpo .lh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .cat h3{font-size:17px;font-weight:500}
+  .cat .corpo p{font-size:13.5px;color:var(--nude-claro);opacity:.85;margin-top:3px}
+  .cat .corpo .dur{font-size:12px;color:var(--nude);opacity:.8;margin-top:8px}
   .galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
   .foto{aspect-ratio:3/4;border-radius:13px;background:linear-gradient(135deg,rgba(216,179,119,.25),rgba(217,167,160,.18));
     border:1px solid var(--borda);display:flex;align-items:center;justify-content:center;color:var(--nude);font-size:22px;overflow:hidden;cursor:pointer;position:relative}
@@ -299,9 +312,10 @@ const CHAVE='casasobrancelhas_v1';
 const PADRAO={
   config:{nome:'Casa das Sobrancelhas',prof:'Eliane Caixeta',insta:'https://instagram.com/casadassobrancelhasluziania',whats:'',pin:'1234'},
   servicos:[
-    {id:1,nome:'Design de sobrancelhas',desc:'Design com henna ou natural.',preco:'A combinar',dur:40},
-    {id:2,nome:'Micropigmentação de sobrancelhas',desc:'Fio a fio ou esfumado.',preco:'A combinar',dur:120},
-    {id:3,nome:'Lash / cílios',desc:'Volume e alongamento.',preco:'A combinar',dur:90}
+    {id:1,nome:'Design de sobrancelhas',desc:'Mapeamento e design com henna ou natural, realçando o olhar.',preco:'A combinar',dur:40,foto:'fotos/foto-03.jpg'},
+    {id:2,nome:'Micropigmentação fio a fio',desc:'Técnica que desenha fio por fio, resultado natural e realista.',preco:'A combinar',dur:120,foto:'fotos/foto-04.jpg'},
+    {id:3,nome:'Micropigmentação esfumada',desc:'Efeito sombreado, aspecto de sobrancelha maquiada e preenchida.',preco:'A combinar',dur:120,foto:'fotos/foto-07.jpg'},
+    {id:4,nome:'Lash / cílios',desc:'Volume e alongamento para um olhar marcante.',preco:'A combinar',dur:90,foto:'fotos/foto-10.jpg'}
   ],
   cursos:[{id:1,nome:'Formação em Micropigmentação de Sobrancelhas',desc:'Do fundamento à prática: teoria, técnica fio a fio e esfumado, biossegurança e atendimento. Presencial e com sala de aula online.',preco:'A combinar',sala:'',material:'',modulos:['Biossegurança, higienização e preparo da pele','Visagismo e mapeamento das sobrancelhas','Colorimetria e escolha de pigmentos','Técnica fio a fio — desenho dos fios','Técnica esfumado / sombreado','Anestésico, profundidade e implantação','Finalização, simetria e correções','Cicatrização, cuidados e retoque','Atendimento, precificação e captação de clientes']}],
   galeria:['fotos/foto-01.jpg','fotos/foto-02.jpg','fotos/foto-03.jpg','fotos/foto-04.jpg','fotos/foto-05.jpg','fotos/foto-06.jpg','fotos/foto-07.jpg','fotos/foto-08.jpg','fotos/foto-09.jpg','fotos/foto-10.jpg','fotos/foto-11.jpg','fotos/foto-12.jpg'],
@@ -346,16 +360,24 @@ function renderInicio(){
   if(D.galeria.length){document.getElementById('notaGaleria').style.display='none';
     g.innerHTML=D.galeria.map((f,i)=>`<div class="foto" onclick="abrirFoto(${i})"><img src="${esc(f)}" alt="trabalho" loading="lazy" onerror="this.parentNode.innerHTML='✨'"></div>`).join('');}
   else{document.getElementById('notaGaleria').style.display='block';g.innerHTML=Array(6).fill('<div class="foto">✨</div>').join('');}
-  document.getElementById('serviosInicio').innerHTML=D.servicos.map(s=>`
-    <div class="card" onclick="agendarCom(${s.id})"><div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div><p>${esc(s.desc||'')}</p></div>`).join('');
+  document.getElementById('serviosInicio').innerHTML='<div class="catalogo">'+D.servicos.map(catServico).join('')+'</div>';
   document.getElementById('cursosInicio').innerHTML=D.cursos.length?D.cursos.map(c=>`
     <div class="card" onclick="ir('cursos')"><div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${esc(c.preco)}</span></div><p>${esc(c.desc||'')}</p></div>`).join(''):'<p class="nota">Em breve.</p>';
 }
-/* Serviços */
+/* Serviços — catálogo com amostra */
+function catServico(s){
+  const capa=s.foto?`<img src="${esc(s.foto)}" alt="${esc(s.nome)}" loading="lazy" onerror="this.style.display='none';this.parentNode.querySelector('.vazio').style.display='flex'"><div class="vazio" style="display:none">✨</div><span class="lupa">🔍 ampliar</span>`:`<div class="vazio">✨</div>`;
+  return `<div class="cat">
+    <div class="capa" ${s.foto?`onclick="abrirImg('${esc(s.foto)}')"`:''}><span class="tag">Sobrancelhas</span>${capa}</div>
+    <div class="corpo">
+      <div class="lh"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div>
+      <p>${esc(s.desc||'')}</p>
+      <p class="dur">⏱ ${s.dur||'—'} min</p>
+      <button class="btn ouro cheia" style="margin-top:12px" onclick="agendarCom(${s.id})">Agendar este serviço</button>
+    </div></div>`;
+}
 function renderServicos(){
-  document.getElementById('listaServicos').innerHTML=D.servicos.map(s=>`
-    <div class="card" onclick="agendarCom(${s.id})"><div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div>
-    <p>${esc(s.desc||'')}</p><p class="mini">⏱ ${s.dur||'—'} min · toque para agendar</p></div>`).join('');
+  document.getElementById('listaServicos').innerHTML='<div class="catalogo">'+D.servicos.map(catServico).join('')+'</div>';
 }
 let agPreSel=null;
 function agendarCom(id){agPreSel=id;ir('agendar');}
@@ -450,7 +472,8 @@ function editarServico(id){const s=id?D.servicos.find(x=>x.id===id):null;
   const desc=prompt('Descrição:',s?s.desc:'');if(desc===null)return;
   const preco=prompt('Preço (ex.: R$ 150 ou "A combinar"):',s?s.preco:'A combinar');if(preco===null)return;
   const dur=prompt('Duração em minutos:',s?s.dur:'60');if(dur===null)return;
-  if(s){s.nome=nome;s.desc=desc;s.preco=preco;s.dur=+dur||60;}else D.servicos.push({id:novoId(D.servicos),nome,desc,preco,dur:+dur||60});
+  const foto=prompt('Foto de amostra (link https:// ou fotos/foto-XX.jpg — vazio = sem foto):',s?s.foto||'':'');if(foto===null)return;
+  if(s){s.nome=nome;s.desc=desc;s.preco=preco;s.dur=+dur||60;s.foto=foto.trim();}else D.servicos.push({id:novoId(D.servicos),nome,desc,preco,dur:+dur||60,foto:foto.trim()});
   salvar();renderAdmin();renderInicio();renderServicos();}
 function excluirServico(id){if(confirm('Excluir serviço?')){D.servicos=D.servicos.filter(x=>x.id!==id);salvar();renderAdmin();}}
 function editarCurso(id){const c=id?D.cursos.find(x=>x.id===id):null;
@@ -635,13 +658,15 @@ function verFechamento(){
   </div>
   <div class="linhabtn" style="margin-top:14px"><button class="btn linha" onclick="fecharModal()">Fechar</button><button class="btn ouro" onclick="window.print()">🖨 Imprimir</button></div>`);
 }
-/* Lightbox da galeria */
-let lbIdx=0;
-function abrirFoto(i){lbIdx=i;mostrarFoto();document.getElementById('lb').classList.add('on');}
+/* Lightbox */
+let lbLista=[],lbIdx=0;
+function abrirFoto(i){lbLista=D.galeria;lbIdx=i;mostrarFoto();document.getElementById('lb').classList.add('on');}
+function abrirImg(src){lbLista=[src];lbIdx=0;mostrarFoto();document.getElementById('lb').classList.add('on');}
 function fecharLb(){document.getElementById('lb').classList.remove('on');}
-function lbNav(d){lbIdx=(lbIdx+d+D.galeria.length)%D.galeria.length;mostrarFoto();}
-function mostrarFoto(){document.getElementById('lbImg').src=D.galeria[lbIdx];document.getElementById('lbCont').textContent=(lbIdx+1)+' / '+D.galeria.length;}
+function lbNav(d){if(lbLista.length<2)return;lbIdx=(lbIdx+d+lbLista.length)%lbLista.length;mostrarFoto();}
+function mostrarFoto(){document.getElementById('lbImg').src=lbLista[lbIdx];document.getElementById('lbCont').textContent=lbLista.length>1?(lbIdx+1)+' / '+lbLista.length:'';document.querySelector('#lb .nav').style.display=lbLista.length>1?'flex':'none';}
 document.addEventListener('keydown',e=>{if(!document.getElementById('lb').classList.contains('on'))return;if(e.key==='Escape')fecharLb();if(e.key==='ArrowRight')lbNav(1);if(e.key==='ArrowLeft')lbNav(-1);});
+D.servicos.forEach((s,i)=>{if(!s.foto&&PADRAO.servicos[i])s.foto=PADRAO.servicos[i].foto;});
 function renderTudo(){renderInicio();renderServicos();renderCursos();if(logado)renderAdmin();}
 renderTudo();
 </script>
