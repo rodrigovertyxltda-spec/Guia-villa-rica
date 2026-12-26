@@ -126,6 +126,10 @@
   .pin{letter-spacing:.4em;text-align:center;font-size:22px}
   .linhas{display:grid;gap:7px;margin-top:8px;font-size:14px}
   .linhas>div{display:flex;justify-content:space-between}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .kpi{background:rgba(216,179,119,.08);border:1px solid var(--borda);border-radius:12px;padding:10px 6px;text-align:center}
+  .kpi span{display:block;font-size:16px;font-weight:600;color:var(--dourado)}
+  .kpi small{font-size:10.5px;color:var(--nude-claro);letter-spacing:.02em}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
   .modal-bg.on{display:flex}
   .modal{background:var(--cartao);border:1px solid var(--borda);border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:88vh;overflow:auto}
@@ -668,12 +672,20 @@ function renderFinanceiro(){
   const bruto=ent.reduce((s,l)=>s+l.valor,0),taxas=ent.reduce((s,l)=>s+l.taxaValor,0);
   const comiss=ent.reduce((s,l)=>s+l.comValor,0),despTot=desp.reduce((s,d)=>s+d.valor,0);
   const lucro=bruto-taxas-comiss-despTot;
+  const margem=bruto>0?(lucro/bruto*100):0;
+  const qtd=ent.length,ticket=qtd?bruto/qtd:0;
   document.getElementById('finResumo').innerHTML=`<div class="linhas">
     <div><span>Faturamento bruto</span><b>${r$(bruto)}</b></div>
     <div style="color:var(--erro)"><span>− Taxas de cartão</span><span>${r$(taxas)}</span></div>
     <div style="color:var(--erro)"><span>− Comissões</span><span>${r$(comiss)}</span></div>
     <div style="color:var(--erro)"><span>− Despesas</span><span>${r$(despTot)}</span></div>
-    <div style="border-top:1px solid var(--borda);padding-top:7px;font-size:16px"><span>Lucro líquido</span><b style="color:${lucro>=0?'var(--ok)':'var(--erro)'}">${r$(lucro)}</b></div></div>`;
+    <div style="border-top:1px solid var(--borda);padding-top:7px;font-size:16px"><span>Lucro líquido</span><b style="color:${lucro>=0?'var(--ok)':'var(--erro)'}">${r$(lucro)}</b></div>
+    <div style="font-size:15px"><span>Margem de lucro</span><b style="color:${margem>=0?'var(--ok)':'var(--erro)'}">${margem.toFixed(1).replace('.',',')}%</b></div></div>
+    <div class="kpis">
+      <div class="kpi"><span>${qtd}</span><small>atendimentos</small></div>
+      <div class="kpi"><span>${r$(ticket)}</span><small>ticket médio</small></div>
+      <div class="kpi"><span>${r$(despTot)}</span><small>custos do mês</small></div>
+    </div>`;
   const porFunc={};
   D.lancamentos.filter(l=>String(l.data).slice(0,7)===mes&&!l.comPaga&&l.comValor>0).forEach(l=>{(porFunc[l.funcId]=porFunc[l.funcId]||{nome:l.funcNome,total:0,ids:[]}).ids.push(l.id);porFunc[l.funcId].total+=l.comValor;});
   const fc=Object.values(porFunc);
