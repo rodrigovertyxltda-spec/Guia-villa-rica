@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa das Sobrancelhas — Sistema em andamento</title>
+<style>
+  :root{--fundo:#1b1410;--fundo2:#2a1f18;--nude:#c9a07a;--nude-claro:#e7cdb3;--creme:#f5ece2;--dourado:#d8b377}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:radial-gradient(130% 100% at 50% 0%,var(--fundo2) 0%,var(--fundo) 70%);color:var(--creme);min-height:100%;display:flex;align-items:center;justify-content:center;padding:32px 22px;text-align:center;overflow:hidden;position:relative}
+  .brilho{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(216,179,119,.18),transparent 70%);top:-120px;left:50%;transform:translateX(-50%);pointer-events:none}
+  .cartao{position:relative;max-width:440px;width:100%;padding:46px 30px 40px;border:1px solid rgba(201,160,122,.28);border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));box-shadow:0 30px 70px rgba(0,0,0,.45);animation:sobe .9s ease both}
+  @keyframes sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  .selo{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fundo);background:linear-gradient(90deg,var(--nude),var(--dourado));padding:7px 16px;border-radius:999px;font-weight:700;margin-bottom:26px}
+  .ponto{width:7px;height:7px;border-radius:50%;background:var(--fundo);animation:pisca 1.4s infinite}
+  @keyframes pisca{0%,100%{opacity:.35}50%{opacity:1}}
+  .simbolo{font-size:40px;line-height:1;margin-bottom:14px}
+  h1{font-size:30px;font-weight:700;letter-spacing:.01em;line-height:1.15;margin-bottom:6px;color:var(--creme)}
+  h1 span{display:block;font-size:15px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--nude);margin-top:10px}
+  .cidade{font-size:13px;color:var(--nude-claro);opacity:.8;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+  .profissional{font-size:14px;color:var(--creme);opacity:.92;margin-top:12px;font-style:italic;letter-spacing:.02em}
+  .linha{height:1px;width:64px;margin:26px auto;background:linear-gradient(90deg,transparent,var(--nude),transparent)}
+  .recado{font-size:16px;line-height:1.6;color:var(--creme);opacity:.9;margin-bottom:8px}
+  .sub{font-size:13.5px;line-height:1.6;color:var(--nude-claro);opacity:.7;margin-bottom:30px}
+  .insta{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--fundo);font-weight:700;font-size:15px;background:linear-gradient(90deg,var(--nude-claro),var(--dourado));padding:14px 26px;border-radius:999px;transition:transform .2s,box-shadow .2s;box-shadow:0 10px 24px rgba(216,179,119,.25)}
+  .insta:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(216,179,119,.35)}
+  .insta svg{width:19px;height:19px}
+  .rodape{margin-top:30px;font-size:11.5px;letter-spacing:.1em;color:var(--nude);opacity:.5}
+</style>
+</head>
+<body>
+  <div class="brilho"></div>
+  <main class="cartao">
+    <div class="selo"><span class="ponto"></span>Sistema em andamento</div>
+    <div class="simbolo">&#10024;</div>
+    <h1>Casa das Sobrancelhas<span>Micropigmenta&ccedil;&atilde;o &amp; Sobrancelhas</span></h1>
+    <div class="cidade">Luzi&acirc;nia &middot; GO</div>
+    <div class="profissional">Eliane Caixeta</div>
+    <div class="linha"></div>
+    <p class="recado">Estamos preparando algo especial pra voc&ecirc;.</p>
+    <p class="sub">Nosso sistema est&aacute; sendo constru&iacute;do com todo cuidado. Em breve, mais novidades por aqui.</p>
+    <a class="insta" href="https://instagram.com/casadassobrancelhasluziania" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.17.05 1.8.25 2.23.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.42.37 1.06.42 2.23.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.05 1.17-.25 1.8-.42 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.17-1.06.37-2.23.42-1.27.06-1.65.07-4.9.07s-3.63 0-4.9-.07c-1.17-.05-1.8-.25-2.23-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.17-.42-.37-1.06-.42-2.23C2.2 15.6 2.2 15.2 2.2 12s0-3.58.07-4.85c.05-1.17.25-1.8.42-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.17 1.06-.37 2.23-.42C8.4 2.2 8.8 2.2 12 2.2m0 1.95c-3.14 0-3.5.01-4.74.07-.9.04-1.38.19-1.7.32-.43.16-.73.36-1.05.68-.32.32-.52.62-.68 1.05-.13.32-.28.8-.32 1.7-.06 1.24-.07 1.6-.07 4.74s.01 3.5.07 4.74c.04.9.19 1.38.32 1.7.16.43.36.73.68 1.05.32.32.62.52 1.05.68.32.13.8.28 1.7.32 1.24.06 1.6.07 4.74.07s3.5-.01 4.74-.07c.9-.04 1.38-.19 1.7-.32.43-.16.73-.36 1.05-.68.32-.32.52-.62.68-1.05.13-.32.28-.8.32-1.7.06-1.24.07-1.6.07-4.74s-.01-3.5-.07-4.74c-.04-.9-.19-1.38-.32-1.7a2.8 2.8 0 0 0-.68-1.05 2.8 2.8 0 0 0-1.05-.68c-.32-.13-.8-.28-1.7-.32-1.24-.06-1.6-.07-4.74-.07m0 3.3a5.05 5.05 0 1 1 0 10.1 5.05 5.05 0 0 1 0-10.1m0 1.95a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2m5.27-3.44a1.18 1.18 0 1 1 0 2.36 1.18 1.18 0 0 1 0-2.36"/></svg>
+      @casadassobrancelhasluziania
+    </a>
+    <div class="rodape">EM BREVE</div>
+  </main>
+</body>
+</html>
