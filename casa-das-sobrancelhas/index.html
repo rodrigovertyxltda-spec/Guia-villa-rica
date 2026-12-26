@@ -241,6 +241,7 @@
       <div class="card">
         <label>Mês</label><input type="month" id="finMes" onchange="renderFinanceiro()">
         <div id="finResumo"></div>
+        <div id="finGrafico"></div>
         <div class="linhabtn" style="margin-top:12px">
           <button onclick="registrarVenda()">＋ Lançar venda</button>
           <button onclick="addDespesa()">－ Lançar despesa</button>
@@ -686,6 +687,7 @@ function renderFinanceiro(){
       <div class="kpi"><span>${r$(ticket)}</span><small>ticket médio</small></div>
       <div class="kpi"><span>${r$(despTot)}</span><small>custos do mês</small></div>
     </div>`;
+  desenharGrafico(mes);
   const porFunc={};
   D.lancamentos.filter(l=>String(l.data).slice(0,7)===mes&&!l.comPaga&&l.comValor>0).forEach(l=>{(porFunc[l.funcId]=porFunc[l.funcId]||{nome:l.funcNome,total:0,ids:[]}).ids.push(l.id);porFunc[l.funcId].total+=l.comValor;});
   const fc=Object.values(porFunc);
@@ -699,6 +701,24 @@ function renderFinanceiro(){
   document.getElementById('finDespesas').innerHTML=desp.length?[...desp].reverse().map(d=>`
     <div class="card"><div class="card-top"><h3>${esc(d.desc)}</h3><span class="preco" style="color:var(--erro)">${r$(d.valor)}</span></div>
       <p class="mini">${dataBr(d.data)}</p><div class="linhabtn"><button onclick="excluirDespesa(${d.id})">Excluir</button></div></div>`).join(''):'<p class="nota">Sem despesas neste mês.</p>';
+}
+/* Gráfico de faturamento — últimos 6 meses até o mês escolhido */
+function desenharGrafico(mesRef){
+  const el=document.getElementById('finGrafico');if(!el)return;
+  const [ay,am]=(mesRef||mesAtual()).split('-').map(Number);
+  const meses=[];
+  for(let i=5;i>=0;i--){const d=new Date(ay,am-1-i,1);meses.push({ym:d.getFullYear()+'-'+pad2(d.getMonth()+1),rot:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.getMonth()]});}
+  const vals=meses.map(m=>D.lancamentos.filter(l=>String(l.data).slice(0,7)===m.ym).reduce((s,l)=>s+l.valor,0));
+  const max=Math.max(...vals,1);
+  if(vals.every(v=>v===0)){el.innerHTML='';return;}
+  const W=300,H=120,bw=34,gap=(W-bw*6)/7;
+  const barras=vals.map((v,i)=>{const h=Math.round(v/max*(H-24)),x=gap+i*(bw+gap),y=H-16-h,atual=meses[i].ym===mesRef;
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${atual?'var(--dourado)':'rgba(216,179,119,.4)'}"></rect>`+
+      (v>0?`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="8" fill="#e9dcc8">${v>=1000?(v/1000).toFixed(1).replace('.',',')+'k':Math.round(v)}</text>`:'')+
+      `<text x="${x+bw/2}" y="${H-4}" text-anchor="middle" font-size="9" fill="#b9a88f">${meses[i].rot}</text>`;}).join('');
+  el.innerHTML=`<div class="card" style="margin-top:12px">
+    <p class="mini" style="margin-bottom:6px">📈 Faturamento (últimos 6 meses)</p>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${barras}</svg></div>`;
 }
 /* Clientes */
 function renderClientes(){
