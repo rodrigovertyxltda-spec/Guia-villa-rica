@@ -907,8 +907,14 @@ function marcarConsulta(){
   if(relato.trim())txt+='%0A*Relato:* '+encodeURIComponent(relato.trim());
   if(emerg)txt+='%0A%0A⚠️ É urgente, você consegue me ajudar agora? 🙏';
   else txt+='%0A*Horário que prefiro:* '+(horario.trim()?encodeURIComponent(horario.trim()):'a combinar')+'%0A%0APode confirmar pra mim? 💕';
+  // Registra na agenda da Eliane (fica tudo organizado num lugar só)
+  const hoje=new Date().toISOString().slice(0,10);
+  const obsAg=[tipo,relato.trim()?('Relato: '+relato.trim()):'',(!emerg&&horario.trim())?('Prefere: '+horario.trim()):(emerg?'URGENTE':'')].filter(Boolean).join(' · ');
+  const ag={id:novoId(D.agendamentos),servico:'Consultoria individual'+(emerg?' (emergencial)':''),data:hoje,hora:'',nome:(nomeAluno()||'Aluno(a) do curso'),whats:'',email:'',obs:obsAg,preco:c.preco||'',status:'Pendente',origem:'consultoria',criado:new Date().toISOString()};
+  D.agendamentos.push(ag);salvar();enviarAoServidor(ag);
   if(D.config.whats)window.open('https://wa.me/'+D.config.whats.replace(/\D/g,'')+'?text='+txt,'_blank');
-  else alert('Entre em contato pelo Instagram pra marcar.');
+  else alert('Pedido de consulta guardado! Fale com a Eliane pelo Instagram pra confirmar.');
+  if(typeof renderAdmin==='function'&&logado)renderAdmin();
 }
 function gerarCertificado(){
   const nome=nomeAluno()||prompt('Seu nome completo para o certificado:','');if(!nome)return;
@@ -1009,8 +1015,8 @@ function renderAdmin(){
     const cl=a.status==='Feito'?'feito':a.status==='Cancelado'?'canc':a.status==='Confirmado'?'conf':'';
     const n=a.whats?a.whats.replace(/\D/g,''):'';
     return `<div class="card"><div class="card-top"><h3>${esc(a.nome)}<span class="chip ${cl}">${a.status}</span></h3></div>
-      <p class="mini">${esc(a.servico)} · 📅 ${dataBr(a.data)} 🕐 ${a.hora}</p>
-      <p class="mini">📱 ${esc(a.whats)}${a.email?' · ✉️ '+esc(a.email):''}${a.obs?' · '+esc(a.obs):''}</p>
+      <p class="mini">${esc(a.servico)} · 📅 ${dataBr(a.data)}${a.hora?' 🕐 '+a.hora:''}${a.preco?' · '+esc(a.preco):''}</p>
+      <p class="mini">${a.whats?'📱 '+esc(a.whats):(a.origem==='consultoria'?'📲 responda no WhatsApp que ele abriu':'—')}${a.email?' · ✉️ '+esc(a.email):''}${a.obs?'<br>📝 '+esc(a.obs):''}</p>
       <div class="linhabtn">${n?`<button onclick="lembrarCliente(${a.id})">💬 Avisar</button>`:''}${a.status==='Pendente'?`<button onclick="statusAg(${a.id},'Confirmado')">✓ Confirmar</button>`:''}<button onclick="statusAg(${a.id},'Feito')">✓ Finalizar + $</button><button onclick="statusAg(${a.id},'Cancelado')">✕ Cancelar</button><button onclick="excluirAg(${a.id})">🗑</button></div></div>`;}).join(''):'<p class="lista-vazia">Nenhum agendamento ainda.</p>');
   document.getElementById('adminServicos').innerHTML=D.servicos.map(s=>`
     <div class="card"><div class="card-top"><h3>${esc(s.nome)}</h3><span class="preco">${esc(s.preco)}</span></div>
