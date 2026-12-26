@@ -496,6 +496,8 @@
         <label>Profissional</label><input id="cfgProf">
         <label>Instagram (link)</label><input id="cfgInsta">
         <label>WhatsApp (só números, com DDD)</label><input id="cfgWhats" placeholder="5561900000000">
+        <label>Clube de Dúvidas — link do grupo (WhatsApp)</label><input id="cfgGrupo" placeholder="https://chat.whatsapp.com/...">
+        <p class="mini" style="margin-top:4px;color:var(--nude-claro)">Cole aqui o convite do grupo das alunas. Enquanto estiver com "EXEMPLO" no link, o botão fica escondido no site. Pra pegar o link: WhatsApp → o grupo → Convidar via link.</p>
         <label>Servidor (VPS) — opcional, deixe em branco se não tiver</label><input id="cfgServidor" placeholder="https://seuservidor.com.br">
         <p class="mini" style="margin-top:4px;color:var(--nude-claro)">Com o servidor ligado, cada agendamento é enviado pra lá e o WhatsApp de lembrete pode ser disparado automático. Sem servidor, o app funciona normal (lembrete manual).</p>
         <div style="margin-top:12px;font-size:12.5px;color:var(--nude-claro)">Taxas de cartão (%) — ajuste conforme sua maquininha:</div>
@@ -537,7 +539,7 @@
 <script>
 const CHAVE='casasobrancelhas_v1';
 const PADRAO={
-  config:{nome:'Casa das Sobrancelhas',prof:'Eliane Caixeta',insta:'https://instagram.com/casadassobrancelhasluziania',whats:'556194160967',servidor:'',pin:'1234'},
+  config:{nome:'Casa das Sobrancelhas',prof:'Eliane Caixeta',insta:'https://instagram.com/casadassobrancelhasluziania',whats:'556194160967',grupo:'',servidor:'',pin:'1234'},
   servicos:[
     {id:1,nome:'Design de sobrancelhas',desc:'Mapeamento e design com henna ou natural, realçando o olhar.',preco:'A combinar',dur:40,foto:'fotos/foto-13.jpg'},
     {id:2,nome:'Micropigmentação fio a fio',desc:'Técnica que desenha fio por fio, resultado natural e realista.',preco:'A combinar',dur:120,foto:'fotos/foto-14.jpg'},
@@ -583,6 +585,8 @@ if(!D.labioSeed){if(!D.servicos.some(s=>/l[áa]bi/i.test(s.nome))){D.servicos.pu
 if(!D.negocioSeed){if(D.cursos[0]&&!D.cursos[0].carga)D.cursos[0].carga='5 dias · 2h por dia';if(!D.cursos.some(c=>/est[úu]dio|neg[óo]cio/i.test(c.nome))){D.cursos.push({id:novoId(D.cursos),nome:'Do Zero ao Seu Estúdio — monte seu negócio',desc:'A parte que ninguém te ensina: como sair da técnica e viver dela. Da minha história ao seu estúdio funcionando, passo a passo, mesmo começando do zero e de casa.',preco:'R$ 97',carga:'Online ao vivo · 5 dias, 2h/dia · turma toda semana',sala:'',material:'',modulos:['Minha história: como comecei do zero e virei referência','Comece de onde você está: em casa, espaço alugado ou salão parceiro','Formalização sem medo: MEI, nota e o que a vigilância exige','Biossegurança e o espaço mínimo pra começar barato e seguro','Precificação: quanto cobrar, pacotes e o preço do retoque','Suas primeiras clientes: portfólio, antes e depois e indicação','Instagram e WhatsApp que vendem: bio, posts, stories e fechamento','Agenda e atendimento: ficha da cliente, pós e fidelização','Crescendo: aumentar preço com autoridade e virar formadora']});}D.negocioSeed=true;salvar();}
 if(!D.gestaoSeed){const cn=D.cursos.find(c=>/est[úu]dio|neg[óo]cio/i.test(c.nome));if(cn){cn.carga='Online ao vivo · turma toda semana';cn.professores='5 aulas: 4 com a Eliane Caixeta + 1 de gestão financeira com o Rodrigo Rodrigues';if(cn.modulos&&!cn.modulos.some(m=>/gest[ãa]o/i.test(m))){const i=cn.modulos.findIndex(m=>/fideliza/i.test(m));const mod='Gestão financeira e empresarial: controle de caixa, lucro de verdade e organização do negócio — com o Rodrigo';if(i>=0)cn.modulos.splice(i+1,0,mod);else cn.modulos.push(mod);}}D.gestaoSeed=true;salvar();}
 if(!D.lancSeed){const cn=D.cursos.find(c=>/est[úu]dio|neg[óo]cio/i.test(c.nome));if(cn){cn.preco='R$ 299';cn.precoDe='R$ 650';cn.parcela='ou 12x de R$ 24,92';cn.lancamento=true;if(!cn.bonus)cn.bonus='Acesso ao Clube de Dúvidas — grupo das alunas pra tirar dúvida, fazer network e trocar com gente de todo tipo.';}D.lancSeed=true;salvar();}
+if(!('grupo' in D.config))D.config.grupo='';
+if(!D.grupoSeed){if(!D.config.grupo)D.config.grupo='https://chat.whatsapp.com/EXEMPLO-cole-aqui-o-convite-do-grupo';D.grupoSeed=true;salvar();}
 if(!D.config.pagamento)D.config.pagamento={ativo:false,link:'',texto:'Pagar com Pix'};
 if(!D.demoSala){
   const vid='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
@@ -779,6 +783,7 @@ function renderCursos(){
       <div class="linhabtn">
         ${c.sala?`<button onclick="window.open('${esc(c.sala)}','_blank')">▶ Entrar na sala online</button>`:'<button style="opacity:.5" disabled>Sala em breve</button>'}
         ${c.material?`<button onclick="window.open('${esc(c.material)}','_blank')">📄 Materiais</button>`:''}
+        ${(c.bonus&&D.config.grupo&&!/EXEMPLO/.test(D.config.grupo))?`<button onclick="window.open('${esc(D.config.grupo)}','_blank')">💬 Clube de Dúvidas</button>`:''}
       </div>
       <button class="btn ouro cheia" style="margin-top:8px" onclick="inscrever('${esc(c.nome)}')">Quero me inscrever</button></div>`).join(''):'<p class="lista-vazia">Nenhum curso no momento.</p>';
 }
@@ -1119,6 +1124,7 @@ function renderAdmin(){
   renderFinanceiro();
   document.getElementById('cfgNome').value=D.config.nome;document.getElementById('cfgProf').value=D.config.prof;
   document.getElementById('cfgInsta').value=D.config.insta;document.getElementById('cfgWhats').value=D.config.whats;
+  document.getElementById('cfgGrupo').value=D.config.grupo||'';
   document.getElementById('cfgServidor').value=D.config.servidor||'';
   agendarLembretesLocais();
   document.getElementById('cfgTxDeb').value=D.taxas.debito;document.getElementById('cfgTxCred').value=D.taxas.credito;
@@ -1153,6 +1159,7 @@ function salvarConfig(){
   D.config.prof=document.getElementById('cfgProf').value.trim();
   D.config.insta=document.getElementById('cfgInsta').value.trim();
   D.config.whats=document.getElementById('cfgWhats').value.trim();
+  D.config.grupo=document.getElementById('cfgGrupo').value.trim();
   D.config.servidor=document.getElementById('cfgServidor').value.trim().replace(/\/+$/,'');
   D.taxas.debito=numBR(document.getElementById('cfgTxDeb').value);
   D.taxas.credito=numBR(document.getElementById('cfgTxCred').value);
