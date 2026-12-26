@@ -38,6 +38,10 @@
   .hero .sub{position:relative;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--nude);margin-top:9px}
   .hero .cidade{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--nude-claro);opacity:.8;margin-top:8px}
   .hero .prof{position:relative;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;color:var(--nude-claro);margin-top:6px;font-size:17px}
+  .premio{position:relative;display:inline-block;margin-top:9px;font-size:11px;letter-spacing:.06em;padding:4px 12px;border-radius:999px;background:rgba(216,179,119,.14);border:1px solid rgba(216,179,119,.35);color:var(--dourado)}
+  .comofunciona{display:grid;gap:8px;margin:2px 0 6px}
+  .passo3{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--creme);background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
+  .passo3 .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--nude-claro),var(--dourado));color:var(--fundo);font-size:12px;font-weight:700;flex:none}
   .acoes{position:relative;display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
   .diferenciais{position:relative;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
   .dif{display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.03);border:1px solid var(--borda);border-radius:13px;padding:11px 13px;min-width:92px}
@@ -157,6 +161,7 @@
     <div class="sub">Micropigmentação &amp; Sobrancelhas</div>
     <div class="cidade">📍 Luziânia · GO</div>
     <div class="prof" id="profTopo">Eliane Caixeta</div>
+    <div class="premio">🏆 Profissional premiada</div>
     <div class="acoes">
       <button class="btn ouro" onclick="ir('agendar')">📅 Agendar horário</button>
       <a class="btn linha" id="linkInsta" href="https://instagram.com/casadassobrancelhasluziania" target="_blank" rel="noopener">Instagram</a>
@@ -168,6 +173,11 @@
     </div>
   </div>
   <div class="wrap">
+    <div class="comofunciona">
+      <div class="passo3"><span class="n">1</span><span>Escolha o serviço e o horário</span></div>
+      <div class="passo3"><span class="n">2</span><span>Preencha seus dados</span></div>
+      <div class="passo3"><span class="n">3</span><span>Confirme pelo WhatsApp 💬</span></div>
+    </div>
     <h2 class="sec">Portfólio</h2>
     <p class="subsec">Trabalhos da Eliane</p>
     <p class="nota" id="notaGaleria" style="display:none">Trabalhos em breve — as fotos entram aqui.</p>
@@ -183,7 +193,7 @@
   <div class="contato">
     <div class="nm" id="contNome">Casa das Sobrancelhas</div>
     <div class="cc">Micropigmentação &amp; sobrancelhas · Luziânia-GO</div>
-    <div class="cc" style="margin-top:4px">⏰ Atendimento das 09h às 18h</div>
+    <div class="cc" style="margin-top:4px">⏰ Terça a sábado · 09h às 18h</div>
     <div class="links">
       <a class="btn ouro" id="contZap" href="#" onclick="return abrirZap(event)">💬 Chamar no WhatsApp</a>
       <a class="btn linha" id="contInsta" href="https://instagram.com/casadassobrancelhasluziania" target="_blank" rel="noopener">📷 Instagram</a>
