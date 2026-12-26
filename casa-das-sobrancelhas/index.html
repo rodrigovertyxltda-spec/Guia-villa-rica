@@ -287,6 +287,7 @@
 
     <div id="st-vivo" class="subtela on">
       <div id="proximasAulas"></div>
+      <div id="consultaBox"></div>
       <div id="aulaEntrada" class="card aovivo">
         <h3 style="margin:0 0 4px">Entrar na sala ao vivo</h3>
         <label>Seu nome</label>
@@ -396,6 +397,15 @@
       <div id="adminMateriais"></div>
       <button class="btn linha cheia" onclick="addMaterial()">+ Adicionar material</button>
 
+      <h3 style="margin:16px 0 6px;font-size:15px">Consultoria individual</h3>
+      <div id="adminConsulta"></div>
+      <button class="btn linha cheia" onclick="editarConsulta()">Editar consultoria</button>
+
+      <h3 style="margin:16px 0 6px;font-size:15px">Pagamento online (Pix)</h3>
+      <p class="mini" style="margin-bottom:8px;color:var(--nude-claro)">Cole aqui o link de cobrança (Mercado Pago, InfinitePay, Asaas, etc.). Aí aparece o botão "Pagar com Pix" pros alunos. Deixe vazio pra manter só o WhatsApp.</p>
+      <div id="adminPagamento"></div>
+      <button class="btn linha cheia" onclick="editarPagamento()">Configurar pagamento</button>
+
       <h3 style="margin:16px 0 6px;font-size:15px">Avisos pra turma</h3>
       <div id="adminAvisos"></div>
       <button class="btn linha cheia" onclick="addAviso()">+ Novo aviso</button>
@@ -491,6 +501,16 @@ if(!D.config)D.config=JSON.parse(JSON.stringify(PADRAO.config));
 if(!D.taxas)D.taxas=JSON.parse(JSON.stringify(PADRAO.taxas));
 if(!D.funcionarios.length)D.funcionarios=[{id:1,nome:D.config.prof||'Profissional',funcao:'Profissional',comissao:100}];
 if(!D.whatsSeed){if(!D.config.whats)D.config.whats=PADRAO.config.whats;D.whatsSeed=true;salvar();}
+if(!D.config.consulta)D.config.consulta={ativo:true,dur:50,preco:'R$ 200'};
+if(!D.config.pagamento)D.config.pagamento={ativo:false,link:'',texto:'Pagar com Pix'};
+if(!D.demoSala){
+  const vid='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+  [[1,'10 min'],[4,'12 min'],[7,'8 min']].forEach(([id,dur])=>{const a=D.aulasGravadas.find(x=>x.id===id);if(a&&!a.video){a.video=vid;a.dur=dur;}});
+  if(D.aulasAoVivo[0]&&!D.aulasAoVivo[0].data){const d=new Date();d.setDate(d.getDate()+5);D.aulasAoVivo[0].data=d.toISOString().slice(0,10);D.aulasAoVivo[0].hora='19:30';D.aulasAoVivo[0].preco='R$ 49';}
+  if(!D.materiais.length)D.materiais.push({titulo:'Apostila — Fundamentos (exemplo)',link:'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'});
+  if(!D.avisos.length)D.avisos.push({id:1,texto:'Bem-vinda à sala! 💛 As aulas com o vídeo de exemplo são só demonstração — a Eliane troca pelos vídeos reais na área dela. Qualquer dúvida, chama no WhatsApp.',data:new Date().toLocaleDateString('pt-BR')});
+  D.demoSala=true;salvar();
+}
 function carregar(){try{const r=localStorage.getItem(CHAVE);if(r)return JSON.parse(r);}catch(e){}return JSON.parse(JSON.stringify(PADRAO));}
 function salvar(){localStorage.setItem(CHAVE,JSON.stringify(D));}
 function novoId(l){return l.reduce((m,x)=>Math.max(m,x.id),0)+1;}
@@ -742,7 +762,7 @@ function copiarLinkAula(){
 }
 /* Sala completa — abas, progresso, aulas, materiais, avisos, certificado */
 function renderSalaCompleta(){
-  renderAlunoBox();renderProgresso();renderProximasAulas();salaTab('vivo');
+  renderAlunoBox();renderProgresso();renderProximasAulas();renderConsulta();salaTab('vivo');
   const campo=document.getElementById('aulaNome');
   const n=nomeAluno();if(campo&&n&&!campo.value)campo.value=n;
 }
@@ -830,7 +850,7 @@ function renderProximasAulas(){
     <div class="linhabtn" style="margin-top:8px">
       <button class="ouro" onclick="venderAula(${a.id})">💬 Quero participar</button>
       <button onclick="compartilharAula(${a.id})">🔗 Compartilhar</button>
-    </div></div>`).join('');
+    </div>${botaoPix()}</div>`).join('');
 }
 function venderAula(id){
   const a=D.aulasAoVivo.find(x=>x.id===id);if(!a)return;
@@ -844,6 +864,51 @@ function compartilharAula(id){
   if(navigator.share){navigator.share({title:a.tema,text:msg}).catch(()=>{});}
   else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(()=>alert('Texto de divulgação copiado! Cole no WhatsApp/Instagram:\n\n'+msg),()=>prompt('Copie:',msg));}
   else prompt('Copie o texto de divulgação:',msg);
+}
+/* Porta do pagamento — link de checkout Pix (gateway plugável) */
+function pagamentoAtivo(){const p=D.config.pagamento||{};return !!(p.ativo&&p.link&&/^https?:\/\//i.test(p.link));}
+function botaoPix(){
+  if(!pagamentoAtivo())return '';
+  const t=(D.config.pagamento&&D.config.pagamento.texto)||'Pagar com Pix';
+  return `<button class="btn ouro cheia" style="margin-top:8px" onclick="pagarPix()">💳 ${esc(t)}</button>`;
+}
+function pagarPix(){
+  const p=D.config.pagamento||{};
+  if(!pagamentoAtivo()){alert('Pagamento online ainda não configurado. Fale pelo WhatsApp.');return;}
+  window.open(p.link,'_blank');
+}
+/* Consultoria individual (pra quem faz o curso) */
+function renderConsulta(){
+  const box=document.getElementById('consultaBox');if(!box)return;
+  const c=D.config.consulta||{};
+  if(!c.ativo){box.innerHTML='';return;}
+  box.innerHTML=`<div class="card venda">
+    <div class="card-top"><h3 style="font-size:16px">💬 Consultoria individual</h3><span class="preco">${esc(c.preco||'')}</span></div>
+    <div class="quando">⏱ ${esc(String(c.dur||50))} minutos · 1 a 1 com a Eliane</div>
+    <p>Atendimento individual pra quem faz o curso: tire dúvidas, revise sua técnica e evolua mais rápido.</p>
+    <button class="btn ouro cheia" style="margin-top:8px" onclick="marcarConsulta()">Marcar minha consulta</button>
+    ${botaoPix()}
+  </div>`;
+}
+function marcarConsulta(){
+  const c=D.config.consulta||{};
+  const op=prompt('Qual o tipo do seu atendimento?\n\n1 — Emergencial / dúvida na hora\n2 — Ajuda com um procedimento que você fez\n3 — Dúvida (agendar com calma)\n\nDigite 1, 2 ou 3:','3');
+  if(op===null)return;
+  const tipos={'1':'🚨 Emergencial / dúvida na hora','2':'🩹 Ajuda com procedimento que fiz','3':'💬 Dúvida (agendar)'};
+  const tipo=tipos[(op||'').trim()]||tipos['3'];
+  const emerg=(op||'').trim()==='1';
+  const relato=prompt('Conta rapidinho o que está acontecendo / sua dúvida (um breve relato):','');
+  if(relato===null)return;
+  let horario='';
+  if(!emerg){horario=prompt('Que dia e horário ficam melhor pra você? (ex.: quinta 15h)','');if(horario===null)return;}
+  let txt='Oi, Eliane! ✨ Quero uma *consultoria individual* ('+(c.dur||50)+' min'+(c.preco?' · '+c.preco:'')+').';
+  txt+='%0A%0ASou aluno(a) do curso.';
+  txt+='%0A%0A*Tipo:* '+tipo;
+  if(relato.trim())txt+='%0A*Relato:* '+encodeURIComponent(relato.trim());
+  if(emerg)txt+='%0A%0A⚠️ É urgente, você consegue me ajudar agora? 🙏';
+  else txt+='%0A*Horário que prefiro:* '+(horario.trim()?encodeURIComponent(horario.trim()):'a combinar')+'%0A%0APode confirmar pra mim? 💕';
+  if(D.config.whats)window.open('https://wa.me/'+D.config.whats.replace(/\D/g,'')+'?text='+txt,'_blank');
+  else alert('Entre em contato pelo Instagram pra marcar.');
 }
 function gerarCertificado(){
   const nome=nomeAluno()||prompt('Seu nome completo para o certificado:','');if(!nome)return;
@@ -877,6 +942,28 @@ function renderAdminSala(){
   if(am)am.innerHTML=D.materiais.length?D.materiais.map((m,i)=>`<div class="card"><p class="mini"><b>${esc(m.titulo)}</b><br><span style="word-break:break-all;color:var(--nude-claro)">${esc(m.link)}</span></p><div class="linhabtn"><button onclick="excluirMaterial(${i})">Remover</button></div></div>`).join(''):'<p class="nota">Nenhum material.</p>';
   const aa=document.getElementById('adminAvisos');
   if(aa)aa.innerHTML=D.avisos.length?D.avisos.slice().reverse().map(a=>`<div class="card"><p class="mini">${esc(a.texto)}<br><span style="color:var(--nude-claro)">${esc(a.data||'')}</span></p><div class="linhabtn"><button onclick="excluirAviso(${a.id})">Remover</button></div></div>`).join(''):'<p class="nota">Nenhum aviso.</p>';
+  const ac=document.getElementById('adminConsulta');
+  if(ac){const c=D.config.consulta||{};ac.innerHTML=`<div class="card"><p class="mini">${c.ativo?'✅ Aparece na sala':'⬜ Desligada'} · ${esc(String(c.dur||50))} min · ${esc(c.preco||'')}</p></div>`;}
+  const ap=document.getElementById('adminPagamento');
+  if(ap){const p=D.config.pagamento||{};ap.innerHTML=`<div class="card"><p class="mini">${pagamentoAtivo()?'✅ Botão Pix ligado':'⬜ Só WhatsApp (sem link)'}${p.link?'<br><span style="word-break:break-all;color:var(--nude-claro)">'+esc(p.link)+'</span>':''}</p></div>`;}
+}
+function editarPagamento(){
+  const p=D.config.pagamento||(D.config.pagamento={ativo:false,link:'',texto:'Pagar com Pix'});
+  const link=prompt('Cole o link de cobrança/checkout (começa com https://). Deixe vazio pra desligar:',p.link||'');
+  if(link===null)return;
+  const l=link.trim();
+  if(l&&!/^https?:\/\//i.test(l)){alert('O link precisa começar com http:// ou https://');return;}
+  const texto=prompt('Texto do botão:',p.texto||'Pagar com Pix');if(texto===null)return;
+  p.link=l;p.texto=(texto.trim()||'Pagar com Pix');p.ativo=!!l;salvar();renderAdminSala();
+  if(logado)alert(l?'Pagamento online ligado!':'Pagamento online desligado (só WhatsApp).');
+}
+function editarConsulta(){
+  const c=D.config.consulta||(D.config.consulta={ativo:true,dur:50,preco:'R$ 200'});
+  const dur=prompt('Duração da consulta (minutos):',String(c.dur||50));if(dur===null)return;
+  const preco=prompt('Preço da consulta (ex.: R$ 200):',c.preco||'R$ 200');if(preco===null)return;
+  const on=confirm('Mostrar a consultoria na sala pros alunos?\n\nOK = mostrar · Cancelar = esconder');
+  c.dur=parseInt(dur,10)||50;c.preco=preco.trim();c.ativo=on;salvar();renderAdminSala();
+  if(logado)alert('Consultoria salva!');
 }
 function editarAulaVivo(id){const a=id?D.aulasAoVivo.find(x=>x.id===id):null;
   const tema=prompt('Tema da aula (ex.: Aula ao vivo: Design na prática):',a?a.tema:'');if(tema===null||!tema.trim())return;

@@ -50,3 +50,11 @@ Resposta esperada: `200 OK`. O site não trava se o servidor estiver fora do ar 
 ## Importante
 - O número de lembrete/confirmação sai do **número oficial** que o VPS controlar — não precisa ser o WhatsApp pessoal da Eliane.
 - Enquanto não houver VPS, o app já: salva na agenda, abre o WhatsApp pronto pra cliente confirmar, gera lembrete no calendário do celular dela (.ics, 30 min antes) e mostra pra Eliane os próximos horários com botão "Lembrar no WhatsApp".
+
+## Pagamento online (Pix) — porta pronta
+A sala de aula já tem a **porta do pagamento** aberta pro gateway. Na área da Eliane → **Pagamento online (Pix)**, cola-se o link de cobrança (Mercado Pago, InfinitePay, Asaas, Pagar.me, etc.). Com o link preenchido, aparece o botão **"Pagar com Pix"** nos cards de venda (aula ao vivo e consultoria).
+
+- Guardado em `D.config.pagamento = { ativo, link, texto }` no `localStorage`.
+- Função `pagarPix()` abre o `link` numa aba nova; `pagamentoAtivo()` só libera o botão se o link for `https://`.
+- **Sem link = continua só no WhatsApp** (nada quebra).
+- Para o VPS: no futuro, em vez de um link fixo, o servidor pode gerar uma cobrança Pix por aluno/aula (QR Code + copia-e-cola) e confirmar o pagamento por webhook do gateway, liberando a vaga/aula automaticamente. O ponto de entrada no app é a função `pagarPix()` — é só trocar o `window.open(link)` por uma chamada ao `{servidor}/api/pix`.
