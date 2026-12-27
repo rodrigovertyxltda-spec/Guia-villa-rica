@@ -786,18 +786,15 @@ function ativarLembretes(){
 /* Cursos */
 function renderCursos(){
   const l=document.getElementById('listaCursos');
-  l.innerHTML=D.cursos.length?D.cursos.map(c=>`
+  const ordenados=[...D.cursos].sort((a,b)=>(b.lancamento?1:0)-(a.lancamento?1:0));
+  l.innerHTML=ordenados.length?ordenados.map(c=>`
     <div class="card"><div class="card-top"><h3>${esc(c.nome)}</h3><span class="preco">${c.precoDe?`<s class="de">${esc(c.precoDe)}</s> `:''}${esc(c.preco)}</span></div><p>${esc(c.desc||'')}</p>
       ${(c.parcela||c.lancamento)?`<p class="mini" style="margin-top:6px">${c.lancamento?'<span class="selolanc">🔥 Lançamento</span> ':''}${c.parcela?`<span style="color:var(--nude-claro)">${esc(c.parcela)}</span>`:''}</p>`:''}
       ${c.carga?`<p class="mini" style="margin-top:8px;color:var(--nude-claro)">🗓️ ${esc(c.carga)}</p>`:''}
       ${c.professores?`<p class="mini" style="margin-top:4px;color:var(--nude-claro)">👥 ${esc(c.professores)}</p>`:''}
       ${c.bonus?`<p class="bonuscurso">🎁 <b>Bônus:</b> ${esc(c.bonus)}</p>`:''}
       ${(c.modulos&&c.modulos.length)?`<p class="mini" style="margin-top:10px;color:var(--dourado);letter-spacing:.04em">O QUE VOCÊ VAI APRENDER</p><ul style="margin:6px 0 4px;padding-left:18px;font-size:13.5px;color:var(--nude-claro)">${c.modulos.map(m=>`<li style="margin:3px 0">${esc(m)}</li>`).join('')}</ul>`:''}
-      <div class="linhabtn">
-        ${c.sala?`<button onclick="window.open('${esc(c.sala)}','_blank')">▶ Entrar na sala online</button>`:'<button style="opacity:.5" disabled>Sala em breve</button>'}
-        ${c.material?`<button onclick="window.open('${esc(c.material)}','_blank')">📄 Materiais</button>`:''}
-        ${(c.bonus&&D.config.grupo&&!/EXEMPLO/.test(D.config.grupo))?`<button onclick="window.open('${esc(D.config.grupo)}','_blank')">💬 Clube de Dúvidas</button>`:''}
-      </div>
+      ${(()=>{const online=c.sala||/online/i.test(c.carga||'');const bt=[];if(online)bt.push(c.sala?`<button onclick="window.open('${esc(c.sala)}','_blank')">▶ Entrar na sala online</button>`:'<button style="opacity:.5" disabled>Sala em breve</button>');if(c.material)bt.push(`<button onclick="window.open('${esc(c.material)}','_blank')">📄 Materiais</button>`);if(c.bonus&&D.config.grupo&&!/EXEMPLO/.test(D.config.grupo))bt.push(`<button onclick="window.open('${esc(D.config.grupo)}','_blank')">💬 Clube de Dúvidas</button>`);return bt.length?`<div class="linhabtn">${bt.join('')}</div>`:'';})()}
       <button class="btn ouro cheia" style="margin-top:8px" onclick="inscrever('${esc(c.nome)}')">Quero me inscrever</button></div>`).join(''):'<p class="lista-vazia">Nenhum curso no momento.</p>';
 }
 function inscrever(nome){
