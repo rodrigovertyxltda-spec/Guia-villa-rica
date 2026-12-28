@@ -412,7 +412,7 @@ body.adm{--cta:var(--sel);--ctat:var(--selt)}body.adm :is(#tabs,#vd-ok){--cta:#e
 <main id="tela-pedidos" class="b sec" hidden></main>
 <div id="adm" hidden><nav id="lado" class="scroll" aria-label="Painel"></nav><main id="corpoadm"></main></div>
 <div id="pend" hidden></div>
-<footer class="b"><div class="cols"><div><span class="marca" data-nome></span><p id="f-desc" style="margin-top:12px"></p></div><div><h3>Atendimento</h3><nav id="f-cont"></nav></div><div><h3>Loja</h3><nav><a href="#catalogo">Todas as peças</a><a href="#times">Times e seleções</a><a href="#ofertas">Ofertas</a><a href="#parceiras" id="lk-parc" hidden>Lojas parceiras</a><a href="#medidas">Guia de tamanhos</a><a href="#como-comprar">Como comprar</a></nav></div><div><h3>Entrega e trocas</h3><p class="pre" id="f-troca"></p></div></div></footer>
+<footer class="b"><div class="cols"><div><span class="marca" data-nome></span><p id="f-desc" style="margin-top:12px"></p></div><div><h3>Atendimento</h3><nav id="f-cont"></nav></div><div><h3>Loja</h3><nav><a href="#catalogo">Todas as peças</a><a href="#times">Times e seleções</a><a href="#ofertas">Ofertas</a><a href="#parceiras" id="lk-parc" hidden>Lojas parceiras</a><a href="#medidas">Guia de tamanhos</a><a href="#como-comprar">Como comprar</a><a href="#painel">Área do vendedor</a></nav></div><div><h3>Entrega e trocas</h3><p class="pre" id="f-troca"></p></div></div></footer>
 <nav id="tabs" aria-label="Menu"></nav>
 <dialog id="dlg"></dialog>
 <dialog id="fol" aria-label="Escolher"></dialog>
@@ -1180,7 +1180,7 @@ const campo=(id,rot,val,dica='',at='')=>`<label>${rot}<input id="${id}" value="$
 const opcoes=(arr,sel)=>arr.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}"${a===sel?' selected':''}>${esc(b)}</option>`}).join('');
 function painel(){
   const e=$('corpoadm');
-  if(!pode){$('lado').innerHTML='<span class="marca"></span><a href="#inicio">Ver a loja</a>';e.innerHTML=`<h1>Painel</h1><p>${pode===false?'Só quem tem permissão de editar esta página abre o painel. Entre com a conta Claude que recebeu o convite de editor.':'Verificando o acesso…'}</p>`;return}
+  if(!pode){$('lado').innerHTML='<span class="marca"></span><a href="#inicio">Ver a loja</a>';e.innerHTML=`<h1>Área do vendedor</h1><p>Pedidos, estoque, peças e dinheiro ficam no painel, que abre no Claude com a conta convidada como editora. Depois é só digitar a senha.</p><div class="lin"><a class="bt" href="https://claude.ai/artifact/ENJiUwvoafvY8QxNBCcSpu#painel">Abrir o painel</a><a class="bt q" href="#inicio">Voltar para a loja</a></div>`;return}
   ligarDb();if(!eu){$('lado').innerHTML=`<span class="marca">${esc(S.loja.nome)}</span><a class="ir" href="#inicio">Ver a loja</a>`;trava(e);tabs();barra();return}
   if(!minhasAbas().some(x=>x[0]===aba))aba='inicio';const nv=meusPed().filter(o=>o.st==='novo').length,ne=meusPed().filter(o=>['confirmado','separado','enviado'].includes(o.st)).length;
   $('lado').innerHTML=`<span class="marca">${esc(S.loja.nome)}</span>`+minhasAbas().map(([k,n])=>`<a href="#painel${k==='inicio'?'':'-'+k}"${aba===k?' aria-current="page"':''}>${n}${k==='pedidos'&&nv?`<i>${nv}</i>`:k==='entregas'&&ne?`<i class="n">${ne}</i>`:''}</a>`).join('')+(deG?'<a href="#painel" data-a="voltag">Voltar ao gestor</a>':'')+'<a href="#painel" data-a="sair">Sair do painel</a><a class="ir" href="#inicio">Ver a loja</a>';
